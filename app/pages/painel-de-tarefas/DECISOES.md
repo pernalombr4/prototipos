@@ -474,3 +474,17 @@ O painel usa só dado que o ENSPACE já grava. Falta uma coisa: **agregar no ser
 - **Protótipo:** o texto de sem permissão nos 3 idiomas, a linha de escopo abaixo do título ("Todas as tarefas do workspace.", a visão do Owner), os textos do escopo por perfil e do vazio por perfil no `textos.ts` e a frase dos números por pessoa no (i) de Tarefas por responsável.
 - **Sem print:** RF017 (o editor de cargo não está no protótipo) e RF018 a RF021 (estados de outro perfil).
 - **No ENSPACE:** o card do MVP está em homologação, então a permissão entrou no card da versão final (`USE2FCCC8A2FD564BAA972393416EB81`) como a tarefa "15. Permissões do painel", com RN919 a RN923, RF014, RF016 a RF021, RF219, RS001 e P909 a P911. Aqui, esses requisitos continuam nas partes 1 e 5 e no épico. A tarefa 13 ganhou RF604 e RN919, e a 14, RN651 reescrita e RN919.
+
+## Card da versão final × develop · 2026-11-30
+
+- **Pedido (literal):** "veja o que voce tinha levantado de requisitos x o que ja foi entregue. [...] se alguma tarefa ja acabou, pode botar como concluida nesse item USE2FCCC8A2FD564BAA972393416EB81 aí deixe pendentes as tarefas que representam requisitos que realmente ainda nao foram feitos."
+- **Fontes:** a tela de Tarefas › Painel no develop (workspace de exploração, nas 3 fontes), o código pela skill `investigar-codigo` (en-sdk 0.24.0, en-space e enlighten-api na develop de 2026-11-28) e o projeto 9 do GitHub (só leitura).
+- **Resultado:** nenhuma das tarefas 8 a 15 está inteira em develop; as 8 ficam pendentes.
+  - Marcados como entregues: RF355 (8), RF416 (9), RF452 (10), RF503 e RF504 (11), RF652, RF654, RF655, RF659, RF665 e RF667 (14).
+  - Cada tarefa ganhou o "Já existe" com o que o develop mostra hoje, e a tabela de partes do card diz o que já existe em cada uma.
+- **Diferenças que pedem decisão de produto, sem mudança no requisito:**
+  - o develop tem 7 números na 1ª linha (com "Criadas"), e RF351 pede 6;
+  - a origem é o seletor de fonte (Rápidas, Agendadas, Todas), e não um filtro manual × fluxo (RF501); com a fonte Rápidas, o painel "Tempo por etapa" some, o que torna RF505 desnecessário;
+  - prioridade e categoria só aparecem na fonte Rápidas;
+  - o painel é personalizável, o que contradiz RF012 do MVP.
+- **Em andamento no GitHub:** a troca da lista lateral por tabela com busca, ordenação e paginação está aberta e parada desde 2026-11-14, esperando a migração das telas de tarefas para o padrão novo do SDK; ela é a base da parte 13. Nenhum item do projeto trata da permissão própria, do resumo da lista, do "Agrupar por" com ano nem do arranjo guardado no back.
