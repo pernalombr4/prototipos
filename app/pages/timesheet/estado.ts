@@ -1,0 +1,233 @@
+/**
+ * O estado do protótipo: lançamentos, timers, tarefas, visualizações e o
+ * andaime (papel, fase, cenário). Tudo em memória: o reload volta ao começo.
+ *
+ * As regras que o protótipo prova, e que o back precisa garantir:
+ * - 1 timer por pessoa. Iniciar outro grava o anterior e avisa, com Desfazer;
+ * - o timer rodando é um lançamento sem fim, guardado no servidor (aqui, na
+ *   memória). Ele aparece igual no topo, no campo da tarefa e no cartão;
+ * - parar grava no mínimo 1 minuto;
+ * - concluir a tarefa para os timers dela;
+ * - editar duração, horário ou tarefa marca o lançamento como editado;
+ * - quem registra na tarefa: criador, Responsável e colaboradores, e o owner.
+ *   Lançar e editar por outra pessoa: owner ou cargo com a permissão nova.
+ */
+import type { Lancamento, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
+import { HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
+import { duracao, mesmoDia, minutosEntre } from './tempo'
+import { textos } from './textos'
+
+/* ---------- andaime ---------- */
+
+/** Owner; membro com as permissões novas no cargo; membro sem elas; leitor (viewer). */
+export type Papel = 'owner' | 'comPermissao' | 'membro' | 'leitor'
+export type Fase = 'mvp' | 'fase2' | 'fase3'
+export type Tela = 'tarefas' | 'timesheet'
+export type Cenario = 'normal' | 'esquecido'
+
+/** Quem usa o protótipo é sempre a Bruna (pessoa 1). O papel muda o que ela pode. */
+export const EU = 1
+
+/* ---------- estado compartilhado (fica na memória do módulo) ---------- */
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x), (_, v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? new Date(v) : v))
+
+const lancamentos = ref<Lancamento[]>(clone(lancamentosIniciais))
+const timers = ref<TimerAtivo[]>(clone(timersIniciais))
+const tarefas = ref<TarefaRapida[]>(clone(tarefasIniciais))
+const visualizacoes = ref<Visualizacao[]>(clone(visualizacoesIniciais))
+const semanas = ref<Record<number, StatusDaSemana>>({ ...semanasIniciais })
+const jornada = ref([...jornadaPadrao] as typeof jornadaPadrao)
+const jornadas = ref({ ...jornadasPorPessoa })
+
+const papel = ref<Papel>('owner')
+const fase = ref<Fase>('fase3')
+const tela = ref<Tela>('tarefas')
+const cenario = ref<Cenario>('normal')
+
+/** O relógio do protótipo: começa em HOJE e anda com o tempo real desde que a tela abriu. */
+const agora = ref(HOJE.getTime())
+let tique: ReturnType<typeof setInterval> | undefined
+let abertoEm = 0
+function ligarRelogio() {
+  if (tique || typeof window === 'undefined') return
+  abertoEm = Date.now()
+  tique = setInterval(() => { agora.value = HOJE.getTime() + (Date.now() - abertoEm) }, 1000)
+}
+
+let seq = 1000
+
+export function useTimesheet() {
+  onMounted(ligarRelogio)
+  const t = useTextos(textos)
+  const toast = useToast()
+
+  const faseAte = (f: Fase) => ({ mvp: 1, fase2: 2, fase3: 3 }[fase.value] >= { mvp: 1, fase2: 2, fase3: 3 }[f])
+
+  /* ---------- permissões ---------- */
+  const ehOwner = computed(() => papel.value === 'owner')
+  const podePorOutros = computed(() => papel.value === 'owner' || papel.value === 'comPermissao')
+  const podeVerEquipe = computed(() => faseAte('fase2') && podePorOutros.value)
+  const podeRegistrarAlgo = computed(() => papel.value !== 'leitor')
+
+  function participa(x: TarefaRapida, quem = EU) {
+    return x.creator === quem || x.assigned_to === quem || (x.collaborators ?? []).includes(quem)
+  }
+  function podeRegistrarNa(x: TarefaRapida | null | undefined) {
+    if (papel.value === 'leitor') return false
+    if (!x) return true
+    return ehOwner.value || participa(x)
+  }
+  function podeEditar(l: Lancamento) {
+    if (papel.value === 'leitor') return false
+    if (faseAte('fase3') && semanaTravada(l.quem) && !ehOwner.value) return false
+    return l.quem === EU || podePorOutros.value
+  }
+
+  /* ---------- leitura ---------- */
+  const tarefaPorId = (id: number | null | undefined) => tarefas.value.find(x => x.id === id) ?? null
+  const timerDe = (quem = EU) => timers.value.find(x => x.quem === quem) ?? null
+  const decorrido = (x: TimerAtivo) => Math.max(0, agora.value - x.inicio.getTime())
+  /** O relógio na resolução do minuto: o quadro e a tabela só refazem quando o minuto vira. */
+  const minutoAgora = computed(() => Math.floor(agora.value / 60000) * 60000)
+  const minutos = (l: Lancamento) => minutosEntre(l.inicio, l.fim)
+
+  /** Total da tarefa em minutos: lançamentos gravados mais os timers que estão rodando nela. */
+  function totalDaTarefa(id: number, ate = agora.value) {
+    const gravado = lancamentos.value.filter(l => l.tarefa === id).reduce((a, l) => a + minutos(l), 0)
+    const rodando = timers.value.filter(x => x.tarefa === id).reduce((a, x) => a + Math.max(0, ate - x.inicio.getTime()) / 60000, 0)
+    return gravado + rodando
+  }
+  const lancamentosDaTarefa = (id: number) => lancamentos.value.filter(l => l.tarefa === id)
+  const lancamentosDe = (quem: number) => lancamentos.value.filter(l => l.quem === quem)
+  function minutosNoDia(quem: number, diaRef: Date) {
+    return lancamentos.value.filter(l => l.quem === quem && mesmoDia(l.inicio, diaRef)).reduce((a, l) => a + minutos(l), 0)
+  }
+  /** Horas da jornada daquela pessoa naquele dia (fase 3). */
+  function jornadaNoDia(quem: number, diaRef: Date) {
+    const j = jornadas.value[quem] ?? jornada.value
+    return (j[(diaRef.getDay() + 6) % 7] ?? 0) * 60
+  }
+  function sobreposicoes(quem: number, inicio: Date, fim: Date, ignorar?: number) {
+    return lancamentos.value.filter(l => l.quem === quem && l.id !== ignorar && l.inicio < fim && l.fim > inicio)
+  }
+  const semanaTravada = (quem: number) => ['enviada', 'aprovada'].includes(semanas.value[quem] ?? 'aberta')
+
+  const nomeDaTarefa = (id: number | null) => (id ? tarefaPorId(id)?.name ?? '' : t.value.geral.semTarefa)
+
+  /* ---------- escrita ---------- */
+
+  function gravarTimer(x: TimerAtivo, fim = new Date(agora.value)): Lancamento {
+    const min = Math.max(1, Math.round(minutosEntre(x.inicio, fim)))
+    const l: Lancamento = {
+      id: seq++, quem: x.quem, tarefa: x.tarefa, inicio: x.inicio,
+      fim: new Date(x.inicio.getTime() + min * 60000), nota: x.nota, faturavel: x.faturavel, origem: 'timer', editado: false,
+    }
+    lancamentos.value = [...lancamentos.value, l]
+    timers.value = timers.value.filter(y => y !== x)
+    return l
+  }
+
+  /** Inicia o timer. Se a pessoa já tem um rodando, grava o anterior e avisa, com Desfazer. */
+  function iniciar(tarefa: number | null, opcoes: { quem?: number, nota?: string, faturavel?: boolean } = {}) {
+    const quem = opcoes.quem ?? EU
+    const anterior = timerDe(quem)
+    let gravado: Lancamento | null = null
+    if (anterior) gravado = gravarTimer(anterior)
+    const novo: TimerAtivo = { quem, tarefa, inicio: new Date(agora.value), nota: opcoes.nota ?? '', faturavel: opcoes.faturavel ?? false }
+    timers.value = [...timers.value, novo]
+    if (anterior && gravado) {
+      const g = gravado
+      toast.add({
+        icon: 'i-lucide-timer-off',
+        title: t.value.toasts.timerTrocado(nomeDaTarefa(anterior.tarefa), duracao(minutos(g))),
+        description: t.value.toasts.timerTrocadoDescricao(nomeDaTarefa(tarefa)),
+        actions: [{
+          label: t.value.geral.desfazer, color: 'neutral', variant: 'outline',
+          onClick: () => {
+            lancamentos.value = lancamentos.value.filter(l => l.id !== g.id)
+            timers.value = [...timers.value.filter(y => y !== novo), anterior]
+          },
+        }],
+      })
+    }
+  }
+
+  /** Para o timer da pessoa e grava o lançamento (mínimo de 1 minuto). */
+  function parar(quem = EU) {
+    const x = timerDe(quem)
+    if (!x) return null
+    const l = gravarTimer(x)
+    toast.add({ icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.timerParado(duracao(minutos(l)), nomeDaTarefa(l.tarefa)) })
+    return l
+  }
+
+  /** Ajusta o fim do timer esquecido e grava. */
+  function pararEm(fim: Date, quem = EU) {
+    const x = timerDe(quem)
+    if (!x) return null
+    return gravarTimer(x, fim)
+  }
+
+  function descartar(quem = EU) {
+    timers.value = timers.value.filter(x => x.quem !== quem)
+  }
+
+  function registrar(dados: Omit<Lancamento, 'id' | 'origem' | 'editado'>) {
+    const l: Lancamento = { ...dados, id: seq++, origem: 'manual', editado: false }
+    lancamentos.value = [...lancamentos.value, l]
+    toast.add({ icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.registrado(duracao(minutos(l)), nomeDaTarefa(l.tarefa)) })
+    return l
+  }
+
+  function atualizar(id: number, patch: Partial<Lancamento>) {
+    lancamentos.value = lancamentos.value.map(l => (l.id === id ? { ...l, ...patch, editado: true } : l))
+  }
+
+  function excluir(id: number) {
+    const l = lancamentos.value.find(x => x.id === id)
+    if (!l) return
+    lancamentos.value = lancamentos.value.filter(x => x.id !== id)
+    toast.add({
+      icon: 'i-lucide-trash-2',
+      title: t.value.toasts.excluido(duracao(minutos(l))),
+      actions: [{ label: t.value.geral.desfazer, color: 'neutral', variant: 'outline', onClick: () => { lancamentos.value = [...lancamentos.value, l] } }],
+    })
+  }
+
+  /** Concluir a tarefa para os timers que estão rodando nela (acréscimo do ENSPACE ao ClickUp). */
+  function concluir(id: number) {
+    const x = tarefaPorId(id)
+    if (!x) return
+    const rodando = timers.value.filter(y => y.tarefa === id)
+    for (const y of rodando) gravarTimer(y)
+    tarefas.value = tarefas.value.map(y => (y.id === id ? { ...y, status: 'completed', completed_at: new Date(agora.value), completed_by: EU } : y))
+    toast.add({
+      icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.concluida,
+      description: rodando.length ? t.value.toasts.concluidaComTimer(rodando.length) : undefined,
+    })
+  }
+
+  function mudarStatus(id: number, status: TarefaRapida['status']) {
+    if (status === 'completed') return concluir(id)
+    tarefas.value = tarefas.value.map(y => (y.id === id ? { ...y, status, completed_at: null, completed_by: null } : y))
+  }
+
+  /** Cenário "timer esquecido": o timer da Bruna rodando desde ontem às 17:20. */
+  function trocarCenario(c: Cenario) {
+    cenario.value = c
+    descartar(EU)
+    if (c === 'esquecido') timers.value = [...timers.value, { quem: EU, tarefa: 101, inicio: new Date(agora.value - (17 * 60 + 20) * 60000), nota: '', faturavel: true }]
+  }
+
+  return {
+    t, agora, minutoAgora, papel, fase, tela, cenario, faseAte,
+    lancamentos, timers, tarefas, visualizacoes, semanas, jornada, jornadas,
+    ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,
+    tarefaPorId, timerDe, decorrido, minutos, totalDaTarefa, lancamentosDaTarefa, lancamentosDe, minutosNoDia,
+    jornadaNoDia, sobreposicoes, semanaTravada, nomeDaTarefa, pessoaPorId,
+    iniciar, parar, pararEm, descartar, registrar, atualizar, excluir, concluir, mudarStatus, trocarCenario,
+  }
+}
+
+export type Timesheet = ReturnType<typeof useTimesheet>

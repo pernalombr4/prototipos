@@ -1,0 +1,90 @@
+# Decisões: Timesheet nas tarefas rápidas
+
+## Rodada 1 · 2026-11-30
+
+- **Pedido (literal):** "com isso, pode aplicar", depois das correções de relatório, lista e quadro e das 6 decisões (texto inteiro no `BRIEFING.md`, seção 1).
+
+### O que entra em cada fase
+
+O andaime troca a fase. Cada fase soma à anterior.
+
+| Fase | O que entra |
+|---|---|
+| **MVP** (o card G10) | timer no topo, com ou sem tarefa, e os lançamentos de hoje; campo "Tempo registrado" na tarefa; lançamento digitado; 1 timer por pessoa, com aviso e Desfazer na troca; tag de tempo no cartão e coluna na tabela pelo construtor de visualizações; coluna reservada "Timesheet" na extração; tempo aberto na tarefa concluída (depende do card da concluída em leitura) |
+| **Fase 2** | página Timesheet (Meu timesheet e Timesheet da equipe) com grade semanal e lista de lançamentos; alerta de timer esquecido; aviso de sobreposição; "Abrir meu timesheet" no painel do topo |
+| **Fase 3** | jornada de trabalho (padrão de 7 dias e exceção por pessoa), "Hoje: X de 8h" e "/ 8h" no rodapé da grade; envio da semana e aprovação; Configurações do timesheet (owner) |
+
+### Mudou
+
+- **Timer no topo:** entre Suporte e o sino. Parado, é o botão do relógio; rodando, vira o chip com o tempo, o nome da tarefa (ou "Sem tarefa") e o ■ para parar.
+  - O painel tem o formulário inteiro e os lançamentos de hoje, com Retomar e Excluir.
+  - Retomar inicia um timer novo na mesma tarefa; não emenda no lançamento antigo.
+- **Campo "Tempo registrado" na tarefa:** logo depois de Prioridade, com o selo Novo. 3 estados, como no ClickUp: "▶ Iniciar", "▶ 46m" (o número abre os lançamentos) e "■ 0:00:23" (o meu timer rodando ali).
+  - O painel do campo mostra o total, o formulário e os lançamentos em acordeão por pessoa, com o ícone de origem: "Registrado pelo timer", "Digitado" ou "Editado depois de gravado".
+- **1 timer por pessoa:** começar outro para o anterior, grava o tempo dele e mostra o toast "Timer de "X" parado: N registrados.", com Desfazer. O timer é sempre de quem clica: ninguém liga o timer de outra pessoa.
+- **Lançamento digitado:** o mesmo formulário em todas as portas (topo, campo da tarefa, grade):
+  - número solto vale horas ("1,5" vira 1h 30m), com a prévia "Será registrado como" antes de salvar e aviso acima de 24h;
+  - data, início e fim: o horário sai da duração enquanto a pessoa não mexe; mexeu no horário, a duração sai dele;
+  - nota opcional e a chave Faturável;
+  - lançar por outra pessoa: o campo Pessoa aparece só para o owner e para o cargo com a permissão nova.
+- **Quem registra:** criador, Responsável e colaboradores da tarefa, e o owner. O Leitor vê os lançamentos e não registra. Sem vínculo com a tarefa, o campo mostra os lançamentos e um aviso de cadeado.
+- **Permissões novas no cargo:** "Ver o timesheet da equipe" e "Registrar tempo por outras pessoas". Sem elas, a aba da equipe mostra o estado "Sem acesso" com o nome da permissão.
+- **Tag de tempo no cartão:** "Tempo registrado" entra na lista de Tags do construtor do cartão, com o selo Novo. O cartão mostra o total da tarefa ("2h 30m") e destaca a tag quando há timer rodando nela. Não há total no pé da raia: o tempo é da tarefa.
+- **Coluna na tabela:** "Tempo registrado" entra em Campos disponíveis. A célula traz o campo de timer compacto, com play e total.
+- **Coluna reservada "Timesheet" na extração:** sai sempre, em qualquer visualização e também do quadro, como última coluna.
+  - O valor é a soma do tempo gravado da tarefa, em horas decimais (1h 30m sai 1,5), para somar na planilha.
+  - O timer rodando entra quando para.
+  - O andaime "Ver as colunas" mostra as 18 colunas de hoje e a nova, fixa à direita.
+- **Tarefa concluída (dependência):** o andaime "Concluída" troca entre "Como é hoje" e "Proposta".
+  - Hoje, nas tarefas do Spaceflow: "Esta tarefa já foi concluída." no lugar do conteúdo.
+  - Proposta: o aviso "Tarefa concluída por X em Y" e o conteúdo da ação em leitura (respostas do formulário, decisão da aprovação). O campo "Tempo registrado" continua aberto. A tarefa manual (`generic`) já abre em leitura e fica como está.
+- **Página Timesheet (fase 2):** subitem de Tarefas, com o selo Novo.
+  - Meu timesheet: semana com navegação, Ocultar fins de semana, Grade ou Lançamentos.
+  - Grade: digitar um valor maior na célula cria um lançamento com a diferença; um valor menor abre a linha e avisa: "Para reduzir o tempo do dia, edite ou exclua os lançamentos abaixo." Dia futuro não se edita.
+  - Linha expansível com o menu do lançamento: Alterar data, Mover para outra tarefa, Remover da tarefa, Excluir. Menu da linha: excluir os lançamentos da semana, com Desfazer.
+  - Timesheet da equipe: tabela por pessoa que abre a grade dela.
+- **Timer esquecido (fase 2):** acima de 8h rodando, o painel do topo avisa e oferece Ajustar o fim, Manter e Descartar.
+- **Jornada e aprovação (fase 3):**
+  - jornada padrão de 7 dias e exceções por pessoa, nas Configurações (owner);
+  - a semana sai com Enviar para aprovação, bloqueado com timer rodando; enviada, trava a edição até voltar;
+  - Aprovações: filtros Revisar, Alterações, Aprovadas e Todas; Aprovar; "Solicitar alterações" com motivo obrigatório.
+
+### Fronteira
+
+Muda: o timer na barra do topo, o campo na tarefa, a tag e a coluna no construtor de visualizações, a coluna na extração, a concluída em leitura e a página Timesheet. Não muda: o resto da casca (menu, barra do topo, trilha), o quadro, a tabela, o modal de visualização e o painel da tarefa, copiados do develop.
+
+### Descartado
+
+- **Tela de relatório de tarefas rápidas.** A redatora corrigiu: o relatório é a extração que já existe, com a coluna nova.
+- **Total no pé da raia.** O tempo é da tarefa, não da raia.
+- **Vários timers ao mesmo tempo.** Nenhum produto pesquisado faz.
+- **Tags de lançamento e taxa por hora.** Decisão da redatora.
+- **Tempo como campo personalizado.** A tarefa rápida não aceita campo personalizado.
+
+### O que o produto precisa (fora do protótipo)
+
+- **Back-end novo:** entidade de lançamento (membro, workspace, tarefa opcional, início, fim, nota, faturável, origem); o timer rodando é lançamento aberto no servidor; o total por tarefa vem da API.
+- **Tag de duração no cartão:** o construtor e o `EnKanbanBoard` do SDK aceitam só campo de opção nas tags. No protótipo, a tag é uma opção gerada do valor. No produto, as tags passam a aceitar o tipo duração, separado do que o "Agrupar por" aceita.
+- **Extração:** linha nova no modelo do relatório, rótulo nos 3 idiomas e o valor na projeção dos dados.
+- **Card da dependência:** tarefa rápida concluída em modo leitura, por tipo. Decisão em aberto: no `crud`, mostrar o que foi enviado na tarefa ou o valor atual do item.
+
+### Maquete
+
+- Os dados são o `mocks.ts`: 11 tarefas fictícias, 6 pessoas, lançamentos da semana. O relógio da maquete fica em quinta, 3/12/2026, 10h40.
+- Tudo fica na memória e some ao recarregar.
+- Extrair, Exportar e Enviar para aprovação só mostram o aviso.
+- Fase, Papel, Cenário e Concluída ficam no andaime: não são proposta. Trocar o papel para Leitor grava o timer que estava rodando.
+
+### CSS próprio
+
+Nenhum bloco `<style>`, nenhum `:deep()` nem `!important`. Tudo com props e classes do Nuxt UI e do Tailwind.
+
+### Crítica e acessibilidade
+
+- Os botões só de ícone (▶, ■, ⋮, lixeira, Retomar) têm `aria-label`; o botão do total diz "Abrir o tempo registrado: 46m".
+- O play sem permissão fica com `aria-disabled` e tooltip do motivo, em vez de sumir.
+- Conferido em PT, EN e ES, nos temas claro e escuro, e nos 4 papéis.
+
+### Ver
+
+`https://pernalombr4.github.io/prototipos/timesheet` · `evidencias/proposta-timer-do-topo.jpg` · `evidencias/proposta-troca-de-timer.jpg` · `evidencias/proposta-campo-na-tarefa.jpg` · `evidencias/proposta-quadro-com-tag-de-tempo.jpg` · `evidencias/proposta-concluida-em-leitura.jpg` · `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-timer-esquecido.jpg`
