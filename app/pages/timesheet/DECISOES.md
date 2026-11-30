@@ -404,3 +404,56 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-aprovacoes-fila.jpg` · `evidencias/proposta-revisao-da-semana.jpg` · `evidencias/proposta-revisao-abre-tarefa.jpg` · `evidencias/proposta-linha-apontada.jpg` · `evidencias/proposta-pedir-alteracoes.jpg` · `evidencias/proposta-ajuste-na-linha.jpg`
+
+## Rodada 8 · 2026-11-30
+
+- **Pedido (literal):**
+  - "tem que deixar o front da nossa tela de timesheet muito mais aprecida com a do clickup. pode tentar copiar mesmo. a deles é muito mais usual, como no print que voce mandou (só que no seu print ta apertadinho) / pode deixar a usabilidade das tabelas/grades dessa tela bem parecidas!"
+  - No meio da rodada: "pode tirar o chat de "atividade" do nosso prototipo. essa parte nao vamos copiar do clickup"
+
+### Referência
+
+As capturas do ClickUp da pesquisa (`pesquisa-de-mercado/runs/2026-11-30-timesheet-tarefas-rapidas/evidencias/`): Minha planilha de horas, a linha aberta, a visão de entradas de tempo, Todas as planilhas de horas, Aprovações e a página de revisão que a redatora mandou no chat.
+
+### O que muda no protótipo
+
+1. **Barra de abas do ClickUp:** o nome da página à esquerda, as abas sublinhadas sem ícone, e Meus envios, Exportar e Configurações à direita.
+2. **Período em destaque:** as setas antes, as datas em letra grande e o menu do tipo de período (Dia, Semana, Mês, Ano, Intervalo personalizado, "Ir para o período atual") no próprio rótulo. O seletor de tipo e o botão "Esta semana" saem.
+3. **Chips de filtro:** Status faturável (Todos, Somente faturáveis, Somente não faturáveis), Ocultar tarefas concluídas e Ordenar (Data de adição, Nome da tarefa, Tempo registrado). À direita, Ocultar fins de semana e o seletor Grade | Lançamentos.
+4. **A grade:**
+   - o total do dia mora no cabeçalho da coluna, com a barra contra a jornada; a coluna Total fica no fim, com a barra da semana; o rodapé "Total do dia" e os 3 cartões de resumo saem;
+   - hoje tem o traço escuro no topo da coluna; colunas separadas por linha; célula vazia mostra "-" e o valor fica à direita; a célula em edição ganha a moldura escura;
+   - a linha da tarefa: nome, e embaixo o ícone do status, o status e o item ligado (o "Localização" do ClickUp); o botão redondo de play inicia o timer naquela tarefa;
+   - aberta, a linha mostra "n lançamentos" e cada lançamento com o horário, o círculo de faturável e a nota;
+   - "+ Adicionar tarefa" é o botão escuro embaixo da grade.
+5. **Lançamentos agrupados por dia**, como as "entradas de tempo" do ClickUp: o dia com o total sobre a jornada e a barra; colunas Tarefa (com status e item), Descrição, Faturável, Início, Fim e Tempo registrado; "+ Adicionar lançamento" no fim de cada dia abre o formulário naquele dia. O dia se recolhe pela seta.
+6. **Timesheet da equipe** no modelo de "Todas as planilhas de horas": "Pessoas (n)", a jornada embaixo do nome, o status da semana, o botão "Abrir" e cada dia numa caixa cinza com a barra.
+7. **Aprovações:** título grande, sub-abas sublinhadas com a contagem, chips Pessoa e Semana, e colunas separadas como as do ClickUp: Registrado (com barra), Jornada, Faturável e Acima da jornada.
+8. **A revisão abre em tela cheia**, como no ClickUp, e não fica mais apertada:
+   - topo com as datas em destaque, a pessoa e "Enviada por", o status, a fila, Solicitar alterações, Aprovar e o X que fecha;
+   - resumo "Horas de <pessoa>": o total, o tempo registrado contra a jornada com a barra e o anel de Faturável e Não faturável;
+   - o chip Status faturável e Ocultar fins de semana sobre a grade;
+   - a tarefa abre por cima da revisão, num painel da própria revisão.
+9. **Sem o painel Atividade** (histórico e comentários), por decisão da redatora: essa parte do ClickUp não se copia. O pedido de alterações continua chegando à pessoa pelo aviso da semana devolvida e pelo ajuste na linha.
+
+### Diferenças de propósito em relação ao ClickUp
+
+- **Ações primeiro:** o menu ⋮ vertical fica no início da linha, padrão de toda tabela do ENSPACE. O ClickUp põe o ⋯ no fim.
+- **Sem a coluna Etiquetas:** as tarefas rápidas não têm etiqueta.
+- **Pontos para conferir e o ajuste na linha** continuam na revisão (acréscimos do ENSPACE desde a rodada 7).
+
+### Fronteira
+
+Muda: o topo da página Timesheet, a grade, a lista de lançamentos, a tabela da equipe, a lista de Aprovações e a revisão. Não muda: a casca, o timer do topo, o formulário de lançamento, Meus envios, as configurações e a tela de Tarefas Rápidas.
+
+### O que o produto precisa (fora do protótipo)
+
+- Nada novo além da rodada 7. O histórico da semana deixa de ter tela; guardar quem enviou, pediu e aprovou continua necessário para "Enviada por" e para o aviso da semana devolvida.
+
+### CSS próprio
+
+Nenhum. O anel do faturável é um SVG com as cores do tema.
+
+### Ver
+
+`evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-grade-linha-aberta.jpg` · `evidencias/proposta-chip-faturavel.jpg` · `evidencias/proposta-menu-do-periodo.jpg` · `evidencias/proposta-lancamentos-por-dia.jpg` · `evidencias/proposta-timesheet-da-equipe.jpg` · `evidencias/proposta-aprovacoes-fila.jpg` · `evidencias/proposta-revisao-da-semana.jpg` · `evidencias/proposta-revisao-abre-tarefa.jpg` · `evidencias/proposta-linha-apontada.jpg` · `evidencias/proposta-pedir-alteracoes.jpg`

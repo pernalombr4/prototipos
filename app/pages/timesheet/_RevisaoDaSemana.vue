@@ -7,7 +7,6 @@
  * - resumo (registrado contra a jornada, faturável) e a mesma grade da pessoa,
  *   em leitura, com os lançamentos à mostra (horário, nota, faturável);
  * - o nome da tarefa abre a tarefa inteira por cima da revisão;
- * - painel Atividade: o histórico do envio e os comentários.
  * O que o ENSPACE acrescenta:
  * - "Pontos para conferir": dia de trabalho vazio, lançamento sem tarefa,
  *   lançamento editado, horário sobreposto e acima da jornada;
@@ -15,12 +14,21 @@
  *   aparece na grade de quem vai corrigir;
  * - a fila: "1 de N" com anterior e próxima; aprovar leva à próxima semana,
  *   com Desfazer no aviso.
+ * Rodada 8 (o desenho do ClickUp, folgado):
+ * - o topo com as datas em destaque, a pessoa e "enviada em", o status e, à
+ *   direita, as ações e o X que fecha;
+ * - o resumo "Horas de <pessoa>": o total, o tempo registrado contra a jornada
+ *   com a barra e o anel de Faturável e Não faturável;
+ * - o chip Status faturável e o "Ocultar fins de semana" sobre a grade;
+ * - sem o painel Atividade do ClickUp (histórico e comentários): decisão da
+ *   redatora em 2026-11-30, essa parte não se copia.
  */
 import { iniciais } from './mocks'
-import { aprovadorDe, corDaSemana, EU, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
+import { aprovadorDe, corDaSemana, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
 import GradeDaSemana from './_GradeDaSemana.vue'
+import PainelDaTarefa from './_PainelDaTarefa.vue'
 import PedirAlteracoes from './_PedirAlteracoes.vue'
-import { dataDe, somarDias } from './tempo'
+import { dataDe, duracao, somarDias } from './tempo'
 
 const props = defineProps<{ chave: string, fila: string[] }>()
 const emit = defineEmits<{ fechar: [], ir: [chave: string] }>()
@@ -105,49 +113,49 @@ function reabrir() {
   toast.add({ icon: 'i-lucide-lock-open', title: t.value.revisao.reaberta(nome.value) })
 }
 
-/* ---------- atividade ---------- */
-const atividadeAberta = ref(true)
-const comentario = ref('')
-function comentar() {
-  if (!comentario.value.trim()) return
-  ts.comentar(quem.value, seg.value, comentario.value.trim())
-  comentario.value = ''
-}
-const autor = (id: number) => (id === EU ? t.value.revisao.voce : ts.pessoaPorId(id)?.nome ?? '')
-const iconeDoEvento = {
-  enviada: 'i-lucide-send', reenviada: 'i-lucide-send', retirada: 'i-lucide-undo-2', alteracoes: 'i-lucide-message-square-warning',
-  aprovada: 'i-lucide-circle-check', reaberta: 'i-lucide-lock-open', comentario: 'i-lucide-message-circle',
-} as const
-const corDoEvento = { enviada: 'text-info', reenviada: 'text-info', retirada: 'text-muted', alteracoes: 'text-warning', aprovada: 'text-success', reaberta: 'text-muted', comentario: 'text-muted' } as const
-const linhasDoEvento = (a: Record<number, string>) => Object.entries(a).map(([id, nota]) => ({ id: Number(id), nome: ts.nomeDaTarefa(Number(id) || null), nota }))
 
 const ocultarFds = ref(true)
+/* A revisão abre em tela cheia (rodada 8): a tarefa abre por cima dela, num painel da própria revisão. */
+const tarefaAberta = ref<number | null>(null)
+provide('abrirTarefa', (id: number) => (tarefaAberta.value = id))
+
+/* ---------- resumo (rodada 8) ---------- */
+const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === quem.value && l.inicio >= seg.value && l.inicio < fim.value))
+const registrado = computed(() => daSemana.value.reduce((a, l) => a + ts.minutos(l), 0))
+const faturavel = computed(() => daSemana.value.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0))
+const jornada = computed(() => Array.from({ length: 7 }, (_, i) => somarDias(seg.value, i)).reduce((a, d) => a + ts.jornadaNoDia(quem.value, d), 0))
+/** O anel do ClickUp: a fatia faturável sobre o total (circunferência 100). */
+const fatiaFaturavel = computed(() => (registrado.value ? Math.round((faturavel.value / registrado.value) * 100) : 0))
+const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
+const rotuloFaturavel = computed(() => ({ todos: t.value.grade.filtroFaturavel, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[filtroFaturavel.value]))
+const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v => ({
+  label: { todos: t.value.timesheet.todos, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[v],
+  type: 'checkbox' as const, checked: filtroFaturavel.value === v,
+  onUpdateChecked: () => (filtroFaturavel.value = v),
+}))])
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <!-- Topo: quem, quando, status e as ações -->
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <UButton icon="i-lucide-arrow-left" :label="t.revisao.voltar" color="neutral" variant="ghost" size="sm" @click="emit('fechar')" />
-      <USeparator orientation="vertical" class="h-6" />
-      <UAvatar :text="iniciais(nome)" size="md" />
-      <div class="min-w-0">
-        <p class="flex flex-wrap items-center gap-2">
-          <span class="text-base font-semibold text-highlighted">{{ nome }}</span>
-          <span class="text-sm font-medium tabular-nums text-toned">{{ intervalo }}</span>
-          <UBadge
-            :key="status"
-            :label="t.timesheet.statusSemana[status]"
-            :icon="iconeDaSemana[status]"
-            :color="corDaSemana[status]"
-            variant="subtle"
-            class="animate-[entrada_.2s_ease-out]"
-          />
-        </p>
-        <p class="text-xs text-muted">
-          {{ enviada ? t.revisao.enviadaPor(nome, formatoQuando.format(enviada)) : t.revisao.naoEnviada }}
-        </p>
-      </div>
+  <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+    <!-- Topo, como na revisão do ClickUp: datas, pessoa, enviada em, status; à direita, as ações -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-default pb-4">
+      <UIcon name="i-lucide-badge-check" class="size-5 text-muted" />
+      <span class="text-xl font-semibold tabular-nums text-highlighted">{{ intervalo }}</span>
+      <span class="flex min-w-0 items-center gap-2.5">
+        <UAvatar :text="iniciais(nome)" size="md" />
+        <span class="min-w-0">
+          <span class="block truncate text-sm font-medium text-highlighted">{{ nome }}</span>
+          <span class="block text-xs text-muted">{{ enviada ? t.revisao.enviadaPor(nome, formatoQuando.format(enviada)) : t.revisao.naoEnviada }}</span>
+        </span>
+      </span>
+      <UBadge
+        :key="status"
+        :label="t.timesheet.statusSemana[status]"
+        :icon="iconeDaSemana[status]"
+        :color="corDaSemana[status]"
+        variant="subtle"
+        class="animate-[entrada_.2s_ease-out]"
+      />
       <span class="flex-1" />
       <div v-if="posicao >= 0 && fila.length > 1" class="flex items-center gap-2">
         <span class="text-xs tabular-nums text-muted">{{ t.revisao.posicao(posicao + 1, fila.length) }}</span>
@@ -160,28 +168,20 @@ const ocultarFds = ref(true)
           </UTooltip>
         </UFieldGroup>
       </div>
-      <UButton
-        :label="t.revisao.atividade"
-        icon="i-lucide-history"
-        :color="atividadeAberta ? 'primary' : 'neutral'"
-        :variant="atividadeAberta ? 'soft' : 'outline'"
-        size="sm"
-        :aria-pressed="atividadeAberta"
-        :aria-label="atividadeAberta ? t.revisao.ocultarAtividade : t.revisao.mostrarAtividade"
-        @click="atividadeAberta = !atividadeAberta"
-      />
       <template v-if="status === 'enviada'">
         <UButton
           :label="nApontadas ? `${t.aprovacoes.solicitar} (${nApontadas})` : t.aprovacoes.solicitar"
           icon="i-lucide-message-square-warning"
-          color="warning"
+          color="neutral"
           variant="outline"
-          size="sm"
           @click="pedindo = true"
         />
-        <UButton :label="t.aprovacoes.aprovar" icon="i-lucide-check" color="success" size="sm" :loading="aprovando" @click="aprovar" />
+        <UButton :label="t.aprovacoes.aprovar" icon="i-lucide-check" color="success" :loading="aprovando" @click="aprovar" />
       </template>
-      <UButton v-else-if="status === 'aprovada'" :label="t.revisao.reabrir" icon="i-lucide-lock-open" color="neutral" variant="outline" size="sm" @click="reabrir" />
+      <UButton v-else-if="status === 'aprovada'" :label="t.revisao.reabrir" icon="i-lucide-lock-open" color="neutral" variant="outline" @click="reabrir" />
+      <UTooltip :text="t.geral.fechar">
+        <UButton icon="i-lucide-x" color="neutral" variant="ghost" :aria-label="t.geral.fechar" @click="emit('fechar')" />
+      </UTooltip>
     </div>
 
     <UAlert
@@ -194,19 +194,70 @@ const ocultarFds = ref(true)
       class="animate-[entrada_.2s_ease-out]"
     />
 
-    <div class="grid items-start gap-4" :class="atividadeAberta ? 'xl:grid-cols-[minmax(0,1fr)_22rem]' : ''">
-      <div class="flex min-w-0 flex-col gap-4">
+    <div class="flex flex-col gap-5">
+      <div class="flex min-w-0 flex-col gap-5">
+        <!-- Resumo do ClickUp: horas da pessoa, registrado contra a jornada e o anel do faturável -->
+        <div class="grid gap-x-10 gap-y-5 rounded-lg border border-default px-6 py-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
+          <div>
+            <p class="text-sm text-muted">{{ t.grade.horasDe(nome) }}</p>
+            <p class="mt-1 flex flex-wrap items-baseline gap-2">
+              <span class="text-3xl font-semibold tabular-nums text-highlighted">{{ duracao(registrado) }}</span>
+              <span class="text-sm tabular-nums text-muted">({{ intervalo }})</span>
+            </p>
+          </div>
+          <div class="md:border-l md:border-default md:pl-10">
+            <p class="flex items-baseline justify-between gap-3 whitespace-nowrap text-sm">
+              <span class="text-muted">{{ t.grade.tempoRegistrado }}</span>
+              <span class="tabular-nums"><span class="font-semibold text-highlighted">{{ duracao(registrado) }}</span><span class="text-muted"> / {{ duracao(jornada) }}</span></span>
+            </p>
+            <UProgress
+              :model-value="Math.min(registrado, jornada || registrado)"
+              :max="jornada || 1"
+              :color="jornada && registrado > jornada ? 'warning' : registrado >= jornada ? 'success' : 'primary'"
+              size="sm"
+              class="mt-2.5"
+            />
+          </div>
+          <div class="flex items-center gap-4 md:border-l md:border-default md:pl-10">
+            <svg viewBox="0 0 36 36" class="size-16 -rotate-90" role="img" :aria-label="`${t.grade.faturavel} ${duracao(faturavel)}, ${t.grade.naoFaturavel} ${duracao(registrado - faturavel)}`">
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="currentColor" stroke-width="4" class="text-dimmed opacity-30" />
+              <circle
+                v-if="fatiaFaturavel"
+                cx="18"
+                cy="18"
+                r="15.915"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                :stroke-dasharray="`${fatiaFaturavel} ${100 - fatiaFaturavel}`"
+                class="text-success transition-[stroke-dasharray] duration-500"
+              />
+            </svg>
+            <ul class="flex flex-col gap-1.5 text-sm">
+              <li class="flex items-center gap-2">
+                <span class="size-2.5 rounded-full bg-success" />
+                <span class="text-muted">{{ t.grade.faturavel }}</span>
+                <span class="font-medium tabular-nums text-highlighted">{{ duracao(faturavel) }}</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="size-2.5 rounded-full bg-accented" />
+                <span class="text-muted">{{ t.grade.naoFaturavel }}</span>
+                <span class="font-medium tabular-nums text-highlighted">{{ duracao(registrado - faturavel) }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
         <!-- PROPOSTA (rodada 7): o que a revisão aponta sozinha -->
-        <div class="rounded-lg border border-default px-4 py-3">
+        <div class="rounded-lg border border-default px-5 py-4">
           <div class="flex flex-wrap items-center gap-2">
             <UIcon name="i-lucide-scan-search" class="size-4 text-muted" />
             <span class="text-sm font-semibold text-highlighted">{{ t.revisao.pontos }}</span>
             <UBadge v-if="pontos.length" :label="String(pontos.length)" color="warning" variant="subtle" size="sm" />
             <span class="flex-1" />
             <UBadge v-if="nApontadas && status === 'enviada'" :label="t.revisao.apontadas(nApontadas)" icon="i-lucide-message-square-warning" color="warning" variant="outline" size="sm" class="animate-[entrada_.2s_ease-out]" />
-            <USwitch v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" />
           </div>
-          <ul v-if="pontos.length" class="mt-2 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+          <ul v-if="pontos.length" class="mt-2.5 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             <li v-for="(p, i) in pontos" :key="p.tipo" class="flex animate-[entrada_.2s_ease-out_both] items-start gap-2" :style="{ animationDelay: `${i * 40}ms` }">
               <UIcon :name="iconeDoPonto[p.tipo]" class="mt-0.5 size-4 shrink-0 text-warning" />
               <span class="text-toned">{{ ts.descreverPonto(p) }}</span>
@@ -215,6 +266,15 @@ const ocultarFds = ref(true)
           <p v-else class="mt-1.5 flex items-center gap-1.5 text-sm text-success">
             <UIcon name="i-lucide-circle-check" class="size-4" />{{ t.revisao.semPontos }}
           </p>
+        </div>
+
+        <!-- Chips sobre a grade, como no ClickUp -->
+        <div class="-mb-2 flex flex-wrap items-center gap-2">
+          <UDropdownMenu :items="itensFaturavel" :content="{ align: 'start' }">
+            <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" color="neutral" :variant="filtroFaturavel === 'todos' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" />
+          </UDropdownMenu>
+          <span class="flex-1" />
+          <USwitch v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" />
         </div>
 
         <GradeDaSemana
@@ -226,50 +286,16 @@ const ocultarFds = ref(true)
           :editavel="false"
           :apontavel="status === 'enviada'"
           :apontadas="apontadas"
+          :faturavel="filtroFaturavel"
           expandir-tudo
           @apontar="apontar"
           @desapontar="desapontar"
         />
       </div>
 
-      <!-- Painel Atividade, como no ClickUp: o histórico do envio e os comentários -->
-      <aside
-        v-if="atividadeAberta"
-        class="flex animate-[entrada_.2s_ease-out] flex-col overflow-hidden rounded-lg border border-default xl:sticky xl:top-4 xl:max-h-[calc(100vh-14rem)]"
-      >
-        <div class="flex items-center gap-2 border-b border-default px-4 py-3">
-          <UIcon name="i-lucide-history" class="size-4 text-muted" />
-          <span class="text-sm font-semibold text-highlighted">{{ t.revisao.atividade }}</span>
-        </div>
-        <ol class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
-          <li v-if="!historico.length" class="text-sm text-muted">{{ t.revisao.semHistorico }}</li>
-          <li v-for="(ev, i) in historico" :key="`${ev.tipo}-${ev.em.getTime()}-${i}`" class="flex animate-[entrada_.2s_ease-out_both] gap-2.5">
-            <UAvatar :text="iniciais(ts.pessoaPorId(ev.quem)?.nome ?? '')" size="2xs" class="mt-0.5" />
-            <div class="min-w-0 flex-1">
-              <p class="flex items-start gap-1.5 text-sm text-toned">
-                <UIcon :name="iconeDoEvento[ev.tipo]" class="mt-0.5 size-3.5 shrink-0" :class="corDoEvento[ev.tipo]" />
-                <span>{{ t.revisao.evento[ev.tipo](autor(ev.quem)) }}</span>
-              </p>
-              <p class="text-xs tabular-nums text-muted">{{ formatoQuando.format(ev.em) }}</p>
-              <p v-if="ev.texto" class="mt-1.5 whitespace-pre-line rounded-md bg-elevated px-2.5 py-2 text-sm text-default">{{ ev.texto }}</p>
-              <ul v-if="ev.apontamentos" class="mt-1.5 flex flex-col gap-1 text-xs">
-                <li v-for="a in linhasDoEvento(ev.apontamentos)" :key="a.id" class="flex items-start gap-1.5">
-                  <UIcon name="i-lucide-message-square-warning" class="mt-px size-3.5 shrink-0 text-warning" />
-                  <span class="text-toned"><span class="font-medium text-highlighted" :class="a.id ? '' : 'italic'">{{ a.nome }}</span>: {{ a.nota }}</span>
-                </li>
-              </ul>
-            </div>
-          </li>
-        </ol>
-        <form class="flex flex-col gap-2 border-t border-default px-4 py-3" @submit.prevent="comentar">
-          <UTextarea v-model="comentario" :rows="2" autoresize :placeholder="t.revisao.comentarPlaceholder" class="w-full" @keydown.enter.ctrl="comentar" />
-          <div class="flex justify-end">
-            <UButton type="submit" :label="t.revisao.comentar" icon="i-lucide-send" size="xs" :disabled="!comentario.trim()" />
-          </div>
-        </form>
-      </aside>
     </div>
 
+    <PainelDaTarefa :tarefa-id="tarefaAberta" @fechar="tarefaAberta = null" />
     <PedirAlteracoes v-model:open="pedindo" :nome="nome" :apontadas="rascunho" @remover="desapontar" @confirmar="pedirAlteracoes" />
 
     <UModal v-model:open="modalApontar" :title="t.revisao.apontarTitulo" :description="apontando !== null ? t.revisao.apontarDescricao(ts.nomeDaTarefa(apontando || null)) : ''" :ui="{ content: 'sm:max-w-md' }">

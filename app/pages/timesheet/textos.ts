@@ -113,6 +113,14 @@ export interface Textos {
       comentario: (nome: string) => string
     }
   }
+  grade: {
+    tarefaLocal: string, lancamentosN: Plural, faturavel: string, naoFaturavel: string, semItem: string
+    filtroFaturavel: string, faturaveis: string, naoFaturaveis: string, concluidas: string, ocultarConcluidas: string
+    ordem: string, ordens: { adicao: string, nome: string, tempo: string }
+    irParaAtual: string, periodoDoTipo: string, descricao: string, inicio: string, fim: string, tempoRegistrado: string
+    adicionarLancamento: string, pessoas: (n: number) => string, horasDe: (nome: string) => string
+    capacidade: string, semComentarios: string, aprovacoesTitulo: string, mostrarDia: (dia: string) => string
+  }
   config: {
     titulo: string, jornada: string, jornadaDescricao: string, padrao: string, excecoes: string, adicionarExcecao: string
     aprovacao: string, aprovacaoDescricao: string, prazo: string, aprovador: string, semAprovador: string, horasPorDia: string
@@ -317,6 +325,15 @@ const pt: Textos = {
       reaberta: nome => `${nome} reabriu a semana para edição.`,
       comentario: nome => `${nome} comentou.`,
     },
+  },
+  grade: {
+    tarefaLocal: 'Tarefa / Item', lancamentosN: n => (n === 1 ? '1 lançamento' : `${n} lançamentos`), faturavel: 'Faturável', naoFaturavel: 'Não faturável', semItem: 'Sem item',
+    filtroFaturavel: 'Status faturável', faturaveis: 'Somente faturáveis', naoFaturaveis: 'Somente não faturáveis', concluidas: 'Tarefas concluídas', ocultarConcluidas: 'Ocultar tarefas concluídas',
+    ordem: 'Ordenar', ordens: { adicao: 'Data de adição', nome: 'Nome da tarefa', tempo: 'Tempo registrado' },
+    irParaAtual: 'Ir para o período atual', periodoDoTipo: 'Tipo de período', descricao: 'Descrição', inicio: 'Início', fim: 'Fim', tempoRegistrado: 'Tempo registrado',
+    adicionarLancamento: 'Adicionar lançamento', pessoas: n => `Pessoas (${n})`, horasDe: nome => `Horas de ${nome}`,
+    capacidade: 'Jornada', semComentarios: 'Nenhum comentário nesta semana. Escreva abaixo para registrar uma observação.', aprovacoesTitulo: 'Aprovações do timesheet',
+    mostrarDia: dia => `Mostrar ou ocultar os lançamentos de ${dia}`,
   },
   config: {
     titulo: 'Configurações do timesheet', jornada: 'Jornada de trabalho',
@@ -540,6 +557,15 @@ const en: Textos = {
       comentario: nome => `${nome} commented.`,
     },
   },
+  grade: {
+    tarefaLocal: 'Task / Item', lancamentosN: n => (n === 1 ? '1 entry' : `${n} entries`), faturavel: 'Billable', naoFaturavel: 'Non-billable', semItem: 'No item',
+    filtroFaturavel: 'Billable status', faturaveis: 'Billable only', naoFaturaveis: 'Non-billable only', concluidas: 'Completed tasks', ocultarConcluidas: 'Hide completed tasks',
+    ordem: 'Sort', ordens: { adicao: 'Date added', nome: 'Task name', tempo: 'Time tracked' },
+    irParaAtual: 'Go to the current period', periodoDoTipo: 'Period type', descricao: 'Description', inicio: 'Start', fim: 'End', tempoRegistrado: 'Time tracked',
+    adicionarLancamento: 'Add entry', pessoas: n => `People (${n})`, horasDe: nome => `${nome}'s hours`,
+    capacidade: 'Schedule', semComentarios: 'No comments on this week. Write below to record a note.', aprovacoesTitulo: 'Timesheet approvals',
+    mostrarDia: dia => `Show or hide the entries of ${dia}`,
+  },
   config: {
     titulo: 'Timesheet settings', jornada: 'Work schedule',
     jornadaDescricao: 'Expected hours per day. The daily goal, the Schedule column and approvals use these values.',
@@ -761,6 +787,15 @@ const es: Textos = {
       reaberta: nome => `${nome} reabrió la semana para edición.`,
       comentario: nome => `${nome} comentó.`,
     },
+  },
+  grade: {
+    tarefaLocal: 'Tarea / Ítem', lancamentosN: n => (n === 1 ? '1 registro' : `${n} registros`), faturavel: 'Facturable', naoFaturavel: 'No facturable', semItem: 'Sin ítem',
+    filtroFaturavel: 'Estado facturable', faturaveis: 'Solo facturables', naoFaturaveis: 'Solo no facturables', concluidas: 'Tareas completadas', ocultarConcluidas: 'Ocultar tareas completadas',
+    ordem: 'Ordenar', ordens: { adicao: 'Fecha de adición', nome: 'Nombre de la tarea', tempo: 'Tiempo registrado' },
+    irParaAtual: 'Ir al período actual', periodoDoTipo: 'Tipo de período', descricao: 'Descripción', inicio: 'Inicio', fim: 'Fin', tempoRegistrado: 'Tiempo registrado',
+    adicionarLancamento: 'Agregar registro', pessoas: n => `Personas (${n})`, horasDe: nome => `Horas de ${nome}`,
+    capacidade: 'Jornada', semComentarios: 'No hay comentarios en esta semana. Escriba abajo para registrar una observación.', aprovacoesTitulo: 'Aprobaciones del timesheet',
+    mostrarDia: dia => `Mostrar u ocultar los registros de ${dia}`,
   },
   config: {
     titulo: 'Configuración del timesheet', jornada: 'Jornada de trabajo',

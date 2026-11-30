@@ -11,6 +11,10 @@
  * contra a jornada, faturável e, acréscimo do ENSPACE, os pontos para conferir.
  * A linha abre a página de revisão (_RevisaoDaSemana.vue). Ações na 1ª coluna,
  * no menu vertical; seleção em lote para aprovar várias de uma vez.
+ *
+ * Rodada 8 (o desenho do ClickUp): título grande, sub-abas sublinhadas com a
+ * contagem, filtros em chip (pessoa e semana) e colunas separadas como as do
+ * ClickUp: Registrado, Jornada, Faturável e Acima da jornada.
  */
 import type { StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
@@ -59,7 +63,17 @@ const semanas = computed(() => [
   { value: 'todas', label: t.value.revisao.todasAsSemanas },
   ...[...new Set(todas.value.map(x => paraInputData(x.seg)))].map(d => ({ value: d, label: intervalo(dataDe(d, '00:00')) })),
 ])
-const daSemana = computed(() => todas.value.filter(x => semana.value === 'todas' || paraInputData(x.seg) === semana.value))
+const rotuloSemana = computed(() => semanas.value.find(x => x.value === semana.value)?.label ?? '')
+const itensSemana = computed(() => [semanas.value.map(x => ({ label: x.label, type: 'checkbox' as const, checked: semana.value === x.value, onUpdateChecked: () => (semana.value = x.value) }))])
+/* Rodada 8: o chip Pessoa, como o "Proprietário da planilha de horas" do ClickUp */
+const quemFiltro = ref<number[]>([])
+const itensPessoa = computed(() => [escopo.value.map(p => ({
+  label: p.nome, type: 'checkbox' as const, checked: quemFiltro.value.includes(p.id),
+  onUpdateChecked: (v: boolean) => (quemFiltro.value = v ? [...quemFiltro.value, p.id] : quemFiltro.value.filter(x => x !== p.id)),
+  onSelect: (e: Event) => e.preventDefault(),
+}))])
+const rotuloPessoa = computed(() => (quemFiltro.value.length === 1 ? ts.pessoaPorId(quemFiltro.value[0]!)?.nome ?? '' : quemFiltro.value.length ? `${t.value.timesheet.pessoa} (${quemFiltro.value.length})` : t.value.timesheet.pessoa))
+const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || paraInputData(x.seg) === semana.value) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
 const quantas = (f: Filtro) => daSemana.value.filter(x => alvo[f].includes(x.status)).length
 const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: `${t.value.aprovacoes[f]} (${quantas(f)})` })))
 const linhas = computed(() => daSemana.value.filter(x => alvo[filtro.value].includes(x.status)))
@@ -71,7 +85,7 @@ watch(() => ts.fase.value, () => (aberta.value = null))
 
 /* ---------- seleção e aprovação em lote ---------- */
 const selecionadas = ref<string[]>([])
-watch([filtro, semana], () => (selecionadas.value = []))
+watch([filtro, semana, quemFiltro], () => (selecionadas.value = []))
 watch(fila, f => (selecionadas.value = selecionadas.value.filter(k => f.includes(k))))
 const selecionaveis = computed(() => linhas.value.filter(x => x.status === 'enviada').map(x => x.chave))
 const todasMarcadas = computed({
@@ -119,20 +133,37 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
 </script>
 
 <template>
-  <RevisaoDaSemana
-    v-if="aberta"
-    :key="aberta"
-    :chave="aberta"
-    :fila="fila"
-    class="animate-[entrada_.25s_ease-out]"
-    @fechar="aberta = null"
-    @ir="(k) => (aberta = k)"
-  />
-
-  <div v-else class="flex flex-col gap-3">
+  <div class="flex flex-col gap-4">
+    <!-- Rodada 8: a revisão abre em tela cheia, como no ClickUp, para a grade e a Atividade caberem folgadas -->
+    <UModal
+      :open="!!aberta"
+      fullscreen
+      :title="t.revisao.revisar"
+      :ui="{ content: 'overflow-y-auto' }"
+      :content="{ onOpenAutoFocus: (e: Event) => e.preventDefault() }"
+      @update:open="(v: boolean) => { if (!v) aberta = null }"
+    >
+      <template #content>
+        <RevisaoDaSemana
+          v-if="aberta"
+          :key="aberta"
+          :chave="aberta"
+          :fila="fila"
+          class="animate-[entrada_.25s_ease-out]"
+          @fechar="aberta = null"
+          @ir="(k) => (aberta = k)"
+        />
+      </template>
+    </UModal>
+    <h2 class="text-2xl font-semibold text-highlighted">{{ t.grade.aprovacoesTitulo }}</h2>
+    <UTabs v-model="filtro" :items="filtros" :content="false" variant="link" class="-mt-1 border-b border-default" :ui="{ list: 'border-0' }" />
     <div class="flex flex-wrap items-center gap-2">
-      <UTabs v-model="filtro" :items="filtros" :content="false" variant="pill" size="xs" class="w-fit" />
-      <USelect v-model="semana" :items="semanas" icon="i-lucide-calendar-range" size="sm" class="w-52" :aria-label="t.revisao.semana" />
+      <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
+        <UButton :label="rotuloPessoa" icon="i-lucide-user" color="neutral" :variant="quemFiltro.length ? 'soft' : 'outline'" size="xs" class="rounded-full px-2.5" />
+      </UDropdownMenu>
+      <UDropdownMenu :items="itensSemana" :content="{ align: 'start' }" :ui="{ content: 'max-h-80' }">
+        <UButton :label="semana === 'todas' ? t.revisao.semana : rotuloSemana" icon="i-lucide-calendar-range" color="neutral" :variant="semana === 'todas' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" />
+      </UDropdownMenu>
       <span class="flex-1" />
       <UButton
         v-if="selecionadas.length"
@@ -145,112 +176,117 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       />
     </div>
 
-    <div class="overflow-x-auto rounded-lg border border-default">
-      <table class="w-full min-w-[56rem] text-sm">
-        <thead class="bg-elevated/50 text-xs text-muted">
-          <tr>
-            <th class="w-20 px-3 py-2 text-left font-medium">
-              <span class="flex items-center gap-2">
-                <UCheckbox v-if="selecionaveis.length" v-model="todasMarcadas" :aria-label="t.revisao.selecionarTodas" />
-                <span class="sr-only">{{ t.revisao.acoes }}</span>
-              </span>
-            </th>
-            <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.pessoa }}</th>
-            <th class="px-3 py-2 text-left font-medium">{{ t.revisao.enviadaEm }}</th>
-            <th class="px-3 py-2 text-right font-medium">{{ t.aprovacoes.registrado }} / {{ t.aprovacoes.jornada }}</th>
-            <th class="px-3 py-2 text-right font-medium">{{ t.aprovacoes.faturavel }}</th>
-            <th class="px-3 py-2 text-left font-medium">{{ t.revisao.pontos }}</th>
-            <th v-if="filtro === 'todas'" class="px-3 py-2 text-left font-medium">{{ t.timesheet.semana }}</th>
-            <th class="px-3 py-2" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="!linhas.length">
-            <td :colspan="filtro === 'todas' ? 8 : 7" class="px-3 py-10">
-              <UEmpty
-                :icon="filtro === 'revisar' ? 'i-lucide-circle-check' : 'i-lucide-inbox'"
-                :title="filtro === 'revisar' ? t.revisao.filaVazia : t.aprovacoes.nenhuma"
-                variant="naked"
-                size="sm"
-              />
-            </td>
-          </tr>
-          <tr
-            v-for="(x, i) in linhas"
-            :key="x.chave"
-            class="group animate-[entrada_.2s_ease-out_both] cursor-pointer border-t border-default transition-colors hover:bg-elevated/40"
-            :class="selecionadas.includes(x.chave) ? 'bg-primary/5' : ''"
-            :style="{ animationDelay: `${i * 30}ms` }"
-            tabindex="0"
-            @click="aberta = x.chave"
-            @keydown.enter="aberta = x.chave"
-          >
-            <!-- Ações primeiro (seleção e menu vertical) -->
-            <td class="px-3 py-2" @click.stop>
-              <span class="flex items-center gap-1.5">
-                <UCheckbox
-                  v-if="x.status === 'enviada'"
-                  :model-value="selecionadas.includes(x.chave)"
-                  :aria-label="t.revisao.selecionar(x.nome)"
-                  @update:model-value="(v) => marcar(x.chave, v)"
-                />
-                <span v-else-if="selecionaveis.length" class="w-4" />
-                <UDropdownMenu :items="acoes(x)" :content="{ align: 'start' }">
-                  <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.revisao.acoes" />
-                </UDropdownMenu>
-              </span>
-            </td>
-            <td class="px-3 py-2">
-              <span class="flex items-center gap-2.5">
-                <UAvatar :text="iniciais(x.nome)" size="xs" />
-                <span class="min-w-0">
-                  <span class="block max-w-64 truncate font-medium text-highlighted">{{ x.nome }}</span>
-                  <span class="block text-xs tabular-nums text-muted">{{ intervalo(x.seg) }}</span>
+    <div class="overflow-hidden rounded-lg border border-default">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[64rem] text-sm">
+          <thead>
+            <tr class="border-b border-default text-xs text-muted">
+              <th class="w-20 px-3 py-3 text-left font-normal">
+                <span class="flex items-center gap-2">
+                  <UCheckbox v-if="selecionaveis.length" v-model="todasMarcadas" :aria-label="t.revisao.selecionarTodas" />
+                  <span class="sr-only">{{ t.revisao.acoes }}</span>
                 </span>
-              </span>
-            </td>
-            <td class="whitespace-nowrap px-3 py-2 tabular-nums" :class="x.enviadaEm ? 'text-toned' : 'text-dimmed'">{{ x.enviadaEm ? formatoQuando.format(x.enviadaEm) : '-' }}</td>
-            <td class="px-3 py-2 text-right">
-              <span class="tabular-nums" :class="x.registrado > x.jornada ? 'font-medium text-warning' : 'text-highlighted'">{{ duracao(x.registrado) }}</span>
-              <span class="tabular-nums text-muted"> / {{ duracao(x.jornada) }}</span>
-              <UProgress
-                :model-value="Math.min(x.registrado, x.jornada)"
-                :max="x.jornada || 1"
-                :color="x.registrado > x.jornada ? 'warning' : x.registrado >= x.jornada ? 'success' : 'primary'"
-                size="2xs"
-                class="ml-auto mt-1 w-24"
-              />
-            </td>
-            <td class="px-3 py-2 text-right tabular-nums text-muted">{{ duracao(x.faturavel) }}</td>
-            <td class="px-3 py-2">
-              <UTooltip v-if="x.pontos.length" :ui="{ content: 'h-auto max-w-80 py-1.5' }">
-                <UBadge :label="String(x.pontos.length)" icon="i-lucide-scan-search" color="warning" variant="subtle" size="sm" />
-                <template #content>
-                  <ul class="flex flex-col gap-1 text-xs">
-                    <li v-for="p in x.pontos" :key="p.tipo" class="flex items-start gap-1.5">
-                      <UIcon :name="iconeDoPonto[p.tipo]" class="mt-px size-3.5 shrink-0" />{{ ts.descreverPonto(p) }}
-                    </li>
-                  </ul>
-                </template>
-              </UTooltip>
-              <span v-else class="text-dimmed">-</span>
-            </td>
-            <td v-if="filtro === 'todas'" class="px-3 py-2">
-              <UBadge :label="t.timesheet.statusSemana[x.status]" :icon="iconeDaSemana[x.status]" :color="corDaSemana[x.status]" variant="subtle" size="sm" />
-            </td>
-            <td class="px-3 py-2 text-right">
-              <UButton
-                :label="x.status === 'enviada' ? t.revisao.revisar : t.envios.abrir"
-                trailing-icon="i-lucide-arrow-right"
-                color="neutral"
-                variant="outline"
-                size="xs"
-                @click.stop="aberta = x.chave"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.timesheet.pessoa }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.revisao.enviadaEm }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.registrado }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.jornada }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.faturavel }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.acima }}</th>
+              <th class="px-3 py-3 text-left font-normal">{{ t.revisao.pontos }}</th>
+              <th v-if="filtro === 'todas'" class="px-3 py-3 text-left font-normal">{{ t.timesheet.semana }}</th>
+              <th class="px-3 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!linhas.length">
+              <td :colspan="filtro === 'todas' ? 10 : 9" class="px-3 py-12">
+                <UEmpty
+                  :icon="filtro === 'revisar' ? 'i-lucide-circle-check' : 'i-lucide-inbox'"
+                  :title="filtro === 'revisar' ? t.revisao.filaVazia : t.aprovacoes.nenhuma"
+                  variant="naked"
+                  size="sm"
+                />
+              </td>
+            </tr>
+            <tr
+              v-for="(x, i) in linhas"
+              :key="x.chave"
+              class="group animate-[entrada_.2s_ease-out_both] cursor-pointer border-b border-default transition-colors last:border-b-0 hover:bg-elevated/30"
+              :class="selecionadas.includes(x.chave) ? 'bg-primary/5' : ''"
+              :style="{ animationDelay: `${i * 30}ms` }"
+              tabindex="0"
+              @click="aberta = x.chave"
+              @keydown.enter="aberta = x.chave"
+            >
+              <!-- Ações primeiro (seleção e menu vertical) -->
+              <td class="px-3 py-3" @click.stop>
+                <span class="flex items-center gap-1.5">
+                  <UCheckbox
+                    v-if="x.status === 'enviada'"
+                    :model-value="selecionadas.includes(x.chave)"
+                    :aria-label="t.revisao.selecionar(x.nome)"
+                    @update:model-value="(v) => marcar(x.chave, v)"
+                  />
+                  <span v-else-if="selecionaveis.length" class="w-4" />
+                  <UDropdownMenu :items="acoes(x)" :content="{ align: 'start' }">
+                    <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.revisao.acoes" />
+                  </UDropdownMenu>
+                </span>
+              </td>
+              <td class="px-3 py-3">
+                <span class="flex items-center gap-2.5">
+                  <UAvatar :text="iniciais(x.nome)" size="sm" />
+                  <span class="min-w-0">
+                    <span class="block max-w-64 truncate font-medium text-highlighted">{{ x.nome }}</span>
+                    <span class="block text-xs tabular-nums text-muted">{{ intervalo(x.seg) }}</span>
+                  </span>
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 tabular-nums" :class="x.enviadaEm ? 'text-toned' : 'text-dimmed'">{{ x.enviadaEm ? formatoQuando.format(x.enviadaEm) : '-' }}</td>
+              <td class="px-3 py-3">
+                <span class="block font-semibold tabular-nums text-highlighted">{{ duracao(x.registrado) }}</span>
+                <UProgress
+                  :model-value="Math.min(x.registrado, x.jornada)"
+                  :max="x.jornada || 1"
+                  :color="x.registrado > x.jornada ? 'warning' : x.registrado >= x.jornada ? 'success' : 'primary'"
+                  size="2xs"
+                  class="mt-1 w-24"
+                />
+              </td>
+              <td class="px-3 py-3 tabular-nums text-toned">{{ duracao(x.jornada) }}</td>
+              <td class="px-3 py-3 tabular-nums text-toned">{{ duracao(x.faturavel) }}</td>
+              <td class="px-3 py-3 tabular-nums" :class="x.registrado > x.jornada ? 'font-medium text-warning' : 'text-dimmed'">{{ x.registrado > x.jornada ? duracao(x.registrado - x.jornada) : '-' }}</td>
+              <td class="px-3 py-3">
+                <UTooltip v-if="x.pontos.length" :ui="{ content: 'h-auto max-w-80 py-1.5' }">
+                  <UBadge :label="String(x.pontos.length)" icon="i-lucide-scan-search" color="warning" variant="subtle" size="sm" />
+                  <template #content>
+                    <ul class="flex flex-col gap-1 text-xs">
+                      <li v-for="p in x.pontos" :key="p.tipo" class="flex items-start gap-1.5">
+                        <UIcon :name="iconeDoPonto[p.tipo]" class="mt-px size-3.5 shrink-0" />{{ ts.descreverPonto(p) }}
+                      </li>
+                    </ul>
+                  </template>
+                </UTooltip>
+                <span v-else class="text-dimmed">-</span>
+              </td>
+              <td v-if="filtro === 'todas'" class="px-3 py-3">
+                <UBadge :label="t.timesheet.statusSemana[x.status]" :icon="iconeDaSemana[x.status]" :color="corDaSemana[x.status]" variant="subtle" size="sm" />
+              </td>
+              <td class="px-3 py-3 text-right">
+                <UButton
+                  :label="x.status === 'enviada' ? t.revisao.revisar : t.envios.abrir"
+                  trailing-icon="i-lucide-arrow-right"
+                  color="neutral"
+                  variant="outline"
+                  size="xs"
+                  @click.stop="aberta = x.chave"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <PedirAlteracoes v-model:open="pedindo" :nome="pedindoDe?.nome ?? ''" :apontadas="{}" @confirmar="pedirAlteracoes" />

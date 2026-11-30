@@ -17,6 +17,16 @@
  *   ou de quem eu abro na equipe; semana passada também pode ser enviada;
  * - "Meus envios" lista as suas semanas com o status; a semana devolvida vira
  *   aviso no topo, com o motivo do aprovador e o atalho para abri-la.
+ * Rodada 8 (o desenho do ClickUp, folgado):
+ * - a barra de abas no topo, com o nome da página à esquerda e Configurações à direita;
+ * - o período em letra grande, com as setas antes e o menu do tipo de período no
+ *   próprio rótulo;
+ * - a linha de chips (Status faturável, Ocultar tarefas concluídas, Ordenar), o
+ *   "Ocultar fins de semana" e o seletor Grade | Lançamentos à direita;
+ * - Lançamentos agrupados por dia, com o total do dia sobre a jornada e
+ *   "+ Adicionar lançamento" no fim de cada dia;
+ * - a equipe com "Pessoas (n)", a jornada embaixo do nome, "Abrir" e cada dia
+ *   numa caixa cinza com a barra.
  */
 import type { Lancamento, StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
@@ -26,6 +36,7 @@ import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoD
 import Aprovacoes from './_Aprovacoes.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
+import type { OrdemDaGrade } from './_GradeDaSemana.vue'
 import GradeDaSemana from './_GradeDaSemana.vue'
 import MeusEnvios from './_MeusEnvios.vue'
 
@@ -37,9 +48,9 @@ const toast = useToast()
 const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovador === EU))
 const aba = ref<'meu' | 'equipe' | 'aprovacoes'>('meu')
 const abas = computed(() => [
-  { value: 'meu', label: t.value.timesheet.abas.meu, icon: 'i-lucide-user' },
-  { value: 'equipe', label: t.value.timesheet.abas.equipe, icon: 'i-lucide-users' },
-  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes', label: t.value.timesheet.abas.aprovacoes, icon: 'i-lucide-badge-check' }] : []),
+  { value: 'meu', label: t.value.timesheet.abas.meu },
+  { value: 'equipe', label: t.value.timesheet.abas.equipe },
+  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes', label: t.value.timesheet.abas.aprovacoes }] : []),
 ])
 watch(() => ts.fase.value, () => { if (aba.value === 'aprovacoes' && !ts.faseAte('fase3')) aba.value = 'meu' })
 
@@ -80,7 +91,6 @@ function mover(n: number) {
       ? somarDias(r, 7 * n)
       : tipo.value === 'mes' ? somarMeses(r, n) : new Date(r.getFullYear() + n, 0, 1)
 }
-const rotuloAtual = computed(() => ({ dia: t.value.periodo.hoje, semana: t.value.timesheet.estaSemana, mes: t.value.periodo.esteMes, ano: t.value.periodo.esteAno, intervalo: '' }[tipo.value]))
 const rotuloDoPeriodo = computed(() => {
   const { inicio, fim } = faixa.value
   const loc = t.value.locale
@@ -96,6 +106,17 @@ function abrirColuna(c: Coluna) {
   tipoEscolhido.value = c.tipo === 'mes' ? 'mes' : c.tipo === 'semana' ? 'semana' : 'dia'
 }
 const ocultarFds = ref(true)
+/* Rodada 8: o tipo de período mora no menu do próprio rótulo, como no ClickUp */
+const periodoAberto = ref(false)
+function escolherTipo(v: TipoDePeriodo) {
+  tipoEscolhido.value = v
+  if (v !== 'intervalo') periodoAberto.value = false
+}
+function irParaAtual() {
+  if (tipoEscolhido.value === 'intervalo') tipoEscolhido.value = 'semana'
+  referencia.value = hojeDia.value
+  periodoAberto.value = false
+}
 const chaveDoPeriodo = computed(() => `${faixa.value.inicio.getTime()}-${faixa.value.fim.getTime()}`)
 
 /* ---------- meu ---------- */
@@ -138,13 +159,44 @@ function abrirSemana(d: Date) {
 }
 const formatoCurto = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
 
-/* ---------- lista de lançamentos ---------- */
+/* ---------- chips (rodada 8) ---------- */
 const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
-const listaDaSemana = computed(() => ts.lancamentos.value
-  .filter(l => l.quem === EU && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim)
-  .filter(l => filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel)
-  .sort((a, b) => b.inicio.getTime() - a.inicio.getTime()))
+const ocultarConcluidas = ref(false)
+const ordem = ref<OrdemDaGrade>('adicao')
+const passaNoFiltro = (l: Lancamento) => filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel
+const rotuloFaturavel = computed(() => ({ todos: t.value.grade.filtroFaturavel, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[filtroFaturavel.value]))
+const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v => ({
+  label: { todos: t.value.timesheet.todos, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[v],
+  type: 'checkbox' as const, checked: filtroFaturavel.value === v,
+  onUpdateChecked: () => (filtroFaturavel.value = v),
+}))])
+const itensOrdem = computed(() => [(['adicao', 'nome', 'tempo'] as const).map(v => ({
+  label: t.value.grade.ordens[v], type: 'checkbox' as const, checked: ordem.value === v,
+  onUpdateChecked: () => (ordem.value = v),
+}))])
+
+/* ---------- lista de lançamentos, agrupada por dia como no ClickUp ---------- */
+const diasDaLista = computed(() => {
+  const ls = ts.lancamentos.value.filter(l => l.quem === EU && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim && passaNoFiltro(l))
+  return diasEntre(faixa.value.inicio, faixa.value.fim)
+    .map((dia) => {
+      const doDia = ls.filter(l => mesmoDia(l.inicio, dia)).sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
+      return { dia, lancamentos: doDia, total: doDia.reduce((a, l) => a + ts.minutos(l), 0), meta: metaNoDia(EU, dia) }
+    })
+    .filter(g => g.lancamentos.length || mesmoDia(g.dia, hojeDia.value))
+})
+const diasFechados = ref<number[]>([])
+const alternarDia = (d: Date) => (diasFechados.value = diasFechados.value.includes(d.getTime()) ? diasFechados.value.filter(x => x !== d.getTime()) : [...diasFechados.value, d.getTime()])
+const adicionandoEm = ref<number | null>(null)
+const travadoNoDia = (d: Date) => ts.faseAte('fase3') && !ts.ehOwner.value && ts.semanaTravada(EU, d)
+const iconeDaTarefa = { pending: 'i-lucide-circle-dashed', working: 'i-lucide-circle-dot', blocked: 'i-lucide-circle-slash', completed: 'i-lucide-circle-check' } as const
+const corDaTarefa = { pending: 'text-dimmed', working: 'text-info', blocked: 'text-error', completed: 'text-success' } as const
+const localDa = (id: number | null) => {
+  const x = id ? ts.tarefaPorId(id) : null
+  return x ? (x.itemNome ?? (x.node_execution ? 'Spaceflow' : t.value.grade.semItem)) : ''
+}
 const formatoDia = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit' }))
+const formatoDiaLongo = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: 'numeric', month: 'short' }))
 const formatoHora = computed(() => new Intl.DateTimeFormat(t.value.locale, { hour: '2-digit', minute: '2-digit' }))
 const editando = ref<Lancamento | null>(null)
 const modalEdicao = computed({ get: () => !!editando.value, set: (v) => { if (!v) editando.value = null } })
@@ -154,13 +206,20 @@ const pessoaAberta = ref<number | null>(null)
 watch(aba, () => (pessoaAberta.value = null))
 const colunas = computed(() => colunasDoPeriodo(faixa.value.inicio, faixa.value.fim, ocultarFds.value))
 const rotuloDe = (c: Coluna, i: number) => rotuloDaColuna(c, colunas.value.slice(0, i).filter(x => x.tipo === c.tipo).length, t.value.locale, t.value.dias, t.value.periodo.semanaCurta)
+/** A jornada do dia; antes da fase 3, 8h nos dias úteis (a capacidade padrão do ClickUp). */
+const metaNoDia = (quem: number, d: Date) => (ts.faseAte('fase3') ? ts.jornadaNoDia(quem, d) : [0, 6].includes(d.getDay()) ? 0 : 480)
+const metaNaColuna = (quem: number, c: Coluna) => diasEntre(c.inicio, c.fim).reduce((a, d) => a + metaNoDia(quem, d), 0)
+const fds = (c: Coluna) => c.tipo === 'dia' && [0, 6].includes(c.inicio.getDay())
+const ehHoje = (c: Coluna) => naColuna(hojeDia.value, c)
+/** Concluídas e ordem só mexem na grade. */
+const gradeNaTela = computed(() => (aba.value === 'meu' && modo.value === 'grade') || (aba.value === 'equipe' && !!pessoaAberta.value))
 const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map((p) => {
-  const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim)
-  const porDia = colunas.value.map(c => ls.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0))
+  const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim && passaNoFiltro(l))
+  const porDia = colunas.value.map(c => ({ min: ls.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0), meta: metaNaColuna(p.id, c) }))
   return {
     ...p, porDia,
     total: ls.reduce((a, l) => a + ts.minutos(l), 0),
-    jornada: diasEntre(faixa.value.inicio, faixa.value.fim).reduce((a, d) => a + ts.jornadaNoDia(p.id, d), 0),
+    jornada: diasEntre(faixa.value.inicio, faixa.value.fim).reduce((a, d) => a + metaNoDia(p.id, d), 0),
     timer: ts.timerDe(p.id),
     status: ts.statusDa(p.id, segunda.value),
   }
@@ -175,74 +234,138 @@ const configAberta = ref(false)
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8">
-      <!-- Título e ações -->
-      <div class="flex flex-wrap items-center gap-3">
-        <UIcon name="i-lucide-timer" class="size-6 text-primary" />
-        <h1 class="text-xl font-semibold text-highlighted">{{ t.timesheet.titulo }}</h1>
+    <!-- A barra de abas do ClickUp: nome da página, abas e Configurações -->
+    <div class="sticky top-0 z-10 border-b border-default bg-default">
+      <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:px-8">
+        <span class="flex items-center gap-2 py-3 text-sm font-semibold text-highlighted">
+          <UIcon name="i-lucide-timer" class="size-4.5 text-primary" />{{ t.timesheet.titulo }}
+        </span>
+        <USeparator orientation="vertical" class="h-5" />
+        <UTabs v-model="aba" :items="abas" :content="false" variant="link" :ui="{ list: 'border-0', trigger: 'py-3.5' }" />
         <span class="flex-1" />
-        <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="outline" size="sm" @click="enviosAbertos = true" />
-        <UButton :label="t.timesheet.exportar" icon="i-lucide-file-down" color="neutral" variant="outline" size="sm" @click="exportar" />
-        <UButton v-if="ts.faseAte('fase3') && ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="outline" size="sm" @click="configAberta = true" />
+        <span class="flex items-center gap-2 py-2">
+          <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="soft" size="sm" @click="enviosAbertos = true" />
+          <UButton :label="t.timesheet.exportar" icon="i-lucide-file-down" color="neutral" variant="soft" size="sm" @click="exportar" />
+          <UButton v-if="ts.faseAte('fase3') && ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="soft" size="sm" @click="configAberta = true" />
+        </span>
+      </div>
+    </div>
+
+    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Período: as setas, o rótulo grande e o menu do tipo de período (rodadas 5 e 8) -->
+      <!-- Rodada 7: em Aprovações, o período vira filtro da lista (como no ClickUp) -->
+      <div v-if="aba !== 'aprovacoes'" class="flex flex-wrap items-center gap-1">
+        <template v-if="tipo !== 'intervalo'">
+          <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
+          <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
+        </template>
+        <UPopover v-model:open="periodoAberto" :content="{ align: 'start', sideOffset: 6 }">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            trailing-icon="i-lucide-chevron-down"
+            :aria-label="`${t.grade.periodoDoTipo}: ${rotuloDoPeriodo}`"
+            class="px-2 text-xl font-semibold tabular-nums text-highlighted"
+          >
+            {{ rotuloDoPeriodo }}
+          </UButton>
+          <template #content>
+            <div class="flex w-72 flex-col gap-0.5 p-2">
+              <span class="px-2 pb-1 pt-0.5 text-xs font-medium text-muted">{{ t.grade.periodoDoTipo }}</span>
+              <UButton
+                v-for="x in tipos"
+                :key="x.value"
+                :label="x.label"
+                color="neutral"
+                :variant="tipoEscolhido === x.value ? 'soft' : 'ghost'"
+                :trailing-icon="tipoEscolhido === x.value ? 'i-lucide-check' : undefined"
+                block
+                class="justify-between"
+                @click="escolherTipo(x.value)"
+              />
+              <div v-if="tipoEscolhido === 'intervalo'" class="grid animate-[entrada_.2s_ease-out] grid-cols-2 gap-2 px-1 pt-1.5">
+                <UFormField :label="t.periodo.de" size="xs">
+                  <UInput v-model="intervaloDe" type="date" :max="intervaloAte" size="sm" class="w-full" />
+                </UFormField>
+                <UFormField :label="t.periodo.ate" size="xs">
+                  <UInput v-model="intervaloAte" type="date" :min="intervaloDe" size="sm" class="w-full" />
+                </UFormField>
+              </div>
+              <USeparator class="my-1.5" />
+              <UButton :label="t.grade.irParaAtual" icon="i-lucide-calendar-check" color="neutral" variant="outline" size="sm" block :disabled="ehPeriodoAtual && tipoEscolhido !== 'intervalo'" @click="irParaAtual" />
+            </div>
+          </template>
+        </UPopover>
+        <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
+        <UBadge
+          v-if="mostrarStatus"
+          :key="`${quemDaVez}-${statusDaVez}-${segunda.getTime()}`"
+          :label="t.timesheet.statusSemana[statusDaVez]"
+          :icon="iconeDaSemana[statusDaVez]"
+          :color="corDaSemana[statusDaVez]"
+          variant="subtle"
+          class="ml-1 animate-[entrada_.2s_ease-out]"
+        />
+        <span class="flex-1" />
+        <!-- Fase 3: envio da semana -->
+        <template v-if="aba === 'meu' && ts.faseAte('fase3') && podeEnviar">
+          <UButton v-if="minhaSemana === 'enviada'" :label="t.timesheet.retirarEnvio" icon="i-lucide-undo-2" color="neutral" variant="outline" @click="retirarEnvio" />
+          <UTooltip v-else-if="minhaSemana !== 'aprovada'" :text="t.timesheet.timerRodandoNaoEnvia" :disabled="!timerRodando">
+            <UButton
+              :label="minhaSemana === 'alteracoes' ? t.timesheet.reenviar : t.timesheet.enviar"
+              icon="i-lucide-send"
+              :aria-disabled="timerRodando ? 'true' : undefined"
+              :class="timerRodando ? 'cursor-not-allowed opacity-60' : ''"
+              @click="enviarSemana"
+            />
+          </UTooltip>
+        </template>
       </div>
 
-      <UTabs v-model="aba" :items="abas" :content="false" variant="link" size="sm" class="border-b border-default" />
-
-      <!-- Período (rodada 5): Dia, Semana, Mês, Ano ou Intervalo personalizado -->
-      <!-- Rodada 7: em Aprovações, o período vira filtro da lista (como no ClickUp) -->
-      <div v-if="aba !== 'aprovacoes'" class="flex flex-wrap items-center gap-2">
-        <USelect
-          v-model="tipoEscolhido"
-          :items="tipos"
-          icon="i-lucide-calendar-range"
-          size="sm"
-          class="w-52"
-          :aria-label="t.periodo.tipo"
-        />
-        <UFieldGroup v-if="tipo === 'intervalo'" size="sm">
-          <UInput v-model="intervaloDe" type="date" :max="intervaloAte" :aria-label="t.periodo.de" class="w-40" />
-          <UInput v-model="intervaloAte" type="date" :min="intervaloDe" :aria-label="t.periodo.ate" class="w-40" />
-        </UFieldGroup>
-        <template v-else>
-          <UFieldGroup size="sm">
-            <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
-            <UButton :label="rotuloAtual" color="neutral" variant="outline" :disabled="ehPeriodoAtual" @click="referencia = hojeDia" />
-            <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
-          </UFieldGroup>
-          <span class="text-sm font-medium tabular-nums text-highlighted">{{ rotuloDoPeriodo }}</span>
-          <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
-          <UBadge
-            v-if="mostrarStatus"
-            :key="`${quemDaVez}-${statusDaVez}-${segunda.getTime()}`"
-            :label="t.timesheet.statusSemana[statusDaVez]"
-            :icon="iconeDaSemana[statusDaVez]"
-            :color="corDaSemana[statusDaVez]"
-            variant="subtle"
-            class="animate-[entrada_.2s_ease-out]"
+      <!-- Chips de filtro, como no ClickUp; à direita, fins de semana e Grade | Lançamentos -->
+      <div v-if="aba !== 'aprovacoes' && (aba === 'meu' || ts.podeVerEquipe.value)" class="-mt-1 flex flex-wrap items-center gap-2">
+        <UDropdownMenu :items="itensFaturavel" :content="{ align: 'start' }">
+          <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" color="neutral" :variant="filtroFaturavel === 'todos' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" />
+        </UDropdownMenu>
+        <template v-if="gradeNaTela">
+          <UButton
+            :label="t.grade.ocultarConcluidas"
+            :icon="ocultarConcluidas ? 'i-lucide-eye-off' : 'i-lucide-circle-check'"
+            color="neutral"
+            :variant="ocultarConcluidas ? 'soft' : 'outline'"
+            size="xs"
+            class="rounded-full px-2.5"
+            :aria-pressed="ocultarConcluidas"
+            @click="ocultarConcluidas = !ocultarConcluidas"
           />
+          <UDropdownMenu :items="itensOrdem" :content="{ align: 'start' }">
+            <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-up-down" color="neutral" :variant="ordem === 'adicao' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
+          </UDropdownMenu>
         </template>
-        <USwitch v-if="tipo !== 'dia' && colunas.every(c => c.tipo === 'dia')" v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" class="ml-2" />
         <span class="flex-1" />
-        <template v-if="aba === 'meu'">
-          <UFieldGroup size="sm">
-            <UButton icon="i-lucide-grid-3x3" :label="t.timesheet.grade" :color="modo === 'grade' ? 'primary' : 'neutral'" :variant="modo === 'grade' ? 'soft' : 'outline'" @click="modo = 'grade'" />
-            <UButton icon="i-lucide-list" :label="t.timesheet.lancamentos" :color="modo === 'lista' ? 'primary' : 'neutral'" :variant="modo === 'lista' ? 'soft' : 'outline'" @click="modo = 'lista'" />
-          </UFieldGroup>
-          <!-- Fase 3: envio da semana -->
-          <template v-if="ts.faseAte('fase3') && podeEnviar">
-            <UButton v-if="minhaSemana === 'enviada'" :label="t.timesheet.retirarEnvio" icon="i-lucide-undo-2" color="neutral" variant="outline" size="sm" @click="retirarEnvio" />
-            <UTooltip v-else-if="minhaSemana !== 'aprovada'" :text="t.timesheet.timerRodandoNaoEnvia" :disabled="!timerRodando">
-              <UButton
-                :label="minhaSemana === 'alteracoes' ? t.timesheet.reenviar : t.timesheet.enviar"
-                icon="i-lucide-send"
-                size="sm"
-                :aria-disabled="timerRodando ? 'true' : undefined"
-                :class="timerRodando ? 'cursor-not-allowed opacity-60' : ''"
-                @click="enviarSemana"
-              />
-            </UTooltip>
-          </template>
-        </template>
+        <USwitch v-if="tipo !== 'dia' && colunas.every(c => c.tipo === 'dia')" v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" />
+        <div v-if="aba === 'meu'" class="ml-2 flex rounded-md bg-elevated p-0.5" role="group">
+          <UButton
+            icon="i-lucide-sheet"
+            :label="t.timesheet.grade"
+            color="neutral"
+            :variant="modo === 'grade' ? 'outline' : 'ghost'"
+            size="xs"
+            :class="modo === 'grade' ? 'bg-default' : 'text-muted'"
+            :aria-pressed="modo === 'grade'"
+            @click="modo = 'grade'"
+          />
+          <UButton
+            icon="i-lucide-list"
+            :label="t.timesheet.lancamentos"
+            color="neutral"
+            :variant="modo === 'lista' ? 'outline' : 'ghost'"
+            size="xs"
+            :class="modo === 'lista' ? 'bg-default' : 'text-muted'"
+            :aria-pressed="modo === 'lista'"
+            @click="modo = 'lista'"
+          />
+        </div>
       </div>
 
       <!-- MEU TIMESHEET -->
@@ -272,56 +395,135 @@ const configAberta = ref(false)
           :description="motivoDaSemana ? t.timesheet.motivoDe(meuAprovador, motivoDaSemana) : avisoDaSemana"
           class="animate-[entrada_.2s_ease-out]"
         />
-        <GradeDaSemana v-if="modo === 'grade'" :key="`g-${chaveDoPeriodo}`" :quem="EU" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podeRegistrarAlgo.value" class="animate-[entrada_.25s_ease-out]" @abrir="abrirColuna" />
-        <div v-else class="flex animate-[entrada_.25s_ease-out] flex-col gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-muted">{{ t.timesheet.faturavel }}</span>
-            <UTabs
-              v-model="filtroFaturavel"
-              :items="[{ value: 'todos', label: t.timesheet.todos }, { value: 'sim', label: t.timesheet.sim }, { value: 'nao', label: t.timesheet.nao }]"
-              :content="false"
-              variant="pill"
-              size="xs"
-            />
-          </div>
-          <div class="overflow-x-auto rounded-lg border border-default">
-            <table class="w-full min-w-[46rem] text-sm">
-              <thead class="bg-elevated/50 text-xs text-muted">
-                <tr>
-                  <th class="w-8" />
-                  <th class="px-3 py-2 text-left font-medium">{{ t.form.data }}</th>
-                  <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.colunas.horario }}</th>
-                  <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.colunas.tarefa }}</th>
-                  <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.colunas.nota }}</th>
-                  <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.colunas.origem }}</th>
-                  <th class="px-3 py-2 text-right font-medium">{{ t.timesheet.colunas.duracao }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-if="!listaDaSemana.length"><td colspan="7" class="px-3 py-8 text-center text-sm text-muted">{{ t.timesheet.vazioTitulo }}</td></tr>
-                <tr v-for="l in listaDaSemana" :key="l.id" class="border-t border-default hover:bg-elevated/40">
-                  <td class="pl-1">
-                    <UDropdownMenu
-                      v-if="ts.podeEditar(l)"
-                      :items="[[{ label: t.geral.editar, icon: 'i-lucide-pencil', onSelect: () => (editando = l) }, { label: t.geral.excluir, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => ts.excluir(l.id) }]]"
-                    >
-                      <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.campo.acoesDoLancamento" />
-                    </UDropdownMenu>
-                  </td>
-                  <td class="whitespace-nowrap px-3 py-2 text-toned">{{ formatoDia.format(l.inicio) }}</td>
-                  <td class="whitespace-nowrap px-3 py-2 tabular-nums text-muted">{{ formatoHora.format(l.inicio) }}-{{ formatoHora.format(l.fim) }}</td>
-                  <td class="max-w-72 truncate px-3 py-2" :class="l.tarefa ? 'text-highlighted' : 'italic text-muted'">{{ ts.nomeDaTarefa(l.tarefa) }}</td>
-                  <td class="max-w-56 truncate px-3 py-2 text-muted">
-                    <UIcon v-if="l.faturavel" name="i-lucide-circle-dollar-sign" class="mr-1 size-3.5 align-[-2px] text-success" :aria-label="t.form.faturavel" />{{ l.nota }}
-                  </td>
-                  <td class="whitespace-nowrap px-3 py-2 text-xs text-muted">
-                    <UIcon :name="l.editado ? 'i-lucide-pencil-line' : l.origem === 'timer' ? 'i-lucide-timer' : 'i-lucide-keyboard'" class="mr-1 size-3.5 align-[-2px]" />{{ l.editado ? t.campo.origem.editado : t.campo.origem[l.origem] }}
-                  </td>
-                  <td class="px-3 py-2 text-right font-medium tabular-nums text-highlighted">{{ duracao(ts.minutos(l)) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <GradeDaSemana
+          v-if="modo === 'grade'"
+          :key="`g-${chaveDoPeriodo}`"
+          :quem="EU"
+          :inicio="faixa.inicio"
+          :fim="faixa.fim"
+          :ocultar-fds="ocultarFds"
+          :editavel="ts.podeRegistrarAlgo.value"
+          :faturavel="filtroFaturavel"
+          :ocultar-concluidas="ocultarConcluidas"
+          :ordem="ordem"
+          class="animate-[entrada_.25s_ease-out]"
+          @abrir="abrirColuna"
+        />
+
+        <!-- Lançamentos por dia, como as "entradas de tempo" do ClickUp -->
+        <div v-else class="flex animate-[entrada_.25s_ease-out] flex-col gap-7">
+          <UEmpty v-if="!diasDaLista.length" icon="i-lucide-list" :title="t.timesheet.vazioTitulo" :description="t.timesheet.vazioDescricao" variant="naked" class="py-12" />
+          <section v-for="g in diasDaLista" :key="g.dia.getTime()" class="flex flex-col gap-2.5">
+            <div class="flex items-end gap-3">
+              <button
+                type="button"
+                class="-ml-1 flex items-center gap-1.5 rounded px-1 text-sm font-semibold text-highlighted transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+                :aria-expanded="!diasFechados.includes(g.dia.getTime())"
+                :aria-label="t.grade.mostrarDia(formatoDiaLongo.format(g.dia))"
+                @click="alternarDia(g.dia)"
+              >
+                <UIcon name="i-lucide-chevron-down" class="size-4 text-muted transition-transform duration-200" :class="diasFechados.includes(g.dia.getTime()) ? '-rotate-90' : ''" />
+                <span class="inline-block first-letter:uppercase">{{ formatoDiaLongo.format(g.dia) }}</span>
+                <UBadge v-if="mesmoDia(g.dia, hojeDia)" :label="t.geral.hoje" color="neutral" variant="soft" size="sm" class="ml-1" />
+              </button>
+              <span class="flex-1" />
+              <span class="flex w-40 flex-col items-end gap-1.5">
+                <span class="text-sm tabular-nums"><span class="font-semibold text-highlighted">{{ duracao(g.total) }}</span><span v-if="g.meta" class="text-muted"> / {{ duracao(g.meta) }}</span></span>
+                <UProgress :model-value="Math.min(g.total, g.meta || g.total)" :max="g.meta || 1" :color="g.meta && g.total > g.meta ? 'warning' : 'primary'" size="2xs" class="w-full" />
+              </span>
+            </div>
+            <div v-show="!diasFechados.includes(g.dia.getTime())" class="overflow-hidden rounded-lg border border-default">
+              <div class="overflow-x-auto">
+                <table class="w-full min-w-[56rem] table-fixed text-sm">
+                  <colgroup>
+                    <col class="w-11">
+                    <col class="w-[32%]">
+                    <col>
+                    <col class="w-24">
+                    <col class="w-24">
+                    <col class="w-6">
+                    <col class="w-24">
+                    <col class="w-40">
+                  </colgroup>
+                  <thead>
+                    <tr class="border-b border-default text-xs text-muted">
+                      <th />
+                      <th class="px-3 py-2.5 text-left font-normal">{{ t.timesheet.colunas.tarefa }}</th>
+                      <th class="px-3 py-2.5 text-left font-normal">{{ t.grade.descricao }}</th>
+                      <th class="px-3 py-2.5 text-center font-normal">{{ t.grade.faturavel }}</th>
+                      <th class="px-3 py-2.5 text-right font-normal">{{ t.grade.inicio }}</th>
+                      <th />
+                      <th class="px-3 py-2.5 text-left font-normal">{{ t.grade.fim }}</th>
+                      <th class="px-4 py-2.5 text-right font-normal">{{ t.grade.tempoRegistrado }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-if="!g.lancamentos.length"><td colspan="8" class="px-4 py-5 text-center text-sm text-muted">{{ t.campo.nenhum }}</td></tr>
+                    <tr v-for="l in g.lancamentos" :key="l.id" class="group border-b border-default transition-colors last:border-b-0 hover:bg-elevated/30">
+                      <td class="pl-2">
+                        <UDropdownMenu
+                          v-if="ts.podeEditar(l)"
+                          :items="[[{ label: t.geral.editar, icon: 'i-lucide-pencil', onSelect: () => (editando = l) }, { label: t.geral.excluir, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => ts.excluir(l.id) }]]"
+                          :content="{ align: 'start' }"
+                        >
+                          <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.campo.acoesDoLancamento" class="opacity-60 group-hover:opacity-100" />
+                        </UDropdownMenu>
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <span class="flex min-w-0 items-center gap-2.5">
+                          <UTooltip :text="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]">
+                            <UIcon :name="l.editado ? 'i-lucide-pencil-line' : l.origem === 'timer' ? 'i-lucide-timer' : 'i-lucide-clock'" class="size-4 shrink-0 text-muted" :aria-label="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]" />
+                          </UTooltip>
+                          <span class="min-w-0">
+                            <span class="block truncate" :class="l.tarefa ? 'font-medium text-highlighted' : 'italic text-muted'">{{ ts.nomeDaTarefa(l.tarefa) }}</span>
+                            <span v-if="l.tarefa && ts.tarefaPorId(l.tarefa)" class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted">
+                              <UIcon :name="iconeDaTarefa[ts.tarefaPorId(l.tarefa)!.status as keyof typeof iconeDaTarefa]" class="size-3.5 shrink-0" :class="corDaTarefa[ts.tarefaPorId(l.tarefa)!.status as keyof typeof corDaTarefa]" />
+                              <span class="shrink-0">{{ t.status[ts.tarefaPorId(l.tarefa)!.status as keyof typeof t.status] }}</span>
+                              <span class="truncate">· {{ localDa(l.tarefa) }}</span>
+                            </span>
+                          </span>
+                        </span>
+                      </td>
+                      <td class="truncate px-3 py-2.5" :class="l.nota ? 'text-toned' : 'text-dimmed'">{{ l.nota || '-' }}</td>
+                      <td class="px-3 py-2.5">
+                        <UTooltip :text="l.faturavel ? t.grade.faturavel : t.grade.naoFaturavel">
+                          <span class="mx-auto grid size-7 place-items-center rounded-full" :class="l.faturavel ? 'bg-success/15 text-success' : 'bg-elevated text-dimmed'">
+                            <UIcon name="i-lucide-dollar-sign" class="size-4" :aria-label="l.faturavel ? t.grade.faturavel : t.grade.naoFaturavel" />
+                          </span>
+                        </UTooltip>
+                      </td>
+                      <td class="px-3 py-2.5 text-right tabular-nums text-toned">{{ formatoHora.format(l.inicio) }}</td>
+                      <td class="text-center text-dimmed">-</td>
+                      <td class="px-3 py-2.5 tabular-nums text-toned">{{ formatoHora.format(l.fim) }}</td>
+                      <td class="px-4 py-2.5 text-right font-medium tabular-nums text-highlighted">{{ duracao(ts.minutos(l)) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div v-if="ts.podeRegistrarAlgo.value && !travadoNoDia(g.dia)" class="border-t border-default px-3 py-2.5">
+                <UPopover
+                  :open="adicionandoEm === g.dia.getTime()"
+                  :content="{ align: 'start', sideOffset: 6, collisionPadding: 8 }"
+                  :ui="{ content: 'w-[24rem] max-w-[calc(100vw-1rem)]' }"
+                  @update:open="(v: boolean) => (adicionandoEm = v ? g.dia.getTime() : null)"
+                >
+                  <UButton :label="t.grade.adicionarLancamento" icon="i-lucide-plus" color="neutral" variant="outline" size="xs" />
+                  <template #content>
+                    <div class="flex max-h-[min(var(--reka-popover-content-available-height,80vh),40rem)] flex-col overflow-y-auto">
+                      <div class="flex items-center gap-2 border-b border-default px-4 py-3">
+                        <UIcon name="i-lucide-clock-plus" class="size-4 text-primary" />
+                        <span class="text-sm font-semibold text-highlighted">{{ t.timesheet.novoLancamento }}</span>
+                        <span class="text-xs text-muted">· {{ formatoDiaLongo.format(g.dia) }}</span>
+                      </div>
+                      <div class="p-4">
+                        <FormularioDeTempo :key="g.dia.getTime()" :data-inicial="g.dia" :quem-inicial="EU" @salvo="adicionandoEm = null" />
+                      </div>
+                    </div>
+                  </template>
+                </UPopover>
+              </div>
+            </div>
+          </section>
         </div>
       </template>
 
@@ -336,51 +538,100 @@ const configAberta = ref(false)
           class="animate-[entrada_.25s_ease-out] py-14"
         />
         <template v-else-if="pessoaAberta">
-          <div class="flex animate-[entrada_.2s_ease-out] items-center gap-2">
-            <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="ghost" size="sm" @click="pessoaAberta = null" />
-            <span class="text-sm font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
+          <div class="flex animate-[entrada_.2s_ease-out] items-center gap-3">
+            <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="outline" size="sm" @click="pessoaAberta = null" />
+            <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
+            <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
           </div>
-          <GradeDaSemana :key="`p-${pessoaAberta}-${chaveDoPeriodo}`" :quem="pessoaAberta" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podePorOutros.value" @abrir="abrirColuna" />
+          <GradeDaSemana
+            :key="`p-${pessoaAberta}-${chaveDoPeriodo}`"
+            :quem="pessoaAberta"
+            :inicio="faixa.inicio"
+            :fim="faixa.fim"
+            :ocultar-fds="ocultarFds"
+            :editavel="ts.podePorOutros.value"
+            :faturavel="filtroFaturavel"
+            :ocultar-concluidas="ocultarConcluidas"
+            :ordem="ordem"
+            @abrir="abrirColuna"
+          />
         </template>
-        <div v-else class="animate-[entrada_.25s_ease-out] overflow-x-auto rounded-lg border border-default">
-          <table class="w-full min-w-[46rem] text-sm">
-            <thead class="bg-elevated/50 text-xs text-muted">
-              <tr>
-                <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.pessoa }}</th>
-                <th v-for="(c, ci) in colunas" :key="c.inicio.getTime()" class="px-2 py-2 text-center font-medium">
-                  <span class="block uppercase">{{ rotuloDe(c, ci).cima }}</span><span class="block text-[11px] font-normal tabular-nums">{{ rotuloDe(c, ci).baixo }}</span>
-                </th>
-                <th class="px-3 py-2 text-right font-medium">{{ t.timesheet.total }}</th>
-                <th v-if="ts.faseAte('fase3')" class="px-3 py-2 text-right font-medium">{{ t.timesheet.jornada }}</th>
-                <th v-if="ts.faseAte('fase3') && tipo === 'semana'" class="px-3 py-2 text-left font-medium">{{ t.timesheet.semana }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(p, i) in equipe"
-                :key="p.id"
-                class="animate-[entrada_.2s_ease-out_both] cursor-pointer border-t border-default transition-colors hover:bg-elevated/40"
-                :style="{ animationDelay: `${i * 30}ms` }"
-                tabindex="0"
-                @click="pessoaAberta = p.id"
-                @keydown.enter="pessoaAberta = p.id"
-              >
-                <td class="px-3 py-2">
-                  <span class="flex items-center gap-2">
-                    <UAvatar :text="iniciais(p.nome)" size="2xs" />
-                    <span class="max-w-56 truncate text-highlighted">{{ p.nome }}</span>
-                    <UTooltip v-if="p.timer" :text="`${t.timesheet.rodandoAgora}: ${ts.nomeDaTarefa(p.timer.tarefa)}`">
-                      <span class="size-1.5 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" :aria-label="t.timesheet.rodandoAgora" />
-                    </UTooltip>
-                  </span>
-                </td>
-                <td v-for="(m, j) in p.porDia" :key="j" class="px-2 py-2 text-center tabular-nums" :class="m ? 'text-highlighted' : 'text-dimmed'">{{ m ? duracao(m) : '-' }}</td>
-                <td class="px-3 py-2 text-right font-semibold tabular-nums" :class="ts.faseAte('fase3') && p.total > p.jornada ? 'text-warning' : 'text-highlighted'">{{ duracao(p.total) }}</td>
-                <td v-if="ts.faseAte('fase3')" class="px-3 py-2 text-right tabular-nums text-muted">{{ duracao(p.jornada) }}</td>
-                <td v-if="ts.faseAte('fase3') && tipo === 'semana'" class="px-3 py-2"><UBadge :label="t.timesheet.statusSemana[p.status]" :color="corDaSemana[p.status]" variant="subtle" size="sm" /></td>
-              </tr>
-            </tbody>
-          </table>
+
+        <!-- "Todas as planilhas de horas" do ClickUp: pessoa, jornada, Abrir e cada dia numa caixa cinza -->
+        <div v-else class="animate-[entrada_.25s_ease-out] overflow-hidden rounded-lg border border-default">
+          <div class="overflow-x-auto">
+            <table class="w-full table-fixed border-collapse text-sm" :style="{ minWidth: `${Math.max(48, 24 + colunas.length * 7.5)}rem` }">
+              <colgroup>
+                <col class="w-[30%]">
+                <col v-for="c in colunas" :key="c.inicio.getTime()">
+                <col class="w-36">
+              </colgroup>
+              <thead>
+                <tr class="border-b border-default">
+                  <th class="px-4 py-3 text-left text-sm font-normal text-toned">{{ t.grade.pessoas(equipe.length) }}</th>
+                  <th
+                    v-for="(c, ci) in colunas"
+                    :key="c.inicio.getTime()"
+                    class="relative border-l border-default px-2 py-3 text-center text-xs font-normal"
+                    :class="[fds(c) ? 'bg-elevated/60' : '', ehHoje(c) ? 'font-medium text-highlighted' : 'text-muted']"
+                  >
+                    <span v-if="ehHoje(c)" class="absolute inset-x-0 top-0 h-0.5 bg-inverted" />
+                    <span v-if="c.tipo === 'dia'" class="capitalize">{{ formatoDia.format(c.inicio) }}</span>
+                    <span v-else class="uppercase">{{ rotuloDe(c, ci).cima }} {{ rotuloDe(c, ci).baixo }}</span>
+                  </th>
+                  <th class="border-l border-default px-2 py-3 text-center text-xs font-normal text-muted">{{ t.timesheet.total }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(p, i) in equipe"
+                  :key="p.id"
+                  class="group animate-[entrada_.2s_ease-out_both] cursor-pointer border-b border-default transition-colors last:border-b-0 hover:bg-elevated/30"
+                  :style="{ animationDelay: `${i * 30}ms` }"
+                  tabindex="0"
+                  @click="pessoaAberta = p.id"
+                  @keydown.enter="pessoaAberta = p.id"
+                >
+                  <td class="px-4 py-2.5">
+                    <span class="flex min-w-0 items-center gap-2.5">
+                      <UAvatar :text="iniciais(p.nome)" size="sm" />
+                      <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-1.5">
+                          <span class="truncate font-medium text-highlighted">{{ p.nome }}</span>
+                          <UTooltip v-if="p.timer" :text="`${t.timesheet.rodandoAgora}: ${ts.nomeDaTarefa(p.timer.tarefa)}`">
+                            <span class="size-1.5 shrink-0 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" :aria-label="t.timesheet.rodandoAgora" />
+                          </UTooltip>
+                        </span>
+                        <span class="block text-xs tabular-nums text-muted">{{ duracao(p.jornada) }}</span>
+                      </span>
+                      <UBadge
+                        v-if="ts.faseAte('fase3') && tipo === 'semana'"
+                        :label="t.timesheet.statusSemana[p.status]"
+                        :icon="iconeDaSemana[p.status]"
+                        :color="corDaSemana[p.status]"
+                        variant="subtle"
+                        size="sm"
+                        class="shrink-0"
+                      />
+                      <UButton :label="t.timesheet.abrir" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="xs" class="shrink-0" @click.stop="pessoaAberta = p.id" />
+                    </span>
+                  </td>
+                  <td v-for="(d, j) in p.porDia" :key="j" class="border-l border-default p-1.5" :class="fds(colunas[j]!) ? 'bg-elevated/60' : ''">
+                    <span class="flex flex-col items-center gap-1.5 rounded-md bg-elevated/70 px-2 pb-1.5 pt-2 transition-colors group-hover:bg-elevated">
+                      <span class="tabular-nums" :class="d.min ? 'font-medium text-highlighted' : 'text-muted'">{{ d.min ? duracao(d.min) : '0h' }}</span>
+                      <UProgress :model-value="Math.min(d.min, d.meta || d.min)" :max="d.meta || 1" :color="d.meta && d.min > d.meta ? 'warning' : 'primary'" size="2xs" class="w-full" />
+                    </span>
+                  </td>
+                  <td class="border-l border-default p-1.5">
+                    <span class="flex flex-col items-center gap-1.5 rounded-md bg-elevated/70 px-2 pb-1.5 pt-2 transition-colors group-hover:bg-elevated">
+                      <span class="font-semibold tabular-nums" :class="p.jornada && p.total > p.jornada ? 'text-warning' : 'text-highlighted'">{{ duracao(p.total) }}</span>
+                      <UProgress :model-value="Math.min(p.total, p.jornada || p.total)" :max="p.jornada || 1" :color="p.jornada && p.total > p.jornada ? 'warning' : 'primary'" size="2xs" class="w-full" />
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </template>
 
