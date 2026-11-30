@@ -142,3 +142,37 @@ Nenhum. O limite de altura do painel usa a variável que o Reka (base do Nuxt UI
 ### Ver
 
 `https://pernalombr4.github.io/prototipos/timesheet` · `evidencias/proposta-tarefa-sem-tempo.jpg` · `evidencias/proposta-popover-em-tela-pequena.jpg` · `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-configuracao-da-aprovacao.jpg`
+
+## Rodada 3 · 2026-11-30
+
+- **Pedido (literal):** "perceba que o front da tarefa ta meio "quebrado" com esse campo novo, e ele ta numa posiçao aleatoria no formulario da tarefa. melhore a ux disso reposicionando os campos e escolhendo melhor a largura pra eles. foque na largura dos campos definida no enspace (modo de definir) nesse formulario hoje e como ja estao hoje tambem. talvez de pra reaproveitar."
+
+### Como o produto define a largura hoje
+
+- Cada campo do modelo da tarefa declara `width` numa grade de 12 colunas: `'12'` ocupa a linha, `'6'` ocupa metade. Dois campos seguidos com `'6'` dividem a linha a partir da tela média.
+- No formulário de detalhes da tarefa rápida: Nome `'12'`, Descrição `'12'`, Responsável `'12'`, Colaboradores `'12'`, Prioridade `'12'`. Vencimento e Prazo final (`'6'` cada) ficam num bloco próprio, "Datas".
+- A casca do protótipo estava errada: Responsável e Colaboradores lado a lado e a Prioridade estreita. Agora segue o develop.
+
+### Mudou
+
+- **Prioridade e Tempo registrado dividem a linha**, as 2 com `width: '6'`. Usa a mesma regra da grade, sem largura nova: o campo de tempo entra no modelo como os outros. A Prioridade passa de `'12'` para `'6'`.
+- **O campo de tempo tem cara de campo:** ocupa a coluna inteira, com a altura da Prioridade (28px). À esquerda, "▶ Iniciar" (ou "■ Parar" com o timer rodando). À direita, o total (ou "Nenhum tempo registrado"), o número de lançamentos e a seta que abre o painel.
+- Em tela estreita, as 2 colunas viram 1.
+- Na célula da tabela, o campo continua compacto, como estava.
+
+### Fronteira
+
+Muda: a linha de Prioridade e Tempo registrado e o desenho do campo de tempo no formulário. Não muda: Nome, Descrição, Responsável, Colaboradores e Datas, iguais ao develop.
+
+### Descartado
+
+- **Tempo no bloco Datas.** Ficaria sozinho numa linha de 2 colunas, com metade vazia.
+- **Responsável e Colaboradores lado a lado.** O develop usa a linha inteira; a casca volta ao que é.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-tarefa-sem-tempo.jpg` · `evidencias/proposta-campo-na-tarefa.jpg`

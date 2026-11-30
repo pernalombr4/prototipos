@@ -75,10 +75,42 @@ const tamanho = computed(() => (props.compacto ? 'xs' : 'sm'))
 </script>
 
 <template>
-  <div class="inline-flex" @click.stop>
+  <div :class="compacto ? 'inline-flex' : 'flex w-full'" @click.stop>
     <UPopover v-model:open="aberto" :content="{ align: 'start', sideOffset: 6, collisionPadding: 8 }" :ui="{ content: 'flex w-[26rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }">
       <template #anchor>
-        <UFieldGroup :size="tamanho">
+        <!-- No formulário da tarefa: campo da largura da coluna, com a mesma altura dos outros -->
+        <UFieldGroup v-if="!compacto" size="sm" class="w-full">
+          <UTooltip :text="pode ? (rodandoAqui ? t.timer.parar : t.timer.iniciar) : t.campo.semPermissao">
+            <UButton
+              :icon="rodandoAqui ? 'i-lucide-square' : 'i-lucide-play'"
+              :label="rodandoAqui ? t.campo.parar : t.campo.iniciar"
+              :color="rodandoAqui ? 'primary' : 'neutral'"
+              :variant="rodandoAqui ? 'solid' : 'outline'"
+              :aria-label="rodandoAqui ? t.timer.parar : t.timer.iniciar"
+              :aria-disabled="pode ? undefined : 'true'"
+              class="shrink-0"
+              :class="pode ? '' : 'cursor-not-allowed opacity-60'"
+              @click="alternar"
+            />
+          </UTooltip>
+          <UButton
+            color="neutral"
+            variant="outline"
+            trailing-icon="i-lucide-chevron-down"
+            :aria-label="`${t.campo.abrirLancamentos}: ${duracao(total)}`"
+            :aria-expanded="aberto"
+            class="min-w-0 flex-1 tabular-nums"
+            :ui="{ trailingIcon: 'text-dimmed' }"
+            @click="aberto = true"
+          >
+            <span v-if="rodandoAqui && meu" class="font-mono font-semibold text-primary">{{ relogio(ts.decorrido(meu)) }}</span>
+            <span v-else-if="total >= 0.5" class="font-semibold text-highlighted">{{ duracao(total) }}</span>
+            <span v-else class="truncate font-normal text-dimmed">{{ t.campo.semTempo }}</span>
+            <span class="flex-1" />
+            <span v-if="quantos" class="shrink-0 text-xs font-normal text-muted">{{ t.campo.registros(quantos) }}</span>
+          </UButton>
+        </UFieldGroup>
+        <UFieldGroup v-else :size="tamanho">
           <UTooltip :text="pode ? (rodandoAqui ? t.timer.parar : t.timer.iniciar) : t.campo.semPermissao">
             <UButton
               :icon="rodandoAqui ? 'i-lucide-square' : 'i-lucide-play'"

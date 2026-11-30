@@ -8,7 +8,9 @@
  * alterações, Guardar progresso e Concluir tarefa.
  *
  * O que muda (PROPOSTA):
- * 1. o campo "Tempo registrado", depois de Prioridade;
+ * 1. o campo "Tempo registrado" divide a linha com Prioridade (as duas com
+ *    width '6' na grade de 12 colunas que o formulário do produto já usa);
+ *    Responsável e Colaboradores voltam à linha inteira, como no develop;
  * 2. a tarefa concluída (dependência, card à parte): hoje, as tarefas do
  *    Spaceflow concluídas mostram só "Esta tarefa já foi concluída." e não
  *    deixam ver o que foi preenchido. A proposta abre em modo leitura, com o
@@ -148,36 +150,38 @@ const palavras = computed(() => {
                     <p class="border-t border-default px-2.5 py-1 text-right text-xs text-dimmed">{{ t.painel.palavras(palavras.p, palavras.c) }}</p>
                   </div>
                 </UFormField>
-                <div class="grid grid-cols-2 gap-4">
-                  <UFormField :label="t.painel.responsavel" size="sm">
-                    <div class="flex h-8 items-center gap-2 rounded-md border border-default px-2" :class="concluida ? 'opacity-75' : ''">
-                      <UAvatar v-if="responsavel" :text="iniciais(responsavel.nome)" size="2xs" />
-                      <span class="truncate text-sm">{{ responsavel?.nome ?? t.painel.selecione }}</span>
-                    </div>
-                  </UFormField>
-                  <UFormField :label="t.painel.colaboradores" size="sm">
-                    <div class="flex h-8 items-center gap-2 rounded-md border border-default px-2" :class="concluida ? 'opacity-75' : ''">
-                      <UAvatarGroup v-if="colaboradores.length" size="2xs" :max="3">
-                        <UAvatar v-for="c in colaboradores" :key="c!.id" :text="iniciais(c!.nome)" :alt="c!.nome" />
-                      </UAvatarGroup>
-                      <span class="truncate text-sm" :class="colaboradores.length ? '' : 'text-dimmed'">{{ colaboradores.length ? colaboradores.map(c => c!.nome.split(' ')[0]).join(', ') : t.painel.selecione }}</span>
-                    </div>
-                  </UFormField>
-                </div>
-                <UFormField :label="t.painel.prioridade" size="sm">
-                  <USelect :model-value="tarefa.priority" :items="prioridades" size="sm" class="w-60" :disabled="concluida" />
+                <!-- Responsável e Colaboradores: width '12' no modelo, linha inteira (como no develop) -->
+                <UFormField :label="t.painel.responsavel" size="sm">
+                  <div class="flex h-8 items-center gap-2 rounded-md border border-default px-2" :class="concluida ? 'opacity-75' : ''">
+                    <UAvatar v-if="responsavel" :text="iniciais(responsavel.nome)" size="2xs" />
+                    <span class="truncate text-sm">{{ responsavel?.nome ?? t.painel.selecione }}</span>
+                  </div>
+                </UFormField>
+                <UFormField :label="t.painel.colaboradores" size="sm">
+                  <div class="flex h-8 items-center gap-2 rounded-md border border-default px-2" :class="concluida ? 'opacity-75' : ''">
+                    <UAvatarGroup v-if="colaboradores.length" size="2xs" :max="3">
+                      <UAvatar v-for="c in colaboradores" :key="c!.id" :text="iniciais(c!.nome)" :alt="c!.nome" />
+                    </UAvatarGroup>
+                    <span class="truncate text-sm" :class="colaboradores.length ? '' : 'text-dimmed'">{{ colaboradores.length ? colaboradores.map(c => c!.nome.split(' ')[0]).join(', ') : t.painel.selecione }}</span>
+                  </div>
                 </UFormField>
 
-                <!-- PROPOSTA: o campo de tempo, aberto também na concluída -->
-                <UFormField size="sm" class="animate-[entrada_.3s_ease-out]">
-                  <template #label>
-                    <span class="flex items-center gap-1.5">
-                      {{ t.campo.rotulo }}
-                      <UBadge :label="t.campo.novidade" color="primary" variant="subtle" size="xs" />
-                    </span>
-                  </template>
-                  <CampoTempo :tarefa="tarefa" />
-                </UFormField>
+                <!-- PROPOSTA: Prioridade passa de width '12' para '6' e divide a linha com o
+                     campo de tempo (width '6'), na mesma grade de 12 colunas do formulário -->
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <UFormField :label="t.painel.prioridade" size="sm">
+                    <USelect :model-value="tarefa.priority" :items="prioridades" size="sm" class="w-full" :disabled="concluida" />
+                  </UFormField>
+                  <UFormField size="sm" class="min-w-0 animate-[entrada_.3s_ease-out]">
+                    <template #label>
+                      <span class="flex items-center gap-1.5">
+                        {{ t.campo.rotulo }}
+                        <UBadge :label="t.campo.novidade" color="primary" variant="subtle" size="xs" />
+                      </span>
+                    </template>
+                    <CampoTempo :tarefa="tarefa" />
+                  </UFormField>
+                </div>
               </section>
 
               <section class="flex flex-col gap-4">

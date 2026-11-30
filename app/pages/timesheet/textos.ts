@@ -46,7 +46,7 @@ export interface Textos {
   campo: {
     rotulo: string, iniciar: string, totalDaTarefa: string, lancamentos: string, registros: Plural, nenhum: string
     origem: { timer: string, manual: string, editado: string }, semPermissao: string, concluidaAberta: string
-    acoesDoLancamento: string, abrirLancamentos: string, novidade: string
+    acoesDoLancamento: string, abrirLancamentos: string, novidade: string, parar: string, semTempo: string
   }
   tarefas: {
     titulo: string, visualizar: string, pesquisar: string, criadoEm: string, todoPeriodo: string, filtrosPorCampo: string
@@ -174,7 +174,7 @@ const pt: Textos = {
     origem: { timer: 'Registrado pelo timer', manual: 'Digitado', editado: 'Editado depois de gravado' },
     semPermissao: 'Somente o criador, o Responsável e os colaboradores registram tempo nesta tarefa.',
     concluidaAberta: 'A tarefa está concluída. O tempo continua aberto para registro e correção.',
-    acoesDoLancamento: 'Ações do lançamento', abrirLancamentos: 'Abrir o tempo registrado', novidade: 'Novo',
+    acoesDoLancamento: 'Ações do lançamento', abrirLancamentos: 'Abrir o tempo registrado', novidade: 'Novo', parar: 'Parar', semTempo: 'Nenhum tempo registrado',
   },
   tarefas: {
     titulo: 'Tarefas Rápidas', visualizar: 'Visualizar', pesquisar: 'Pesquisar tarefas...', criadoEm: 'Criado em',
@@ -335,7 +335,7 @@ const en: Textos = {
     origem: { timer: 'Tracked by timer', manual: 'Typed', editado: 'Edited after saving' },
     semPermissao: 'Only the creator, the assignee and the collaborators track time on this task.',
     concluidaAberta: 'The task is completed. Time remains open for tracking and correction.',
-    acoesDoLancamento: 'Entry actions', abrirLancamentos: 'Open tracked time', novidade: 'New',
+    acoesDoLancamento: 'Entry actions', abrirLancamentos: 'Open tracked time', novidade: 'New', parar: 'Stop', semTempo: 'No time tracked',
   },
   tarefas: {
     titulo: 'Quick Tasks', visualizar: 'View', pesquisar: 'Search tasks...', criadoEm: 'Created on',
@@ -496,7 +496,7 @@ const es: Textos = {
     origem: { timer: 'Registrado con temporizador', manual: 'Escrito a mano', editado: 'Editado después de guardar' },
     semPermissao: 'Solo el creador, el responsable y los colaboradores registran tiempo en esta tarea.',
     concluidaAberta: 'La tarea está completada. El tiempo sigue abierto para registro y corrección.',
-    acoesDoLancamento: 'Acciones del registro', abrirLancamentos: 'Abrir el tiempo registrado', novidade: 'Nuevo',
+    acoesDoLancamento: 'Acciones del registro', abrirLancamentos: 'Abrir el tiempo registrado', novidade: 'Nuevo', parar: 'Detener', semTempo: 'Sin tiempo registrado',
   },
   tarefas: {
     titulo: 'Tareas Rápidas', visualizar: 'Visualizar', pesquisar: 'Buscar tareas...', criadoEm: 'Creado el',
