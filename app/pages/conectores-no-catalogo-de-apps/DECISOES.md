@@ -1,5 +1,21 @@
 # Decisões: Conectores no catálogo de Apps
 
+## Rodada 3 · 2026-11-30
+
+- **Pedido (literal):**
+  - "saiba que nao vai ter "em breve" ja vamos disponibilizar todas."
+  - "e nao precisa prototipar a interface de interaçao com o salesforce. basta colocar os links reais dos conectores no prototipo e o usuario na hora de testar vai chegar neles. eles estao no card do enspace dedicado a isso"
+- **Mudou:**
+  - os 4 conectores entram disponíveis: sai o estado "Em breve" (selo no cartão e na página, botão desligado e aviso) e o controle P3 do andaime. A pergunta P3 do card está respondida;
+  - "Abrir conector" abre, numa aba nova, o endereço real de cada conector, o da tabela do card: ENCOURT em `https://www.encourt.io`, HubSpot em `https://external.integrations.enspace.io`, QuickBooks em `https://quickbooks.connector.enspace.io` e Salesforce em `https://salesforce.connector.enspace.io`;
+  - sai a maquete da tela do conector (rodada 2) e o controle "Ambiente" do andaime: quem testa chega à tela real do conector.
+- **Fronteira:** a aba Conectores, o cartão e a página do conector ficam como na rodada 2; nada muda no resto da tela.
+- **Descartado:**
+  - "Em breve" para Salesforce e QuickBooks. Motivo: os 4 saem juntos;
+  - a maquete da tela do conector. Motivo: a tela é do conector e já existe no ar.
+- **Para o dev:** a tarefa 1 do card continua: os conectores HubSpot, QuickBooks e Salesforce aceitarem o ambiente dedicado, como está na rodada 2. Ela acontece no site de cada conector, então não tem tela no protótipo; o print da tela no ar fica em [evidencias/conector-salesforce-onde-fica.jpg](evidencias/conector-salesforce-onde-fica.jpg), com o bloco "Onde fica o seu Salesforce" que o ambiente do ENSPACE pode seguir.
+- **Ver:** https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/ · [aba Conectores](evidencias/prototipo-aba-conectores.jpg)
+
 ## Rodada 2 · 2026-11-30
 
 - **Pedido (literal):**
@@ -25,7 +41,7 @@
   - a tela do QuickBooks não abre no ar (o domínio aguarda DNS): os textos dela seguem o modelo do HubSpot;
   - as cores da tela do conector são as dos tokens dos protótipos, não as do conector;
   - "Ambiente" no andaime troca o ambiente de onde o catálogo foi aberto; `suaempresa.enspace.io` é inventado.
-- **Movimento:** os cartões da aba Conectores entram em cascata; o campo do endereço entra com deslize curto; "Conectar com ..." mostra carregamento no botão.
+- **Movimento:** os cartões da aba Conectores entram em cascata; na maquete da tela do conector (tirada na rodada 3), o campo do endereço entrava com deslize curto.
 - **Para o dev:**
   - a aba é um filtro do mesmo catálogo: o conector continua sendo uma `category` do bootstrap;
   - **tarefa 1 do card (dependência):** os conectores HubSpot, QuickBooks e Salesforce aceitarem o ambiente dedicado. Hoje eles entram sempre no login e na API do ambiente compartilhado. Cada ambiente dedicado tem a própria API (`api.<ambiente>.enspace.io`) e o próprio realm de login, e publica os 2 endereços na configuração pública do ambiente (medido em 30/11/2026 em 2 ambientes). Pela documentação de arquitetura dos conectores, o client de login de cada um existe só no realm do ambiente compartilhado;
@@ -34,7 +50,7 @@
   - as opções de "Onde fica o seu ENSPACE" são botões com `aria-pressed`, como as do Salesforce; o campo tem nome acessível e o erro aparece abaixo dele;
   - o bloco novo fica abaixo do bloco do Salesforce porque o login do ENSPACE vem depois do login do Salesforce;
   - a aba Conectores esconde os 4 cartões até o clique; a contagem na aba avisa que eles existem.
-- **Ver:** https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/ · [aba Conectores](evidencias/prototipo-aba-conectores.jpg) · [tela do conector](evidencias/prototipo-tela-do-conector.jpg) · [tela do conector no ar](evidencias/conector-salesforce-onde-fica.jpg)
+- **Ver:** https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/ · [aba Conectores](evidencias/prototipo-aba-conectores.jpg) · [tela do conector no ar](evidencias/conector-salesforce-onde-fica.jpg)
 
 ## Rodada 1 · 2026-11-30
 

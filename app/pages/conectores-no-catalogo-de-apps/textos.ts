@@ -8,8 +8,8 @@
  * dos provedores de assinatura vem do en-signature e não é traduzida no produto.
  *
  * O que é proposta: `categorias.conectores`, `conectores`, `acoes.verConector`,
- * `acoes.abrirConector`, `compativelCom`, `pagina.abreEmNovaAba`, `pagina.ondeConfigura`, `status.emBreve`
- * e `pagina.emBreve` (rodada 1); `abas` e `areaConectores` (rodada 2). Textos dos conectores tirados do card do ENSPACE e traduzidos.
+ * `acoes.abrirConector`, `compativelCom`, `pagina.abreEmNovaAba` e `pagina.ondeConfigura`
+ * (rodada 1); `abas` e `areaConectores` (rodada 2). Textos dos conectores tirados do card do ENSPACE e traduzidos.
  *
  * Regra 33: nenhum texto de interface leva travessão.
  */
@@ -33,7 +33,7 @@ export interface Textos {
     titulo: string, descricao: string, comoFunciona: string, credenciais: string, assinatura: string
     erroCarregar: string, erroDetalhe: string, tentarNovamente: string, vazio: string
   }
-  status: { semCredencial: string, instalada: string, naoInstalada: string, legado: string, emBreve: string }
+  status: { semCredencial: string, instalada: string, naoInstalada: string, legado: string }
   acoes: {
     gerenciar: string, instalar: string, utilizarPlugin: string, verConector: string
     abrirConector: string, baixarManifesto: string, instalarIntegracao: string
@@ -46,7 +46,7 @@ export interface Textos {
   apps: Record<SlugDoApp, string>
   conectores: Record<SlugDoConector, { descricao: string, compativel: string }>
   pagina: {
-    voltar: string, sobre: string, abreEmNovaAba: string, emBreve: string, ondeConfigura: string
+    voltar: string, sobre: string, abreEmNovaAba: string, ondeConfigura: string
     semPermissao: string
   }
   maquete: { provedor: string, instalar: string, manifesto: string }
@@ -84,7 +84,7 @@ const pt: Textos = {
     tentarNovamente: 'Tentar novamente',
     vazio: 'Nenhuma integração disponível.',
   },
-  status: { semCredencial: 'Sem credencial', instalada: 'Instalada', naoInstalada: 'Não instalada', legado: 'Legado', emBreve: 'Em breve' },
+  status: { semCredencial: 'Sem credencial', instalada: 'Instalada', naoInstalada: 'Não instalada', legado: 'Legado' },
   acoes: {
     gerenciar: 'Gerenciar', instalar: 'Instalar', utilizarPlugin: 'Utilizar plugin', verConector: 'Ver conector',
     abrirConector: 'Abrir conector', baixarManifesto: 'Baixar manifesto (.xml)', instalarIntegracao: 'Instalar integração',
@@ -129,7 +129,6 @@ const pt: Textos = {
     sobre: 'Sobre',
     abreEmNovaAba: 'Abre em uma nova aba',
     ondeConfigura: 'A instalação e a configuração deste conector acontecem no site dele, fora do ENSPACE.',
-    emBreve: 'Este conector ainda não está disponível. O botão Abrir conector fica liberado quando ele for lançado.',
     semPermissao: 'Você não tem permissão para alterar esta integração.',
   },
   maquete: {
@@ -168,7 +167,7 @@ const en: Textos = {
     tentarNovamente: 'Try again',
     vazio: 'No integration available.',
   },
-  status: { semCredencial: 'No credential', instalada: 'Installed', naoInstalada: 'Not installed', legado: 'Legacy', emBreve: 'Coming soon' },
+  status: { semCredencial: 'No credential', instalada: 'Installed', naoInstalada: 'Not installed', legado: 'Legacy' },
   acoes: {
     gerenciar: 'Manage', instalar: 'Install', utilizarPlugin: 'Use plugin', verConector: 'View connector',
     abrirConector: 'Open connector', baixarManifesto: 'Download manifest (.xml)', instalarIntegracao: 'Install integration',
@@ -213,7 +212,6 @@ const en: Textos = {
     sobre: 'About',
     abreEmNovaAba: 'Opens in a new tab',
     ondeConfigura: 'This connector is installed and configured on its own website, outside ENSPACE.',
-    emBreve: 'This connector is not available yet. The Open connector button is enabled when it launches.',
     semPermissao: 'You do not have permission to change this integration.',
   },
   maquete: {
@@ -252,7 +250,7 @@ const es: Textos = {
     tentarNovamente: 'Reintentar',
     vazio: 'No hay integraciones disponibles.',
   },
-  status: { semCredencial: 'Sin credencial', instalada: 'Instalada', naoInstalada: 'No instalada', legado: 'Legado', emBreve: 'Próximamente' },
+  status: { semCredencial: 'Sin credencial', instalada: 'Instalada', naoInstalada: 'No instalada', legado: 'Legado' },
   acoes: {
     gerenciar: 'Gestionar', instalar: 'Instalar', utilizarPlugin: 'Utilizar complemento', verConector: 'Ver conector',
     abrirConector: 'Abrir conector', baixarManifesto: 'Descargar manifiesto (.xml)', instalarIntegracao: 'Instalar integración',
@@ -297,7 +295,6 @@ const es: Textos = {
     sobre: 'Acerca de',
     abreEmNovaAba: 'Se abre en una nueva pestaña',
     ondeConfigura: 'La instalación y la configuración de este conector se realizan en su propio sitio, fuera de ENSPACE.',
-    emBreve: 'Este conector todavía no está disponible. El botón Abrir conector se habilita cuando se lance.',
     semPermissao: 'No tiene permiso para modificar esta integración.',
   },
   maquete: {

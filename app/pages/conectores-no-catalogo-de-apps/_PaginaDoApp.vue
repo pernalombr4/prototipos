@@ -12,26 +12,18 @@
  * - nenhum formulário de instalação, nenhum selo de instalação (RF008);
  * - a linha "Compatível com" abaixo da descrição, no estilo da linha do cartão;
  * - o aviso neutro de que o conector se instala e se configura no site dele (RN001);
- * - estado "Em breve" (P3): selo, botão desligado e aviso neutro.
  *
- * Rodada 2: no HubSpot, no QuickBooks e no Salesforce, "Abrir conector" leva o
- * endereço do ambiente de onde a pessoa saiu (be.enspace.io ou o dedicado), para a
- * tela do conector já vir com "Onde fica o seu ENSPACE" preenchido (tarefa 1). No
- * protótipo, a aba nova abre a maquete da tela do conector; o ENCOURT abre o site
- * dele, que já aceita a instância do ENSPACE pela documentação.
+ * "Abrir conector" abre o endereço real de cada conector, o da tabela do card.
  */
 import type { Integracao } from './mocks'
-import { conectoresQuePodemFicarParaDepois, ehConector, instaladas, tipoDoApp } from './mocks'
+import { conectoresComLogoPendente, ehConector, instaladas, tipoDoApp } from './mocks'
 import type { Textos } from './textos'
 
 const props = defineProps<{
   t: Textos
   integracao: Integracao
   escuro: boolean
-  emBreve: boolean
   soNome: boolean
-  /** Endereço do ambiente do workspace, como be.enspace.io. */
-  ambiente: string
 }>()
 
 const emit = defineEmits<{ voltar: [] }>()
@@ -41,16 +33,7 @@ const tipo = computed(() => tipoDoApp(props.integracao))
 const conector = computed(() => ehConector(props.integracao.slug) ? props.t.conectores[props.integracao.slug] : null)
 const descricao = computed(() => conector.value?.descricao ?? props.t.apps[props.integracao.slug as keyof Textos['apps']])
 const instalada = computed(() => instaladas.includes(props.integracao.id))
-const ficaParaDepois = computed(() => props.emBreve && conectoresQuePodemFicarParaDepois.includes(props.integracao.slug as never))
-const mostraSoNome = computed(() => props.soNome && conectoresQuePodemFicarParaDepois.includes(props.integracao.slug as never))
-
-/* Conectores com a tela da tarefa 1: no protótipo, a maquete; no produto, o endereço do conector com o ambiente. */
-const comTelaDoConector = ['hubspot', 'quickbooks', 'salesforce']
-const rota = useRoute()
-const roteador = useRouter()
-const destino = computed(() => comTelaDoConector.includes(props.integracao.slug)
-  ? roteador.resolve({ path: rota.path, query: { conector: props.integracao.slug, ambiente: props.ambiente } }).href
-  : props.integracao.external_url)
+const mostraSoNome = computed(() => props.soNome && conectoresComLogoPendente.includes(props.integracao.slug as never))
 
 function maquete(texto: string) {
   toast.add({ title: texto, icon: 'i-lucide-info', color: 'neutral' })
@@ -77,7 +60,6 @@ function maquete(texto: string) {
               <UIcon name="i-lucide-plug" class="size-6 text-muted" />
             </span>
             <img v-else :src="escuro ? integracao.logo.escuro : integracao.logo.claro" :alt="integracao.name" class="h-12 max-w-44 object-contain object-left">
-            <UBadge v-if="ficaParaDepois" :label="t.status.emBreve" icon="i-lucide-clock" color="neutral" variant="subtle" />
             <UBadge
               v-if="tipo === 'instalavel'"
               :label="instalada ? t.status.instalada : t.status.naoInstalada"
@@ -93,15 +75,14 @@ function maquete(texto: string) {
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- PROPOSTA: a ação do conector -->
-          <UTooltip v-if="tipo === 'conector'" :text="ficaParaDepois ? undefined : t.pagina.abreEmNovaAba" :disabled="ficaParaDepois">
+          <UTooltip v-if="tipo === 'conector'" :text="t.pagina.abreEmNovaAba">
             <UButton
               :label="t.acoes.abrirConector"
               :aria-label="`${t.acoes.abrirConector} (${t.pagina.abreEmNovaAba})`"
               trailing-icon="i-lucide-external-link"
-              :to="ficaParaDepois ? undefined : destino"
+              :to="integracao.external_url"
               target="_blank"
               external
-              :disabled="ficaParaDepois"
             />
           </UTooltip>
           <!-- Cópia: o Word Plugin baixa o manifesto; os outros instalam -->
@@ -126,8 +107,8 @@ function maquete(texto: string) {
       v-if="tipo === 'conector'"
       color="neutral"
       variant="subtle"
-      :icon="ficaParaDepois ? 'i-lucide-clock' : 'i-lucide-info'"
-      :description="ficaParaDepois ? t.pagina.emBreve : t.pagina.ondeConfigura"
+      icon="i-lucide-info"
+      :description="t.pagina.ondeConfigura"
     />
 
     <UCard class="animate-[entrada_.3s_ease-out_both] [animation-delay:60ms]">

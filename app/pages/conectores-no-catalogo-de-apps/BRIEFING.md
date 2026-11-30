@@ -14,7 +14,7 @@
 - a página do conector com o logo, a descrição completa e "Abrir conector" como única ação, que abre o endereço numa aba nova (RF006 a RF008);
 - fora do escopo: instalar, configurar ou mostrar o estado do conector dentro do ENSPACE (RN001).
 
-Perguntas em aberto do card: S1 (os rótulos dos botões são proposta), P1 (quem entrega os logos claro e escuro), P2 (logo do Salesforce e do QuickBooks antes da aprovação nos programas de parceiros) e P3 (Salesforce e QuickBooks entram na 3.4.0 ou com "Em breve").
+Perguntas em aberto do card: S1 (os rótulos dos botões são proposta), P1 (quem entrega os logos claro e escuro), P2 (logo do Salesforce e do QuickBooks antes da aprovação nos programas de parceiros) e P3 (Salesforce e QuickBooks entram na 3.4.0 ou com "Em breve"). A P3 foi respondida em 30/11/2026: os 4 conectores entram disponíveis, sem "Em breve".
 
 ## Tela em jogo
 

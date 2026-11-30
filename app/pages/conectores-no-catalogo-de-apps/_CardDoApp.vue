@@ -10,8 +10,8 @@
  * - sem o selo Instalada ou Não instalada (o conector não se instala aqui, como o Word Plugin);
  * - a linha "Compatível com", no mesmo estilo da linha de credenciais do cartão de assinatura;
  * - o botão "Ver conector";
- * - o selo "Em breve" e o "sem logo" (ícone neutro de tomada no lugar do logo, o nome fica só no título),
- *   estados do andaime para as perguntas P3 e P2 do card.
+ * - o "sem logo" (ícone neutro de tomada no lugar do logo, o nome fica só no título),
+ *   estado do andaime para a pergunta P2 do card.
  */
 import type { Integracao } from './mocks'
 import { ehConector, tipoDoApp } from './mocks'
@@ -22,7 +22,6 @@ const props = defineProps<{
   integracao: Integracao
   instalada: boolean
   escuro: boolean
-  emBreve?: boolean
   soNome?: boolean
 }>()
 
@@ -51,13 +50,6 @@ const acao = computed(() => {
       </span>
       <img v-else :src="escuro ? integracao.logo.escuro : integracao.logo.claro" :alt="integracao.name" class="h-10 max-w-36 object-contain object-left">
       <div class="flex shrink-0 flex-wrap justify-end gap-1.5">
-        <UBadge
-          v-if="tipo === 'conector' && emBreve"
-          :label="t.status.emBreve"
-          icon="i-lucide-clock"
-          color="neutral"
-          variant="subtle"
-        />
         <UBadge
           v-if="tipo === 'instalavel'"
           :label="instalada ? t.status.instalada : t.status.naoInstalada"

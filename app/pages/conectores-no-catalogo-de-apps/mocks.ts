@@ -144,8 +144,8 @@ export const integracoes: Integracao[] = [
 /** O que o workspace de exploração tinha instalado em 30/11/2026: nada. */
 export const instaladas: number[] = []
 
-/** Conectores que a pergunta P3 do card pode lançar como "Em breve". */
-export const conectoresQuePodemFicarParaDepois: SlugDoConector[] = ['salesforce', 'quickbooks']
+/** Conectores cujo logo depende da aprovação no programa de parceiros (pergunta P2 do card). */
+export const conectoresComLogoPendente: SlugDoConector[] = ['salesforce', 'quickbooks']
 
 export function ehConector(slug: string): slug is SlugDoConector {
   return slug === 'encourt' || slug === 'hubspot' || slug === 'quickbooks' || slug === 'salesforce'

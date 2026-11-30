@@ -14,7 +14,7 @@
  * rodada 1, Conectores era mais uma categoria, misturada às nativas.
  */
 import type { Integracao } from './mocks'
-import { conectoresQuePodemFicarParaDepois, ehConector, instaladas, integracoes, provedores } from './mocks'
+import { conectoresComLogoPendente, ehConector, instaladas, integracoes, provedores } from './mocks'
 import type { Textos } from './textos'
 import CardDoApp from './_CardDoApp.vue'
 import CardDoProvedor from './_CardDoProvedor.vue'
@@ -23,7 +23,6 @@ const props = defineProps<{
   t: Textos
   escuro: boolean
   estado: 'normal' | 'carregando' | 'erro'
-  emBreve: boolean
   soNome: boolean
 }>()
 
@@ -47,9 +46,6 @@ const grupos = computed(() => {
     .sort((a, b) => a.rotulo.localeCompare(b.rotulo, props.t.locale))
 })
 
-function ficaParaDepois(slug: string) {
-  return props.emBreve && ehConector(slug) && conectoresQuePodemFicarParaDepois.includes(slug)
-}
 </script>
 
 <template>
@@ -142,8 +138,7 @@ function ficaParaDepois(slug: string) {
           :integracao="i"
           :instalada="false"
           :escuro="escuro"
-          :em-breve="ficaParaDepois(i.slug)"
-          :so-nome="soNome && conectoresQuePodemFicarParaDepois.includes(i.slug as never)"
+          :so-nome="soNome && conectoresComLogoPendente.includes(i.slug as never)"
           class="animate-[entrada_.35s_ease-out_both]"
           :style="{ animationDelay: `${n * 60}ms` }"
           @abrir="emit('abrir', i.slug)"
