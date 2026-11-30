@@ -26,7 +26,7 @@ import TimerDoTopo from './_TimerDoTopo.vue'
 
 definePageMeta({
   titulo: 'Timesheet nas tarefas rápidas',
-  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp, aprovação em camadas (padrão, grupo e pessoa) e revisão da semana em tela cheia com a tarefa aberta por cima, pontos para conferir e ajuste apontado na linha, tudo no desenho do ClickUp.',
+  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp, aprovação em camadas (padrão, grupo e pessoa) e revisão da semana em tela cheia com a tarefa aberta por cima, pontos para conferir e ajuste apontado na linha ou no pedido de alterações, e Meus envios com contadores, barras por dia e o último passo da semana.',
   status: 'em-revisao',
   atualizado: '2026-11-30',
   tela: 'Tarefas Rápidas',

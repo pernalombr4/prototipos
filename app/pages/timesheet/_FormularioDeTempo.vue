@@ -8,11 +8,15 @@
  * - a leitura da duração aparece embaixo do campo antes de salvar ("Será
  *   registrado como 1h 30m"), e acima de 24h o campo avisa;
  * - o timer é sempre de quem clica: por outra pessoa, só lançamento digitado;
- * - fase 2: aviso de sobreposição com outro lançamento (não bloqueia).
+ * - fase 2: aviso de sobreposição com outro lançamento (não bloqueia);
+ * - rodada 9: o campo Tarefa tem o rodapé "+ Nova tarefa" do campo de
+ *   relacionamento do produto. Ele abre o formulário de criação com o que foi
+ *   buscado como nome, e a tarefa criada já fica escolhida.
  */
 import type { Lancamento } from './mocks'
 import { pessoas } from './mocks'
 import { EU, useTimesheet } from './estado'
+import NovaTarefa from './_NovaTarefa.vue'
 import { dataDe, duracao, lerDuracao, minutosEntre, paraInputData, paraInputHora, relogio } from './tempo'
 
 const props = defineProps<{
@@ -106,6 +110,19 @@ const opcoesDeTarefa = computed(() => [
     .filter(x => ts.ehOwner.value || ts.participa(x, quem.value))
     .map(x => ({ value: x.id, label: x.name, icon: x.status === 'completed' ? 'i-lucide-circle-check' : 'i-lucide-clipboard-check' })),
 ])
+
+/* Rodada 9: "+ Nova tarefa" no rodapé do seletor, como no campo de relacionamento */
+const seletorDeTarefa = ref(false)
+const buscaTarefa = ref('')
+const criandoTarefa = ref(false)
+function abrirCriacaoDeTarefa() {
+  seletorDeTarefa.value = false
+  criandoTarefa.value = true
+}
+function tarefaCriada(id: number) {
+  tarefaSel.value = id
+  buscaTarefa.value = ''
+}
 
 /* ---------- timer ---------- */
 const tarefaDoTimer = computed(() => (tarefaSel.value === SEM ? null : tarefaSel.value))
@@ -202,14 +219,24 @@ const idCampo = useId()
     <UFormField v-if="noTopo || lancamento" :label="t.form.tarefa" size="sm">
       <USelectMenu
         v-model="tarefaSel"
+        v-model:open="seletorDeTarefa"
+        v-model:search-term="buscaTarefa"
         :items="opcoesDeTarefa"
         value-key="value"
         size="sm"
         class="w-full"
         :search-input="{ placeholder: t.form.buscarTarefa }"
         :disabled="tarefa !== undefined && !lancamento"
-      />
+      >
+        <!-- PROPOSTA (rodada 9): o mesmo rodapé do campo de relacionamento do produto -->
+        <template #content-bottom>
+          <div class="flex border-t border-default p-1.5">
+            <UButton icon="i-lucide-plus" :label="t.timesheet.novaTarefa" color="success" size="xs" @click="abrirCriacaoDeTarefa" />
+          </div>
+        </template>
+      </USelectMenu>
     </UFormField>
+    <NovaTarefa v-model:open="criandoTarefa" :nome-inicial="buscaTarefa" :quem="quem" @criada="tarefaCriada" />
 
     <!-- Quando -->
     <div class="grid grid-cols-[1fr_auto_auto] items-end gap-1.5">

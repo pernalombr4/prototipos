@@ -457,3 +457,55 @@ Nenhum. O anel do faturável é um SVG com as cores do tema.
 ### Ver
 
 `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-grade-linha-aberta.jpg` · `evidencias/proposta-chip-faturavel.jpg` · `evidencias/proposta-menu-do-periodo.jpg` · `evidencias/proposta-lancamentos-por-dia.jpg` · `evidencias/proposta-timesheet-da-equipe.jpg` · `evidencias/proposta-aprovacoes-fila.jpg` · `evidencias/proposta-revisao-da-semana.jpg` · `evidencias/proposta-revisao-abre-tarefa.jpg` · `evidencias/proposta-linha-apontada.jpg` · `evidencias/proposta-pedir-alteracoes.jpg`
+
+## Rodada 9 · 2026-11-30
+
+### Pedido
+
+1. O ajuste da linha só se apontava na grade da revisão. Apontar também no modal "Solicitar alterações".
+2. A lateral Meus envios estava pobre. Ver como o ClickUp faz e, se for tão simples quanto a nossa, propor melhorias visuais.
+3. No popup "Registrar tempo" do timer do topo, o campo Tarefa deve criar tarefa nova, com o mesmo atalho de relacionamento usado na grade.
+
+### Referência
+
+A lateral de aprovações do ClickUp (anotações da pesquisa da rodada 1, `PESQUISA.md` e central de ajuda, vistas em 30/11/2026): uma tabela com as abas Para revisar, Alterações solicitadas, Aprovadas e Todas, as colunas faturável, não faturável, capacidade, acima da capacidade e status, e o "Retirar" no ⋯ do hover. É tão simples quanto a nossa, então o desenho abaixo é proposta do ENSPACE.
+
+### O que muda no protótipo
+
+1. **Modal "Solicitar alterações":**
+   - o botão "Apontar ajuste em uma linha" abre o formulário dentro do modal: a linha (as tarefas da semana que ainda não têm ajuste, com o tempo de cada uma, e "Sem tarefa" por último) e o que ajustar;
+   - "Adicionar ajuste" põe a linha na lista; o lápis reabre o formulário para editar; o X remove;
+   - o ajuste apontado aqui também aparece na grade da revisão, e vice-versa;
+   - vale nos 2 caminhos: o botão da revisão e o ⋮ da fila de Aprovações;
+   - com todas as linhas apontadas, o botão some e o modal avisa.
+2. **Meus envios, redesenhada:**
+   - 4 contadores no topo (Para corrigir, Aguardando, Aprovadas, Não enviadas), cada um com o ícone e a cor do status; o clique filtra a lista, e o segundo clique tira o filtro;
+   - as semanas agrupadas por mês, cada uma num cartão com a cor do status na borda esquerda;
+   - abaixo das datas, o último passo com quem e quando: "Devolvida por Eduardo Prado em 30/11, 09:30";
+   - 7 barras com as horas de cada dia (o dia com tempo acima da jornada fica laranja; o tooltip diz o dia e as horas), o total contra a jornada, o faturável e a barra da semana;
+   - a semana devolvida mostra o motivo do aprovador e os ajustes apontados em cada linha;
+   - o botão muda com o status: Corrigir semana (devolvida), Enviar semana (não enviada, com o timer parado), Abrir semana (as demais);
+   - o ⋮ do cartão tem Abrir semana e, na semana aguardando, Retirar envio.
+   - a lateral ficou mais larga para caber as barras.
+3. **"+ Nova tarefa" no campo Tarefa do popup do timer:**
+   - o rodapé do seletor tem o botão verde "+ Nova tarefa", o mesmo do campo de relacionamento do produto e do "+ Adicionar tarefa" da grade;
+   - abre o formulário "Nova tarefa rápida" com o que foi buscado como nome e a pessoa do "Registrar para" como responsável;
+   - ao criar, o popup continua aberto e a tarefa nova já fica escolhida no campo;
+   - o formulário de criação virou um só (`_NovaTarefa.vue`), usado na grade e no popup;
+   - o aviso passou a dizer só "Tarefa "<nome>" criada.", que serve aos 2 lugares.
+
+### Fronteira
+
+Muda: o modal "Solicitar alterações", a lateral Meus envios e o campo Tarefa do formulário "Registrar tempo". Não muda: a grade, a revisão, Aprovações, a casca e o resto da página.
+
+### O que o produto precisa (fora do protótipo)
+
+- Nada novo: os contadores, as barras e o último passo saem do que a rodada 7 já guarda (status, histórico da semana e ajustes por linha).
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-apontar-no-modal.jpg` · `evidencias/proposta-meus-envios.jpg` · `evidencias/proposta-meus-envios-escuro.jpg` · `evidencias/proposta-nova-tarefa-no-timer.jpg` · `evidencias/proposta-nova-tarefa-formulario.jpg`

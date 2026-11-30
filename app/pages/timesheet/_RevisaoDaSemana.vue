@@ -296,7 +296,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
     </div>
 
     <PainelDaTarefa :tarefa-id="tarefaAberta" @fechar="tarefaAberta = null" />
-    <PedirAlteracoes v-model:open="pedindo" :nome="nome" :apontadas="rascunho" @remover="desapontar" @confirmar="pedirAlteracoes" />
+    <PedirAlteracoes v-model:open="pedindo" :nome="nome" :apontadas="rascunho" :quem="quem" :segunda="seg" @remover="desapontar" @apontar="(id, txt) => (rascunho = { ...rascunho, [id]: txt })" @confirmar="pedirAlteracoes" />
 
     <UModal v-model:open="modalApontar" :title="t.revisao.apontarTitulo" :description="apontando !== null ? t.revisao.apontarDescricao(ts.nomeDaTarefa(apontando || null)) : ''" :ui="{ content: 'sm:max-w-md' }">
       <template #body>

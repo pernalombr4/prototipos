@@ -113,10 +113,13 @@ function aprovarChaves(chaves: string[]) {
 /* ---------- pedir alterações direto da lista ---------- */
 const pedindoDe = ref<(typeof todas.value)[number] | null>(null)
 const pedindo = computed({ get: () => !!pedindoDe.value, set: (v) => { if (!v) pedindoDe.value = null } })
+/* Rodada 9: o pedido feito da lista também aponta ajuste por linha, no próprio modal */
+const apontadasDoPedido = ref<Record<number, string>>({})
+watch(pedindoDe, () => (apontadasDoPedido.value = {}))
 function pedirAlteracoes(motivo: string) {
   const x = pedindoDe.value
   if (!x) return
-  ts.definirStatus(x.quem, x.seg, 'alteracoes', motivo, {})
+  ts.definirStatus(x.quem, x.seg, 'alteracoes', motivo, apontadasDoPedido.value)
   toast.add({ icon: 'i-lucide-message-square-warning', color: 'warning', title: t.value.toasts.alteracoesSolicitadas(x.nome) })
 }
 
@@ -289,6 +292,16 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       </div>
     </div>
 
-    <PedirAlteracoes v-model:open="pedindo" :nome="pedindoDe?.nome ?? ''" :apontadas="{}" @confirmar="pedirAlteracoes" />
+    <PedirAlteracoes
+      v-if="pedindoDe"
+      v-model:open="pedindo"
+      :nome="pedindoDe.nome"
+      :apontadas="apontadasDoPedido"
+      :quem="pedindoDe.quem"
+      :segunda="pedindoDe.seg"
+      @remover="(id) => { const { [id]: _, ...resto } = apontadasDoPedido; apontadasDoPedido = resto }"
+      @apontar="(id, txt) => (apontadasDoPedido = { ...apontadasDoPedido, [id]: txt })"
+      @confirmar="pedirAlteracoes"
+    />
   </div>
 </template>

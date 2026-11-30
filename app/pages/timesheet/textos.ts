@@ -106,6 +106,7 @@ export interface Textos {
     apontadas: Plural, apontadaPeloAprovador: string
     solicitarTitulo: string, solicitarExplica: (nome: string) => string, oQueMudar: string, oQueMudarAjuda: string
     linhasApontadas: string, nenhumaApontada: string, obrigatorioSemLinha: string
+    apontarNoModal: string, linha: string, escolhaLinha: string, ajusteDaLinha: string, adicionarAjuste: string, todasApontadas: string
     comentarPlaceholder: string, comentar: string, semHistorico: string, voce: string
     evento: {
       enviada: (nome: string) => string, reenviada: (nome: string) => string, retirada: (nome: string) => string
@@ -144,6 +145,11 @@ export interface Textos {
   envios: {
     titulo: string, descricao: string, abrir: string, todas: string, vazio: string, registrado: string
     devolvidas: (n: number) => string, devolvidasDescricao: string, ver: string, semanaAtual: string
+    paraCorrigir: string, aguardando: string, aprovadas: string, naoEnviadas: string, corrigir: string, enviar: string
+    devolvidaPor: (nome: string, quando: string) => string, aprovadaPor: (nome: string, quando: string) => string
+    enviadaEm: (quando: string) => string, retiradaEm: (quando: string) => string, reabertaPor: (nome: string, quando: string) => string
+    naoEnviada: string, ajustesNasLinhas: string, acoes: string, faturavel: string, diaDaBarra: (dia: string, dur: string) => string
+    retirar: string, retirado: string
   }
 }
 
@@ -185,7 +191,7 @@ const pt: Textos = {
     salvo: 'Lançamento atualizado.',
     movido: tarefa => `Lançamento movido para "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 lançamento excluído.' : `${n} lançamentos excluídos.`),
-    tarefaCriada: nome => `Tarefa "${nome}" criada e adicionada à semana.`,
+    tarefaCriada: nome => `Tarefa "${nome}" criada.`,
   },
   timer: {
     rotulo: 'Registrar tempo', iniciar: 'Iniciar timer', parar: 'Parar timer',
@@ -313,7 +319,8 @@ const pt: Textos = {
     solicitarTitulo: 'Solicitar alterações e liberar a semana',
     solicitarExplica: nome => `Os lançamentos desta semana voltam a ser editáveis, e ${nome} recebe uma notificação com o pedido.`,
     oQueMudar: 'O que precisa mudar', oQueMudarAjuda: 'Obrigatório quando nenhuma linha tem ajuste apontado.',
-    linhasApontadas: 'Linhas com ajuste apontado', nenhumaApontada: 'Nenhuma linha apontada. Para apontar, use o menu de ações da linha na grade.',
+    linhasApontadas: 'Linhas com ajuste apontado', nenhumaApontada: 'Nenhuma linha apontada. Aponte abaixo ou pelo menu de ações da linha na grade.',
+    apontarNoModal: 'Apontar ajuste em uma linha', linha: 'Linha', escolhaLinha: 'Escolha a linha', ajusteDaLinha: 'O que ajustar nesta linha', adicionarAjuste: 'Adicionar ajuste', todasApontadas: 'Todas as linhas da semana já têm ajuste apontado.',
     obrigatorioSemLinha: 'Descreva o que precisa mudar ou aponte o ajuste numa linha.',
     comentarPlaceholder: 'Escreva um comentário', comentar: 'Comentar', semHistorico: 'Nenhuma atividade nesta semana.', voce: 'Você',
     evento: {
@@ -372,6 +379,11 @@ const pt: Textos = {
   },
   envios: {
     titulo: 'Meus envios', descricao: 'O status de cada semana sua na aprovação.', abrir: 'Abrir semana', todas: 'Todas',
+    paraCorrigir: 'Para corrigir', aguardando: 'Aguardando', aprovadas: 'Aprovadas', naoEnviadas: 'Não enviadas', corrigir: 'Corrigir semana', enviar: 'Enviar semana',
+    devolvidaPor: (nome, quando) => `Devolvida por ${nome} em ${quando}`, aprovadaPor: (nome, quando) => `Aprovada por ${nome} em ${quando}`,
+    enviadaEm: quando => `Enviada em ${quando}`, retiradaEm: quando => `Envio retirado em ${quando}`, reabertaPor: (nome, quando) => `Reaberta por ${nome} em ${quando}`,
+    naoEnviada: 'Ainda não enviada', ajustesNasLinhas: 'Ajustes apontados nas linhas', acoes: 'Ações da semana', faturavel: 'faturável', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
+    retirar: 'Retirar envio', retirado: 'Envio retirado. A semana voltou a ser editável.',
     vazio: 'Nenhuma semana nesta lista.', registrado: 'Registrado',
     devolvidas: n => (n === 1 ? '1 semana com alterações solicitadas' : `${n} semanas com alterações solicitadas`),
     devolvidasDescricao: 'Corrija os lançamentos e reenvie a semana para aprovação.', ver: 'Ver meus envios', semanaAtual: 'Semana atual',
@@ -416,7 +428,7 @@ const en: Textos = {
     salvo: 'Entry updated.',
     movido: tarefa => `Entry moved to "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 entry deleted.' : `${n} entries deleted.`),
-    tarefaCriada: nome => `Task "${nome}" created and added to the week.`,
+    tarefaCriada: nome => `Task "${nome}" created.`,
   },
   timer: {
     rotulo: 'Track time', iniciar: 'Start timer', parar: 'Stop timer',
@@ -544,7 +556,8 @@ const en: Textos = {
     solicitarTitulo: 'Request changes and unlock the week',
     solicitarExplica: nome => `The entries of this week become editable again, and ${nome} receives a notification with the request.`,
     oQueMudar: 'What needs to change', oQueMudarAjuda: 'Required when no row has a flagged adjustment.',
-    linhasApontadas: 'Rows with flagged adjustments', nenhumaApontada: 'No rows flagged. To flag one, use the row actions menu in the grid.',
+    linhasApontadas: 'Rows with flagged adjustments', nenhumaApontada: 'No rows flagged. Flag one below or from the row actions menu in the grid.',
+    apontarNoModal: 'Flag an adjustment on a row', linha: 'Row', escolhaLinha: 'Choose the row', ajusteDaLinha: 'What to adjust on this row', adicionarAjuste: 'Add adjustment', todasApontadas: 'Every row of the week already has a flagged adjustment.',
     obrigatorioSemLinha: 'Describe what needs to change or flag the adjustment on a row.',
     comentarPlaceholder: 'Write a comment', comentar: 'Comment', semHistorico: 'No activity this week.', voce: 'You',
     evento: {
@@ -603,6 +616,11 @@ const en: Textos = {
   },
   envios: {
     titulo: 'My submissions', descricao: 'The approval status of each of your weeks.', abrir: 'Open week', todas: 'All',
+    paraCorrigir: 'To fix', aguardando: 'Pending', aprovadas: 'Approved', naoEnviadas: 'Not submitted', corrigir: 'Fix week', enviar: 'Submit week',
+    devolvidaPor: (nome, quando) => `Returned by ${nome} on ${quando}`, aprovadaPor: (nome, quando) => `Approved by ${nome} on ${quando}`,
+    enviadaEm: quando => `Submitted on ${quando}`, retiradaEm: quando => `Submission withdrawn on ${quando}`, reabertaPor: (nome, quando) => `Reopened by ${nome} on ${quando}`,
+    naoEnviada: 'Not submitted yet', ajustesNasLinhas: 'Adjustments flagged on rows', acoes: 'Week actions', faturavel: 'billable', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
+    retirar: 'Withdraw submission', retirado: 'Submission withdrawn. The week is editable again.',
     vazio: 'No weeks in this list.', registrado: 'Tracked',
     devolvidas: n => (n === 1 ? '1 week with changes requested' : `${n} weeks with changes requested`),
     devolvidasDescricao: 'Fix the entries and resubmit the week for approval.', ver: 'View my submissions', semanaAtual: 'Current week',
@@ -647,7 +665,7 @@ const es: Textos = {
     salvo: 'Registro actualizado.',
     movido: tarefa => `Registro movido a "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 registro eliminado.' : `${n} registros eliminados.`),
-    tarefaCriada: nome => `Tarea "${nome}" creada y agregada a la semana.`,
+    tarefaCriada: nome => `Tarea "${nome}" creada.`,
   },
   timer: {
     rotulo: 'Registrar tiempo', iniciar: 'Iniciar temporizador', parar: 'Detener temporizador',
@@ -775,7 +793,8 @@ const es: Textos = {
     solicitarTitulo: 'Solicitar cambios y desbloquear la semana',
     solicitarExplica: nome => `Los registros de esta semana vuelven a ser editables, y ${nome} recibe una notificación con la solicitud.`,
     oQueMudar: 'Qué debe cambiar', oQueMudarAjuda: 'Obligatorio cuando ninguna fila tiene un ajuste señalado.',
-    linhasApontadas: 'Filas con ajuste señalado', nenhumaApontada: 'Ninguna fila señalada. Para señalar, use el menú de acciones de la fila en la cuadrícula.',
+    linhasApontadas: 'Filas con ajuste señalado', nenhumaApontada: 'Ninguna fila señalada. Señale abajo o desde el menú de acciones de la fila en la cuadrícula.',
+    apontarNoModal: 'Señalar ajuste en una fila', linha: 'Fila', escolhaLinha: 'Elija la fila', ajusteDaLinha: 'Qué ajustar en esta fila', adicionarAjuste: 'Agregar ajuste', todasApontadas: 'Todas las filas de la semana ya tienen un ajuste señalado.',
     obrigatorioSemLinha: 'Describa qué debe cambiar o señale el ajuste en una fila.',
     comentarPlaceholder: 'Escriba un comentario', comentar: 'Comentar', semHistorico: 'Ninguna actividad en esta semana.', voce: 'Usted',
     evento: {
@@ -834,6 +853,11 @@ const es: Textos = {
   },
   envios: {
     titulo: 'Mis envíos', descricao: 'El estado de aprobación de cada una de sus semanas.', abrir: 'Abrir semana', todas: 'Todas',
+    paraCorrigir: 'Para corregir', aguardando: 'En espera', aprovadas: 'Aprobadas', naoEnviadas: 'No enviadas', corrigir: 'Corregir semana', enviar: 'Enviar semana',
+    devolvidaPor: (nome, quando) => `Devuelta por ${nome} el ${quando}`, aprovadaPor: (nome, quando) => `Aprobada por ${nome} el ${quando}`,
+    enviadaEm: quando => `Enviada el ${quando}`, retiradaEm: quando => `Envío retirado el ${quando}`, reabertaPor: (nome, quando) => `Reabierta por ${nome} el ${quando}`,
+    naoEnviada: 'Aún no enviada', ajustesNasLinhas: 'Ajustes señalados en las filas', acoes: 'Acciones de la semana', faturavel: 'facturable', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
+    retirar: 'Retirar envío', retirado: 'Envío retirado. La semana vuelve a ser editable.',
     vazio: 'Ninguna semana en esta lista.', registrado: 'Registrado',
     devolvidas: n => (n === 1 ? '1 semana con cambios solicitados' : `${n} semanas con cambios solicitados`),
     devolvidasDescricao: 'Corrija los registros y reenvíe la semana para aprobación.', ver: 'Ver mis envíos', semanaAtual: 'Semana actual',

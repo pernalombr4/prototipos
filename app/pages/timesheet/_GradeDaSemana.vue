@@ -36,10 +36,9 @@
  * - "+ Adicionar tarefa" é o botão escuro embaixo da grade;
  * - os filtros em chip (status faturável, concluídas, ordem) chegam como props.
  */
-import type { TarefaRapida } from './mocks'
-import { pessoas } from './mocks'
 import { useTimesheet } from './estado'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
+import NovaTarefa from './_NovaTarefa.vue'
 import type { Coluna } from './tempo'
 import { colunasDoPeriodo, diasDaSemana, diasEntre, duracao, inicioDaSemana, lerDuracao, mesmoDia, naColuna, rotuloDaColuna, somarDias } from './tempo'
 
@@ -189,30 +188,16 @@ function adicionarLinha(id: number) {
   buscaTarefa.value = ''
 }
 
-/* "+ Nova tarefa": o formulário de criação da tarefa rápida, com o que foi buscado como nome */
+/* "+ Nova tarefa": o formulário de criação da tarefa rápida (_NovaTarefa), com o que foi buscado como nome */
 const buscaTarefa = ref('')
 const seletorAberto = ref(false)
 const criando = ref(false)
-const salvandoTarefa = ref(false)
-const nova = ref({ name: '', description: '', assigned_to: props.quem as number | undefined, priority: 'normal' as TarefaRapida['priority'], due: '', finalDue: '' })
-const opcoesDePessoa = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map(p => ({ value: p.id, label: p.nome })))
-const prioridades = computed(() => (['low', 'normal', 'high', 'urgent'] as const).map(p => ({ value: p, label: t.value.prioridade[p] })))
 function abrirCriacao() {
-  nova.value = { name: buscaTarefa.value.trim(), description: '', assigned_to: props.quem, priority: 'normal', due: '', finalDue: '' }
   seletorAberto.value = false
   criando.value = true
 }
-async function criarTarefa() {
-  if (nova.value.name.trim().length < 2) return
-  salvandoTarefa.value = true
-  await new Promise(r => setTimeout(r, 350))
-  const x = ts.criarTarefa({
-    name: nova.value.name.trim(), description: nova.value.description, assigned_to: nova.value.assigned_to ?? null,
-    priority: nova.value.priority, due_date: nova.value.due ? new Date(`${nova.value.due}T18:00`) : null,
-  } as Pick<TarefaRapida, 'name' | 'description' | 'assigned_to' | 'priority' | 'due_date'>)
-  extras.value = [...extras.value, x.id]
-  salvandoTarefa.value = false
-  criando.value = false
+function tarefaCriada(id: number) {
+  extras.value = [...extras.value, id]
   buscaTarefa.value = ''
 }
 
@@ -592,34 +577,7 @@ function local(tarefa: number) {
     </div>
 
     <!-- PROPOSTA: o formulário de criação da tarefa rápida, aberto pelo "+ Nova tarefa" -->
-    <UModal v-model:open="criando" :title="t.timesheet.novaTarefaTitulo" :ui="{ footer: 'justify-end' }">
-      <template #body>
-        <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="criarTarefa">
-          <UFormField :label="t.painel.nome" required size="sm" class="sm:col-span-2">
-            <UInput v-model="nova.name" size="sm" class="w-full" autofocus />
-          </UFormField>
-          <UFormField :label="t.painel.descricao" size="sm" class="sm:col-span-2">
-            <UTextarea v-model="nova.description" :rows="3" size="sm" class="w-full" />
-          </UFormField>
-          <UFormField :label="t.painel.responsavel" size="sm" class="sm:col-span-2">
-            <USelectMenu v-model="nova.assigned_to" :items="opcoesDePessoa" value-key="value" size="sm" class="w-full" :search-input="{ placeholder: t.config.buscar }" />
-          </UFormField>
-          <UFormField :label="t.painel.prioridade" size="sm" class="sm:col-span-2">
-            <USelect v-model="nova.priority" :items="prioridades" size="sm" class="w-full" />
-          </UFormField>
-          <UFormField :label="t.painel.vencimento" size="sm">
-            <UInput v-model="nova.due" type="date" size="sm" class="w-full" />
-          </UFormField>
-          <UFormField :label="t.painel.prazoFinal" size="sm">
-            <UInput v-model="nova.finalDue" type="date" size="sm" class="w-full" />
-          </UFormField>
-        </form>
-      </template>
-      <template #footer>
-        <UButton :label="t.geral.cancelar" color="neutral" variant="outline" size="sm" @click="criando = false" />
-        <UButton :label="t.timesheet.criar" icon="i-lucide-plus" size="sm" :loading="salvandoTarefa" :disabled="nova.name.trim().length < 2" @click="criarTarefa" />
-      </template>
-    </UModal>
+    <NovaTarefa v-model:open="criando" :nome-inicial="buscaTarefa" :quem="quem" @criada="tarefaCriada" />
 
     <p class="min-h-4 text-xs text-muted" aria-live="polite">
       <template v-if="diferencaFocada > 0.5">{{ t.timesheet.celulaCria(duracao(diferencaFocada)) }}</template>
