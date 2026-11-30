@@ -80,7 +80,7 @@ function opcao(ativa: boolean) {
 <template>
   <div class="flex min-h-dvh bg-default">
     <!-- Cópia: painel da marca -->
-    <aside class="hidden w-[28%] shrink-0 flex-col justify-center gap-6 bg-inverted px-12 text-inverted md:flex">
+    <aside class="hidden w-[28%] shrink-0 flex-col justify-center gap-6 bg-neutral-950 px-12 text-white md:flex">
       <p class="space-y-1 text-3xl font-bold leading-tight">
         <span v-for="palavra in t.lema" :key="palavra" class="block">{{ palavra }}<span class="text-primary">.</span></span>
       </p>
