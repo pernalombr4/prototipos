@@ -12,9 +12,9 @@
  * - quem registra na tarefa: criador, Responsável e colaboradores, e o owner.
  *   Lançar e editar por outra pessoa: owner ou cargo com a permissão nova.
  */
-import type { Lancamento, RegrasDeAprovacao, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
-import { aprovacaoInicial, grupos, HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, motivosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
-import { duracao, inicioDaSemana, mesmoDia, minutosEntre, paraInputData } from './tempo'
+import type { EventoDaSemana, Lancamento, RegrasDeAprovacao, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
+import { apontamentosIniciais, aprovacaoInicial, grupos, historicoInicial, HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, motivosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
+import { diasDaSemana, duracao, inicioDaSemana, mesmoDia, minutosEntre, paraInputData, somarDias } from './tempo'
 import { textos } from './textos'
 
 /* ---------- andaime ---------- */
@@ -38,6 +38,8 @@ const tarefas = ref<TarefaRapida[]>(clone(tarefasIniciais))
 const visualizacoes = ref<Visualizacao[]>(clone(visualizacoesIniciais))
 const semanas = ref<Record<string, StatusDaSemana>>({ ...semanasIniciais })
 const motivos = ref<Record<string, string>>({ ...motivosIniciais })
+const historico = ref<Record<string, EventoDaSemana[]>>(clone(historicoInicial))
+const apontamentos = ref<Record<string, Record<number, string>>>(clone(apontamentosIniciais))
 const jornada = ref([...jornadaPadrao] as typeof jornadaPadrao)
 const jornadas = ref({ ...jornadasPorPessoa })
 const aprovacao = ref<RegrasDeAprovacao>(clone(aprovacaoInicial))
@@ -68,6 +70,16 @@ function ligarRelogio() {
 }
 
 let seq = 1000
+
+export type PontoParaConferir =
+  | { tipo: 'diaVazio', dias: Date[] }
+  | { tipo: 'semTarefa' | 'editado' | 'sobreposicao', n: number }
+  | { tipo: 'acima', minutos: number }
+export const iconeDoPonto: Record<PontoParaConferir['tipo'], string> = {
+  diaVazio: 'i-lucide-calendar-x', semTarefa: 'i-lucide-circle-help', editado: 'i-lucide-pencil-line', sobreposicao: 'i-lucide-layers', acima: 'i-lucide-trending-up',
+}
+export const iconeDaSemana = { aberta: 'i-lucide-circle-dashed', enviada: 'i-lucide-clock', alteracoes: 'i-lucide-message-square-warning', aprovada: 'i-lucide-circle-check' } as const
+export const corDaSemana = { aberta: 'neutral', enviada: 'info', alteracoes: 'warning', aprovada: 'success' } as const
 
 export function useTimesheet() {
   onMounted(ligarRelogio)
@@ -127,12 +139,89 @@ export function useTimesheet() {
   const chaveDaSemana = (quem: number, d: Date) => `${quem}:${paraInputData(inicioDaSemana(d))}`
   const statusDa = (quem: number, d: Date): StatusDaSemana => semanas.value[chaveDaSemana(quem, d)] ?? 'aberta'
   const motivoDa = (quem: number, d: Date) => motivos.value[chaveDaSemana(quem, d)] ?? ''
-  function definirStatus(quem: number, d: Date, s: StatusDaSemana, motivo?: string) {
+  /**
+   * Muda o status e grava o evento no histórico da semana (rodada 7).
+   * Enviar depois de um pedido de alterações vira "reenviada"; voltar de enviada
+   * para aberta é "retirada" (quem enviou); de aprovada para aberta, "reaberta".
+   */
+  function definirStatus(quem: number, d: Date, s: StatusDaSemana, motivo?: string, linhas?: Record<number, string>) {
     const k = chaveDaSemana(quem, d)
+    const antes = statusDa(quem, d)
     semanas.value = { ...semanas.value, [k]: s }
     if (motivo !== undefined) motivos.value = { ...motivos.value, [k]: motivo }
+    const tipo: EventoDaSemana['tipo'] = s === 'enviada' ? (antes === 'alteracoes' ? 'reenviada' : 'enviada')
+      : s === 'aberta' ? (antes === 'aprovada' ? 'reaberta' : 'retirada')
+        : s
+    const autor = tipo === 'enviada' || tipo === 'reenviada' || tipo === 'retirada' ? quem : EU
+    const ev: EventoDaSemana = { tipo, quem: autor, em: new Date(agora.value) }
+    if (s === 'alteracoes') {
+      if (motivo) ev.texto = motivo
+      if (linhas && Object.keys(linhas).length) ev.apontamentos = { ...linhas }
+      apontamentos.value = { ...apontamentos.value, [k]: { ...(linhas ?? {}) } }
+    }
+    if (s === 'aprovada' || s === 'aberta') {
+      const { [k]: _, ...resto } = apontamentos.value
+      apontamentos.value = resto
+    }
+    historico.value = { ...historico.value, [k]: [...(historico.value[k] ?? []), ev] }
   }
   const semanaTravada = (quem: number, d: Date) => ['enviada', 'aprovada'].includes(statusDa(quem, d))
+  const historicoDa = (quem: number, d: Date) => historico.value[chaveDaSemana(quem, d)] ?? []
+  const apontamentosDa = (quem: number, d: Date) => apontamentos.value[chaveDaSemana(quem, d)] ?? {}
+  /** Quando a semana foi enviada pela última vez (null: nunca). */
+  const enviadaEm = (quem: number, d: Date) => [...historicoDa(quem, d)].reverse().find(e => e.tipo === 'enviada' || e.tipo === 'reenviada')?.em ?? null
+  function comentar(quem: number, d: Date, texto: string) {
+    const k = chaveDaSemana(quem, d)
+    historico.value = { ...historico.value, [k]: [...(historico.value[k] ?? []), { tipo: 'comentario', quem: EU, em: new Date(agora.value), texto }] }
+  }
+  /** Foto da semana para o Desfazer do aprovar: status, motivo, histórico e linhas apontadas. */
+  function fotoDaSemana(quem: number, d: Date) {
+    const k = chaveDaSemana(quem, d)
+    return { k, status: semanas.value[k], motivo: motivos.value[k], historico: historico.value[k], apontamentos: apontamentos.value[k] }
+  }
+  function restaurar(f: ReturnType<typeof fotoDaSemana>) {
+    const tirar = <T>(r: Record<string, T>, v: T | undefined) => {
+      const { [f.k]: _, ...resto } = r
+      return v === undefined ? resto : { ...resto, [f.k]: v }
+    }
+    semanas.value = tirar(semanas.value, f.status)
+    motivos.value = tirar(motivos.value, f.motivo)
+    historico.value = tirar(historico.value, f.historico)
+    apontamentos.value = tirar(apontamentos.value, f.apontamentos)
+  }
+
+  /**
+   * Rodada 7, acréscimo do ENSPACE: o que a revisão aponta sozinha, para o
+   * aprovador não precisar caçar na grade. O ClickUp mostra só "Acima da
+   * capacidade".
+   */
+  function pontosDaSemana(quem: number, segunda: Date): PontoParaConferir[] {
+    const fim = somarDias(segunda, 7)
+    const ls = lancamentos.value.filter(l => l.quem === quem && l.inicio >= segunda && l.inicio < fim)
+    const hojeD = new Date(agora.value)
+    const pontos: PontoParaConferir[] = []
+    const vazios = diasDaSemana(segunda).filter(d => d <= hojeD && jornadaNoDia(quem, d) > 0 && !ls.some(l => mesmoDia(l.inicio, d)))
+    if (vazios.length) pontos.push({ tipo: 'diaVazio', dias: vazios })
+    const semTarefa = ls.filter(l => !l.tarefa).length
+    if (semTarefa) pontos.push({ tipo: 'semTarefa', n: semTarefa })
+    const editados = ls.filter(l => l.editado).length
+    if (editados) pontos.push({ tipo: 'editado', n: editados })
+    const sobre = ls.filter(l => ls.some(o => o !== l && o.inicio < l.fim && o.fim > l.inicio)).length
+    if (sobre) pontos.push({ tipo: 'sobreposicao', n: sobre })
+    const registrado = ls.reduce((a, l) => a + minutos(l), 0)
+    const jornadaSemana = diasDaSemana(segunda).reduce((a, d) => a + jornadaNoDia(quem, d), 0)
+    if (registrado > jornadaSemana) pontos.push({ tipo: 'acima', minutos: registrado - jornadaSemana })
+    return pontos
+  }
+  function descreverPonto(p: PontoParaConferir) {
+    const r = t.value.revisao.ponto
+    if (p.tipo === 'diaVazio') {
+      const f = new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit' })
+      return r.diaVazio(p.dias.map(d => f.format(d)).join(', '))
+    }
+    if (p.tipo === 'acima') return r.acima(duracao(p.minutos))
+    return r[p.tipo](p.n)
+  }
 
   const nomeDaTarefa = (id: number | null) => (id ? tarefaPorId(id)?.name ?? '' : t.value.geral.semTarefa)
 
@@ -259,6 +348,7 @@ export function useTimesheet() {
     ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,
     tarefaPorId, timerDe, decorrido, minutos, totalDaTarefa, lancamentosDaTarefa, lancamentosDe, minutosNoDia,
     jornadaNoDia, sobreposicoes, semanaTravada, statusDa, motivoDa, definirStatus, chaveDaSemana, nomeDaTarefa, pessoaPorId,
+    historicoDa, apontamentosDa, enviadaEm, comentar, fotoDaSemana, restaurar, pontosDaSemana, descreverPonto,
     iniciar, parar, pararEm, descartar, registrar, criarTarefa, atualizar, excluir, concluir, mudarStatus, trocarCenario,
   }
 }

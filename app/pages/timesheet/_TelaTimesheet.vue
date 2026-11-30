@@ -70,16 +70,6 @@ function faixaDe(tp: TipoDePeriodo) {
     }
   }
 }
-/* Mês, ano ou intervalo abertos e a aba vai para Aprovações (que é por semana): a semana atual,
-   se cai no período; senão, a primeira semana que começa dentro dele. */
-watch(aba, (nova) => {
-  if (nova !== 'aprovacoes' || !['mes', 'ano', 'intervalo'].includes(tipoEscolhido.value)) return
-  const f = faixaDe(tipoEscolhido.value)
-  if (hojeDia.value >= f.inicio && hojeDia.value < f.fim) { referencia.value = hojeDia.value; return }
-  const s = inicioDaSemana(f.inicio)
-  const primeira = s < f.inicio ? somarDias(s, 7) : s
-  referencia.value = primeira < f.fim ? primeira : f.inicio
-})
 const segunda = computed(() => inicioDaSemana(faixa.value.inicio))
 const ehPeriodoAtual = computed(() => hojeDia.value >= faixa.value.inicio && hojeDia.value < faixa.value.fim)
 function mover(n: number) {
@@ -162,7 +152,6 @@ const modalEdicao = computed({ get: () => !!editando.value, set: (v) => { if (!v
 /* ---------- equipe ---------- */
 const pessoaAberta = ref<number | null>(null)
 watch(aba, () => (pessoaAberta.value = null))
-function abrirPessoa(id: number) { aba.value = 'equipe'; nextTick(() => (pessoaAberta.value = id)) }
 const colunas = computed(() => colunasDoPeriodo(faixa.value.inicio, faixa.value.fim, ocultarFds.value))
 const rotuloDe = (c: Coluna, i: number) => rotuloDaColuna(c, colunas.value.slice(0, i).filter(x => x.tipo === c.tipo).length, t.value.locale, t.value.dias, t.value.periodo.semanaCurta)
 const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map((p) => {
@@ -200,9 +189,9 @@ const configAberta = ref(false)
       <UTabs v-model="aba" :items="abas" :content="false" variant="link" size="sm" class="border-b border-default" />
 
       <!-- Período (rodada 5): Dia, Semana, Mês, Ano ou Intervalo personalizado -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Rodada 7: em Aprovações, o período vira filtro da lista (como no ClickUp) -->
+      <div v-if="aba !== 'aprovacoes'" class="flex flex-wrap items-center gap-2">
         <USelect
-          v-if="aba !== 'aprovacoes'"
           v-model="tipoEscolhido"
           :items="tipos"
           icon="i-lucide-calendar-range"
@@ -396,7 +385,7 @@ const configAberta = ref(false)
       </template>
 
       <!-- APROVAÇÕES (fase 3) -->
-      <Aprovacoes v-else :segunda="segunda" class="animate-[entrada_.25s_ease-out]" @abrir="abrirPessoa" />
+      <Aprovacoes v-else class="animate-[entrada_.25s_ease-out]" />
     </div>
 
     <UModal v-model:open="modalEdicao" :title="t.form.editando" :ui="{ content: 'sm:max-w-md' }">

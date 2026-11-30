@@ -26,7 +26,7 @@ import TimerDoTopo from './_TimerDoTopo.vue'
 
 definePageMeta({
   titulo: 'Timesheet nas tarefas rápidas',
-  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp e aprovação em camadas (padrão, grupo e pessoa).',
+  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp, aprovação em camadas (padrão, grupo e pessoa) e revisão da semana com a tarefa aberta por cima, pontos para conferir, ajuste apontado na linha e histórico.',
   status: 'em-revisao',
   atualizado: '2026-11-30',
   tela: 'Tarefas Rápidas',
@@ -36,6 +36,8 @@ const ts = useTimesheet()
 const { t } = ts
 
 const tarefaAberta = ref<number | null>(null)
+/* Rodada 7: a grade do timesheet (e a revisão do aprovador) abre a tarefa pelo nome, por cima da tela. */
+provide('abrirTarefa', (id: number) => (tarefaAberta.value = id))
 const trilha = computed(() => [t.value.casca.itens.tarefas!, ts.tela.value === 'timesheet' ? t.value.casca.itens.timesheet! : t.value.casca.itens.rapidas!])
 watch(() => ts.fase.value, (f) => { if (f === 'mvp' && ts.tela.value === 'timesheet') ts.tela.value = 'tarefas' })
 

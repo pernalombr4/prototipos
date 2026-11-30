@@ -210,10 +210,15 @@ export const lancamentosIniciais: Lancamento[] = [
   l(1, null, 9, 14, 0, 60, { origem: 'manual', nota: 'Treinamento' }),
   l(1, 103, 10, 11, 0, 45),
   // Outras pessoas, esta semana
-  l(2, 103, 3, 9, 0, 140),
-  l(2, 106, 2, 10, 0, 60, { origem: 'manual' }),
+  // Caio (rodada 7): a semana enviada traz os 4 pontos para conferir (editado, sem tarefa, sobreposição e dia vazio)
+  l(2, 103, 3, 9, 0, 140, { nota: 'Levantamento dos números do trimestre' }),
+  l(2, 110, 3, 13, 0, 300),
+  l(2, 106, 2, 9, 0, 60, { origem: 'manual', editado: true, nota: 'Mesclagem de 14 cadastros' }),
+  l(2, 110, 2, 10, 30, 240),
+  l(2, null, 2, 15, 0, 120, { origem: 'manual', nota: 'Atendimento a fornecedor' }),
   l(2, 110, 1, 9, 0, 200),
-  l(2, 111, 0, 8, 0, 90),
+  l(2, 103, 1, 11, 30, 90, { nota: 'Revisão da pauta com a diretoria' }),
+  l(2, 111, 1, 14, 0, 180),
   l(3, 101, 3, 10, 0, 60, { faturavel: true }),
   l(3, 105, 2, 9, 0, 260, { faturavel: true }),
   l(3, 105, 1, 9, 0, 300, { faturavel: true }),
@@ -291,7 +296,60 @@ export const semanasIniciais: Record<string, StatusDaSemana> = {
 /** O motivo do pedido de alterações, pela mesma chave (INVENTADO). */
 export const motivosIniciais: Record<string, string> = {
   '1:2026-11-23': 'Faltou o lançamento da reunião de quinta-feira com a Alfa Embalagens.',
-  '5:2026-11-30': 'Separe o tempo faturável do tempo interno na tarefa de reembolso.',
+  '5:2026-11-30': 'Separe o tempo faturável do tempo interno na conferência das notas fiscais.',
+}
+
+/**
+ * Rodada 7: o histórico de cada semana, que o painel Atividade da revisão
+ * mostra (no ClickUp, "Activity": envio e comentários). Chave "pessoa:AAAA-MM-DD".
+ */
+export interface EventoDaSemana {
+  tipo: 'enviada' | 'reenviada' | 'retirada' | 'alteracoes' | 'aprovada' | 'reaberta' | 'comentario'
+  quem: number
+  em: Date
+  texto?: string
+  /** No pedido de alterações: as linhas apontadas (tarefa, ou 0 para "sem tarefa") e o que ajustar em cada uma. */
+  apontamentos?: Record<number, string>
+}
+const enviadaEaprovada = (quem: number, aprovador: number, enviada: number, aprovada: number): EventoDaSemana[] => [
+  { tipo: 'enviada', quem, em: dia(enviada, 17, 45) },
+  { tipo: 'aprovada', quem: aprovador, em: dia(aprovada, 9, 10) },
+]
+export const historicoInicial: Record<string, EventoDaSemana[]> = {
+  '2:2026-11-30': [{ tipo: 'enviada', quem: 2, em: dia(0, 9, 40) }],
+  '3:2026-11-30': [{ tipo: 'enviada', quem: 3, em: dia(1, 18, 5) }],
+  '4:2026-11-30': [
+    { tipo: 'enviada', quem: 4, em: dia(1, 17, 30) },
+    { tipo: 'comentario', quem: 1, em: dia(0, 8, 55), texto: 'Na quarta-feira, a resposta à auditoria entrou como manual. Confirme o horário.' },
+    { tipo: 'comentario', quem: 4, em: dia(0, 9, 2), texto: 'Horário confirmado. Foi uma reunião fora da agenda.' },
+    { tipo: 'aprovada', quem: 1, em: dia(0, 9, 5) },
+  ],
+  '5:2026-11-30': [
+    { tipo: 'enviada', quem: 5, em: dia(1, 16, 0) },
+    {
+      tipo: 'alteracoes', quem: 4, em: dia(0, 9, 15), texto: 'Separe o tempo faturável do tempo interno na conferência das notas fiscais.',
+      apontamentos: { 109: 'Marque como faturável só o tempo das notas do cliente Gama.' },
+    },
+  ],
+  '1:2026-11-23': [
+    { tipo: 'enviada', quem: 1, em: dia(6, 18, 0) },
+    {
+      tipo: 'alteracoes', quem: 4, em: dia(3, 9, 30), texto: 'Faltou o lançamento da reunião de quinta-feira com a Alfa Embalagens.',
+      apontamentos: { 101: 'Inclua a reunião de quinta-feira com a Alfa Embalagens.', 0: 'Indique a tarefa deste lançamento.' },
+    },
+  ],
+  '2:2026-11-23': enviadaEaprovada(2, 1, 6, 3),
+  '3:2026-11-23': enviadaEaprovada(3, 1, 6, 3),
+  '4:2026-11-23': enviadaEaprovada(4, 1, 6, 3),
+  '5:2026-11-23': enviadaEaprovada(5, 4, 6, 3),
+  '1:2026-11-16': enviadaEaprovada(1, 4, 13, 10),
+  '1:2026-11-09': enviadaEaprovada(1, 4, 20, 17),
+  '1:2026-11-02': enviadaEaprovada(1, 4, 27, 24),
+}
+/** As linhas apontadas que continuam valendo, pela mesma chave: somem quando a semana é aprovada. */
+export const apontamentosIniciais: Record<string, Record<number, string>> = {
+  '5:2026-11-30': { 109: 'Marque como faturável só o tempo das notas do cliente Gama.' },
+  '1:2026-11-23': { 101: 'Inclua a reunião de quinta-feira com a Alfa Embalagens.', 0: 'Indique a tarefa deste lançamento.' },
 }
 /**
  * Grupos de membros do workspace (o ENSPACE já tem grupos em Gestão de Membros;

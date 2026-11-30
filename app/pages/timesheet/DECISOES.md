@@ -348,3 +348,59 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-semana-devolvida.jpg` · `evidencias/proposta-meus-envios.jpg` · `evidencias/proposta-status-no-mes.jpg` · `evidencias/proposta-status-na-equipe.jpg`
+
+## Rodada 7 · 2026-11-30
+
+- **Pedido (literal):**
+  - "a interface de aprovaçao parece estar pobre. no clickup, como ela funciona? eu nao deveria poder acessar a tarefa na hora de aprovar? eu vejo so a linha com o tempo. como vou aprovar só assim? e solicitar alteraçoes realmente é um botao cru ali no clickup? pode olhar de novo em tela o clikcup pra pegar inspiraçao pra melhorar nosso prototipo"
+
+### O que o ClickUp faz, visto em tela
+
+Teste no ClickUp da redatora, com o sim dela: ela entrou como quem envia e como quem aprova, enviou uma semana de teste e revisou. Tudo desfeito depois: lançamentos na lixeira do ClickUp e lista de aprovações de volta a 0. Notas e prints na pesquisa (`pesquisa-de-mercado/runs/2026-11-30-timesheet-tarefas-rapidas/`, seção 8 das notas do ClickUp).
+
+- **A lista:** sub-abas Revisar, Alterações solicitadas, Aprovado e Todos; filtros de proprietário, equipe e período. Colunas: pessoa e datas, rastreado, capacidade, faturável e acima da capacidade.
+- **A linha abre uma página de revisão inteira:** topo com datas, pessoa, data e hora do envio, status, aprovador e as ações; resumo do rastreado contra a capacidade e do faturável; a mesma grade da pessoa, em leitura, com os lançamentos abertos (horário e faturável).
+- **A tarefa abre por cima:** o nome da tarefa na grade abre a tarefa inteira num modal sobre a revisão.
+- **Painel Atividade:** o histórico ("enviado para aprovação") e os comentários.
+- **Solicitar alterações não é um botão cru:** abre o modal "Solicitar alterações e desbloquear", que explica o efeito e tem "Comentários (opcional)". O pedido vale para a semana inteira: não marca linha.
+- **A própria semana não se aprova:** o ClickUp respondeu "Forbidden Exception APPROVAL_011" quando a redatora tentou revisar a semana dela.
+
+### O que muda no protótipo
+
+1. **A lista vira a fila de todas as semanas**, de qualquer data, como no ClickUp. A navegação semana a semana sai da aba; entra o filtro "Semana" (todas ou uma). As sub-abas mostram a contagem.
+2. **Colunas novas:** "Enviada em", registrado contra a jornada com barra, faturável e "Pontos para conferir" (acréscimo do ENSPACE, com a lista no tooltip). O status aparece só em Todas.
+3. **Ações na 1ª coluna, no menu vertical:** Revisar, Aprovar e Solicitar alterações. A seleção aprova várias semanas de uma vez, com Desfazer.
+4. **A linha abre a página de revisão** (`_RevisaoDaSemana.vue`): voltar, pessoa, datas, status, "Enviada por X em data, hora", a posição na fila ("1 de 2 para revisar") com anterior e próxima, Atividade, Solicitar alterações e Aprovar. Semana aprovada mostra Reabrir semana.
+5. **Pontos para conferir** (acréscimo do ENSPACE; o ClickUp mostra só "acima da capacidade"): dia de trabalho sem lançamento, lançamento sem tarefa, lançamento editado depois de gravado, horário sobreposto e acima da jornada.
+6. **A grade da pessoa, em leitura, com todos os lançamentos abertos.** O nome da tarefa abre o painel da tarefa por cima, como no ClickUp. Isso vale também para Meu timesheet e para a equipe: a seta abre os lançamentos e o nome abre a tarefa.
+7. **Apontar o ajuste na linha** (acréscimo do ENSPACE): no menu da linha, "Apontar ajuste nesta linha" pede o que ajustar. A linha fica marcada, e o botão passa a "Solicitar alterações (n)".
+8. **O modal do pedido**, no modelo do ClickUp: "Solicitar alterações e liberar a semana", com o efeito explicado. Ele lista as linhas apontadas, cada uma com o ajuste e o X para tirar. "O que precisa mudar" é obrigatório só quando nenhuma linha foi apontada.
+9. **Aprovar leva à próxima semana da fila**, com Desfazer no aviso; sem próxima, volta à lista.
+10. **Painel Atividade:** envio, reenvio, retirada, pedido de alterações (com o texto e as linhas apontadas), aprovação, reabertura e comentários, com campo para comentar.
+11. **Quem corrige vê o ajuste na própria linha:** na semana devolvida, Meu timesheet mostra a linha marcada e o ajuste escrito embaixo do nome da tarefa.
+
+### Dado do mock
+
+- A semana do Caio (30/11) traz os 4 pontos para conferir: 1 lançamento editado, 1 sem tarefa, 2 com horário sobreposto e quinta-feira sem lançamento.
+- Cada semana enviada tem histórico; a do Eduardo traz uma troca de comentários antes da aprovação.
+- A semana devolvida da Bruna (23/11) e a da Fernanda (30/11) têm linhas apontadas.
+- O motivo da Fernanda passou a citar a tarefa que ela tem (notas fiscais).
+
+### Fronteira
+
+Muda: a aba Aprovações inteira (lista, revisão e modais), o nome da tarefa na grade (abre a tarefa) e a linha da semana devolvida (mostra o ajuste). Não muda: a casca, o timer, o formulário de lançamento, a tabela da equipe, Meus envios e as configurações.
+
+### O que o produto precisa (fora do protótipo)
+
+- Guardar o histórico de cada semana: quem fez o quê e quando (envio, reenvio, retirada, pedido, aprovação, reabertura, comentário).
+- Guardar as linhas apontadas no pedido, por tarefa, e apagar quando a semana for aprovada.
+- Calcular os pontos para conferir no servidor, para a lista e a revisão mostrarem o mesmo número.
+- Barrar a aprovação da própria semana, como o ClickUp faz.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-aprovacoes-fila.jpg` · `evidencias/proposta-revisao-da-semana.jpg` · `evidencias/proposta-revisao-abre-tarefa.jpg` · `evidencias/proposta-linha-apontada.jpg` · `evidencias/proposta-pedir-alteracoes.jpg` · `evidencias/proposta-ajuste-na-linha.jpg`

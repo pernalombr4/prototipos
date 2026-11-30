@@ -94,6 +94,25 @@ export interface Textos {
     acima: string, aprovar: string, solicitar: string, motivo: string, motivoPlaceholder: string, motivoObrigatorio: string
     nenhuma: string, enviar: string, aprovadorAvisa: string
   }
+  revisao: {
+    semana: string, todasAsSemanas: string, enviadaEm: string, pontos: string, revisar: string, aprovarSelecionadas: Plural
+    selecionar: (nome: string) => string, selecionarTodas: string, aprovadasEmLote: Plural, acoes: string
+    voltar: string, posicao: (i: number, n: number) => string, anterior: string, proxima: string
+    enviadaPor: (nome: string, quando: string) => string, naoEnviada: string, reabrir: string, reaberta: (nome: string) => string
+    atividade: string, ocultarAtividade: string, mostrarAtividade: string, semPontos: string, filaVazia: string
+    ponto: { diaVazio: (dias: string) => string, semTarefa: Plural, editado: Plural, sobreposicao: Plural, acima: (dur: string) => string }
+    abrirTarefa: string, verLancamentos: string, apontar: string, editarApontamento: string, removerApontamento: string
+    apontarTitulo: string, apontarDescricao: (tarefa: string) => string, apontarPlaceholder: string, salvarApontamento: string
+    apontadas: Plural, apontadaPeloAprovador: string
+    solicitarTitulo: string, solicitarExplica: (nome: string) => string, oQueMudar: string, oQueMudarAjuda: string
+    linhasApontadas: string, nenhumaApontada: string, obrigatorioSemLinha: string
+    comentarPlaceholder: string, comentar: string, semHistorico: string, voce: string
+    evento: {
+      enviada: (nome: string) => string, reenviada: (nome: string) => string, retirada: (nome: string) => string
+      alteracoes: (nome: string) => string, aprovada: (nome: string) => string, reaberta: (nome: string) => string
+      comentario: (nome: string) => string
+    }
+  }
   config: {
     titulo: string, jornada: string, jornadaDescricao: string, padrao: string, excecoes: string, adicionarExcecao: string
     aprovacao: string, aprovacaoDescricao: string, prazo: string, aprovador: string, semAprovador: string, horasPorDia: string
@@ -259,6 +278,45 @@ const pt: Textos = {
     jornada: 'Jornada', faturavel: 'Faturável', acima: 'Acima da jornada', aprovar: 'Aprovar', solicitar: 'Solicitar alterações',
     motivo: 'Motivo', motivoPlaceholder: 'Explique o que precisa ser ajustado', motivoObrigatorio: 'O motivo é obrigatório.',
     nenhuma: 'Nenhuma semana nesta lista.', enviar: 'Enviar', aprovadorAvisa: 'A pessoa recebe o motivo por notificação.',
+  },
+  revisao: {
+    semana: 'Semana', todasAsSemanas: 'Todas as semanas', enviadaEm: 'Enviada em', pontos: 'Pontos para conferir', revisar: 'Revisar',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 semana' : `Aprovar ${n} semanas`),
+    selecionar: nome => `Selecionar a semana de ${nome}`, selecionarTodas: 'Selecionar todas as semanas para revisar',
+    aprovadasEmLote: n => (n === 1 ? '1 semana aprovada.' : `${n} semanas aprovadas.`), acoes: 'Ações',
+    voltar: 'Aprovações', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Semana anterior na fila', proxima: 'Próxima semana na fila',
+    enviadaPor: (nome, quando) => `Enviada por ${nome} em ${quando}`, naoEnviada: 'Semana ainda não enviada.',
+    reabrir: 'Reabrir semana', reaberta: nome => `Semana de ${nome} reaberta para edição.`,
+    atividade: 'Atividade', ocultarAtividade: 'Ocultar atividade', mostrarAtividade: 'Mostrar atividade',
+    semPontos: 'Nenhum ponto para conferir.', filaVazia: 'Todas as semanas enviadas foram revisadas.',
+    ponto: {
+      diaVazio: dias => `Dia de trabalho sem lançamento: ${dias}.`,
+      semTarefa: n => (n === 1 ? '1 lançamento sem tarefa.' : `${n} lançamentos sem tarefa.`),
+      editado: n => (n === 1 ? '1 lançamento editado depois de gravado.' : `${n} lançamentos editados depois de gravados.`),
+      sobreposicao: n => (n === 1 ? '1 lançamento com horário sobreposto.' : `${n} lançamentos com horário sobreposto.`),
+      acima: dur => `${dur} acima da jornada da semana.`,
+    },
+    abrirTarefa: 'Abrir tarefa', verLancamentos: 'Mostrar os lançamentos da linha',
+    apontar: 'Apontar ajuste nesta linha', editarApontamento: 'Editar o ajuste apontado', removerApontamento: 'Remover o ajuste apontado',
+    apontarTitulo: 'Apontar ajuste', apontarDescricao: tarefa => `O que precisa mudar em "${tarefa}".`,
+    apontarPlaceholder: 'Descreva o ajuste desta linha', salvarApontamento: 'Salvar ajuste',
+    apontadas: n => (n === 1 ? '1 linha com ajuste apontado' : `${n} linhas com ajuste apontado`),
+    apontadaPeloAprovador: 'Ajuste pedido pelo aprovador',
+    solicitarTitulo: 'Solicitar alterações e liberar a semana',
+    solicitarExplica: nome => `Os lançamentos desta semana voltam a ser editáveis, e ${nome} recebe uma notificação com o pedido.`,
+    oQueMudar: 'O que precisa mudar', oQueMudarAjuda: 'Obrigatório quando nenhuma linha tem ajuste apontado.',
+    linhasApontadas: 'Linhas com ajuste apontado', nenhumaApontada: 'Nenhuma linha apontada. Para apontar, use o menu de ações da linha na grade.',
+    obrigatorioSemLinha: 'Descreva o que precisa mudar ou aponte o ajuste numa linha.',
+    comentarPlaceholder: 'Escreva um comentário', comentar: 'Comentar', semHistorico: 'Nenhuma atividade nesta semana.', voce: 'Você',
+    evento: {
+      enviada: nome => `${nome} enviou a semana para aprovação.`,
+      reenviada: nome => `${nome} reenviou a semana com as alterações.`,
+      retirada: nome => `${nome} retirou o envio.`,
+      alteracoes: nome => `${nome} solicitou alterações.`,
+      aprovada: nome => `${nome} aprovou a semana.`,
+      reaberta: nome => `${nome} reabriu a semana para edição.`,
+      comentario: nome => `${nome} comentou.`,
+    },
   },
   config: {
     titulo: 'Configurações do timesheet', jornada: 'Jornada de trabalho',
@@ -443,6 +501,45 @@ const en: Textos = {
     motivo: 'Reason', motivoPlaceholder: 'Explain what needs to be adjusted', motivoObrigatorio: 'A reason is required.',
     nenhuma: 'No weeks in this list.', enviar: 'Send', aprovadorAvisa: 'The person receives the reason as a notification.',
   },
+  revisao: {
+    semana: 'Week', todasAsSemanas: 'All weeks', enviadaEm: 'Submitted on', pontos: 'Points to check', revisar: 'Review',
+    aprovarSelecionadas: n => (n === 1 ? 'Approve 1 week' : `Approve ${n} weeks`),
+    selecionar: nome => `Select ${nome}'s week`, selecionarTodas: 'Select all weeks to review',
+    aprovadasEmLote: n => (n === 1 ? '1 week approved.' : `${n} weeks approved.`), acoes: 'Actions',
+    voltar: 'Approvals', posicao: (i, n) => `${i} of ${n} to review`, anterior: 'Previous week in the queue', proxima: 'Next week in the queue',
+    enviadaPor: (nome, quando) => `Submitted by ${nome} on ${quando}`, naoEnviada: 'Week not submitted yet.',
+    reabrir: 'Reopen week', reaberta: nome => `${nome}'s week reopened for editing.`,
+    atividade: 'Activity', ocultarAtividade: 'Hide activity', mostrarAtividade: 'Show activity',
+    semPontos: 'No points to check.', filaVazia: 'Every submitted week has been reviewed.',
+    ponto: {
+      diaVazio: dias => `Workday without entries: ${dias}.`,
+      semTarefa: n => (n === 1 ? '1 entry without a task.' : `${n} entries without a task.`),
+      editado: n => (n === 1 ? '1 entry edited after it was saved.' : `${n} entries edited after they were saved.`),
+      sobreposicao: n => (n === 1 ? '1 entry with an overlapping time.' : `${n} entries with overlapping times.`),
+      acima: dur => `${dur} over the weekly schedule.`,
+    },
+    abrirTarefa: 'Open task', verLancamentos: 'Show the entries in this row',
+    apontar: 'Flag an adjustment on this row', editarApontamento: 'Edit the flagged adjustment', removerApontamento: 'Remove the flagged adjustment',
+    apontarTitulo: 'Flag adjustment', apontarDescricao: tarefa => `What needs to change in "${tarefa}".`,
+    apontarPlaceholder: 'Describe the adjustment for this row', salvarApontamento: 'Save adjustment',
+    apontadas: n => (n === 1 ? '1 row with a flagged adjustment' : `${n} rows with flagged adjustments`),
+    apontadaPeloAprovador: 'Adjustment requested by the approver',
+    solicitarTitulo: 'Request changes and unlock the week',
+    solicitarExplica: nome => `The entries of this week become editable again, and ${nome} receives a notification with the request.`,
+    oQueMudar: 'What needs to change', oQueMudarAjuda: 'Required when no row has a flagged adjustment.',
+    linhasApontadas: 'Rows with flagged adjustments', nenhumaApontada: 'No rows flagged. To flag one, use the row actions menu in the grid.',
+    obrigatorioSemLinha: 'Describe what needs to change or flag the adjustment on a row.',
+    comentarPlaceholder: 'Write a comment', comentar: 'Comment', semHistorico: 'No activity this week.', voce: 'You',
+    evento: {
+      enviada: nome => `${nome} submitted the week for approval.`,
+      reenviada: nome => `${nome} resubmitted the week with the changes.`,
+      retirada: nome => `${nome} withdrew the submission.`,
+      alteracoes: nome => `${nome} requested changes.`,
+      aprovada: nome => `${nome} approved the week.`,
+      reaberta: nome => `${nome} reopened the week for editing.`,
+      comentario: nome => `${nome} commented.`,
+    },
+  },
   config: {
     titulo: 'Timesheet settings', jornada: 'Work schedule',
     jornadaDescricao: 'Expected hours per day. The daily goal, the Schedule column and approvals use these values.',
@@ -625,6 +722,45 @@ const es: Textos = {
     jornada: 'Jornada', faturavel: 'Facturable', acima: 'Por encima de la jornada', aprovar: 'Aprobar', solicitar: 'Solicitar cambios',
     motivo: 'Motivo', motivoPlaceholder: 'Explique qué debe ajustarse', motivoObrigatorio: 'El motivo es obligatorio.',
     nenhuma: 'Ninguna semana en esta lista.', enviar: 'Enviar', aprovadorAvisa: 'La persona recibe el motivo por notificación.',
+  },
+  revisao: {
+    semana: 'Semana', todasAsSemanas: 'Todas las semanas', enviadaEm: 'Enviada el', pontos: 'Puntos para revisar', revisar: 'Revisar',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 semana' : `Aprobar ${n} semanas`),
+    selecionar: nome => `Seleccionar la semana de ${nome}`, selecionarTodas: 'Seleccionar todas las semanas para revisar',
+    aprovadasEmLote: n => (n === 1 ? '1 semana aprobada.' : `${n} semanas aprobadas.`), acoes: 'Acciones',
+    voltar: 'Aprobaciones', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Semana anterior en la cola', proxima: 'Siguiente semana en la cola',
+    enviadaPor: (nome, quando) => `Enviada por ${nome} el ${quando}`, naoEnviada: 'Semana aún no enviada.',
+    reabrir: 'Reabrir semana', reaberta: nome => `Semana de ${nome} reabierta para edición.`,
+    atividade: 'Actividad', ocultarAtividade: 'Ocultar actividad', mostrarAtividade: 'Mostrar actividad',
+    semPontos: 'Ningún punto para revisar.', filaVazia: 'Todas las semanas enviadas fueron revisadas.',
+    ponto: {
+      diaVazio: dias => `Día de trabajo sin registros: ${dias}.`,
+      semTarefa: n => (n === 1 ? '1 registro sin tarea.' : `${n} registros sin tarea.`),
+      editado: n => (n === 1 ? '1 registro editado después de guardado.' : `${n} registros editados después de guardados.`),
+      sobreposicao: n => (n === 1 ? '1 registro con horario superpuesto.' : `${n} registros con horario superpuesto.`),
+      acima: dur => `${dur} por encima de la jornada semanal.`,
+    },
+    abrirTarefa: 'Abrir tarea', verLancamentos: 'Mostrar los registros de la fila',
+    apontar: 'Señalar un ajuste en esta fila', editarApontamento: 'Editar el ajuste señalado', removerApontamento: 'Quitar el ajuste señalado',
+    apontarTitulo: 'Señalar ajuste', apontarDescricao: tarefa => `Qué debe cambiar en "${tarefa}".`,
+    apontarPlaceholder: 'Describa el ajuste de esta fila', salvarApontamento: 'Guardar ajuste',
+    apontadas: n => (n === 1 ? '1 fila con ajuste señalado' : `${n} filas con ajuste señalado`),
+    apontadaPeloAprovador: 'Ajuste solicitado por el aprobador',
+    solicitarTitulo: 'Solicitar cambios y desbloquear la semana',
+    solicitarExplica: nome => `Los registros de esta semana vuelven a ser editables, y ${nome} recibe una notificación con la solicitud.`,
+    oQueMudar: 'Qué debe cambiar', oQueMudarAjuda: 'Obligatorio cuando ninguna fila tiene un ajuste señalado.',
+    linhasApontadas: 'Filas con ajuste señalado', nenhumaApontada: 'Ninguna fila señalada. Para señalar, use el menú de acciones de la fila en la cuadrícula.',
+    obrigatorioSemLinha: 'Describa qué debe cambiar o señale el ajuste en una fila.',
+    comentarPlaceholder: 'Escriba un comentario', comentar: 'Comentar', semHistorico: 'Ninguna actividad en esta semana.', voce: 'Usted',
+    evento: {
+      enviada: nome => `${nome} envió la semana para aprobación.`,
+      reenviada: nome => `${nome} reenvió la semana con los cambios.`,
+      retirada: nome => `${nome} retiró el envío.`,
+      alteracoes: nome => `${nome} solicitó cambios.`,
+      aprovada: nome => `${nome} aprobó la semana.`,
+      reaberta: nome => `${nome} reabrió la semana para edición.`,
+      comentario: nome => `${nome} comentó.`,
+    },
   },
   config: {
     titulo: 'Configuración del timesheet', jornada: 'Jornada de trabajo',
