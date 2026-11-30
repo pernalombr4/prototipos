@@ -26,7 +26,7 @@ import TimerDoTopo from './_TimerDoTopo.vue'
 
 definePageMeta({
   titulo: 'Timesheet nas tarefas rápidas',
-  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet, jornada e aprovação em fases.',
+  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet com resumo da semana, jornada e aprovação em camadas (padrão, grupo e pessoa).',
   status: 'em-revisao',
   atualizado: '2026-11-30',
   tela: 'Tarefas Rápidas',
@@ -60,7 +60,23 @@ const cenarios: { valor: Cenario, rotulo: string }[] = [
 ]
 // Leitor não tem timer: ao trocar o papel para leitor, o timer de "você" é gravado.
 watch(() => ts.papel.value, (p) => { if (p === 'leitor' && ts.timerDe(EU)) ts.parar(EU) })
-const concluidaModo = ref<'hoje' | 'proposta'>('proposta')
+/** Atalhos para os casos que a tela precisa mostrar, sem procurar no quadro. */
+const exemplos = [
+  { valor: 102, rotulo: 'Sem nenhum tempo registrado' },
+  { valor: 101, rotulo: 'Com tempo de 2 pessoas' },
+  { valor: 105, rotulo: 'Timer de outra pessoa rodando' },
+  { valor: 104, rotulo: 'Aprovação pendente' },
+  { valor: 107, rotulo: 'Concluída: formulário do Spaceflow' },
+  { valor: 108, rotulo: 'Concluída: tarefa manual' },
+  { valor: 109, rotulo: 'Tarefa sem vínculo com você' },
+]
+const exemplo = ref<number | undefined>()
+watch(exemplo, (id) => {
+  if (!id) return
+  ts.tela.value = 'tarefas'
+  tarefaAberta.value = id
+})
+watch(tarefaAberta, (id) => { if (id !== exemplo.value) exemplo.value = undefined })
 const cenarioSel = computed({ get: () => ts.cenario.value, set: (c: Cenario) => ts.trocarCenario(c) })
 </script>
 
@@ -83,7 +99,7 @@ const cenarioSel = computed({ get: () => ts.cenario.value, set: (c: Cenario) => 
       <TelaTimesheet v-else />
     </div>
 
-    <PainelDaTarefa :tarefa-id="tarefaAberta" :concluida-modo="concluidaModo" @fechar="tarefaAberta = null" />
+    <PainelDaTarefa :tarefa-id="tarefaAberta" @fechar="tarefaAberta = null" />
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
     <div data-andaime class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
@@ -110,11 +126,8 @@ const cenarioSel = computed({ get: () => ts.cenario.value, set: (c: Cenario) => 
           <USelect v-model="cenarioSel" :items="cenarios" value-key="valor" label-key="rotulo" size="xs" class="w-56" />
         </span>
         <span class="flex flex-wrap items-center gap-1.5">
-          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Concluída</span>
-          <UFieldGroup size="xs">
-            <UButton label="Como é hoje" :color="concluidaModo === 'hoje' ? 'primary' : 'neutral'" :variant="concluidaModo === 'hoje' ? 'solid' : 'subtle'" @click="concluidaModo = 'hoje'" />
-            <UButton label="Proposta" :color="concluidaModo === 'proposta' ? 'primary' : 'neutral'" :variant="concluidaModo === 'proposta' ? 'solid' : 'subtle'" @click="concluidaModo = 'proposta'" />
-          </UFieldGroup>
+          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Abrir exemplo</span>
+          <USelect v-model="exemplo" :items="exemplos" value-key="valor" label-key="rotulo" placeholder="Escolha uma tarefa" size="xs" class="w-60" />
         </span>
         <ControlesDePrototipo class="ml-auto" />
         <span class="flex flex-wrap items-center gap-2">

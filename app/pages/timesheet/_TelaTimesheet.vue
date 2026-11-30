@@ -9,8 +9,8 @@
  * - fase 3: Aprovações, envio da semana e Configurações (jornada e aprovador).
  */
 import type { Lancamento, StatusDaSemana } from './mocks'
-import { aprovadorDe, iniciais, pessoas } from './mocks'
-import { EU, useTimesheet } from './estado'
+import { iniciais, pessoas } from './mocks'
+import { aprovadorDe, EU, useTimesheet } from './estado'
 import { diasDaSemana, duracao, inicioDaSemana, mesmoDia, somarDias } from './tempo'
 import Aprovacoes from './_Aprovacoes.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
@@ -22,7 +22,7 @@ const { t } = ts
 const toast = useToast()
 
 /* ---------- abas ---------- */
-const ehAprovador = computed(() => ts.ehOwner.value || Object.values(aprovadorDe).includes(EU))
+const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovador === EU))
 const aba = ref<'meu' | 'equipe' | 'aprovacoes'>('meu')
 const abas = computed(() => [
   { value: 'meu', label: t.value.timesheet.abas.meu, icon: 'i-lucide-user' },

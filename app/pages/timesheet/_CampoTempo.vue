@@ -76,7 +76,7 @@ const tamanho = computed(() => (props.compacto ? 'xs' : 'sm'))
 
 <template>
   <div class="inline-flex" @click.stop>
-    <UPopover v-model:open="aberto" :content="{ align: 'start', sideOffset: 6 }" :ui="{ content: 'w-[26rem] max-w-[calc(100vw-1rem)]' }">
+    <UPopover v-model:open="aberto" :content="{ align: 'start', sideOffset: 6, collisionPadding: 8 }" :ui="{ content: 'flex w-[26rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }">
       <template #anchor>
         <UFieldGroup :size="tamanho">
           <UTooltip :text="pode ? (rodandoAqui ? t.timer.parar : t.timer.iniciar) : t.campo.semPermissao">
@@ -107,7 +107,7 @@ const tamanho = computed(() => (props.compacto ? 'xs' : 'sm'))
       </template>
 
       <template #content>
-        <div class="flex max-h-[min(80vh,46rem)] flex-col overflow-y-auto">
+        <div class="flex max-h-[min(var(--reka-popover-content-available-height,80vh),46rem)] flex-col overflow-y-auto">
           <div class="flex items-center gap-2 border-b border-default px-4 py-3">
             <UIcon name="i-lucide-timer" class="size-4 text-primary" />
             <p class="flex-1 text-sm font-semibold text-highlighted">{{ t.campo.rotulo }}</p>

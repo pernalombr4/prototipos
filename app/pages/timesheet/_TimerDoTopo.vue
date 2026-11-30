@@ -66,7 +66,7 @@ function retomar(id: number) {
 </script>
 
 <template>
-  <UPopover v-model:open="aberto" :content="{ align: 'end', sideOffset: 6 }" :ui="{ content: 'w-[25rem] max-w-[calc(100vw-1rem)]' }">
+  <UPopover v-model:open="aberto" :content="{ align: 'end', sideOffset: 6, collisionPadding: 8 }" :ui="{ content: 'flex w-[25rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }">
     <!-- Rodando: relógio + nome da tarefa + ■ -->
     <!-- Um só gatilho nos 2 estados: o painel continua aberto quando o timer começa ou para -->
     <div class="flex items-center">
@@ -101,7 +101,7 @@ function retomar(id: number) {
     </div>
 
     <template #content>
-      <div class="flex max-h-[min(80vh,44rem)] flex-col overflow-y-auto">
+      <div class="flex max-h-[min(var(--reka-popover-content-available-height,80vh),44rem)] flex-col overflow-y-auto">
         <div class="flex items-center gap-2 border-b border-default px-4 py-3">
           <UIcon name="i-lucide-timer" class="size-4 text-primary" />
           <p class="flex-1 text-sm font-semibold text-highlighted">{{ t.timer.rotulo }}</p>

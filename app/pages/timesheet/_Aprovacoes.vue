@@ -7,8 +7,8 @@
  * trava os lançamentos (só o owner altera).
  */
 import type { StatusDaSemana } from './mocks'
-import { aprovadorDe, iniciais, pessoas } from './mocks'
-import { EU, useTimesheet } from './estado'
+import { iniciais, pessoas } from './mocks'
+import { aprovadorDe, EU, useTimesheet } from './estado'
 import { diasDaSemana, duracao, somarDias } from './tempo'
 
 const props = defineProps<{ segunda: Date }>()
@@ -29,7 +29,7 @@ const alvo: Record<string, StatusDaSemana[]> = { revisar: ['enviada'], alteracoe
 
 const fim = computed(() => somarDias(props.segunda, 7))
 const linhas = computed(() => pessoas
-  .filter(p => p.tipo !== 'viewer' && p.id !== EU && (ts.ehOwner.value || aprovadorDe[p.id] === EU))
+  .filter(p => p.tipo !== 'viewer' && p.id !== EU && (ts.ehOwner.value || aprovadorDe(p.id).aprovador === EU))
   .map((p) => {
     const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= props.segunda && l.inicio < fim.value)
     const registrado = ls.reduce((a, l) => a + ts.minutos(l), 0)

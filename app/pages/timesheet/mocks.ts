@@ -267,5 +267,33 @@ export const jornadasPorPessoa: Record<number, Jornada> = { 5: [4, 4, 4, 4, 4, 0
 export type StatusDaSemana = 'aberta' | 'enviada' | 'alteracoes' | 'aprovada'
 /** Status da semana atual de cada pessoa. */
 export const semanasIniciais: Record<number, StatusDaSemana> = { 1: 'aberta', 2: 'enviada', 3: 'enviada', 4: 'aprovada', 5: 'alteracoes' }
-/** Quem aprova a semana de quem. */
-export const aprovadorDe: Record<number, number> = { 2: 1, 3: 1, 4: 1, 5: 4 }
+/**
+ * Grupos de membros do workspace (o ENSPACE já tem grupos em Gestão de Membros;
+ * os nomes e a composição são INVENTADOS). O número de membros simula um
+ * workspace grande: a configuração não lista pessoa por pessoa.
+ */
+export interface Grupo { id: string, nome: string, membros: number[], total: number }
+export const grupos: Grupo[] = [
+  { id: 'financeiro', nome: 'Financeiro', membros: [2, 3], total: 184 },
+  { id: 'juridico', nome: 'Jurídico', membros: [5], total: 62 },
+  { id: 'diretoria', nome: 'Diretoria', membros: [1, 4], total: 9 },
+  { id: 'operacoes', nome: 'Operações', membros: [6], total: 731 },
+  { id: 'comercial', nome: 'Comercial', membros: [], total: 262 },
+]
+
+/**
+ * Quem aprova a semana de quem, em 3 camadas (fase 3, INVENTADO):
+ * a exceção por pessoa vale primeiro, depois a regra do grupo, depois o padrão.
+ * 0 = sem aprovação.
+ */
+export interface RegrasDeAprovacao {
+  padrao: number
+  porGrupo: { grupo: string, aprovador: number }[]
+  porPessoa: Record<number, number>
+}
+export const aprovacaoInicial: RegrasDeAprovacao = {
+  padrao: 4,
+  porGrupo: [{ grupo: 'financeiro', aprovador: 1 }],
+  // O aprovador padrão não aprova a própria semana: a exceção resolve.
+  porPessoa: { 4: 1 },
+}

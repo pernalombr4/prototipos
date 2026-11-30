@@ -21,8 +21,6 @@ import CampoTempo from './_CampoTempo.vue'
 
 const props = defineProps<{
   tarefaId: number | null
-  /** Andaime: a tarefa concluída como é hoje ou como a dependência propõe. */
-  concluidaModo: 'hoje' | 'proposta'
 }>()
 const emit = defineEmits<{ fechar: [] }>()
 
@@ -33,8 +31,6 @@ const tarefa = computed(() => ts.tarefaPorId(props.tarefaId))
 const aberto = computed({ get: () => !!tarefa.value, set: (v) => { if (!v) emit('fechar') } })
 const concluida = computed(() => tarefa.value?.status === 'completed')
 const doSpaceflow = computed(() => !!tarefa.value && tarefa.value.type !== 'generic')
-/** Hoje: a concluída do Spaceflow perde o conteúdo inteiro. */
-const bloqueadaHoje = computed(() => concluida.value && doSpaceflow.value && props.concluidaModo === 'hoje')
 
 const aba = ref('tarefa')
 watch(() => props.tarefaId, () => (aba.value = 'tarefa'))
@@ -106,13 +102,7 @@ const palavras = computed(() => {
 
         <div class="min-w-0 flex-1 px-5 py-4">
           <template v-if="aba === 'tarefa'">
-            <!-- HOJE: a concluída do Spaceflow some atrás de uma frase -->
-            <div v-if="bloqueadaHoje" class="flex flex-col items-center gap-2 py-16 text-center">
-              <UIcon name="i-lucide-circle-check" class="size-8 text-success" />
-              <p class="text-sm text-toned">{{ t.painel.concluidaHoje }}</p>
-            </div>
-
-            <div v-else class="flex animate-[entrada_.25s_ease-out] flex-col gap-5">
+            <div class="flex animate-[entrada_.25s_ease-out] flex-col gap-5">
               <!-- PROPOSTA (dependência): quem concluiu e quando -->
               <UAlert
                 v-if="concluida && doSpaceflow"

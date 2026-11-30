@@ -60,7 +60,7 @@ export interface Textos {
     descricao: string, responsavel: string, colaboradores: string, prioridade: string, datas: string, vencimento: string
     vencimentoAjuda: string, vencimentoRegra: string, prazoFinal: string, prazoFinalAjuda: string, prazoFinalRegra: string
     semPrazo: string, salvarAlteracoes: string, guardarProgresso: string, concluirTarefa: string, acao: string
-    concluidaHoje: string, concluidaPor: (nome: string, data: string) => string, concluidaLeitura: string, selecione: string
+    concluidaPor: (nome: string, data: string) => string, concluidaLeitura: string, selecione: string
     origemSpaceflow: string, itemVinculado: string, aprovar: string, rejeitar: string, palavras: (p: number, c: number) => string
     fecharPainel: string
   }
@@ -85,6 +85,8 @@ export interface Textos {
     statusSemana: Record<'aberta' | 'enviada' | 'alteracoes' | 'aprovada', string>, travadaAviso: string, aprovadaAviso: string
     alteracoesAviso: string, timerRodandoNaoEnvia: string, metaDoDia: Dur2, acimaDaJornada: string, semana: string
     linhaAcoes: string, novaData: string, aplicar: string, rodandoAgora: string
+    resumoSemana: string, resumoFaturavel: string, resumoJornada: string, deMeta: (a: string, b: string) => string
+    totalDoDia: string, semMeta: string
   }
   aprovacoes: {
     revisar: string, alteracoes: string, aprovadas: string, todas: string, registrado: string, jornada: string, faturavel: string
@@ -95,6 +97,11 @@ export interface Textos {
     titulo: string, jornada: string, jornadaDescricao: string, padrao: string, excecoes: string, adicionarExcecao: string
     aprovacao: string, aprovacaoDescricao: string, prazo: string, aprovador: string, semAprovador: string, horasPorDia: string
     totalSemana: (h: number) => string, prazoSexta: string
+    aprovadorPadrao: string, aprovadorPadraoAjuda: string, porGrupo: string, porGrupoAjuda: string, adicionarGrupo: string
+    membros: (n: number) => string, excecoesAprovacaoAjuda: string, excecoesJornadaAjuda: string, adicionarPessoa: string
+    nenhumaExcecao: string, buscar: string, ordem: string, conferir: string, conferirPlaceholder: string
+    resultado: { pessoa: (a: string) => string, grupo: (a: string, g: string) => string, padrao: (a: string) => string, nenhum: string }
+    proprio: (nome: string) => string, remover: string
   }
   dias: string[]
 }
@@ -186,7 +193,7 @@ const pt: Textos = {
     prazoFinalAjuda: 'Data em que a tarefa precisa estar concluída, como um prazo legal ou contratual.',
     prazoFinalRegra: 'O prazo final deve ser igual ou posterior ao vencimento e não altera o atraso.', semPrazo: 'Sem prazo final',
     salvarAlteracoes: 'Salvar alterações', guardarProgresso: 'Guardar progresso', concluirTarefa: 'Concluir tarefa', acao: 'Ação',
-    concluidaHoje: 'Esta tarefa já foi concluída.', concluidaPor: (nome, data) => `Tarefa concluída por ${nome} em ${data}.`,
+    concluidaPor: (nome, data) => `Tarefa concluída por ${nome} em ${data}.`,
     concluidaLeitura: 'O que foi preenchido aparece em modo leitura.', selecione: 'Por favor, selecione',
     origemSpaceflow: 'Criada pelo Spaceflow', itemVinculado: 'Item vinculado', aprovar: 'Aprovar', rejeitar: 'Rejeitar',
     palavras: (p, c) => `${p} palavras · ${c} caracteres`, fecharPainel: 'Fechar painel',
@@ -229,6 +236,7 @@ const pt: Textos = {
     timerRodandoNaoEnvia: 'Pare o timer antes de enviar a semana.', metaDoDia: (dur, meta) => `${dur} de ${meta}`,
     acimaDaJornada: 'Acima da jornada', semana: 'Semana', linhaAcoes: 'Ações da linha', novaData: 'Nova data', aplicar: 'Aplicar',
     rodandoAgora: 'Rodando agora',
+    resumoSemana: 'Total da semana', resumoFaturavel: 'Faturável', resumoJornada: 'Jornada da semana', deMeta: (a, b) => `${a} de ${b}`, totalDoDia: 'Total do dia', semMeta: 'Sem jornada neste dia',
   },
   aprovacoes: {
     revisar: 'Revisar', alteracoes: 'Alterações solicitadas', aprovadas: 'Aprovadas', todas: 'Todas', registrado: 'Registrado',
@@ -243,6 +251,18 @@ const pt: Textos = {
     aprovacaoDescricao: 'Quem aprova a semana de cada pessoa e até quando a semana deve ser enviada.', prazo: 'Prazo semanal',
     aprovador: 'Aprovador', semAprovador: 'Sem aprovação', horasPorDia: 'Horas por dia', totalSemana: h => `${h}h por semana`,
     prazoSexta: 'Sexta-feira, 18:00',
+    aprovadorPadrao: 'Aprovador padrão', aprovadorPadraoAjuda: 'Aprova a semana de quem não está num grupo com regra nem tem exceção.',
+    porGrupo: 'Por grupo', porGrupoAjuda: 'Todos os membros do grupo têm o mesmo aprovador.', adicionarGrupo: 'Adicionar grupo',
+    membros: n => (n === 1 ? '1 membro' : `${n} membros`), excecoesAprovacaoAjuda: 'Para quem foge da regra do grupo ou do padrão.',
+    excecoesJornadaAjuda: 'Para quem trabalha em outra jornada, como meio período.', adicionarPessoa: 'Adicionar pessoa',
+    nenhumaExcecao: 'Nenhuma exceção.', buscar: 'Buscar pessoa',
+    ordem: 'A exceção por pessoa vale primeiro; depois, a regra do grupo; depois, o aprovador padrão.',
+    conferir: 'Conferir quem aprova', conferirPlaceholder: 'Escolha uma pessoa',
+    resultado: {
+      pessoa: a => `Aprovada por ${a}, por exceção.`, grupo: (a, g) => `Aprovada por ${a}, pela regra do grupo ${g}.`,
+      padrao: a => `Aprovada por ${a}, pelo aprovador padrão.`, nenhum: 'Sem aprovação: a semana não precisa ser enviada.',
+    },
+    proprio: nome => `${nome} é o aprovador padrão e não aprova a própria semana. Adicione uma exceção para ${nome}.`, remover: 'Remover',
   },
   dias: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
 }
@@ -334,7 +354,7 @@ const en: Textos = {
     prazoFinalAjuda: 'Date by which the task must be completed, such as a legal or contractual deadline.',
     prazoFinalRegra: 'The deadline must be on or after the due date and does not change the overdue status.', semPrazo: 'No deadline',
     salvarAlteracoes: 'Save changes', guardarProgresso: 'Save progress', concluirTarefa: 'Complete task', acao: 'Action',
-    concluidaHoje: 'This task has already been completed.', concluidaPor: (nome, data) => `Task completed by ${nome} on ${data}.`,
+    concluidaPor: (nome, data) => `Task completed by ${nome} on ${data}.`,
     concluidaLeitura: 'The submitted content is shown in read-only mode.', selecione: 'Please select',
     origemSpaceflow: 'Created by Spaceflow', itemVinculado: 'Linked item', aprovar: 'Approve', rejeitar: 'Reject',
     palavras: (p, c) => `${p} words · ${c} characters`, fecharPainel: 'Close panel',
@@ -377,6 +397,7 @@ const en: Textos = {
     timerRodandoNaoEnvia: 'Stop the timer before submitting the week.', metaDoDia: (dur, meta) => `${dur} of ${meta}`,
     acimaDaJornada: 'Over schedule', semana: 'Week', linhaAcoes: 'Row actions', novaData: 'New date', aplicar: 'Apply',
     rodandoAgora: 'Running now',
+    resumoSemana: 'Week total', resumoFaturavel: 'Billable', resumoJornada: 'Weekly schedule', deMeta: (a, b) => `${a} of ${b}`, totalDoDia: 'Daily total', semMeta: 'No schedule on this day',
   },
   aprovacoes: {
     revisar: 'To review', alteracoes: 'Changes requested', aprovadas: 'Approved', todas: 'All', registrado: 'Tracked',
@@ -391,6 +412,18 @@ const en: Textos = {
     aprovacaoDescricao: 'Who approves each person\'s week and when the week must be submitted.', prazo: 'Weekly deadline',
     aprovador: 'Approver', semAprovador: 'No approval', horasPorDia: 'Hours per day', totalSemana: h => `${h}h per week`,
     prazoSexta: 'Friday, 6:00 PM',
+    aprovadorPadrao: 'Default approver', aprovadorPadraoAjuda: 'Approves the week of anyone not in a group with a rule and without an exception.',
+    porGrupo: 'By group', porGrupoAjuda: 'Every member of the group has the same approver.', adicionarGrupo: 'Add group',
+    membros: n => (n === 1 ? '1 member' : `${n} members`), excecoesAprovacaoAjuda: 'For people outside the group rule or the default.',
+    excecoesJornadaAjuda: 'For people on another schedule, such as part time.', adicionarPessoa: 'Add person',
+    nenhumaExcecao: 'No exceptions.', buscar: 'Search person',
+    ordem: 'The person exception applies first, then the group rule, then the default approver.',
+    conferir: 'Check who approves', conferirPlaceholder: 'Choose a person',
+    resultado: {
+      pessoa: a => `Approved by ${a}, by exception.`, grupo: (a, g) => `Approved by ${a}, by the ${g} group rule.`,
+      padrao: a => `Approved by ${a}, by the default approver.`, nenhum: 'No approval: the week does not need to be submitted.',
+    },
+    proprio: nome => `${nome} is the default approver and cannot approve their own week. Add an exception for ${nome}.`, remover: 'Remove',
   },
   dias: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
 }
@@ -482,7 +515,7 @@ const es: Textos = {
     prazoFinalAjuda: 'Fecha en que la tarea debe estar completada, como un plazo legal o contractual.',
     prazoFinalRegra: 'El plazo final debe ser igual o posterior al vencimiento y no cambia el atraso.', semPrazo: 'Sin plazo final',
     salvarAlteracoes: 'Guardar cambios', guardarProgresso: 'Guardar progreso', concluirTarefa: 'Completar tarea', acao: 'Acción',
-    concluidaHoje: 'Esta tarea ya fue completada.', concluidaPor: (nome, data) => `Tarea completada por ${nome} el ${data}.`,
+    concluidaPor: (nome, data) => `Tarea completada por ${nome} el ${data}.`,
     concluidaLeitura: 'Lo que se completó aparece en modo lectura.', selecione: 'Seleccione',
     origemSpaceflow: 'Creada por Spaceflow', itemVinculado: 'Ítem vinculado', aprovar: 'Aprobar', rejeitar: 'Rechazar',
     palavras: (p, c) => `${p} palabras · ${c} caracteres`, fecharPainel: 'Cerrar panel',
@@ -525,6 +558,7 @@ const es: Textos = {
     timerRodandoNaoEnvia: 'Detenga el temporizador antes de enviar la semana.', metaDoDia: (dur, meta) => `${dur} de ${meta}`,
     acimaDaJornada: 'Por encima de la jornada', semana: 'Semana', linhaAcoes: 'Acciones de la fila', novaData: 'Nueva fecha', aplicar: 'Aplicar',
     rodandoAgora: 'Corriendo ahora',
+    resumoSemana: 'Total de la semana', resumoFaturavel: 'Facturable', resumoJornada: 'Jornada de la semana', deMeta: (a, b) => `${a} de ${b}`, totalDoDia: 'Total del día', semMeta: 'Sin jornada este día',
   },
   aprovacoes: {
     revisar: 'Revisar', alteracoes: 'Cambios solicitados', aprovadas: 'Aprobadas', todas: 'Todas', registrado: 'Registrado',
@@ -539,6 +573,18 @@ const es: Textos = {
     aprovacaoDescricao: 'Quién aprueba la semana de cada persona y hasta cuándo debe enviarse.', prazo: 'Plazo semanal',
     aprovador: 'Aprobador', semAprovador: 'Sin aprobación', horasPorDia: 'Horas por día', totalSemana: h => `${h} h por semana`,
     prazoSexta: 'Viernes, 18:00',
+    aprovadorPadrao: 'Aprobador predeterminado', aprovadorPadraoAjuda: 'Aprueba la semana de quien no está en un grupo con regla ni tiene excepción.',
+    porGrupo: 'Por grupo', porGrupoAjuda: 'Todos los miembros del grupo tienen el mismo aprobador.', adicionarGrupo: 'Agregar grupo',
+    membros: n => (n === 1 ? '1 miembro' : `${n} miembros`), excecoesAprovacaoAjuda: 'Para quien queda fuera de la regla del grupo o del predeterminado.',
+    excecoesJornadaAjuda: 'Para quien trabaja en otra jornada, como medio tiempo.', adicionarPessoa: 'Agregar persona',
+    nenhumaExcecao: 'Ninguna excepción.', buscar: 'Buscar persona',
+    ordem: 'La excepción por persona vale primero; después, la regla del grupo; después, el aprobador predeterminado.',
+    conferir: 'Comprobar quién aprueba', conferirPlaceholder: 'Elija una persona',
+    resultado: {
+      pessoa: a => `Aprobada por ${a}, por excepción.`, grupo: (a, g) => `Aprobada por ${a}, por la regla del grupo ${g}.`,
+      padrao: a => `Aprobada por ${a}, por el aprobador predeterminado.`, nenhum: 'Sin aprobación: la semana no necesita enviarse.',
+    },
+    proprio: nome => `${nome} es el aprobador predeterminado y no aprueba su propia semana. Agregue una excepción para ${nome}.`, remover: 'Quitar',
   },
   dias: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
 }

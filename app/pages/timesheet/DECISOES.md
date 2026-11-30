@@ -88,3 +88,57 @@ Nenhum bloco `<style>`, nenhum `:deep()` nem `!important`. Tudo com props e clas
 ### Ver
 
 `https://pernalombr4.github.io/prototipos/timesheet` · `evidencias/proposta-timer-do-topo.jpg` · `evidencias/proposta-troca-de-timer.jpg` · `evidencias/proposta-campo-na-tarefa.jpg` · `evidencias/proposta-quadro-com-tag-de-tempo.jpg` · `evidencias/proposta-concluida-em-leitura.jpg` · `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-timer-esquecido.jpg`
+
+## Rodada 2 · 2026-11-30
+
+- **Pedido (literal):**
+  - "voce deve prototipar a tarefa tambem sem nenhum tempo registrado pra dar pra ver como é. tem alguma prototipada assim ja?"
+  - "o popup ta subindo alem do limite da tela quando aparece o aviso amarelo. melhore isso. em telas pequenas tambem ta acontecendo isso."
+  - "essa tela de timesheet ta meio feia e confusa, a grade. [...] a ideia de ser grade é bom. mas ruim a estetica visual. [...] veja o que sugere."
+  - "o modal de configuraçao da aprovaçao ta ruim tambem. se o workspace tiver mil membros, isso fica insano. melhore o modo de configuraçao."
+  - "pode tirar a chave 'como é hoje'. voce pode fazer chaves mais uteis, se quiser."
+
+### Mudou
+
+- **Tarefa sem tempo:** já existia ("Preencher dados do novo fornecedor"), mas só se achava no quadro. O andaime ganhou "Abrir exemplo", que abre direto 7 casos: sem tempo, com tempo de 2 pessoas, timer de outra pessoa rodando, aprovação pendente, concluída do Spaceflow, concluída manual e tarefa sem vínculo.
+- **Painel do tempo dentro da tela:** o painel do campo e o do topo respeitam a altura livre da janela (margem de 8px) e rolam por dentro quando o aviso amarelo aparece. Conferido numa janela de 1024x540: o painel fica entre 8px e 451px e rola por dentro.
+- **Grade do timesheet:**
+  - 3 cartões de resumo no topo: Total da semana, Faturável e Jornada da semana (fase 3, com barra de progresso);
+  - colunas de largura fixa: tarefa com 34%, os dias iguais, total e menu;
+  - cabeçalho com dia e data numa linha só; hoje numa pílula da cor primária;
+  - cada linha traz, embaixo do nome, o status e o item (ou "Spaceflow");
+  - célula com valor em caixa preenchida; célula vazia sem borda, com "+" só no hover; dia futuro e semana enviada em texto, sem caixa;
+  - lançamentos abertos alinhados às colunas: horário, nota e faturável na 1ª coluna, a duração no dia, o ⋮ no fim;
+  - "Adicionar tarefa" como última linha da tabela;
+  - rodapé "Total do dia" com uma barra fina da meta do dia e tooltip "X de Y".
+- **Aprovação em camadas** (pensada para mil membros):
+  - aprovador padrão, pesquisável: vale para quem não tem outra regra;
+  - por grupo: cada linha é um grupo, com o total de membros e o aprovador;
+  - exceções por pessoa: só quem foge da regra; lista vazia diz "Nenhuma exceção.";
+  - ordem: exceção por pessoa, depois o grupo, depois o padrão;
+  - "Conferir quem aprova": escolhe uma pessoa e mostra quem aprova e por qual regra;
+  - aviso quando o aprovador padrão não tem quem aprove a semana dele.
+  - A jornada segue o mesmo modelo: padrão de 7 dias e exceções por pessoa, adicionadas pela busca.
+- **Concluída:** a chave "Como é hoje / Proposta" saiu. A concluída abre sempre na proposta (leitura com o tempo aberto).
+
+### Fronteira
+
+Muda: o painel do tempo, a grade da página Timesheet, as Configurações e o andaime. Não muda: a casca, o quadro, a tabela e o painel da tarefa.
+
+### Descartado
+
+- **Tabela com uma linha por membro na aprovação.** Com mil membros, vira rolagem sem fim.
+- **Chave "Como é hoje" da concluída.** Pedido da redatora; o "hoje" continua no `evidencias/hoje-tarefa-manual-concluida.jpg`.
+
+### O que o produto precisa (fora do protótipo)
+
+- **Regra por grupo:** usa os grupos que já existem em Gestão de Membros. Os 5 grupos do `mocks.ts`, com nomes e totais, são inventados.
+- **Regras de aprovação no back-end:** padrão, por grupo e por pessoa, resolvidas nessa ordem. Pessoa em 2 grupos com aprovadores diferentes: decisão em aberto.
+
+### CSS próprio
+
+Nenhum. O limite de altura do painel usa a variável que o Reka (base do Nuxt UI) já publica no popover, `--reka-popover-content-available-height`, numa classe do Tailwind.
+
+### Ver
+
+`https://pernalombr4.github.io/prototipos/timesheet` · `evidencias/proposta-tarefa-sem-tempo.jpg` · `evidencias/proposta-popover-em-tela-pequena.jpg` · `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-configuracao-da-aprovacao.jpg`

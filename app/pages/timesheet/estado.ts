@@ -12,8 +12,8 @@
  * - quem registra na tarefa: criador, Responsável e colaboradores, e o owner.
  *   Lançar e editar por outra pessoa: owner ou cargo com a permissão nova.
  */
-import type { Lancamento, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
-import { HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
+import type { Lancamento, RegrasDeAprovacao, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
+import { aprovacaoInicial, grupos, HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
 import { duracao, mesmoDia, minutosEntre } from './tempo'
 import { textos } from './textos'
 
@@ -39,6 +39,17 @@ const visualizacoes = ref<Visualizacao[]>(clone(visualizacoesIniciais))
 const semanas = ref<Record<number, StatusDaSemana>>({ ...semanasIniciais })
 const jornada = ref([...jornadaPadrao] as typeof jornadaPadrao)
 const jornadas = ref({ ...jornadasPorPessoa })
+const aprovacao = ref<RegrasDeAprovacao>(clone(aprovacaoInicial))
+
+export type OrigemDoAprovador = 'pessoa' | 'grupo' | 'padrao' | 'nenhum'
+/** Quem aprova a semana da pessoa e por qual regra: exceção, grupo, padrão. */
+export function aprovadorDe(quem: number, regras: RegrasDeAprovacao = aprovacao.value): { aprovador: number, origem: OrigemDoAprovador, grupo?: string } {
+  const p = regras.porPessoa[quem]
+  if (p !== undefined) return { aprovador: p, origem: p ? 'pessoa' : 'nenhum' }
+  const r = regras.porGrupo.find(g => grupos.find(x => x.id === g.grupo)?.membros.includes(quem))
+  if (r) return { aprovador: r.aprovador, origem: r.aprovador ? 'grupo' : 'nenhum', grupo: r.grupo }
+  return { aprovador: regras.padrao, origem: regras.padrao ? 'padrao' : 'nenhum' }
+}
 
 const papel = ref<Papel>('owner')
 const fase = ref<Fase>('fase3')
@@ -222,7 +233,7 @@ export function useTimesheet() {
 
   return {
     t, agora, minutoAgora, papel, fase, tela, cenario, faseAte,
-    lancamentos, timers, tarefas, visualizacoes, semanas, jornada, jornadas,
+    lancamentos, timers, tarefas, visualizacoes, semanas, jornada, jornadas, aprovacao,
     ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,
     tarefaPorId, timerDe, decorrido, minutos, totalDaTarefa, lancamentosDaTarefa, lancamentosDe, minutosNoDia,
     jornadaNoDia, sobreposicoes, semanaTravada, nomeDaTarefa, pessoaPorId,
