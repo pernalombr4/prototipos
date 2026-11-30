@@ -29,7 +29,7 @@ export interface Textos {
     excluido: (dur: string) => string, concluida: string, concluidaComTimer: Plural, relatorioNaFila: string
     relatorioNaFilaDescricao: string, visualizacaoSalva: (nome: string) => string, semanaEnviada: string, envioRetirado: string
     semanaAprovada: (nome: string) => string, alteracoesSolicitadas: (nome: string) => string, configSalva: string
-    salvo: string, movido: (tarefa: string) => string, linhaExcluida: Plural
+    salvo: string, movido: (tarefa: string) => string, linhaExcluida: Plural, tarefaCriada: (nome: string) => string
   }
   timer: {
     rotulo: string, iniciar: string, parar: string, rodandoEm: (tarefa: string) => string, hoje: (dur: string) => string
@@ -41,7 +41,7 @@ export interface Textos {
     pessoa: string, duracaoPlaceholder: string, leitura: (dur: string) => string, mais24: string, naoEntendi: string
     tarefa: string, tarefaPlaceholder: string, buscarTarefa: string, data: string, inicio: string, fim: string, nota: string
     notaPlaceholder: string, faturavel: string, salvarAlteracoes: string, sobreposicao: (intervalo: string) => string
-    fimAntesDoInicio: string, futuro: string, editando: string, voce: string, iniciarTimer: string, pararTimer: string
+    fimAntesDoInicio: string, editando: string, voce: string, iniciarTimer: string, pararTimer: string
   }
   campo: {
     rotulo: string, iniciar: string, totalDaTarefa: string, lancamentos: string, registros: Plural, nenhum: string
@@ -76,7 +76,8 @@ export interface Textos {
     titulo: string, abas: { meu: string, equipe: string, aprovacoes: string }, exportar: string, configuracoes: string
     estaSemana: string, anterior: string, proxima: string, ocultarFds: string, grade: string, lancamentos: string
     faturavel: string, todos: string, sim: string, nao: string, origem: string, tarefa: string, total: string
-    adicionarTarefa: string, buscarTarefa: string, vazioTitulo: string, vazioDescricao: string, minhasTarefas: string
+    adicionarTarefa: string, buscarTarefa: string, novaTarefa: string, novaTarefaTitulo: string, criar: string, nenhumaTarefa: string
+    novoLancamento: string, adicionarLancamento: (dia: string) => string, vazioTitulo: string, vazioDescricao: string, minhasTarefas: string
     semanaPassada: string, celulaCria: (dur: string) => string, celulaMenor: string
     menu: { alterarData: string, moverTarefa: string, removerTarefa: string, excluir: string }, excluirLinha: string
     confirmarExcluirLinha: Plural, colunas: { tarefa: string, nota: string, faturavel: string, origem: string, horario: string, duracao: string }
@@ -144,6 +145,7 @@ const pt: Textos = {
     salvo: 'Lançamento atualizado.',
     movido: tarefa => `Lançamento movido para "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 lançamento excluído.' : `${n} lançamentos excluídos.`),
+    tarefaCriada: nome => `Tarefa "${nome}" criada e adicionada à semana.`,
   },
   timer: {
     rotulo: 'Registrar tempo', iniciar: 'Iniciar timer', parar: 'Parar timer',
@@ -165,7 +167,7 @@ const pt: Textos = {
     fim: 'Fim', nota: 'Nota', notaPlaceholder: 'Descreva o que foi feito (opcional)', faturavel: 'Faturável',
     salvarAlteracoes: 'Salvar alterações',
     sobreposicao: intervalo => `O intervalo coincide com outro lançamento (${intervalo}). O registro pode ser salvo mesmo assim.`,
-    fimAntesDoInicio: 'O fim precisa ser depois do início.', futuro: 'O lançamento não pode terminar no futuro.',
+    fimAntesDoInicio: 'O fim precisa ser depois do início.',
     editando: 'Editando lançamento', voce: 'Você', iniciarTimer: 'Iniciar timer', pararTimer: 'Parar timer',
   },
   campo: {
@@ -216,7 +218,8 @@ const pt: Textos = {
     exportar: 'Exportar', configuracoes: 'Configurações', estaSemana: 'Esta semana', anterior: 'Semana anterior',
     proxima: 'Próxima semana', ocultarFds: 'Ocultar fins de semana', grade: 'Grade', lancamentos: 'Lançamentos',
     faturavel: 'Faturável', todos: 'Todos', sim: 'Sim', nao: 'Não', origem: 'Origem', tarefa: 'Tarefa', total: 'Total',
-    adicionarTarefa: 'Adicionar tarefa', buscarTarefa: 'Buscar tarefa rápida', vazioTitulo: 'Nenhum tempo registrado nesta semana',
+    adicionarTarefa: 'Adicionar tarefa', buscarTarefa: 'Buscar tarefa rápida', novaTarefa: 'Nova tarefa', novaTarefaTitulo: 'Nova tarefa rápida',
+    criar: 'Criar', nenhumaTarefa: 'Nenhuma tarefa encontrada.', novoLancamento: 'Novo lançamento', adicionarLancamento: dia => `Adicionar lançamento em ${dia}`, vazioTitulo: 'Nenhum tempo registrado nesta semana',
     vazioDescricao: 'Registre pelo timer do topo ou adicione tarefas à grade.', minhasTarefas: 'Adicionar minhas tarefas abertas',
     semanaPassada: 'Repetir as tarefas da semana passada', celulaCria: dur => `Ao sair do campo, cria um lançamento de ${dur}.`,
     celulaMenor: 'Para reduzir o tempo do dia, edite ou exclua os lançamentos abaixo.',
@@ -305,6 +308,7 @@ const en: Textos = {
     salvo: 'Entry updated.',
     movido: tarefa => `Entry moved to "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 entry deleted.' : `${n} entries deleted.`),
+    tarefaCriada: nome => `Task "${nome}" created and added to the week.`,
   },
   timer: {
     rotulo: 'Track time', iniciar: 'Start timer', parar: 'Stop timer',
@@ -326,7 +330,7 @@ const en: Textos = {
     fim: 'End', nota: 'Note', notaPlaceholder: 'Describe the work done (optional)', faturavel: 'Billable',
     salvarAlteracoes: 'Save changes',
     sobreposicao: intervalo => `This range overlaps another entry (${intervalo}). The entry can still be saved.`,
-    fimAntesDoInicio: 'The end must be after the start.', futuro: 'The entry cannot end in the future.',
+    fimAntesDoInicio: 'The end must be after the start.',
     editando: 'Editing entry', voce: 'You', iniciarTimer: 'Start timer', pararTimer: 'Stop timer',
   },
   campo: {
@@ -377,7 +381,8 @@ const en: Textos = {
     exportar: 'Export', configuracoes: 'Settings', estaSemana: 'This week', anterior: 'Previous week',
     proxima: 'Next week', ocultarFds: 'Hide weekends', grade: 'Grid', lancamentos: 'Entries',
     faturavel: 'Billable', todos: 'All', sim: 'Yes', nao: 'No', origem: 'Source', tarefa: 'Task', total: 'Total',
-    adicionarTarefa: 'Add task', buscarTarefa: 'Search quick task', vazioTitulo: 'No time tracked this week',
+    adicionarTarefa: 'Add task', buscarTarefa: 'Search quick task', novaTarefa: 'New task', novaTarefaTitulo: 'New quick task',
+    criar: 'Create', nenhumaTarefa: 'No tasks found.', novoLancamento: 'New entry', adicionarLancamento: dia => `Add entry on ${dia}`, vazioTitulo: 'No time tracked this week',
     vazioDescricao: 'Track with the top bar timer or add tasks to the grid.', minhasTarefas: 'Add my open tasks',
     semanaPassada: 'Repeat last week\'s tasks', celulaCria: dur => `When you leave the field, a ${dur} entry is created.`,
     celulaMenor: 'To reduce the day\'s time, edit or delete the entries below.',
@@ -466,6 +471,7 @@ const es: Textos = {
     salvo: 'Registro actualizado.',
     movido: tarefa => `Registro movido a "${tarefa}".`,
     linhaExcluida: n => (n === 1 ? '1 registro eliminado.' : `${n} registros eliminados.`),
+    tarefaCriada: nome => `Tarea "${nome}" creada y agregada a la semana.`,
   },
   timer: {
     rotulo: 'Registrar tiempo', iniciar: 'Iniciar temporizador', parar: 'Detener temporizador',
@@ -487,7 +493,7 @@ const es: Textos = {
     fim: 'Fin', nota: 'Nota', notaPlaceholder: 'Describa lo realizado (opcional)', faturavel: 'Facturable',
     salvarAlteracoes: 'Guardar cambios',
     sobreposicao: intervalo => `El intervalo coincide con otro registro (${intervalo}). El registro se puede guardar de todos modos.`,
-    fimAntesDoInicio: 'El fin debe ser posterior al inicio.', futuro: 'El registro no puede terminar en el futuro.',
+    fimAntesDoInicio: 'El fin debe ser posterior al inicio.',
     editando: 'Editando registro', voce: 'Usted', iniciarTimer: 'Iniciar temporizador', pararTimer: 'Detener temporizador',
   },
   campo: {
@@ -538,7 +544,8 @@ const es: Textos = {
     exportar: 'Exportar', configuracoes: 'Configuración', estaSemana: 'Esta semana', anterior: 'Semana anterior',
     proxima: 'Semana siguiente', ocultarFds: 'Ocultar fines de semana', grade: 'Cuadrícula', lancamentos: 'Registros',
     faturavel: 'Facturable', todos: 'Todos', sim: 'Sí', nao: 'No', origem: 'Origen', tarefa: 'Tarea', total: 'Total',
-    adicionarTarefa: 'Agregar tarea', buscarTarefa: 'Buscar tarea rápida', vazioTitulo: 'No hay tiempo registrado esta semana',
+    adicionarTarefa: 'Agregar tarea', buscarTarefa: 'Buscar tarea rápida', novaTarefa: 'Nueva tarea', novaTarefaTitulo: 'Nueva tarea rápida',
+    criar: 'Crear', nenhumaTarefa: 'No se encontraron tareas.', novoLancamento: 'Nuevo registro', adicionarLancamento: dia => `Agregar registro el ${dia}`, vazioTitulo: 'No hay tiempo registrado esta semana',
     vazioDescricao: 'Registre con el temporizador de la barra superior o agregue tareas a la cuadrícula.', minhasTarefas: 'Agregar mis tareas abiertas',
     semanaPassada: 'Repetir las tareas de la semana pasada', celulaCria: dur => `Al salir del campo, se crea un registro de ${dur}.`,
     celulaMenor: 'Para reducir el tiempo del día, edite o elimine los registros de abajo.',

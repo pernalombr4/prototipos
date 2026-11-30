@@ -191,6 +191,18 @@ export function useTimesheet() {
     return l
   }
 
+  /** "+ Nova tarefa" do seletor da grade: cria a tarefa rápida na memória (no produto, o formulário de criação da tarefa). */
+  function criarTarefa(dados: Pick<TarefaRapida, 'name' | 'description' | 'assigned_to' | 'priority' | 'due_date'>) {
+    const id = seq++
+    const x: TarefaRapida = {
+      ...dados, id, reference: `QT${String(id).padStart(4, '0')}A7F3C9E2B1D84F6A`, status: 'pending', creator: EU, collaborators: [],
+      completed_at: null, completed_by: null, node_execution: null, item: null, type: 'generic', created_at: new Date(agora.value),
+    }
+    tarefas.value = [...tarefas.value, x]
+    toast.add({ icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.tarefaCriada(x.name) })
+    return x
+  }
+
   function atualizar(id: number, patch: Partial<Lancamento>) {
     lancamentos.value = lancamentos.value.map(l => (l.id === id ? { ...l, ...patch, editado: true } : l))
   }
@@ -237,7 +249,7 @@ export function useTimesheet() {
     ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,
     tarefaPorId, timerDe, decorrido, minutos, totalDaTarefa, lancamentosDaTarefa, lancamentosDe, minutosNoDia,
     jornadaNoDia, sobreposicoes, semanaTravada, nomeDaTarefa, pessoaPorId,
-    iniciar, parar, pararEm, descartar, registrar, atualizar, excluir, concluir, mudarStatus, trocarCenario,
+    iniciar, parar, pararEm, descartar, registrar, criarTarefa, atualizar, excluir, concluir, mudarStatus, trocarCenario,
   }
 }
 

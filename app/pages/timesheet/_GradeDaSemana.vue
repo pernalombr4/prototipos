@@ -6,12 +6,22 @@
  * - digitar numa célula um valor MAIOR cria um lançamento da diferença
  *   (origem: digitado). Um valor MENOR não apaga nada sozinho: a linha se abre
  *   para a pessoa editar ou excluir o lançamento certo;
- * - "+ Adicionar tarefa" põe uma linha vazia na semana;
+ * - o relógio com + no canto da célula (hover) abre o formulário completo
+ *   naquele dia e naquela tarefa: é assim que se faz mais um lançamento sem
+ *   mexer no total (o "Add entry" da célula do ClickUp);
+ * - dia futuro também aceita lançamento, como no ClickUp;
+ * - "+ Adicionar tarefa" põe uma linha vazia na semana. Não achou a tarefa?
+ *   "+ Nova tarefa" no rodapé da lista abre o formulário de criação e já põe a
+ *   tarefa criada na grade (o mesmo "+ Novo(a)" do campo de relacionamento do
+ *   produto);
  * - o menu do lançamento: Alterar data, Mover para outra tarefa, Remover da
  *   tarefa, Excluir (com Desfazer).
  * Fase 3: o rodapé compara o dia com a jornada; semana enviada ou aprovada trava.
  */
+import type { TarefaRapida } from './mocks'
+import { pessoas } from './mocks'
 import { useTimesheet } from './estado'
+import FormularioDeTempo from './_FormularioDeTempo.vue'
 import { diasDaSemana, duracao, lerDuracao, mesmoDia, somarDias } from './tempo'
 
 const props = defineProps<{
@@ -106,6 +116,39 @@ const opcoesDeTarefa = computed(() => ts.tarefas.value
 const novaLinha = ref<number | undefined>()
 watch(novaLinha, (v) => { if (v) { extras.value = [...extras.value, v]; novaLinha.value = undefined } })
 
+/* "+ Nova tarefa": o formulário de criação da tarefa rápida, com o que foi buscado como nome */
+const buscaTarefa = ref('')
+const seletorAberto = ref(false)
+const criando = ref(false)
+const salvandoTarefa = ref(false)
+const nova = ref({ name: '', description: '', assigned_to: props.quem as number | undefined, priority: 'normal' as TarefaRapida['priority'], due: '', finalDue: '' })
+const opcoesDePessoa = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map(p => ({ value: p.id, label: p.nome })))
+const prioridades = computed(() => (['low', 'normal', 'high', 'urgent'] as const).map(p => ({ value: p, label: t.value.prioridade[p] })))
+function abrirCriacao() {
+  nova.value = { name: buscaTarefa.value.trim(), description: '', assigned_to: props.quem, priority: 'normal', due: '', finalDue: '' }
+  seletorAberto.value = false
+  criando.value = true
+}
+async function criarTarefa() {
+  if (nova.value.name.trim().length < 2) return
+  salvandoTarefa.value = true
+  await new Promise(r => setTimeout(r, 350))
+  const x = ts.criarTarefa({
+    name: nova.value.name.trim(), description: nova.value.description, assigned_to: nova.value.assigned_to ?? null,
+    priority: nova.value.priority, due_date: nova.value.due ? new Date(`${nova.value.due}T18:00`) : null,
+  } as Pick<TarefaRapida, 'name' | 'description' | 'assigned_to' | 'priority' | 'due_date'>)
+  extras.value = [...extras.value, x.id]
+  salvandoTarefa.value = false
+  criando.value = false
+  buscaTarefa.value = ''
+}
+
+/* Mais um lançamento na célula: o formulário completo, com o dia e a tarefa da célula */
+const celulaAberta = ref<string | null>(null)
+const lancamentosDaCelula = (tarefa: number, d: Date) => daSemana.value
+  .filter(l => (l.tarefa ?? SEM) === tarefa && mesmoDia(l.inicio, d))
+  .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
+
 function minhasAbertas() {
   extras.value = [...new Set([...extras.value, ...ts.tarefas.value.filter(x => x.status !== 'completed' && ts.participa(x, props.quem)).map(x => x.id)])]
 }
@@ -137,7 +180,7 @@ function acoesDoLancamento(id: number) {
   return [[
     {
       label: t.value.timesheet.menu.alterarData, icon: 'i-lucide-calendar',
-      children: todosOsDias.value.filter(d => !futuro(d) && !mesmoDia(d, l.inicio)).map(d => ({
+      children: todosOsDias.value.filter(d => !mesmoDia(d, l.inicio)).map(d => ({
         label: formatoDia.value.format(d),
         onSelect: () => {
           const desloc = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(l.inicio.getFullYear(), l.inicio.getMonth(), l.inicio.getDate()).getTime()
@@ -210,7 +253,7 @@ function apoio(tarefa: number) {
         <thead>
           <tr class="border-b border-default text-xs text-muted">
             <th class="px-4 py-2.5 text-left font-medium">{{ t.timesheet.tarefa }}</th>
-            <th v-for="d in dias" :key="d.getTime()" class="px-1 py-2.5 text-center font-medium" :class="futuro(d) ? 'text-dimmed' : ''">
+            <th v-for="d in dias" :key="d.getTime()" class="px-1 py-2.5 text-center font-medium">
               <span class="inline-flex items-baseline gap-1 rounded-full px-2 py-0.5" :class="mesmoDia(d, hoje) ? 'bg-primary/15 text-primary' : ''">
                 <span class="uppercase">{{ t.dias[(d.getDay() + 6) % 7] }}</span>
                 <span class="font-semibold">{{ d.getDate() }}</span>
@@ -247,22 +290,71 @@ function apoio(tarefa: number) {
                   </span>
                 </button>
               </td>
-              <td v-for="d in dias" :key="d.getTime()" class="px-1.5 py-2 text-center">
-                <span v-if="travada || futuro(d)" class="block py-1.5 tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : ''">
+              <td v-for="d in dias" :key="d.getTime()" class="group/celula relative px-1.5 py-2 text-center">
+                <span v-if="travada" class="block py-1.5 tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : ''">
                   {{ celula(tarefa, d) ? duracao(celula(tarefa, d)) : '' }}
                 </span>
                 <input
                   v-else
                   :value="rascunho[chave(tarefa, d)] ?? (celula(tarefa, d) ? duracao(celula(tarefa, d)) : '')"
-                  class="h-8 w-full rounded-md border border-transparent text-center tabular-nums text-highlighted outline-none transition-colors placeholder:text-transparent hover:border-default hover:placeholder:text-dimmed focus:border-primary focus:bg-default focus:placeholder:text-transparent"
+                  class="h-8 w-full rounded-md border border-transparent pr-0 text-center transition-[padding] group-hover/celula:pr-6 tabular-nums text-highlighted outline-none transition-colors placeholder:text-transparent hover:border-default hover:placeholder:text-dimmed focus:border-primary focus:bg-default focus:placeholder:text-transparent"
                   :class="celula(tarefa, d) ? 'bg-elevated/70 font-medium' : 'bg-transparent group-hover:bg-elevated/40'"
-                  placeholder="+"
+                  placeholder="0h"
                   :aria-label="`${tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa)}, ${formatoDia.format(d)}`"
                   @focus="aoFocar(tarefa, d)"
                   @input="(e) => (rascunho[chave(tarefa, d)] = (e.target as HTMLInputElement).value)"
                   @blur="aoSair(tarefa, d)"
                   @keydown.enter="(e) => (e.target as HTMLInputElement).blur()"
                 >
+                <!-- PROPOSTA: mais um lançamento no dia, sem mexer no total -->
+                <UPopover
+                  v-if="!travada"
+                  :open="celulaAberta === chave(tarefa, d)"
+                  :content="{ align: 'center', sideOffset: 6, collisionPadding: 8 }"
+                  :ui="{ content: 'flex w-[24rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }"
+                  @update:open="(v: boolean) => (celulaAberta = v ? chave(tarefa, d) : null)"
+                >
+                  <UTooltip :text="t.timesheet.novoLancamento">
+                    <UButton
+                      icon="i-lucide-clock-plus"
+                      color="neutral"
+                      variant="ghost"
+                      size="xs"
+                      :aria-label="t.timesheet.adicionarLancamento(formatoDia.format(d))"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/celula:opacity-100"
+                      :class="celulaAberta === chave(tarefa, d) ? 'opacity-100' : ''"
+                    />
+                  </UTooltip>
+                  <template #content>
+                    <div class="flex max-h-[min(var(--reka-popover-content-available-height,80vh),40rem)] flex-col overflow-y-auto text-left">
+                      <div class="flex items-center gap-2 border-b border-default px-4 py-3">
+                        <UIcon name="i-lucide-clock-plus" class="size-4 text-primary" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-sm font-semibold text-highlighted">{{ t.timesheet.novoLancamento }}</span>
+                          <span class="block truncate text-xs text-muted">{{ formatoDia.format(d) }} · {{ tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa) }}</span>
+                        </span>
+                        <span v-if="celula(tarefa, d)" class="text-sm font-semibold tabular-nums text-highlighted">{{ duracao(celula(tarefa, d)) }}</span>
+                      </div>
+                      <ul v-if="lancamentosDaCelula(tarefa, d).length" class="flex flex-col gap-0.5 border-b border-default px-4 py-2">
+                        <li v-for="l in lancamentosDaCelula(tarefa, d)" :key="l.id" class="flex items-center gap-2 text-xs">
+                          <UIcon :name="l.editado ? 'i-lucide-pencil-line' : l.origem === 'timer' ? 'i-lucide-timer' : 'i-lucide-keyboard'" class="size-3.5 shrink-0 text-muted" :aria-label="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]" />
+                          <span class="shrink-0 tabular-nums text-toned">{{ formatoHora.format(l.inicio) }}-{{ formatoHora.format(l.fim) }}</span>
+                          <span class="min-w-0 flex-1 truncate text-muted">{{ l.nota }}</span>
+                          <span class="shrink-0 tabular-nums text-highlighted">{{ duracao(ts.minutos(l)) }}</span>
+                        </li>
+                      </ul>
+                      <div class="p-4">
+                        <FormularioDeTempo
+                          :key="chave(tarefa, d)"
+                          :tarefa="tarefa === SEM ? null : tarefa"
+                          :data-inicial="d"
+                          :quem-inicial="quem"
+                          @salvo="celulaAberta = null"
+                        />
+                      </div>
+                    </div>
+                  </template>
+                </UPopover>
               </td>
               <td class="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDaLinha(tarefa)) }}</td>
               <td class="pr-2 text-right">
@@ -318,6 +410,8 @@ function apoio(tarefa: number) {
             <td :colspan="dias.length + 3" class="px-3 py-1.5">
               <USelectMenu
                 v-model="novaLinha"
+                v-model:open="seletorAberto"
+                v-model:search-term="buscaTarefa"
                 :items="opcoesDeTarefa"
                 value-key="value"
                 size="sm"
@@ -326,7 +420,17 @@ function apoio(tarefa: number) {
                 :placeholder="t.timesheet.adicionarTarefa"
                 :search-input="{ placeholder: t.timesheet.buscarTarefa }"
                 class="w-60"
-              />
+              >
+                <template #empty>
+                  {{ t.timesheet.nenhumaTarefa }}
+                </template>
+                <!-- O mesmo rodapé do campo de relacionamento do produto: "+ Novo(a)" abre o formulário de criação -->
+                <template #content-bottom>
+                  <div class="flex border-t border-default p-2">
+                    <UButton icon="i-lucide-plus" :label="t.timesheet.novaTarefa" color="success" size="xs" @click="abrirCriacao" />
+                  </div>
+                </template>
+              </USelectMenu>
             </td>
           </tr>
         </tbody>
@@ -336,7 +440,7 @@ function apoio(tarefa: number) {
             <td v-for="d in dias" :key="d.getTime()" class="px-2 py-2.5 text-center">
               <span class="block text-sm font-semibold tabular-nums" :class="totalDoDia(d) ? 'text-highlighted' : 'text-dimmed'">{{ futuro(d) && !totalDoDia(d) ? '' : duracao(totalDoDia(d)) }}</span>
               <UTooltip
-                v-if="comJornada && !futuro(d)"
+                v-if="comJornada"
                 :text="ts.jornadaNoDia(quem, d) ? t.timesheet.deMeta(duracao(totalDoDia(d)), duracao(ts.jornadaNoDia(quem, d))) : t.timesheet.semMeta"
               >
                 <UProgress
@@ -354,6 +458,36 @@ function apoio(tarefa: number) {
         </tfoot>
       </table>
     </div>
+    <!-- PROPOSTA: o formulário de criação da tarefa rápida, aberto pelo "+ Nova tarefa" -->
+    <UModal v-model:open="criando" :title="t.timesheet.novaTarefaTitulo" :ui="{ footer: 'justify-end' }">
+      <template #body>
+        <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="criarTarefa">
+          <UFormField :label="t.painel.nome" required size="sm" class="sm:col-span-2">
+            <UInput v-model="nova.name" size="sm" class="w-full" autofocus />
+          </UFormField>
+          <UFormField :label="t.painel.descricao" size="sm" class="sm:col-span-2">
+            <UTextarea v-model="nova.description" :rows="3" size="sm" class="w-full" />
+          </UFormField>
+          <UFormField :label="t.painel.responsavel" size="sm" class="sm:col-span-2">
+            <USelectMenu v-model="nova.assigned_to" :items="opcoesDePessoa" value-key="value" size="sm" class="w-full" :search-input="{ placeholder: t.config.buscar }" />
+          </UFormField>
+          <UFormField :label="t.painel.prioridade" size="sm" class="sm:col-span-2">
+            <USelect v-model="nova.priority" :items="prioridades" size="sm" class="w-full" />
+          </UFormField>
+          <UFormField :label="t.painel.vencimento" size="sm">
+            <UInput v-model="nova.due" type="date" size="sm" class="w-full" />
+          </UFormField>
+          <UFormField :label="t.painel.prazoFinal" size="sm">
+            <UInput v-model="nova.finalDue" type="date" size="sm" class="w-full" />
+          </UFormField>
+        </form>
+      </template>
+      <template #footer>
+        <UButton :label="t.geral.cancelar" color="neutral" variant="outline" size="sm" @click="criando = false" />
+        <UButton :label="t.timesheet.criar" icon="i-lucide-plus" size="sm" :loading="salvandoTarefa" :disabled="nova.name.trim().length < 2" @click="criarTarefa" />
+      </template>
+    </UModal>
+
     <p class="-mt-2 min-h-4 text-xs text-muted" aria-live="polite">
       <template v-if="diferencaFocada > 0.5">{{ t.timesheet.celulaCria(duracao(diferencaFocada)) }}</template>
       <template v-else-if="diferencaFocada < -0.5"><span class="text-warning">{{ t.timesheet.celulaMenor }}</span></template>

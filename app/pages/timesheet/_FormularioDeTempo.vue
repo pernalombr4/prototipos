@@ -11,7 +11,7 @@
  * - fase 2: aviso de sobreposição com outro lançamento (não bloqueia).
  */
 import type { Lancamento } from './mocks'
-import { HOJE, pessoas } from './mocks'
+import { pessoas } from './mocks'
 import { EU, useTimesheet } from './estado'
 import { dataDe, duracao, lerDuracao, minutosEntre, paraInputData, paraInputHora, relogio } from './tempo'
 
@@ -20,6 +20,9 @@ const props = defineProps<{
   tarefa?: number | null
   /** Edição de um lançamento existente. */
   lancamento?: Lancamento | null
+  /** Célula da grade: o dia e a pessoa da célula. */
+  dataInicial?: Date
+  quemInicial?: number
 }>()
 const emit = defineEmits<{ salvo: [], cancelar: [], iniciado: [] }>()
 
@@ -29,10 +32,10 @@ const noTopo = computed(() => props.tarefa === undefined)
 
 /* ---------- campos ---------- */
 const SEM = 0 // "Sem tarefa" no seletor
-const quem = ref(props.lancamento?.quem ?? EU)
+const quem = ref(props.lancamento?.quem ?? props.quemInicial ?? EU)
 const texto = ref(props.lancamento ? duracao(ts.minutos(props.lancamento)) : '')
 const tarefaSel = ref<number>(props.lancamento ? (props.lancamento.tarefa ?? SEM) : (props.tarefa ?? SEM))
-const data = ref(paraInputData(props.lancamento?.inicio ?? new Date(ts.agora.value)))
+const data = ref(paraInputData(props.lancamento?.inicio ?? props.dataInicial ?? new Date(ts.agora.value)))
 const nota = ref(props.lancamento?.nota ?? '')
 const faturavel = ref(props.lancamento?.faturavel ?? false)
 
@@ -83,7 +86,6 @@ const erro = computed(() => {
   if (!texto.value.trim() && !horarioTocado.value) return ''
   if (minDigitados.value === null && !horarioTocado.value) return t.value.form.naoEntendi
   if (minutosFinais.value <= 0) return t.value.form.fimAntesDoInicio
-  if (fimCalc.value.getTime() > ts.agora.value + 60000) return t.value.form.futuro
   return ''
 })
 const previa = computed(() => (minutosFinais.value > 0 && !erro.value ? t.value.form.leitura(duracao(minutosFinais.value)) : ''))
@@ -110,6 +112,8 @@ const tarefaDoTimer = computed(() => (tarefaSel.value === SEM ? null : tarefaSel
 const meuTimer = computed(() => ts.timerDe(quem.value))
 /** No campo, ■ só quando o timer dessa pessoa roda nesta tarefa; no topo, quando roda em qualquer lugar. */
 const rodandoAqui = computed(() => !props.lancamento && !!meuTimer.value && (noTopo.value || meuTimer.value.tarefa === props.tarefa))
+/** Célula de outro dia: o timer conta a partir de agora, então não aparece. */
+const foraDeHoje = computed(() => !!props.dataInicial && paraInputData(props.dataInicial) !== paraInputData(new Date(ts.agora.value)))
 const timerPermitido = computed(() => quem.value === EU && !props.lancamento && ts.podeRegistrarNa(ts.tarefaPorId(tarefaDoTimer.value)))
 
 function alternarTimer() {
@@ -143,7 +147,6 @@ async function salvar() {
 
 const formatoHora = computed(() => new Intl.DateTimeFormat(t.value.locale, { hour: '2-digit', minute: '2-digit' }))
 const idCampo = useId()
-const maxData = paraInputData(HOJE)
 </script>
 
 <template>
@@ -177,7 +180,7 @@ const maxData = paraInputData(HOJE)
           :aria-describedby="`${idCampo}-leitura`"
           @update:model-value="aoDigitar"
         />
-        <UTooltip v-if="!lancamento && !rodandoAqui" :text="t.form.iniciarTimer" :disabled="!timerPermitido">
+        <UTooltip v-if="!lancamento && !rodandoAqui && !foraDeHoje" :text="t.form.iniciarTimer" :disabled="!timerPermitido">
           <UButton
             icon="i-lucide-play"
             color="primary"
@@ -211,7 +214,7 @@ const maxData = paraInputData(HOJE)
     <!-- Quando -->
     <div class="grid grid-cols-[1fr_auto_auto] items-end gap-1.5">
       <UFormField :label="t.form.data" size="sm">
-        <UInput v-model="data" type="date" size="sm" :max="maxData" class="w-full" @update:model-value="horarioTocado && sincronizarTexto()" />
+        <UInput v-model="data" type="date" size="sm" class="w-full" @update:model-value="horarioTocado && sincronizarTexto()" />
       </UFormField>
       <UFormField :label="t.form.inicio" size="sm">
         <UInput v-model="inicioTxt" type="time" size="sm" class="w-24" />

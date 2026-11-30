@@ -176,3 +176,43 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-tarefa-sem-tempo.jpg` · `evidencias/proposta-campo-na-tarefa.jpg`
+
+## Rodada 4 · 2026-11-30
+
+- **Pedido (literal):**
+  - "por que sexta nao tem espaço pra digitar?"
+  - "alem disso deve ser possivel fazer mais um lançamento da semana, nao simplesmente editar o tempo total. veja como é no clickup pra se inspirar."
+  - "deve ser possível lançar um timesheet sem estar necessriamente vinculado a uma tarefa? no clickup pode?"
+  - "na hora de adicionar tarefa, se o dropdown nao tiver a opçao que a pessoa quer, deve ter um atalho de criar. veja no codigo do enspace como usamos esse botao de criar+ na base de campos de relacionamento no front."
+
+### Mudou
+
+- **Dia futuro aceita lançamento.** A rodada 1 bloqueava o futuro, como o monday. O ClickUp aceita: na exploração, "2h" foi digitado na terça com hoje na segunda. Vale na grade, no "Alterar data" e no formulário (saiu o erro "O lançamento não pode terminar no futuro").
+- **Mais um lançamento na célula.** No hover, a célula mostra um relógio com +, como o "Add entry" da célula do ClickUp. Ele abre o formulário completo naquele dia e naquela tarefa: duração ou horário, nota e faturável. Acima do formulário, os lançamentos que o dia já tem.
+  - Digitar na célula continua valendo: um total maior cria a diferença.
+  - Em outro dia que não hoje, o formulário esconde o ▶: o timer conta a partir de agora.
+- **"+ Nova tarefa" no seletor de tarefa.** Segue o rodapé do campo de relacionamento do produto, que tem o botão "+ Novo(a)": fecha a lista, abre o formulário de criação e, ao salvar, já escolhe a opção nova. Aqui:
+  - a lista sem resultado diz "Nenhuma tarefa encontrada.";
+  - o rodapé tem "+ Nova tarefa", na mesma cor do produto;
+  - o formulário abre com o que foi buscado como nome, você como Responsável e prioridade Normal;
+  - ao criar, a tarefa entra na grade da semana.
+
+### Lançamento sem tarefa
+
+Continua permitido, como no ClickUp ("Track time without a task", plano Business e acima). No protótipo, já estava na rodada 1: timer sem tarefa, linha "Sem tarefa" na grade e "Remover da tarefa" no menu do lançamento. O ClickUp não tem opção para exigir tarefa; há um pedido aberto no quadro de sugestões dele.
+
+### Fronteira
+
+Muda: a célula da grade, o formulário de lançamento e o seletor "Adicionar tarefa". Não muda: o resto da página Timesheet.
+
+### O que o produto precisa (fora do protótipo)
+
+- O formulário de criação usa os campos do formulário de tarefa rápida que o produto já tem (Nome, Descrição, Responsável, Prioridade, Vencimento e Prazo final). No produto, deve ser o mesmo componente, e não uma cópia.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-mais-um-lancamento-na-celula.jpg` · `evidencias/proposta-nova-tarefa-pela-grade.jpg`
