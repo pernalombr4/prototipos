@@ -38,6 +38,30 @@
 | [13. Colunas e Exportar na lista](parte-13-colunas-e-exportar-na-lista.md) | Esconder e mostrar colunas da lista, e exportar a lista em CSV | 2 | São opções que não mudam a decisão do gestor no MVP |
 | [14. Personalizar o painel](parte-14-personalizar-o-painel.md) | Arrastar, redimensionar e ocultar painel, o botão Painéis e o arranjo guardado por membro | 1 | Pede preferência por membro no back e só muda alguma decisão quando o catálogo cresce |
 
+### O que faltou depois da conferência com develop (2026-11-30)
+
+As partes 8, 9, 10, 11 e 14 estão entregues em develop; o que faltava nelas e o que faltou do MVP viraram as partes 16 a 32, no card da versão final.
+
+| Parte | O que entrega | Depende de | Por que nesta ordem |
+|---|---|---|---|
+| [16. "Atualizado às" e "Atualizar"](parte-16-atualizado-as-e-atualizar.md) | A hora do cálculo e o "Atualizar" no cabeçalho | 1 | Faltou do MVP |
+| [17. Os períodos que faltam](parte-17-os-periodos-que-faltam.md) | Últimos 7 dias, Este mês, Este ano, Últimos 12 meses e Todo o período | 1 | Faltou do MVP |
+| [18. O filtro Responsável por pessoas, grupos e outros](parte-18-o-filtro-responsavel-por-pessoas-grupos-e-outros.md) | O filtro Responsável com Pessoas, Grupos e Outros e a contagem dos escolhidos | 1 | Faltou do MVP |
+| [19. Prioridade e Categoria em todas as fontes](parte-19-prioridade-e-categoria-em-todas-as-fontes.md) | O painel Prioridade em "Todas as tarefas" e o filtro Categoria em cada fonte | 10 e 11 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [20. "Como calculamos" em cada painel](parte-20-como-calculamos-em-cada-painel.md) | O (i) com a regra da conta em cada painel | 1 | Faltou do MVP |
+| [21. A lista do recorte em tabela](parte-21-a-lista-do-recorte-em-tabela.md) | A tabela com busca, ordenação e paginação, e "Abrir em Agendadas" e "Abrir em Rápidas" | 1 | Faltou do MVP |
+| [22. O resumo do recorte](parte-22-o-resumo-do-recorte.md) | O resumo ao lado da tabela | 21 | Faltou do MVP |
+| [23. O resumo de cada número e de cada coluna](parte-23-o-resumo-de-cada-numero-e-de-cada-coluna.md) | As linhas de detalhe do resumo de cada número e de cada coluna | 22 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [24. O SLA das concluídas no período](parte-24-o-sla-das-concluidas-no-periodo.md) | O seletor "Concluídas no período" e as colunas das concluídas no SLA | 3 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [25. As faixas e a carga das listas de prazo](parte-25-as-faixas-e-a-carga-das-listas-de-prazo.md) | As listas de prazo sem o limite de 7 dias, com a contagem real e a carga de 15 em 15 | 3 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [26. Tarefas por status com a coluna Concluída](parte-26-tarefas-por-status-com-a-coluna-concluida.md) | A coluna Concluída em Tarefas por status | 1 | Faltou do MVP |
+| [27. Tarefas por responsável: as partes da fila e a tabela](parte-27-tarefas-por-responsavel-as-partes-da-fila-e-a-tabela.md) | O seletor de status, as 5 partes da fila e a tabela de Tarefas por responsável | 21 | Faltou do MVP |
+| [28. Tarefas por grupo](parte-28-tarefas-por-grupo.md) | O painel com a fila de cada grupo de membros | 27 | Faltou do MVP |
+| [29. Tempo médio de duração: o nível Por tarefa e o Spaceflow](parte-29-tempo-medio-de-duracao-o-nivel-por-tarefa-e-o-spaceflow.md) | O nível "Por tarefa", o Spaceflow e a descida de nível | 1 | Faltou do MVP |
+| [30. Personalizar: altura, limites e teclado](parte-30-personalizar-altura-limites-e-teclado.md) | A altura do painel, os limites e o teclado | 14 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [31. Personalizar: o botão Painéis](parte-31-personalizar-o-botao-paineis.md) | O botão Painéis com 1 caixa por painel e "Mostrar todos" | 14 | Sobra do que develop já entregou nas partes 8 a 14 |
+| [32. O arranjo guardado por membro](parte-32-o-arranjo-guardado-por-membro.md) | O arranjo guardado no back, por membro | 14 | Sobra do que develop já entregou nas partes 8 a 14 |
+
 ## Regras de negócio comuns (RN)
 
 | ID | Regra | Exemplo | Relevância |

@@ -28,8 +28,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF501 | A barra de filtros deve ter o filtro "Origem", com "Todas as origens", "Criadas manualmente" e "Criadas por fluxo" (RN501), e abrir em "Todas as origens". | O filtro aparece depois de "Período". | Importante | Obrigatório |
+| RF501 | A barra do painel deve ter o seletor de fonte "Todas as tarefas", "Tarefas rápidas" e "Tarefas agendadas", que abre em "Todas as tarefas". | O filtro aparece depois de "Período". | Importante | Obrigatório |
 | RF502 | A barra de filtros deve ter o filtro "Categoria", de escolha múltipla, com as categorias que têm tarefa no workspace (RN502). | Exemplo: sem escolha, mostra "Todas as categorias"; com 2, "2 categorias". | Importante | Obrigatório |
 | RF503 | Quando o membro muda a origem ou a categoria, cada painel deve recalcular com o filtro novo. | Exemplo: "Criadas manualmente" tira de Vencidas cada tarefa de Agendadas. | Importante | Obrigatório |
 | RF504 | "Limpar filtros" deve aparecer também com a origem ou a categoria escolhida, e voltar a origem para "Todas as origens" e a categoria para "Todas as categorias", mantendo o período. | Exemplo: com "Criadas por fluxo" e "Contratos", o clique deixa os 2 filtros vazios. | Importante | Obrigatório |
-| RF505 | Com a origem "Criadas manualmente", o painel Tempo médio de duração deve mostrar, em "Por fluxo" e em "Por etapa", que a tarefa criada manualmente não tem etapa nem fluxo e pedir a troca da origem. | O texto está no protótipo; "Por tarefa" continua com a linha "Tarefas criadas manualmente". | Importante | Obrigatório |

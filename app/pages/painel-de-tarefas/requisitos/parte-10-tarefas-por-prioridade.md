@@ -22,7 +22,6 @@
 | RF451 | O painel deve mostrar 1 coluna por prioridade das abertas agora (RN451), na ordem Urgente, Alta, Normal e Baixa, com o total em cima de cada coluna. | Exemplo: 4 colunas com 3, 9, 145 e 4. | Importante | Obrigatório |
 | RF452 | Cada coluna deve ter a cor da prioridade: Urgente em vermelho, Alta em amarelo, Normal em cinza e Baixa na cor de informação. | As cores são as da prioridade em Tarefas › Rápidas. | Importante | Desejável |
 | RF453 | O clique numa coluna deve abrir a lista das abertas daquela prioridade, pelo prazo, da mais antiga à mais distante. | Exemplo: o clique em Urgente abre a lista "Urgente" com as 3. | Importante | Obrigatório |
-| RF454 | O resumo da lista de uma prioridade deve mostrar cada prioridade com o número e a porcentagem, a clicada em destaque, a situação do prazo das tarefas da lista (RN907, linhas 1 a 4) e quantas tarefas abertas ficaram sem prioridade (RN452). | Exemplo: "Urgente" 3 · 2% em destaque, "Vencida" 1, "Tarefas de etapa, sem prioridade" 17. | Importante | Obrigatório |
 
 ## Em aberto
 

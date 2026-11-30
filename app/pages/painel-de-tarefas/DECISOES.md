@@ -488,3 +488,28 @@ O painel usa só dado que o ENSPACE já grava. Falta uma coisa: **agregar no ser
   - prioridade e categoria só aparecem na fonte Rápidas;
   - o painel é personalizável, o que contradiz RF012 do MVP.
 - **Em andamento no GitHub:** a troca da lista lateral por tabela com busca, ordenação e paginação está aberta e parada desde 2026-11-14, esperando a migração das telas de tarefas para o padrão novo do SDK; ela é a base da parte 13. Nenhum item do projeto trata da permissão própria, do resumo da lista, do "Agrupar por" com ano nem do arranjo guardado no back.
+
+## Sobras em tarefas e MVP em produção · 2026-11-30
+
+- **Pedido (literal):** "os que estao marcados como ok mas ainda falta algo, crie tarefas especificas pra essas partes que faltam. [...] o que ficou FALTANDO do mvp voce deve tambem colocar em tarefas dentro desse card da versao final! e pode colocar o card do mvp com status = Em Produção"
+- **Decisões da redatora sobre as diferenças da seção anterior:**
+  1. 7 números na 1ª linha: aceito; RF351 reescrito para os 7.
+  2. Seletor de fonte no lugar do filtro de origem: aceito; RF501 reescrito para o seletor, RF505 retirado (a regra RN501 saiu da tarefa 11).
+  3. Prioridade e Categoria só na fonte Rápidas: errado; virou a tarefa 19.
+  4. Painel personalizável: aceito, vai além do MVP; o que faltou do MVP virou tarefa no card da versão final.
+- **Card do MVP:** status "Em Produção".
+- **Tarefas 8, 9, 10, 11 e 14 concluídas,** só com o entregue, tudo marcado. O que faltava em cada uma saiu da tarefa e do documento da parte e foi para as partes novas:
+  - 8: RF356 e RF357 → 23;
+  - 9: RF401, RF403 → 24; RF406 → 23; RF407, RF410, RF411, RF412, RF414, RF415 → 25;
+  - 10: RF454 → 23; o painel nas outras fontes → 19 (RF455, novo);
+  - 11: o filtro Categoria nas outras fontes → 19 (RF506, novo);
+  - 14: RF656, RF657 e RF661 a RF664 → 30 e 31; RF666, RF668 e RI651 → 32; RF669 e RF670 novos na 30.
+- **Tarefas novas no card (16 a 32):** 26971 a 26987, na ordem. As de 16 a 18, 20 a 22 e 26 a 29 levam o que faltou do MVP; a 19 é a decisão 3; as de 23 a 25 e 30 a 32 levam as sobras das tarefas concluídas, mais os resumos que faltam do MVP (23). IDs novos: RF417 (24), RF418 (25), RF455 e RF506 (19), RF669 e RF670 (30).
+- **Tarefas 12, 13 e 15 pendentes,** sem mudança.
+- **Leituras minhas, para a redatora conferir:**
+  - RF651 (arrastar) contou como entregue, mas o arraste só funciona no modo Personalizar;
+  - "Tamanho padrão" do develop contou como RF658 ("Restaurar este bloco"), e o RF660 como entregue no mesmo sentido;
+  - RF402, RF409 e RF413 não estavam na tarefa 9 e ficaram de fora;
+  - ficaram de fora, sem conferir na tela: RF002 (selo "Novo"), RF109 e RF110 (lista ao clicar nos números do MVP), RF151 e RF152 (o agrupamento do gráfico; o develop agrupa por dia até 45 dias, e a tarefa 12 trata do "Agrupar por"), RF154 e RF155 (a dica do gráfico).
+- **Documentos:** as partes 16 a 32 estão em `requisitos/`, ligadas no `epico.md`. Os documentos do MVP (partes 1 a 7) ficaram como estavam, então os IDs que foram para as partes 16 a 32 aparecem nos 2 lugares; a conferência acusa esses IDs repetidos.
+- **Em aberto:** P456, na tarefa 19: o painel Prioridade na fonte Agendadas depende de a tarefa agendada ter prioridade.
