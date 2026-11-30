@@ -149,7 +149,7 @@ Nenhum. O limite de altura do painel usa a variável que o Reka (base do Nuxt UI
 
 ### Como o produto define a largura hoje
 
-- Cada campo do modelo da tarefa declara `width` numa grade de 12 colunas: `'12'` ocupa a linha, `'6'` ocupa metade. Dois campos seguidos com `'6'` dividem a linha a partir da tela média.
+- Cada campo do modelo da tarefa declara `width` numa grade de 12 colunas: `'12'` ocupa a linha, `'6'` ocupa metade. 2 campos seguidos com `'6'` dividem a linha a partir da tela média.
 - No formulário de detalhes da tarefa rápida: Nome `'12'`, Descrição `'12'`, Responsável `'12'`, Colaboradores `'12'`, Prioridade `'12'`. Vencimento e Prazo final (`'6'` cada) ficam num bloco próprio, "Datas".
 - A casca do protótipo estava errada: Responsável e Colaboradores lado a lado e a Prioridade estreita. Agora segue o develop.
 
@@ -279,3 +279,72 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-periodo-mes.jpg` · `evidencias/proposta-configuracao-da-jornada.jpg` · `evidencias/proposta-configuracao-da-aprovacao.jpg`
+
+## Rodada 6 · 2026-11-30
+
+- **Pedido (literal):**
+  - "quando eu olho o MEU timesheet, la no clickup, eu consigo ver o status de submissao? submetido, aprovado... qualquer coisa assim? investigue. se nao for possível no clickup, no nosso é interessante ter isso? justifique."
+  - "pode aplicar isso sim"
+
+### O ClickUp mostra o status de envio?
+
+Sim, pelo artigo da central de ajuda do ClickUp (lido no Chrome em 30/11). O status aparece ao lado das datas da semana, no próprio timesheet: Pending (enviada, travada), Changes needed (devolvida, editável) e Approved (travada). A pessoa também vê os próprios envios na aba Approvals, com abas por status. A semana que nunca foi enviada não ganha chip na tela. A conta de exploração não tinha aprovação configurada, então o chip não foi visto por dentro. Notas e print em `pesquisa-de-mercado/runs/2026-11-30-timesheet-tarefas-rapidas/evidencias/` (`clickup-ajuda-status-ao-lado-da-semana.jpg` e a seção 7 de `notas/clickup_timesheets_permissoes_relatorios.md`).
+
+### Status ao lado das datas
+
+- **Chip ao lado das datas**, em qualquer semana, atual ou passada: "Não enviada", "Enviada", "Alterações solicitadas" ou "Aprovada", com ícone e cor. Vale no Meu timesheet e na semana da pessoa aberta pela equipe.
+- **Diferença do ClickUp:** a semana nunca enviada mostra "Não enviada". Sem a marca, a pessoa não distingue "esqueci de enviar" de "não carregou". O rótulo "Aberta" das rodadas anteriores virou "Não enviada".
+- O chip só aparece na visão Semana: é a unidade do envio.
+- O badge que ficava à direita, ao lado do botão de enviar, saiu, e o do cabeçalho da pessoa aberta também. O status fica num lugar só.
+
+### Envio de semana passada
+
+- O botão de enviar aparece em qualquer semana até a atual. Antes, só na semana atual.
+- Na semana devolvida, o botão diz "Reenviar para aprovação".
+- **A trava agora vale por semana:** enviar a semana de 23/11 trava só aquela semana. Num intervalo de 2 semanas, uma pode estar travada e a outra não.
+
+### Motivo do pedido de alterações
+
+- O motivo que o aprovador escreve em "Solicitar alterações" fica guardado com a semana.
+- Na semana devolvida, o aviso diz o que fazer e mostra "Pedido de <aprovador>: <motivo>".
+- **Acréscimo do ENSPACE:** a ajuda do ClickUp não mostra o motivo na tela do timesheet.
+
+### Semana devolvida fora da tela
+
+Quando outra semana sua está com alterações solicitadas, um aviso no topo diz quantas são, com "Abrir semana <datas>" (abre a mais antiga) e "Ver meus envios". O aviso some quando a semana devolvida é a que está na tela, porque ali o aviso da própria semana já aparece.
+
+### Meus envios
+
+- Botão "Meus envios" no topo, ao lado de Exportar. Abre um painel lateral com as suas semanas, da mais nova para a mais antiga: a semana atual e toda semana com lançamento ou com envio.
+- Cada linha: as datas, "Semana atual" quando é o caso, o status, "Registrado X / jornada" e "Abrir semana". A devolvida mostra o motivo.
+- Filtro por status, com a contagem: Todas, Alterações solicitadas, Aprovada, Não enviada.
+
+### Status na visão Mês
+
+Nas colunas de semana da visão Mês, o ícone do status aparece ao lado de "SEM. n". O tooltip do cabeçalho diz o status por extenso.
+
+### Aprovações abertas a partir do Mês
+
+A aba Aprovações trabalha por semana. Vindo do Mês, do Ano ou de um Intervalo, ela abre na semana atual, se a semana cai no período; senão, na primeira semana que começa dentro dele. Antes, a aba abria na semana do dia 1, que podia ser do mês anterior.
+
+### Dado do mock
+
+- O status passou a ser guardado por pessoa e por semana ("pessoa:segunda-feira"), não mais 1 status por pessoa.
+- Bruna tem a semana de 23/11 devolvida e as 3 anteriores aprovadas, com lançamentos de segunda a sexta.
+
+### Fronteira
+
+Muda: a barra de período (chip), o topo (botão Meus envios e aviso), o botão de enviar, o cabeçalho das semanas na visão Mês e o painel novo. Não muda: a grade da semana, o timer, o formulário de lançamento, a tabela da equipe e a tela da aba Aprovações.
+
+### O que o produto precisa (fora do protótipo)
+
+- Guardar o status e o motivo por pessoa e por semana, com a data de cada mudança.
+- Enviar a notificação de "alterações solicitadas" com o motivo, que o aviso da tela repete.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-semana-devolvida.jpg` · `evidencias/proposta-meus-envios.jpg` · `evidencias/proposta-status-no-mes.jpg` · `evidencias/proposta-status-na-equipe.jpg`

@@ -59,7 +59,14 @@ const futuro = (c: Coluna) => c.inicio > hoje.value && !naColuna(hoje.value, c)
 const ehHoje = (c: Coluna) => naColuna(hoje.value, c)
 
 /* Fora da visão por dia, a grade só soma: digitar e adicionar linha ficam na semana. */
-const travada = computed(() => !props.editavel || !porDia.value || (ts.faseAte('fase3') && ts.semanaTravada(props.quem) && !ts.ehOwner.value))
+const travadaBase = computed(() => !props.editavel || !porDia.value)
+/* Rodada 6: a trava vale por semana. Num intervalo de 2 semanas, uma pode estar enviada e a outra não. */
+const travadaNa = (c: Coluna) => travadaBase.value || (ts.faseAte('fase3') && !ts.ehOwner.value && ts.semanaTravada(props.quem, c.inicio))
+const travada = computed(() => travadaBase.value || dias.value.every(c => travadaNa(c)))
+/* Status de cada semana no cabeçalho das colunas de semana (visão Mês) */
+const iconeDoStatus = { aberta: 'i-lucide-circle-dashed', enviada: 'i-lucide-clock', alteracoes: 'i-lucide-message-square-warning', aprovada: 'i-lucide-circle-check' } as const
+const corDoStatus = { aberta: 'text-dimmed', enviada: 'text-info', alteracoes: 'text-warning', aprovada: 'text-success' } as const
+const statusDaColuna = (c: Coluna) => ts.statusDa(props.quem, c.inicio)
 
 const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= props.inicio && l.inicio < props.fim))
 const extras = ref<number[]>([])
@@ -282,14 +289,24 @@ function apoio(tarefa: number) {
                 <span class="font-semibold">{{ rotulo(d, ci).baixo }}</span>
               </span>
               <!-- semana ou mês: o cabeçalho abre aquele período -->
-              <UTooltip v-else :text="t.periodo.abrirColuna(`${rotulo(d, ci).cima} ${rotulo(d, ci).baixo}`)">
+              <UTooltip v-else :text="t.periodo.abrirColuna(`${rotulo(d, ci).cima} ${rotulo(d, ci).baixo}`) + (d.tipo === 'semana' && comJornada ? ` · ${t.timesheet.statusSemana[statusDaColuna(d)]}` : '')">
                 <button
                   type="button"
                   class="inline-flex flex-col items-center rounded-md px-2 py-0.5 leading-tight transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
                   :class="ehHoje(d) ? 'bg-primary/15 text-primary' : ''"
                   @click="emit('abrir', d)"
                 >
-                  <span class="uppercase">{{ rotulo(d, ci).cima }}</span>
+                  <span class="flex items-center gap-1 uppercase">
+                    {{ rotulo(d, ci).cima }}
+                    <!-- PROPOSTA (rodada 6): o status de envio da semana -->
+                    <UIcon
+                      v-if="d.tipo === 'semana' && comJornada"
+                      :name="iconeDoStatus[statusDaColuna(d)]"
+                      class="size-3.5 shrink-0"
+                      :class="corDoStatus[statusDaColuna(d)]"
+                      :aria-label="t.timesheet.statusSemana[statusDaColuna(d)]"
+                    />
+                  </span>
                   <span class="text-[11px] font-semibold tabular-nums">{{ rotulo(d, ci).baixo }}</span>
                 </button>
               </UTooltip>
@@ -326,7 +343,7 @@ function apoio(tarefa: number) {
                 </button>
               </td>
               <td v-for="d in dias" :key="d.inicio.getTime()" class="group/celula relative px-1.5 py-2 text-center">
-                <span v-if="travada" class="block py-1.5 tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : ''">
+                <span v-if="travadaNa(d)" class="block py-1.5 tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : ''">
                   {{ celula(tarefa, d) ? duracao(celula(tarefa, d)) : '' }}
                 </span>
                 <input
@@ -343,7 +360,7 @@ function apoio(tarefa: number) {
                 >
                 <!-- PROPOSTA: mais um lançamento no dia, sem mexer no total -->
                 <UPopover
-                  v-if="!travada"
+                  v-if="!travadaNa(d)"
                   :open="celulaAberta === chave(tarefa, d)"
                   :content="{ align: 'center', sideOffset: 6, collisionPadding: 8 }"
                   :ui="{ content: 'flex w-[24rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }"

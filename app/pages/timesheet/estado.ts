@@ -13,8 +13,8 @@
  *   Lançar e editar por outra pessoa: owner ou cargo com a permissão nova.
  */
 import type { Lancamento, RegrasDeAprovacao, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
-import { aprovacaoInicial, grupos, HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
-import { duracao, mesmoDia, minutosEntre } from './tempo'
+import { aprovacaoInicial, grupos, HOJE, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, motivosIniciais, pessoaPorId, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
+import { duracao, inicioDaSemana, mesmoDia, minutosEntre, paraInputData } from './tempo'
 import { textos } from './textos'
 
 /* ---------- andaime ---------- */
@@ -36,7 +36,8 @@ const lancamentos = ref<Lancamento[]>(clone(lancamentosIniciais))
 const timers = ref<TimerAtivo[]>(clone(timersIniciais))
 const tarefas = ref<TarefaRapida[]>(clone(tarefasIniciais))
 const visualizacoes = ref<Visualizacao[]>(clone(visualizacoesIniciais))
-const semanas = ref<Record<number, StatusDaSemana>>({ ...semanasIniciais })
+const semanas = ref<Record<string, StatusDaSemana>>({ ...semanasIniciais })
+const motivos = ref<Record<string, string>>({ ...motivosIniciais })
 const jornada = ref([...jornadaPadrao] as typeof jornadaPadrao)
 const jornadas = ref({ ...jornadasPorPessoa })
 const aprovacao = ref<RegrasDeAprovacao>(clone(aprovacaoInicial))
@@ -91,7 +92,7 @@ export function useTimesheet() {
   }
   function podeEditar(l: Lancamento) {
     if (papel.value === 'leitor') return false
-    if (faseAte('fase3') && semanaTravada(l.quem) && !ehOwner.value) return false
+    if (faseAte('fase3') && semanaTravada(l.quem, l.inicio) && !ehOwner.value) return false
     return l.quem === EU || podePorOutros.value
   }
 
@@ -122,7 +123,16 @@ export function useTimesheet() {
   function sobreposicoes(quem: number, inicio: Date, fim: Date, ignorar?: number) {
     return lancamentos.value.filter(l => l.quem === quem && l.id !== ignorar && l.inicio < fim && l.fim > inicio)
   }
-  const semanaTravada = (quem: number) => ['enviada', 'aprovada'].includes(semanas.value[quem] ?? 'aberta')
+  /* ---------- status da semana (rodada 6: por pessoa e por semana) ---------- */
+  const chaveDaSemana = (quem: number, d: Date) => `${quem}:${paraInputData(inicioDaSemana(d))}`
+  const statusDa = (quem: number, d: Date): StatusDaSemana => semanas.value[chaveDaSemana(quem, d)] ?? 'aberta'
+  const motivoDa = (quem: number, d: Date) => motivos.value[chaveDaSemana(quem, d)] ?? ''
+  function definirStatus(quem: number, d: Date, s: StatusDaSemana, motivo?: string) {
+    const k = chaveDaSemana(quem, d)
+    semanas.value = { ...semanas.value, [k]: s }
+    if (motivo !== undefined) motivos.value = { ...motivos.value, [k]: motivo }
+  }
+  const semanaTravada = (quem: number, d: Date) => ['enviada', 'aprovada'].includes(statusDa(quem, d))
 
   const nomeDaTarefa = (id: number | null) => (id ? tarefaPorId(id)?.name ?? '' : t.value.geral.semTarefa)
 
@@ -248,7 +258,7 @@ export function useTimesheet() {
     lancamentos, timers, tarefas, visualizacoes, semanas, jornada, jornadas, aprovacao,
     ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,
     tarefaPorId, timerDe, decorrido, minutos, totalDaTarefa, lancamentosDaTarefa, lancamentosDe, minutosNoDia,
-    jornadaNoDia, sobreposicoes, semanaTravada, nomeDaTarefa, pessoaPorId,
+    jornadaNoDia, sobreposicoes, semanaTravada, statusDa, motivoDa, definirStatus, chaveDaSemana, nomeDaTarefa, pessoaPorId,
     iniciar, parar, pararEm, descartar, registrar, criarTarefa, atualizar, excluir, concluir, mudarStatus, trocarCenario,
   }
 }

@@ -222,7 +222,20 @@ export const lancamentosIniciais: Lancamento[] = [
   l(4, 104, 1, 14, 0, 30, { origem: 'manual' }),
   l(5, 109, 2, 13, 0, 80),
   l(5, 103, 1, 10, 0, 35, { origem: 'manual' }),
+  // Bruna, as 3 semanas aprovadas antes (rodada 6: "Meus envios" mostra o registrado de cada uma)
+  ...semanaCheia(17, [101, 108], 470),
+  ...semanaCheia(24, [107, 103], 480),
+  ...semanaCheia(31, [101, 104], 455),
 ]
+
+/** Segunda a sexta de uma semana passada, 2 lançamentos por dia. `segunda` é quantos dias atrás cai a segunda. */
+function semanaCheia(segunda: number, tarefas: [number, number], minutosPorDia: number): Lancamento[] {
+  const manha = 240
+  return [0, 1, 2, 3, 4].flatMap(i => [
+    l(1, tarefas[0], segunda - i, 9, 0, manha, { faturavel: true }),
+    l(1, tarefas[1], segunda - i, 14, 0, minutosPorDia - manha),
+  ])
+}
 
 /** Timers que já estavam rodando quando a tela abriu: o da Débora e o do Eduardo. O da Bruna começa parado. */
 export const timersIniciais: TimerAtivo[] = [
@@ -265,8 +278,21 @@ export const jornadaPadrao: Jornada = [8, 8, 8, 8, 8, 0, 0]
 export const jornadasPorPessoa: Record<number, Jornada> = { 5: [4, 4, 4, 4, 4, 0, 0] }
 
 export type StatusDaSemana = 'aberta' | 'enviada' | 'alteracoes' | 'aprovada'
-/** Status da semana atual de cada pessoa. */
-export const semanasIniciais: Record<number, StatusDaSemana> = { 1: 'aberta', 2: 'enviada', 3: 'enviada', 4: 'aprovada', 5: 'alteracoes' }
+/**
+ * Status de cada semana de cada pessoa (rodada 6). Chave "pessoa:AAAA-MM-DD",
+ * com a segunda-feira da semana. Semana sem chave: não enviada.
+ * Você (1) tem a semana passada devolvida, para a lista "Meus envios".
+ */
+export const semanasIniciais: Record<string, StatusDaSemana> = {
+  '2:2026-11-30': 'enviada', '3:2026-11-30': 'enviada', '4:2026-11-30': 'aprovada', '5:2026-11-30': 'alteracoes',
+  '1:2026-11-23': 'alteracoes', '2:2026-11-23': 'aprovada', '3:2026-11-23': 'aprovada', '4:2026-11-23': 'aprovada', '5:2026-11-23': 'aprovada',
+  '1:2026-11-16': 'aprovada', '1:2026-11-09': 'aprovada', '1:2026-11-02': 'aprovada',
+}
+/** O motivo do pedido de alterações, pela mesma chave (INVENTADO). */
+export const motivosIniciais: Record<string, string> = {
+  '1:2026-11-23': 'Faltou o lançamento da reunião de quinta-feira com a Alfa Embalagens.',
+  '5:2026-11-30': 'Separe o tempo faturável do tempo interno na tarefa de reembolso.',
+}
 /**
  * Grupos de membros do workspace (o ENSPACE já tem grupos em Gestão de Membros;
  * os nomes e a composição são INVENTADOS). O número de membros simula um

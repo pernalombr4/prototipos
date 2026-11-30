@@ -12,16 +12,22 @@
  *   timesheet e Equipe. A semana continua sendo a unidade de aprovação: a aba
  *   Aprovações e o "Enviar semana" ficam na semana;
  * - a página ocupa a largura da tela até 1920px, com margem de 16 a 32px conforme a tela.
+ * Rodada 6 (status de envio, como no ClickUp):
+ * - o status da semana aparece ao lado das datas, em qualquer semana, minha
+ *   ou de quem eu abro na equipe; semana passada também pode ser enviada;
+ * - "Meus envios" lista as suas semanas com o status; a semana devolvida vira
+ *   aviso no topo, com o motivo do aprovador e o atalho para abri-la.
  */
 import type { Lancamento, StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
 import { aprovadorDe, EU, useTimesheet } from './estado'
 import type { Coluna } from './tempo'
-import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, naColuna, paraInputData, rotuloDaColuna, somarDias, somarMeses } from './tempo'
+import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, mesmoDia, naColuna, paraInputData, rotuloDaColuna, somarDias, somarMeses } from './tempo'
 import Aprovacoes from './_Aprovacoes.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
 import GradeDaSemana from './_GradeDaSemana.vue'
+import MeusEnvios from './_MeusEnvios.vue'
 
 const ts = useTimesheet()
 const { t } = ts
@@ -49,9 +55,10 @@ const intervaloDe = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), -
 const intervaloAte = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), 6)))
 watch(tipoEscolhido, (novo, antigo) => { if (antigo === 'intervalo' && novo !== 'intervalo') referencia.value = dataDe(intervaloDe.value, '00:00') })
 
-const faixa = computed(() => {
+const faixa = computed(() => faixaDe(tipo.value))
+function faixaDe(tp: TipoDePeriodo) {
   const r = referencia.value
-  switch (tipo.value) {
+  switch (tp) {
     case 'dia': return { inicio: r, fim: somarDias(r, 1) }
     case 'semana': { const s = inicioDaSemana(r); return { inicio: s, fim: somarDias(s, 7) } }
     case 'mes': { const m = new Date(r.getFullYear(), r.getMonth(), 1); return { inicio: m, fim: somarMeses(m, 1) } }
@@ -62,10 +69,19 @@ const faixa = computed(() => {
       return { inicio: a, fim: b > a ? b : somarDias(a, 1) }
     }
   }
+}
+/* Mês, ano ou intervalo abertos e a aba vai para Aprovações (que é por semana): a semana atual,
+   se cai no período; senão, a primeira semana que começa dentro dele. */
+watch(aba, (nova) => {
+  if (nova !== 'aprovacoes' || !['mes', 'ano', 'intervalo'].includes(tipoEscolhido.value)) return
+  const f = faixaDe(tipoEscolhido.value)
+  if (hojeDia.value >= f.inicio && hojeDia.value < f.fim) { referencia.value = hojeDia.value; return }
+  const s = inicioDaSemana(f.inicio)
+  const primeira = s < f.inicio ? somarDias(s, 7) : s
+  referencia.value = primeira < f.fim ? primeira : f.inicio
 })
 const segunda = computed(() => inicioDaSemana(faixa.value.inicio))
 const ehPeriodoAtual = computed(() => hojeDia.value >= faixa.value.inicio && hojeDia.value < faixa.value.fim)
-const ehEstaSemana = computed(() => tipo.value === 'semana' && ehPeriodoAtual.value)
 function mover(n: number) {
   const r = referencia.value
   referencia.value = tipo.value === 'dia'
@@ -94,19 +110,43 @@ const chaveDoPeriodo = computed(() => `${faixa.value.inicio.getTime()}-${faixa.v
 
 /* ---------- meu ---------- */
 const modo = ref<'grade' | 'lista'>('grade')
-const minhaSemana = computed<StatusDaSemana>(() => ts.semanas.value[EU] ?? 'aberta')
+const minhaSemana = computed<StatusDaSemana>(() => ts.statusDa(EU, segunda.value))
 const corDaSemana = { aberta: 'neutral', enviada: 'info', alteracoes: 'warning', aprovada: 'success' } as const
+const iconeDaSemana = { aberta: 'i-lucide-circle-dashed', enviada: 'i-lucide-clock', alteracoes: 'i-lucide-message-square-warning', aprovada: 'i-lucide-circle-check' } as const
 const avisoDaSemana = computed(() => ({ aberta: '', enviada: t.value.timesheet.travadaAviso, aprovada: t.value.timesheet.aprovadaAviso, alteracoes: t.value.timesheet.alteracoesAviso }[minhaSemana.value]))
+const meuAprovador = computed(() => ts.pessoaPorId(aprovadorDe(EU).aprovador)?.nome ?? '')
+const motivoDaSemana = computed(() => (minhaSemana.value === 'alteracoes' ? ts.motivoDa(EU, segunda.value) : ''))
 const timerRodando = computed(() => !!ts.timerDe(EU))
+/* Rodada 6: o status ao lado das datas, de quem está na tela (eu, ou a pessoa aberta na equipe) */
+const quemDaVez = computed(() => (aba.value === 'meu' ? EU : aba.value === 'equipe' ? pessoaAberta.value : null))
+const statusDaVez = computed<StatusDaSemana>(() => (quemDaVez.value ? ts.statusDa(quemDaVez.value, segunda.value) : 'aberta'))
+const mostrarStatus = computed(() => ts.faseAte('fase3') && tipo.value === 'semana' && !!quemDaVez.value)
+/** Semana atual ou passada pode ser enviada; semana futura, não. */
+const podeEnviar = computed(() => tipo.value === 'semana' && segunda.value <= hojeDia.value)
 function enviarSemana() {
   if (timerRodando.value) return
-  ts.semanas.value = { ...ts.semanas.value, [EU]: 'enviada' }
+  ts.definirStatus(EU, segunda.value, 'enviada')
   toast.add({ icon: 'i-lucide-send', color: 'success', title: t.value.toasts.semanaEnviada })
 }
 function retirarEnvio() {
-  ts.semanas.value = { ...ts.semanas.value, [EU]: 'aberta' }
+  ts.definirStatus(EU, segunda.value, 'aberta')
   toast.add({ icon: 'i-lucide-undo-2', title: t.value.toasts.envioRetirado })
 }
+
+/* Rodada 6: Meus envios e o aviso da semana devolvida */
+const enviosAbertos = ref(false)
+const devolvidas = computed(() => Object.entries(ts.semanas.value)
+  .filter(([k, st]) => st === 'alteracoes' && k.startsWith(`${EU}:`))
+  .map(([k]) => dataDe(k.split(':')[1]!, '00:00'))
+  .filter(d => !(tipo.value === 'semana' && mesmoDia(d, segunda.value)))
+  .sort((a, b) => a.getTime() - b.getTime()))
+function abrirSemana(d: Date) {
+  aba.value = 'meu'
+  tipoEscolhido.value = 'semana'
+  referencia.value = d
+  enviosAbertos.value = false
+}
+const formatoCurto = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
 
 /* ---------- lista de lançamentos ---------- */
 const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
@@ -133,7 +173,7 @@ const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map((p) =
     total: ls.reduce((a, l) => a + ts.minutos(l), 0),
     jornada: diasEntre(faixa.value.inicio, faixa.value.fim).reduce((a, d) => a + ts.jornadaNoDia(p.id, d), 0),
     timer: ts.timerDe(p.id),
-    status: ts.semanas.value[p.id] ?? 'aberta' as StatusDaSemana,
+    status: ts.statusDa(p.id, segunda.value),
   }
 }))
 
@@ -152,6 +192,7 @@ const configAberta = ref(false)
         <UIcon name="i-lucide-timer" class="size-6 text-primary" />
         <h1 class="text-xl font-semibold text-highlighted">{{ t.timesheet.titulo }}</h1>
         <span class="flex-1" />
+        <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="outline" size="sm" @click="enviosAbertos = true" />
         <UButton :label="t.timesheet.exportar" icon="i-lucide-file-down" color="neutral" variant="outline" size="sm" @click="exportar" />
         <UButton v-if="ts.faseAte('fase3') && ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="outline" size="sm" @click="configAberta = true" />
       </div>
@@ -180,6 +221,16 @@ const configAberta = ref(false)
             <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
           </UFieldGroup>
           <span class="text-sm font-medium tabular-nums text-highlighted">{{ rotuloDoPeriodo }}</span>
+          <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
+          <UBadge
+            v-if="mostrarStatus"
+            :key="`${quemDaVez}-${statusDaVez}-${segunda.getTime()}`"
+            :label="t.timesheet.statusSemana[statusDaVez]"
+            :icon="iconeDaSemana[statusDaVez]"
+            :color="corDaSemana[statusDaVez]"
+            variant="subtle"
+            class="animate-[entrada_.2s_ease-out]"
+          />
         </template>
         <USwitch v-if="tipo !== 'dia' && colunas.every(c => c.tipo === 'dia')" v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" class="ml-2" />
         <span class="flex-1" />
@@ -189,12 +240,11 @@ const configAberta = ref(false)
             <UButton icon="i-lucide-list" :label="t.timesheet.lancamentos" :color="modo === 'lista' ? 'primary' : 'neutral'" :variant="modo === 'lista' ? 'soft' : 'outline'" @click="modo = 'lista'" />
           </UFieldGroup>
           <!-- Fase 3: envio da semana -->
-          <template v-if="ts.faseAte('fase3') && ehEstaSemana">
-            <UBadge :label="t.timesheet.statusSemana[minhaSemana]" :color="corDaSemana[minhaSemana]" variant="subtle" />
+          <template v-if="ts.faseAte('fase3') && podeEnviar">
             <UButton v-if="minhaSemana === 'enviada'" :label="t.timesheet.retirarEnvio" icon="i-lucide-undo-2" color="neutral" variant="outline" size="sm" @click="retirarEnvio" />
             <UTooltip v-else-if="minhaSemana !== 'aprovada'" :text="t.timesheet.timerRodandoNaoEnvia" :disabled="!timerRodando">
               <UButton
-                :label="t.timesheet.enviar"
+                :label="minhaSemana === 'alteracoes' ? t.timesheet.reenviar : t.timesheet.enviar"
                 icon="i-lucide-send"
                 size="sm"
                 :aria-disabled="timerRodando ? 'true' : undefined"
@@ -208,12 +258,29 @@ const configAberta = ref(false)
 
       <!-- MEU TIMESHEET -->
       <template v-if="aba === 'meu'">
+        <!-- PROPOSTA (rodada 6): outra semana devolvida pede ação, mesmo fora da tela -->
         <UAlert
-          v-if="ts.faseAte('fase3') && ehEstaSemana && avisoDaSemana"
+          v-if="ts.faseAte('fase3') && devolvidas.length"
+          icon="i-lucide-message-square-warning"
+          color="warning"
+          variant="subtle"
+          :title="t.envios.devolvidas(devolvidas.length)"
+          :description="t.envios.devolvidasDescricao"
+          :actions="[
+            { label: `${t.envios.abrir} ${formatoCurto.format(devolvidas[0]!)} - ${formatoCurto.format(somarDias(devolvidas[0]!, 6))}`, color: 'warning', variant: 'outline', size: 'xs', onClick: () => abrirSemana(devolvidas[0]!) },
+            { label: t.envios.ver, color: 'neutral', variant: 'ghost', size: 'xs', onClick: () => (enviosAbertos = true) },
+          ]"
+          orientation="horizontal"
+          class="animate-[entrada_.2s_ease-out]"
+        />
+        <UAlert
+          v-if="ts.faseAte('fase3') && tipo === 'semana' && avisoDaSemana"
+          :key="`aviso-${segunda.getTime()}`"
           :icon="minhaSemana === 'alteracoes' ? 'i-lucide-message-square-warning' : 'i-lucide-lock'"
           :color="minhaSemana === 'alteracoes' ? 'warning' : 'info'"
           variant="subtle"
-          :description="avisoDaSemana"
+          :title="motivoDaSemana ? avisoDaSemana : undefined"
+          :description="motivoDaSemana ? t.timesheet.motivoDe(meuAprovador, motivoDaSemana) : avisoDaSemana"
           class="animate-[entrada_.2s_ease-out]"
         />
         <GradeDaSemana v-if="modo === 'grade'" :key="`g-${chaveDoPeriodo}`" :quem="EU" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podeRegistrarAlgo.value" class="animate-[entrada_.25s_ease-out]" @abrir="abrirColuna" />
@@ -283,7 +350,6 @@ const configAberta = ref(false)
           <div class="flex animate-[entrada_.2s_ease-out] items-center gap-2">
             <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="ghost" size="sm" @click="pessoaAberta = null" />
             <span class="text-sm font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
-            <UBadge v-if="ts.faseAte('fase3')" :label="t.timesheet.statusSemana[ts.semanas.value[pessoaAberta] ?? 'aberta']" :color="corDaSemana[ts.semanas.value[pessoaAberta] ?? 'aberta']" variant="subtle" size="sm" />
           </div>
           <GradeDaSemana :key="`p-${pessoaAberta}-${chaveDoPeriodo}`" :quem="pessoaAberta" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podePorOutros.value" @abrir="abrirColuna" />
         </template>
@@ -339,5 +405,6 @@ const configAberta = ref(false)
       </template>
     </UModal>
     <ConfigTimesheet v-model:open="configAberta" />
+    <MeusEnvios v-model:open="enviosAbertos" @abrir="abrirSemana" />
   </div>
 </template>

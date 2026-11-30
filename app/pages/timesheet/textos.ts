@@ -82,7 +82,7 @@ export interface Textos {
     menu: { alterarData: string, moverTarefa: string, removerTarefa: string, excluir: string }, excluirLinha: string
     confirmarExcluirLinha: Plural, colunas: { tarefa: string, nota: string, faturavel: string, origem: string, horario: string, duracao: string }
     pessoa: string, jornada: string, abrir: string, voltarEquipe: string, timesheetDe: (nome: string) => string
-    somenteLeitura: string, semAcessoTitulo: string, semAcessoDescricao: string, enviar: string, retirarEnvio: string
+    somenteLeitura: string, semAcessoTitulo: string, semAcessoDescricao: string, enviar: string, retirarEnvio: string, reenviar: string, motivoDe: (aprovador: string, motivo: string) => string
     statusSemana: Record<'aberta' | 'enviada' | 'alteracoes' | 'aprovada', string>, travadaAviso: string, aprovadaAviso: string
     alteracoesAviso: string, timerRodandoNaoEnvia: string, metaDoDia: Dur2, acimaDaJornada: string, semana: string
     linhaAcoes: string, novaData: string, aplicar: string, rodandoAgora: string
@@ -113,6 +113,10 @@ export interface Textos {
     hoje: string, esteMes: string, esteAno: string, anterior: string, proximo: string, de: string, ate: string
     totalPeriodo: string, jornadaPeriodo: string, somaPorSemana: string, somaPorMes: string
     abrirColuna: (rotulo: string) => string, semanaCurta: string
+  }
+  envios: {
+    titulo: string, descricao: string, abrir: string, todas: string, vazio: string, registrado: string
+    devolvidas: (n: number) => string, devolvidasDescricao: string, ver: string, semanaAtual: string
   }
 }
 
@@ -240,8 +244,8 @@ const pt: Textos = {
     timesheetDe: nome => `Timesheet de ${nome}`, somenteLeitura: 'Você visualiza este timesheet sem editar.',
     semAcessoTitulo: 'Sem acesso ao timesheet da equipe',
     semAcessoDescricao: 'Ver o tempo de outras pessoas exige a permissão "Ver o timesheet da equipe" no seu cargo.',
-    enviar: 'Enviar para aprovação', retirarEnvio: 'Retirar envio',
-    statusSemana: { aberta: 'Aberta', enviada: 'Enviada', alteracoes: 'Alterações solicitadas', aprovada: 'Aprovada' },
+    enviar: 'Enviar para aprovação', retirarEnvio: 'Retirar envio', reenviar: 'Reenviar para aprovação', motivoDe: (a, m) => `Pedido de ${a}: ${m}`,
+    statusSemana: { aberta: 'Não enviada', enviada: 'Enviada', alteracoes: 'Alterações solicitadas', aprovada: 'Aprovada' },
     travadaAviso: 'Semana enviada. Os lançamentos ficam travados até a revisão.',
     aprovadaAviso: 'Semana aprovada. Somente o owner altera os lançamentos.',
     alteracoesAviso: 'Ajuste os lançamentos e envie a semana de novo.',
@@ -290,6 +294,12 @@ const pt: Textos = {
     somaPorSemana: 'Neste período, cada coluna soma uma semana. Para registrar tempo, abra a semana pelo cabeçalho da coluna.',
     somaPorMes: 'Neste período, cada coluna soma um mês. Para ver as semanas, abra o mês pelo cabeçalho da coluna.',
     abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+  },
+  envios: {
+    titulo: 'Meus envios', descricao: 'O status de cada semana sua na aprovação.', abrir: 'Abrir semana', todas: 'Todas',
+    vazio: 'Nenhuma semana nesta lista.', registrado: 'Registrado',
+    devolvidas: n => (n === 1 ? '1 semana com alterações solicitadas' : `${n} semanas com alterações solicitadas`),
+    devolvidasDescricao: 'Corrija os lançamentos e reenvie a semana para aprovação.', ver: 'Ver meus envios', semanaAtual: 'Semana atual',
   },
 }
 
@@ -417,8 +427,8 @@ const en: Textos = {
     timesheetDe: nome => `${nome}'s timesheet`, somenteLeitura: 'You can view this timesheet but not edit it.',
     semAcessoTitulo: 'No access to the team timesheet',
     semAcessoDescricao: 'Viewing other people\'s time requires the "View team timesheet" permission in your role.',
-    enviar: 'Submit for approval', retirarEnvio: 'Withdraw submission',
-    statusSemana: { aberta: 'Open', enviada: 'Submitted', alteracoes: 'Changes requested', aprovada: 'Approved' },
+    enviar: 'Submit for approval', retirarEnvio: 'Withdraw submission', reenviar: 'Resubmit for approval', motivoDe: (a, m) => `Request from ${a}: ${m}`,
+    statusSemana: { aberta: 'Not submitted', enviada: 'Submitted', alteracoes: 'Changes requested', aprovada: 'Approved' },
     travadaAviso: 'Week submitted. Entries are locked until review.',
     aprovadaAviso: 'Week approved. Only the owner can change entries.',
     alteracoesAviso: 'Adjust the entries and submit the week again.',
@@ -467,6 +477,12 @@ const en: Textos = {
     somaPorSemana: 'In this period, each column adds up one week. To track time, open the week from the column header.',
     somaPorMes: 'In this period, each column adds up one month. To see the weeks, open the month from the column header.',
     abrirColuna: r => `Open ${r}`, semanaCurta: 'Wk',
+  },
+  envios: {
+    titulo: 'My submissions', descricao: 'The approval status of each of your weeks.', abrir: 'Open week', todas: 'All',
+    vazio: 'No weeks in this list.', registrado: 'Tracked',
+    devolvidas: n => (n === 1 ? '1 week with changes requested' : `${n} weeks with changes requested`),
+    devolvidasDescricao: 'Fix the entries and resubmit the week for approval.', ver: 'View my submissions', semanaAtual: 'Current week',
   },
 }
 
@@ -594,8 +610,8 @@ const es: Textos = {
     timesheetDe: nome => `Timesheet de ${nome}`, somenteLeitura: 'Usted ve este timesheet sin editar.',
     semAcessoTitulo: 'Sin acceso al timesheet del equipo',
     semAcessoDescricao: 'Ver el tiempo de otras personas requiere el permiso "Ver el timesheet del equipo" en su cargo.',
-    enviar: 'Enviar para aprobación', retirarEnvio: 'Retirar envío',
-    statusSemana: { aberta: 'Abierta', enviada: 'Enviada', alteracoes: 'Cambios solicitados', aprovada: 'Aprobada' },
+    enviar: 'Enviar para aprobación', retirarEnvio: 'Retirar envío', reenviar: 'Reenviar para aprobación', motivoDe: (a, m) => `Solicitud de ${a}: ${m}`,
+    statusSemana: { aberta: 'No enviada', enviada: 'Enviada', alteracoes: 'Cambios solicitados', aprovada: 'Aprobada' },
     travadaAviso: 'Semana enviada. Los registros quedan bloqueados hasta la revisión.',
     aprovadaAviso: 'Semana aprobada. Solo el owner modifica los registros.',
     alteracoesAviso: 'Ajuste los registros y envíe la semana de nuevo.',
@@ -644,6 +660,12 @@ const es: Textos = {
     somaPorSemana: 'En este período, cada columna suma una semana. Para registrar tiempo, abra la semana desde el encabezado de la columna.',
     somaPorMes: 'En este período, cada columna suma un mes. Para ver las semanas, abra el mes desde el encabezado de la columna.',
     abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+  },
+  envios: {
+    titulo: 'Mis envíos', descricao: 'El estado de aprobación de cada una de sus semanas.', abrir: 'Abrir semana', todas: 'Todas',
+    vazio: 'Ninguna semana en esta lista.', registrado: 'Registrado',
+    devolvidas: n => (n === 1 ? '1 semana con cambios solicitados' : `${n} semanas con cambios solicitados`),
+    devolvidasDescricao: 'Corrija los registros y reenvíe la semana para aprobación.', ver: 'Ver mis envíos', semanaAtual: 'Semana actual',
   },
 }
 

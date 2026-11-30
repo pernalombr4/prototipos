@@ -5,6 +5,7 @@
  * solicitadas e aprovada. Quem aprova vê o registrado contra a jornada e
  * aprova ou pede alterações com motivo obrigatório. Semana enviada ou aprovada
  * trava os lançamentos (só o owner altera).
+ * Rodada 6: o status e o motivo ficam guardados por pessoa e por semana.
  */
 import type { StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
@@ -35,14 +36,14 @@ const linhas = computed(() => pessoas
     const registrado = ls.reduce((a, l) => a + ts.minutos(l), 0)
     const faturavel = ls.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0)
     const jornada = diasDaSemana(props.segunda).reduce((a, d) => a + ts.jornadaNoDia(p.id, d), 0)
-    return { ...p, registrado, faturavel, jornada, status: ts.semanas.value[p.id] ?? 'aberta' as StatusDaSemana }
+    return { ...p, registrado, faturavel, jornada, status: ts.statusDa(p.id, props.segunda) as StatusDaSemana }
   })
   .filter(x => alvo[filtro.value]!.includes(x.status)))
 
 const cor = { aberta: 'neutral', enviada: 'info', alteracoes: 'warning', aprovada: 'success' } as const
 
 function aprovar(id: number, nome: string) {
-  ts.semanas.value = { ...ts.semanas.value, [id]: 'aprovada' }
+  ts.definirStatus(id, props.segunda, 'aprovada')
   toast.add({ icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.semanaAprovada(nome) })
 }
 
@@ -54,7 +55,7 @@ watch(pedindo, () => { motivo.value = ''; tentou.value = false })
 function enviarPedido() {
   tentou.value = true
   if (!motivo.value.trim() || !pedindo.value) return
-  ts.semanas.value = { ...ts.semanas.value, [pedindo.value.id]: 'alteracoes' }
+  ts.definirStatus(pedindo.value.id, props.segunda, 'alteracoes', motivo.value.trim())
   toast.add({ icon: 'i-lucide-message-square-warning', color: 'warning', title: t.value.toasts.alteracoesSolicitadas(pedindo.value.nome) })
   pedindo.value = null
 }
