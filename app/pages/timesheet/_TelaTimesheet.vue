@@ -7,11 +7,17 @@
  * - Timesheet da equipe: só owner ou cargo com a permissão "Ver o timesheet da
  *   equipe"; abre a grade de cada pessoa;
  * - fase 3: Aprovações, envio da semana e Configurações (jornada e aprovador).
+ * Rodada 5:
+ * - período Dia, Semana, Mês, Ano ou Intervalo personalizado, nas abas Meu
+ *   timesheet e Equipe. A semana continua sendo a unidade de aprovação: a aba
+ *   Aprovações e o "Enviar semana" ficam na semana;
+ * - a página ocupa a largura da tela até 1920px, com margem de 16 a 32px conforme a tela.
  */
 import type { Lancamento, StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
 import { aprovadorDe, EU, useTimesheet } from './estado'
-import { diasDaSemana, duracao, inicioDaSemana, mesmoDia, somarDias } from './tempo'
+import type { Coluna } from './tempo'
+import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, naColuna, paraInputData, rotuloDaColuna, somarDias, somarMeses } from './tempo'
 import Aprovacoes from './_Aprovacoes.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
@@ -31,12 +37,60 @@ const abas = computed(() => [
 ])
 watch(() => ts.fase.value, () => { if (aba.value === 'aprovacoes' && !ts.faseAte('fase3')) aba.value = 'meu' })
 
-/* ---------- semana ---------- */
-const segunda = ref(inicioDaSemana(new Date(ts.agora.value)))
-const ehEstaSemana = computed(() => mesmoDia(segunda.value, inicioDaSemana(new Date(ts.agora.value))))
+/* ---------- período (rodada 5) ---------- */
+type TipoDePeriodo = 'dia' | 'semana' | 'mes' | 'ano' | 'intervalo'
+const hojeDia = computed(() => inicioDoDia(new Date(ts.agora.value)))
+const tipoEscolhido = ref<TipoDePeriodo>('semana')
+/** Aprovações trabalham por semana. */
+const tipo = computed<TipoDePeriodo>(() => (aba.value === 'aprovacoes' ? 'semana' : tipoEscolhido.value))
+const tipos = computed(() => (['dia', 'semana', 'mes', 'ano', 'intervalo'] as const).map(v => ({ value: v, label: t.value.periodo[v] })))
+const referencia = ref(inicioDoDia(new Date(ts.agora.value)))
+const intervaloDe = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), -7)))
+const intervaloAte = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), 6)))
+watch(tipoEscolhido, (novo, antigo) => { if (antigo === 'intervalo' && novo !== 'intervalo') referencia.value = dataDe(intervaloDe.value, '00:00') })
+
+const faixa = computed(() => {
+  const r = referencia.value
+  switch (tipo.value) {
+    case 'dia': return { inicio: r, fim: somarDias(r, 1) }
+    case 'semana': { const s = inicioDaSemana(r); return { inicio: s, fim: somarDias(s, 7) } }
+    case 'mes': { const m = new Date(r.getFullYear(), r.getMonth(), 1); return { inicio: m, fim: somarMeses(m, 1) } }
+    case 'ano': return { inicio: new Date(r.getFullYear(), 0, 1), fim: new Date(r.getFullYear() + 1, 0, 1) }
+    default: {
+      const a = dataDe(intervaloDe.value, '00:00')
+      const b = somarDias(dataDe(intervaloAte.value, '00:00'), 1)
+      return { inicio: a, fim: b > a ? b : somarDias(a, 1) }
+    }
+  }
+})
+const segunda = computed(() => inicioDaSemana(faixa.value.inicio))
+const ehPeriodoAtual = computed(() => hojeDia.value >= faixa.value.inicio && hojeDia.value < faixa.value.fim)
+const ehEstaSemana = computed(() => tipo.value === 'semana' && ehPeriodoAtual.value)
+function mover(n: number) {
+  const r = referencia.value
+  referencia.value = tipo.value === 'dia'
+    ? somarDias(r, n)
+    : tipo.value === 'semana'
+      ? somarDias(r, 7 * n)
+      : tipo.value === 'mes' ? somarMeses(r, n) : new Date(r.getFullYear() + n, 0, 1)
+}
+const rotuloAtual = computed(() => ({ dia: t.value.periodo.hoje, semana: t.value.timesheet.estaSemana, mes: t.value.periodo.esteMes, ano: t.value.periodo.esteAno, intervalo: '' }[tipo.value]))
+const rotuloDoPeriodo = computed(() => {
+  const { inicio, fim } = faixa.value
+  const loc = t.value.locale
+  if (tipo.value === 'dia') return new Intl.DateTimeFormat(loc, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).format(inicio)
+  if (tipo.value === 'mes') { const x = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(inicio); return x.charAt(0).toUpperCase() + x.slice(1) }
+  if (tipo.value === 'ano') return String(inicio.getFullYear())
+  const f = new Intl.DateTimeFormat(loc, { day: '2-digit', month: 'short' })
+  return `${f.format(inicio)} - ${f.format(somarDias(fim, -1))}`
+})
+/** O cabeçalho de uma coluna de semana ou mês abre aquele período. */
+function abrirColuna(c: Coluna) {
+  referencia.value = c.inicio
+  tipoEscolhido.value = c.tipo === 'mes' ? 'mes' : c.tipo === 'semana' ? 'semana' : 'dia'
+}
 const ocultarFds = ref(true)
-const formatoIntervalo = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
-const intervalo = computed(() => `${formatoIntervalo.value.format(segunda.value)} - ${formatoIntervalo.value.format(somarDias(segunda.value, 6))}`)
+const chaveDoPeriodo = computed(() => `${faixa.value.inicio.getTime()}-${faixa.value.fim.getTime()}`)
 
 /* ---------- meu ---------- */
 const modo = ref<'grade' | 'lista'>('grade')
@@ -57,7 +111,7 @@ function retirarEnvio() {
 /* ---------- lista de lançamentos ---------- */
 const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
 const listaDaSemana = computed(() => ts.lancamentos.value
-  .filter(l => l.quem === EU && l.inicio >= segunda.value && l.inicio < somarDias(segunda.value, 7))
+  .filter(l => l.quem === EU && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim)
   .filter(l => filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel)
   .sort((a, b) => b.inicio.getTime() - a.inicio.getTime()))
 const formatoDia = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit' }))
@@ -69,14 +123,15 @@ const modalEdicao = computed({ get: () => !!editando.value, set: (v) => { if (!v
 const pessoaAberta = ref<number | null>(null)
 watch(aba, () => (pessoaAberta.value = null))
 function abrirPessoa(id: number) { aba.value = 'equipe'; nextTick(() => (pessoaAberta.value = id)) }
-const diasVisiveis = computed(() => diasDaSemana(segunda.value).filter(d => !ocultarFds.value || ![0, 6].includes(d.getDay())))
+const colunas = computed(() => colunasDoPeriodo(faixa.value.inicio, faixa.value.fim, ocultarFds.value))
+const rotuloDe = (c: Coluna, i: number) => rotuloDaColuna(c, colunas.value.slice(0, i).filter(x => x.tipo === c.tipo).length, t.value.locale, t.value.dias, t.value.periodo.semanaCurta)
 const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map((p) => {
-  const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= segunda.value && l.inicio < somarDias(segunda.value, 7))
-  const porDia = diasVisiveis.value.map(d => ls.filter(l => mesmoDia(l.inicio, d)).reduce((a, l) => a + ts.minutos(l), 0))
+  const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim)
+  const porDia = colunas.value.map(c => ls.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0))
   return {
     ...p, porDia,
     total: ls.reduce((a, l) => a + ts.minutos(l), 0),
-    jornada: diasDaSemana(segunda.value).reduce((a, d) => a + ts.jornadaNoDia(p.id, d), 0),
+    jornada: diasEntre(faixa.value.inicio, faixa.value.fim).reduce((a, d) => a + ts.jornadaNoDia(p.id, d), 0),
     timer: ts.timerDe(p.id),
     status: ts.semanas.value[p.id] ?? 'aberta' as StatusDaSemana,
   }
@@ -91,7 +146,7 @@ const configAberta = ref(false)
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-5">
+    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8">
       <!-- Título e ações -->
       <div class="flex flex-wrap items-center gap-3">
         <UIcon name="i-lucide-timer" class="size-6 text-primary" />
@@ -103,15 +158,30 @@ const configAberta = ref(false)
 
       <UTabs v-model="aba" :items="abas" :content="false" variant="link" size="sm" class="border-b border-default" />
 
-      <!-- Semana -->
+      <!-- Período (rodada 5): Dia, Semana, Mês, Ano ou Intervalo personalizado -->
       <div class="flex flex-wrap items-center gap-2">
-        <UFieldGroup size="sm">
-          <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" :aria-label="t.timesheet.anterior" @click="segunda = somarDias(segunda, -7)" />
-          <UButton :label="t.timesheet.estaSemana" color="neutral" variant="outline" :disabled="ehEstaSemana" @click="segunda = inicioDaSemana(new Date(ts.agora.value))" />
-          <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" :aria-label="t.timesheet.proxima" :disabled="ehEstaSemana" @click="segunda = somarDias(segunda, 7)" />
+        <USelect
+          v-if="aba !== 'aprovacoes'"
+          v-model="tipoEscolhido"
+          :items="tipos"
+          icon="i-lucide-calendar-range"
+          size="sm"
+          class="w-52"
+          :aria-label="t.periodo.tipo"
+        />
+        <UFieldGroup v-if="tipo === 'intervalo'" size="sm">
+          <UInput v-model="intervaloDe" type="date" :max="intervaloAte" :aria-label="t.periodo.de" class="w-40" />
+          <UInput v-model="intervaloAte" type="date" :min="intervaloDe" :aria-label="t.periodo.ate" class="w-40" />
         </UFieldGroup>
-        <span class="text-sm font-medium tabular-nums text-highlighted">{{ intervalo }}</span>
-        <USwitch v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" class="ml-2" />
+        <template v-else>
+          <UFieldGroup size="sm">
+            <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
+            <UButton :label="rotuloAtual" color="neutral" variant="outline" :disabled="ehPeriodoAtual" @click="referencia = hojeDia" />
+            <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
+          </UFieldGroup>
+          <span class="text-sm font-medium tabular-nums text-highlighted">{{ rotuloDoPeriodo }}</span>
+        </template>
+        <USwitch v-if="tipo !== 'dia' && colunas.every(c => c.tipo === 'dia')" v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" class="ml-2" />
         <span class="flex-1" />
         <template v-if="aba === 'meu'">
           <UFieldGroup size="sm">
@@ -146,7 +216,7 @@ const configAberta = ref(false)
           :description="avisoDaSemana"
           class="animate-[entrada_.2s_ease-out]"
         />
-        <GradeDaSemana v-if="modo === 'grade'" :key="`g-${segunda.getTime()}`" :quem="EU" :segunda="segunda" :ocultar-fds="ocultarFds" :editavel="ts.podeRegistrarAlgo.value" class="animate-[entrada_.25s_ease-out]" />
+        <GradeDaSemana v-if="modo === 'grade'" :key="`g-${chaveDoPeriodo}`" :quem="EU" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podeRegistrarAlgo.value" class="animate-[entrada_.25s_ease-out]" @abrir="abrirColuna" />
         <div v-else class="flex animate-[entrada_.25s_ease-out] flex-col gap-2">
           <div class="flex items-center gap-2">
             <span class="text-xs font-medium text-muted">{{ t.timesheet.faturavel }}</span>
@@ -215,19 +285,19 @@ const configAberta = ref(false)
             <span class="text-sm font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
             <UBadge v-if="ts.faseAte('fase3')" :label="t.timesheet.statusSemana[ts.semanas.value[pessoaAberta] ?? 'aberta']" :color="corDaSemana[ts.semanas.value[pessoaAberta] ?? 'aberta']" variant="subtle" size="sm" />
           </div>
-          <GradeDaSemana :key="`p-${pessoaAberta}-${segunda.getTime()}`" :quem="pessoaAberta" :segunda="segunda" :ocultar-fds="ocultarFds" :editavel="ts.podePorOutros.value" />
+          <GradeDaSemana :key="`p-${pessoaAberta}-${chaveDoPeriodo}`" :quem="pessoaAberta" :inicio="faixa.inicio" :fim="faixa.fim" :ocultar-fds="ocultarFds" :editavel="ts.podePorOutros.value" @abrir="abrirColuna" />
         </template>
         <div v-else class="animate-[entrada_.25s_ease-out] overflow-x-auto rounded-lg border border-default">
           <table class="w-full min-w-[46rem] text-sm">
             <thead class="bg-elevated/50 text-xs text-muted">
               <tr>
                 <th class="px-3 py-2 text-left font-medium">{{ t.timesheet.pessoa }}</th>
-                <th v-for="d in diasVisiveis" :key="d.getTime()" class="px-2 py-2 text-center font-medium">
-                  <span class="block uppercase">{{ t.dias[(d.getDay() + 6) % 7] }}</span><span class="block text-[11px] font-normal">{{ d.getDate() }}</span>
+                <th v-for="(c, ci) in colunas" :key="c.inicio.getTime()" class="px-2 py-2 text-center font-medium">
+                  <span class="block uppercase">{{ rotuloDe(c, ci).cima }}</span><span class="block text-[11px] font-normal tabular-nums">{{ rotuloDe(c, ci).baixo }}</span>
                 </th>
                 <th class="px-3 py-2 text-right font-medium">{{ t.timesheet.total }}</th>
                 <th v-if="ts.faseAte('fase3')" class="px-3 py-2 text-right font-medium">{{ t.timesheet.jornada }}</th>
-                <th v-if="ts.faseAte('fase3')" class="px-3 py-2 text-left font-medium">{{ t.timesheet.semana }}</th>
+                <th v-if="ts.faseAte('fase3') && tipo === 'semana'" class="px-3 py-2 text-left font-medium">{{ t.timesheet.semana }}</th>
               </tr>
             </thead>
             <tbody>
@@ -252,7 +322,7 @@ const configAberta = ref(false)
                 <td v-for="(m, j) in p.porDia" :key="j" class="px-2 py-2 text-center tabular-nums" :class="m ? 'text-highlighted' : 'text-dimmed'">{{ m ? duracao(m) : '-' }}</td>
                 <td class="px-3 py-2 text-right font-semibold tabular-nums" :class="ts.faseAte('fase3') && p.total > p.jornada ? 'text-warning' : 'text-highlighted'">{{ duracao(p.total) }}</td>
                 <td v-if="ts.faseAte('fase3')" class="px-3 py-2 text-right tabular-nums text-muted">{{ duracao(p.jornada) }}</td>
-                <td v-if="ts.faseAte('fase3')" class="px-3 py-2"><UBadge :label="t.timesheet.statusSemana[p.status]" :color="corDaSemana[p.status]" variant="subtle" size="sm" /></td>
+                <td v-if="ts.faseAte('fase3') && tipo === 'semana'" class="px-3 py-2"><UBadge :label="t.timesheet.statusSemana[p.status]" :color="corDaSemana[p.status]" variant="subtle" size="sm" /></td>
               </tr>
             </tbody>
           </table>

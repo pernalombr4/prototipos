@@ -103,8 +103,17 @@ export interface Textos {
     nenhumaExcecao: string, buscar: string, ordem: string, conferir: string, conferirPlaceholder: string
     resultado: { pessoa: (a: string) => string, grupo: (a: string, g: string) => string, padrao: (a: string) => string, nenhum: string }
     proprio: (nome: string) => string, remover: string
+    diasDeTrabalho: string, horasDiferentes: string, resumoJornada: (dia: number | null, semana: number) => string
+    semDias: string, a: string, diasLongos: string[], prazoDia: string, prazoHora: string, editarJornada: (nome: string) => string
+    excecoesVazio: string, gruposVazio: string, regraDoGrupo: string
   }
   dias: string[]
+  periodo: {
+    tipo: string, dia: string, semana: string, mes: string, ano: string, intervalo: string
+    hoje: string, esteMes: string, esteAno: string, anterior: string, proximo: string, de: string, ate: string
+    totalPeriodo: string, jornadaPeriodo: string, somaPorSemana: string, somaPorMes: string
+    abrirColuna: (rotulo: string) => string, semanaCurta: string
+  }
 }
 
 const pt: Textos = {
@@ -266,8 +275,22 @@ const pt: Textos = {
       padrao: a => `Aprovada por ${a}, pelo aprovador padrão.`, nenhum: 'Sem aprovação: a semana não precisa ser enviada.',
     },
     proprio: nome => `${nome} é o aprovador padrão e não aprova a própria semana. Adicione uma exceção para ${nome}.`, remover: 'Remover',
+    diasDeTrabalho: 'Dias de trabalho', horasDiferentes: 'Horas diferentes em cada dia',
+    resumoJornada: (d, w) => d === null ? `${w}h por semana` : `${d}h por dia · ${w}h por semana`,
+    semDias: 'Nenhum dia de trabalho selecionado.', a: 'a',
+    diasLongos: ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'],
+    prazoDia: 'Dia do prazo', prazoHora: 'Hora do prazo', editarJornada: n => `Editar a jornada de ${n}`,
+    excecoesVazio: 'Nenhuma exceção. Todos seguem o padrão do workspace.', gruposVazio: 'Nenhuma regra por grupo.', regraDoGrupo: 'Aprovador do grupo',
   },
   dias: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
+  periodo: {
+    tipo: 'Período', dia: 'Dia', semana: 'Semana', mes: 'Mês', ano: 'Ano', intervalo: 'Intervalo personalizado',
+    hoje: 'Hoje', esteMes: 'Este mês', esteAno: 'Este ano', anterior: 'Período anterior', proximo: 'Próximo período', de: 'De', ate: 'Até',
+    totalPeriodo: 'Total do período', jornadaPeriodo: 'Jornada do período',
+    somaPorSemana: 'Neste período, cada coluna soma uma semana. Para registrar tempo, abra a semana pelo cabeçalho da coluna.',
+    somaPorMes: 'Neste período, cada coluna soma um mês. Para ver as semanas, abra o mês pelo cabeçalho da coluna.',
+    abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+  },
 }
 
 const en: Textos = {
@@ -429,8 +452,22 @@ const en: Textos = {
       padrao: a => `Approved by ${a}, by the default approver.`, nenhum: 'No approval: the week does not need to be submitted.',
     },
     proprio: nome => `${nome} is the default approver and cannot approve their own week. Add an exception for ${nome}.`, remover: 'Remove',
+    diasDeTrabalho: 'Working days', horasDiferentes: 'Different hours on each day',
+    resumoJornada: (d, w) => d === null ? `${w}h per week` : `${d}h per day · ${w}h per week`,
+    semDias: 'No working day selected.', a: 'to',
+    diasLongos: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    prazoDia: 'Deadline day', prazoHora: 'Deadline time', editarJornada: n => `Edit the schedule of ${n}`,
+    excecoesVazio: 'No exceptions. Everyone follows the workspace default.', gruposVazio: 'No group rules.', regraDoGrupo: 'Group approver',
   },
   dias: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  periodo: {
+    tipo: 'Period', dia: 'Day', semana: 'Week', mes: 'Month', ano: 'Year', intervalo: 'Custom range',
+    hoje: 'Today', esteMes: 'This month', esteAno: 'This year', anterior: 'Previous period', proximo: 'Next period', de: 'From', ate: 'To',
+    totalPeriodo: 'Period total', jornadaPeriodo: 'Period schedule',
+    somaPorSemana: 'In this period, each column adds up one week. To track time, open the week from the column header.',
+    somaPorMes: 'In this period, each column adds up one month. To see the weeks, open the month from the column header.',
+    abrirColuna: r => `Open ${r}`, semanaCurta: 'Wk',
+  },
 }
 
 const es: Textos = {
@@ -592,8 +629,22 @@ const es: Textos = {
       padrao: a => `Aprobada por ${a}, por el aprobador predeterminado.`, nenhum: 'Sin aprobación: la semana no necesita enviarse.',
     },
     proprio: nome => `${nome} es el aprobador predeterminado y no aprueba su propia semana. Agregue una excepción para ${nome}.`, remover: 'Quitar',
+    diasDeTrabalho: 'Días de trabajo', horasDiferentes: 'Horas distintas en cada día',
+    resumoJornada: (d, w) => d === null ? `${w} h por semana` : `${d} h por día · ${w} h por semana`,
+    semDias: 'Ningún día de trabajo seleccionado.', a: 'a',
+    diasLongos: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+    prazoDia: 'Día del plazo', prazoHora: 'Hora del plazo', editarJornada: n => `Editar la jornada de ${n}`,
+    excecoesVazio: 'Ninguna excepción. Todos siguen el predeterminado del workspace.', gruposVazio: 'Ninguna regla por grupo.', regraDoGrupo: 'Aprobador del grupo',
   },
   dias: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
+  periodo: {
+    tipo: 'Período', dia: 'Día', semana: 'Semana', mes: 'Mes', ano: 'Año', intervalo: 'Rango personalizado',
+    hoje: 'Hoy', esteMes: 'Este mes', esteAno: 'Este año', anterior: 'Período anterior', proximo: 'Período siguiente', de: 'Desde', ate: 'Hasta',
+    totalPeriodo: 'Total del período', jornadaPeriodo: 'Jornada del período',
+    somaPorSemana: 'En este período, cada columna suma una semana. Para registrar tiempo, abra la semana desde el encabezado de la columna.',
+    somaPorMes: 'En este período, cada columna suma un mes. Para ver las semanas, abra el mes desde el encabezado de la columna.',
+    abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+  },
 }
 
 export const textos: Record<Idioma, Textos> = { 'pt-BR': pt, en, es }

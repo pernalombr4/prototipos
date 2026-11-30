@@ -90,3 +90,57 @@ export function dataDe(data: string, hora: string) {
   const [h, mi] = hora.split(':').map(Number)
   return new Date(a!, (m ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, 0)
 }
+
+/* ---------- períodos (rodada 5) ---------- */
+
+export const inicioDoMes = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
+export const somarMeses = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1)
+
+/** Os dias de `inicio` até `fim` (fim fora). */
+export function diasEntre(inicio: Date, fim: Date) {
+  const r: Date[] = []
+  for (let d = inicioDoDia(inicio); d < fim; d = somarDias(d, 1)) r.push(d)
+  return r
+}
+
+export type Granularidade = 'dia' | 'semana' | 'mes'
+/** Uma coluna da grade: um dia, uma semana ou um mês (fim fora). */
+export interface Coluna { inicio: Date, fim: Date, tipo: Granularidade }
+
+/**
+ * As colunas do período. Até 14 dias: 1 coluna por dia (a única forma em que a
+ * célula aceita digitação). Até 93 dias: 1 por semana. Acima disso: 1 por mês.
+ */
+export function colunasDoPeriodo(inicio: Date, fim: Date, ocultarFds: boolean): Coluna[] {
+  const dias = Math.round((fim.getTime() - inicio.getTime()) / 864e5)
+  if (dias <= 14) {
+    return diasEntre(inicio, fim)
+      .filter(d => !ocultarFds || ![0, 6].includes(d.getDay()))
+      .map(d => ({ inicio: d, fim: somarDias(d, 1), tipo: 'dia' as const }))
+  }
+  const r: Coluna[] = []
+  if (dias <= 93) {
+    for (let s = inicioDaSemana(inicio); s < fim; s = somarDias(s, 7))
+      r.push({ inicio: s < inicio ? inicio : s, fim: somarDias(s, 7) > fim ? fim : somarDias(s, 7), tipo: 'semana' })
+    return r
+  }
+  for (let m = inicioDoMes(inicio); m < fim; m = somarMeses(m, 1))
+    r.push({ inicio: m < inicio ? inicio : m, fim: somarMeses(m, 1) > fim ? fim : somarMeses(m, 1), tipo: 'mes' })
+  return r
+}
+
+export const naColuna = (d: Date, c: Coluna) => d >= c.inicio && d < c.fim
+
+/** O cabeçalho da coluna em 2 linhas: "QUI" e "3"; "SEM. 2" e "07-13/12"; "DEZ." e "2026". */
+export function rotuloDaColuna(c: Coluna, indice: number, locale: string, dias: string[], semanaCurta: string) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  if (c.tipo === 'dia') return { cima: dias[(c.inicio.getDay() + 6) % 7]!, baixo: String(c.inicio.getDate()) }
+  if (c.tipo === 'semana') {
+    const u = somarDias(c.fim, -1)
+    const baixo = c.inicio.getMonth() === u.getMonth()
+      ? `${p(c.inicio.getDate())}-${p(u.getDate())}/${p(u.getMonth() + 1)}`
+      : `${p(c.inicio.getDate())}/${p(c.inicio.getMonth() + 1)}-${p(u.getDate())}/${p(u.getMonth() + 1)}`
+    return { cima: `${semanaCurta} ${indice + 1}`, baixo }
+  }
+  return { cima: new Intl.DateTimeFormat(locale, { month: 'short' }).format(c.inicio), baixo: String(c.inicio.getFullYear()) }
+}

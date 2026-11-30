@@ -17,16 +17,23 @@
  * - o menu do lançamento: Alterar data, Mover para outra tarefa, Remover da
  *   tarefa, Excluir (com Desfazer).
  * Fase 3: o rodapé compara o dia com a jornada; semana enviada ou aprovada trava.
+ *
+ * Rodada 5: a grade serve a qualquer período (dia, semana, mês, ano, intervalo).
+ * Até 14 dias, 1 coluna por dia, editável. Mais que isso, as colunas somam a
+ * semana ou o mês, em leitura; o cabeçalho da coluna abre aquele período.
  */
 import type { TarefaRapida } from './mocks'
 import { pessoas } from './mocks'
 import { useTimesheet } from './estado'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
-import { diasDaSemana, duracao, lerDuracao, mesmoDia, somarDias } from './tempo'
+import type { Coluna } from './tempo'
+import { colunasDoPeriodo, diasDaSemana, diasEntre, duracao, inicioDaSemana, lerDuracao, mesmoDia, naColuna, rotuloDaColuna, somarDias } from './tempo'
 
 const props = defineProps<{
   quem: number
-  segunda: Date
+  /** O período: de `inicio` até `fim` (fim fora). */
+  inicio: Date
+  fim: Date
   ocultarFds: boolean
   /** false: só leitura (timesheet de outra pessoa sem permissão de editar). */
   editavel: boolean
@@ -37,17 +44,26 @@ const { t } = ts
 const toast = useToast()
 const SEM = 0
 
-const fimDaSemana = computed(() => somarDias(props.segunda, 7))
-const todosOsDias = computed(() => diasDaSemana(props.segunda))
-const dias = computed(() => todosOsDias.value.filter(d => !props.ocultarFds || ![0, 6].includes(d.getDay())))
+const emit = defineEmits<{ abrir: [coluna: Coluna] }>()
+
+const fimDaSemana = computed(() => props.fim)
+const dias = computed(() => colunasDoPeriodo(props.inicio, props.fim, props.ocultarFds))
+const porDia = computed(() => dias.value.every(c => c.tipo === 'dia'))
+const ehSemana = computed(() => props.inicio.getDay() === 1 && Math.round((props.fim.getTime() - props.inicio.getTime()) / 864e5) === 7)
+const mostrarTotal = computed(() => dias.value.length > 1)
+const colunasExtras = computed(() => (mostrarTotal.value ? 3 : 2))
+const rotulo = (c: Coluna, i: number) => rotuloDaColuna(c, dias.value.slice(0, i).filter(x => x.tipo === c.tipo).length, t.value.locale, t.value.dias, t.value.periodo.semanaCurta)
+const larguraDaTarefa = computed(() => (dias.value.length === 1 ? '' : dias.value.length === 2 ? 'w-[55%]' : dias.value.length >= 10 ? 'w-[24%]' : 'w-[34%]'))
 const hoje = computed(() => new Date(ts.minutoAgora.value))
-const futuro = (d: Date) => d > hoje.value && !mesmoDia(d, hoje.value)
+const futuro = (c: Coluna) => c.inicio > hoje.value && !naColuna(hoje.value, c)
+const ehHoje = (c: Coluna) => naColuna(hoje.value, c)
 
-const travada = computed(() => !props.editavel || (ts.faseAte('fase3') && ts.semanaTravada(props.quem) && !ts.ehOwner.value))
+/* Fora da visão por dia, a grade só soma: digitar e adicionar linha ficam na semana. */
+const travada = computed(() => !props.editavel || !porDia.value || (ts.faseAte('fase3') && ts.semanaTravada(props.quem) && !ts.ehOwner.value))
 
-const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= props.segunda && l.inicio < fimDaSemana.value))
+const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= props.inicio && l.inicio < props.fim))
 const extras = ref<number[]>([])
-watch(() => [props.segunda.getTime(), props.quem], () => (extras.value = []))
+watch(() => [props.inicio.getTime(), props.fim.getTime(), props.quem], () => (extras.value = []))
 
 const linhas = computed(() => {
   const ids = new Set<number>(daSemana.value.map(l => l.tarefa ?? SEM))
@@ -57,11 +73,12 @@ const linhas = computed(() => {
   return [...ids].sort((a, b) => (a === SEM ? 1 : b === SEM ? -1 : a - b))
 })
 
-const celula = (tarefa: number, d: Date) => daSemana.value
-  .filter(l => (l.tarefa ?? SEM) === tarefa && mesmoDia(l.inicio, d))
+const celula = (tarefa: number, c: Coluna) => daSemana.value
+  .filter(l => (l.tarefa ?? SEM) === tarefa && naColuna(l.inicio, c))
   .reduce((a, l) => a + ts.minutos(l), 0)
 const totalDaLinha = (tarefa: number) => daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa).reduce((a, l) => a + ts.minutos(l), 0)
-const totalDoDia = (d: Date) => daSemana.value.filter(l => mesmoDia(l.inicio, d)).reduce((a, l) => a + ts.minutos(l), 0)
+const totalDoDia = (c: Coluna) => daSemana.value.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0)
+const metaDaColuna = (c: Coluna) => diasEntre(c.inicio, c.fim).reduce((a, d) => a + ts.jornadaNoDia(props.quem, d), 0)
 const totalDaSemana = computed(() => daSemana.value.reduce((a, l) => a + ts.minutos(l), 0))
 const rodandoNa = (tarefa: number) => {
   const x = ts.timerDe(props.quem)
@@ -70,10 +87,10 @@ const rodandoNa = (tarefa: number) => {
 
 /* ---------- edição da célula ---------- */
 const rascunho = ref<Record<string, string>>({})
-const focada = ref<{ chave: string, tarefa: number, dia: Date } | null>(null)
-const chave = (tarefa: number, d: Date) => `${tarefa}-${d.getDate()}`
+const focada = ref<{ chave: string, tarefa: number, dia: Coluna } | null>(null)
+const chave = (tarefa: number, c: Coluna) => `${tarefa}-${c.inicio.getTime()}`
 
-function aoFocar(tarefa: number, d: Date) {
+function aoFocar(tarefa: number, d: Coluna) {
   const k = chave(tarefa, d)
   const v = celula(tarefa, d)
   rascunho.value[k] = v ? duracao(v) : ''
@@ -87,14 +104,15 @@ const diferencaFocada = computed(() => {
 })
 
 const expandidas = ref<number[]>([])
-function aoSair(tarefa: number, d: Date) {
-  const k = chave(tarefa, d)
+function aoSair(tarefa: number, c: Coluna) {
+  const d = c.inicio
+  const k = chave(tarefa, c)
   const texto = rascunho.value[k] ?? ''
   focada.value = null
   delete rascunho.value[k]
   const novo = texto.trim() ? lerDuracao(texto) : 0
   if (novo === null) return
-  const diff = novo - celula(tarefa, d)
+  const diff = novo - celula(tarefa, c)
   if (Math.abs(diff) < 0.5) return
   if (diff < 0) {
     if (!expandidas.value.includes(tarefa)) expandidas.value = [...expandidas.value, tarefa]
@@ -145,16 +163,17 @@ async function criarTarefa() {
 
 /* Mais um lançamento na célula: o formulário completo, com o dia e a tarefa da célula */
 const celulaAberta = ref<string | null>(null)
-const lancamentosDaCelula = (tarefa: number, d: Date) => daSemana.value
-  .filter(l => (l.tarefa ?? SEM) === tarefa && mesmoDia(l.inicio, d))
+const lancamentosDaCelula = (tarefa: number, c: Coluna) => daSemana.value
+  .filter(l => (l.tarefa ?? SEM) === tarefa && naColuna(l.inicio, c))
   .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
 
 function minhasAbertas() {
   extras.value = [...new Set([...extras.value, ...ts.tarefas.value.filter(x => x.status !== 'completed' && ts.participa(x, props.quem)).map(x => x.id)])]
 }
 function repetirSemanaPassada() {
-  const ini = somarDias(props.segunda, -7)
-  const ids = ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= ini && l.inicio < props.segunda && l.tarefa).map(l => l.tarefa!)
+  const segunda = inicioDaSemana(props.inicio)
+  const ini = somarDias(segunda, -7)
+  const ids = ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= ini && l.inicio < segunda && l.tarefa).map(l => l.tarefa!)
   extras.value = [...new Set([...extras.value, ...ids])]
 }
 
@@ -180,7 +199,7 @@ function acoesDoLancamento(id: number) {
   return [[
     {
       label: t.value.timesheet.menu.alterarData, icon: 'i-lucide-calendar',
-      children: todosOsDias.value.filter(d => !mesmoDia(d, l.inicio)).map(d => ({
+      children: diasDaSemana(inicioDaSemana(l.inicio)).filter(d => !mesmoDia(d, l.inicio)).map(d => ({
         label: formatoDia.value.format(d),
         onSelect: () => {
           const desloc = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(l.inicio.getFullYear(), l.inicio.getMonth(), l.inicio.getDate()).getTime()
@@ -204,7 +223,7 @@ function acoesDoLancamento(id: number) {
 
 /* ---------- resumo e meta ---------- */
 const faturavelDaSemana = computed(() => daSemana.value.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0))
-const metaDaSemana = computed(() => todosOsDias.value.reduce((a, d) => a + ts.jornadaNoDia(props.quem, d), 0))
+const metaDaSemana = computed(() => diasEntre(props.inicio, props.fim).reduce((a, d) => a + ts.jornadaNoDia(props.quem, d), 0))
 const comJornada = computed(() => ts.faseAte('fase3'))
 function corDaMeta(v: number, meta: number) {
   if (!meta) return v ? 'warning' as const : 'neutral' as const
@@ -226,7 +245,7 @@ function apoio(tarefa: number) {
     <!-- Resumo da semana -->
     <div class="grid gap-3" :class="comJornada ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
       <div class="rounded-lg border border-default px-4 py-3">
-        <p class="text-xs text-muted">{{ t.timesheet.resumoSemana }}</p>
+        <p class="text-xs text-muted">{{ ehSemana ? t.timesheet.resumoSemana : t.periodo.totalPeriodo }}</p>
         <p class="mt-0.5 text-xl font-semibold tabular-nums text-highlighted">{{ duracao(totalDaSemana) }}</p>
       </div>
       <div class="rounded-lg border border-default px-4 py-3">
@@ -234,7 +253,7 @@ function apoio(tarefa: number) {
         <p class="mt-0.5 text-xl font-semibold tabular-nums text-highlighted">{{ duracao(faturavelDaSemana) }}</p>
       </div>
       <div v-if="comJornada" class="rounded-lg border border-default px-4 py-3">
-        <p class="text-xs text-muted">{{ t.timesheet.resumoJornada }}</p>
+        <p class="text-xs text-muted">{{ ehSemana ? t.timesheet.resumoJornada : t.periodo.jornadaPeriodo }}</p>
         <p class="mt-0.5 text-xl font-semibold tabular-nums text-highlighted">
           {{ duracao(totalDaSemana) }} <span class="text-sm font-normal text-muted">/ {{ duracao(metaDaSemana) }}</span>
         </p>
@@ -242,24 +261,40 @@ function apoio(tarefa: number) {
       </div>
     </div>
 
+    <!-- PROPOSTA (rodada 5): fora da visão por dia, as colunas somam -->
+    <p v-if="!porDia" class="-mb-1 flex items-center gap-1.5 text-xs text-muted">
+      <UIcon name="i-lucide-info" class="size-3.5 shrink-0" />{{ dias[0]?.tipo === 'mes' ? t.periodo.somaPorMes : t.periodo.somaPorSemana }}
+    </p>
     <div class="overflow-x-auto rounded-lg border border-default">
-      <table class="w-full min-w-[50rem] table-fixed text-sm">
+      <table class="w-full table-fixed text-sm" :style="{ minWidth: `${Math.max(36, 18 + dias.length * 4.5)}rem` }">
         <colgroup>
-          <col class="w-[34%]">
-          <col v-for="d in dias" :key="d.getTime()">
-          <col class="w-24">
+          <col :class="larguraDaTarefa">
+          <col v-for="d in dias" :key="d.inicio.getTime()" :class="dias.length === 1 ? 'w-48' : ''">
+          <col v-if="mostrarTotal" class="w-24">
           <col class="w-10">
         </colgroup>
         <thead>
           <tr class="border-b border-default text-xs text-muted">
             <th class="px-4 py-2.5 text-left font-medium">{{ t.timesheet.tarefa }}</th>
-            <th v-for="d in dias" :key="d.getTime()" class="px-1 py-2.5 text-center font-medium">
-              <span class="inline-flex items-baseline gap-1 rounded-full px-2 py-0.5" :class="mesmoDia(d, hoje) ? 'bg-primary/15 text-primary' : ''">
-                <span class="uppercase">{{ t.dias[(d.getDay() + 6) % 7] }}</span>
-                <span class="font-semibold">{{ d.getDate() }}</span>
+            <th v-for="(d, ci) in dias" :key="d.inicio.getTime()" class="px-1 py-2.5 text-center font-medium">
+              <span v-if="d.tipo === 'dia'" class="inline-flex items-baseline gap-1 rounded-full px-2 py-0.5" :class="ehHoje(d) ? 'bg-primary/15 text-primary' : ''">
+                <span class="uppercase">{{ rotulo(d, ci).cima }}</span>
+                <span class="font-semibold">{{ rotulo(d, ci).baixo }}</span>
               </span>
+              <!-- semana ou mês: o cabeçalho abre aquele período -->
+              <UTooltip v-else :text="t.periodo.abrirColuna(`${rotulo(d, ci).cima} ${rotulo(d, ci).baixo}`)">
+                <button
+                  type="button"
+                  class="inline-flex flex-col items-center rounded-md px-2 py-0.5 leading-tight transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+                  :class="ehHoje(d) ? 'bg-primary/15 text-primary' : ''"
+                  @click="emit('abrir', d)"
+                >
+                  <span class="uppercase">{{ rotulo(d, ci).cima }}</span>
+                  <span class="text-[11px] font-semibold tabular-nums">{{ rotulo(d, ci).baixo }}</span>
+                </button>
+              </UTooltip>
             </th>
-            <th class="px-4 py-2.5 text-right font-medium">{{ t.timesheet.total }}</th>
+            <th v-if="mostrarTotal" class="px-4 py-2.5 text-right font-medium">{{ t.timesheet.total }}</th>
             <th />
           </tr>
         </thead>
@@ -290,7 +325,7 @@ function apoio(tarefa: number) {
                   </span>
                 </button>
               </td>
-              <td v-for="d in dias" :key="d.getTime()" class="group/celula relative px-1.5 py-2 text-center">
+              <td v-for="d in dias" :key="d.inicio.getTime()" class="group/celula relative px-1.5 py-2 text-center">
                 <span v-if="travada" class="block py-1.5 tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : ''">
                   {{ celula(tarefa, d) ? duracao(celula(tarefa, d)) : '' }}
                 </span>
@@ -300,7 +335,7 @@ function apoio(tarefa: number) {
                   class="h-8 w-full rounded-md border border-transparent pr-0 text-center transition-[padding] group-hover/celula:pr-6 tabular-nums text-highlighted outline-none transition-colors placeholder:text-transparent hover:border-default hover:placeholder:text-dimmed focus:border-primary focus:bg-default focus:placeholder:text-transparent"
                   :class="celula(tarefa, d) ? 'bg-elevated/70 font-medium' : 'bg-transparent group-hover:bg-elevated/40'"
                   placeholder="0h"
-                  :aria-label="`${tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa)}, ${formatoDia.format(d)}`"
+                  :aria-label="`${tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa)}, ${formatoDia.format(d.inicio)}`"
                   @focus="aoFocar(tarefa, d)"
                   @input="(e) => (rascunho[chave(tarefa, d)] = (e.target as HTMLInputElement).value)"
                   @blur="aoSair(tarefa, d)"
@@ -320,7 +355,7 @@ function apoio(tarefa: number) {
                       color="neutral"
                       variant="ghost"
                       size="xs"
-                      :aria-label="t.timesheet.adicionarLancamento(formatoDia.format(d))"
+                      :aria-label="t.timesheet.adicionarLancamento(formatoDia.format(d.inicio))"
                       class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/celula:opacity-100"
                       :class="celulaAberta === chave(tarefa, d) ? 'opacity-100' : ''"
                     />
@@ -331,7 +366,7 @@ function apoio(tarefa: number) {
                         <UIcon name="i-lucide-clock-plus" class="size-4 text-primary" />
                         <span class="min-w-0 flex-1">
                           <span class="block text-sm font-semibold text-highlighted">{{ t.timesheet.novoLancamento }}</span>
-                          <span class="block truncate text-xs text-muted">{{ formatoDia.format(d) }} · {{ tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa) }}</span>
+                          <span class="block truncate text-xs text-muted">{{ formatoDia.format(d.inicio) }} · {{ tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa) }}</span>
                         </span>
                         <span v-if="celula(tarefa, d)" class="text-sm font-semibold tabular-nums text-highlighted">{{ duracao(celula(tarefa, d)) }}</span>
                       </div>
@@ -347,7 +382,7 @@ function apoio(tarefa: number) {
                         <FormularioDeTempo
                           :key="chave(tarefa, d)"
                           :tarefa="tarefa === SEM ? null : tarefa"
-                          :data-inicial="d"
+                          :data-inicial="d.inicio"
                           :quem-inicial="quem"
                           @salvo="celulaAberta = null"
                         />
@@ -356,7 +391,7 @@ function apoio(tarefa: number) {
                   </template>
                 </UPopover>
               </td>
-              <td class="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDaLinha(tarefa)) }}</td>
+              <td v-if="mostrarTotal" class="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDaLinha(tarefa)) }}</td>
               <td class="pr-2 text-right">
                 <UDropdownMenu v-if="!travada" :items="acoesDaLinha(tarefa)" :content="{ align: 'end' }">
                   <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.timesheet.linhaAcoes" class="opacity-60 group-hover:opacity-100" />
@@ -367,7 +402,7 @@ function apoio(tarefa: number) {
             <!-- Lançamentos da linha: a duração fica na coluna do dia dele -->
             <template v-if="expandidas.includes(tarefa)">
               <tr v-if="!lancamentosDaLinha(tarefa).length" class="bg-elevated/20">
-                <td :colspan="dias.length + 3" class="py-2 pl-10 text-xs text-muted">{{ t.campo.nenhum }}</td>
+                <td :colspan="dias.length + colunasExtras" class="py-2 pl-10 text-xs text-muted">{{ t.campo.nenhum }}</td>
               </tr>
               <tr v-for="l in lancamentosDaLinha(tarefa)" :key="l.id" class="animate-[entrada_.2s_ease-out] bg-elevated/20 text-xs">
                 <td class="py-1.5 pl-10 pr-4">
@@ -378,10 +413,10 @@ function apoio(tarefa: number) {
                     <UIcon v-if="l.faturavel" name="i-lucide-circle-dollar-sign" class="size-3.5 shrink-0 text-success" :aria-label="t.form.faturavel" />
                   </span>
                 </td>
-                <td v-for="d in dias" :key="d.getTime()" class="px-1.5 py-1.5 text-center tabular-nums">
-                  <span v-if="mesmoDia(l.inicio, d)" class="text-highlighted">{{ duracao(ts.minutos(l)) }}</span>
+                <td v-for="d in dias" :key="d.inicio.getTime()" class="px-1.5 py-1.5 text-center tabular-nums">
+                  <span v-if="naColuna(l.inicio, d)" class="text-highlighted">{{ duracao(ts.minutos(l)) }}</span>
                 </td>
-                <td />
+                <td v-if="mostrarTotal" />
                 <td class="pr-2 text-right">
                   <UDropdownMenu v-if="!travada && ts.podeEditar(l)" :items="acoesDoLancamento(l.id)" :content="{ align: 'end' }">
                     <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.campo.acoesDoLancamento" />
@@ -392,7 +427,7 @@ function apoio(tarefa: number) {
           </template>
 
           <tr v-if="!linhas.length">
-            <td :colspan="dias.length + 3" class="px-3 py-8">
+            <td :colspan="dias.length + colunasExtras" class="px-3 py-8">
               <UEmpty
                 icon="i-lucide-calendar-range"
                 :title="t.timesheet.vazioTitulo"
@@ -407,7 +442,7 @@ function apoio(tarefa: number) {
           </tr>
 
           <tr v-if="!travada">
-            <td :colspan="dias.length + 3" class="px-3 py-1.5">
+            <td :colspan="dias.length + colunasExtras" class="px-3 py-1.5">
               <USelectMenu
                 v-model="novaLinha"
                 v-model:open="seletorAberto"
@@ -436,23 +471,23 @@ function apoio(tarefa: number) {
         </tbody>
         <tfoot>
           <tr class="border-t border-default bg-elevated/40">
-            <td class="px-4 py-2.5 text-xs font-medium text-muted">{{ t.timesheet.totalDoDia }}</td>
-            <td v-for="d in dias" :key="d.getTime()" class="px-2 py-2.5 text-center">
+            <td class="px-4 py-2.5 text-xs font-medium text-muted">{{ porDia ? t.timesheet.totalDoDia : t.timesheet.total }}</td>
+            <td v-for="d in dias" :key="d.inicio.getTime()" class="px-2 py-2.5 text-center">
               <span class="block text-sm font-semibold tabular-nums" :class="totalDoDia(d) ? 'text-highlighted' : 'text-dimmed'">{{ futuro(d) && !totalDoDia(d) ? '' : duracao(totalDoDia(d)) }}</span>
               <UTooltip
                 v-if="comJornada"
-                :text="ts.jornadaNoDia(quem, d) ? t.timesheet.deMeta(duracao(totalDoDia(d)), duracao(ts.jornadaNoDia(quem, d))) : t.timesheet.semMeta"
+                :text="metaDaColuna(d) ? t.timesheet.deMeta(duracao(totalDoDia(d)), duracao(metaDaColuna(d))) : t.timesheet.semMeta"
               >
                 <UProgress
-                  :model-value="Math.min(totalDoDia(d), ts.jornadaNoDia(quem, d) || totalDoDia(d))"
-                  :max="ts.jornadaNoDia(quem, d) || 1"
-                  :color="corDaMeta(totalDoDia(d), ts.jornadaNoDia(quem, d))"
+                  :model-value="Math.min(totalDoDia(d), metaDaColuna(d) || totalDoDia(d))"
+                  :max="metaDaColuna(d) || 1"
+                  :color="corDaMeta(totalDoDia(d), metaDaColuna(d))"
                   size="2xs"
                   class="mx-auto mt-1.5 w-12"
                 />
               </UTooltip>
             </td>
-            <td class="whitespace-nowrap px-4 py-2.5 text-right text-base font-bold tabular-nums text-highlighted">{{ duracao(totalDaSemana) }}</td>
+            <td v-if="mostrarTotal" class="whitespace-nowrap px-4 py-2.5 text-right text-base font-bold tabular-nums text-highlighted">{{ duracao(totalDaSemana) }}</td>
             <td />
           </tr>
         </tfoot>

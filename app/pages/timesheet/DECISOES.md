@@ -216,3 +216,66 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-mais-um-lancamento-na-celula.jpg` · `evidencias/proposta-nova-tarefa-pela-grade.jpg`
+
+## Rodada 5 · 2026-11-30
+
+- **Pedido (literal):**
+  - "no clickup, e se eu quiser ver os timesheets em tempos diferentes da SEMANA? tipo, do dia, do mes, do ano... é possível? se sim, tem que ser possível no nosso sistema também."
+  - "ux dos campos de exceçoes por pessoa e padrao do workspace está ruim. veja como é no clickup pra trazer uma ux similar."
+  - "em aprovaçao a ux ta boa, mas a ui ta ruim. meio "quebrado"."
+  - "na tela de timesheet, pode ocupar melhor os espaços laterais."
+
+### O ClickUp permite outros períodos?
+
+Sim, pelo que a pesquisa de 30/11 registrou. A grade abre na semana, e o seletor de período aceita intervalo de datas. A aba de aprovações filtra por semana, 2 semanas, mês, trimestre e intervalo. A semana continua sendo a unidade de envio para aprovação. A central de ajuda do ClickUp recusou a leitura automática nesta rodada (403); a resposta vem das notas da pesquisa, em `pesquisa-de-mercado/runs/2026-11-30-timesheet-tarefas-rapidas/`.
+
+### Período
+
+- **Seletor Período** antes da navegação: Dia, Semana, Mês, Ano e Intervalo personalizado. Vale em Meu timesheet e em Timesheet da equipe.
+- **As colunas mudam com o tamanho do período:**
+  - até 14 dias (Dia, Semana, intervalo curto): 1 coluna por dia, e a célula aceita digitação, como antes;
+  - até 93 dias (Mês, intervalo médio): 1 coluna por semana ("Sem. 2", "07-13/12");
+  - acima disso (Ano, intervalo longo): 1 coluna por mês.
+- **Fora da visão por dia, a grade só soma.** Uma linha acima da grade diz isso, e o cabeçalho da coluna de semana ou de mês abre aquele período. Do ano se chega ao mês, e do mês à semana, onde se registra.
+- **Navegação:** setas e o botão do período atual ("Hoje", "Esta semana", "Este mês", "Este ano"). No intervalo, 2 campos de data. A seta de avançar não trava mais no período atual: o dia futuro aceita lançamento desde a rodada 4.
+- **A aprovação fica na semana.** A aba Aprovações não mostra o seletor e sempre navega por semana. O "Enviar para aprovação" e a coluna Semana da equipe só aparecem na visão Semana.
+- O resumo diz "Total do período" e "Jornada do período" fora da semana; a jornada soma os dias de trabalho do período inteiro.
+- A lista de Lançamentos filtra pelo mesmo período.
+
+### Jornada, no modelo do "Cronograma de trabalho" do ClickUp
+
+- **Padrão do workspace** numa caixa só:
+  - "Dias de trabalho": 7 botões que ligam e desligam;
+  - "Horas por dia": 1 campo, que vale para todos os dias ligados;
+  - "Horas diferentes em cada dia": chave que abre 1 campo por dia, só nos dias ligados;
+  - resumo à direita, "8h por dia · 40h por semana".
+- **Exceções por pessoa** numa lista: avatar, nome e o resumo da jornada ("seg a qui · 4h por dia · 16h por semana"). "Editar" abre o mesmo editor do padrão dentro da linha. Pessoa nova entra com o padrão e já abre na edição.
+- Saíram os 7 campos soltos por pessoa da rodada 2.
+
+### Aprovação, com a tela padronizada
+
+- **Prazo semanal e Aprovador padrão lado a lado, com a mesma largura.** O prazo virou dia da semana e hora, num grupo só. A ajuda do aprovador padrão fica abaixo dos 2.
+- **Cada lista é uma caixa:** as linhas, e a última linha é o "Adicionar grupo" ou "Adicionar pessoa", na largura da caixa. Lista vazia mostra 1 linha de texto, e o adicionar continua no mesmo lugar.
+- **As linhas seguem o mesmo desenho:** avatar, nome, select do aprovador com a mesma largura nas 2 listas, e o X. Tudo no tamanho sm.
+- O painel lateral passou de `max-w-xl` para `max-w-2xl`.
+
+### Largura da página
+
+O contêiner da página Timesheet passou de 1152px fixos e centralizados para a largura da área de conteúdo, até 1920px, com margem de 16px no celular, 24px no tablet e 32px no desktop. Na tela de 2133px, a grade vai de ponta a ponta. A coluna Tarefa ocupa 34% na semana, 24% no ano e o espaço que sobra na visão Dia, onde a coluna do dia tem largura fixa. Conferido também a 800px: a barra quebra em 2 linhas e a grade rola na horizontal.
+
+### Fronteira
+
+Muda: a barra de período, a grade, a tabela da equipe, a largura da página e o painel Configurações. Não muda: o timer, o formulário de lançamento, a tarefa e a aba Aprovações.
+
+### O que o produto precisa (fora do protótipo)
+
+- O prazo semanal (dia e hora) e a regra "horas diferentes em cada dia" precisam ser gravados; no protótipo, o prazo não é salvo.
+- Feriado e folga com capacidade 0h, como no ClickUp, ficam para a fase da jornada.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-timesheet-da-semana.jpg` · `evidencias/proposta-periodo-mes.jpg` · `evidencias/proposta-configuracao-da-jornada.jpg` · `evidencias/proposta-configuracao-da-aprovacao.jpg`
