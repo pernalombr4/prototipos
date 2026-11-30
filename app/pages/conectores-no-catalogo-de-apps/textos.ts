@@ -9,7 +9,7 @@
  *
  * O que é proposta: `categorias.conectores`, `conectores`, `acoes.verConector`,
  * `acoes.abrirConector`, `compativelCom`, `pagina.abreEmNovaAba`, `pagina.ondeConfigura`, `status.emBreve`
- * e `pagina.emBreve`. Textos dos conectores tirados do card do ENSPACE e traduzidos.
+ * e `pagina.emBreve` (rodada 1); `abas` e `areaConectores` (rodada 2). Textos dos conectores tirados do card do ENSPACE e traduzidos.
  *
  * Regra 33: nenhum texto de interface leva travessão.
  */
@@ -50,10 +50,15 @@ export interface Textos {
     semPermissao: string
   }
   maquete: { provedor: string, instalar: string, manifesto: string }
+  /** PROPOSTA da rodada 2: as 2 abas de Apps e a linha que explica a aba Conectores. */
+  abas: { integracoes: string, conectores: string }
+  areaConectores: string
 }
 
 const pt: Textos = {
   locale: 'pt-BR',
+  abas: { integracoes: 'Integrações', conectores: 'Conectores' },
+  areaConectores: 'Os conectores ligam o ENSPACE a sistemas de parceiros. A instalação e a configuração de cada um acontecem no site do conector.',
   casca: {
     menuLateral: 'Menu do workspace', buscar: 'Buscar...', membro: 'Membro', modulos: 'Módulos', configuracoes: 'Configurações',
     ajuda: 'Ajuda', trilha: 'Trilha', recolherMenu: 'Recolher o menu', abrirMenu: 'Abrir o menu', voltar: 'Voltar',
@@ -136,6 +141,8 @@ const pt: Textos = {
 
 const en: Textos = {
   locale: 'en',
+  abas: { integracoes: 'Integrations', conectores: 'Connectors' },
+  areaConectores: 'Connectors link ENSPACE to partner systems. Each one is installed and configured on the connector’s own site.',
   casca: {
     menuLateral: 'Workspace menu', buscar: 'Search...', membro: 'Member', modulos: 'Modules', configuracoes: 'Settings',
     ajuda: 'Help', trilha: 'Breadcrumb', recolherMenu: 'Collapse menu', abrirMenu: 'Open menu', voltar: 'Back',
@@ -218,6 +225,8 @@ const en: Textos = {
 
 const es: Textos = {
   locale: 'es',
+  abas: { integracoes: 'Integraciones', conectores: 'Conectores' },
+  areaConectores: 'Los conectores vinculan ENSPACE con sistemas de socios. La instalación y la configuración de cada uno se realizan en el sitio del conector.',
   casca: {
     menuLateral: 'Menú del workspace', buscar: 'Buscar...', membro: 'Miembro', modulos: 'Módulos', configuracoes: 'Configuración',
     ajuda: 'Ayuda', trilha: 'Ruta', recolherMenu: 'Contraer el menú', abrirMenu: 'Abrir el menú', voltar: 'Volver',

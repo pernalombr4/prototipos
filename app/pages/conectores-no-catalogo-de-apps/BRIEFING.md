@@ -81,3 +81,19 @@ Copiada do develop em 30/11/2026, a partir da casca do protótipo `timesheet` do
 ## Preparo por API
 
 Nenhum. A exploração foi só de leitura, pela tela.
+
+## Rodada 2: a tela do conector e o ambiente dedicado
+
+**O pedido:** na tela do conector, o cliente de ambiente dedicado (um endereço próprio `*.enspace.io`) precisa informar o ambiente dele, e o conector precisa funcionar nesse ambiente. Hoje só funciona no ambiente compartilhado (be.enspace.io).
+
+**A tela no ar (30/11/2026), só leitura, sem login** ([print](evidencias/conector-salesforce-onde-fica.jpg)):
+
+- `https://salesforce.connector.enspace.io`: painel escuro com "Connect. Map. Sync."; cartão "Conecte o Salesforce ao ENSPACE", o que o conector lê e "Nunca apaga nada no Salesforce"; o bloco "Onde fica o seu Salesforce" com Produção, Sandbox (teste) e Domínio próprio (campo `suaempresa.my.salesforce.com`); "Conectar com Salesforce"; o rodapé "Você entra no Salesforce e autoriza. Depois, entra com o seu usuário do ENSPACE.";
+- `https://external.integrations.enspace.io` (HubSpot): o mesmo desenho, sem bloco de ambiente;
+- nenhuma das 2 pergunta onde fica o ENSPACE.
+
+**O que se mediu, sem login:**
+
+- a configuração pública de cada ambiente traz o endereço da API e o do login: o compartilhado usa `api.leif.enspace.io` e o realm `enspace`; um ambiente dedicado usa `api.<ambiente>.enspace.io` e um realm próprio, no mesmo servidor de login;
+- a documentação de arquitetura dos conectores HubSpot, QuickBooks e Salesforce (26/11/2026) diz que eles falam com `api.leif.enspace.io` e com o realm `enspace`, com 1 client de login por conector;
+- a documentação do ENCOURT diz que ele já aceita a instância (`api.<instância>.enspace.io`, padrão `api.leif.enspace.io`).

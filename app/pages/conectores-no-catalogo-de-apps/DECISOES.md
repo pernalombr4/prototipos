@@ -1,5 +1,41 @@
 # Decisões: Conectores no catálogo de Apps
 
+## Rodada 2 · 2026-11-30
+
+- **Pedido (literal):**
+  - "considere que sao conectores, nao integraçoes nativas ok? entao pode dividir na tela de apps uma área de conectores. ou colocar um novo menu, se achar necessario. olhe como outros produtos fazem essa area de integraçoes e conectores, apps etc usando /deep-research pra tomar essa decisao"
+  - "quando vai pra tela do conector, o usuario deve ser permitido a conectar um domínio proprio [...] o usuario deve ser permitido a colocar a url de ambiente separado do enspce dele [...] e isso deve funcionar. hoej ta fucnoinando so pra quem ta no ambiente compartilhado (be.enspace.io). tem que ser a tarefa 1 do card e estar declarado nas dependências (campo de dependencias do card)"
+- **Decisão de navegação: área dentro de Apps, sem item novo de menu.** A pesquisa leu 22 produtos: nenhum dá item de menu próprio ao app de parceiro que se instala fora; o item irmão de "Apps" aparece só para outro tipo de objeto (chave, webhook, conexão), que é o que Credenciais e Webhooks já são no ENSPACE. Relatório: `pesquisa-de-mercado/runs/2026-11-30-conectores-na-navegacao/RELATORIO.md`.
+- **Mudou:**
+  - Apps ganha 2 abas abaixo do título: "Integrações" (a tela do develop, sem mudança) e "Conectores", cada uma com a contagem (9 e 4);
+  - a aba Conectores abre com 1 linha que diz onde eles se instalam: "Os conectores ligam o ENSPACE a sistemas de parceiros. A instalação e a configuração de cada um acontecem no site do conector.";
+  - "Conectores" sai da lista de categorias da aba Integrações;
+  - no HubSpot, no QuickBooks e no Salesforce, "Abrir conector" leva o endereço do ambiente de onde a pessoa saiu (be.enspace.io ou o dedicado);
+  - a tela do conector (site de fora) ganha o bloco "Onde fica o seu ENSPACE", no mesmo desenho do bloco "Onde fica o seu Salesforce" que o conector já tem: Compartilhado (be.enspace.io) ou Dedicado, com o campo do endereço. Vindo do catálogo, o campo chega preenchido, com "Preenchido com o ambiente de onde você veio."; endereço fora de `*.enspace.io` mostra "Informe um endereço do ENSPACE, como suaempresa.enspace.io." e o botão não segue;
+  - o rodapé do cartão do conector diz em qual ambiente a pessoa entra: "Depois, entra com o seu usuário do ENSPACE em suaempresa.enspace.io."
+- **Fronteira:** muda a aba Conectores, o destino de "Abrir conector" e o bloco "Onde fica o seu ENSPACE"; não muda o resto da tela de Apps (a aba Integrações é a cópia do develop), nem o resto da tela do conector, que é cópia do que está no ar em 30/11/2026.
+- **Descartado:**
+  - item "Conectores" no menu, ao lado de Apps, Credenciais e Webhooks. Motivo: nenhum dos 22 produtos faz; com 4 entradas, cria a dúvida "o HubSpot fica em Apps ou em Conectores?";
+  - Conectores como mais uma categoria no meio das nativas (rodada 1). Motivo: o pedido de separar conector de integração nativa;
+  - selo "Externo" no cartão. Motivo: a separação já está na aba.
+- **Maquete:**
+  - a tela do conector abre nesta rota, numa aba nova (`?conector=<slug>&ambiente=<endereço>`); no produto, abre o endereço do conector;
+  - o ENCOURT abre o site dele: pela documentação do ENCOURT, ele já aceita a instância do ENSPACE;
+  - "Conectar com ..." mostra um aviso do que o conector faz depois;
+  - a tela do QuickBooks não abre no ar (o domínio aguarda DNS): os textos dela seguem o modelo do HubSpot;
+  - as cores da tela do conector são as dos tokens dos protótipos, não as do conector;
+  - "Ambiente" no andaime troca o ambiente de onde o catálogo foi aberto; `suaempresa.enspace.io` é inventado.
+- **Movimento:** os cartões da aba Conectores entram em cascata; o campo do endereço entra com deslize curto; "Conectar com ..." mostra carregamento no botão.
+- **Para o dev:**
+  - a aba é um filtro do mesmo catálogo: o conector continua sendo uma `category` do bootstrap;
+  - **tarefa 1 do card (dependência):** os conectores HubSpot, QuickBooks e Salesforce aceitarem o ambiente dedicado. Hoje eles entram sempre no login e na API do ambiente compartilhado. Cada ambiente dedicado tem a própria API (`api.<ambiente>.enspace.io`) e o próprio realm de login, e publica os 2 endereços na configuração pública do ambiente (medido em 30/11/2026 em 2 ambientes). Pela documentação de arquitetura dos conectores, o client de login de cada um existe só no realm do ambiente compartilhado;
+  - "Abrir conector" com o ambiente na URL é desejável: sem ele, a pessoa escolhe o ambiente na tela do conector.
+- **Crítica e acessibilidade:**
+  - as opções de "Onde fica o seu ENSPACE" são botões com `aria-pressed`, como as do Salesforce; o campo tem nome acessível e o erro aparece abaixo dele;
+  - o bloco novo fica abaixo do bloco do Salesforce porque o login do ENSPACE vem depois do login do Salesforce;
+  - a aba Conectores esconde os 4 cartões até o clique; a contagem na aba avisa que eles existem.
+- **Ver:** https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/ · [aba Conectores](evidencias/prototipo-aba-conectores.jpg) · [tela do conector](evidencias/prototipo-tela-do-conector.jpg) · [tela do conector no ar](evidencias/conector-salesforce-onde-fica.jpg)
+
 ## Rodada 1 · 2026-11-30
 
 - **Pedido (literal):** "tem um card no enspace pedindo pra adicionar cards de 3 ou 4 novas integraçoes na tela de apps do enspace. busque por esse card e faça a prototipaçao disso, considerando a nova tela de integraçoes que ta disponivel em develop. use /investigar-codigo e olhe em tela tambem como está em develop pra só usar a mesmíssima estética, sem mudanças"

@@ -8,8 +8,10 @@
  * ordenada pelo nome traduzido; grade de 1, 2 e 3 colunas; esqueleto de 6
  * cartões; aviso de erro com "Tentar novamente".
  *
- * PROPOSTA: a categoria "Conectores" com os 4 cartões. Ela entra na mesma
- * ordenação das outras, então cai em lugares diferentes em cada idioma.
+ * PROPOSTA (rodada 2): 2 abas abaixo do título, "Integrações" e "Conectores", cada
+ * uma com a contagem. A aba Integrações é a tela do develop sem mudança; a aba
+ * Conectores tem 1 linha que explica onde eles se instalam e os 4 cartões. Na
+ * rodada 1, Conectores era mais uma categoria, misturada às nativas.
  */
 import type { Integracao } from './mocks'
 import { conectoresQuePodemFicarParaDepois, ehConector, instaladas, integracoes, provedores } from './mocks'
@@ -26,10 +28,19 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ abrir: [slug: string], provedor: [], tentar: [] }>()
+const aba = defineModel<'integracoes' | 'conectores'>('aba', { default: 'integracoes' })
+
+const nativas = integracoes.filter(i => !ehConector(i.slug))
+const conectores = integracoes.filter(i => ehConector(i.slug))
+
+const abas = computed(() => [
+  { label: props.t.abas.integracoes, value: 'integracoes', icon: 'i-lucide-blocks', badge: { label: String(provedores.length + nativas.length), color: 'neutral' as const, variant: 'subtle' as const } },
+  { label: props.t.abas.conectores, value: 'conectores', icon: 'i-lucide-plug', badge: { label: String(conectores.length), color: 'neutral' as const, variant: 'subtle' as const } },
+])
 
 const grupos = computed(() => {
   const mapa = new Map<string, Integracao[]>()
-  for (const i of integracoes)
+  for (const i of nativas)
     mapa.set(i.category, [...(mapa.get(i.category) ?? []), i])
   return [...mapa]
     .map(([categoria, itens]) => ({ categoria, rotulo: props.t.categorias[categoria as keyof Textos['categorias']], itens }))
@@ -78,7 +89,17 @@ function ficaParaDepois(slug: string) {
       <USkeleton v-for="n in 6" :key="n" class="h-56 w-full" />
     </div>
 
-    <template v-else-if="estado === 'normal'">
+    <!-- PROPOSTA: as 2 abas -->
+    <UTabs
+      v-if="estado !== 'erro'"
+      v-model="aba"
+      :items="abas"
+      :content="false"
+      variant="link"
+      class="w-full"
+    />
+
+    <template v-if="estado === 'normal' && aba === 'integracoes'">
       <section class="space-y-4">
         <USeparator :label="t.catalogo.assinatura" :ui="{ label: 'text-base font-semibold' }" />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -95,20 +116,39 @@ function ficaParaDepois(slug: string) {
         <USeparator :label="g.rotulo" :ui="{ label: 'text-base font-semibold' }" />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <CardDoApp
-            v-for="(i, n) in g.itens"
+            v-for="i in g.itens"
             :key="i.slug"
             :t="t"
             :integracao="i"
             :instalada="instaladas.includes(i.id)"
             :escuro="escuro"
-            :em-breve="ficaParaDepois(i.slug)"
-            :so-nome="soNome && conectoresQuePodemFicarParaDepois.includes(i.slug as never)"
-            :class="g.categoria === 'conectores' ? 'animate-[entrada_.35s_ease-out_both]' : ''"
-            :style="g.categoria === 'conectores' ? { animationDelay: `${n * 60}ms` } : undefined"
             @abrir="emit('abrir', i.slug)"
           />
         </div>
       </section>
     </template>
+
+    <!-- PROPOSTA: a aba Conectores -->
+    <section v-else-if="estado === 'normal' && aba === 'conectores'" id="area-conectores" class="space-y-4">
+      <p class="flex items-start gap-2 text-sm text-muted">
+        <UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0" />
+        <span>{{ t.areaConectores }}</span>
+      </p>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <CardDoApp
+          v-for="(i, n) in conectores"
+          :key="i.slug"
+          :t="t"
+          :integracao="i"
+          :instalada="false"
+          :escuro="escuro"
+          :em-breve="ficaParaDepois(i.slug)"
+          :so-nome="soNome && conectoresQuePodemFicarParaDepois.includes(i.slug as never)"
+          class="animate-[entrada_.35s_ease-out_both]"
+          :style="{ animationDelay: `${n * 60}ms` }"
+          @abrir="emit('abrir', i.slug)"
+        />
+      </div>
+    </section>
   </div>
 </template>

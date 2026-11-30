@@ -13,6 +13,12 @@
  * - a linha "Compatível com" abaixo da descrição, no estilo da linha do cartão;
  * - o aviso neutro de que o conector se instala e se configura no site dele (RN001);
  * - estado "Em breve" (P3): selo, botão desligado e aviso neutro.
+ *
+ * Rodada 2: no HubSpot, no QuickBooks e no Salesforce, "Abrir conector" leva o
+ * endereço do ambiente de onde a pessoa saiu (be.enspace.io ou o dedicado), para a
+ * tela do conector já vir com "Onde fica o seu ENSPACE" preenchido (tarefa 1). No
+ * protótipo, a aba nova abre a maquete da tela do conector; o ENCOURT abre o site
+ * dele, que já aceita a instância do ENSPACE pela documentação.
  */
 import type { Integracao } from './mocks'
 import { conectoresQuePodemFicarParaDepois, ehConector, instaladas, tipoDoApp } from './mocks'
@@ -24,6 +30,8 @@ const props = defineProps<{
   escuro: boolean
   emBreve: boolean
   soNome: boolean
+  /** Endereço do ambiente do workspace, como be.enspace.io. */
+  ambiente: string
 }>()
 
 const emit = defineEmits<{ voltar: [] }>()
@@ -35,6 +43,14 @@ const descricao = computed(() => conector.value?.descricao ?? props.t.apps[props
 const instalada = computed(() => instaladas.includes(props.integracao.id))
 const ficaParaDepois = computed(() => props.emBreve && conectoresQuePodemFicarParaDepois.includes(props.integracao.slug as never))
 const mostraSoNome = computed(() => props.soNome && conectoresQuePodemFicarParaDepois.includes(props.integracao.slug as never))
+
+/* Conectores com a tela da tarefa 1: no protótipo, a maquete; no produto, o endereço do conector com o ambiente. */
+const comTelaDoConector = ['hubspot', 'quickbooks', 'salesforce']
+const rota = useRoute()
+const roteador = useRouter()
+const destino = computed(() => comTelaDoConector.includes(props.integracao.slug)
+  ? roteador.resolve({ path: rota.path, query: { conector: props.integracao.slug, ambiente: props.ambiente } }).href
+  : props.integracao.external_url)
 
 function maquete(texto: string) {
   toast.add({ title: texto, icon: 'i-lucide-info', color: 'neutral' })
@@ -82,7 +98,7 @@ function maquete(texto: string) {
               :label="t.acoes.abrirConector"
               :aria-label="`${t.acoes.abrirConector} (${t.pagina.abreEmNovaAba})`"
               trailing-icon="i-lucide-external-link"
-              :to="ficaParaDepois ? undefined : integracao.external_url"
+              :to="ficaParaDepois ? undefined : destino"
               target="_blank"
               external
               :disabled="ficaParaDepois"

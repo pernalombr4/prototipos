@@ -38,3 +38,16 @@ A pergunta: como cada catálogo de integrações mostra um app que se instala ou
 - 1 linha na página dizendo que a instalação e a configuração acontecem no site do conector (Attio, HubSpot).
 - "Conectores" como categoria, como a seção própria do monday e o tipo do HubSpot.
 - "Em breve" fica como estado do andaime, para a resposta à P3: o padrão do mercado é esconder o que não saiu.
+
+## Rodada 2: área dentro de Apps ou item de menu
+
+Relatório completo: `pesquisa-de-mercado/runs/2026-11-30-conectores-na-navegacao/RELATORIO.md` (2026-11-30), 22 produtos de CRM, gestão de trabalho, CLM, colaboração e automação, só páginas públicas.
+
+| Achado | Exemplos |
+|---|---|
+| Nenhum dá item de menu próprio ao app do parceiro que se instala fora | 17 juntam app da casa e de parceiro no mesmo catálogo, com filtro, selo ou categoria: Teams, Jira, Linear, HubSpot ("Connector" é categoria da loja), Notion, Attio |
+| O item irmão de "Apps" é outro tipo de objeto | Zendesk ("Apps", "Webhooks", "APIs", "Connections"); Pipedrive ("Marketplace apps" e "Webhooks" em "Tools and apps") |
+| Quem separa usa objeto, permissão, controle ou tecnologia, nunca o lugar da instalação | Teams tirou os agentes embutidos da lista de apps por terem outro controle; Ironclad separa pelo mantenedor, num 2º nível |
+| "Connector" tem outro sentido em Slack e Microsoft (passo de fluxo) | por isso a aba leva 1 linha que diz o que é |
+
+**O que isso decide:** Conectores fica dentro de Apps, numa aba com contagem, e o menu não muda.
