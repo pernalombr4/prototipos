@@ -30,7 +30,7 @@ export const en: Textos = {
   workspace: 'Legal Operations',
 
   /* ─────────────── Top tabs ─────────────── */
-  abas: { agentes: 'Agents', conhecimento: 'Knowledge', playbooks: 'Review playbooks', atividade: 'Activity', politicas: 'Policies' },
+  abas: { agentes: 'Agents', conhecimento: 'Knowledge', playbooks: 'Review playbooks', execucoes: 'Runs', politicas: 'Policies' },
 
   /* ─────────────── Hub ─────────────── */
   central: {
@@ -109,13 +109,15 @@ export const en: Textos = {
     salvarAlteracoes: 'Save changes',
     abas: {
       essencial: 'Essentials', personalizacao: 'Customization', ferramentas: 'Tools', conhecimento: 'Knowledge',
-      acesso: 'Access', testar: 'Test', desempenho: 'Performance',
+      acesso: 'Access', testar: 'Test', desempenho: 'Performance', historico: 'History',
     } as Record<string, string>,
     cancelar: 'Cancel',
     criar: 'Create agent',
     salvar: 'Save',
     salvo: 'Agent saved. The chat now uses this configuration.',
     criado: 'Agent created.',
+    salvoVersao: (n: number) => `Agent saved as version ${n}. The chat now uses this configuration.`,
+    semMudancas: 'Nothing changed since the last version.',
     sistema: 'System agent: read only.',
     obrigatorios: 'Fill in the required fields to save:',
     descartarTitulo: 'Discard the changes?',
@@ -336,7 +338,7 @@ export const en: Textos = {
     porModelo: 'Conversations by model',
     ferramentasMaisUsadas: 'Most used tools',
     semDados: 'The agent has no conversations yet.',
-    verAtividade: 'View in Activity',
+    verAtividade: 'View in Runs',
     pct: (n: number) => `${n}%`,
   },
 
@@ -509,16 +511,72 @@ export const en: Textos = {
     },
   },
 
-  /* ─────────────── Activity ─────────────── */
-  atividade: {
-    titulo: 'Agent activity',
-    subtitulo: 'Every action that writes, sends or charges, with who confirmed it.',
+  /* ─────────────── Agent history ─────────────── */
+  historico: {
+    texto: 'Every save becomes a version, with who saved it and what changed. Restoring saves the old configuration as a new version, and nothing leaves the history.',
+    versao: (n: number) => `Version ${n}`,
+    versaoCurta: (n: number) => `v${n}`,
+    atual: 'Current',
+    criacao: 'Agent created.',
+    restaurou: (n: number) => `Restored version ${n}.`,
+    mudou: (n: number) => `${n} ${plural(n, 'field changed', 'fields changed')}`,
+    verAlteracoes: 'View changes',
+    ocultarAlteracoes: 'Hide changes',
+    restaurar: 'Restore this version',
+    restaurarTitulo: (n: number) => `Restore version ${n}?`,
+    restaurarTexto: (n: number, nova: number) => `The agent returns to the configuration of version ${n}, saved as version ${nova}. The chat uses this configuration right away.`,
+    restaurarPendente: 'Unsaved changes in this form are lost.',
+    confirmarRestaurar: 'Restore',
+    cancelar: 'Cancel',
+    restaurado: (n: number, nova: number) => `Version ${n} restored. The agent is on version ${nova}.`,
+    jaIgual: (n: number) => `The agent already matches version ${n}.`,
+    cabecalho: (n: number, nome: string, data: string) => `Version ${n}, saved by ${nome} on ${data}`,
+    campos: { name: 'Name', description: 'Description', instructions: 'Instructions', role: 'Role', approach: 'Approach', rules: 'Rules', writing_style: 'Writing style', status: 'Status', cor: 'Color', model: 'Default model', modelosPermitidos: 'Allowed models', ferramentas: 'Tools', arquivos: 'Agent knowledge', usarDoWorkspace: 'Workspace knowledge', acesso: 'Who uses it', acessoAlvos: 'Who uses it', editores: 'Editors', sugestoes: 'Suggestions' } as Record<string, string>,
+    antes: 'Before',
+    depois: 'After',
+    entrou: 'Added',
+    saiu: 'Removed',
+    vazio: 'Empty',
+    usa: 'Uses',
+    naoUsa: 'Does not use',
+    modoMudou: (ferramenta: string, de: string, para: string) => `${ferramenta}: from ${de} to ${para}`,
+  },
+
+  /* ─────────────── Runs ─────────────── */
+  execucoes: {
+    titulo: 'Agent runs',
+    nota: 'Each run gathers what the agent did from one request: in the chat, in a Spaceflow flow or in the form test.',
     filtroAgente: 'All agents',
-    filtroResultado: 'All results',
-    colunas: { quando: 'When', agente: 'Agent', acao: 'Action', pessoa: 'Person', modelo: 'Model', resultado: 'Result', creditos: 'Credits' },
-    resultados: { confirmado: 'Confirmed', direto: 'Ran directly', cancelado: 'Canceled', erro: 'Error', simulado: 'Simulated in test' } as Record<string, string>,
+    filtroOrigem: 'All sources',
+    filtroEstado: 'All states',
+    vazio: 'No runs match these filters.',
+    colunas: { acoes: 'Actions', inicio: 'Started', agente: 'Agent', origem: 'Source', item: 'Item', resumo: 'Summary', estado: 'State', duracao: 'Duration', creditos: 'Credits' },
+    origens: { chat: 'Chat', spaceflow: 'Spaceflow', teste: 'Test' } as Record<string, string>,
+    estados: { concluida: 'Completed', aguardando: 'Awaiting confirmation', cancelada: 'Canceled', erro: 'Error' } as Record<string, string>,
+    resultados: { feita: 'Done', confirmada: 'Confirmed', cancelada: 'Canceled', pendente: 'Waiting', erro: 'Error', simulada: 'Simulated' } as Record<string, string>,
+    resumo: (acoes: number, confirmadas: number) => acoes
+      ? `${acoes} ${plural(acoes, 'action', 'actions')}${confirmadas ? `, ${confirmadas} confirmed` : ''}`
+      : 'Replied only',
+    total: (n: number) => `${num(n)} ${plural(n, 'run', 'runs')} in the last 30 days`,
     exportar: 'Export CSV',
-    resumo: (n: number) => `${num(n)} ${plural(n, 'action', 'actions')} in the last 30 days`,
+    duracao: (s: number) => s < 60 ? `${s.toLocaleString('en-US', { maximumFractionDigits: 1 })} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`,
+    creditos: (n: number) => `${num(n)} ${plural(n, 'credit', 'credits')}`,
+    menu: { ver: 'View summary', versao: (n: number) => `Open version ${n}`, item: 'Open item' },
+    abrindoItem: (ref: string) => `In the product, this opens item ${ref}.`,
+    detalhe: {
+      titulo: (id: number) => `Run ${id}`,
+      origem: 'Source', quem: 'Requested by', fluxo: 'Flow', item: 'Item', versao: 'Version', modelo: 'Model', inicio: 'Started', duracao: 'Duration', creditos: 'Credits',
+      pedido: 'Request',
+      acoes: 'Action summary',
+      acoesAjuda: 'The tools the agent used, in order, with the result of each one.',
+      semAcoes: 'The agent replied without using tools.',
+      confirmadaPor: (nome: string) => `Confirmed by ${nome}`,
+      canceladaPor: (nome: string) => `Canceled by ${nome}`,
+      aguardando: (nome: string) => `Waiting for ${nome} to confirm`,
+      abrirItem: 'Open item',
+      verVersao: (n: number) => `View version ${n}`,
+      fechar: 'Close',
+    },
   },
 
   /* ─────────────── Policies ─────────────── */
@@ -571,6 +629,8 @@ export const en: Textos = {
       chat: 'Chat with confirmation',
       minuta: 'Draft assembled',
       fixo: 'Fixed model in the chat',
+      historico: 'Agent history',
+      execucao: 'Run summary',
     } as Record<string, string>,
     porTras: 'Behind the scenes',
     cartao: 'Card',

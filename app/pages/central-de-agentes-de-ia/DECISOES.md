@@ -1,5 +1,47 @@
 # Decisões
 
+## Rodada 6 · 2026-12-01
+
+- **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".
+- **Escolhas da redatora (2026-12-01),** perguntadas porque a proposta voltava ao que a rodada 2 tirou:
+  - versões: "Histórico sem rascunho". Salvar continua gravando direto; cada salvamento entra num histórico com autor, data e o que mudou, e dá para restaurar;
+  - execuções: "Resumo das ações". As ferramentas que o agente usou, em ordem, com o resultado de cada uma, o tempo e os créditos, sem entrada e saída técnicas.
+- **Fronteira:** muda a aba Atividade (agora Execuções), ganha a aba Histórico no cadastro do agente e a linha de versão no topo do cadastro; não muda o Salvar, as outras abas, a Central nem a casca.
+- **Prints:** `evidencias/proposta-14` (lista de execuções), `proposta-15` (resumo de uma execução do chat), `proposta-16` (Histórico do agente) e `proposta-17` (execução vinda do Spaceflow).
+
+### O que mudou
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Aba do topo | **Atividade**: 1 linha por ação que grava, envia ou cobra | **Execuções**: 1 linha por pedido ao agente, com a coluna Ações primeiro, Início, Agente com a versão (v7), Origem (Chat, Spaceflow ou Teste, com quem pediu ou o fluxo), Item, Resumo ("4 ações, 2 confirmadas"), Estado, Duração e Créditos. Filtros por agente, origem e estado. |
+| Clicar na execução | Não abria nada | Painel à direita com origem, quem pediu ou o fluxo, item, modelo, início, duração, créditos, o pedido e o **Resumo das ações** em linha do tempo: cada ferramenta com o que fez, o resultado (Feita, Confirmada, Cancelada, Aguardando, Erro, Simulada), quem confirmou, o tempo e os créditos. Erro aparece em texto simples. Botões "Abrir item" e "Ver a versão N". |
+| Cadastro do agente | Sem histórico | Aba **Histórico**, depois de Desempenho: cada versão com autor, data, os campos que mudaram em etiquetas, "Ver alterações" (antes e depois de cada campo; lista com o que entrou e saiu) e "Restaurar esta versão". |
+| Topo do cadastro | Nome e status | Mais "Versão 7, salva por Renata Lopes em 16 de nov. de 2026". |
+| Salvar | "Agente salvo." | "Agente salvo como versão 8." Sem mudança, "Nada mudou desde a última versão.", e nenhuma versão nova. |
+| Desempenho | "Ver na Atividade" | "Ver nas Execuções", que abre a lista já filtrada pelo agente. |
+
+### Decisões de forma
+
+- **Restaurar não apaga nada.** A configuração da versão antiga é gravada como versão nova ("Restaurou a versão 4."), e o chat passa a usá-la na hora. Com alteração não salva no cadastro, o aviso diz que ela se perde.
+- **A versão liga as 2 telas.** A execução mostra com que versão o agente rodou; "Ver a versão N" abre o Histórico com essa versão expandida. É o que responde "o agente mudou ou o pedido foi diferente?".
+- **Spaceflow como origem é o que existe hoje.** O nó "Agente de IA" do Spaceflow já roda um agente do workspace pelo slug e guarda os passos (código lido em 2026-12-01). As execuções do Spaceflow no exemplo só usam ferramentas que executam direto; a confirmação sem pessoa no chat continua pergunta em aberto (rodada 9, gatilhos).
+- **Leitura entra no resumo.** A Atividade só listava o que grava, envia ou cobra; o resumo mostra tudo o que o agente usou, porque explica o caminho até a ação.
+- **Larguras fixas na tabela.** A `EnTable` divide as colunas por igual; sem `columnSizing`, a coluna Ações ficava tão larga quanto Agente.
+
+### CSS próprio
+
+Nenhum. Linha do tempo no `UTimeline`, painel no `USlideover`, tabela na `EnTable` do SDK com `columnSizing`.
+
+### Descartado
+
+- Rascunho, publicar e "Comparar versões" (continua valendo a rodada 2).
+- Entrada e saída técnicas de cada ferramenta e o "Ver rastro" (rodada 2 e escolha de 2026-12-01).
+
+### Maquete
+
+- O histórico de exemplo existe para "Respostas a ofícios" (7 versões) e "Triagem de chamados" (3); os outros agentes começam na versão 1.
+- As 12 execuções são fixas; o total "1.482 execuções" é texto. "Abrir item" e "Exportar CSV" só mostram um aviso.
+
 ## Rodada 5 · 2026-12-01
 
 - **Pedido (literal):**
@@ -49,6 +91,12 @@
 
 Da pesquisa de 2026-12-01 (`PESQUISA.md`, "Rodada 5"). Nada disso está no protótipo ainda; cada rodada pede o ok da
 redatora.
+
+> **Revisto em 2026-12-01, depois da rodada 5.** A redatora validou a proposta com 2 mudanças:
+> - a aba Skills vira **Plugins**, um catálogo com 3 tipos (pedido: "essa aba skills nao poderia ser algo como plugins do claude? [...] aí teríamos conectores, skills, plugins... tudo mais centralizado, disponibilizados pelo enspce e podendo criar/instalar tambem de fora"). Base: ChatGPT e Claude empacotam skills e conectores em plugins; o Microsoft Agent 365 junta plugins, skills e servidores MCP em Agents > Tools;
+> - a rodada 6 respeita a decisão da rodada 2: histórico sem rascunho e Execuções com o resumo das ações, sem rastro técnico (resposta da redatora em 2026-12-01).
+>
+> A ordem nova: **6** histórico e Execuções; **7** aba Plugins (skills e plugins do ENSPACE e do workspace, criar skill) e a Central com números e fila; **8** conectores e instalação de fora, com aprovação; **9** gatilhos, ciclo de vida, casos de teste e feedback. "Skills" fica em inglês, ao lado de "Plugins".
 
 - **Rodada 6, a base (o que todo produto tem):**
   - versões do agente: o editor grava num rascunho; "Publicar" com nota; histórico com autor e data; "Restaurar"; o card mostra "Rascunho pendente";

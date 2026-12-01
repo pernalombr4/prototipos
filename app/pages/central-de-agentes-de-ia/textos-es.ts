@@ -30,7 +30,7 @@ export const es: Textos = {
   workspace: 'Operaciones Jurídicas',
 
   /* ─────────────── Pestañas superiores ─────────────── */
-  abas: { agentes: 'Agentes', conhecimento: 'Conocimiento', playbooks: 'Manuales de revisión', atividade: 'Actividad', politicas: 'Políticas' },
+  abas: { agentes: 'Agentes', conhecimento: 'Conocimiento', playbooks: 'Manuales de revisión', execucoes: 'Ejecuciones', politicas: 'Políticas' },
 
   /* ─────────────── Central ─────────────── */
   central: {
@@ -109,13 +109,15 @@ export const es: Textos = {
     salvarAlteracoes: 'Guardar cambios',
     abas: {
       essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Conocimiento',
-      acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento',
+      acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento', historico: 'Historial',
     } as Record<string, string>,
     cancelar: 'Cancelar',
     criar: 'Crear agente',
     salvar: 'Guardar',
     salvo: 'Agente guardado. El chat ya usa esta configuración.',
     criado: 'Agente creado.',
+    salvoVersao: (n: number) => `Agente guardado como versión ${n}. El chat ya usa esta configuración.`,
+    semMudancas: 'Nada cambió desde la última versión.',
     sistema: 'Agente del sistema: solo lectura.',
     obrigatorios: 'Complete los campos obligatorios para guardar:',
     descartarTitulo: '¿Descartar los cambios?',
@@ -336,7 +338,7 @@ export const es: Textos = {
     porModelo: 'Conversaciones por modelo',
     ferramentasMaisUsadas: 'Herramientas más usadas',
     semDados: 'El agente aún no tiene conversaciones.',
-    verAtividade: 'Ver en Actividad',
+    verAtividade: 'Ver en Ejecuciones',
     pct: (n: number) => `${n}%`,
   },
 
@@ -509,16 +511,72 @@ export const es: Textos = {
     },
   },
 
-  /* ─────────────── Actividad ─────────────── */
-  atividade: {
-    titulo: 'Actividad de los agentes',
-    subtitulo: 'Toda acción que escribe, envía o cobra, con quién la confirmó.',
+  /* ─────────────── Historial del agente ─────────────── */
+  historico: {
+    texto: 'Cada guardado se convierte en una versión, con quién guardó y qué cambió. Restaurar guarda la configuración antigua como versión nueva, y nada sale del historial.',
+    versao: (n: number) => `Versión ${n}`,
+    versaoCurta: (n: number) => `v${n}`,
+    atual: 'Actual',
+    criacao: 'Agente creado.',
+    restaurou: (n: number) => `Restauró la versión ${n}.`,
+    mudou: (n: number) => `${n} ${plural(n, 'campo modificado', 'campos modificados')}`,
+    verAlteracoes: 'Ver cambios',
+    ocultarAlteracoes: 'Ocultar cambios',
+    restaurar: 'Restaurar esta versión',
+    restaurarTitulo: (n: number) => `¿Restaurar la versión ${n}?`,
+    restaurarTexto: (n: number, nova: number) => `El agente vuelve a la configuración de la versión ${n}, guardada como versión ${nova}. El chat usa esta configuración de inmediato.`,
+    restaurarPendente: 'Los cambios no guardados en este formulario se pierden.',
+    confirmarRestaurar: 'Restaurar',
+    cancelar: 'Cancelar',
+    restaurado: (n: number, nova: number) => `Versión ${n} restaurada. El agente está en la versión ${nova}.`,
+    jaIgual: (n: number) => `El agente ya es igual a la versión ${n}.`,
+    cabecalho: (n: number, nome: string, data: string) => `Versión ${n}, guardada por ${nome} el ${data}`,
+    campos: { name: 'Nombre', description: 'Descripción', instructions: 'Instrucciones', role: 'Rol', approach: 'Enfoque', rules: 'Reglas', writing_style: 'Estilo de escritura', status: 'Estado', cor: 'Color', model: 'Modelo predeterminado', modelosPermitidos: 'Modelos permitidos', ferramentas: 'Herramientas', arquivos: 'Conocimiento del agente', usarDoWorkspace: 'Conocimiento del workspace', acesso: 'Quién lo usa', acessoAlvos: 'Quién lo usa', editores: 'Editores', sugestoes: 'Sugerencias' } as Record<string, string>,
+    antes: 'Antes',
+    depois: 'Después',
+    entrou: 'Entró',
+    saiu: 'Salió',
+    vazio: 'Vacío',
+    usa: 'Usa',
+    naoUsa: 'No usa',
+    modoMudou: (ferramenta: string, de: string, para: string) => `${ferramenta}: de ${de} a ${para}`,
+  },
+
+  /* ─────────────── Ejecuciones ─────────────── */
+  execucoes: {
+    titulo: 'Ejecuciones de los agentes',
+    nota: 'Cada ejecución reúne lo que el agente hizo a partir de un pedido: en el chat, en un flujo de Spaceflow o en la prueba del formulario.',
     filtroAgente: 'Todos los agentes',
-    filtroResultado: 'Todos los resultados',
-    colunas: { quando: 'Cuándo', agente: 'Agente', acao: 'Acción', pessoa: 'Persona', modelo: 'Modelo', resultado: 'Resultado', creditos: 'Créditos' },
-    resultados: { confirmado: 'Confirmado', direto: 'Ejecutado directamente', cancelado: 'Cancelado', erro: 'Error', simulado: 'Simulado en la prueba' } as Record<string, string>,
+    filtroOrigem: 'Todos los orígenes',
+    filtroEstado: 'Todos los estados',
+    vazio: 'Ninguna ejecución con estos filtros.',
+    colunas: { acoes: 'Acciones', inicio: 'Inicio', agente: 'Agente', origem: 'Origen', item: 'Ítem', resumo: 'Resumen', estado: 'Estado', duracao: 'Duración', creditos: 'Créditos' },
+    origens: { chat: 'Chat', spaceflow: 'Spaceflow', teste: 'Prueba' } as Record<string, string>,
+    estados: { concluida: 'Concluida', aguardando: 'Esperando confirmación', cancelada: 'Cancelada', erro: 'Error' } as Record<string, string>,
+    resultados: { feita: 'Hecha', confirmada: 'Confirmada', cancelada: 'Cancelada', pendente: 'Esperando', erro: 'Error', simulada: 'Simulada' } as Record<string, string>,
+    resumo: (acoes: number, confirmadas: number) => acoes
+      ? `${acoes} ${plural(acoes, 'acción', 'acciones')}${confirmadas ? `, ${confirmadas} ${plural(confirmadas, 'confirmada', 'confirmadas')}` : ''}`
+      : 'Solo respondió',
+    total: (n: number) => `${num(n)} ${plural(n, 'ejecución', 'ejecuciones')} en los últimos 30 días`,
     exportar: 'Exportar CSV',
-    resumo: (n: number) => `${num(n)} ${plural(n, 'acción', 'acciones')} en los últimos 30 días`,
+    duracao: (s: number) => s < 60 ? `${s.toLocaleString('es', { maximumFractionDigits: 1 })} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`,
+    creditos: (n: number) => `${num(n)} ${plural(n, 'crédito', 'créditos')}`,
+    menu: { ver: 'Ver resumen', versao: (n: number) => `Abrir la versión ${n}`, item: 'Abrir ítem' },
+    abrindoItem: (ref: string) => `En el producto, abre el ítem ${ref}.`,
+    detalhe: {
+      titulo: (id: number) => `Ejecución ${id}`,
+      origem: 'Origen', quem: 'Quién lo pidió', fluxo: 'Flujo', item: 'Ítem', versao: 'Versión', modelo: 'Modelo', inicio: 'Inicio', duracao: 'Duración', creditos: 'Créditos',
+      pedido: 'Pedido',
+      acoes: 'Resumen de las acciones',
+      acoesAjuda: 'Las herramientas que usó el agente, en orden, con el resultado de cada una.',
+      semAcoes: 'El agente respondió sin usar herramientas.',
+      confirmadaPor: (nome: string) => `Confirmada por ${nome}`,
+      canceladaPor: (nome: string) => `Cancelada por ${nome}`,
+      aguardando: (nome: string) => `Esperando que ${nome} confirme`,
+      abrirItem: 'Abrir ítem',
+      verVersao: (n: number) => `Ver la versión ${n}`,
+      fechar: 'Cerrar',
+    },
   },
 
   /* ─────────────── Políticas ─────────────── */
@@ -571,6 +629,8 @@ export const es: Textos = {
       chat: 'Chat con confirmación',
       minuta: 'Borrador armado',
       fixo: 'Modelo fijo en el chat',
+      historico: 'Historial del agente',
+      execucao: 'Resumen de la ejecución',
     } as Record<string, string>,
     porTras: 'Detrás de escena',
     cartao: 'Tarjeta',

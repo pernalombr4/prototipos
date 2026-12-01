@@ -10,8 +10,8 @@ import { modeloPorId, modelos } from './catalogo'
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
-export type AbaDoTopo = 'agentes' | 'conhecimento' | 'playbooks' | 'atividade' | 'politicas'
-export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'acesso' | 'testar' | 'desempenho'
+export type AbaDoTopo = 'agentes' | 'conhecimento' | 'playbooks' | 'execucoes' | 'politicas'
+export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'acesso' | 'testar' | 'desempenho' | 'historico'
 export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancelado' | 'erro'
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
@@ -104,6 +104,12 @@ export function useTela() {
     /** slug do agente em edição; null = agente novo */
     editando: null as string | null,
     abaDoEditor: 'essencial' as AbaDoEditor,
+    /** A versão que o Histórico abre já expandida (vinda das Execuções). */
+    versaoEmFoco: null as number | null,
+    /** A execução com o resumo aberto. */
+    execucaoAberta: null as number | null,
+    /** Agente que as Execuções abrem já filtrado (vindo do Desempenho). */
+    filtroExecucoes: null as string | null,
     chatAberto: false,
     chatAgente: 'respostas-a-oficios',
     cenario: 'confirmacao' as CenarioDoChat,

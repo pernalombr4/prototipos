@@ -19,12 +19,12 @@ Intercom Fin, Voiceflow) e skills (Claude, ChatGPT, Copilot Studio). Relatório 
 `pesquisa-de-mercado/runs/2026-12-01-construtores-de-agentes-de-ia/RELATORIO.md`. Só documentação pública; nenhum
 produto aberto por dentro.
 
-| Função | No mercado | Na Central (rodada 5) |
+| Função | No mercado | Na Central (rodada 6) |
 |---|---|---|
 | Criação por descrição e modelo pronto; editor; conhecimento; preview; aprovação por ferramenta; acesso; custo | Todos | Tem |
-| Rascunho, publicação e versões | Todos | Não tem |
-| Execução com estado, rastro passo a passo e custo | Todos | Parcial: a Atividade lista ações |
-| Biblioteca de skills fora do agente | Maioria | Não tem: só os Manuais de revisão, do Revisor |
+| Rascunho, publicação e versões | Todos | Histórico de versões com restaurar, sem rascunho (decisão da redatora) |
+| Execução com estado, rastro passo a passo e custo | Todos | Execuções com o resumo das ações, sem entrada e saída técnicas (decisão da redatora) |
+| Biblioteca de skills fora do agente | Maioria | Não tem: só os Manuais de revisão, do Revisor. Vem na aba Plugins (rodada 7) |
 | Gatilhos (agenda, evento, webhook) | Maioria | Não tem |
 | Ciclo de vida e dono (sem dono, suspenso, arquivado) | Maioria | Parcial: status |
 | Números que filtram a lista e fila de pendências | Maioria das suítes | Parcial: confirmações pendentes no card |

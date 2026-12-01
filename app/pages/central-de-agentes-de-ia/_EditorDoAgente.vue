@@ -4,9 +4,10 @@
  * Personalização e Testar no lugar de hoje; as abas novas entram entre elas e
  * depois de Testar (regra 20: o que existia continua onde estava).
  *
- * Salvar grava direto, como hoje: sem rascunho e sem versão (pedido da
- * redatora na rodada 2). O agente em edição é uma cópia; nada muda na lista
- * até salvar.
+ * Salvar grava direto, como hoje: sem rascunho e sem publicar (pedido da
+ * redatora na rodada 2). Desde a rodada 6, cada salvamento vira uma versão no
+ * Histórico, com autor, data e o que mudou. O agente em edição é uma cópia;
+ * nada muda na lista até salvar.
  */
 import type { Textos } from './textos'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
@@ -17,13 +18,17 @@ import AbaConhecimento from './_AbaConhecimento.vue'
 import AbaAcesso from './_AbaAcesso.vue'
 import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
-import { EU, type Agente } from './mocks'
-import { agenteVazio, espera, useAgentes, useTela, type AbaDoEditor } from './estado'
+import AbaHistorico from './_AbaHistorico.vue'
+import { EU, pessoaPorId, type Agente } from './mocks'
+import { agenteVazio, espera, formatarData, useAgentes, useTela, type AbaDoEditor } from './estado'
+import { configuracaoNaVersao, diferencas, useHistorico, versaoAtual } from './historico'
 
 const props = defineProps<{ t: Textos }>()
 const tela = useTela()
 const agentes = useAgentes()
 const toast = useToast()
+const historico = useHistorico()
+const idioma = useIdioma()
 
 const rascunho = ref<Agente>(agenteVazio(EU))
 const novo = ref(true)
@@ -60,9 +65,9 @@ const faltando = computed(() => {
 const podePublicar = computed(() => !faltando.value.essencial.length && !faltando.value.personalizacao.length)
 const tentouPublicar = ref(false)
 
-const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'acesso', 'testar', 'desempenho']
+const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'acesso', 'testar', 'desempenho', 'historico']
 const itens = computed(() => ordem
-  .filter(k => !novo.value || k !== 'desempenho')
+  .filter(k => !novo.value || !['desempenho', 'historico'].includes(k))
   .map(k => ({
     value: k,
     label: props.t.editor.abas[k],
@@ -70,16 +75,47 @@ const itens = computed(() => ordem
     ui: tentouPublicar.value && (faltando.value as Record<string, string[]>)[k]?.length ? { leadingIcon: 'text-error' } : undefined,
   })))
 
-function gravarNaLista() {
+/* ───────────── Histórico ───────────── */
+
+const salvoNaLista = computed(() => agentes.value.find(x => x.slug === tela.value.editando) ?? null)
+const versoes = computed(() => historico.value[rascunho.value.slug] ?? [])
+const atual = computed(() => versaoAtual(versoes.value))
+/** O cadastro tem alteração que ainda não foi salva? */
+const alterado = computed(() => !!salvoNaLista.value && diferencas(salvoNaLista.value, rascunho.value).length > 0)
+const agora = () => '2026-11-16 15:20'
+
+/** Grava na lista e, se algo mudou, abre a versão nova. Devolve o número dela (0 = nada mudou). */
+function gravarNaLista(restaurouDe?: number): number {
   const r = rascunho.value
+  const antes = salvoNaLista.value
+  const mudancas = antes ? diferencas(antes, r) : []
+  if (antes && !mudancas.length) return 0
   r.atualizadoEm = '2026-11-16'
   if (!r.slug) r.slug = (r.name || 'agente').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
   const i = agentes.value.findIndex(x => x.slug === tela.value.editando)
   const copia = JSON.parse(JSON.stringify(r))
   if (i >= 0) agentes.value[i] = copia
   else agentes.value.unshift(copia)
+  const lista = historico.value[r.slug] ?? []
+  const numero = (versaoAtual(lista)?.numero ?? 0) + 1
+  historico.value[r.slug] = [...lista, { numero, quando: agora(), autor: EU, mudancas, criacao: !antes || undefined, restaurouDe }]
   tela.value.editando = r.slug
   novo.value = false
+  return numero
+}
+
+/** Restaurar grava a configuração da versão antiga como versão nova. */
+function restaurar(n: number) {
+  const base = salvoNaLista.value
+  if (!base) return
+  const alvo = configuracaoNaVersao(base, versoes.value, n)
+  if (!diferencas(base, alvo).length) {
+    toast.add({ title: props.t.historico.jaIgual(n), icon: 'i-lucide-info' })
+    return
+  }
+  rascunho.value = JSON.parse(JSON.stringify(alvo))
+  const nova = gravarNaLista(n)
+  toast.add({ title: props.t.historico.restaurado(n, nova), icon: 'i-lucide-history', color: 'success' })
 }
 
 /** Confere os obrigatórios; com falta, leva à aba que falta. */
@@ -96,9 +132,10 @@ async function salvar() {
   const eraNovo = novo.value
   publicando.value = true
   await espera(700)
-  gravarNaLista()
+  const numero = gravarNaLista()
   publicando.value = false
-  toast.add({ title: eraNovo ? props.t.editor.criado : props.t.editor.salvo, icon: eraNovo ? 'i-lucide-check' : 'i-lucide-save', color: 'success' })
+  if (!numero) toast.add({ title: props.t.editor.semMudancas, icon: 'i-lucide-info' })
+  else toast.add({ title: eraNovo ? props.t.editor.criado : props.t.editor.salvoVersao(numero), icon: eraNovo ? 'i-lucide-check' : 'i-lucide-save', color: 'success' })
 }
 
 /* Trocar de aba volta ao topo. */
@@ -121,6 +158,7 @@ const larga = computed(() => aba.value === 'testar' && comparando.value)
           <h2 class="truncate text-lg font-semibold text-highlighted">{{ novo ? t.editor.novo : (rascunho.name || t.editor.novo) }}</h2>
           <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
             <UBadge v-if="!novo" :label="t.central.status[rascunho.status]" :color="rascunho.status === 'active' ? 'success' : 'neutral'" variant="soft" size="sm" />
+            <span v-if="!novo && atual" class="text-xs text-muted">{{ t.historico.cabecalho(atual.numero, pessoaPorId(atual.autor).nome, formatarData(atual.quando.slice(0, 10), idioma)) }}</span>
           </div>
         </div>
         <UButton icon="i-lucide-x" color="neutral" variant="ghost" :aria-label="t.editor.cancelar" @click="aberto = false" />
@@ -155,7 +193,8 @@ const larga = computed(() => aba.value === 'testar' && comparando.value)
           <AbaConhecimento v-else-if="aba === 'conhecimento'" :t="t" :a="rascunho" />
           <AbaAcesso v-else-if="aba === 'acesso'" :t="t" :a="rascunho" />
           <AbaTestar v-else-if="aba === 'testar'" v-model:comparando="comparando" :t="t" :a="rascunho" />
-          <AbaDesempenho v-else :t="t" :a="rascunho" />
+          <AbaDesempenho v-else-if="aba === 'desempenho'" :t="t" :a="rascunho" />
+          <AbaHistorico v-else :t="t" :a="rascunho" :alterado="alterado" @restaurar="restaurar" />
         </Transition>
       </div>
     </template>

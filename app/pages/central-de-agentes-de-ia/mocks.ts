@@ -424,3 +424,148 @@ export const manuais: Manual[] = [
     checklist: [itemDe('c1', 'Especificação do produto')],
   },
 ]
+
+/* ────────────────────────────── Execuções ────────────────────────────── */
+
+/**
+ * PROPOSTA (rodada 6): a execução como unidade. Reúne o que o agente fez a
+ * partir de um pedido: no chat, num nó "Agente de IA" do Spaceflow (que já
+ * existe no develop e guarda os passos do agente) ou no teste do cadastro.
+ * O detalhe mostra o resumo das ações, sem entrada e saída técnicas (decisão
+ * da redatora em 2026-12-01; o "Ver rastro" saiu na rodada 2).
+ */
+export type OrigemDaExecucao = 'chat' | 'spaceflow' | 'teste'
+export type EstadoDaExecucao = 'concluida' | 'aguardando' | 'cancelada' | 'erro'
+export type ResultadoDaAcao = 'feita' | 'confirmada' | 'cancelada' | 'pendente' | 'erro' | 'simulada'
+
+export interface AcaoDaExecucao {
+  ferramenta: string
+  resumo: string
+  resultado: ResultadoDaAcao
+  /** Quem confirmou, cancelou ou ainda vai confirmar. */
+  quem?: number
+  segundos: number
+  creditos: number
+  erro?: string
+}
+
+export interface Execucao {
+  id: number
+  /** AAAA-MM-DD HH:mm */
+  inicio: string
+  agente: string
+  versao: number
+  origem: OrigemDaExecucao
+  pessoa?: number
+  fluxo?: string
+  item?: string
+  modelo: string
+  estado: EstadoDaExecucao
+  segundos: number
+  pedido: string
+  acoes: AcaoDaExecucao[]
+}
+
+const SONNET = 'anthropic/claude-sonnet-5.5'
+const OPUS = 'anthropic/claude-opus-5.5'
+const FLASH = 'google/gemini-3.8-flash'
+
+export const execucoes: Execucao[] = [
+  {
+    id: 4821, inicio: '2026-11-16 14:31', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 3, item: 'OFI-3318', modelo: SONNET, estado: 'concluida', segundos: 48,
+    pedido: 'Ofício anexado. Monta a resposta e manda para a vara.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Oficio_3318_2026.pdf, 4 páginas', resultado: 'feita', segundos: 3.2, creditos: 4 },
+      { ferramenta: 'getWorkspaceSchema', resumo: 'Categoria Ofícios recebidos', resultado: 'feita', segundos: 0.8, creditos: 1 },
+      { ferramenta: 'smartCreateItem', resumo: 'Ofício 3318/2026 em Ofícios recebidos', resultado: 'confirmada', quem: 3, segundos: 2.1, creditos: 5 },
+      { ferramenta: 'sendEmail', resumo: 'Resposta para campinas3cv@tjsp.jus.br', resultado: 'confirmada', quem: 3, segundos: 1.6, creditos: 21 },
+    ],
+  },
+  {
+    id: 4817, inicio: '2026-11-16 14:02', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 2, item: 'OFI-3316', modelo: SONNET, estado: 'cancelada', segundos: 35,
+    pedido: 'Responde o ofício do TRT da 2ª Região, conta encerrada.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Oficio_TRT2_8841.pdf, 2 páginas', resultado: 'feita', segundos: 2.4, creditos: 3 },
+      { ferramenta: 'sendEmail', resumo: 'Resposta para saopaulo1vt@trt2.jus.br', resultado: 'cancelada', quem: 2, segundos: 0, creditos: 15 },
+    ],
+  },
+  {
+    id: 4815, inicio: '2026-11-16 13:40', agente: 'triagem-de-chamados', versao: 3, origem: 'spaceflow', fluxo: 'Chamados: triagem na entrada', item: 'CHA-2291', modelo: FLASH, estado: 'concluida', segundos: 6.4,
+    pedido: 'Classifique o chamado {{item.reference}} e sugira prioridade e responsável.',
+    acoes: [
+      { ferramenta: 'getItemByReference', resumo: 'CHA-2291: acesso bloqueado', resultado: 'feita', segundos: 0.6, creditos: 1 },
+      { ferramenta: 'getWorkspaceMembers', resumo: 'Time de atendimento, 6 pessoas', resultado: 'feita', segundos: 0.5, creditos: 1 },
+      { ferramenta: 'updateItem', resumo: 'Prioridade alta, responsável Thiago Moreira', resultado: 'feita', segundos: 0.9, creditos: 2 },
+      { ferramenta: 'createTask', resumo: 'Desbloquear acesso do cliente', resultado: 'feita', segundos: 1.1, creditos: 2 },
+    ],
+  },
+  {
+    id: 4809, inicio: '2026-11-16 11:48', agente: 'triagem-de-chamados', versao: 3, origem: 'chat', pessoa: 2, modelo: FLASH, estado: 'aguardando', segundos: 12,
+    pedido: 'Triar os chamados de hoje',
+    acoes: [
+      { ferramenta: 'smartQueryItems', resumo: '7 chamados abertos hoje', resultado: 'feita', segundos: 1.4, creditos: 2 },
+      { ferramenta: 'createTask', resumo: '7 tarefas, 1 por chamado', resultado: 'pendente', quem: 2, segundos: 0, creditos: 0 },
+    ],
+  },
+  {
+    id: 4802, inicio: '2026-11-16 10:20', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 3, item: 'OFI-3312', modelo: OPUS, estado: 'concluida', segundos: 71,
+    pedido: 'Confere o processo citado antes de montar a minuta.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Oficio_3312_2026.pdf, 6 páginas', resultado: 'feita', segundos: 4.1, creditos: 6 },
+      { ferramenta: 'legalLookupCase', resumo: '0012345-67.2025.8.26.0114', resultado: 'confirmada', quem: 3, segundos: 8.7, creditos: 46 },
+    ],
+  },
+  {
+    id: 4797, inicio: '2026-11-16 09:15', agente: 'respostas-a-oficios', versao: 6, origem: 'chat', pessoa: 5, modelo: SONNET, estado: 'concluida', segundos: 54,
+    pedido: 'Cadastra os 12 ofícios desta planilha.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Oficios_novembro.xlsx, 12 linhas', resultado: 'feita', segundos: 2.9, creditos: 4 },
+      { ferramenta: 'smartBatchCreateItems', resumo: '12 itens em Ofícios recebidos', resultado: 'confirmada', quem: 5, segundos: 6.3, creditos: 40 },
+    ],
+  },
+  {
+    id: 4788, inicio: '2026-11-15 17:02', agente: 'respostas-a-oficios', versao: 6, origem: 'chat', pessoa: 3, item: 'OFI-3305', modelo: SONNET, estado: 'erro', segundos: 22,
+    pedido: 'Envia a resposta do ofício de Belo Horizonte.',
+    acoes: [
+      { ferramenta: 'sendEmail', resumo: 'Resposta para bh2vef@tjmg.jus.br', resultado: 'erro', quem: 3, segundos: 9.8, creditos: 12, erro: 'O servidor de e-mail recusou o anexo de 31 MB. O limite é 25 MB.' },
+    ],
+  },
+  {
+    id: 4781, inicio: '2026-11-15 16:40', agente: 'triagem-de-chamados', versao: 3, origem: 'spaceflow', fluxo: 'Chamados: triagem na entrada', item: 'CHA-2287', modelo: FLASH, estado: 'concluida', segundos: 5.1,
+    pedido: 'Classifique o chamado {{item.reference}} e sugira prioridade e responsável.',
+    acoes: [
+      { ferramenta: 'getItemByReference', resumo: 'CHA-2287: nota fiscal duplicada', resultado: 'feita', segundos: 0.5, creditos: 1 },
+      { ferramenta: 'updateItem', resumo: 'Prioridade média, responsável Juliana Prado', resultado: 'feita', segundos: 0.8, creditos: 2 },
+    ],
+  },
+  {
+    id: 4774, inicio: '2026-11-15 15:10', agente: 'consulta-de-processos', versao: 1, origem: 'chat', pessoa: 1, modelo: 'openai/gpt-6.1-terra', estado: 'concluida', segundos: 19,
+    pedido: 'Quais as últimas movimentações do processo 0008821-14.2024.5.02.0012?',
+    acoes: [
+      { ferramenta: 'legalLookupCase', resumo: '0008821-14.2024.5.02.0012', resultado: 'feita', segundos: 6.2, creditos: 38 },
+      { ferramenta: 'legalGetCaseMovements', resumo: '5 movimentações desde outubro', resultado: 'feita', segundos: 3.4, creditos: 9 },
+    ],
+  },
+  {
+    id: 4766, inicio: '2026-11-15 11:37', agente: 'respostas-a-oficios', versao: 6, origem: 'teste', pessoa: 1, modelo: OPUS, estado: 'concluida', segundos: 41,
+    pedido: 'Ofício com 2 alvos, um sem cadastro',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'ofício de exemplo, 3 páginas', resultado: 'feita', segundos: 2.2, creditos: 0 },
+      { ferramenta: 'sendEmail', resumo: 'teste@exemplo.com', resultado: 'simulada', segundos: 0, creditos: 0 },
+    ],
+  },
+  {
+    id: 4752, inicio: '2026-11-14 18:22', agente: 'revisor-de-contratos', versao: 1, origem: 'chat', pessoa: 4, modelo: OPUS, estado: 'concluida', segundos: 96,
+    pedido: 'Revisa este contrato de fornecedor pelo manual de compras.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Contrato_Fornecedor_Alfa.pdf, 18 páginas', resultado: 'feita', segundos: 7.5, creditos: 22 },
+    ],
+  },
+  {
+    id: 4740, inicio: '2026-11-14 10:03', agente: 'triagem-de-chamados', versao: 2, origem: 'spaceflow', fluxo: 'Chamados: triagem na entrada', item: 'CHA-2268', modelo: FLASH, estado: 'erro', segundos: 30,
+    pedido: 'Classifique o chamado {{item.reference}} e sugira prioridade e responsável.',
+    acoes: [
+      { ferramenta: 'getItemByReference', resumo: 'CHA-2268', resultado: 'erro', segundos: 30, creditos: 0, erro: 'O item não respondeu em 30 segundos. O fluxo seguiu pelo caminho de erro.' },
+    ],
+  },
+]

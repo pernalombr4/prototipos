@@ -5,7 +5,7 @@ import CriarAgente from './_CriarAgente.vue'
 import EditorDoAgente from './_EditorDoAgente.vue'
 import ChatFlutuante from './_ChatFlutuante.vue'
 import ConhecimentoDoWorkspace from './_ConhecimentoDoWorkspace.vue'
-import Atividade from './_Atividade.vue'
+import Execucoes from './_Execucoes.vue'
 import Politicas from './_Politicas.vue'
 import Playbooks from './_Playbooks.vue'
 import { textos } from './textos'
@@ -17,7 +17,7 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Central de Agentes de IA',
-  descricao: 'Criar, testar e publicar agentes com modelos permitidos, confirmação antes de agir, arquivos de referência, conhecimento e manuais de revisão.',
+  descricao: 'Criar, testar e acompanhar agentes: modelos permitidos, confirmação antes de agir, conhecimento, manuais de revisão, histórico de versões e execuções.',
   status: 'em-revisao',
   atualizado: '2026-12-01',
   tela: 'Proposta',
@@ -30,27 +30,29 @@ const abas = computed(() => [
   { value: 'agentes', label: t.value.abas.agentes, icon: 'i-lucide-bot' },
   { value: 'conhecimento', label: t.value.abas.conhecimento, icon: 'i-lucide-library' },
   { value: 'playbooks', label: t.value.abas.playbooks, icon: 'i-lucide-book-open-check' },
-  { value: 'atividade', label: t.value.abas.atividade, icon: 'i-lucide-activity' },
+  { value: 'execucoes', label: t.value.abas.execucoes, icon: 'i-lucide-activity' },
   { value: 'politicas', label: t.value.abas.politicas, icon: 'i-lucide-shield-check' },
 ])
 
 /* ───────────── Andaime: pular direto para cada estado ───────────── */
 
-type Estado = 'central' | 'vazia' | 'criar' | 'editor' | 'testar' | 'chat' | 'minuta' | 'fixo'
+type Estado = 'central' | 'vazia' | 'criar' | 'editor' | 'testar' | 'historico' | 'execucao' | 'chat' | 'minuta' | 'fixo'
 const estado = ref<Estado>('central')
-const estados: Estado[] = ['central', 'vazia', 'criar', 'editor', 'testar', 'chat', 'minuta', 'fixo']
+const estados: Estado[] = ['central', 'vazia', 'criar', 'editor', 'testar', 'historico', 'execucao', 'chat', 'minuta', 'fixo']
 
 function irPara(e: Estado) {
   estado.value = e
   const s = tela.value
   s.vazia = e === 'vazia'
   s.criarAberto = e === 'criar'
-  s.editorAberto = e === 'editor' || e === 'testar'
+  s.editorAberto = ['editor', 'testar', 'historico'].includes(e)
   s.chatAberto = ['chat', 'minuta', 'fixo'].includes(e)
-  s.aba = 'agentes'
+  s.aba = e === 'execucao' ? 'execucoes' : 'agentes'
+  s.execucaoAberta = e === 'execucao' ? 4821 : null
+  s.versaoEmFoco = null
   if (s.editorAberto) {
     s.editando = 'respostas-a-oficios'
-    s.abaDoEditor = e === 'testar' ? 'testar' : 'essencial'
+    s.abaDoEditor = e === 'testar' ? 'testar' : e === 'historico' ? 'historico' : 'essencial'
   }
   if (e === 'chat') { s.chatAgente = 'respostas-a-oficios'; s.cenario = 'confirmacao'; s.cartao = 'pendente' }
   if (e === 'minuta') { s.chatAgente = 'respostas-a-oficios'; s.cenario = 'minuta' }
@@ -86,7 +88,7 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
         <Central v-if="tela.aba === 'agentes'" key="agentes" :t="t" />
         <ConhecimentoDoWorkspace v-else-if="tela.aba === 'conhecimento'" key="conhecimento" :t="t" />
         <Playbooks v-else-if="tela.aba === 'playbooks'" key="playbooks" :t="t" />
-        <Atividade v-else-if="tela.aba === 'atividade'" key="atividade" :t="t" />
+        <Execucoes v-else-if="tela.aba === 'execucoes'" key="execucoes" :t="t" />
         <Politicas v-else key="politicas" :t="t" />
       </Transition>
     </div>

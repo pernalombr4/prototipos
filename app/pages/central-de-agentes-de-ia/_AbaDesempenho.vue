@@ -41,7 +41,8 @@ const porFerramenta = computed(() => Object.keys(props.a.ferramentas).slice(0, 5
 
 function verAtividade() {
   tela.value.editorAberto = false
-  tela.value.aba = 'atividade'
+  tela.value.filtroExecucoes = props.a.slug
+  tela.value.aba = 'execucoes'
 }
 </script>
 
