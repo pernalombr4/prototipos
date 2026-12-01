@@ -95,7 +95,7 @@ export interface Textos {
     nenhuma: string, enviar: string, aprovadorAvisa: string
   }
   revisao: {
-    semana: string, todasAsSemanas: string, enviadaEm: string, pontos: string, revisar: string, aprovarSelecionadas: Plural
+    semana: string, todasAsSemanas: string, enviadaEm: string, pontos: string, revisar: string, aprovarSelecionadas: Plural, aprovarSelecionados: string
     selecionar: (nome: string) => string, selecionarTodas: string, aprovadasEmLote: Plural, acoes: string
     voltar: string, posicao: (i: number, n: number) => string, anterior: string, proxima: string
     enviadaPor: (nome: string, quando: string) => string, naoEnviada: string, reabrir: string, reaberta: (nome: string) => string
@@ -313,8 +313,8 @@ const pt: Textos = {
     nenhuma: 'Nenhum envio nesta lista.', enviar: 'Enviar', aprovadorAvisa: 'A pessoa recebe o motivo por notificação.',
   },
   revisao: {
-    semana: 'Semana', todasAsSemanas: 'Todas as semanas', enviadaEm: 'Enviado em', pontos: 'Alertas', revisar: 'Revisar',
-    aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 envio' : `Aprovar ${n} envios`),
+    semana: 'Semana', todasAsSemanas: 'Todo o período', enviadaEm: 'Enviado em', pontos: 'Alertas', revisar: 'Revisar',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 envio' : `Aprovar ${n} envios`), aprovarSelecionados: 'Aprovar selecionados',
     selecionar: nome => `Selecionar o envio de ${nome}`, selecionarTodas: 'Selecionar todos os envios para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envio aprovado.' : `${n} envios aprovados.`), acoes: 'Ações',
     voltar: 'Voltar para Aprovações', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envio anterior na fila', proxima: 'Próximo envio na fila',
@@ -646,8 +646,8 @@ const en: Textos = {
     nenhuma: 'No submissions in this list.', enviar: 'Send', aprovadorAvisa: 'The person receives the reason as a notification.',
   },
   revisao: {
-    semana: 'Week', todasAsSemanas: 'All weeks', enviadaEm: 'Submitted on', pontos: 'Alerts', revisar: 'Review',
-    aprovarSelecionadas: n => (n === 1 ? 'Approve 1 submission' : `Approve ${n} submissions`),
+    semana: 'Week', todasAsSemanas: 'All time', enviadaEm: 'Submitted on', pontos: 'Alerts', revisar: 'Review',
+    aprovarSelecionadas: n => (n === 1 ? 'Approve 1 submission' : `Approve ${n} submissions`), aprovarSelecionados: 'Approve selected',
     selecionar: nome => `Select ${nome}'s submission`, selecionarTodas: 'Select all submissions to review',
     aprovadasEmLote: n => (n === 1 ? '1 submission approved.' : `${n} submissions approved.`), acoes: 'Actions',
     voltar: 'Back to Approvals', posicao: (i, n) => `${i} of ${n} to review`, anterior: 'Previous submission in the queue', proxima: 'Next submission in the queue',
@@ -979,8 +979,8 @@ const es: Textos = {
     nenhuma: 'Ningún envío en esta lista.', enviar: 'Enviar', aprovadorAvisa: 'La persona recibe el motivo por notificación.',
   },
   revisao: {
-    semana: 'Semana', todasAsSemanas: 'Todas las semanas', enviadaEm: 'Enviado el', pontos: 'Alertas', revisar: 'Revisar',
-    aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 envío' : `Aprobar ${n} envíos`),
+    semana: 'Semana', todasAsSemanas: 'Todo el período', enviadaEm: 'Enviado el', pontos: 'Alertas', revisar: 'Revisar',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 envío' : `Aprobar ${n} envíos`), aprovarSelecionados: 'Aprobar seleccionados',
     selecionar: nome => `Seleccionar el envío de ${nome}`, selecionarTodas: 'Seleccionar todos los envíos para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envío aprobado.' : `${n} envíos aprobados.`), acoes: 'Acciones',
     voltar: 'Volver a Aprobaciones', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envío anterior en la cola', proxima: 'Siguiente envío en la cola',

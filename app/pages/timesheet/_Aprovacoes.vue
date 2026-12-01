@@ -26,6 +26,13 @@
  * Rodada 10, ajuste (pedido da redatora em 2026-11-30): a revisão abre dentro
  * da aba, no lugar da lista, e não mais em tela cheia. A coluna "Pontos para
  * conferir" vira "Alertas", com o "?" que mostra as 5 regras.
+ *
+ * Rodada 10, topo (aprovado pela redatora em 2026-12-01): as mesmas 3 linhas
+ * de Meu timesheet. Linha 2: o período (começa em "Todo o período" e as setas
+ * andam pelas semanas da fila), Exportar e "Aprovar selecionados". Linha 3: o
+ * chip Pessoa e, à direita, o status da fila no mesmo seletor de Grade |
+ * Lançamentos. Saem o título "Aprovações do timesheet", as sub-abas e o chip
+ * Semana, porque o período da linha 2 já filtra a fila.
  */
 import type { StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
@@ -34,6 +41,8 @@ import { aprovadorDe, corDaSemana, EU, iconeDaSemana, iconeDoPonto, useTimesheet
 import PedirAlteracoes from './_PedirAlteracoes.vue'
 import RevisaoDaSemana from './_RevisaoDaSemana.vue'
 import { dataDe, diasEntre, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
+
+const emit = defineEmits<{ exportar: [] }>()
 
 const ts = useTimesheet()
 const { t } = ts
@@ -81,6 +90,12 @@ const semanas = computed(() => [
 /* Rodada 10: o envio cai na semana quando os 2 intervalos se cruzam (o mês aparece em todas as semanas dele) */
 const naSemana = (x: { inicio: Date, fim: Date }, d: string) => { const s = dataDe(d, '00:00'); return x.inicio < somarDias(s, 7) && x.fim > s }
 const rotuloSemana = computed(() => semanas.value.find(x => x.value === semana.value)?.label ?? '')
+/* as setas: ‹ vai para a semana anterior da fila; de "Todo o período", para a mais recente */
+const posicao = computed(() => semanas.value.findIndex(x => x.value === semana.value))
+const moverSemana = (n: number) => {
+  const i = posicao.value <= 0 ? (n < 0 ? 1 : -1) : posicao.value - n
+  if (i >= 1 && i < semanas.value.length) semana.value = semanas.value[i]!.value
+}
 const itensSemana = computed(() => [semanas.value.map(x => ({ label: x.label, type: 'checkbox' as const, checked: semana.value === x.value, onUpdateChecked: () => (semana.value = x.value) }))])
 /* Rodada 8: o chip Pessoa, como o "Proprietário da planilha de horas" do ClickUp */
 const quemFiltro = ref<number[]>([])
@@ -92,7 +107,7 @@ const itensPessoa = computed(() => [escopo.value.map(p => ({
 const rotuloPessoa = computed(() => (quemFiltro.value.length === 1 ? ts.pessoaPorId(quemFiltro.value[0]!)?.nome ?? '' : quemFiltro.value.length ? `${t.value.timesheet.pessoa} (${quemFiltro.value.length})` : t.value.timesheet.pessoa))
 const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || naSemana(x, semana.value)) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
 const quantas = (f: Filtro) => daSemana.value.filter(x => alvo[f].includes(x.status)).length
-const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: `${t.value.aprovacoes[f]} (${quantas(f)})` })))
+const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: t.value.aprovacoes[f], n: quantas(f) })))
 const linhas = computed(() => daSemana.value.filter(x => alvo[filtro.value].includes(x.status)))
 
 /* A fila da revisão: as semanas enviadas, na ordem da lista. */
@@ -164,25 +179,51 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       @ir="(k) => (aberta = k)"
     />
     <template v-else>
-    <h2 class="text-2xl font-semibold text-highlighted">{{ t.grade.aprovacoesTitulo }}</h2>
-    <UTabs v-model="filtro" :items="filtros" :content="false" variant="link" class="-mt-1 border-b border-default" :ui="{ list: 'border-0' }" />
-    <div class="flex flex-wrap items-center gap-2">
-      <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
-        <UButton :label="rotuloPessoa" icon="i-lucide-user" color="neutral" :variant="quemFiltro.length ? 'soft' : 'outline'" size="xs" class="rounded-full px-2.5" />
-      </UDropdownMenu>
+    <!-- Linha 2: o período à esquerda; Exportar e o botão principal à direita -->
+    <div class="flex flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-1">
+      <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :disabled="posicao >= semanas.length - 1" :aria-label="t.timesheet.anterior" @click="moverSemana(-1)" />
+      <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :disabled="posicao <= 1" :aria-label="t.timesheet.proxima" @click="moverSemana(1)" />
       <UDropdownMenu :items="itensSemana" :content="{ align: 'start' }" :ui="{ content: 'max-h-80' }">
-        <UButton :label="semana === 'todas' ? t.revisao.semana : rotuloSemana" icon="i-lucide-calendar-range" color="neutral" :variant="semana === 'todas' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" />
+        <UButton :label="rotuloSemana" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="h-7 px-2 text-base font-semibold tabular-nums text-highlighted" />
       </UDropdownMenu>
       <span class="flex-1" />
+      <UTooltip :text="t.timesheet.exportar">
+        <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.exportar" @click="emit('exportar')" />
+      </UTooltip>
       <UButton
-        v-if="selecionadas.length"
-        :label="t.revisao.aprovarSelecionadas(selecionadas.length)"
+        :label="selecionadas.length ? t.revisao.aprovarSelecionadas(selecionadas.length) : t.revisao.aprovarSelecionados"
         icon="i-lucide-check-check"
-        color="success"
+        :color="selecionadas.length ? 'primary' : 'neutral'"
+        variant="soft"
         size="sm"
-        class="animate-[entrada_.2s_ease-out]"
+        class="ml-1"
+        :disabled="!selecionadas.length"
         @click="aprovarChaves([...selecionadas])"
       />
+    </div>
+
+    <!-- Linha 3: o chip Pessoa à esquerda; o status da fila à direita, no mesmo seletor de Grade | Lançamentos -->
+    <div class="flex flex-wrap items-center gap-2">
+      <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
+        <UButton :label="rotuloPessoa" icon="i-lucide-user" color="neutral" :variant="quemFiltro.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
+      </UDropdownMenu>
+      <span class="flex-1" />
+      <div class="flex flex-wrap rounded-md bg-elevated p-0.5" role="group">
+        <UButton
+          v-for="f in filtros"
+          :key="f.value"
+          color="neutral"
+          :variant="filtro === f.value ? 'outline' : 'ghost'"
+          size="sm"
+          :class="filtro === f.value ? 'bg-default' : 'text-muted'"
+          :aria-pressed="filtro === f.value"
+          @click="filtro = f.value"
+        >
+          {{ f.label }}<span class="tabular-nums text-dimmed">{{ f.n }}</span>
+        </UButton>
+      </div>
+    </div>
     </div>
 
     <div class="overflow-hidden rounded-lg border border-default">

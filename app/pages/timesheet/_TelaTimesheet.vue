@@ -37,6 +37,11 @@
  * - adicionar tempo nunca trava: tempo novo em período enviado ou aprovado
  *   entra como não enviado;
  * - a equipe mostra o ritmo de cada pessoa embaixo do nome.
+ * Rodada 10, topo (esqueleto aprovado pela redatora em 2026-12-01): as 3 abas
+ * com as mesmas 3 linhas de Tarefas Rápidas e Assinaturas, todas de 28 px:
+ * navegação (abas e o que vale para o módulo), barra de ferramentas (período,
+ * status, ritmo com prazo, Exportar e o botão principal) e filtros (chips e o
+ * seletor do que se vê). A equipe ganha o chip Pessoa.
  */
 import type { Lancamento } from './mocks'
 import { grupos, iniciais, pessoas } from './mocks'
@@ -60,9 +65,9 @@ const toast = useToast()
 const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovadores.includes(EU)))
 const aba = ref<'meu' | 'equipe' | 'aprovacoes'>('meu')
 const abas = computed(() => [
-  { value: 'meu', label: t.value.timesheet.abas.meu },
-  { value: 'equipe', label: t.value.timesheet.abas.equipe },
-  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes', label: t.value.timesheet.abas.aprovacoes }] : []),
+  { value: 'meu' as const, label: t.value.timesheet.abas.meu, icon: 'i-lucide-timer' },
+  { value: 'equipe' as const, label: t.value.timesheet.abas.equipe, icon: 'i-lucide-users-round' },
+  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes' as const, label: t.value.timesheet.abas.aprovacoes, icon: 'i-lucide-badge-check' }] : []),
 ])
 watch(() => ts.fase.value, () => { if (aba.value === 'aprovacoes' && !ts.faseAte('fase3')) aba.value = 'meu' })
 
@@ -161,6 +166,12 @@ const origemDoRitmo = computed(() => {
   return o.conflito((r.grupos ?? []).map(nomeDoGrupo).join(', '))
 })
 const pendentes = computed(() => ts.periodosPendentes(EU))
+/* Rodada 10, topo: o prazo do período por enviar que cai no período da tela, ao lado do ritmo */
+const formatoPrazo = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))
+const proximoPrazo = computed(() => {
+  const ds = pendentes.value.filter(p => p.tipo !== 'lancamento' && !p.devolvido && p.inicio < faixa.value.fim && p.fim > faixa.value.inicio).map(p => ts.prazoDe(EU, p.fim)).filter((d): d is Date => !!d)
+  return ds.length ? new Date(Math.min(...ds.map(d => d.getTime()))) : null
+})
 const enviarAberto = ref(false)
 
 /* Rodada 6: Meus envios e o aviso do envio devolvido */
@@ -250,7 +261,15 @@ const fds = (c: Coluna) => c.tipo === 'dia' && [0, 6].includes(c.inicio.getDay()
 const ehHoje = (c: Coluna) => naColuna(hojeDia.value, c)
 /** Concluídas e ordem só mexem na grade. */
 const gradeNaTela = computed(() => (aba.value === 'meu' && modo.value === 'grade') || (aba.value === 'equipe' && !!pessoaAberta.value))
-const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer').map((p) => {
+/* Rodada 10, topo: o chip Pessoa também na equipe, como em Aprovações */
+const quemNaEquipe = ref<number[]>([])
+const itensPessoaEquipe = computed(() => [pessoas.filter(p => p.tipo !== 'viewer').map(p => ({
+  label: p.nome, type: 'checkbox' as const, checked: quemNaEquipe.value.includes(p.id),
+  onUpdateChecked: (v: boolean) => (quemNaEquipe.value = v ? [...quemNaEquipe.value, p.id] : quemNaEquipe.value.filter(x => x !== p.id)),
+  onSelect: (e: Event) => e.preventDefault(),
+}))])
+const rotuloPessoaEquipe = computed(() => (quemNaEquipe.value.length === 1 ? ts.pessoaPorId(quemNaEquipe.value[0]!)?.nome ?? '' : quemNaEquipe.value.length ? `${t.value.timesheet.pessoa} (${quemNaEquipe.value.length})` : t.value.timesheet.pessoa))
+const equipe = computed(() => pessoas.filter(p => p.tipo !== 'viewer' && (!quemNaEquipe.value.length || quemNaEquipe.value.includes(p.id))).map((p) => {
   const ls = ts.lancamentos.value.filter(l => l.quem === p.id && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim && passaNoFiltro(l))
   const porDia = colunas.value.map(c => ({ min: ls.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0), meta: metaNaColuna(p.id, c) }))
   return {
@@ -272,21 +291,27 @@ const configAberta = ref(false)
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-    <!-- A barra de abas do ClickUp: nome da página, abas e Configurações -->
-    <div class="sticky top-0 z-10 border-b border-default bg-default">
-      <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:px-8">
-        <span class="flex items-center gap-2 py-3 text-sm font-semibold text-highlighted">
-          <UIcon name="i-lucide-timer" class="size-4.5 text-primary" />{{ t.timesheet.titulo }}
-        </span>
-        <USeparator orientation="vertical" class="h-5" />
-        <UTabs v-model="aba" :items="abas" :content="false" variant="link" :ui="{ list: 'border-0', trigger: 'py-3.5' }" />
-        <span class="flex-1" />
-        <span class="flex items-center gap-2 py-2">
-          <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="soft" size="sm" @click="enviosAbertos = true" />
-          <UButton :label="t.timesheet.exportar" icon="i-lucide-file-down" color="neutral" variant="soft" size="sm" @click="exportar" />
-          <UButton v-if="ts.faseAte('fase3') && ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="soft" size="sm" @click="configAberta = true" />
-        </span>
-      </div>
+    <!-- Rodada 10, topo (aprovado pela redatora em 01/12/2026): as 3 abas no mesmo esqueleto de Tarefas Rápidas e Assinaturas.
+         Linha 1: as abas no formato da aba de visualização de Tarefas Rápidas e, à direita, o que vale para o módulo inteiro.
+         Sai o título "Timesheet": a trilha do topo já diz onde se está. -->
+    <div class="sticky top-0 z-10 flex items-center gap-1 overflow-x-auto border-b border-default bg-default px-3 py-2">
+      <UButton
+        v-for="x in abas"
+        :key="x.value"
+        :icon="x.icon"
+        :label="x.label"
+        size="sm"
+        :color="aba === x.value ? 'primary' : 'neutral'"
+        :variant="aba === x.value ? 'soft' : 'ghost'"
+        :aria-pressed="aba === x.value"
+        class="shrink-0"
+        @click="aba = x.value"
+      />
+      <span class="flex-1" />
+      <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" class="shrink-0" @click="enviosAbertos = true" />
+      <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
+        <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.configuracoes" class="shrink-0" @click="configAberta = true" />
+      </UTooltip>
     </div>
 
     <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -298,12 +323,13 @@ const configAberta = ref(false)
         <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
         <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
       </div>
-      <!-- Período: as setas, o rótulo grande e o menu do tipo de período (rodadas 5 e 8) -->
-      <!-- Rodada 7: em Aprovações, o período vira filtro da lista (como no ClickUp) -->
-      <div v-if="aba !== 'aprovacoes'" class="flex flex-wrap items-center gap-1">
+      <!-- Linhas 2 e 3 do topo (Aprovações monta as suas no mesmo desenho, em _Aprovacoes.vue) -->
+      <div v-if="aba !== 'aprovacoes'" class="flex flex-col gap-2">
+      <!-- Linha 2: o período, o status e o ritmo à esquerda; Exportar e o botão principal à direita -->
+      <div class="flex flex-wrap items-center gap-1">
         <template v-if="tipo !== 'intervalo'">
-          <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
-          <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
+          <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
+          <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
         </template>
         <UPopover v-model:open="periodoAberto" :content="{ align: 'start', sideOffset: 6 }">
           <UButton
@@ -311,7 +337,8 @@ const configAberta = ref(false)
             variant="ghost"
             trailing-icon="i-lucide-chevron-down"
             :aria-label="`${t.grade.periodoDoTipo}: ${rotuloDoPeriodo}`"
-            class="px-2 text-xl font-semibold tabular-nums text-highlighted"
+            size="sm"
+            class="h-7 px-2 text-base font-semibold tabular-nums text-highlighted"
           >
             {{ rotuloDoPeriodo }}
           </UButton>
@@ -352,37 +379,41 @@ const configAberta = ref(false)
           variant="subtle"
           class="ml-1 animate-[entrada_.2s_ease-out]"
         />
+        <!-- Rodada 10, topo: o ritmo sai do selo e vira texto cinza ao lado do status -->
+        <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="origemDoRitmo" :ui="{ content: 'h-auto max-w-80 py-1.5 text-center' }">
+          <span
+            class="ml-2 flex cursor-help items-center gap-1 text-xs"
+            :class="minhaRegra.origem === 'conflito' ? 'text-warning' : 'text-muted'"
+            tabindex="0"
+          >
+            <UIcon :name="minhaRegra.origem === 'conflito' ? 'i-lucide-circle-alert' : 'i-lucide-calendar-sync'" class="size-3.5 shrink-0" />{{ rotuloDoRitmo(EU) }}<template v-if="proximoPrazo"> · {{ t.ritmo.prazoAte(formatoPrazo.format(proximoPrazo)) }}</template>
+          </span>
+        </UTooltip>
         <span class="flex-1" />
-        <!-- PROPOSTA (rodada 10): o ritmo de envio e o envio no ritmo da pessoa -->
-        <template v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value">
-          <UTooltip :text="origemDoRitmo" :ui="{ content: 'h-auto max-w-80 py-1.5 text-center' }">
-            <UBadge
-              :label="rotuloDoRitmo(EU)"
-              :icon="minhaRegra.origem === 'conflito' ? 'i-lucide-circle-alert' : 'i-lucide-calendar-sync'"
-              :color="minhaRegra.origem === 'conflito' ? 'warning' : 'neutral'"
-              variant="soft"
-              size="md"
-              class="h-7 cursor-help px-2.5"
-              tabindex="0"
-            />
-          </UTooltip>
-          <UTooltip :text="pendentes.length ? t.ritmo.porEnviar(pendentes.length) : t.ritmo.nadaAEnviar">
-            <UButton
-              :label="pendentes.length ? `${t.ritmo.enviar} (${pendentes.length})` : t.ritmo.enviar"
-              icon="i-lucide-send"
-              :color="pendentes.length ? 'primary' : 'neutral'"
-              :variant="pendentes.length ? 'solid' : 'outline'"
-              size="sm"
-              @click="enviarAberto = true"
-            />
-          </UTooltip>
-        </template>
+        <UTooltip :text="t.timesheet.exportar">
+          <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.exportar" @click="exportar" />
+        </UTooltip>
+        <!-- o botão principal no tamanho do "Nova tarefa" de Tarefas Rápidas: rosa suave, sm -->
+        <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="pendentes.length ? t.ritmo.porEnviar(pendentes.length) : t.ritmo.nadaAEnviar">
+          <UButton
+            :label="pendentes.length ? `${t.ritmo.enviar} (${pendentes.length})` : t.ritmo.enviar"
+            icon="i-lucide-send"
+            :color="pendentes.length ? 'primary' : 'neutral'"
+            variant="soft"
+            size="sm"
+            class="ml-1"
+            @click="enviarAberto = true"
+          />
+        </UTooltip>
       </div>
 
-      <!-- Chips de filtro, como no ClickUp; à direita, fins de semana e Grade | Lançamentos -->
-      <div v-if="aba !== 'aprovacoes' && (aba === 'meu' || ts.podeVerEquipe.value)" class="-mt-1 flex flex-wrap items-center gap-2">
+      <!-- Linha 3: os filtros em chip à esquerda; à direita, fins de semana e Grade | Lançamentos -->
+      <div v-if="aba === 'meu' || ts.podeVerEquipe.value" class="flex flex-wrap items-center gap-2">
+        <UDropdownMenu v-if="aba === 'equipe' && !pessoaAberta" :items="itensPessoaEquipe" :content="{ align: 'start' }">
+          <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" color="neutral" :variant="quemNaEquipe.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
+        </UDropdownMenu>
         <UDropdownMenu :items="itensFaturavel" :content="{ align: 'start' }">
-          <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" color="neutral" :variant="filtroFaturavel === 'todos' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" />
+          <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" color="neutral" :variant="filtroFaturavel === 'todos' ? 'outline' : 'soft'" size="sm" class="rounded-full px-3" />
         </UDropdownMenu>
         <template v-if="gradeNaTela">
           <UButton
@@ -390,13 +421,13 @@ const configAberta = ref(false)
             :icon="ocultarConcluidas ? 'i-lucide-eye-off' : 'i-lucide-circle-check'"
             color="neutral"
             :variant="ocultarConcluidas ? 'soft' : 'outline'"
-            size="xs"
-            class="rounded-full px-2.5"
+            size="sm"
+            class="rounded-full px-3"
             :aria-pressed="ocultarConcluidas"
             @click="ocultarConcluidas = !ocultarConcluidas"
           />
           <UDropdownMenu :items="itensOrdem" :content="{ align: 'start' }">
-            <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-up-down" color="neutral" :variant="ordem === 'adicao' ? 'outline' : 'soft'" size="xs" class="rounded-full px-2.5" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
+            <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-up-down" color="neutral" :variant="ordem === 'adicao' ? 'outline' : 'soft'" size="sm" class="rounded-full px-3" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
           </UDropdownMenu>
         </template>
         <span class="flex-1" />
@@ -407,7 +438,7 @@ const configAberta = ref(false)
             :label="t.timesheet.grade"
             color="neutral"
             :variant="modo === 'grade' ? 'outline' : 'ghost'"
-            size="xs"
+            size="sm"
             :class="modo === 'grade' ? 'bg-default' : 'text-muted'"
             :aria-pressed="modo === 'grade'"
             @click="modo = 'grade'"
@@ -417,12 +448,13 @@ const configAberta = ref(false)
             :label="t.timesheet.lancamentos"
             color="neutral"
             :variant="modo === 'lista' ? 'outline' : 'ghost'"
-            size="xs"
+            size="sm"
             :class="modo === 'lista' ? 'bg-default' : 'text-muted'"
             :aria-pressed="modo === 'lista'"
             @click="modo = 'lista'"
           />
         </div>
+      </div>
       </div>
 
       <!-- MEU TIMESHEET -->
@@ -705,7 +737,7 @@ const configAberta = ref(false)
       </template>
 
       <!-- APROVAÇÕES (fase 3) -->
-      <Aprovacoes v-else class="animate-[entrada_.25s_ease-out]" />
+      <Aprovacoes v-else class="animate-[entrada_.25s_ease-out]" @exportar="exportar" />
     </div>
 
     <UModal v-model:open="modalEdicao" :title="t.form.editando" :ui="{ content: 'sm:max-w-md' }">
