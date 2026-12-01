@@ -389,6 +389,24 @@ Precisam de resposta antes da rodada 2.
 
 ## Rodadas
 
+### Cards no ENSPACE · 2026-11-30
+- **Pedido (literal):** "pode corrigir, ja ajustar os prints e criar os cards em seguida"
+- **Pedido (literal):** "todos os cards devem começar com "[MENU]" no titulo do enspace."
+- **Gravado no `desenvolvimento-enlighten2`:** 1 card `user_story` por épico, com o documento do épico na descrição e 1 tarefa por parte, com os requisitos em caixas de marcar e os prints abaixo.
+
+  | Card | Título | Tarefas |
+  |---|---|---|
+  | 602166 | [MENU] 1. Menu em trilha e painel, com o que o produto já tem | 7 |
+  | 602167 | [MENU] 2. Personalizar o meu menu | 3 |
+  | 602169 | [MENU] 3. Arrumar o menu do workspace na própria barra | 6 |
+  | 602170 | [MENU] 4. Casos de uso e importação de menu | 4 |
+  | 602171 | [MENU] 5. Dashboard de itens no menu da categoria | nenhuma: o épico é 1 documento, com os requisitos e os prints na descrição |
+  | 600860 (bug) | [MENU] Item da seção restrito por grupo aparece no menu lateral para quem está fora do grupo | nenhuma |
+
+- **Dependências:** o campo de cada card cita o título do card de que depende, também com "[MENU]".
+- **Cards antigos:** os 7 cards das fases de 2026-10-20 (585267, 585417 a 585427 e 370334) foram para a lixeira; dá para restaurar. Os cards 373625 e 585003 ficam.
+- **Fronteira:** o protótipo e os documentos de requisitos não mudam.
+
 ### Rodada 36 · 2026-11-27
 - **Pedido (literal):** "pode corrigir, ja ajustar os prints e criar os cards em seguida"
 - **Por quê:** os prints dos requisitos dos 5 épicos mostraram 5 defeitos do protótipo, que obrigavam a alargar a barra à mão ou deixavam o print sem prova.
