@@ -27,7 +27,7 @@ export const en: Textos = {
   workspace: 'Legal Operations',
 
   /* ─────────────── Top tabs ─────────────── */
-  abas: { agentes: 'Agents', conhecimento: 'Knowledge', respostas: 'Response templates', playbooks: 'Review playbooks', atividade: 'Activity', politicas: 'Policies' },
+  abas: { agentes: 'Agents', conhecimento: 'Knowledge', playbooks: 'Review playbooks', atividade: 'Activity', politicas: 'Policies' },
 
   /* ─────────────── Hub ─────────────── */
   central: {
@@ -107,7 +107,7 @@ export const en: Textos = {
     salvarAlteracoes: 'Save changes',
     abas: {
       essencial: 'Essentials', personalizacao: 'Customization', ferramentas: 'Tools', conhecimento: 'Knowledge',
-      respostas: 'Response templates', acesso: 'Access', testar: 'Test', desempenho: 'Performance',
+      acesso: 'Access', testar: 'Test', desempenho: 'Performance',
     } as Record<string, string>,
     cancelar: 'Cancel',
     criar: 'Create agent',
@@ -262,21 +262,6 @@ export const en: Textos = {
     vazio: 'The workspace has no knowledge yet. Upload a file or write a text that all agents should consult.',
   },
 
-  respostasDoAgente: {
-    titulo: 'Agent response templates',
-    texto: 'Approved text blocks. The agent chooses the block by "when to use", fills in the fields and does not rewrite the rest.',
-    vincular: 'Link template',
-    novo: 'New response template',
-    desvincular: 'Unlink',
-    editar: 'Edit',
-    campos: (n: number) => `${n} ${plural(n, 'field', 'fields')}`,
-    usos: (n: number) => `${num(n)} ${plural(n, 'use', 'uses')} in 30 days`,
-    vazio: 'No response templates linked. The agent writes in its own words.',
-    regra: 'Use only the linked templates',
-    regraAjuda: 'With no template for the case, the agent says there is no approved response and asks the analyst for the text.',
-    vinculados: (n: number) => `${n} linked`,
-  },
-
   personalizacao: {
     icone: 'Icon',
     semIcone: 'No icon',
@@ -413,54 +398,15 @@ export const en: Textos = {
 
   minuta: {
     titulo: 'Draft assembled',
-    bloco: (cod: string, nome: string) => `Response template ${cod}: ${nome}`,
+    fonte: (doc: string) => `Response taken from ${doc}`,
     legenda: 'The highlighted fields were filled in by the agent. Click to correct them.',
     origem: { oficio: 'Taken from the court order', analista: 'Provided by the analyst', sistema: 'From the system' } as Record<string, string>,
     faltando: (n: number) => `${n} ${plural(n, 'field without a value', 'fields without a value')}`,
     copiar: 'Copy draft',
     copiada: 'Draft copied.',
     copiarComFalta: 'Fill in the fields without a value before copying.',
-    textoFixo: 'Template text, unchanged',
     editarCampo: (c: string) => `Correct ${c}`,
     alterado: 'Corrected by you',
-  },
-
-  /* ─────────────── Library ─────────────── */
-  biblioteca: {
-    titulo: 'Response templates',
-    subtitulo: 'Approved texts with fields. Linked agents fill in the fields and do not change the rest.',
-    novo: 'New template',
-    buscar: 'Search by code, name or text...',
-    colunas: { codigo: 'Code', nome: 'Name', quandoUsar: 'When to use', campos: 'Fields', agentes: 'Agents', usos: 'Uses in 30 days', status: 'Status', atualizado: 'Updated' },
-    status: { aprovado: 'Approved', rascunho: 'Draft' } as Record<string, string>,
-    nenhumAgente: 'None',
-    editorTitulo: 'Response template',
-    codigo: 'Code',
-    codigoAjuda: 'Short, so the analyst can choose quickly.',
-    nome: 'Name',
-    quandoUsar: 'When to use',
-    quandoUsarAjuda: 'The agent reads this sentence to choose the template. Be specific.',
-    texto: 'Template text',
-    textoAjuda: 'Type {{ to insert a field. Text outside the fields goes to the draft unchanged.',
-    inserirCampo: 'Insert field',
-    novoCampo: 'New field',
-    camposTitulo: 'Fields',
-    camposTexto: 'They come from the text. Define the type and where the agent gets each value.',
-    tipo: 'Type',
-    tipos: { texto: 'Text', numero: 'Number', moeda: 'Currency', data: 'Date', documento: 'CPF or CNPJ', processo: 'Case number' } as Record<string, string>,
-    origemCol: 'Where it comes from',
-    obrigatorio: 'Required',
-    exemplo: 'Example',
-    previa: 'Preview',
-    previaAjuda: 'With the example values.',
-    agentesVinculados: 'Agents that use it',
-    salvar: 'Save',
-    aprovar: 'Save and approve',
-    salvo: 'Response template saved.',
-    aprovado: 'Template approved. Linked agents can use it now.',
-    campoSemUso: (c: string) => `The field {{${c}}} does not appear in the text.`,
-    campoNovo: (c: string) => `New field: {{${c}}}. Define the type and the source.`,
-    vazio: 'No response templates yet.',
   },
 
   /* ─────────────── Playbooks ─────────────── */
@@ -605,7 +551,6 @@ export const en: Textos = {
       chat: 'Chat with confirmation',
       minuta: 'Draft assembled',
       fixo: 'Fixed model in the chat',
-      respostas: 'Response templates',
     } as Record<string, string>,
     porTras: 'Behind the scenes',
     cartao: 'Card',

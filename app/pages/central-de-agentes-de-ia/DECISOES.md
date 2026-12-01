@@ -1,5 +1,33 @@
 # Decisões
 
+## Rodada 3 · 2026-12-01
+
+- **Pedido (literal):** "Sim, tirar", em resposta a "Tiro do protótipo a biblioteca de Modelos de resposta?". Antes, na rodada 2: "a demanda seria resolvida se ativassemos a base de conhecimento pros agentes usarem".
+- **Fronteira:** saem a biblioteca de Modelos de resposta e a aba do agente; muda a origem da minuta no chat; o resto fica como na rodada 2.
+- **Print:** `evidencias/proposta-07-minuta-do-conhecimento.jpg`.
+
+### O que mudou
+
+| Antes | Agora |
+|---|---|
+| Aba **Modelos de resposta** no topo, com a biblioteca do workspace | Sai. As respostas aprovadas são um documento do **Conhecimento**, fixado. |
+| Aba **Modelos de resposta** no cadastro do agente | Sai. O agente lê o documento pela aba **Conhecimento**. |
+| Minuta com o selo "Modelo de resposta S1: ..." | Minuta com o selo "Resposta tirada de Respostas prontas a ofícios v7.pdf". Os campos preenchidos continuam destacados e editáveis, e o campo sem valor ainda trava o "Copiar minuta". |
+| Agente "Respostas a ofícios" com 6 modelos vinculados | Instruções e regra apontam para o documento de respostas prontas, já fixado no conhecimento do agente. |
+
+### Decisões de forma
+
+- **A minuta continua no chat.** O que resolve a demanda é o agente montar o texto aprovado sem reescrever; o documento fixado é lido inteiro, então o agente tem o texto completo de cada resposta.
+- **O destaque dos campos vem do que o agente preencheu**, não de campos cadastrados numa biblioteca. Sem a biblioteca, a minuta não mostra mais o tipo do campo, só de onde veio o valor (ofício, analista, sistema).
+
+### Descartado
+
+- Biblioteca de Modelos de resposta, com código, "quando usar", campos tipados e vínculo por agente (pedido da redatora).
+
+### Maquete
+
+- A resposta S1 está escrita no roteiro do chat (`conversa.ts`); no produto, vem do documento fixado.
+
 ## Rodada 2 · 2026-11-16
 
 - **Pedido (literal, trechos):**

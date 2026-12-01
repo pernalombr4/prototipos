@@ -7,7 +7,7 @@
  * proposta acrescenta vêm marcados com PROPOSTA.
  *
  * O caso que guia o mock é um agente que monta respostas a ofícios judiciais a
- * partir de modelos aprovados. Nenhum texto, nome ou número de cliente real
+ * partir das respostas aprovadas, num documento fixado do conhecimento. Nenhum texto, nome ou número de cliente real
  * entra aqui (regra 13): "Aurora Pagamentos" e os processos são inventados.
  */
 import modelosProntos from './modelos-prontos.json'
@@ -81,115 +81,11 @@ export const arquivoGrande: ArquivoDeReferencia = {
   id: 'a9', nome: 'Jurisprudência consolidada 2020 a 2026.pdf', tipo: 'pdf', escopo: 'agente', fixado: false, tamanho: 9840, paginas: 1260, tokens: 640, enviadoEm: '2026-11-16', enviadoPor: EU, versao: 1,
 }
 
-/* ───────────────────────── Modelos de resposta ───────────────────────── */
-
-export type TipoDeCampo = 'texto' | 'numero' | 'moeda' | 'data' | 'documento' | 'processo'
-
-/** PROPOSTA (demanda 5): campo que o agente preenche dentro do bloco. */
-export interface CampoDoBloco {
-  chave: string
-  tipo: TipoDeCampo
-  obrigatorio: boolean
-  /** de onde o agente tira o valor */
-  origem: 'oficio' | 'analista' | 'sistema'
-  exemplo: string
-}
-
-export interface BlocoDeResposta {
-  id: string
-  codigo: string
-  nome: string
-  /** quando usar, em 1 frase: é o que o agente lê para escolher */
-  quandoUsar: string
-  texto: string
-  campos: CampoDoBloco[]
-  atualizadoEm: string
-  atualizadoPor: number
-  usos30d: number
-  agentes: string[]
-  status: 'aprovado' | 'rascunho'
-}
-
-const cabecalho = 'EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA {{vara}} DA COMARCA DE {{comarca}}\n\nProcesso nº {{processo}}\nExequente: {{exequente}}\nExecutado: {{executado}}\n\n'
-const rodape = '\n\n{{cidade}}, {{data}}.\n\nAURORA PAGAMENTOS S.A.\n{{responsavel}}'
-
-const c = (chave: string, tipo: TipoDeCampo, origem: CampoDoBloco['origem'], exemplo: string, obrigatorio = true): CampoDoBloco =>
-  ({ chave, tipo, origem, exemplo, obrigatorio })
-
-const camposComuns: CampoDoBloco[] = [
-  c('vara', 'texto', 'oficio', '3ª Vara Cível'),
-  c('comarca', 'texto', 'oficio', 'Campinas'),
-  c('processo', 'processo', 'oficio', '0012345-67.2025.8.26.0114'),
-  c('exequente', 'texto', 'oficio', 'Construtora Horizonte Azul Ltda.'),
-  c('executado', 'texto', 'oficio', 'Café Serra Alta Comércio de Alimentos Ltda.'),
-  c('cidade', 'texto', 'sistema', 'São Paulo'),
-  c('data', 'data', 'sistema', '16 de novembro de 2026'),
-  c('responsavel', 'texto', 'sistema', 'Departamento Jurídico'),
-]
-
-export const blocos: BlocoDeResposta[] = [
-  {
-    id: 'b1', codigo: 'S1', nome: 'Bloqueio de saldo efetivado',
-    quandoUsar: 'O executado tem conta e o saldo foi bloqueado, total ou em parte.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A., em atenção ao ofício expedido nos autos em epígrafe, informa que localizou a conta de titularidade de {{executado}}, inscrita sob o documento {{documento}}, identificada pelo código {{id_cliente}}.\n\nEm cumprimento à ordem, foi bloqueado o valor de {{valor_bloqueado}}, correspondente ao saldo disponível de {{saldo}} na data do recebimento, observado o limite de {{limite}} determinado por Vossa Excelência.\n\nO valor permanece bloqueado à disposição deste Juízo até nova determinação.${rodape}`,
-    campos: [...camposComuns, c('documento', 'documento', 'oficio', '12.345.678/0001-90'), c('id_cliente', 'numero', 'analista', '884201377'), c('saldo', 'moeda', 'analista', 'R$ 1.250,00'), c('valor_bloqueado', 'moeda', 'analista', 'R$ 375,00'), c('limite', 'moeda', 'oficio', 'R$ 50.000,00')],
-    atualizadoEm: '2026-11-10', atualizadoPor: 1, usos30d: 184, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b2', codigo: 'S2', nome: 'Retenção de recebíveis configurada',
-    quandoUsar: 'O ofício pede retenção de percentual do faturamento e a retenção foi configurada.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A. informa que configurou a retenção de {{percentual}} dos valores a receber de {{executado}}, documento {{documento}}, código {{id_cliente}}, a partir de {{data_inicio}}, até o limite de {{limite}}.\n\nOs valores retidos serão transferidos mensalmente para conta judicial vinculada a estes autos.${rodape}`,
-    campos: [...camposComuns, c('documento', 'documento', 'oficio', '12.345.678/0001-90'), c('id_cliente', 'numero', 'analista', '884201377'), c('percentual', 'numero', 'oficio', '30%'), c('data_inicio', 'data', 'analista', '18 de novembro de 2026'), c('limite', 'moeda', 'oficio', 'R$ 50.000,00')],
-    atualizadoEm: '2026-11-10', atualizadoPor: 1, usos30d: 97, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b3', codigo: 'S3', nome: 'Cadastro não localizado',
-    quandoUsar: 'Nenhuma conta foi encontrada para o documento do ofício.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A., em atenção ao ofício expedido nos autos em epígrafe, informa que, após pesquisa em seus sistemas, não localizou cadastro vinculado ao documento {{documento}}, de {{executado}}.\n\nPor essa razão, não há valores a bloquear.${rodape}`,
-    campos: [...camposComuns, c('documento', 'documento', 'oficio', '98.765.432/0001-10')],
-    atualizadoEm: '2026-11-10', atualizadoPor: 1, usos30d: 312, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b4', codigo: 'S4', nome: 'Conta sem saldo',
-    quandoUsar: 'A conta existe, mas não havia saldo na data do recebimento.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A. informa que localizou a conta de {{executado}}, código {{id_cliente}}, sem saldo disponível na data do recebimento do ofício. A ordem de bloqueio foi registrada e alcançará valores que ingressarem até {{data_limite}}.${rodape}`,
-    campos: [...camposComuns, c('id_cliente', 'numero', 'analista', '884201377'), c('data_limite', 'data', 'oficio', '16 de dezembro de 2026')],
-    atualizadoEm: '2026-10-30', atualizadoPor: 4, usos30d: 58, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b5', codigo: 'S5', nome: 'Conta encerrada',
-    quandoUsar: 'A conta do documento foi encerrada antes do recebimento do ofício.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A. informa que a conta de {{executado}}, código {{id_cliente}}, foi encerrada em {{data_encerramento}}, antes do recebimento do ofício. Não há valores a bloquear.${rodape}`,
-    campos: [...camposComuns, c('id_cliente', 'numero', 'analista', '884201377'), c('data_encerramento', 'data', 'analista', '2 de março de 2026')],
-    atualizadoEm: '2026-10-30', atualizadoPor: 4, usos30d: 21, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b6', codigo: 'S6', nome: 'Desbloqueio cumprido',
-    quandoUsar: 'O ofício determina o desbloqueio e o valor foi liberado.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A. informa que cumpriu a ordem de desbloqueio do valor de {{valor_desbloqueado}} na conta de {{executado}}, código {{id_cliente}}, em {{data_desbloqueio}}.${rodape}`,
-    campos: [...camposComuns, c('id_cliente', 'numero', 'analista', '884201377'), c('valor_desbloqueado', 'moeda', 'oficio', 'R$ 375,00'), c('data_desbloqueio', 'data', 'analista', '17 de novembro de 2026')],
-    atualizadoEm: '2026-09-22', atualizadoPor: 1, usos30d: 33, agentes: ['respostas-a-oficios'], status: 'aprovado',
-  },
-  {
-    id: 'b7', codigo: 'S7', nome: 'Pedido de informações cadastrais',
-    quandoUsar: 'O ofício pede só dados cadastrais, sem bloqueio.',
-    texto: `${cabecalho}AURORA PAGAMENTOS S.A. encaminha as informações cadastrais de {{executado}}, documento {{documento}}: endereço {{endereco}}, conta aberta em {{data_abertura}}.${rodape}`,
-    campos: [...camposComuns, c('documento', 'documento', 'oficio', '12.345.678/0001-90'), c('endereco', 'texto', 'analista', 'Rua das Acácias, 120, Campinas, SP'), c('data_abertura', 'data', 'analista', '9 de abril de 2023')],
-    atualizadoEm: '2026-11-14', atualizadoPor: EU, usos30d: 0, agentes: [], status: 'rascunho',
-  },
-]
-
 /* ─────────────────────────────── Agentes ─────────────────────────────── */
 
 /** PROPOSTA: o modo de cada ferramenta ligada (demanda 1). */
 export type ModoDaFerramenta = 'confirmar' | 'executar'
 
-/** PROPOSTA: uma versão publicada ou o rascunho em edição. */
-/**
- * PROPOSTA: a versão do agente, como a do Spaceflow em develop (2026-11-16):
- * número SemVer calculado pelo tipo de mudança, título e descrição opcionais,
- * autor e data. Salvar cria a versão e ela passa a valer; não há rascunho.
- */
 /** PROPOSTA: um caso de teste salvo na aba Testar. */
 export interface CasoDeTeste {
   id: string
@@ -213,8 +109,6 @@ export interface Agente extends Pick<Agent, 'slug' | 'name' | 'description' | 'r
   arquivos: string[]
   /** PROPOSTA: consulta o conhecimento do workspace. Substitui `knowledge_base_ids`, que não tem tela. */
   usarDoWorkspace: boolean
-  /** PROPOSTA (demanda 5) */
-  blocos: string[]
   /** PROPOSTA: quem usa e quem edita */
   acesso: Acesso
   acessoAlvos: string[]
@@ -241,13 +135,13 @@ export const agentes: Agente[] = [
   {
     slug: 'respostas-a-oficios',
     name: 'Respostas a ofícios',
-    description: 'Lê o ofício judicial, diz o que pesquisar e monta a minuta com o modelo de resposta aprovado.',
+    description: 'Lê o ofício judicial, diz o que pesquisar e monta a minuta com as respostas aprovadas do conhecimento.',
     role: 'Analista jurídico',
     approach: 'Primeiro lista o que pesquisar e as respostas possíveis. Só monta a minuta depois que o analista escolhe.',
-    instructions: 'Você ajuda o time de BPO a responder ofícios judiciais.\n\n# Etapas\n1. Leia o ofício anexado inteiro.\n2. Liste, por alvo, o que pesquisar e as respostas possíveis, com o código do modelo.\n3. Peça só os dados que faltam.\n4. Monte a minuta com o modelo de resposta escolhido, sem reescrever o texto.\n\n# Cuidados\n- Vara, partes e processo saem só do ofício.\n- Nunca invente valor, conta ou data.',
+    instructions: 'Você ajuda o time de BPO a responder ofícios judiciais.\n\n# Etapas\n1. Leia o ofício anexado inteiro.\n2. Liste, por alvo, o que pesquisar e as respostas possíveis, com o código da resposta.\n3. Peça só os dados que faltam.\n4. Monte a minuta com a resposta escolhida do documento de respostas prontas, sem reescrever o texto.\n\n# Cuidados\n- Vara, partes e processo saem só do ofício.\n- Nunca invente valor, conta ou data.',
     rules: [
       'Nunca complete vara, comarca, partes ou processo de memória: releia o ofício.',
-      'Use só os modelos de resposta aprovados; sem modelo para o caso, diga isso e peça o texto.',
+      'Use só as respostas do documento de respostas prontas; sem resposta para o caso, diga isso e peça o texto.',
       'Não envie e-mail sem o analista pedir.',
     ],
     writing_style: 'formal',
@@ -260,7 +154,6 @@ export const agentes: Agente[] = [
     ferramentas: { ...comModoPadrao(['readFile', 'getCurrentDateTime', 'getWorkspaceSchema', 'sendEmail', 'smartCreateItem', 'smartBatchCreateItems', 'legalLookupCase']), legalLookupCase: 'confirmar' },
     arquivos: ['a1', 'a2'],
     usarDoWorkspace: true,
-    blocos: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'],
     acesso: 'grupos',
     acessoAlvos: ['Time de ofícios', 'Plantão de bloqueios'],
     editores: [1, 4],
@@ -293,7 +186,6 @@ export const agentes: Agente[] = [
     ferramentas: comModoPadrao(['smartQueryItems', 'getItemByReference', 'getWorkspaceMembers', 'createTask', 'updateItem']),
     arquivos: [],
     usarDoWorkspace: true,
-    blocos: [],
     acesso: 'cargos',
     acessoAlvos: ['Atendimento'],
     editores: [2],
@@ -322,7 +214,6 @@ export const agentes: Agente[] = [
     ferramentas: comModoPadrao(['readFile']),
     arquivos: ['a3'],
     usarDoWorkspace: true,
-    blocos: [],
     acesso: 'todos',
     acessoAlvos: [],
     editores: [1],
@@ -351,7 +242,6 @@ export const agentes: Agente[] = [
     ferramentas: comModoPadrao(['legalLookupCase', 'legalGetCaseMovements', 'legalGetCaseSummary', 'getCurrentDateTime']),
     arquivos: [],
     usarDoWorkspace: true,
-    blocos: [],
     acesso: 'pessoas',
     acessoAlvos: ['Renata Lopes', 'Carlos Eduardo Albuquerque de Vasconcellos'],
     editores: [4],
@@ -380,7 +270,6 @@ export const agentes: Agente[] = [
     ferramentas: {},
     arquivos: [],
     usarDoWorkspace: false,
-    blocos: [],
     acesso: 'todos',
     acessoAlvos: [],
     editores: [EU],

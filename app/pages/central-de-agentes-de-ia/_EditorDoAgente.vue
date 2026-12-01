@@ -14,7 +14,6 @@ import AbaEssencial from './_AbaEssencial.vue'
 import AbaPersonalizacao from './_AbaPersonalizacao.vue'
 import AbaFerramentas from './_AbaFerramentas.vue'
 import AbaConhecimento from './_AbaConhecimento.vue'
-import AbaRespostas from './_AbaRespostas.vue'
 import AbaAcesso from './_AbaAcesso.vue'
 import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
@@ -61,7 +60,7 @@ const faltando = computed(() => {
 const podePublicar = computed(() => !faltando.value.essencial.length && !faltando.value.personalizacao.length)
 const tentouPublicar = ref(false)
 
-const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'respostas', 'acesso', 'testar', 'desempenho']
+const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'acesso', 'testar', 'desempenho']
 const itens = computed(() => ordem
   .filter(k => !novo.value || k !== 'desempenho')
   .map(k => ({
@@ -154,7 +153,6 @@ const larga = computed(() => aba.value === 'testar' && comparando.value)
           <AbaPersonalizacao v-else-if="aba === 'personalizacao'" :t="t" :a="rascunho" :erro="tentouPublicar" />
           <AbaFerramentas v-else-if="aba === 'ferramentas'" :t="t" :a="rascunho" />
           <AbaConhecimento v-else-if="aba === 'conhecimento'" :t="t" :a="rascunho" />
-          <AbaRespostas v-else-if="aba === 'respostas'" :t="t" :a="rascunho" />
           <AbaAcesso v-else-if="aba === 'acesso'" :t="t" :a="rascunho" />
           <AbaTestar v-else-if="aba === 'testar'" v-model:comparando="comparando" :t="t" :a="rascunho" />
           <AbaDesempenho v-else :t="t" :a="rascunho" />

@@ -27,7 +27,7 @@ export const es: Textos = {
   workspace: 'Operaciones Jurídicas',
 
   /* ─────────────── Pestañas superiores ─────────────── */
-  abas: { agentes: 'Agentes', conhecimento: 'Conocimiento', respostas: 'Plantillas de respuesta', playbooks: 'Manuales de revisión', atividade: 'Actividad', politicas: 'Políticas' },
+  abas: { agentes: 'Agentes', conhecimento: 'Conocimiento', playbooks: 'Manuales de revisión', atividade: 'Actividad', politicas: 'Políticas' },
 
   /* ─────────────── Central ─────────────── */
   central: {
@@ -107,7 +107,7 @@ export const es: Textos = {
     salvarAlteracoes: 'Guardar cambios',
     abas: {
       essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Conocimiento',
-      respostas: 'Plantillas de respuesta', acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento',
+      acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento',
     } as Record<string, string>,
     cancelar: 'Cancelar',
     criar: 'Crear agente',
@@ -262,21 +262,6 @@ export const es: Textos = {
     vazio: 'El workspace aún no tiene conocimiento. Suba un archivo o escriba un texto que todos los agentes deban consultar.',
   },
 
-  respostasDoAgente: {
-    titulo: 'Plantillas de respuesta del agente',
-    texto: 'Bloques de texto aprobados. El agente elige el bloque según el "cuándo usar", completa los campos y no reescribe el resto.',
-    vincular: 'Vincular plantilla',
-    novo: 'Nueva plantilla de respuesta',
-    desvincular: 'Desvincular',
-    editar: 'Editar',
-    campos: (n: number) => `${n} ${plural(n, 'campo', 'campos')}`,
-    usos: (n: number) => `${num(n)} ${plural(n, 'uso', 'usos')} en 30 días`,
-    vazio: 'Ninguna plantilla de respuesta vinculada. El agente redacta con sus propias palabras.',
-    regra: 'Usar solo las plantillas vinculadas',
-    regraAjuda: 'Sin plantilla para el caso, el agente informa que no hay respuesta aprobada y solicita el texto al analista.',
-    vinculados: (n: number) => `${n} ${plural(n, 'vinculada', 'vinculadas')}`,
-  },
-
   personalizacao: {
     icone: 'Ícono',
     semIcone: 'Sin ícono',
@@ -413,54 +398,15 @@ export const es: Textos = {
 
   minuta: {
     titulo: 'Borrador armado',
-    bloco: (cod: string, nome: string) => `Plantilla de respuesta ${cod}: ${nome}`,
+    fonte: (doc: string) => `Respuesta tomada de ${doc}`,
     legenda: 'Los campos resaltados fueron completados por el agente. Haga clic para corregir.',
     origem: { oficio: 'Tomado del oficio', analista: 'Informado por el analista', sistema: 'Del sistema' } as Record<string, string>,
     faltando: (n: number) => `${n} ${plural(n, 'campo sin valor', 'campos sin valor')}`,
     copiar: 'Copiar borrador',
     copiada: 'Borrador copiado.',
     copiarComFalta: 'Complete los campos sin valor antes de copiar.',
-    textoFixo: 'Texto de la plantilla, sin cambios',
     editarCampo: (c: string) => `Corregir ${c}`,
     alterado: 'Corregido por usted',
-  },
-
-  /* ─────────────── Biblioteca ─────────────── */
-  biblioteca: {
-    titulo: 'Plantillas de respuesta',
-    subtitulo: 'Textos aprobados con campos. Los agentes vinculados completan los campos y no cambian el resto.',
-    novo: 'Nueva plantilla',
-    buscar: 'Buscar por código, nombre o texto...',
-    colunas: { codigo: 'Código', nome: 'Nombre', quandoUsar: 'Cuándo usar', campos: 'Campos', agentes: 'Agentes', usos: 'Usos en 30 días', status: 'Estado', atualizado: 'Actualizado' },
-    status: { aprovado: 'Aprobada', rascunho: 'Borrador' } as Record<string, string>,
-    nenhumAgente: 'Ninguno',
-    editorTitulo: 'Plantilla de respuesta',
-    codigo: 'Código',
-    codigoAjuda: 'Corto, para que el analista elija rápido.',
-    nome: 'Nombre',
-    quandoUsar: 'Cuándo usar',
-    quandoUsarAjuda: 'El agente lee esta frase para elegir la plantilla. Sea específico.',
-    texto: 'Texto de la plantilla',
-    textoAjuda: 'Escriba {{ para insertar un campo. El texto fuera de los campos pasa al borrador sin cambios.',
-    inserirCampo: 'Insertar campo',
-    novoCampo: 'Campo nuevo',
-    camposTitulo: 'Campos',
-    camposTexto: 'Salen del texto. Indique el tipo y de dónde toma el agente cada valor.',
-    tipo: 'Tipo',
-    tipos: { texto: 'Texto', numero: 'Número', moeda: 'Moneda', data: 'Fecha', documento: 'CPF o CNPJ', processo: 'Número de proceso' } as Record<string, string>,
-    origemCol: 'De dónde viene',
-    obrigatorio: 'Obligatorio',
-    exemplo: 'Ejemplo',
-    previa: 'Vista previa',
-    previaAjuda: 'Con los valores de ejemplo.',
-    agentesVinculados: 'Agentes que la usan',
-    salvar: 'Guardar',
-    aprovar: 'Guardar y aprobar',
-    salvo: 'Plantilla de respuesta guardada.',
-    aprovado: 'Plantilla aprobada. Los agentes vinculados ya pueden usarla.',
-    campoSemUso: (c: string) => `El campo {{${c}}} no aparece en el texto.`,
-    campoNovo: (c: string) => `Campo nuevo: {{${c}}}. Defina el tipo y el origen.`,
-    vazio: 'Aún no hay plantillas de respuesta.',
   },
 
   /* ─────────────── Playbooks ─────────────── */
@@ -605,7 +551,6 @@ export const es: Textos = {
       chat: 'Chat con confirmación',
       minuta: 'Borrador armado',
       fixo: 'Modelo fijo en el chat',
-      respostas: 'Plantillas de respuesta',
     } as Record<string, string>,
     porTras: 'Detrás de escena',
     cartao: 'Tarjeta',

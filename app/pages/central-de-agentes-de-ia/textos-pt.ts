@@ -32,7 +32,7 @@ export const pt = {
   workspace: 'Operações Jurídicas',
 
   /* ─────────────── Abas do topo ─────────────── */
-  abas: { agentes: 'Agentes', conhecimento: 'Conhecimento', respostas: 'Modelos de resposta', playbooks: 'Manuais de revisão', atividade: 'Atividade', politicas: 'Políticas' },
+  abas: { agentes: 'Agentes', conhecimento: 'Conhecimento', playbooks: 'Manuais de revisão', atividade: 'Atividade', politicas: 'Políticas' },
 
   /* ─────────────── Central ─────────────── */
   central: {
@@ -112,7 +112,7 @@ export const pt = {
     salvarAlteracoes: 'Salvar alterações',
     abas: {
       essencial: 'Essencial', personalizacao: 'Personalização', ferramentas: 'Ferramentas', conhecimento: 'Conhecimento',
-      respostas: 'Modelos de resposta', acesso: 'Acesso', testar: 'Testar', desempenho: 'Desempenho',
+      acesso: 'Acesso', testar: 'Testar', desempenho: 'Desempenho',
     } as Record<string, string>,
     cancelar: 'Cancelar',
     criar: 'Criar agente',
@@ -267,21 +267,6 @@ export const pt = {
     vazio: 'O workspace ainda não tem conhecimento. Envie um arquivo ou escreva um texto que todos os agentes devem consultar.',
   },
 
-  respostasDoAgente: {
-    titulo: 'Modelos de resposta do agente',
-    texto: 'Blocos de texto aprovados. O agente escolhe o bloco pelo "quando usar", preenche os campos e não reescreve o resto.',
-    vincular: 'Vincular modelo',
-    novo: 'Novo modelo de resposta',
-    desvincular: 'Desvincular',
-    editar: 'Editar',
-    campos: (n: number) => `${n} ${plural(n, 'campo', 'campos')}`,
-    usos: (n: number) => `${num(n)} ${plural(n, 'uso', 'usos')} em 30 dias`,
-    vazio: 'Nenhum modelo de resposta vinculado. O agente redige com as próprias palavras.',
-    regra: 'Só usar os modelos vinculados',
-    regraAjuda: 'Sem modelo para o caso, o agente diz que não há resposta aprovada e pede o texto ao analista.',
-    vinculados: (n: number) => `${n} ${plural(n, 'vinculado', 'vinculados')}`,
-  },
-
   personalizacao: {
     icone: 'Ícone',
     semIcone: 'Sem ícone',
@@ -418,54 +403,15 @@ export const pt = {
 
   minuta: {
     titulo: 'Minuta montada',
-    bloco: (cod: string, nome: string) => `Modelo de resposta ${cod}: ${nome}`,
+    fonte: (doc: string) => `Resposta tirada de ${doc}`,
     legenda: 'Os campos destacados foram preenchidos pelo agente. Clique para corrigir.',
     origem: { oficio: 'Tirado do ofício', analista: 'Informado pelo analista', sistema: 'Do sistema' } as Record<string, string>,
     faltando: (n: number) => `${n} ${plural(n, 'campo sem valor', 'campos sem valor')}`,
     copiar: 'Copiar minuta',
     copiada: 'Minuta copiada.',
     copiarComFalta: 'Preencha os campos sem valor antes de copiar.',
-    textoFixo: 'Texto do modelo, sem mudança',
     editarCampo: (c: string) => `Corrigir ${c}`,
     alterado: 'Corrigido por você',
-  },
-
-  /* ─────────────── Biblioteca ─────────────── */
-  biblioteca: {
-    titulo: 'Modelos de resposta',
-    subtitulo: 'Textos aprovados com campos. Os agentes vinculados preenchem os campos e não mudam o resto.',
-    novo: 'Novo modelo',
-    buscar: 'Buscar por código, nome ou texto...',
-    colunas: { codigo: 'Código', nome: 'Nome', quandoUsar: 'Quando usar', campos: 'Campos', agentes: 'Agentes', usos: 'Usos em 30 dias', status: 'Status', atualizado: 'Atualizado' },
-    status: { aprovado: 'Aprovado', rascunho: 'Rascunho' } as Record<string, string>,
-    nenhumAgente: 'Nenhum',
-    editorTitulo: 'Modelo de resposta',
-    codigo: 'Código',
-    codigoAjuda: 'Curto, para o analista escolher rápido.',
-    nome: 'Nome',
-    quandoUsar: 'Quando usar',
-    quandoUsarAjuda: 'O agente lê esta frase para escolher o modelo. Seja específico.',
-    texto: 'Texto do modelo',
-    textoAjuda: 'Escreva {{ para inserir um campo. O texto fora dos campos vai à minuta sem mudança.',
-    inserirCampo: 'Inserir campo',
-    novoCampo: 'Campo novo',
-    camposTitulo: 'Campos',
-    camposTexto: 'Saem do texto. Diga o tipo e de onde o agente tira cada valor.',
-    tipo: 'Tipo',
-    tipos: { texto: 'Texto', numero: 'Número', moeda: 'Moeda', data: 'Data', documento: 'CPF ou CNPJ', processo: 'Número de processo' } as Record<string, string>,
-    origemCol: 'De onde vem',
-    obrigatorio: 'Obrigatório',
-    exemplo: 'Exemplo',
-    previa: 'Pré-visualização',
-    previaAjuda: 'Com os valores de exemplo.',
-    agentesVinculados: 'Agentes que usam',
-    salvar: 'Salvar',
-    aprovar: 'Salvar e aprovar',
-    salvo: 'Modelo de resposta salvo.',
-    aprovado: 'Modelo aprovado. Os agentes vinculados já podem usar.',
-    campoSemUso: (c: string) => `O campo {{${c}}} não aparece no texto.`,
-    campoNovo: (c: string) => `Campo novo: {{${c}}}. Defina o tipo e a origem.`,
-    vazio: 'Nenhum modelo de resposta ainda.',
   },
 
   /* ─────────────── Playbooks ─────────────── */
@@ -610,7 +556,6 @@ export const pt = {
       chat: 'Chat com confirmação',
       minuta: 'Minuta montada',
       fixo: 'Modelo fixo no chat',
-      respostas: 'Modelos de resposta',
     } as Record<string, string>,
     porTras: 'Por trás',
     cartao: 'Cartão',

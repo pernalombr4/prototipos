@@ -1,22 +1,20 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (demanda 5): a minuta que o agente monta com um modelo de resposta.
+ * PROPOSTA (demanda 5): a minuta que o agente monta com uma resposta do
+ * documento de respostas prontas, fixado no conhecimento.
  *
- * O texto do modelo vai sem mudança; só os campos variam. Cada campo
+ * O texto da resposta vai sem mudança; só os campos variam. Cada campo
  * preenchido aparece destacado e abre um campo para corrigir. Campo sem valor
  * fica em vermelho e trava o "Copiar minuta" até ser preenchido.
  */
 import type { Textos } from './textos'
 import type { Parte } from './conversa'
-import { useBlocos } from './estado'
 
 type Minuta = Extract<Parte, { tipo: 'minuta' }>
 
 const props = defineProps<{ t: Textos, parte: Minuta }>()
-const blocos = useBlocos()
 const toast = useToast()
 
-const bloco = computed(() => blocos.value.find(b => b.id === props.parte.bloco)!)
 const m = computed(() => props.t.minuta)
 
 const pedacos = computed(() => {
@@ -24,7 +22,7 @@ const pedacos = computed(() => {
   const re = /\{\{(\w+)\}\}/g
   let ultimo = 0
   let r: RegExpExecArray | null
-  const s = bloco.value.texto
+  const s = props.parte.texto
   while ((r = re.exec(s))) {
     if (r.index > ultimo) out.push({ tipo: 'texto', valor: s.slice(ultimo, r.index) })
     out.push({ tipo: 'campo', valor: r[1]! })
@@ -35,8 +33,8 @@ const pedacos = computed(() => {
 })
 
 const marcador = (k: string) => `{{${k}}}`
-const campo = (chave: string) => bloco.value.campos.find(c => c.chave === chave)
-const faltando = computed(() => [...new Set(bloco.value.campos.filter(c => c.obrigatorio && !props.parte.valores[c.chave]?.trim()).map(c => c.chave))])
+const campo = (chave: string) => props.parte.campos.find(c => c.chave === chave)
+const faltando = computed(() => [...new Set(props.parte.campos.filter(c => c.obrigatorio && !props.parte.valores[c.chave]?.trim()).map(c => c.chave))])
 
 const editandoCampo = ref<string | null>(null)
 const valorEditado = ref('')
@@ -54,7 +52,7 @@ function salvar() {
   editandoCampo.value = null
 }
 
-const textoFinal = computed(() => bloco.value.texto.replace(/\{\{(\w+)\}\}/g, (_, k) => props.parte.valores[k] ?? ''))
+const textoFinal = computed(() => props.parte.texto.replace(/\{\{(\w+)\}\}/g, (_, k) => props.parte.valores[k] ?? ''))
 const copiada = ref(false)
 async function copiar() {
   try { await navigator.clipboard.writeText(textoFinal.value) }
@@ -70,7 +68,7 @@ async function copiar() {
     <div class="flex flex-wrap items-center gap-2 border-b border-default bg-elevated/50 px-3 py-2">
       <UIcon name="i-lucide-file-text" class="size-4 text-primary" />
       <span class="text-sm font-medium text-highlighted">{{ m.titulo }}</span>
-      <UBadge :label="m.bloco(bloco.codigo, bloco.nome)" color="primary" variant="soft" size="sm" class="max-w-full truncate" />
+      <UBadge :label="m.fonte(parte.fonte)" icon="i-lucide-pin" color="primary" variant="soft" size="sm" class="max-w-full truncate" />
     </div>
 
     <div class="max-h-80 overflow-y-auto px-4 py-3 font-serif text-[13px] leading-relaxed text-default">
@@ -96,11 +94,11 @@ async function copiar() {
             <template #content>
               <form class="w-72 space-y-2 p-3" @submit.prevent="salvar">
                 <p class="text-xs font-medium text-highlighted">{{ m.editarCampo(p.valor) }}</p>
-                <p v-if="campo(p.valor)" class="text-xs text-muted">{{ m.origem[campo(p.valor)!.origem] }} · {{ t.biblioteca.tipos[campo(p.valor)!.tipo] }}</p>
-                <UInput v-model="valorEditado" autofocus class="w-full" size="sm" :placeholder="campo(p.valor)?.exemplo" />
+                <p v-if="campo(p.valor)" class="text-xs text-muted">{{ m.origem[campo(p.valor)!.origem] }}</p>
+                <UInput v-model="valorEditado" autofocus class="w-full" size="sm" />
                 <div class="flex justify-end gap-2">
                   <UButton :label="t.editor.cancelar" color="neutral" variant="ghost" size="xs" @click="editandoCampo = null" />
-                  <UButton type="submit" :label="t.biblioteca.salvar" size="xs" />
+                  <UButton type="submit" :label="t.editor.salvar" size="xs" />
                 </div>
               </form>
             </template>

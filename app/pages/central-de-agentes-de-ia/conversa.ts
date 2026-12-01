@@ -14,8 +14,19 @@ export type Parte =
   | { tipo: 'leitura', ferramenta: string, resumo: string }
   /** ferramenta que pede confirmação: o cartão */
   | { tipo: 'confirmacao', ferramenta: string, campos: { chave: string, valor: string, longo?: boolean }[], estado: EstadoDoCartao, lote?: string[], sempre?: boolean, simulado?: boolean, hora?: string }
-  /** a minuta montada com um modelo de resposta */
-  | { tipo: 'minuta', bloco: string, valores: Record<string, string>, alterados: string[] }
+  /**
+   * a minuta montada com uma resposta do documento de respostas prontas,
+   * fixado no conhecimento: o texto vai sem mudança; os campos são o que o
+   * agente preencheu
+   */
+  | { tipo: 'minuta', fonte: string, texto: string, campos: CampoDaMinuta[], valores: Record<string, string>, alterados: string[] }
+
+/** O que o agente preencheu na minuta e de onde tirou. */
+export interface CampoDaMinuta {
+  chave: string
+  origem: 'oficio' | 'analista' | 'sistema'
+  obrigatorio: boolean
+}
 
 export interface Mensagem {
   id: string
@@ -29,6 +40,19 @@ let n = 0
 export const idDaMensagem = () => `m${++n}-${Date.now() % 10000}`
 
 const OFICIO = 'Ofício 4471-2026, 3ª Vara Cível de Campinas.pdf'
+
+/* A resposta S1 do documento de respostas prontas (fictício), fixado no conhecimento do agente. */
+const RESPOSTAS_PRONTAS = 'Respostas prontas a ofícios v7.pdf'
+const RESPOSTA_S1 = 'EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA {{vara}} DA COMARCA DE {{comarca}}\n\nProcesso nº {{processo}}\nExequente: {{exequente}}\nExecutado: {{executado}}\n\n'
+  + 'AURORA PAGAMENTOS S.A., em atenção ao ofício expedido nos autos em epígrafe, informa que localizou a conta de titularidade de {{executado}}, inscrita sob o documento {{documento}}, identificada pelo código {{id_cliente}}.\n\n'
+  + 'Em cumprimento à ordem, foi bloqueado o valor de {{valor_bloqueado}}, correspondente ao saldo disponível de {{saldo}} na data do recebimento, observado o limite de {{limite}} determinado por Vossa Excelência.\n\n'
+  + 'O valor permanece bloqueado à disposição deste Juízo até nova determinação.\n\n{{cidade}}, {{data}}.\n\nAURORA PAGAMENTOS S.A.\n{{responsavel}}'
+const campo = (chave: string, origem: CampoDaMinuta['origem']): CampoDaMinuta => ({ chave, origem, obrigatorio: true })
+const CAMPOS_S1: CampoDaMinuta[] = [
+  ...['vara', 'comarca', 'processo', 'exequente', 'executado', 'documento', 'limite'].map(k => campo(k, 'oficio')),
+  ...['id_cliente', 'saldo', 'valor_bloqueado'].map(k => campo(k, 'analista')),
+  ...['cidade', 'data', 'responsavel'].map(k => campo(k, 'sistema')),
+]
 
 const email = (estado: EstadoDoCartao): Parte => ({
   tipo: 'confirmacao',
@@ -109,7 +133,7 @@ export function roteiroDeMinuta(modelo: string): Mensagem[] {
       modelo,
       partes: [
         { tipo: 'leitura', ferramenta: 'readFile', resumo: OFICIO },
-        { tipo: 'texto', texto: 'O ofício pede o bloqueio de saldo de **Café Serra Alta Comércio de Alimentos Ltda.**, documento 12.345.678/0001-90, até R$ 50.000,00.\n\nPesquise o documento e me diga o que encontrou:\n- **Sem cadastro:** modelo S3\n- **Conta com saldo bloqueado:** modelo S1 (preciso do código do cliente, do saldo e do valor bloqueado)\n- **Conta sem saldo:** modelo S4\n- **Conta encerrada:** modelo S5' },
+        { tipo: 'texto', texto: 'O ofício pede o bloqueio de saldo de **Café Serra Alta Comércio de Alimentos Ltda.**, documento 12.345.678/0001-90, até R$ 50.000,00.\n\nPesquise o documento e me diga o que encontrou. As respostas possíveis, do documento de respostas prontas:\n- **Sem cadastro:** S3\n- **Conta com saldo bloqueado:** S1 (preciso do código do cliente, do saldo e do valor bloqueado)\n- **Conta sem saldo:** S4\n- **Conta encerrada:** S5' },
       ],
     },
     { id: 'n3', papel: 'user', partes: [{ tipo: 'texto', texto: 'tem conta 884201377 saldo 1250, bloqueei 375' }] },
@@ -118,10 +142,12 @@ export function roteiroDeMinuta(modelo: string): Mensagem[] {
       papel: 'assistant',
       modelo,
       partes: [
-        { tipo: 'texto', texto: 'Montei a minuta com o modelo S1. O ofício não informa a data limite do bloqueio, então o campo ficou sem valor.' },
+        { tipo: 'texto', texto: 'Montei a minuta com a resposta S1. O ofício não informa a data limite do bloqueio, então o campo ficou sem valor.' },
         {
           tipo: 'minuta',
-          bloco: 'b1',
+          fonte: RESPOSTAS_PRONTAS,
+          texto: RESPOSTA_S1,
+          campos: CAMPOS_S1,
           alterados: [],
           valores: {
             vara: '3ª Vara Cível',

@@ -2,16 +2,16 @@
  * O estado do protótipo, em memória. Recarregar a página volta tudo ao começo.
  *
  * Um `useState` por assunto, para os componentes da pasta dividirem o mesmo
- * dado sem passar tudo por props: a lista de agentes, a biblioteca de modelos
- * de resposta, os arquivos, as políticas e o que está aberto na tela.
+ * dado sem passar tudo por props: a lista de agentes, os manuais de
+ * revisão, os arquivos, as políticas e o que está aberto na tela.
  */
-import { agentes as agentesIniciais, arquivos as arquivosIniciais, blocos as blocosIniciais, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
+import { agentes as agentesIniciais, arquivos as arquivosIniciais, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
 import { modeloPorId, modelos } from './catalogo'
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
-export type AbaDoTopo = 'agentes' | 'conhecimento' | 'respostas' | 'playbooks' | 'atividade' | 'politicas'
-export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'respostas' | 'acesso' | 'testar' | 'desempenho'
+export type AbaDoTopo = 'agentes' | 'conhecimento' | 'playbooks' | 'atividade' | 'politicas'
+export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'acesso' | 'testar' | 'desempenho'
 export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancelado' | 'erro'
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
@@ -26,10 +26,6 @@ export interface Politicas {
 
 export function useAgentes() {
   return useState<Agente[]>('cda-agentes', () => copia(agentesIniciais))
-}
-
-export function useBlocos() {
-  return useState('cda-blocos', () => copia(blocosIniciais))
 }
 
 export function useManuais() {
@@ -136,7 +132,6 @@ export function agenteVazio(dono: number): Agente {
     ferramentas: {},
     arquivos: [],
     usarDoWorkspace: true,
-    blocos: [],
     acesso: 'todos',
     acessoAlvos: [],
     editores: [dono],
