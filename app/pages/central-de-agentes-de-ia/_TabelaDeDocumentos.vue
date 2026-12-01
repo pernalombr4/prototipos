@@ -63,7 +63,7 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
               </div>
             </div>
           </td>
-          <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{{ k.tokens(d.tokens) }}</td>
+          <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{{ k.tamanhoArquivo(d.tamanho) }}</td>
           <td class="whitespace-nowrap px-3 py-2.5">
             <UBadge v-if="compacta" :label="d.fixado ? k.leituraFixado : k.leituraAuto" :icon="d.fixado ? 'i-lucide-pin' : undefined" :color="d.fixado ? 'primary' : 'neutral'" variant="soft" size="sm" />
             <UButton

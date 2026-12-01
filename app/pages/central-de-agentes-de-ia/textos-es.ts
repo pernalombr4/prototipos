@@ -7,6 +7,9 @@ import { nomesDasFerramentas } from './textos-ferramentas'
 
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios)
 const num = (n: number) => n.toLocaleString('es')
+const tamanhoDoArquivo = (kb: number) => kb >= 1024
+  ? `${(kb / 1024).toLocaleString('es', { maximumFractionDigits: 1 })} MB`
+  : `${Math.max(1, Math.round(kb)).toLocaleString('es')} KB`
 
 export const es: Textos = {
   locale: 'es',
@@ -202,7 +205,7 @@ export const es: Textos = {
     texto: 'Lo que el agente consulta para responder. Lo que cabe en la capacidad se lee completo en cada conversación; por encima de eso, el agente busca los fragmentos de cada pregunta.',
     capacidade: (pct: number) => `${pct}% de la capacidad usada`,
     capacidadeAjuda: (modelo: string, limite: number) => `Capacidad medida en el modelo permitido más pequeño, ${modelo}: ${limite} mil tokens. La otra mitad del contexto queda para la conversación.`,
-    total: (n: number, tokens: number) => `${n} ${plural(n, 'documento', 'documentos')} · ${num(tokens)} mil tokens`,
+    total: (n: number, kb: number) => `${n} ${plural(n, 'documento', 'documentos')} · ${tamanhoDoArquivo(kb)}`,
     modoInteiro: 'Lectura completa',
     modoInteiroTexto: 'Todo cabe en la capacidad. El agente lee todos los documentos en cada conversación.',
     modoTrechos: 'Búsqueda por fragmentos',
@@ -239,7 +242,7 @@ export const es: Textos = {
     colunas: { nome: 'Documento', tamanho: 'Tamaño', leitura: 'Lectura', enviado: 'Subido el', por: 'Por', acoes: 'Acciones' },
     leituraFixado: 'Siempre completo',
     leituraAuto: 'Automática',
-    tokens: (n: number) => `${num(n)} mil tokens`,
+    tamanhoArquivo: tamanhoDoArquivo,
     versao: (v: number) => `versión ${v}`,
     paginas: (n: number) => `${n} ${plural(n, 'página', 'páginas')}`,
     substituir: 'Reemplazar por una versión nueva',

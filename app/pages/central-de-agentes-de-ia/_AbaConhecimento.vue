@@ -68,7 +68,7 @@ function abrirDoWorkspace() {
       </div>
       <UProgress :model-value="Math.min(saber.pct, 100)" :color="saber.modo === 'inteiro' ? 'primary' : 'warning'" size="sm" />
       <p class="mt-2 text-sm text-default" aria-live="polite">{{ saber.modo === 'inteiro' ? k.modoInteiroTexto : k.modoTrechosTexto }}</p>
-      <p class="mt-1 text-xs text-muted">{{ k.total(saber.todos.length, saber.total) }} · {{ k.capacidadeAjuda(saber.menorModelo, saber.limite) }}</p>
+      <p class="mt-1 text-xs text-muted">{{ k.total(saber.todos.length, saber.todos.reduce((s, d) => s + d.tamanho, 0)) }} · {{ k.capacidadeAjuda(saber.menorModelo, saber.limite) }}</p>
     </div>
 
     <UAlert

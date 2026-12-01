@@ -7,6 +7,9 @@ import { nomesDasFerramentas } from './textos-ferramentas'
 
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios)
 const num = (n: number) => n.toLocaleString('en-US')
+const tamanhoDoArquivo = (kb: number) => kb >= 1024
+  ? `${(kb / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} MB`
+  : `${Math.max(1, Math.round(kb)).toLocaleString('en-US')} KB`
 
 export const en: Textos = {
   locale: 'en',
@@ -202,7 +205,7 @@ export const en: Textos = {
     texto: 'What the agent consults to answer. Whatever fits in the capacity is read in full in every conversation; beyond that, the agent searches for the passages relevant to each question.',
     capacidade: (pct: number) => `${pct}% of capacity used`,
     capacidadeAjuda: (modelo: string, limite: number) => `Capacity measured on the smallest allowed model, ${modelo}: ${limite}K tokens. The other half of the context is reserved for the conversation.`,
-    total: (n: number, tokens: number) => `${n} ${plural(n, 'document', 'documents')} · ${num(tokens)}K tokens`,
+    total: (n: number, kb: number) => `${n} ${plural(n, 'document', 'documents')} · ${tamanhoDoArquivo(kb)}`,
     modoInteiro: 'Read in full',
     modoInteiroTexto: 'Everything fits in the capacity. The agent reads all documents in every conversation.',
     modoTrechos: 'Passage search',
@@ -239,7 +242,7 @@ export const en: Textos = {
     colunas: { nome: 'Document', tamanho: 'Size', leitura: 'Reading', enviado: 'Uploaded on', por: 'By', acoes: 'Actions' },
     leituraFixado: 'Always in full',
     leituraAuto: 'Automatic',
-    tokens: (n: number) => `${num(n)}K tokens`,
+    tamanhoArquivo: tamanhoDoArquivo,
     versao: (v: number) => `version ${v}`,
     paginas: (n: number) => `${n} ${plural(n, 'page', 'pages')}`,
     substituir: 'Replace with new version',

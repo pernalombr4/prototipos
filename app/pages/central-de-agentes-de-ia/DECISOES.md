@@ -6,24 +6,27 @@
   - "nessa tela os dois botoes de texto ou arquivo devem estar dentro da propria area de arrastar arquivo, como é em outros sistemas. isso tambem vale pro mesmo campo no form de criaçao/ediçao do agente"
   - "esse topo da tela de agenets de ia ta um pouco diferente do padrao do enspace. olhe as telas de relatorios, dashboard de tarefas, logs, credenciais e webhooks. [...] o posicionamento e estilo dos filtros... tudo deve ser mais similar ao modelo geral que ta sendo usado, mantendo o design system e usando /nuxt-ui sempre."
   - "o botao de atualizar dentro da tela de agentes pode ser deletado. ja tem botao de atualizar no header do enspace."
+  - "o tamanho dos arquivos continua em token dentro do form de criaçao ou ediçao de agentes. ta errado isso. tem que ser tamanho normal de arquivo"
 - **Fronteira:** muda o topo das abas Agentes, Conhecimento, Manuais de revisão, Atividade e Políticas e a área de enviar documento; não muda o conteúdo das listas, o cadastro do agente nem a casca.
-- **Prints:** `evidencias/proposta-08` a `proposta-10`; develop em `develop-13` e `develop-14` (BRIEFING, "Rodada 4").
+- **Prints:** `evidencias/proposta-08` a `proposta-11`; develop em `develop-13` e `develop-14` (BRIEFING, "Rodada 4").
 
 ### O que mudou
 
 | Onde | Antes | Agora |
 |---|---|---|
 | Agentes | Título grande, descrição, "Atualizar", busca larga, origem em botões cheios e ordem em caixa | A faixa das listas: busca pequena, Origem e Ordenar discretos, "Criar Novo Agente" pequeno à direita. Sem título e sem "Atualizar". |
-| Conhecimento do workspace | Título, descrição, botões acima da área | A faixa com busca e, à direita, documentos, tokens e quantos agentes usam. A descrição vai para as notas embaixo. |
+| Conhecimento do workspace | Título, descrição, botões acima da área | A faixa com busca e, à direita, documentos, tamanho somado e quantos agentes usam. A descrição vai para as notas embaixo. |
 | Manuais de revisão | Título, descrição, "Novo manual" grande | A faixa com busca, Categoria e "Novo manual" pequeno; a descrição vai para a nota embaixo. |
 | Atividade | Título, descrição, "Exportar" com texto, filtros em caixas | A faixa com Agente e Resultado discretos; à direita, o total e exportar só com ícone, como nos Logs. A descrição vai para a nota embaixo. |
 | Políticas | Título grande | Título pequeno com descrição, como em Webhooks: é formulário, não lista. |
 | Enviar documento (workspace e agente) | "Escrever texto" e "Enviar arquivo" acima da área | Os 2 botões dentro da área de soltar. |
+| Coluna Tamanho e total (workspace e agente) | Em tokens ("12 mil tokens") | Em KB e MB, como o arquivo aparece no computador ("412 KB", "1,3 MB"). |
 
 ### Decisões de forma
 
 - **A faixa vira componente** (`_BarraDaLista.vue`), copiada do develop e medida nele: quem mudar o padrão muda num lugar só.
 - **A área de soltar é o `UFileUpload` do Nuxt UI**, variante área, com os botões no slot `actions` e `interactive` desligado: clicar na área não abre a janela de arquivo, e cada botão faz só o que diz.
+- **Tamanho em KB e MB; capacidade em tokens.** O tamanho é do arquivo, e a pessoa o reconhece. A capacidade do conhecimento continua em tokens, porque descreve o contexto do modelo, que se mede assim.
 - **Filtro em `USelect` ghost**, que fica com a cara do filtro "Todo o período" e mostra a escolha atual no próprio botão.
 
 ### CSS próprio

@@ -27,7 +27,7 @@ const filtrados = computed(() => {
   const b = busca.value.trim().toLowerCase()
   return b ? doWorkspace.value.filter(d => d.nome.toLowerCase().includes(b)) : doWorkspace.value
 })
-const tokens = computed(() => doWorkspace.value.reduce((s, d) => s + d.tokens, 0))
+const tamanho = computed(() => doWorkspace.value.reduce((s, d) => s + d.tamanho, 0))
 const usam = computed(() => agentes.value.filter(a => a.source === 'workspace' && a.usarDoWorkspace).length)
 
 const exemplo: ArquivoDeReferencia = {
@@ -49,7 +49,7 @@ function remover(id: string) {
       <UInput v-model="busca" :placeholder="w.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="w.buscar" :disabled="!doWorkspace.length" />
       <template #direita>
         <span class="flex flex-wrap gap-x-3 px-1.5 text-xs text-dimmed">
-          <span>{{ k.total(doWorkspace.length, tokens) }}</span>
+          <span>{{ k.total(doWorkspace.length, tamanho) }}</span>
           <span>{{ w.usadoPor(usam) }}</span>
         </span>
       </template>
