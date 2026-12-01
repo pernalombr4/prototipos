@@ -172,7 +172,7 @@ const acoes = (x: Linha) => [[
                 <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums text-highlighted">{{ duracao(x.registrado) }}</td>
                 <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums text-toned">{{ duracao(x.faturavel) }}</td>
                 <td class="px-2 py-2.5">
-                  <UTooltip :text="x.status === 'alteracoes' && x.motivo ? t.timesheet.motivoDe(aprovador, x.motivo) : t.timesheet.statusSemana[x.status]" :ui="{ content: 'h-auto max-w-72 py-1.5' }">
+                  <UTooltip :text="x.status === 'alteracoes' && x.motivo ? t.timesheet.motivoDe(aprovador, x.motivo) : t.timesheet.statusSemana[x.status]" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
                     <UBadge :label="t.timesheet.statusSemana[x.status]" :icon="iconeDaSemana[x.status]" :color="corDaSemana[x.status]" variant="subtle" size="sm" class="whitespace-nowrap" />
                   </UTooltip>
                 </td>

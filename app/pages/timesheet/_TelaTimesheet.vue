@@ -491,16 +491,16 @@ const configAberta = ref(false)
             </div>
             <div v-show="!diasFechados.includes(g.dia.getTime())" class="overflow-hidden rounded-lg border border-default">
               <div class="overflow-x-auto">
-                <table class="w-full table-fixed text-sm" :class="ts.faseAte('fase3') ? 'min-w-[64rem]' : 'min-w-[56rem]'">
+                <table class="w-full table-fixed text-sm" :class="ts.faseAte('fase3') ? 'min-w-[62rem]' : 'min-w-[52rem]'">
                   <colgroup>
                     <col class="w-11">
-                    <col class="w-[32%]">
+                    <col class="w-[22%]">
                     <col>
                     <col class="w-24">
-                    <col class="w-24">
+                    <col class="w-20">
                     <col class="w-6">
-                    <col class="w-24">
-                    <col class="w-40">
+                    <col class="w-20">
+                    <col class="w-36">
                     <col v-if="ts.faseAte('fase3')" class="w-44">
                   </colgroup>
                   <thead>
@@ -557,7 +557,7 @@ const configAberta = ref(false)
                       <td class="px-4 py-2.5 text-right font-medium tabular-nums text-highlighted">{{ duracao(ts.minutos(l)) }}</td>
                       <!-- PROPOSTA (rodada 10): o status do envio de cada lançamento -->
                       <td v-if="ts.faseAte('fase3')" class="px-3 py-2.5">
-                        <UTooltip :text="dicaDoStatus(l)" :ui="{ content: 'h-auto max-w-72 py-1.5' }">
+                        <UTooltip :text="dicaDoStatus(l)" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
                           <UBadge
                             :label="t.timesheet.statusSemana[ts.statusDoLancamento(l)]"
                             :icon="['enviada', 'aprovada'].includes(ts.statusDoLancamento(l)) ? 'i-lucide-lock' : iconeDoStatus[ts.statusDoLancamento(l)]"

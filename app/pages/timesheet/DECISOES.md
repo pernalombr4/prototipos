@@ -670,3 +670,17 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-meus-envios-escuro.jpg` · `evidencias/proposta-r10-revisao.jpg` · `evidencias/proposta-r10-revisao-escuro.jpg` · `evidencias/proposta-r10-alertas-regras.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg` · `evidencias/proposta-r10-timesheet-escuro.jpg` · `evidencias/proposta-r10-equipe-pessoa.jpg` · `evidencias/proposta-r10-equipe-pessoa-escuro.jpg` · `evidencias/proposta-r10-grade-vazia.jpg` · `evidencias/proposta-r10-registrar-tempo.jpg` · `evidencias/proposta-r10-esqueleto-topo.png` · `evidencias/proposta-r10-topo-meu.jpg` · `evidencias/proposta-r10-topo-meu-escuro.jpg` · `evidencias/proposta-r10-topo-equipe.jpg` · `evidencias/proposta-r10-topo-aprovacoes.jpg` · `evidencias/proposta-r10-topo-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-periodo-grade.jpg` · `evidencias/proposta-r10-periodo-aprovacoes.jpg` · `evidencias/proposta-r10-periodo-aprovacoes-filtrado.jpg` · `evidencias/proposta-r10-campo-da-data.jpg`
+
+## Rodada 11 · 2026-12-01
+
+Correções que os prints dos requisitos mostraram. Nada muda de proposta.
+
+- **Interruptor "Faturável":** o formulário de tempo abre dentro do campo "Tempo registrado" e herdava o id dele, e o nome acessível do interruptor virava "Tempo registrado Novo". O formulário agora corta essa herança, e cada controle tem o próprio nome.
+- **Dica do total do dia na grade:** dizia "0m de 8h" enquanto o cabeçalho dizia "0h". A dica usa o mesmo texto do cabeçalho.
+- **Lançamentos na Fase 3:** a coluna Descrição encolhia até sumir, e os cabeçalhos Descrição e Faturável se sobrepunham. As larguras das colunas foram refeitas, e a coluna Envio cabe sem rolagem em 1280 px.
+- **Grade de outra pessoa (RF413):** o play aparecia na grade de outra pessoa. Agora o play só aparece na grade de quem está usando, e a linha com o timer de outra pessoa mostra o marcador "Rodando agora". O RF413 ganhou print.
+- **Dicas longas:** a dica do status em Meus envios, a do lançamento na grade e a do status na lista de lançamentos cortavam o texto em 1 linha. Agora quebram em mais linhas.
+
+### CSS próprio
+
+Nenhum.

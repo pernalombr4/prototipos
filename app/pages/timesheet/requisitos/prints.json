@@ -4296,7 +4296,18 @@
       }
     },
     "RF413": {
-      "sem": "o protótipo mostra o play na grade de outra pessoa; o requisito segue a regra de que o timer é de quem o inicia"
+      "cena": "e4Equipe",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Débora Lins"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Rodando agora"
     },
     "RF450": {
       "cena": "e5Timesheet",

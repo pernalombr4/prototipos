@@ -16,6 +16,7 @@
 import type { Lancamento } from './mocks'
 import { pessoas } from './mocks'
 import { EU, useTimesheet } from './estado'
+import { formFieldInjectionKey, inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import NovaTarefa from './_NovaTarefa.vue'
 import { dataDe, duracao, lerDuracao, minutosEntre, paraInputData, paraInputHora, relogio } from './tempo'
 
@@ -31,6 +32,10 @@ const props = defineProps<{
 const emit = defineEmits<{ salvo: [], cancelar: [], iniciado: [] }>()
 
 const ts = useTimesheet()
+// O formulário abre dentro do campo "Tempo registrado" do painel da tarefa. Sem isto, cada
+// controle daqui herda o id do campo e o rótulo "Tempo registrado Novo" vira o nome deles.
+provide(formFieldInjectionKey, undefined)
+provide(inputIdInjectionKey, undefined)
 const { t } = ts
 const noTopo = computed(() => props.tarefa === undefined)
 

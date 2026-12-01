@@ -42,7 +42,7 @@
  * de cada coluna mostra o status dos lançamentos dela. Na revisão, a grade
  * mostra só o lote do envio (prop `lote`).
  */
-import { iconeDoStatus, textoDoStatus, useTimesheet } from './estado'
+import { EU, iconeDoStatus, textoDoStatus, useTimesheet } from './estado'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
 import NovaTarefa from './_NovaTarefa.vue'
 import type { Coluna } from './tempo'
@@ -255,7 +255,8 @@ const acoesDaLinha = (tarefa: number) => {
 }
 
 /* ---------- play da linha (o botão redondo do ClickUp) ---------- */
-const podeTimer = (tarefa: number) => !travada.value && porDia.value && ts.podeRegistrarNa(tarefa === SEM ? null : ts.tarefaPorId(tarefa))
+// O timer é de quem o inicia: na grade de outra pessoa não há play.
+const podeTimer = (tarefa: number) => props.quem === EU && !travada.value && porDia.value && ts.podeRegistrarNa(tarefa === SEM ? null : ts.tarefaPorId(tarefa))
 function alternarTimer(tarefa: number) {
   if (rodandoNa(tarefa)) ts.parar(props.quem)
   else ts.iniciar(tarefa === SEM ? null : tarefa, { quem: props.quem })
@@ -363,7 +364,7 @@ function local(tarefa: number) {
                     />
                   </button>
                 </UTooltip>
-                <UTooltip :text="metaDe(d) ? t.timesheet.deMeta(duracao(totalDoDia(d)), duracao(metaDe(d))) : t.timesheet.semMeta">
+                <UTooltip :text="metaDe(d) ? t.timesheet.deMeta(totalDoDia(d) ? duracao(totalDoDia(d)) : '0h', duracao(metaDe(d))) : t.timesheet.semMeta">
                   <span class="mt-0.5 block">
                     <span class="block text-sm tabular-nums" :class="totalDoDia(d) ? 'font-medium text-highlighted' : 'text-muted'">{{ totalDoDia(d) ? duracao(totalDoDia(d)) : '0h' }}</span>
                     <UProgress
@@ -440,7 +441,10 @@ function local(tarefa: number) {
                         @click="alternarTimer(tarefa)"
                       />
                     </UTooltip>
-                    <span v-else-if="rodandoNa(tarefa)" class="size-1.5 shrink-0 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" :aria-label="t.timesheet.rodandoAgora" />
+                    <UBadge v-else-if="rodandoNa(tarefa)" color="primary" variant="subtle" size="sm" class="shrink-0 gap-1.5">
+                      <span class="size-1.5 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" />
+                      {{ t.timesheet.rodandoAgora }}
+                    </UBadge>
                   </div>
                 </td>
                 <td
@@ -531,7 +535,7 @@ function local(tarefa: number) {
                       </UDropdownMenu>
                       <span v-else class="w-6 shrink-0" />
                       <!-- PROPOSTA (rodada 10): o status do envio do lançamento; enviado ou aprovado, o cadeado -->
-                      <UTooltip v-if="comJornada" :text="dicaDoLancamento(l.id)" :ui="{ content: 'h-auto max-w-72 py-1.5' }">
+                      <UTooltip v-if="comJornada" :text="dicaDoLancamento(l.id)" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
                         <UIcon
                           :name="ts.lancamentoTravado(l) ? 'i-lucide-lock' : iconeDoStatus[ts.statusDoLancamento(l)]"
                           class="size-3.5 shrink-0"
