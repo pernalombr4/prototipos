@@ -35,8 +35,14 @@
  *   ícone de faturável num círculo e a nota;
  * - "+ Adicionar tarefa" é o botão escuro embaixo da grade;
  * - os filtros em chip (status faturável, concluídas, ordem) chegam como props.
+ *
+ * Rodada 10: a trava é do lançamento, não do dia nem da semana. Célula e
+ * "+ Adicionar tarefa" seguem abertas: tempo novo entra como não enviado. O
+ * lançamento enviado ou aprovado mostra o cadeado e perde o menu. O cabeçalho
+ * de cada coluna mostra o status dos lançamentos dela. Na revisão, a grade
+ * mostra só o lote do envio (prop `lote`).
  */
-import { useTimesheet } from './estado'
+import { iconeDoStatus, textoDoStatus, useTimesheet } from './estado'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
 import NovaTarefa from './_NovaTarefa.vue'
 import type { Coluna } from './tempo'
@@ -59,6 +65,8 @@ const props = withDefaults(defineProps<{
   apontadas?: Record<number, string>
   /** Abre todas as linhas já com os lançamentos à mostra (revisão). */
   expandirTudo?: boolean
+  /** Rodada 10, revisão: só os lançamentos do envio. */
+  lote?: number[]
   /** Rodada 8: os chips de filtro do ClickUp. */
   faturavel?: FiltroFaturavel
   ocultarConcluidas?: boolean
@@ -77,7 +85,6 @@ const abrirTarefa = inject<((id: number) => void) | null>('abrirTarefa', null)
 const fimDaSemana = computed(() => props.fim)
 const dias = computed(() => colunasDoPeriodo(props.inicio, props.fim, props.ocultarFds))
 const porDia = computed(() => dias.value.every(c => c.tipo === 'dia'))
-const ehSemana = computed(() => props.inicio.getDay() === 1 && Math.round((props.fim.getTime() - props.inicio.getTime()) / 864e5) === 7)
 const mostrarTotal = computed(() => dias.value.length > 1)
 const colunasExtras = computed(() => (mostrarTotal.value ? 2 : 1))
 const rotulo = (c: Coluna, i: number) => rotuloDaColuna(c, dias.value.slice(0, i).filter(x => x.tipo === c.tipo).length, t.value.locale, t.value.dias, t.value.periodo.semanaCurta)
@@ -90,15 +97,20 @@ const fds = (c: Coluna) => c.tipo === 'dia' && [0, 6].includes(c.inicio.getDay()
 
 /* Fora da visão por dia, a grade só soma: digitar e adicionar linha ficam na semana. */
 const travadaBase = computed(() => !props.editavel || !porDia.value)
-/* Rodada 6: a trava vale por semana. Num intervalo de 2 semanas, uma pode estar enviada e a outra não. */
-const travadaNa = (c: Coluna) => travadaBase.value || (ts.faseAte('fase3') && !ts.ehOwner.value && ts.semanaTravada(props.quem, c.inicio))
-const travada = computed(() => travadaBase.value || dias.value.every(c => travadaNa(c)))
-/* Status de cada semana no cabeçalho das colunas de semana (visão Mês) */
-const iconeDoStatus = { aberta: 'i-lucide-circle-dashed', enviada: 'i-lucide-clock', alteracoes: 'i-lucide-message-square-warning', aprovada: 'i-lucide-circle-check' } as const
-const corDoStatus = { aberta: 'text-dimmed', enviada: 'text-info', alteracoes: 'text-warning', aprovada: 'text-success' } as const
-const statusDaColuna = (c: Coluna) => ts.statusDa(props.quem, c.inicio)
+/* Rodada 10: a trava é do lançamento. A célula segue aberta: tempo novo entra como não enviado. */
+const travadaNa = (_c: Coluna) => travadaBase.value
+const travada = computed(() => travadaBase.value)
+/* O status de envio de cada coluna, pelos lançamentos dela */
+const statusDaColuna = (c: Coluna) => ts.statusDoIntervalo(props.quem, c.inicio, c.fim)
+const temNaColuna = (c: Coluna) => daSemana.value.some(l => naColuna(l.inicio, c))
+const dicaDoLancamento = (id: number) => {
+  const l = ts.lancamentos.value.find(x => x.id === id)
+  const st = l ? ts.statusDoLancamento(l) : 'aberta'
+  return st === 'enviada' ? t.value.ritmo.travado : st === 'aprovada' ? t.value.ritmo.travadoAprovado : t.value.timesheet.statusSemana[st]
+}
 
 const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= props.inicio && l.inicio < props.fim
+  && (!props.lote || props.lote.includes(l.id))
   && (props.faturavel === 'todos' || (props.faturavel === 'sim') === l.faturavel)))
 const extras = ref<number[]>([])
 watch(() => [props.inicio.getTime(), props.fim.getTime(), props.quem], () => (extras.value = []))
@@ -152,9 +164,10 @@ const diferencaFocada = computed(() => {
 
 const expandidas = ref<number[]>(props.expandirTudo ? [...linhas.value] : [])
 const alternar = (tarefa: number) => (expandidas.value = expandidas.value.includes(tarefa) ? expandidas.value.filter(x => x !== tarefa) : [...expandidas.value, tarefa])
-/* Rodada 7: na semana devolvida, a pessoa vê na própria linha o ajuste que o aprovador apontou. */
-const notas = computed<Record<number, string>>(() => props.apontadas
-  ?? (ehSemana.value && ts.statusDa(props.quem, props.inicio) === 'alteracoes' ? ts.apontamentosDa(props.quem, props.inicio) : {}))
+/* Rodada 7: no envio devolvido, a pessoa vê na própria linha o ajuste que o aprovador apontou (rodada 10: de todo envio devolvido no período). */
+const notas = computed<Record<number, string>>(() => props.apontadas ?? Object.assign({}, ...ts.enviosDe(props.quem)
+  .filter(([, e]) => e.status === 'alteracoes' && e.inicio < props.fim && e.fim > props.inicio)
+  .map(([, e]) => e.apontamentos)))
 function aoSair(tarefa: number, c: Coluna) {
   const d = c.inicio
   const k = chave(tarefa, c)
@@ -217,8 +230,9 @@ function repetirSemanaPassada() {
   extras.value = [...new Set([...extras.value, ...ids])]
 }
 
+/* Rodada 10: excluir a linha leva só os lançamentos que a pessoa pode alterar; os enviados ficam. */
 function excluirLinha(tarefa: number) {
-  const removidos = daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa)
+  const removidos = daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa && ts.podeEditar(l))
   const ids = new Set(removidos.map(l => l.id))
   ts.lancamentos.value = ts.lancamentos.value.filter(l => !ids.has(l.id))
   extras.value = extras.value.filter(x => x !== tarefa)
@@ -236,7 +250,7 @@ const acoesDaLinha = (tarefa: number) => {
     ]].filter(g => g.length)
   }
   return [abrir, [
-    { label: t.value.timesheet.excluirLinha, icon: 'i-lucide-trash-2', color: 'error' as const, disabled: !totalDaLinha(tarefa), onSelect: () => excluirLinha(tarefa) },
+    { label: t.value.timesheet.excluirLinha, icon: 'i-lucide-trash-2', color: 'error' as const, disabled: !daSemana.value.some(l => (l.tarefa ?? SEM) === tarefa && ts.podeEditar(l)), onSelect: () => excluirLinha(tarefa) },
   ]].filter(g => g.length)
 }
 
@@ -324,9 +338,15 @@ function local(tarefa: number) {
               >
                 <!-- hoje: o traço escuro no topo, como no ClickUp -->
                 <span v-if="ehHoje(d)" class="absolute inset-x-0 top-0 h-0.5 bg-inverted" />
-                <span v-if="d.tipo === 'dia'" class="block truncate text-xs capitalize" :class="ehHoje(d) ? 'font-medium text-highlighted' : 'text-muted'">{{ formatoDia.format(d.inicio) }}</span>
+                <span v-if="d.tipo === 'dia'" class="flex items-center gap-1 text-xs" :class="ehHoje(d) ? 'font-medium text-highlighted' : 'text-muted'">
+                  <span class="truncate capitalize">{{ formatoDia.format(d.inicio) }}</span>
+                  <!-- PROPOSTA (rodada 10): o status de envio do dia -->
+                  <UTooltip v-if="comJornada && temNaColuna(d)" :text="t.timesheet.statusSemana[statusDaColuna(d)]">
+                    <UIcon :name="iconeDoStatus[statusDaColuna(d)]" class="size-3.5 shrink-0" :class="textoDoStatus[statusDaColuna(d)]" :aria-label="t.timesheet.statusSemana[statusDaColuna(d)]" />
+                  </UTooltip>
+                </span>
                 <!-- semana ou mês: o cabeçalho abre aquele período -->
-                <UTooltip v-else :text="t.periodo.abrirColuna(`${rotulo(d, ci).cima} ${rotulo(d, ci).baixo}`) + (d.tipo === 'semana' && comJornada ? ` · ${t.timesheet.statusSemana[statusDaColuna(d)]}` : '')">
+                <UTooltip v-else :text="t.periodo.abrirColuna(`${rotulo(d, ci).cima} ${rotulo(d, ci).baixo}`) + (comJornada ? ` · ${t.timesheet.statusSemana[statusDaColuna(d)]}` : '')">
                   <button
                     type="button"
                     class="-mx-1 flex items-center gap-1 rounded px-1 text-xs text-muted transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
@@ -335,10 +355,10 @@ function local(tarefa: number) {
                     <span class="truncate uppercase">{{ rotulo(d, ci).cima }} {{ rotulo(d, ci).baixo }}</span>
                     <!-- PROPOSTA (rodada 6): o status de envio da semana -->
                     <UIcon
-                      v-if="d.tipo === 'semana' && comJornada"
+                      v-if="comJornada"
                       :name="iconeDoStatus[statusDaColuna(d)]"
                       class="size-3.5 shrink-0"
-                      :class="corDoStatus[statusDaColuna(d)]"
+                      :class="textoDoStatus[statusDaColuna(d)]"
                       :aria-label="t.timesheet.statusSemana[statusDaColuna(d)]"
                     />
                   </button>
@@ -510,6 +530,15 @@ function local(tarefa: number) {
                         <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.campo.acoesDoLancamento" class="-my-1 shrink-0" />
                       </UDropdownMenu>
                       <span v-else class="w-6 shrink-0" />
+                      <!-- PROPOSTA (rodada 10): o status do envio do lançamento; enviado ou aprovado, o cadeado -->
+                      <UTooltip v-if="comJornada" :text="dicaDoLancamento(l.id)" :ui="{ content: 'h-auto max-w-72 py-1.5' }">
+                        <UIcon
+                          :name="ts.lancamentoTravado(l) ? 'i-lucide-lock' : iconeDoStatus[ts.statusDoLancamento(l)]"
+                          class="size-3.5 shrink-0"
+                          :class="textoDoStatus[ts.statusDoLancamento(l)]"
+                          :aria-label="t.timesheet.statusSemana[ts.statusDoLancamento(l)]"
+                        />
+                      </UTooltip>
                       <UTooltip :text="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]">
                         <UIcon :name="l.editado ? 'i-lucide-pencil-line' : l.origem === 'timer' ? 'i-lucide-timer' : 'i-lucide-clock'" class="size-3.5 shrink-0 text-muted" :aria-label="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]" />
                       </UTooltip>

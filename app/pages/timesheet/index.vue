@@ -9,7 +9,9 @@
  *    reservada "Timesheet" na extração e o tempo aberto na tarefa concluída;
  * 2. fase 2: a página Timesheet (meu e da equipe), timer esquecido e aviso de
  *    sobreposição;
- * 3. fase 3: jornada de trabalho, aprovação da semana e configurações.
+ * 3. fase 3: jornada de trabalho, aprovação e configurações; rodada 10: o
+ *    envio no ritmo de cada pessoa (diário, semanal, mensal, a cada lançamento
+ *    ou intervalo livre), com status por lançamento e conflito de grupos.
  *
  * O dado é o `mocks.ts`; nada sai do navegador.
  */
@@ -26,7 +28,7 @@ import TimerDoTopo from './_TimerDoTopo.vue'
 
 definePageMeta({
   titulo: 'Timesheet nas tarefas rápidas',
-  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp, aprovação em camadas (padrão, grupo e pessoa) e revisão da semana em tela cheia com a tarefa aberta por cima, pontos para conferir e ajuste apontado na linha ou no pedido de alterações, e Meus envios com contadores, barras por dia e o último passo da semana.',
+  descricao: 'Timer no topo e na tarefa, 1 por pessoa, lançamento digitado, tempo como tag do cartão e coluna da tabela, coluna Timesheet na extração, tarefa concluída em modo leitura, página de timesheet por dia, semana, mês, ano ou intervalo, jornada no modelo do ClickUp, aprovação e ritmo de envio em camadas (padrão, grupo e pessoa), envio diário, semanal, mensal, a cada lançamento ou em intervalo livre, status e trava por lançamento, envio complementar, conflito de pessoa em 2 grupos, revisão do envio em tela cheia com a tarefa aberta por cima, pontos para conferir e ajuste apontado na linha ou no pedido de alterações, e Meus envios com contadores, barras por dia e o último passo de cada envio.',
   status: 'em-revisao',
   atualizado: '2026-11-30',
   tela: 'Tarefas Rápidas',
@@ -80,6 +82,23 @@ watch(exemplo, (id) => {
 })
 watch(tarefaAberta, (id) => { if (id !== exemplo.value) exemplo.value = undefined })
 const cenarioSel = computed({ get: () => ts.cenario.value, set: (c: Cenario) => ts.trocarCenario(c) })
+/* Rodada 10: o ritmo de envio de "você" (Bruna), como exceção por pessoa. "Pela regra" tira a exceção. */
+const ritmos = [
+  { valor: 'regra', rotulo: 'Pela regra do workspace' },
+  { valor: 'diario', rotulo: 'Diário' },
+  { valor: 'semanal', rotulo: 'Semanal' },
+  { valor: 'mensal', rotulo: 'Mensal' },
+  { valor: 'lancamento', rotulo: 'A cada lançamento' },
+  { valor: 'livre', rotulo: 'Intervalo livre, prazo semanal' },
+] as const
+type OpcaoDeRitmo = typeof ritmos[number]['valor']
+const ritmoSel = computed<OpcaoDeRitmo>({
+  get: () => { const r = ts.regrasDeEnvio.value.porPessoa[EU]; return r ? (r.livre ? 'livre' : r.ritmo) : 'regra' },
+  set: (v) => {
+    const { [EU]: _, ...resto } = ts.regrasDeEnvio.value.porPessoa
+    ts.regrasDeEnvio.value = { ...ts.regrasDeEnvio.value, porPessoa: v === 'regra' ? resto : { ...resto, [EU]: v === 'livre' ? { ritmo: 'semanal', livre: true } : { ritmo: v, livre: false } } }
+  },
+})
 </script>
 
 <template>
@@ -126,6 +145,10 @@ const cenarioSel = computed({ get: () => ts.cenario.value, set: (c: Cenario) => 
         <span class="flex flex-wrap items-center gap-1.5">
           <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Cenário</span>
           <USelect v-model="cenarioSel" :items="cenarios" value-key="valor" label-key="rotulo" size="xs" class="w-56" />
+        </span>
+        <span v-if="ts.faseAte('fase3')" class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Ritmo da Bruna</span>
+          <USelect v-model="ritmoSel" :items="[...ritmos]" value-key="valor" label-key="rotulo" size="xs" class="w-52" />
         </span>
         <span class="flex flex-wrap items-center gap-1.5">
           <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Abrir exemplo</span>

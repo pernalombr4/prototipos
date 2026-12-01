@@ -20,62 +20,84 @@
  *   "Corrigir semana" em destaque;
  * - o botão do cartão muda com o status: Corrigir, Enviar ou Abrir; o menu ⋮
  *   tem Abrir e Retirar envio (o "Withdraw" do ClickUp).
+ *
+ * Rodada 10: a lista é de envios, não de semanas. Cada cartão é um envio (dia,
+ * semana, mês, 1 lançamento ou intervalo) ou um período com lançamento por
+ * enviar, no ritmo da pessoa. O envio complementar ganha a etiqueta; o período
+ * por enviar mostra o prazo, e "Enviar" abre o envio. As barras seguem o
+ * período: os dias da semana ou do intervalo, as semanas do mês; o envio de 1
+ * dia ou de 1 lançamento não tem barra.
  */
 import type { StatusDaSemana } from './mocks'
+import type { Envio, TipoDeEnvio } from './estado'
 import { aprovadorDe, corDaSemana, EU, iconeDaSemana, useTimesheet } from './estado'
-import { dataDe, diasDaSemana, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
+import { colunasDoPeriodo, diasEntre, duracao, naColuna } from './tempo'
 
 const aberto = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ abrir: [segunda: Date] }>()
+const emit = defineEmits<{ abrir: [inicio: Date, fim: Date], enviar: [] }>()
 const ts = useTimesheet()
 const { t } = ts
 const toast = useToast()
 
-const atual = computed(() => inicioDaSemana(new Date(ts.agora.value)))
-const semanas = computed(() => {
-  const hoje = paraInputData(atual.value)
-  const datas = new Set<string>([hoje])
-  for (const k of Object.keys(ts.semanas.value)) {
-    const [q, d] = k.split(':')
-    if (Number(q) === EU && d) datas.add(d)
+interface Cartao {
+  chave: string
+  inicio: Date
+  fim: Date
+  tipo: TipoDeEnvio
+  lote: number[]
+  status: StatusDaSemana
+  complementar: boolean
+  motivo: string
+  apontamentos: Record<number, string>
+  ultimo?: Envio['historico'][number]
+  prazo: Date | null
+}
+const cartoes = computed(() => {
+  const agoraD = new Date(ts.agora.value)
+  const lista: Cartao[] = ts.enviosDe(EU).map(([k, e]) => ({
+    chave: k, inicio: e.inicio, fim: e.fim, tipo: e.tipo, lote: e.lote, status: e.status, complementar: e.complementar,
+    motivo: e.motivo, apontamentos: e.apontamentos, ultimo: [...e.historico].reverse().find(x => x.tipo !== 'comentario'), prazo: null,
+  }))
+  for (const p of ts.periodosPendentes(EU).filter(x => !x.devolvido)) {
+    lista.push({
+      chave: p.chave, inicio: p.inicio, fim: p.fim, tipo: p.tipo, lote: p.lote, status: 'aberta', complementar: p.complementar,
+      motivo: '', apontamentos: {}, ultimo: undefined, prazo: p.tipo === 'lancamento' ? null : ts.prazoDe(EU, p.fim),
+    })
   }
-  for (const l of ts.lancamentos.value) if (l.quem === EU) datas.add(paraInputData(inicioDaSemana(l.inicio)))
-  return [...datas].filter(d => d <= hoje).sort().reverse().map((d) => {
-    const seg = dataDe(d, '00:00')
-    const fim = somarDias(seg, 7)
-    const ls = ts.lancamentos.value.filter(l => l.quem === EU && l.inicio >= seg && l.inicio < fim)
-    const dias = diasDaSemana(seg).map(x => ({
-      dia: x,
-      min: ls.filter(l => l.inicio >= x && l.inicio < somarDias(x, 1)).reduce((a, l) => a + ts.minutos(l), 0),
-      meta: ts.jornadaNoDia(EU, x),
-    }))
-    const ultimo = [...ts.historicoDa(EU, seg)].reverse().find(e => e.tipo !== 'comentario')
+  return lista.sort((a, b) => b.inicio.getTime() - a.inicio.getTime() || Number(a.status !== 'aberta') - Number(b.status !== 'aberta')).map((c) => {
+    const ids = new Set(c.lote)
+    const ls = ts.lancamentos.value.filter(l => ids.has(l.id))
+    const comBarras = c.tipo === 'semana' || c.tipo === 'mes' || (c.tipo === 'intervalo' && diasEntre(c.inicio, c.fim).length <= 14)
+    const barras = comBarras
+      ? colunasDoPeriodo(c.inicio, c.fim, false).map(col => ({
+          col,
+          min: ls.filter(l => naColuna(l.inicio, col)).reduce((a, l) => a + ts.minutos(l), 0),
+          meta: diasEntre(col.inicio, col.fim).reduce((a, d) => a + ts.jornadaNoDia(EU, d), 0),
+        }))
+      : []
+    const jornada = c.tipo === 'lancamento' || c.complementar ? 0 : diasEntre(c.inicio, c.fim).reduce((a, d) => a + ts.jornadaNoDia(EU, d), 0)
     return {
-      seg,
-      atual: d === hoje,
-      status: ts.statusDa(EU, seg),
-      motivo: ts.motivoDa(EU, seg),
-      apontamentos: ts.apontamentosDa(EU, seg),
+      ...c,
+      atual: agoraD >= c.inicio && agoraD < c.fim && c.tipo !== 'lancamento',
       registrado: ls.reduce((a, l) => a + ts.minutos(l), 0),
       faturavel: ls.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0),
-      jornada: dias.reduce((a, x) => a + x.meta, 0),
-      dias,
-      escala: Math.max(480, ...dias.map(x => x.min)),
-      ultimo,
+      jornada,
+      barras,
+      escala: Math.max(...barras.map(x => Math.max(x.meta, x.min)), 1),
+      atrasado: !!c.prazo && c.prazo.getTime() < ts.agora.value,
     }
   })
 })
-
 /* ---------- contadores que filtram ---------- */
 const contadores = computed(() => ([
   { status: 'alteracoes', rotulo: t.value.envios.paraCorrigir },
   { status: 'enviada', rotulo: t.value.envios.aguardando },
   { status: 'aprovada', rotulo: t.value.envios.aprovadas },
   { status: 'aberta', rotulo: t.value.envios.naoEnviadas },
-] as { status: StatusDaSemana, rotulo: string }[]).map(c => ({ ...c, n: semanas.value.filter(x => x.status === c.status).length })))
+] as { status: StatusDaSemana, rotulo: string }[]).map(c => ({ ...c, n: cartoes.value.filter(x => x.status === c.status).length })))
 const filtro = ref<'todas' | StatusDaSemana>('todas')
 const alternarFiltro = (s: StatusDaSemana) => (filtro.value = filtro.value === s ? 'todas' : s)
-const lista = computed(() => semanas.value.filter(x => filtro.value === 'todas' || x.status === filtro.value))
+const lista = computed(() => cartoes.value.filter(x => filtro.value === 'todas' || x.status === filtro.value))
 watch(aberto, (v) => { if (v) filtro.value = 'todas' })
 
 /* ---------- agrupado por mês ---------- */
@@ -83,7 +105,7 @@ const formatoMes = computed(() => new Intl.DateTimeFormat(t.value.locale, { mont
 const grupos = computed(() => {
   const g: { mes: string, semanas: typeof lista.value }[] = []
   for (const x of lista.value) {
-    const mes = formatoMes.value.format(x.seg)
+    const mes = formatoMes.value.format(x.inicio)
     const ultimo = g[g.length - 1]
     if (ultimo?.mes === mes) ultimo.semanas.push(x)
     else g.push({ mes, semanas: [x] })
@@ -91,18 +113,20 @@ const grupos = computed(() => {
   return g
 })
 
-const formato = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
 const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))
 const formatoDia = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit' }))
-const intervalo = (seg: Date) => `${formato.value.format(seg)} - ${formato.value.format(somarDias(seg, 6))}`
+const formatoPrazo = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))
+const formatoSemana = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: '2-digit' }))
+/** O rótulo curto de cada barra: a inicial do dia, ou o dia em que a semana começa. */
+const rotuloDaBarra = (c: { inicio: Date, tipo: string }) => (c.tipo === 'dia' ? t.value.dias[(c.inicio.getDay() + 6) % 7]?.charAt(0) ?? '' : formatoSemana.value.format(c.inicio))
 const aprovador = computed(() => ts.pessoaPorId(aprovadorDe(EU).aprovador)?.nome ?? '')
 const quemFez = (id: number) => (id === EU ? t.value.revisao.voce : ts.pessoaPorId(id)?.nome ?? '')
 const nomeDaLinha = (id: number) => ts.nomeDaTarefa(id || null)
 
 /** O último passo da semana, em uma linha: quem e quando. */
-function passo(x: (typeof semanas.value)[number]) {
+function passo(x: Cartao) {
   const e = x.ultimo
-  if (!e) return { icone: 'i-lucide-circle-dashed', cor: 'text-dimmed', texto: t.value.envios.naoEnviada }
+  if (!e) return { icone: 'i-lucide-circle-dashed', cor: 'text-dimmed', texto: x.prazo ? t.value.ritmo.prazoAte(formatoPrazo.value.format(x.prazo)) : t.value.envios.naoEnviada }
   const q = formatoQuando.value.format(e.em)
   switch (e.tipo) {
     case 'enviada': case 'reenviada': return { icone: 'i-lucide-send', cor: 'text-info', texto: t.value.envios.enviadaEm(q) }
@@ -117,18 +141,13 @@ const fundoDoContador = { aberta: 'bg-elevated text-muted', enviada: 'bg-info/10
 const anelDoContador = { aberta: 'ring-accented', enviada: 'ring-info', alteracoes: 'ring-warning', aprovada: 'ring-success' } as const
 
 /* ---------- ações do cartão ---------- */
-const timerRodando = computed(() => !!ts.timerDe(EU))
-function enviar(seg: Date) {
-  ts.definirStatus(EU, seg, 'enviada')
-  toast.add({ icon: 'i-lucide-send', color: 'success', title: t.value.toasts.semanaEnviada })
-}
-function retirar(seg: Date) {
-  ts.definirStatus(EU, seg, 'aberta')
+function retirar(k: string) {
+  ts.definirStatus(k, 'aberta')
   toast.add({ icon: 'i-lucide-undo-2', title: t.value.envios.retirado })
 }
-const acoes = (x: (typeof semanas.value)[number]) => [[
-  { label: t.value.envios.abrir, icon: 'i-lucide-arrow-right', onSelect: () => emit('abrir', x.seg) },
-  ...(x.status === 'enviada' ? [{ label: t.value.envios.retirar, icon: 'i-lucide-undo-2', onSelect: () => retirar(x.seg) }] : []),
+const acoes = (x: Cartao) => [[
+  { label: t.value.envios.abrir, icon: 'i-lucide-arrow-right', onSelect: () => emit('abrir', x.inicio, x.fim) },
+  ...(x.status === 'enviada' ? [{ label: t.value.envios.retirar, icon: 'i-lucide-undo-2', onSelect: () => retirar(x.chave) }] : []),
 ]]
 </script>
 
@@ -161,7 +180,7 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
           <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ g.mes }}</h3>
           <article
             v-for="(x, i) in g.semanas"
-            :key="x.seg.getTime()"
+            :key="x.chave"
             class="flex animate-[entrada_.2s_ease-out_both] flex-col gap-3 rounded-lg border border-l-4 border-default p-4 transition-shadow hover:shadow-sm"
             :class="[borda[x.status], x.status === 'alteracoes' ? 'bg-warning/5' : '']"
             :style="{ animationDelay: `${i * 35}ms` }"
@@ -173,8 +192,13 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
               </UDropdownMenu>
               <div class="min-w-0 flex-1">
                 <p class="flex flex-wrap items-center gap-2">
-                  <span class="text-base font-semibold tabular-nums text-highlighted">{{ intervalo(x.seg) }}</span>
-                  <UBadge v-if="x.atual" :label="t.envios.semanaAtual" color="neutral" variant="outline" size="sm" />
+                  <span class="text-base font-semibold tabular-nums text-highlighted">{{ ts.rotuloDoEnvio(x) }}</span>
+                  <UBadge :label="t.ritmo.tipo[x.tipo]" color="neutral" variant="soft" size="sm" />
+                  <UBadge v-if="x.atual" :label="t.ritmo.periodoAtual" color="neutral" variant="outline" size="sm" />
+                  <UTooltip v-if="x.complementar" :text="t.ritmo.complementarAjuda">
+                    <UBadge :label="t.ritmo.complementar" icon="i-lucide-git-merge" color="info" variant="subtle" size="sm" />
+                  </UTooltip>
+                  <UBadge v-if="x.atrasado" :label="t.ritmo.foraDoPrazo" icon="i-lucide-alarm-clock" color="error" variant="subtle" size="sm" />
                 </p>
                 <p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                   <UIcon :name="passo(x).icone" class="size-3.5 shrink-0" :class="passo(x).cor" />{{ passo(x).texto }}
@@ -183,11 +207,11 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
               <UBadge :label="t.timesheet.statusSemana[x.status]" :icon="iconeDaSemana[x.status]" :color="corDaSemana[x.status]" variant="subtle" class="shrink-0" />
             </div>
 
-            <!-- as horas: 7 barras, o total e o faturável -->
+            <!-- as horas: as barras do período, o total e o faturável -->
             <div class="flex items-end gap-5">
-              <div class="flex flex-1 items-end gap-1.5" role="img" :aria-label="x.dias.map(d => t.envios.diaDaBarra(formatoDia.format(d.dia), duracao(d.min))).join(', ')">
-                <UTooltip v-for="(d, j) in x.dias" :key="j" :text="t.envios.diaDaBarra(formatoDia.format(d.dia), d.meta ? t.timesheet.deMeta(duracao(d.min), duracao(d.meta)) : duracao(d.min))">
-                  <span class="flex flex-1 flex-col items-center gap-1">
+              <div v-if="x.barras.length" class="flex flex-1 items-end gap-1.5" role="img" :aria-label="x.barras.map(d => t.envios.diaDaBarra(formatoDia.format(d.col.inicio), duracao(d.min))).join(', ')">
+                <UTooltip v-for="(d, j) in x.barras" :key="j" :text="t.envios.diaDaBarra(formatoDia.format(d.col.inicio), d.meta ? t.timesheet.deMeta(duracao(d.min), duracao(d.meta)) : duracao(d.min))">
+                  <span class="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <span class="relative block h-10 w-full overflow-hidden rounded-sm" :class="d.meta ? 'bg-elevated' : 'bg-elevated/40'">
                       <span
                         class="absolute inset-x-0 bottom-0 rounded-sm transition-[height] duration-500"
@@ -195,14 +219,15 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
                         :style="{ height: `${Math.round((Math.min(d.min, x.escala) / x.escala) * 100)}%` }"
                       />
                     </span>
-                    <span class="text-[10px] uppercase text-dimmed">{{ t.dias[j]?.charAt(0) }}</span>
+                    <span class="truncate text-[10px] uppercase text-dimmed">{{ rotuloDaBarra(d.col) }}</span>
                   </span>
                 </UTooltip>
               </div>
+              <p v-else class="flex-1 text-xs text-muted">{{ t.ritmo.lancamentosN(x.lote.length) }}</p>
               <div class="shrink-0 text-right">
                 <p class="tabular-nums">
                   <span class="text-xl font-semibold" :class="x.jornada && x.registrado > x.jornada ? 'text-warning' : 'text-highlighted'">{{ duracao(x.registrado) }}</span>
-                  <span class="text-sm text-muted"> / {{ duracao(x.jornada) }}</span>
+                  <span v-if="x.jornada" class="text-sm text-muted"> / {{ duracao(x.jornada) }}</span>
                 </p>
                 <p class="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted">
                   <UIcon name="i-lucide-dollar-sign" class="size-3.5 text-success" />
@@ -211,6 +236,7 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
               </div>
             </div>
             <UProgress
+              v-if="x.jornada"
               :model-value="Math.min(x.registrado, x.jornada || x.registrado)"
               :max="x.jornada || 1"
               :color="x.jornada && x.registrado > x.jornada ? 'warning' : x.status === 'aprovada' ? 'success' : 'primary'"
@@ -236,18 +262,9 @@ const acoes = (x: (typeof semanas.value)[number]) => [[
 
             <!-- o botão muda com o status -->
             <div class="flex justify-end">
-              <UButton v-if="x.status === 'alteracoes'" :label="t.envios.corrigir" icon="i-lucide-pencil-line" color="warning" size="sm" @click="emit('abrir', x.seg)" />
-              <UTooltip v-else-if="x.status === 'aberta' && x.registrado" :text="t.timesheet.timerRodandoNaoEnvia" :disabled="!timerRodando">
-                <UButton
-                  :label="t.envios.enviar"
-                  icon="i-lucide-send"
-                  size="sm"
-                  :aria-disabled="timerRodando ? 'true' : undefined"
-                  :class="timerRodando ? 'cursor-not-allowed opacity-60' : ''"
-                  @click="!timerRodando && enviar(x.seg)"
-                />
-              </UTooltip>
-              <UButton v-else :label="t.envios.abrir" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" @click="emit('abrir', x.seg)" />
+              <UButton v-if="x.status === 'alteracoes'" :label="t.envios.corrigir" icon="i-lucide-pencil-line" color="warning" size="sm" @click="emit('abrir', x.inicio, x.fim)" />
+              <UButton v-else-if="x.status === 'aberta'" :label="t.envios.enviar" icon="i-lucide-send" size="sm" @click="emit('enviar')" />
+              <UButton v-else :label="t.envios.abrir" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" @click="emit('abrir', x.inicio, x.fim)" />
             </div>
           </article>
         </section>

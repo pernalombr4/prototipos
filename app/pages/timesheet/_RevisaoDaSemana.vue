@@ -22,13 +22,16 @@
  * - o chip Status faturável e o "Ocultar fins de semana" sobre a grade;
  * - sem o painel Atividade do ClickUp (histórico e comentários): decisão da
  *   redatora em 2026-11-30, essa parte não se copia.
+ * Rodada 10: a revisão é do envio, pela chave dele: o intervalo, o tipo (dia,
+ * semana, mês, lançamento, intervalo), a etiqueta de complementar e a grade só
+ * com o lote. Envio de 1 lançamento e envio complementar não têm jornada.
  */
 import { iniciais } from './mocks'
 import { aprovadorDe, corDaSemana, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
 import GradeDaSemana from './_GradeDaSemana.vue'
 import PainelDaTarefa from './_PainelDaTarefa.vue'
 import PedirAlteracoes from './_PedirAlteracoes.vue'
-import { dataDe, duracao, somarDias } from './tempo'
+import { diasEntre, duracao } from './tempo'
 
 const props = defineProps<{ chave: string, fila: string[] }>()
 const emit = defineEmits<{ fechar: [], ir: [chave: string] }>()
@@ -37,23 +40,23 @@ const ts = useTimesheet()
 const { t } = ts
 const toast = useToast()
 
-const quem = computed(() => Number(props.chave.split(':')[0]))
-const seg = computed(() => dataDe(props.chave.split(':')[1]!, '00:00'))
-const fim = computed(() => somarDias(seg.value, 7))
+const envio = computed(() => ts.envioPor(props.chave))
+const quem = computed(() => envio.value.quem)
+const seg = computed(() => envio.value.inicio)
+const fim = computed(() => envio.value.fim)
 const nome = computed(() => ts.pessoaPorId(quem.value)?.nome ?? '')
-const status = computed(() => ts.statusDa(quem.value, seg.value))
-const enviada = computed(() => ts.enviadaEm(quem.value, seg.value))
-const pontos = computed(() => ts.pontosDaSemana(quem.value, seg.value))
-const historico = computed(() => ts.historicoDa(quem.value, seg.value))
+const status = computed(() => envio.value.status)
+const enviada = computed(() => ts.enviadaEm(props.chave))
+const pontos = computed(() => ts.pontosDoEnvio(props.chave))
+const historico = computed(() => ts.historicoDa(props.chave))
 /* Quem pediu as alterações: o autor do último pedido (o owner também pode pedir), senão o aprovador da regra. */
 const aprovador = computed(() => {
   const pedido = [...historico.value].reverse().find(e => e.tipo === 'alteracoes')
   return ts.pessoaPorId(pedido?.quem ?? aprovadorDe(quem.value).aprovador)?.nome ?? ''
 })
 
-const formatoCurto = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
 const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))
-const intervalo = computed(() => `${formatoCurto.value.format(seg.value)} - ${formatoCurto.value.format(somarDias(seg.value, 6))}`)
+const intervalo = computed(() => ts.rotuloDoEnvio(envio.value))
 
 /* ---------- a fila ---------- */
 const posicao = computed(() => props.fila.indexOf(props.chave))
@@ -66,8 +69,8 @@ function seguir() {
 
 /* ---------- linhas apontadas (rascunho até o pedido sair) ---------- */
 const rascunho = ref<Record<number, string>>({})
-watch(() => props.chave, () => (rascunho.value = { ...ts.apontamentosDa(quem.value, seg.value) }), { immediate: true })
-const apontadas = computed(() => (status.value === 'enviada' ? rascunho.value : ts.apontamentosDa(quem.value, seg.value)))
+watch(() => props.chave, () => (rascunho.value = { ...ts.apontamentosDa(props.chave) }), { immediate: true })
+const apontadas = computed(() => (status.value === 'enviada' ? rascunho.value : ts.apontamentosDa(props.chave)))
 const nApontadas = computed(() => Object.keys(rascunho.value).length)
 const apontando = ref<number | null>(null)
 const textoDoApontamento = ref('')
@@ -91,9 +94,9 @@ const aprovando = ref(false)
 async function aprovar() {
   aprovando.value = true
   await new Promise(r => setTimeout(r, 300))
-  const foto = ts.fotoDaSemana(quem.value, seg.value)
+  const foto = ts.fotoDoEnvio(props.chave)
   const n = nome.value
-  ts.definirStatus(quem.value, seg.value, 'aprovada')
+  ts.definirStatus(props.chave, 'aprovada')
   aprovando.value = false
   toast.add({
     icon: 'i-lucide-circle-check', color: 'success', title: t.value.toasts.semanaAprovada(n),
@@ -104,12 +107,12 @@ async function aprovar() {
 const pedindo = ref(false)
 function pedirAlteracoes(motivo: string) {
   const n = nome.value
-  ts.definirStatus(quem.value, seg.value, 'alteracoes', motivo, rascunho.value)
+  ts.definirStatus(props.chave, 'alteracoes', motivo, rascunho.value)
   toast.add({ icon: 'i-lucide-message-square-warning', color: 'warning', title: t.value.toasts.alteracoesSolicitadas(n) })
   seguir()
 }
 function reabrir() {
-  ts.definirStatus(quem.value, seg.value, 'aberta')
+  ts.definirStatus(props.chave, 'aberta')
   toast.add({ icon: 'i-lucide-lock-open', title: t.value.revisao.reaberta(nome.value) })
 }
 
@@ -120,10 +123,10 @@ const tarefaAberta = ref<number | null>(null)
 provide('abrirTarefa', (id: number) => (tarefaAberta.value = id))
 
 /* ---------- resumo (rodada 8) ---------- */
-const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === quem.value && l.inicio >= seg.value && l.inicio < fim.value))
+const daSemana = computed(() => ts.lancamentosDoEnvio(props.chave))
 const registrado = computed(() => daSemana.value.reduce((a, l) => a + ts.minutos(l), 0))
 const faturavel = computed(() => daSemana.value.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0))
-const jornada = computed(() => Array.from({ length: 7 }, (_, i) => somarDias(seg.value, i)).reduce((a, d) => a + ts.jornadaNoDia(quem.value, d), 0))
+const jornada = computed(() => (envio.value.tipo === 'lancamento' || envio.value.complementar ? 0 : diasEntre(seg.value, fim.value).reduce((a, d) => a + ts.jornadaNoDia(quem.value, d), 0)))
 /** O anel do ClickUp: a fatia faturável sobre o total (circunferência 100). */
 const fatiaFaturavel = computed(() => (registrado.value ? Math.round((faturavel.value / registrado.value) * 100) : 0))
 const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
@@ -141,6 +144,10 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-default pb-4">
       <UIcon name="i-lucide-badge-check" class="size-5 text-muted" />
       <span class="text-xl font-semibold tabular-nums text-highlighted">{{ intervalo }}</span>
+      <UBadge :label="t.ritmo.tipo[envio.tipo]" color="neutral" variant="soft" />
+      <UTooltip v-if="envio.complementar" :text="t.ritmo.complementarAjuda">
+        <UBadge :label="t.ritmo.complementar" icon="i-lucide-git-merge" color="info" variant="subtle" />
+      </UTooltip>
       <span class="flex min-w-0 items-center gap-2.5">
         <UAvatar :text="iniciais(nome)" size="md" />
         <span class="min-w-0">
@@ -185,12 +192,12 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
     </div>
 
     <UAlert
-      v-if="status === 'alteracoes' && ts.motivoDa(quem, seg)"
+      v-if="status === 'alteracoes' && ts.motivoDa(chave)"
       icon="i-lucide-message-square-warning"
       color="warning"
       variant="subtle"
       :title="t.timesheet.statusSemana.alteracoes"
-      :description="t.timesheet.motivoDe(aprovador, ts.motivoDa(quem, seg))"
+      :description="t.timesheet.motivoDe(aprovador, ts.motivoDa(chave))"
       class="animate-[entrada_.2s_ease-out]"
     />
 
@@ -208,7 +215,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
           <div class="md:border-l md:border-default md:pl-10">
             <p class="flex items-baseline justify-between gap-3 whitespace-nowrap text-sm">
               <span class="text-muted">{{ t.grade.tempoRegistrado }}</span>
-              <span class="tabular-nums"><span class="font-semibold text-highlighted">{{ duracao(registrado) }}</span><span class="text-muted"> / {{ duracao(jornada) }}</span></span>
+              <span class="tabular-nums"><span class="font-semibold text-highlighted">{{ duracao(registrado) }}</span><span v-if="jornada" class="text-muted"> / {{ duracao(jornada) }}</span></span>
             </p>
             <UProgress
               :model-value="Math.min(registrado, jornada || registrado)"
@@ -286,6 +293,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
           :editavel="false"
           :apontavel="status === 'enviada'"
           :apontadas="apontadas"
+          :lote="envio.lote"
           :faturavel="filtroFaturavel"
           expandir-tudo
           @apontar="apontar"
@@ -296,7 +304,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
     </div>
 
     <PainelDaTarefa :tarefa-id="tarefaAberta" @fechar="tarefaAberta = null" />
-    <PedirAlteracoes v-model:open="pedindo" :nome="nome" :apontadas="rascunho" :quem="quem" :segunda="seg" @remover="desapontar" @apontar="(id, txt) => (rascunho = { ...rascunho, [id]: txt })" @confirmar="pedirAlteracoes" />
+    <PedirAlteracoes v-model:open="pedindo" :nome="nome" :apontadas="rascunho" :quem="quem" :lancamentos="daSemana" @remover="desapontar" @apontar="(id, txt) => (rascunho = { ...rascunho, [id]: txt })" @confirmar="pedirAlteracoes" />
 
     <UModal v-model:open="modalApontar" :title="t.revisao.apontarTitulo" :description="apontando !== null ? t.revisao.apontarDescricao(ts.nomeDaTarefa(apontando || null)) : ''" :ui="{ content: 'sm:max-w-md' }">
       <template #body>

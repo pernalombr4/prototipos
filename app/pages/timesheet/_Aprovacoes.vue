@@ -15,41 +15,52 @@
  * Rodada 8 (o desenho do ClickUp): título grande, sub-abas sublinhadas com a
  * contagem, filtros em chip (pessoa e semana) e colunas separadas como as do
  * ClickUp: Registrado, Jornada, Faturável e Acima da jornada.
+ *
+ * Rodada 10: a fila é de envios, não de semanas. Cada linha é um envio (dia,
+ * semana, mês, 1 lançamento ou intervalo) ou um período por enviar, no ritmo
+ * de cada pessoa. O aprovador vê os envios em que ele foi gravado como
+ * aprovador na hora do envio; o owner vê todos. O filtro de semana mostra os
+ * envios que caem naquela semana. Envio de 1 lançamento e envio complementar
+ * não têm jornada.
  */
 import type { StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
+import type { Envio } from './estado'
 import { aprovadorDe, corDaSemana, EU, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
 import PedirAlteracoes from './_PedirAlteracoes.vue'
 import RevisaoDaSemana from './_RevisaoDaSemana.vue'
-import { dataDe, diasDaSemana, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
+import { dataDe, diasEntre, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
 
 const ts = useTimesheet()
 const { t } = ts
 const toast = useToast()
 
-/* Quem eu aprovo: o owner vê todos; o aprovador, quem a regra liga a ele. A própria semana nunca. */
-const escopo = computed(() => pessoas.filter(p => p.tipo !== 'viewer' && p.id !== EU && (ts.ehOwner.value || aprovadorDe(p.id).aprovador === EU)))
-const atual = computed(() => paraInputData(inicioDaSemana(new Date(ts.agora.value))))
+/* Quem eu aprovo: o owner vê todos; o aprovador, os envios gravados com ele. O próprio envio nunca. */
+const escopo = computed(() => pessoas.filter(p => p.tipo !== 'viewer' && p.id !== EU))
+const podeVer = (aprovadores: number[]) => ts.ehOwner.value || aprovadores.includes(EU)
 
+function linha(chave: string, e: Envio) {
+  const ls = ts.lancamentosDoEnvio(chave)
+  const semJornada = e.tipo === 'lancamento' || e.complementar
+  return {
+    chave, quem: e.quem, inicio: e.inicio, fim: e.fim, tipo: e.tipo, complementar: e.complementar,
+    nome: ts.pessoaPorId(e.quem)?.nome ?? '',
+    rotulo: ts.rotuloDoEnvio(e),
+    status: e.status as StatusDaSemana,
+    enviadaEm: ts.enviadaEm(chave),
+    registrado: ls.reduce((a, l) => a + ts.minutos(l), 0),
+    faturavel: ls.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0),
+    jornada: semJornada ? 0 : diasEntre(e.inicio, e.fim).reduce((a, d) => a + ts.jornadaNoDia(e.quem, d), 0),
+    pontos: ts.pontosDoEnvio(chave),
+  }
+}
 const todas = computed(() => {
-  const chaves = new Set<string>(escopo.value.map(p => `${p.id}:${atual.value}`))
-  for (const k of Object.keys(ts.semanas.value)) if (escopo.value.some(p => `${p.id}` === k.split(':')[0])) chaves.add(k)
-  return [...chaves].filter(k => k.split(':')[1]! <= atual.value).map((chave) => {
-    const quem = Number(chave.split(':')[0])
-    const seg = dataDe(chave.split(':')[1]!, '00:00')
-    const fim = somarDias(seg, 7)
-    const ls = ts.lancamentos.value.filter(l => l.quem === quem && l.inicio >= seg && l.inicio < fim)
-    return {
-      chave, quem, seg,
-      nome: ts.pessoaPorId(quem)?.nome ?? '',
-      status: ts.statusDa(quem, seg) as StatusDaSemana,
-      enviadaEm: ts.enviadaEm(quem, seg),
-      registrado: ls.reduce((a, l) => a + ts.minutos(l), 0),
-      faturavel: ls.filter(l => l.faturavel).reduce((a, l) => a + ts.minutos(l), 0),
-      jornada: diasDaSemana(seg).reduce((a, d) => a + ts.jornadaNoDia(quem, d), 0),
-      pontos: ts.pontosDaSemana(quem, seg),
-    }
-  }).sort((a, b) => b.seg.getTime() - a.seg.getTime() || a.nome.localeCompare(b.nome))
+  const r: ReturnType<typeof linha>[] = []
+  for (const p of escopo.value) {
+    for (const [k, e] of ts.enviosDe(p.id)) if (podeVer(e.aprovadores)) r.push(linha(k, e))
+    if (podeVer(aprovadorDe(p.id).aprovadores)) for (const x of ts.periodosPendentes(p.id).filter(y => !y.devolvido)) r.push(linha(x.chave, ts.envioPor(x.chave)))
+  }
+  return r.sort((a, b) => b.inicio.getTime() - a.inicio.getTime() || a.nome.localeCompare(b.nome))
 })
 
 /* ---------- filtros: status (sub-abas do ClickUp) e semana ---------- */
@@ -61,8 +72,10 @@ const formatoCurto = computed(() => new Intl.DateTimeFormat(t.value.locale, { da
 const intervalo = (seg: Date) => `${formatoCurto.value.format(seg)} - ${formatoCurto.value.format(somarDias(seg, 6))}`
 const semanas = computed(() => [
   { value: 'todas', label: t.value.revisao.todasAsSemanas },
-  ...[...new Set(todas.value.map(x => paraInputData(x.seg)))].map(d => ({ value: d, label: intervalo(dataDe(d, '00:00')) })),
+  ...[...new Set(todas.value.map(x => paraInputData(inicioDaSemana(x.inicio))))].sort().reverse().map(d => ({ value: d, label: intervalo(dataDe(d, '00:00')) })),
 ])
+/* Rodada 10: o envio cai na semana quando os 2 intervalos se cruzam (o mês aparece em todas as semanas dele) */
+const naSemana = (x: { inicio: Date, fim: Date }, d: string) => { const s = dataDe(d, '00:00'); return x.inicio < somarDias(s, 7) && x.fim > s }
 const rotuloSemana = computed(() => semanas.value.find(x => x.value === semana.value)?.label ?? '')
 const itensSemana = computed(() => [semanas.value.map(x => ({ label: x.label, type: 'checkbox' as const, checked: semana.value === x.value, onUpdateChecked: () => (semana.value = x.value) }))])
 /* Rodada 8: o chip Pessoa, como o "Proprietário da planilha de horas" do ClickUp */
@@ -73,7 +86,7 @@ const itensPessoa = computed(() => [escopo.value.map(p => ({
   onSelect: (e: Event) => e.preventDefault(),
 }))])
 const rotuloPessoa = computed(() => (quemFiltro.value.length === 1 ? ts.pessoaPorId(quemFiltro.value[0]!)?.nome ?? '' : quemFiltro.value.length ? `${t.value.timesheet.pessoa} (${quemFiltro.value.length})` : t.value.timesheet.pessoa))
-const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || paraInputData(x.seg) === semana.value) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
+const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || naSemana(x, semana.value)) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
 const quantas = (f: Filtro) => daSemana.value.filter(x => alvo[f].includes(x.status)).length
 const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: `${t.value.aprovacoes[f]} (${quantas(f)})` })))
 const linhas = computed(() => daSemana.value.filter(x => alvo[filtro.value].includes(x.status)))
@@ -96,9 +109,8 @@ const marcar = (k: string, v: boolean | 'indeterminate') => (selecionadas.value 
 
 function aprovarChaves(chaves: string[]) {
   const fotos = chaves.map((k) => {
-    const x = todas.value.find(y => y.chave === k)!
-    const f = ts.fotoDaSemana(x.quem, x.seg)
-    ts.definirStatus(x.quem, x.seg, 'aprovada')
+    const f = ts.fotoDoEnvio(k)
+    ts.definirStatus(k, 'aprovada')
     return f
   })
   const unica = chaves.length === 1 ? todas.value.find(y => y.chave === chaves[0])?.nome : null
@@ -119,7 +131,7 @@ watch(pedindoDe, () => (apontadasDoPedido.value = {}))
 function pedirAlteracoes(motivo: string) {
   const x = pedindoDe.value
   if (!x) return
-  ts.definirStatus(x.quem, x.seg, 'alteracoes', motivo, apontadasDoPedido.value)
+  ts.definirStatus(x.chave, 'alteracoes', motivo, apontadasDoPedido.value)
   toast.add({ icon: 'i-lucide-message-square-warning', color: 'warning', title: t.value.toasts.alteracoesSolicitadas(x.nome) })
 }
 
@@ -197,7 +209,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
               <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.faturavel }}</th>
               <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.acima }}</th>
               <th class="px-3 py-3 text-left font-normal">{{ t.revisao.pontos }}</th>
-              <th v-if="filtro === 'todas'" class="px-3 py-3 text-left font-normal">{{ t.timesheet.semana }}</th>
+              <th v-if="filtro === 'todas'" class="px-3 py-3 text-left font-normal">{{ t.ritmo.colunaEnvio }}</th>
               <th class="px-3 py-3" />
             </tr>
           </thead>
@@ -241,8 +253,14 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
                 <span class="flex items-center gap-2.5">
                   <UAvatar :text="iniciais(x.nome)" size="sm" />
                   <span class="min-w-0">
-                    <span class="block max-w-64 truncate font-medium text-highlighted">{{ x.nome }}</span>
-                    <span class="block text-xs tabular-nums text-muted">{{ intervalo(x.seg) }}</span>
+                    <span class="block max-w-72 truncate font-medium text-highlighted">{{ x.nome }}</span>
+                    <span class="flex flex-wrap items-center gap-1.5 text-xs tabular-nums text-muted">
+                      {{ x.rotulo }}
+                      <UBadge :label="t.ritmo.tipo[x.tipo]" color="neutral" variant="soft" size="xs" />
+                      <UTooltip v-if="x.complementar" :text="t.ritmo.complementarAjuda">
+                        <UBadge :label="t.ritmo.complementar" icon="i-lucide-git-merge" color="info" variant="subtle" size="xs" />
+                      </UTooltip>
+                    </span>
                   </span>
                 </span>
               </td>
@@ -250,6 +268,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
               <td class="px-3 py-3">
                 <span class="block font-semibold tabular-nums text-highlighted">{{ duracao(x.registrado) }}</span>
                 <UProgress
+                  v-if="x.jornada"
                   :model-value="Math.min(x.registrado, x.jornada)"
                   :max="x.jornada || 1"
                   :color="x.registrado > x.jornada ? 'warning' : x.registrado >= x.jornada ? 'success' : 'primary'"
@@ -257,9 +276,9 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
                   class="mt-1 w-24"
                 />
               </td>
-              <td class="px-3 py-3 tabular-nums text-toned">{{ duracao(x.jornada) }}</td>
+              <td class="px-3 py-3 tabular-nums" :class="x.jornada ? 'text-toned' : 'text-dimmed'">{{ x.jornada ? duracao(x.jornada) : '-' }}</td>
               <td class="px-3 py-3 tabular-nums text-toned">{{ duracao(x.faturavel) }}</td>
-              <td class="px-3 py-3 tabular-nums" :class="x.registrado > x.jornada ? 'font-medium text-warning' : 'text-dimmed'">{{ x.registrado > x.jornada ? duracao(x.registrado - x.jornada) : '-' }}</td>
+              <td class="px-3 py-3 tabular-nums" :class="x.jornada && x.registrado > x.jornada ? 'font-medium text-warning' : 'text-dimmed'">{{ x.jornada && x.registrado > x.jornada ? duracao(x.registrado - x.jornada) : '-' }}</td>
               <td class="px-3 py-3">
                 <UTooltip v-if="x.pontos.length" :ui="{ content: 'h-auto max-w-80 py-1.5' }">
                   <UBadge :label="String(x.pontos.length)" icon="i-lucide-scan-search" color="warning" variant="subtle" size="sm" />
@@ -298,7 +317,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       :nome="pedindoDe.nome"
       :apontadas="apontadasDoPedido"
       :quem="pedindoDe.quem"
-      :segunda="pedindoDe.seg"
+      :lancamentos="ts.lancamentosDoEnvio(pedindoDe.chave)"
       @remover="(id) => { const { [id]: _, ...resto } = apontadasDoPedido; apontadasDoPedido = resto }"
       @apontar="(id, txt) => (apontadasDoPedido = { ...apontadasDoPedido, [id]: txt })"
       @confirmar="pedirAlteracoes"

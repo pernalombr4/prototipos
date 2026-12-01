@@ -11,11 +11,13 @@
  * semana que ainda não têm ajuste) e o que ajustar. O lápis de cada linha
  * apontada reabre o mesmo formulário para editar.
  */
+import type { Lancamento } from './mocks'
 import { useTimesheet } from './estado'
-import { duracao, somarDias } from './tempo'
+import { duracao } from './tempo'
 
 const aberto = defineModel<boolean>('open', { default: false })
-const props = defineProps<{ nome: string, apontadas: Record<number, string>, quem: number, segunda: Date }>()
+/* Rodada 10: as linhas saem dos lançamentos do envio (o lote), de qualquer período */
+const props = defineProps<{ nome: string, apontadas: Record<number, string>, quem: number, lancamentos: Lancamento[] }>()
 const emit = defineEmits<{ confirmar: [motivo: string], remover: [tarefa: number], apontar: [tarefa: number, texto: string] }>()
 
 const ts = useTimesheet()
@@ -27,12 +29,10 @@ const motivo = ref('')
 const tentou = ref(false)
 const invalido = computed(() => !ids.value.length && !motivo.value.trim())
 
-/* ---------- as linhas da semana, com o tempo de cada uma ---------- */
+/* ---------- as linhas do envio, com o tempo de cada uma ---------- */
 const linhasDaSemana = computed(() => {
-  const fim = somarDias(props.segunda, 7)
   const tempo = new Map<number, number>()
-  for (const l of ts.lancamentos.value) {
-    if (l.quem !== props.quem || l.inicio < props.segunda || l.inicio >= fim) continue
+  for (const l of props.lancamentos) {
     const id = l.tarefa ?? 0
     tempo.set(id, (tempo.get(id) ?? 0) + ts.minutos(l))
   }

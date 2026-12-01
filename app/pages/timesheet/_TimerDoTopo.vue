@@ -3,8 +3,11 @@
  * PROPOSTA: o timer global da barra do topo (cópia do ClickUp, 30/11/2026).
  *
  * - Parado: um botão de cronômetro. Clicar abre "Registrar tempo".
- * - Rodando: o chip mostra o relógio e o nome da tarefa (acréscimo do ENSPACE:
- *   o ClickUp mostra só o tempo) e um ■ que para sem abrir nada.
+ * - Rodando: o chip mostra só o relógio, como no ClickUp, e um ■ que para sem
+ *   abrir nada. Rodada 10 (pedido da redatora em 2026-11-30): o nome da tarefa
+ *   saiu do chip, que crescia demais. O hover mostra a tarefa e o tempo de hoje
+ *   (acréscimo do ENSPACE: no ClickUp, isso é pedido de cliente, sem entrega
+ *   confirmada); o clique abre o painel com tudo.
  * - O painel: formulário (com ou sem tarefa), os lançamentos de hoje com ▶
  *   para retomar e a lixeira; na fase 2, o aviso de timer esquecido e o link
  *   para o timesheet; na fase 3, a meta do dia pela jornada.
@@ -67,21 +70,27 @@ function retomar(id: number) {
 
 <template>
   <UPopover v-model:open="aberto" :content="{ align: 'end', sideOffset: 6, collisionPadding: 8 }" :ui="{ content: 'flex w-[25rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }">
-    <!-- Rodando: relógio + nome da tarefa + ■ -->
+    <!-- Rodando: relógio + ■ (a tarefa fica no hover e no painel) -->
     <!-- Um só gatilho nos 2 estados: o painel continua aberto quando o timer começa ou para -->
     <div class="flex items-center">
       <template v-if="meu">
-      <UButton
-        color="primary"
-        variant="soft"
-        size="xs"
-        class="max-w-64 rounded-r-none"
-        :aria-label="`${t.timer.rodandoEm(nomeDoTimer)}: ${relogio(ts.decorrido(meu))}`"
-      >
-        <span class="size-1.5 shrink-0 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" aria-hidden="true" />
-        <span class="font-mono font-semibold tabular-nums">{{ relogio(ts.decorrido(meu)) }}</span>
-        <span class="min-w-0 truncate font-normal text-toned">{{ nomeDoTimer }}</span>
-      </UButton>
+      <UTooltip :disabled="aberto" :content="{ side: 'bottom', align: 'end' }" :ui="{ content: 'h-auto max-w-72 flex-col items-start gap-0.5 py-1.5' }">
+        <UButton
+          color="primary"
+          variant="soft"
+          size="xs"
+          class="rounded-r-none"
+          :aria-label="`${t.timer.rodandoEm(nomeDoTimer)}: ${relogio(ts.decorrido(meu))}`"
+        >
+          <span class="size-1.5 shrink-0 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" aria-hidden="true" />
+          <span class="font-mono font-semibold tabular-nums">{{ relogio(ts.decorrido(meu)) }}</span>
+        </UButton>
+        <!-- PROPOSTA (rodada 10): no hover, a tarefa e o tempo de hoje -->
+        <template #content>
+          <span class="block max-w-full truncate font-medium text-highlighted">{{ nomeDoTimer }}</span>
+          <span class="block tabular-nums text-muted">{{ ts.faseAte('fase3') && metaHoje ? t.timer.hojeDe(duracao(minutosHoje), duracao(metaHoje)) : t.timer.hoje(duracao(minutosHoje)) }}</span>
+        </template>
+      </UTooltip>
       <UTooltip :text="t.timer.parar">
         <UButton
           icon="i-lucide-square"

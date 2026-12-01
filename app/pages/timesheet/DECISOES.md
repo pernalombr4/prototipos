@@ -509,3 +509,122 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-apontar-no-modal.jpg` · `evidencias/proposta-meus-envios.jpg` · `evidencias/proposta-meus-envios-escuro.jpg` · `evidencias/proposta-nova-tarefa-no-timer.jpg` · `evidencias/proposta-nova-tarefa-formulario.jpg`
+
+## Rodada 10 · 2026-11-30
+
+### Pedido
+
+1. O owner define o ritmo de envio para o workspace inteiro, por grupo de pessoas, ou nos 2:
+   - com padrão do workspace e regra de grupo, o grupo é exceção ao padrão;
+   - só padrão: vale para todos;
+   - só grupo: quem está fora dos grupos não tem padrão.
+2. O owner pode permitir que a pessoa escolha o intervalo de envio. Isso passa por cima da regra do workspace. Sem nenhuma regra, o intervalo livre é o padrão.
+3. A pessoa em 2 grupos com regras diferentes precisa de tratamento. Outro conflito que puder surgir precisa de tratamento previsto no front e no back.
+4. Os outros pontos da proposta da rodada anterior ficam como propostos: status por lançamento, envio em lote, envio complementar e trava por lançamento.
+
+### Referência
+
+A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovacao-de-timesheet-por-periodo\`):
+- o ClickUp envia e aprova só a semana inteira;
+- Replicon, Workday e SAP deixam o período do timesheet por grupo ou por política;
+- Harvest e Tempo travam o lançamento aprovado e aceitam lançamento novo no período;
+- Clockify e Replicon têm reenvio do período devolvido.
+
+### Precedência
+
+| Camada | Ritmo de envio | Aprovador |
+|---|---|---|
+| 1. Exceção por pessoa | vale primeiro | vale primeiro |
+| 2. Regra do grupo | vale para os membros | vale para os membros |
+| 3. Padrão do workspace | vale para o resto | vale para o resto |
+| Nenhuma | intervalo livre, sem prazo | sem aprovação |
+
+- **Intervalo livre:** a opção existe nas 3 camadas. Ligada, a pessoa envia o intervalo que quiser, e o ritmo da camada vira o prazo: o período inteiro precisa estar enviado até o fim do prazo.
+- **"A cada lançamento":** cada lançamento sai para aprovação quando é salvo. O intervalo livre fica desligado nesse ritmo.
+- **Prazo:** dias úteis depois do último dia do período, e a hora. Ele saiu da aba Aprovação e foi para a aba Envio.
+- **Mudança de regra:** vale a partir do próximo período. Os envios feitos antes não mudam.
+
+### O que muda no protótipo
+
+1. **Configurações > Envio**, aba nova entre Jornada e Aprovação:
+   - padrão do workspace (Diário, Semanal, Mensal, A cada lançamento ou Não definido), com o "?" de cada opção;
+   - prazo do envio;
+   - interruptor "Permitir que a pessoa escolha o intervalo de envio";
+   - aviso quando o padrão fica Não definido: quem não está num grupo com regra fica sem prazo, sem lembrete e sem atraso;
+   - "Vale a partir de <data>" quando o padrão muda;
+   - listas Por grupo e Exceções por pessoa, cada linha com o ritmo e o "Intervalo livre";
+   - seção de conflitos: cada pessoa em grupos com regras diferentes, o que diverge (Ritmo, Aprovador) e o seletor "Grupo que vale". A escolha vale para o ritmo e para o aprovador;
+   - "Conferir o ritmo de uma pessoa", que diz o ritmo e a camada que decidiu.
+2. **Configurações > Aprovação:**
+   - aviso das pessoas em conflito de aprovador, com o botão "Escolher o grupo", que leva à aba Envio;
+   - o "Conferir quem aprova" diz quem pode aprovar enquanto o conflito está aberto.
+3. **Timesheet:**
+   - botão "Enviar para aprovação (n)" no lugar de "Enviar semana" e "Retirar envio";
+   - selo do ritmo da pessoa no topo, com a camada que decidiu no tooltip;
+   - status em qualquer visão (dia, semana, mês, intervalo); "Enviado em parte" quando o período tem lançamento enviado e não enviado;
+   - na lista, coluna Envio com o status de cada lançamento e o cadeado no enviado ou aprovado;
+   - na grade, o status de cada dia, semana ou mês no cabeçalho e o status de cada lançamento na linha. A célula segue aberta: o tempo novo entra como não enviado;
+   - na equipe, o ritmo de cada pessoa abaixo do nome.
+4. **Modal "Enviar para aprovação":**
+   - com ritmo: a lista dos períodos com lançamento por enviar, todos marcados. Cada período vira 1 envio;
+   - selos Reenvio (envio devolvido), Complementar (período que já tem envio) e Fora do prazo;
+   - intervalo livre: De e Até, com o resumo por dia e o total;
+   - o timer em andamento não impede o envio: o tempo dele fica de fora.
+5. **Aprovações e revisão:**
+   - a fila é de envios: dia, semana, mês, 1 lançamento ou intervalo, com o tipo e o selo Complementar;
+   - o filtro de semana mostra os envios que cruzam a semana;
+   - envio de 1 lançamento ou complementar não tem jornada nem "Acima da jornada";
+   - a revisão mostra só o lote do envio.
+6. **Meus envios:** os cartões são envios de qualquer tipo, com os períodos por enviar e o prazo de cada um.
+7. **Andaime:** "Ritmo da Bruna" troca o ritmo de "você" para percorrer cada caso.
+8. **Textos de quem envia e do owner** (pedido da redatora no meio da rodada): avisos, Meus envios, Aprovações, revisão, histórico e pedido de alterações deixam de falar em "semana" e passam a falar em envio ou período, nos 3 idiomas. Exemplos: "1 envio com alterações solicitadas", "Devolvido por", "Aprovar 2 envios", "Todos os envios foram revisados". O filtro de semana em Aprovações continua "Semana": ele filtra por semana do calendário.
+9. **Timer do topo:** o chip mostra só o relógio e o ■, como no ClickUp. O nome da tarefa saiu do chip, que crescia demais. O hover mostra a tarefa e o tempo de hoje; o clique abre o painel de sempre. No ClickUp, o clique no timer abre o tempo de hoje contra a jornada e a edição do início ([Track time on tasks](https://help.clickup.com/hc/en-us/articles/6304106812823-Track-time-on-tasks), [Edit time entries](https://help.clickup.com/hc/en-us/articles/24081324850711-Edit-time-entries), vistos em 30/11/2026); a tarefa no hover é pedido de cliente no fórum deles ([Timer hard to see](https://feedback.clickup.com/feature-requests/p/timer-hard-to-see)), sem entrega confirmada.
+
+### Dados do mock
+
+- O padrão é semanal. Comercial é diário, Financeiro é semanal, Jurídico é mensal com intervalo livre.
+- Helena Ribeiro (Comercial) tem 3 dias enviados: 2 aprovados e 1 aguardando.
+- Caio está em Financeiro (semanal, aprovadora Bruna) e em Comercial (diário, aprovador Eduardo): conflito de ritmo e de aprovador, sem grupo escolhido.
+- Um lançamento de Bruna foi feito depois da aprovação da semana: ele vai num envio complementar.
+
+### Conflitos previstos, com o tratamento no front e no back
+
+| # | Conflito | Front | Back |
+|---|---|---|---|
+| 1 | Pessoa em 2 grupos com regras diferentes (ritmo ou aprovador) | Seção de conflitos com "Grupo que vale"; contador na aba Envio; aviso na aba Aprovação; o Conferir diz a regra em vigor | Guarda o grupo que vale por pessoa e resolve na hora do envio. Sem escolha: o ritmo mais curto (a cada lançamento, diário, semanal, mensal), intervalo livre só se todos os grupos liberam, e qualquer aprovador dos grupos aprova. Recalcula quando a pessoa entra ou sai de um grupo em Gestão de Membros |
+| 2 | O grupo que vale deixa de valer (a pessoa saiu do grupo, a regra foi removida) | O conflito volta para a lista sem escolha | Descarta a escolha que não aponta mais para um grupo da pessoa e aplica a regra sem escolha |
+| 3 | Regra muda no meio do período | "Vale a partir de <data>" | Grava a regra com início no próximo período. O envio já feito guarda o intervalo, o lote e os aprovadores |
+| 4 | Lançamento novo num período enviado ou aprovado | Fica não enviado; o período mostra "Enviado em parte" e vai como Complementar | Aceita o lançamento com status não enviado; o envio complementar é um envio novo com o mesmo intervalo |
+| 5 | Editar ou excluir lançamento enviado ou aprovado | Cadeado e menu escondido; "Excluir linha" leva só os editáveis | Recusa a edição com 409. O owner edita, e a edição entra no histórico do envio |
+| 6 | A data do lançamento sai do intervalo do envio | O lançamento sai do lote, com aviso | Tira o lançamento do lote (só em envio não enviado ou devolvido) |
+| 7 | Timer rodando no envio | Aviso no modal; o tempo do timer fica de fora | Envia só lançamento gravado; o timer gera lançamento não enviado ao parar |
+| 8 | Timer que passa da meia-noite | Conta no dia do início | O período do lançamento é o do início |
+| 9 | Lançamento já em outro envio | O modal só lista o que não tem envio | Recusa com 409 o lote com lançamento de outro envio ativo |
+| 10 | Aprovador perde o acesso ou sai do workspace | O envio aparece para o owner | O envio guarda os aprovadores do momento do envio; sem aprovador ativo, passa ao aprovador da regra atual e, sem ele, ao owner |
+| 11 | 2 owners salvam as Configurações ao mesmo tempo | Aviso de que outra pessoa salvou, com Recarregar | Versão na configuração; salvar com versão antiga responde 412 |
+| 12 | Intervalo livre com "A cada lançamento" | Interruptor desligado, com o motivo no tooltip | Recusa a combinação na validação |
+| 13 | Nenhuma regra | Aviso na aba Envio: sem prazo, sem lembrete, sem atraso | A pessoa sem regra envia o intervalo que quiser e não entra no cálculo de atraso |
+| 14 | O aprovador padrão aprovaria o próprio envio | Aviso na aba Aprovação, com o pedido de exceção | Ninguém aprova o próprio envio: vai ao owner |
+| 15 | Retirar um envio já aprovado | Retirar só aparece no envio aguardando | Retirar só vale com status enviado |
+
+O protótipo mostra os casos 1, 3, 4, 5, 6, 7, 9, 12, 13 e 14. Os casos 2, 8, 10, 11 e 15 ficam para o back: o protótipo não tem Gestão de Membros, sessão de outro owner nem relógio real. No caso 3, o protótipo aplica a regra na hora e só mostra a data em que ela passaria a valer.
+
+### Fronteira
+
+Muda: Configurações (aba Envio e aviso na Aprovação), o envio na página Timesheet, Aprovações, a revisão e Meus envios. Não muda: a casca, as Tarefas Rápidas, o timer do topo e o formulário de lançamento.
+
+### O que o produto precisa (fora do protótipo)
+
+- Entidade de envio: pessoa, intervalo, tipo, lote de lançamentos, status, histórico, aprovadores do momento do envio e a marca de complementar.
+- Status por lançamento, derivado do envio que o contém.
+- Regras de envio nas 3 camadas, com data de início, e o grupo que vale por pessoa.
+- Rotas para enviar o lote, retirar, aprovar e devolver com ajustes por linha. O back valida o lote (casos 5, 6 e 9).
+- Lembrete e atraso pelo prazo do ritmo, só para quem tem regra.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-revisao-dia.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg`
