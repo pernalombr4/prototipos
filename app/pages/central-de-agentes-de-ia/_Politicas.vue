@@ -38,9 +38,9 @@ async function salvar() {
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-8 pt-5">
     <div>
-      <h1 class="text-xl font-semibold text-highlighted">{{ p.titulo }}</h1>
+      <h1 class="text-base font-semibold text-highlighted">{{ p.titulo }}</h1>
       <p class="mt-0.5 text-sm text-muted">{{ p.subtitulo }}</p>
     </div>
 

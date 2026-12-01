@@ -32,10 +32,9 @@ export const en: Textos = {
   /* ─────────────── Hub ─────────────── */
   central: {
     titulo: 'AI Agents Hub',
-    subtitulo: 'Create and test the agents your team uses in the chat.',
-    atualizar: 'Refresh',
     criar: 'Create New Agent',
-    buscar: 'Search by name, description or owner...',
+    buscar: 'Search agents...',
+    origem: 'Source',
     filtros: { todos: 'All', sistema: 'System', workspace: 'Workspace', meus: 'Mine' },
     ordenar: 'Sort',
     ordens: { recentes: 'Last edited', uso: 'Most used', nome: 'Name' },

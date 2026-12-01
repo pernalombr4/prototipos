@@ -7,6 +7,7 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
+import BarraDaLista from './_BarraDaLista.vue'
 import { agentesDoSistema, EU, modelosDeAgente, pessoaPorId, type Agente } from './mocks'
 import { iconeDoProvedor, modeloPorId } from './catalogo'
 import { useAgentes, useTela } from './estado'
@@ -20,7 +21,6 @@ type Filtro = 'todos' | 'sistema' | 'workspace' | 'meus'
 const filtro = ref<Filtro>('todos')
 const busca = ref('')
 const ordem = ref<'recentes' | 'uso' | 'nome'>('recentes')
-const atualizando = ref(false)
 
 const doWorkspace = computed(() => tela.value.vazia ? [] : agentes.value)
 
@@ -53,14 +53,8 @@ const sistemaVisiveis = computed(() => {
   return agentesDoSistema.filter(a => !q || normal(`${a.name} ${a.description}`).includes(q))
 })
 
-const filtros = computed(() => (['todos', 'workspace', 'meus', 'sistema'] as Filtro[]).map(f => ({ f, rotulo: `${props.t.central.filtros[f]} (${contagem.value[f]})` })))
+const filtros = computed(() => (['todos', 'workspace', 'meus', 'sistema'] as Filtro[]).map(f => ({ value: f, label: `${props.t.central.filtros[f]} (${contagem.value[f]})` })))
 const ordens = computed(() => (['recentes', 'uso', 'nome'] as const).map(o => ({ value: o, label: props.t.central.ordens[o] })))
-
-async function atualizar() {
-  atualizando.value = true
-  await new Promise(r => setTimeout(r, 700))
-  atualizando.value = false
-}
 
 function abrir(a: Agente, aba: 'essencial' | 'testar' = 'essencial') {
   tela.value.editando = a.slug
@@ -137,39 +131,19 @@ function usarModelo(id: string) {
 
 <template>
   <section>
-    <!-- Cabeçalho: título à esquerda, ações no topo à direita, como hoje -->
-    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-semibold text-highlighted">{{ t.central.titulo }}</h1>
-        <p class="mt-1 text-sm text-muted">{{ t.central.subtitulo }}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <UButton :label="t.central.atualizar" icon="i-lucide-refresh-cw" color="primary" variant="outline" :loading="atualizando" @click="atualizar" />
-        <UButton :label="t.central.criar" icon="i-lucide-plus" @click="tela.criarAberto = true" />
-      </div>
-    </div>
-
-    <div class="mb-5 flex flex-wrap items-center gap-3">
-      <UInput v-model="busca" icon="i-lucide-search" :placeholder="t.central.buscar" class="w-full sm:w-96" :aria-label="t.central.buscar">
+    <!-- A barra das listas do produto: busca, origem e ordem à esquerda; criar à direita -->
+    <BarraDaLista :rotulo="t.central.titulo">
+      <UInput v-model="busca" icon="i-lucide-search" :placeholder="t.central.buscar" size="sm" variant="soft" class="w-48" :aria-label="t.central.buscar">
         <template v-if="busca" #trailing>
-          <UButton icon="i-lucide-x" color="neutral" variant="link" size="xs" :aria-label="t.central.limparBusca" @click="busca = ''" />
+          <UButton icon="i-lucide-circle-x" color="neutral" variant="link" size="xs" class="p-0" :aria-label="t.central.limparBusca" @click="busca = ''" />
         </template>
       </UInput>
-      <div class="ml-auto flex flex-wrap items-center gap-2">
-        <div class="flex flex-wrap gap-1 rounded-lg bg-elevated p-1">
-          <UButton
-            v-for="x in filtros"
-            :key="x.f"
-            :label="x.rotulo"
-            size="sm"
-            :color="filtro === x.f ? 'primary' : 'neutral'"
-            :variant="filtro === x.f ? 'solid' : 'ghost'"
-            @click="filtro = x.f"
-          />
-        </div>
-        <USelect v-model="ordem" :items="ordens" icon="i-lucide-arrow-down-wide-narrow" class="w-48" :aria-label="t.central.ordenar" />
-      </div>
-    </div>
+      <USelect v-model="filtro" :items="filtros" value-key="value" icon="i-lucide-layers" size="sm" variant="ghost" class="text-dimmed" :aria-label="t.central.origem" />
+      <USelect v-model="ordem" :items="ordens" value-key="value" icon="i-lucide-arrow-down-wide-narrow" size="sm" variant="ghost" class="text-dimmed" :aria-label="t.central.ordenar" />
+      <template #direita>
+        <UButton :label="t.central.criar" icon="i-lucide-plus" size="sm" @click="tela.criarAberto = true" />
+      </template>
+    </BarraDaLista>
 
     <!-- Estado vazio: o workspace ainda não tem agente próprio -->
     <UEmpty

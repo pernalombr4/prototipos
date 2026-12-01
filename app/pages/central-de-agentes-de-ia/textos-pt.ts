@@ -37,10 +37,9 @@ export const pt = {
   /* ─────────────── Central ─────────────── */
   central: {
     titulo: 'Central de Agentes IA',
-    subtitulo: 'Crie e teste os agentes que o time usa no chat.',
-    atualizar: 'Atualizar',
     criar: 'Criar Novo Agente',
-    buscar: 'Buscar por nome, descrição ou dono...',
+    buscar: 'Buscar agentes...',
+    origem: 'Origem',
     filtros: { todos: 'Todos', sistema: 'Sistema', workspace: 'Workspace', meus: 'Meus' },
     ordenar: 'Ordenar',
     ordens: { recentes: 'Editados por último', uso: 'Mais usados', nome: 'Nome' },

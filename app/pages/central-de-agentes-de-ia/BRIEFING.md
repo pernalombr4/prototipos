@@ -103,6 +103,26 @@ Visitado em 2026-11-16, no workspace de exploração, pelo Chrome.
 - "Knowledge Base" do menu do membro é a busca de perguntas e respostas, sem ligação com IA.
 - A base vetorial do servidor (PDF, DOCX, TXT, MD, CSV, XLSX, HTML; trechos de 1.000 caracteres; até 5 trechos por mensagem) não tem tela. O agente tem o campo `knowledge_base_ids`, sem tela; não há conhecimento que valha para todos os agentes nem arquivo fixo no agente.
 
+### Rodada 4: o topo das listas (develop, 2026-12-01)
+
+Pedido: o topo da Central "ta um pouco diferente do padrao do enspace". Telas que a redatora indicou, abertas no workspace de exploração:
+
+| Tela | Topo | Print |
+|---|---|---|
+| Relatórios | Faixa só com busca e "Todo o período"; colunas à direita; sem título | sem print: a tabela mostra e-mail de pessoa |
+| Logs de auditoria | A mesma faixa, com exportar, colunas e recolher à direita | sem print, pelo mesmo motivo |
+| Credenciais | A mesma faixa, com "Nova Credencial" pequeno à direita | `evidencias/develop-13-barra-das-credenciais.jpg` |
+| Painel de tarefas | Título, filtros e período à direita (é painel, não lista) | sem print: não é o modelo de lista |
+| Webhooks | Título pequeno com descrição e o conteúdo num cartão (é formulário) | sem print |
+| Central de Agentes IA hoje | Título grande, descrição, "Atualizar" e "Criar Novo Agente"; busca larga e filtros em botões cheios | `evidencias/develop-14-topo-da-central-hoje.jpg` |
+
+**Medido na faixa (Relatórios e Credenciais):**
+- borda de baixo, `px-3 sm:px-4 py-2`, 47 px de altura;
+- busca `UInput` soft, sm, 192 px;
+- filtro `UButton` ghost, sm, cinza claro (`text-dimmed`);
+- botão principal `UButton` sm;
+- ícones ghost à direita.
+
 ### Onde trava
 
 - O dono do agente não controla o modelo que o time usa no chat.

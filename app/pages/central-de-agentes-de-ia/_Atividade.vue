@@ -7,6 +7,7 @@
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
+import BarraDaLista from './_BarraDaLista.vue'
 import { pessoaPorId } from './mocks'
 import { modeloPorId, ferramentaPorSlug, iconeDoEfeito } from './catalogo'
 import { useAgentes } from './estado'
@@ -66,20 +67,19 @@ const idioma = useIdioma()
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold text-highlighted">{{ at.titulo }}</h1>
-        <p class="mt-0.5 text-sm text-muted">{{ at.subtitulo }}</p>
-      </div>
-      <UButton :label="at.exportar" icon="i-lucide-download" color="neutral" variant="outline" @click="toast.add({ title: at.exportar, icon: 'i-lucide-download' })" />
-    </div>
+  <div>
+    <BarraDaLista :rotulo="at.titulo">
+      <USelect v-model="filtroAgente" :items="opcoesAgente" value-key="value" icon="i-lucide-bot" size="sm" variant="ghost" class="text-dimmed" :aria-label="at.colunas.agente" />
+      <USelect v-model="filtroResultado" :items="opcoesResultado" value-key="value" icon="i-lucide-circle-check" size="sm" variant="ghost" class="text-dimmed" :aria-label="at.colunas.resultado" />
+      <template #direita>
+        <span class="px-1.5 text-xs text-dimmed">{{ at.resumo(1482) }}</span>
+        <UTooltip :text="at.exportar">
+          <UButton icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="at.exportar" @click="toast.add({ title: at.exportar, icon: 'i-lucide-download' })" />
+        </UTooltip>
+      </template>
+    </BarraDaLista>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <USelect v-model="filtroAgente" :items="opcoesAgente" value-key="value" class="w-60" :aria-label="at.colunas.agente" />
-      <USelect v-model="filtroResultado" :items="opcoesResultado" value-key="value" class="w-52" :aria-label="at.colunas.resultado" />
-      <span class="ml-auto text-sm text-muted">{{ at.resumo(1482) }}</span>
-    </div>
+    <div class="space-y-4">
 
     <EnTable :columns="colunas" :rows="linhas" :locale="idioma" :empty-state="{ icon: 'i-lucide-activity', title: at.filtroResultado }">
       <template #cell-quando="{ row }">
@@ -113,5 +113,8 @@ const idioma = useIdioma()
         <span class="tabular-nums">{{ (row as Linha).creditos }}</span>
       </template>
     </EnTable>
+
+    <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ at.subtitulo }}</p>
+    </div>
   </div>
 </template>

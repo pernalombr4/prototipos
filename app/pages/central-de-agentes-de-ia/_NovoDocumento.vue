@@ -2,7 +2,9 @@
 /**
  * PROPOSTA: as 2 portas para pôr um documento no conhecimento, no jeito do
  * Claude: enviar arquivo (botão ou soltar na área) e escrever texto (janela
- * com título e conteúdo). Serve ao workspace e ao agente.
+ * com título e conteúdo). Os 2 botões ficam dentro da área de soltar, como no
+ * UFileUpload do Nuxt UI (pedido da redatora na rodada 4). Serve ao workspace
+ * e ao agente.
  *
  * MAQUETE: enviar qualquer arquivo gera o arquivo de exemplo recebido em
  * `exemplo`; nada sai do navegador.
@@ -17,17 +19,19 @@ const toast = useToast()
 const k = computed(() => props.t.conhecimento)
 
 const enviando = ref(false)
-const entrada = ref<HTMLInputElement>()
+/* O UFileUpload só serve de área e de janela de arquivo: o que chega vira o exemplo e a área se limpa. */
+const arquivos = ref<File[] | null>(null)
+watch(arquivos, (v) => {
+  if (!v?.length) return
+  arquivos.value = null
+  enviar()
+})
 async function enviar() {
   enviando.value = true
   await espera(1200)
   enviando.value = false
   emit('criado', { ...props.exemplo, id: `${props.exemplo.id}-${Date.now()}` })
   toast.add({ title: k.value.enviado(props.exemplo.nome), icon: 'i-lucide-file-check', color: 'success' })
-}
-function aoEscolher(e: Event) {
-  ;(e.target as HTMLInputElement).value = ''
-  enviar()
 }
 
 const escrevendo = ref(false)
@@ -53,23 +57,24 @@ function adicionarTexto() {
 
 <template>
   <div class="space-y-3">
-    <div class="flex flex-wrap justify-end gap-2">
-      <UButton :label="k.escrever" icon="i-lucide-notebook-pen" color="neutral" variant="outline" @click="escrevendo = true" />
-      <input ref="entrada" type="file" accept=".pdf,.docx,.xlsx,.txt,.md" class="hidden" @change="aoEscolher">
-      <UButton :label="enviando ? k.enviando : k.enviar" icon="i-lucide-upload" :loading="enviando" @click="entrada?.click()" />
-    </div>
-
-    <button
-      type="button"
-      class="flex w-full flex-col items-center gap-1 rounded-lg border border-dashed border-accented px-4 py-4 text-center transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
-      @click="entrada?.click()"
-      @dragover.prevent
-      @drop.prevent="enviar"
+    <UFileUpload
+      v-model="arquivos"
+      multiple
+      :interactive="false"
+      :preview="false"
+      accept=".pdf,.docx,.xlsx,.txt,.md"
+      icon="i-lucide-file-up"
+      :label="k.soltar"
+      :description="k.formatos"
+      :disabled="enviando"
+      class="w-full"
+      :ui="{ base: 'min-h-36 py-5', actions: 'mt-3' }"
     >
-      <UIcon name="i-lucide-file-up" class="size-6 text-dimmed" />
-      <span class="text-sm text-default">{{ k.soltar }}</span>
-      <span class="text-xs text-muted">{{ k.formatos }}</span>
-    </button>
+      <template #actions="{ open }">
+        <UButton :label="enviando ? k.enviando : k.enviar" icon="i-lucide-upload" :loading="enviando" @click="open()" />
+        <UButton :label="k.escrever" icon="i-lucide-notebook-pen" color="neutral" variant="outline" @click="escrevendo = true" />
+      </template>
+    </UFileUpload>
 
     <UModal v-model:open="escrevendo" :title="k.textoTitulo" :ui="{ content: 'max-w-2xl' }">
       <template #body>

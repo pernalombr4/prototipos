@@ -12,6 +12,7 @@
  */
 import type { Textos } from './textos'
 import EditorDeManual from './_EditorDeManual.vue'
+import BarraDaLista from './_BarraDaLista.vue'
 import type { CategoriaDoManual, Manual } from './mocks'
 import { EU } from './mocks'
 import { corDaSeveridade, ORDEM_DAS_SEVERIDADES, useManuais } from './estado'
@@ -89,19 +90,16 @@ const acoes = (m: Manual) => m.sistema
 </script>
 
 <template>
-  <div class="space-y-5">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold text-highlighted">{{ p.titulo }}</h1>
-        <p class="mt-0.5 max-w-3xl text-sm text-muted">{{ p.subtitulo }}</p>
-      </div>
-      <UButton :label="p.novo" icon="i-lucide-plus" @click="abrir(null)" />
-    </div>
+  <div>
+    <BarraDaLista :rotulo="p.titulo">
+      <UInput v-model="busca" :placeholder="p.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="p.buscar" />
+      <USelect v-model="categoria" :items="categorias" value-key="value" icon="i-lucide-tag" size="sm" variant="ghost" class="text-dimmed" :aria-label="p.form.categoria" />
+      <template #direita>
+        <UButton :label="p.novo" icon="i-lucide-plus" size="sm" @click="abrir(null)" />
+      </template>
+    </BarraDaLista>
 
-    <div class="flex flex-wrap gap-2">
-      <UInput v-model="busca" :placeholder="p.buscar" icon="i-lucide-search" class="w-full max-w-xs" />
-      <USelect v-model="categoria" :items="categorias" value-key="value" class="w-56" icon="i-lucide-tag" />
-    </div>
+    <div class="space-y-5">
 
     <p v-if="!grupos.length" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ p.nenhum }}</p>
 
@@ -150,6 +148,9 @@ const acoes = (m: Manual) => m.sistema
         </article>
       </div>
     </section>
+
+    <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ p.subtitulo }}</p>
+    </div>
 
     <EditorDeManual v-model:open="aberto" :t="t" :manual="emEdicao" @salvo="salvo" @duplicar="duplicarEEditar" />
   </div>

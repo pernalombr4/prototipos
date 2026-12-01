@@ -32,10 +32,9 @@ export const es: Textos = {
   /* ─────────────── Central ─────────────── */
   central: {
     titulo: 'Central de Agentes IA',
-    subtitulo: 'Cree y pruebe los agentes que el equipo usa en el chat.',
-    atualizar: 'Actualizar',
     criar: 'Crear nuevo agente',
-    buscar: 'Buscar por nombre, descripción o propietario...',
+    buscar: 'Buscar agentes...',
+    origem: 'Origen',
     filtros: { todos: 'Todos', sistema: 'Sistema', workspace: 'Workspace', meus: 'Míos' },
     ordenar: 'Ordenar',
     ordens: { recentes: 'Editados recientemente', uso: 'Más usados', nome: 'Nombre' },

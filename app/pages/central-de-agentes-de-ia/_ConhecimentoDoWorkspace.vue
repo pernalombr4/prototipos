@@ -10,6 +10,7 @@
 import type { Textos } from './textos'
 import TabelaDeDocumentos from './_TabelaDeDocumentos.vue'
 import NovoDocumento from './_NovoDocumento.vue'
+import BarraDaLista from './_BarraDaLista.vue'
 import { EU, type ArquivoDeReferencia } from './mocks'
 import { useAgentes, useArquivos } from './estado'
 
@@ -43,28 +44,31 @@ function remover(id: string) {
 </script>
 
 <template>
-  <div class="space-y-5">
-    <div>
-      <h2 class="text-lg font-semibold text-highlighted">{{ w.titulo }}</h2>
-      <p class="mt-0.5 max-w-3xl text-sm text-muted">{{ w.texto }}</p>
-      <p class="mt-2 flex flex-wrap gap-x-3 text-xs text-dimmed">
-        <span>{{ k.total(doWorkspace.length, tokens) }}</span>
-        <span>{{ w.usadoPor(usam) }}</span>
-      </p>
-    </div>
+  <div>
+    <BarraDaLista :rotulo="w.titulo">
+      <UInput v-model="busca" :placeholder="w.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="w.buscar" :disabled="!doWorkspace.length" />
+      <template #direita>
+        <span class="flex flex-wrap gap-x-3 px-1.5 text-xs text-dimmed">
+          <span>{{ k.total(doWorkspace.length, tokens) }}</span>
+          <span>{{ w.usadoPor(usam) }}</span>
+        </span>
+      </template>
+    </BarraDaLista>
 
-    <NovoDocumento :t="t" escopo="workspace" :exemplo="exemplo" @criado="criado" />
+    <div class="space-y-5">
+      <NovoDocumento :t="t" escopo="workspace" :exemplo="exemplo" @criado="criado" />
 
-    <template v-if="doWorkspace.length">
-      <UInput v-model="busca" :placeholder="w.buscar" icon="i-lucide-search" class="w-full max-w-sm" />
+      <template v-if="doWorkspace.length">
       <TabelaDeDocumentos v-if="filtrados.length" :t="t" :docs="filtrados" @remover="remover" />
       <p v-else class="rounded-lg bg-elevated/50 px-4 py-6 text-center text-sm text-muted">{{ w.nenhum }}</p>
     </template>
     <p v-else class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ w.vazio }}</p>
 
     <div class="space-y-1 text-xs text-muted">
+      <p class="flex items-start gap-1.5"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ w.texto }}</p>
       <p class="flex items-start gap-1.5"><UIcon name="i-lucide-book-open" class="mt-0.5 size-3.5 shrink-0" />{{ w.leitura }}</p>
       <p class="flex items-start gap-1.5"><UIcon name="i-lucide-pin" class="mt-0.5 size-3.5 shrink-0" />{{ k.fixadoAjuda }}</p>
+    </div>
     </div>
   </div>
 </template>

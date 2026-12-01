@@ -73,7 +73,6 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
         :items="abas"
         variant="link"
         :content="false"
-        class="mb-5"
         :ui="{ trigger: 'shrink-0' }"
       />
 
