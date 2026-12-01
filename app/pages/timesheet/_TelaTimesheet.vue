@@ -290,6 +290,14 @@ const configAberta = ref(false)
     </div>
 
     <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Rodada 10, ajuste: a pessoa aberta no Timesheet da equipe vira a 1ª linha do conteúdo, acima do período e dos
+           filtros, como em "Todas as planilhas de horas" do ClickUp (visto em 01/12/2026): o Voltar e o nome dizem de quem
+           é tudo o que vem abaixo. Antes, a linha ficava entre os filtros e a grade e parecia pertencer só à tabela. -->
+      <div v-if="aba === 'equipe' && pessoaAberta && ts.podeVerEquipe.value" class="flex animate-[entrada_.2s_ease-out] items-center gap-3 border-b border-default pb-4">
+        <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="outline" size="sm" @click="pessoaAberta = null" />
+        <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
+        <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
+      </div>
       <!-- Período: as setas, o rótulo grande e o menu do tipo de período (rodadas 5 e 8) -->
       <!-- Rodada 7: em Aprovações, o período vira filtro da lista (como no ClickUp) -->
       <div v-if="aba !== 'aprovacoes'" class="flex flex-wrap items-center gap-1">
@@ -604,11 +612,6 @@ const configAberta = ref(false)
           class="animate-[entrada_.25s_ease-out] py-14"
         />
         <template v-else-if="pessoaAberta">
-          <div class="flex animate-[entrada_.2s_ease-out] items-center gap-3">
-            <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="outline" size="sm" @click="pessoaAberta = null" />
-            <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
-            <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
-          </div>
           <GradeDaSemana
             :key="`p-${pessoaAberta}-${chaveDoPeriodo}`"
             :quem="pessoaAberta"
