@@ -44,8 +44,6 @@ export const es: Textos = {
     status: { active: 'Activo', inactive: 'Inactivo' },
     sistema: 'Sistema',
     tipos: { chat: 'Chat', reviewer: 'Revisor', multi_task: 'Multitarea' },
-    conversas: (n: number) => `${num(n)} ${plural(n, 'conversación', 'conversaciones')} en 30 días`,
-    semUso: 'Sin conversaciones en 30 días',
     pedemConfirmacao: (n: number) => `${n} ${plural(n, 'requiere', 'requieren')} confirmación`,
     ferramentas: (n: number) => `${n} ${plural(n, 'herramienta', 'herramientas')}`,
     semFerramentas: 'Sin herramientas',

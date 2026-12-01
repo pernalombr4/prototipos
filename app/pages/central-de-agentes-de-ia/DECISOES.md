@@ -19,6 +19,7 @@
 | Topo do cadastro | Nome e status | Mais "Versão 7, salva por Renata Lopes em 16 de nov. de 2026". |
 | Salvar | "Agente salvo." | "Agente salvo como versão 8." Sem mudança, "Nada mudou desde a última versão.", e nenhuma versão nova. |
 | Desempenho | "Ver na Atividade" | "Ver nas Execuções", que abre a lista já filtrada pelo agente. |
+| Card do agente na Central | Base com o dono e "412 conversas em 30 dias" | Base só com o dono. Pedido: "nos cards dos agentesna tela inicial do menu pode tirar a informaçao de x conversas em 30 dias. tire isso da base do card." O uso continua na ordem "Mais usados" e no Desempenho. |
 
 ### Decisões de forma
 

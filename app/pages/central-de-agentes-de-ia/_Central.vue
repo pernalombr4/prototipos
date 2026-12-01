@@ -239,7 +239,6 @@ function usarModelo(id: string) {
         <div class="mt-auto flex items-center gap-2 border-t border-default pt-3 text-xs text-muted" :class="a.arquivos.length ? 'mt-3' : 'mt-[1.875rem]'">
           <UAvatar :text="pessoaPorId(a.dono).iniciais" size="2xs" />
           <span class="min-w-0 flex-1 truncate">{{ pessoaPorId(a.dono).nome }}</span>
-          <span class="shrink-0">{{ a.uso.conversas ? t.central.conversas(a.uso.conversas) : t.central.semUso }}</span>
         </div>
       </article>
 
