@@ -354,7 +354,7 @@ const configAberta = ref(false)
               :color="minhaRegra.origem === 'conflito' ? 'warning' : 'neutral'"
               variant="soft"
               size="md"
-              class="cursor-help"
+              class="h-7 cursor-help px-2.5"
               tabindex="0"
             />
           </UTooltip>
@@ -364,6 +364,7 @@ const configAberta = ref(false)
               icon="i-lucide-send"
               :color="pendentes.length ? 'primary' : 'neutral'"
               :variant="pendentes.length ? 'solid' : 'outline'"
+              size="sm"
               @click="enviarAberto = true"
             />
           </UTooltip>
