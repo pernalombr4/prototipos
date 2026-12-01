@@ -15,6 +15,7 @@
   - a maquete da tela do conector. Motivo: a tela é do conector e já existe no ar.
 - **Para o dev:** a tarefa 1 do card continua: os conectores HubSpot, QuickBooks e Salesforce aceitarem o ambiente dedicado, como está na rodada 2. Ela acontece no site de cada conector, então não tem tela no protótipo; o print da tela no ar fica em [evidencias/conector-salesforce-onde-fica.jpg](evidencias/conector-salesforce-onde-fica.jpg), com o bloco "Onde fica o seu Salesforce" que o ambiente do ENSPACE pode seguir.
 - **Ver:** https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/ · [aba Conectores](evidencias/prototipo-aba-conectores.jpg)
+- **Card (30/11/2026, com o "pode gravar no card" da redatora, no mesmo card do tema):** a descrição virou o épico ([requisitos/epico.md](requisitos/epico.md)), com 2 tarefas: "1. Ambiente dedicado nos conectores" e "2. Aba Conectores no catálogo de Apps". O campo Dependências diz que a tarefa 1 entra antes do catálogo. A pergunta do "Em breve" saiu; ficou a nova P3, se "Abrir conector" leva o ambiente.
 
 ## Rodada 2 · 2026-11-30
 

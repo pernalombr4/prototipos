@@ -58,4 +58,4 @@
 | S2 | O ENCOURT já aceita o endereço de um ambiente dedicado, pela documentação dele; isso não foi conferido na tela. | Time do ENCOURT | O ENCOURT entra na parte 1 |
 | P1 | Quem entrega o logo de cada conector, nas versões para tema claro e escuro? | Produtos e design | Os cards da parte 2 esperam os arquivos |
 | P2 | O logo do Salesforce e o do QuickBooks podem aparecer antes da aprovação nos programas de parceiros da Salesforce e da Intuit, ainda pendente em 25/11/2026? | Comercial | Os cards mostram o logo ou só o nome do conector |
-| P4 | O botão "Abrir conector" leva o endereço do ambiente de onde o membro saiu, para o campo do ambiente chegar preenchido na tela do conector? | Produtos | Um requisito a mais em cada parte |
+| P3 | O botão "Abrir conector" leva o endereço do ambiente de onde o membro saiu, para o campo do ambiente chegar preenchido na tela do conector? | Produtos | Um requisito a mais em cada parte |
