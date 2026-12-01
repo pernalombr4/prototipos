@@ -147,7 +147,7 @@ const ritmoSel = computed<OpcaoDeRitmo>({
           <USelect v-model="cenarioSel" :items="cenarios" value-key="valor" label-key="rotulo" size="xs" class="w-56" />
         </span>
         <span v-if="ts.faseAte('fase3')" class="flex flex-wrap items-center gap-1.5">
-          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Ritmo da Bruna</span>
+          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Ritmo de submissão</span>
           <USelect v-model="ritmoSel" :items="[...ritmos]" value-key="valor" label-key="rotulo" size="xs" class="w-52" />
         </span>
         <span class="flex flex-wrap items-center gap-1.5">
