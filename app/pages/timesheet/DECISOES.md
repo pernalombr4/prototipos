@@ -549,15 +549,12 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
 1. **Configurações > Envio**, aba nova entre Jornada e Aprovação:
    - padrão do workspace (Diário, Semanal, Mensal, A cada lançamento ou Não definido), com o "?" de cada opção;
    - prazo do envio;
-   - interruptor "Permitir que a pessoa escolha o intervalo de envio";
+   - interruptor "Intervalo livre", com a explicação embaixo dele (o mesmo nome das linhas de grupo e de pessoa);
    - aviso quando o padrão fica Não definido: quem não está num grupo com regra fica sem prazo, sem lembrete e sem atraso;
    - "Vale a partir de <data>" quando o padrão muda;
    - listas Por grupo e Exceções por pessoa, cada linha com o ritmo e o "Intervalo livre";
-   - seção de conflitos: cada pessoa em grupos com regras diferentes, o que diverge (Ritmo, Aprovador) e o seletor "Grupo que vale". A escolha vale para o ritmo e para o aprovador;
-   - "Conferir o ritmo de uma pessoa", que diz o ritmo e a camada que decidiu.
-2. **Configurações > Aprovação:**
-   - aviso das pessoas em conflito de aprovador, com o botão "Escolher o grupo", que leva à aba Envio;
-   - o "Conferir quem aprova" diz quem pode aprovar enquanto o conflito está aberto.
+   - seção de conflitos: cada pessoa em grupos com regras diferentes, o que diverge (Ritmo, Aprovador) e o seletor "Grupo que vale". A escolha vale para o ritmo e para o aprovador.
+2. **Configurações > Aprovação:** o "Conferir quem aprova" diz quem pode aprovar enquanto o conflito está aberto.
 3. **Timesheet:**
    - botão "Enviar para aprovação (n)" no lugar de "Enviar semana" e "Retirar envio";
    - selo do ritmo da pessoa no topo, com a camada que decidiu no tooltip;
@@ -577,7 +574,7 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
    - a revisão mostra só o lote do envio.
 6. **Meus envios**, simplificada no modelo do ClickUp (pedido da redatora no meio da rodada: o desenho da rodada 9 tinha informação visual demais para uma lateral):
    - saem os contadores, os cartões por mês, as barras por dia e o bloco de motivo e ajustes;
-   - ficam as abas de status com o número de cada uma (Todos, Para corrigir, Aguardando, Aprovados, Por enviar) e uma tabela com 1 linha por envio: o ⋮ na 1ª coluna, o período (com o tipo e o último passo, ou o prazo, embaixo), o registrado, o faturável e o status;
+   - ficam as abas de status com o número de cada uma (Todos, Para corrigir, Aguardando, Aprovados, Não enviados) e uma tabela com 1 linha por envio: o ⋮ na 1ª coluna, o período (com o tipo e o último passo, ou o prazo, embaixo), o registrado, o faturável e o status;
    - o motivo da devolução aparece no tooltip do status; os ajustes das linhas aparecem na grade, ao abrir o envio;
    - o clique na linha abre o período; o ⋮ tem Abrir, Corrigir ou Enviar e Retirar envio.
 7. **Andaime:** "Ritmo da Bruna" troca o ritmo de "você" para percorrer cada caso.
@@ -596,6 +593,11 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
    | Acima da jornada | total do lote maior que a soma da jornada dos dias do período | envio de 1 lançamento e envio complementar |
 
    O alerta não bloqueia o envio nem a aprovação: só avisa o aprovador.
+13. **Configurações e Meus envios mais enxutos** (pedido da redatora):
+   - o interruptor do padrão, "Permitir que a pessoa escolha o intervalo de envio", fazia o mesmo que o "Intervalo livre" das linhas de grupo e de pessoa: passa a se chamar "Intervalo livre", com a explicação embaixo;
+   - sai o "Conferir o ritmo de uma pessoa" da aba Envio;
+   - sai o aviso amarelo da aba Aprovação. Ele tratava da pessoa em 2 grupos com regras diferentes, não da pessoa sem grupo, e repetia a seção de conflitos da aba Envio, onde o grupo se escolhe. O contador na aba Envio continua;
+   - em Meus envios, a aba "Por enviar" passa a "Não enviados", o mesmo nome do status das linhas.
 
 ### Dados do mock
 
@@ -608,7 +610,7 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
 
 | # | Conflito | Front | Back |
 |---|---|---|---|
-| 1 | Pessoa em 2 grupos com regras diferentes (ritmo ou aprovador) | Seção de conflitos com "Grupo que vale"; contador na aba Envio; aviso na aba Aprovação; o Conferir diz a regra em vigor | Guarda o grupo que vale por pessoa e resolve na hora do envio. Sem escolha: o ritmo mais curto (a cada lançamento, diário, semanal, mensal), intervalo livre só se todos os grupos liberam, e qualquer aprovador dos grupos aprova. Recalcula quando a pessoa entra ou sai de um grupo em Gestão de Membros |
+| 1 | Pessoa em 2 grupos com regras diferentes (ritmo ou aprovador) | Seção de conflitos com "Grupo que vale" e contador na aba Envio | Guarda o grupo que vale por pessoa e resolve na hora do envio. Sem escolha: o ritmo mais curto (a cada lançamento, diário, semanal, mensal), intervalo livre só se todos os grupos liberam, e qualquer aprovador dos grupos aprova. Recalcula quando a pessoa entra ou sai de um grupo em Gestão de Membros |
 | 2 | O grupo que vale deixa de valer (a pessoa saiu do grupo, a regra foi removida) | O conflito volta para a lista sem escolha | Descarta a escolha que não aponta mais para um grupo da pessoa e aplica a regra sem escolha |
 | 3 | Regra muda no meio do período | "Vale a partir de <data>" | Grava a regra com início no próximo período. O envio já feito guarda o intervalo, o lote e os aprovadores |
 | 4 | Lançamento novo num período enviado ou aprovado | Fica não enviado; o período mostra "Enviado em parte" e vai como Complementar | Aceita o lançamento com status não enviado; o envio complementar é um envio novo com o mesmo intervalo |
@@ -619,7 +621,7 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
 | 9 | Lançamento já em outro envio | O modal só lista o que não tem envio | Recusa com 409 o lote com lançamento de outro envio ativo |
 | 10 | Aprovador perde o acesso ou sai do workspace | O envio aparece para o owner | O envio guarda os aprovadores do momento do envio; sem aprovador ativo, passa ao aprovador da regra atual e, sem ele, ao owner |
 | 11 | 2 owners salvam as Configurações ao mesmo tempo | Aviso de que outra pessoa salvou, com Recarregar | Versão na configuração; salvar com versão antiga responde 412 |
-| 12 | Intervalo livre com "A cada lançamento" | Interruptor desligado, com o motivo no tooltip | Recusa a combinação na validação |
+| 12 | Intervalo livre com "A cada lançamento" | Interruptor desligado, com o motivo embaixo dele (padrão) ou no tooltip (linhas) | Recusa a combinação na validação |
 | 13 | Nenhuma regra | Aviso na aba Envio: sem prazo, sem lembrete, sem atraso | A pessoa sem regra envia o intervalo que quiser e não entra no cálculo de atraso |
 | 14 | O aprovador padrão aprovaria o próprio envio | Aviso na aba Aprovação, com o pedido de exceção | Ninguém aprova o próprio envio: vai ao owner |
 | 15 | Retirar um envio já aprovado | Retirar só aparece no envio aguardando | Retirar só vale com status enviado |
@@ -628,7 +630,7 @@ O protótipo mostra os casos 1, 3, 4, 5, 6, 7, 9, 12, 13 e 14. Os casos 2, 8, 10
 
 ### Fronteira
 
-Muda: Configurações (aba Envio e aviso na Aprovação), o envio na página Timesheet, Aprovações, a revisão e Meus envios. Não muda: a casca, as Tarefas Rápidas, o timer do topo e o formulário de lançamento.
+Muda: Configurações (aba Envio), o envio na página Timesheet, Aprovações, a revisão e Meus envios. Não muda: a casca, as Tarefas Rápidas, o timer do topo e o formulário de lançamento.
 
 ### O que o produto precisa (fora do protótipo)
 

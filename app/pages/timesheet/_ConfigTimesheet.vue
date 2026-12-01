@@ -32,6 +32,10 @@
  *   - conflito: pessoa em 2 ou mais grupos com regras diferentes, de ritmo ou
  *     de aprovador. O owner escolhe o grupo que vale, e a escolha vale para as 2
  *     regras. Sem escolha: o ritmo mais curto e qualquer aprovador dos grupos.
+ * Rodada 10, ajuste (pedido da redatora em 2026-12-01): o interruptor do padrão
+ * se chama "Intervalo livre", como nas linhas, com a explicação embaixo; sai o
+ * "Conferir o ritmo de uma pessoa"; sai o aviso de conflito da aba Aprovação,
+ * que repetia a seção de conflitos da aba Envio (onde o grupo se escolhe).
  */
 import type { Jornada, RegrasDeAprovacao, RegrasDeEnvio, Ritmo } from './mocks'
 import { grupos, iniciais, pessoas } from './mocks'
@@ -64,7 +68,6 @@ watch(aberto, (v) => {
   envio.value = JSON.parse(JSON.stringify(ts.regrasDeEnvio.value))
   principal.value = { ...ts.grupoQueVale.value }
   conferido.value = undefined
-  conferidoRitmo.value = undefined
   editando.value = null
   versao.value++
 })
@@ -156,20 +159,6 @@ const semEscolha = computed(() => conflitos.value.filter(c => !c.escolhido).leng
 const opcoesDoConflito = (gs: string[]) => gs.map(g => ({ value: g, label: grupoPorId(g)?.nome ?? g }))
 const escolher = (quem: number, g: string) => (principal.value = { ...principal.value, [quem]: g })
 
-const conferidoRitmo = ref<number | undefined>()
-const rotuloDaRegra = (r: { ritmo: Ritmo | null, livre: boolean }) => (r.livre || !r.ritmo
-  ? t.value.ritmo.rotuloLivre(r.ritmo ? t.value.ritmo.adjetivo[r.ritmo] : null)
-  : t.value.ritmo.ritmos[r.ritmo])
-const resultadoDoRitmo = computed(() => {
-  if (!conferidoRitmo.value) return null
-  const r = ritmoDe(conferidoRitmo.value, envio.value, principal.value)
-  const x = rotuloDaRegra(r)
-  if (r.origem === 'pessoa') return { texto: t.value.ritmo.resultado.pessoa(x), icone: 'i-lucide-user-round', cor: 'text-primary' }
-  if (r.origem === 'grupo') return { texto: t.value.ritmo.resultado.grupo(x, grupoPorId(r.grupo ?? '')?.nome ?? ''), icone: 'i-lucide-users-round', cor: 'text-primary' }
-  if (r.origem === 'padrao') return { texto: t.value.ritmo.resultado.padrao(x), icone: 'i-lucide-building-2', cor: 'text-primary' }
-  if (r.origem === 'conflito') return { texto: t.value.ritmo.resultado.conflito(x, juntar(r.grupos ?? [])), icone: 'i-lucide-git-merge', cor: 'text-warning' }
-  return { texto: t.value.ritmo.resultado.nenhuma, icone: 'i-lucide-circle-slash', cor: 'text-muted' }
-})
 
 /* ---------- aprovação ---------- */
 
@@ -317,9 +306,7 @@ const selectDaLinha = 'w-44 shrink-0 sm:w-56'
               </UFieldGroup>
             </UFormField>
           </div>
-          <UTooltip :text="dicaDoLivre(envio.padrao.ritmo)" :content="{ side: 'bottom', align: 'start' }" :ui="{ content: 'h-auto max-w-80 py-1.5' }">
-            <USwitch v-model="envio.padrao.livre" :label="t.ritmo.livre" :disabled="livreDesligado(envio.padrao.ritmo)" size="sm" class="self-start" />
-          </UTooltip>
+          <USwitch v-model="envio.padrao.livre" :label="t.ritmo.livreCurto" :description="dicaDoLivre(envio.padrao.ritmo)" :disabled="livreDesligado(envio.padrao.ritmo)" size="sm" />
           <p class="text-xs text-muted">{{ t.ritmo.padraoAjuda }} {{ t.ritmo.prazoAjuda }}</p>
           <UAlert v-if="!envio.padrao.ritmo" icon="i-lucide-triangle-alert" color="warning" variant="subtle" :description="t.ritmo.semPadraoAviso" :ui="{ description: 'text-xs' }" />
           <p v-if="mudouOPadrao" class="flex animate-[entrada_.2s_ease-out] items-center gap-1.5 text-xs text-info" aria-live="polite">
@@ -412,33 +399,11 @@ const selectDaLinha = 'w-44 shrink-0 sm:w-56'
           <p v-if="semEscolha" class="flex items-center gap-1.5 text-xs text-warning"><UIcon name="i-lucide-info" class="size-3.5 shrink-0" />{{ t.ritmo.semEscolha }}</p>
         </section>
 
-        <!-- Conferir -->
-        <section class="flex flex-col gap-3 rounded-lg bg-elevated/50 p-4">
-          <div class="grid grid-cols-1 items-center gap-3 sm:grid-cols-2">
-            <USelectMenu v-model="conferidoRitmo" :items="membros.map(p => ({ value: p.id, label: p.nome }))" value-key="value" icon="i-lucide-search" :placeholder="t.ritmo.conferir" :search-input="{ placeholder: t.config.buscar }" size="sm" class="w-full" />
-            <p v-if="resultadoDoRitmo" class="flex animate-[entrada_.2s_ease-out] items-center gap-1.5 text-sm text-highlighted" aria-live="polite">
-              <UIcon :name="resultadoDoRitmo.icone" class="size-4 shrink-0" :class="resultadoDoRitmo.cor" />{{ resultadoDoRitmo.texto }}
-            </p>
-          </div>
-        </section>
       </div>
 
       <!-- APROVAÇÃO -->
       <div v-else :key="`a-${versao}`" class="flex animate-[entrada_.2s_ease-out] flex-col gap-7">
         <p class="text-xs text-muted">{{ t.config.aprovacaoDescricao }}</p>
-
-        <!-- conflito de aprovador: a escolha do grupo fica na aba Envio e vale para as 2 regras -->
-        <UAlert
-          v-if="conflitos.some(c => c.aprovador && !c.escolhido)"
-          icon="i-lucide-git-merge"
-          color="warning"
-          variant="subtle"
-          :title="t.ritmo.semEscolhaN(conflitos.filter(c => c.aprovador && !c.escolhido).length)"
-          :description="t.ritmo.semEscolha"
-          orientation="horizontal"
-          :actions="[{ label: t.ritmo.resolver, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { aba = 'envio' } }]"
-          :ui="{ title: 'text-xs', description: 'text-xs' }"
-        />
 
         <!-- 3. padrão (o prazo saiu para a aba Envio, rodada 10) -->
         <section class="flex flex-col gap-3">

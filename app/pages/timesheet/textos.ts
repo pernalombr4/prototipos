@@ -145,12 +145,11 @@ export interface Textos {
   }
   ritmo: {
     aba: string, descricao: string, ritmos: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, ajudaRitmo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, adjetivo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, rotulo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>
-    naoDefinido: string, naoDefinidoAjuda: string, livre: string, livreCurto: string, livreAjuda: string, livreComLancamento: string
+    naoDefinido: string, naoDefinidoAjuda: string, livreCurto: string, livreAjuda: string, livreComLancamento: string
     padrao: string, padraoAjuda: string, semPadraoAviso: string, porGrupo: string, porGrupoAjuda: string, excecoesAjuda: string
     gruposVazio: string, ritmo: string, prazo: string, prazoAjuda: string, prazoDias: (n: number) => string, prazoHora: string
     valeAPartir: (data: string) => string, conflitos: (n: number) => string, conflitosAjuda: string, conflitoEm: (grupos: string) => string
-    conflitoEnvio: string, conflitoAprovador: string, grupoQueVale: string, semEscolha: string, semEscolhaN: (n: number) => string, conferir: string, resolver: string
-    resultado: { pessoa: (r: string) => string, grupo: (r: string, g: string) => string, padrao: (r: string) => string, nenhuma: string, conflito: (r: string, gs: string) => string }
+    conflitoEnvio: string, conflitoAprovador: string, grupoQueVale: string, semEscolha: string
     rotuloLivre: (prazo: string | null) => string
     origem: { pessoa: string, grupo: (g: string) => string, padrao: string, nenhuma: string, conflito: (gs: string) => string }
     enviar: string, nadaAEnviar: string, modalTitulo: string, modalDescricao: Record<'diario' | 'semanal' | 'mensal' | 'lancamento' | 'livre', string>
@@ -419,7 +418,6 @@ const pt: Textos = {
     rotulo: { diario: 'Envio diário', semanal: 'Envio semanal', mensal: 'Envio mensal', lancamento: 'Envio a cada lançamento' },
     naoDefinido: 'Não definido',
     naoDefinidoAjuda: 'Quem não tiver regra escolhe o intervalo de envio, sem prazo.',
-    livre: 'Permitir que a pessoa escolha o intervalo de envio',
     livreCurto: 'Intervalo livre',
     livreAjuda: 'A pessoa envia o intervalo que quiser: 1 dia, alguns dias ou 1 lançamento. O ritmo passa a ser o prazo: o período inteiro precisa estar enviado até o fim do prazo.',
     livreComLancamento: 'O ritmo A cada lançamento já envia cada lançamento sozinho.',
@@ -443,16 +441,6 @@ const pt: Textos = {
     conflitoAprovador: 'Aprovador',
     grupoQueVale: 'Grupo que vale',
     semEscolha: 'Enquanto não houver escolha, vale o ritmo mais curto, e qualquer um dos aprovadores dos grupos pode aprovar.',
-    semEscolhaN: n => (n === 1 ? '1 pessoa sem grupo escolhido' : `${n} pessoas sem grupo escolhido`),
-    conferir: 'Conferir o ritmo de uma pessoa',
-    resolver: 'Escolher o grupo',
-    resultado: {
-      pessoa: r => `${r}, pela exceção da pessoa.`,
-      grupo: (r, g) => `${r}, pela regra do grupo ${g}.`,
-      padrao: r => `${r}, pelo padrão do workspace.`,
-      nenhuma: 'Escolhe o intervalo de envio, sem prazo: nenhuma regra se aplica.',
-      conflito: (r, gs) => `${r}, até o owner escolher entre ${gs}.`,
-    },
     rotuloLivre: p => (p ? `Intervalo livre, prazo ${p}` : 'Intervalo livre'),
     origem: {
       pessoa: 'Regra: exceção definida pelo owner para você.',
@@ -504,7 +492,7 @@ const pt: Textos = {
   },
   envios: {
     titulo: 'Meus envios', descricao: 'O status de cada envio seu e o que falta enviar.', abrir: 'Abrir', todas: 'Todos',
-    paraCorrigir: 'Para corrigir', aguardando: 'Aguardando', aprovadas: 'Aprovados', naoEnviadas: 'Por enviar', corrigir: 'Corrigir', enviar: 'Enviar',
+    paraCorrigir: 'Para corrigir', aguardando: 'Aguardando', aprovadas: 'Aprovados', naoEnviadas: 'Não enviados', corrigir: 'Corrigir', enviar: 'Enviar',
     devolvidaPor: (nome, quando) => `Devolvido por ${nome} em ${quando}`, aprovadaPor: (nome, quando) => `Aprovado por ${nome} em ${quando}`,
     enviadaEm: quando => `Enviado em ${quando}`, retiradaEm: quando => `Envio retirado em ${quando}`, reabertaPor: (nome, quando) => `Reaberto por ${nome} em ${quando}`,
     naoEnviada: 'Ainda não enviado', ajustesNasLinhas: 'Ajustes apontados nas linhas', acoes: 'Ações do envio', faturavel: 'faturável', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
@@ -762,7 +750,6 @@ const en: Textos = {
     rotulo: { diario: 'Daily submission', semanal: 'Weekly submission', mensal: 'Monthly submission', lancamento: 'Submission on every entry' },
     naoDefinido: 'Not set',
     naoDefinidoAjuda: 'People without a rule choose the submission range, with no deadline.',
-    livre: 'Allow the person to choose the submission range',
     livreCurto: 'Free range',
     livreAjuda: 'The person submits any range: 1 day, a few days or 1 entry. The cadence becomes the deadline: the whole period must be submitted by the deadline.',
     livreComLancamento: 'The Every entry cadence already submits each entry on its own.',
@@ -786,16 +773,6 @@ const en: Textos = {
     conflitoAprovador: 'Approver',
     grupoQueVale: 'Group that applies',
     semEscolha: 'Until a choice is made, the shortest cadence applies, and any of the group approvers can approve.',
-    semEscolhaN: n => (n === 1 ? '1 person without a chosen group' : `${n} people without a chosen group`),
-    conferir: 'Check a person\'s rhythm',
-    resolver: 'Choose the group',
-    resultado: {
-      pessoa: r => `${r}, by the person exception.`,
-      grupo: (r, g) => `${r}, by the ${g} group rule.`,
-      padrao: r => `${r}, by the workspace default.`,
-      nenhuma: 'Chooses the submission range, with no deadline: no rule applies.',
-      conflito: (r, gs) => `${r}, until the owner chooses between ${gs}.`,
-    },
     rotuloLivre: p => (p ? `Free range, ${p} deadline` : 'Free range'),
     origem: {
       pessoa: 'Rule: exception set by the owner for you.',
@@ -847,7 +824,7 @@ const en: Textos = {
   },
   envios: {
     titulo: 'My submissions', descricao: 'The status of each of your submissions and what is left to submit.', abrir: 'Open', todas: 'All',
-    paraCorrigir: 'To fix', aguardando: 'Pending', aprovadas: 'Approved', naoEnviadas: 'To submit', corrigir: 'Fix', enviar: 'Submit',
+    paraCorrigir: 'To fix', aguardando: 'Pending', aprovadas: 'Approved', naoEnviadas: 'Not submitted', corrigir: 'Fix', enviar: 'Submit',
     devolvidaPor: (nome, quando) => `Returned by ${nome} on ${quando}`, aprovadaPor: (nome, quando) => `Approved by ${nome} on ${quando}`,
     enviadaEm: quando => `Submitted on ${quando}`, retiradaEm: quando => `Submission withdrawn on ${quando}`, reabertaPor: (nome, quando) => `Reopened by ${nome} on ${quando}`,
     naoEnviada: 'Not submitted yet', ajustesNasLinhas: 'Adjustments flagged on rows', acoes: 'Submission actions', faturavel: 'billable', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
@@ -1105,7 +1082,6 @@ const es: Textos = {
     rotulo: { diario: 'Envío diario', semanal: 'Envío semanal', mensal: 'Envío mensual', lancamento: 'Envío en cada registro' },
     naoDefinido: 'Sin definir',
     naoDefinidoAjuda: 'Quien no tenga regla elige el intervalo de envío, sin plazo.',
-    livre: 'Permitir que la persona elija el intervalo de envío',
     livreCurto: 'Intervalo libre',
     livreAjuda: 'La persona envía el intervalo que quiera: 1 día, algunos días o 1 registro. El ritmo pasa a ser el plazo: el período completo debe estar enviado al final del plazo.',
     livreComLancamento: 'El ritmo En cada registro ya envía cada registro por sí solo.',
@@ -1129,16 +1105,6 @@ const es: Textos = {
     conflitoAprovador: 'Aprobador',
     grupoQueVale: 'Grupo que vale',
     semEscolha: 'Mientras no haya elección, vale el ritmo más corto, y cualquiera de los aprobadores de los grupos puede aprobar.',
-    semEscolhaN: n => (n === 1 ? '1 persona sin grupo elegido' : `${n} personas sin grupo elegido`),
-    conferir: 'Consultar el ritmo de una persona',
-    resolver: 'Elegir el grupo',
-    resultado: {
-      pessoa: r => `${r}, por la excepción de la persona.`,
-      grupo: (r, g) => `${r}, por la regla del grupo ${g}.`,
-      padrao: r => `${r}, por el valor predeterminado del workspace.`,
-      nenhuma: 'Elige el intervalo de envío, sin plazo: no se aplica ninguna regla.',
-      conflito: (r, gs) => `${r}, hasta que el owner elija entre ${gs}.`,
-    },
     rotuloLivre: p => (p ? `Intervalo libre, plazo ${p}` : 'Intervalo libre'),
     origem: {
       pessoa: 'Regla: excepción definida por el owner para usted.',
@@ -1190,7 +1156,7 @@ const es: Textos = {
   },
   envios: {
     titulo: 'Mis envíos', descricao: 'El estado de cada uno de sus envíos y lo que falta enviar.', abrir: 'Abrir', todas: 'Todos',
-    paraCorrigir: 'Para corregir', aguardando: 'En espera', aprovadas: 'Aprobados', naoEnviadas: 'Por enviar', corrigir: 'Corregir', enviar: 'Enviar',
+    paraCorrigir: 'Para corregir', aguardando: 'En espera', aprovadas: 'Aprobados', naoEnviadas: 'No enviados', corrigir: 'Corregir', enviar: 'Enviar',
     devolvidaPor: (nome, quando) => `Devuelto por ${nome} el ${quando}`, aprovadaPor: (nome, quando) => `Aprobado por ${nome} el ${quando}`,
     enviadaEm: quando => `Enviado el ${quando}`, retiradaEm: quando => `Envío retirado el ${quando}`, reabertaPor: (nome, quando) => `Reabierto por ${nome} el ${quando}`,
     naoEnviada: 'Aún no enviado', ajustesNasLinhas: 'Ajustes señalados en las filas', acoes: 'Acciones del envío', faturavel: 'facturable', diaDaBarra: (dia, dur) => `${dia}: ${dur}`,
