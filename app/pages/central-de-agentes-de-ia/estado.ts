@@ -16,7 +16,6 @@ export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancela
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
 export interface Politicas {
-  criacao: 'admins' | 'completos' | 'todos'
   modelos: string[]
   bloqueadas: string[]
   confirmacaoObrigatoria: boolean
@@ -85,7 +84,6 @@ export const fixadosCabemNo = (contexto: number, fixados: number) => fixados <= 
 
 export function usePoliticas() {
   return useState<Politicas>('cda-politicas', () => ({
-    criacao: 'completos',
     // Os 3 modelos leves que inventaram dados no teste real ficam desligados no exemplo.
     modelos: modelos.map(m => m.id).filter(id => !['google/gemini-3.5-flash-lite', 'openai/gpt-6-luna', 'zai/glm-5.3-flash'].includes(id)),
     bloqueadas: ['inviteMember', 'createRole', 'updateRole'],

@@ -1,5 +1,74 @@
 # Decisões
 
+## Rodada 5 · 2026-12-01
+
+- **Pedido (literal):**
+  - "os textos neste print estao errados. voce traduziu membro full. é full mesmo, sem traduçao. e no enspace nao tem admin, e sim owner."
+  - "mas analise o prototipo do sistema de permissoes. veja se nao deveria estar NAS PERMISSOES essa config, e nao nesta tela."
+  - "essa tela de politicas ta feia. parecendo meio amadora. muito blocada, sem usar bem o espaço horizontal da tela, dentre outros fatores. precisa dar mais sensaçao de fluidez aí"
+  - "na tela de CONHECIMENTO, o tamanho dos arquivos estar em token nao tem a minima logica. tem que ser em mb, gb, bt... e o botao \"substituir por versao nova\" pode ser simplesmente substituir ou editar quando for texto e nao arquivo"
+- **Fronteira:** muda a aba Políticas inteira, o menu de cada documento do Conhecimento e os textos que falavam em administrador e membro completo; não muda o resto da Central nem a casca.
+- **Prints:** `evidencias/proposta-12` (Políticas com alteração pendente) e `proposta-13` (menu do documento).
+
+### Quem cria agentes: vai para os cargos
+
+- O develop já tem a permissão de cargo **"Gerenciar agentes"** (`ai::agents`), lida no código em 2026-12-01: as rotas de criar, editar e excluir agente exigem essa permissão. O protótipo de permissões (`permissoes-de-cargos`) já a lista na área IA.
+- A escolha "Quem cria agentes" nas Políticas repetia essa regra num segundo lugar, com outra lógica (por tipo de membro). Sai.
+- No lugar, a faixa "Quem cria e edita agentes" mostra o Owner e os cargos que têm a permissão, com quantas pessoas, e o botão "Abrir Cargos e permissões".
+- Os outros textos seguem a mesma regra: "Quem tem a permissão Gerenciar agentes mantém a lista" e "sempre edita".
+- **Pergunta em aberto:** separar "Criar agentes" de "Gerenciar todos os agentes" (hoje é 1 permissão só).
+
+### Textos de licença
+
+- "Full" e "Owner" ficam sem tradução nos 3 idiomas, como no ENSPACE. "Administrador" sai: o ENSPACE não tem esse papel.
+
+### Tamanho do documento
+
+- O Tamanho em KB e MB entrou no commit 4d0a0fb e já está publicado. O print do pedido era da versão anterior.
+
+### Menu do documento
+
+| Tipo | Antes | Agora |
+|---|---|---|
+| Arquivo | "Substituir por versão nova", que só trocava a versão | "Substituir": abre a janela de arquivo; o escolhido vira a versão nova |
+| Texto | O mesmo "Substituir por versão nova" | "Editar": abre o formulário de "Escrever texto" já preenchido; salvar gera a versão nova |
+
+### Políticas: o novo desenho
+
+| Antes | Agora |
+|---|---|
+| Coluna estreita (`max-w-4xl`), um bloco embaixo do outro | Cada assunto numa faixa: título e explicação à esquerda, controles à direita, na largura da tela |
+| Modelos em 8 caixas soltas, uma por provedor | Uma lista, 1 linha por provedor: a caixa do provedor marca todos (com traço quando parcial), os modelos ao lado; contagem "16 de 19 liberados" e "Liberar todos" |
+| Campos empilhados com ajuda embaixo | Cada campo em linha: nome e ajuda à esquerda, o controle à direita (`UFormField` horizontal) |
+| "Salvar políticas" fixo no fim da página | No topo, só quando algo mudou: "Alterações não salvas", "Descartar" e "Salvar alterações", como em Cargos; sem mudança, "Tudo salvo" |
+| Sem movimento | Faixas entram em cascata; o aviso de pendência entra com transição e pulsa |
+
+- **CSS próprio:** nenhum. Faixas e linhas usam as classes do Tailwind e o `UFormField` horizontal do Nuxt UI, no padrão de configurações dos templates dele.
+
+### Próximas rodadas: proposta da pesquisa
+
+Da pesquisa de 2026-12-01 (`PESQUISA.md`, "Rodada 5"). Nada disso está no protótipo ainda; cada rodada pede o ok da
+redatora.
+
+- **Rodada 6, a base (o que todo produto tem):**
+  - versões do agente: o editor grava num rascunho; "Publicar" com nota; histórico com autor e data; "Restaurar"; o card mostra "Rascunho pendente";
+  - a aba Atividade passa a listar execuções: origem (chat, Spaceflow, agenda), agente, versão, estado, duração e créditos; abrir mostra cada chamada de ferramenta, com entrada, saída e tempo.
+- **Rodada 7, a suíte:**
+  - aba **Skills** no topo, para instruções reutilizáveis ("como fazer" um processo da casa); os Manuais de revisão viram um tipo de skill; colunas Ações, Nome, Quando usar, Dono, Status, **Usada por N agentes**, Usos em 30 dias; criar conversando com o BENI ou a partir de uma conversa que deu certo; aba Skills no editor do agente;
+  - central em 3 camadas: números que filtram a lista (ativos, erros em 7 dias, confirmações pendentes, sem dono, créditos do mês), fila de pendências, alternador Cards e Tabela com filtros em chips e ações em lote.
+- **Rodada 8, a autonomia:**
+  - aba Gatilhos no editor: agenda, evento do item (criado, campo alterado, mudou de etapa) e nó do Spaceflow;
+  - ciclo de vida e dono: desativar com motivo, arquivar, transferir dono, filtro "Sem dono";
+  - casos de teste salvos, com "Rodar todos" e modo "Simular", que não grava;
+  - feedback (polegar com motivo) e tempo economizado no Desempenho.
+- **Depois:** alertas por limite, coluna de conformidade com a política, exportar e importar agente, sugestões de melhoria a partir das conversas.
+
+**A vantagem do ENSPACE:** um agente disparado pela mudança de etapa, que segue um manual da casa como skill e deixa a
+execução registrada no item. Nenhum produto lido oferece isso pronto.
+
+**Perguntas para a redatora:** "Skills" ou "Habilidades" no rótulo; separar "Criar agentes" de "Gerenciar todos os
+agentes"; agente disparado sem pessoa no chat, a ferramenta com confirmação vira tarefa de aprovação ou fica bloqueada.
+
 ## Rodada 4 · 2026-12-01
 
 - **Pedido (literal):**

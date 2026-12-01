@@ -10,6 +10,30 @@ Business, Agentforce, Copilot Studio, Harvey). A leitura foi pela documentação
 **Limites:** as páginas de ajuda do ClickUp e do monday.com devolveram 403; a pesquisa leu o trecho que o buscador mostra. O
 Agent Builder e o Evals da OpenAI saem do ar em 2026-11-30 e ficaram só como contexto.
 
+## Rodada 5: produtos focados em agentes (2026-12-01)
+
+Cerca de 40 produtos em 5 frentes: construtores sem código (Dust, Relevance AI, MindStudio, Gumloop, Glean), plataformas
+para desenvolvedor (Microsoft Foundry, CrewAI, Dify, LangSmith Fleet, AWS AgentCore), suítes corporativas (Microsoft
+Agent 365, Agentforce, Gemini Enterprise, ServiceNow AI Control Tower), operação de atendimento (Sierra, Decagon,
+Intercom Fin, Voiceflow) e skills (Claude, ChatGPT, Copilot Studio). Relatório com fonte e data de cada afirmação:
+`pesquisa-de-mercado/runs/2026-12-01-construtores-de-agentes-de-ia/RELATORIO.md`. Só documentação pública; nenhum
+produto aberto por dentro.
+
+| Função | No mercado | Na Central (rodada 5) |
+|---|---|---|
+| Criação por descrição e modelo pronto; editor; conhecimento; preview; aprovação por ferramenta; acesso; custo | Todos | Tem |
+| Rascunho, publicação e versões | Todos | Não tem |
+| Execução com estado, rastro passo a passo e custo | Todos | Parcial: a Atividade lista ações |
+| Biblioteca de skills fora do agente | Maioria | Não tem: só os Manuais de revisão, do Revisor |
+| Gatilhos (agenda, evento, webhook) | Maioria | Não tem |
+| Ciclo de vida e dono (sem dono, suspenso, arquivado) | Maioria | Parcial: status |
+| Números que filtram a lista e fila de pendências | Maioria das suítes | Parcial: confirmações pendentes no card |
+| Casos de teste salvos e "rodar todos" | Maioria | Não tem |
+| Comparação de modelos lado a lado | Nenhum | Tem |
+| Tamanho do documento com a capacidade | Nenhum | Tem |
+
+A proposta para as próximas rodadas está no `DECISOES.md`, "Rodada 5", "Próximas rodadas".
+
 ## As 5 referências obrigatórias
 
 ### Notion (Custom Agents)

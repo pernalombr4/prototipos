@@ -31,6 +31,15 @@ export const pessoaPorId = (id: number) => pessoas.find(p => p.id === id)!
 /** Quem está usando o protótipo. */
 export const EU = 5
 
+/**
+ * PROPOSTA: os cargos que têm a permissão "Gerenciar agentes" (`ai::agents`,
+ * que já existe no develop). Nomes e contagens inventados.
+ */
+export const cargosQueGerenciamAgentes: { nome: string, pessoas: number }[] = [
+  { nome: 'Coordenação jurídica', pessoas: 3 },
+  { nome: 'Operações', pessoas: 5 },
+]
+
 export const cargos = ['Administrador', 'Coordenação jurídica', 'Analistas de BPO', 'Atendimento', 'Financeiro']
 export const gruposDeMembros = ['Time de ofícios', 'Plantão de bloqueios', 'Diretoria']
 

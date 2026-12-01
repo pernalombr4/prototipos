@@ -21,14 +21,54 @@ function fixar(d: ArquivoDeReferencia) {
   d.fixado = !d.fixado
   toast.add({ title: d.fixado ? k.value.fixou(d.nome) : k.value.desafixou(d.nome), icon: d.fixado ? 'i-lucide-pin' : 'i-lucide-pin-off', color: 'neutral' })
 }
-function substituir(d: ArquivoDeReferencia) {
+function novaVersao(d: ArquivoDeReferencia, icone: string) {
   d.versao += 1
   d.enviadoEm = '2026-11-16'
   d.enviadoPor = EU
-  toast.add({ title: k.value.substituido(d.nome, d.versao), icon: 'i-lucide-refresh-cw', color: 'success' })
+  toast.add({ title: k.value.substituido(d.nome, d.versao), icon: icone, color: 'success' })
 }
+
+// Arquivo: "Substituir" abre a janela de arquivo; o escolhido vira a versão nova.
+const seletor = ref<HTMLInputElement | null>(null)
+const alvo = ref<ArquivoDeReferencia | null>(null)
+function escolherArquivo(d: ArquivoDeReferencia) {
+  alvo.value = d
+  seletor.value?.click()
+}
+function aoEscolher(e: Event) {
+  const entrada = e.target as HTMLInputElement
+  if (alvo.value && entrada.files?.length) novaVersao(alvo.value, 'i-lucide-refresh-cw')
+  entrada.value = ''
+  alvo.value = null
+}
+
+// Texto: "Editar" abre o mesmo formulário de "Escrever texto", já preenchido.
+const editando = ref<ArquivoDeReferencia | null>(null)
+const nomeEditado = ref('')
+const textoEditado = ref('')
+const editorAberto = computed({
+  get: () => !!editando.value,
+  set: (v: boolean) => { if (!v) editando.value = null },
+})
+function editar(d: ArquivoDeReferencia) {
+  editando.value = d
+  nomeEditado.value = d.nome
+  textoEditado.value = d.texto ?? ''
+}
+function salvarTexto() {
+  const d = editando.value
+  if (!d || !nomeEditado.value.trim() || !textoEditado.value.trim()) return
+  d.nome = nomeEditado.value.trim()
+  d.texto = textoEditado.value
+  d.tamanho = Math.max(1, Math.round(textoEditado.value.length / 1024))
+  novaVersao(d, 'i-lucide-pencil')
+  editando.value = null
+}
+
 const acoes = (d: ArquivoDeReferencia) => [[
-  { label: k.value.substituir, icon: 'i-lucide-refresh-cw', onSelect: () => substituir(d) },
+  d.tipo === 'texto'
+    ? { label: k.value.editar, icon: 'i-lucide-pencil', onSelect: () => editar(d) }
+    : { label: k.value.substituir, icon: 'i-lucide-refresh-cw', onSelect: () => escolherArquivo(d) },
   { label: k.value.baixar, icon: 'i-lucide-download' },
 ], [
   { label: k.value.remover, icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('remover', d.id) },
@@ -38,6 +78,7 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
 </script>
 
 <template>
+  <input ref="seletor" type="file" class="hidden" accept=".pdf,.docx,.xlsx,.txt,.md" @change="aoEscolher">
   <div class="overflow-x-auto rounded-lg border border-default">
     <table class="w-full text-sm">
       <thead class="bg-elevated/50 text-left text-xs text-muted">
@@ -96,4 +137,22 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
       </TransitionGroup>
     </table>
   </div>
+  <UModal v-model:open="editorAberto" :title="k.editarTitulo" :ui="{ content: 'max-w-2xl' }">
+    <template #body>
+      <div class="space-y-4">
+        <UFormField :label="k.textoNome" required>
+          <UInput v-model="nomeEditado" class="w-full" autofocus />
+        </UFormField>
+        <UFormField :label="k.textoConteudo" required>
+          <UTextarea v-model="textoEditado" :rows="10" autoresize :maxrows="18" class="w-full" />
+        </UFormField>
+      </div>
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton :label="t.editor.cancelar" color="neutral" variant="outline" @click="editando = null" />
+        <UButton :label="t.editor.salvar" icon="i-lucide-save" :disabled="!nomeEditado.trim() || !textoEditado.trim()" @click="salvarTexto" />
+      </div>
+    </template>
+  </UModal>
 </template>
