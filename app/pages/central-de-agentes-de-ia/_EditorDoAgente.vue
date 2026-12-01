@@ -20,7 +20,7 @@ import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
 import AbaHistorico from './_AbaHistorico.vue'
 import { EU, pessoaPorId, type Agente } from './mocks'
-import { agenteVazio, espera, formatarData, useAgentes, usePoliticas, useTela, type AbaDoEditor } from './estado'
+import { agenteVazio, espera, formatarData, useAgentes, useEscopo, usePoliticas, useTela, type AbaDoEditor } from './estado'
 import { configuracaoNaVersao, diferencas, useHistorico, versaoAtual } from './historico'
 
 const props = defineProps<{ t: Textos }>()
@@ -67,7 +67,12 @@ const podePublicar = computed(() => !faltando.value.essencial.length && !faltand
 const tentouPublicar = ref(false)
 
 const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'acesso', 'testar', 'desempenho', 'historico']
+/* No MVP (andaime), Acesso, Desempenho e Histórico saem: pedem back-end novo. */
+const mostra = useEscopo()
+const abaNoEscopo = (k: AbaDoEditor) => !['acesso', 'desempenho', 'historico'].includes(k) || mostra(k as 'acesso' | 'desempenho' | 'historico')
+watch(() => tela.value.escopo, () => { if (!abaNoEscopo(aba.value)) aba.value = 'essencial' })
 const itens = computed(() => ordem
+  .filter(k => abaNoEscopo(k))
   .filter(k => !novo.value || !['desempenho', 'historico'].includes(k))
   .map(k => ({
     value: k,
@@ -143,14 +148,22 @@ async function salvar() {
 watch(aba, () => { document.querySelector('[role=dialog] [data-slot=body]')?.scrollTo({ top: 0 }) })
 
 const sistema = computed(() => rascunho.value.source === 'system')
-const larga = computed(() => aba.value === 'testar' && comparando.value)
+/*
+ * Largura pela aba (correção da redatora em 2026-12-01: "ta sobrando espaço
+ * demais aqui nessa sidebar"): as abas de formulário, em 1 coluna, usam a
+ * gaveta estreita; as de tabela e gráfico, a larga; comparar modelos, a maior.
+ */
+const largura = computed(() => {
+  if (aba.value === 'testar' && comparando.value) return 'max-w-7xl'
+  return ['essencial', 'personalizacao', 'acesso'].includes(aba.value) ? 'max-w-3xl' : 'max-w-5xl'
+})
 </script>
 
 <template>
   <USlideover
     v-model:open="aberto"
     side="right"
-    :ui="{ content: [larga ? 'max-w-7xl' : 'max-w-5xl', 'w-[95vw] transition-[max-width] duration-300'].join(' '), body: 'p-0 sm:p-0' }"
+    :ui="{ content: [largura, 'w-[95vw] transition-[max-width] duration-300'].join(' '), body: 'p-0 sm:p-0' }"
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center gap-3">

@@ -157,6 +157,7 @@ export const es: Textos = {
     caracteres: (n: number, max: number) => `${num(n)} de ${num(max)} caracteres`,
     ferramentas: 'Herramientas',
     ferramentasResumo: (lig: number, conf: number) => `${lig} ${plural(lig, 'activada', 'activadas')} · ${conf} ${plural(conf, 'requiere', 'requieren')} confirmación`,
+    ferramentasLigadas: (lig: number) => `${lig} ${plural(lig, 'activada', 'activadas')}`,
     ferramentasNenhuma: 'Ninguna herramienta activada. El agente solo conversa.',
     configurarFerramentas: 'Configurar herramientas',
     modeloPadrao: 'Modelo predeterminado',
@@ -452,6 +453,7 @@ export const es: Textos = {
     revisoes: (n: number) => `${num(n)} ${plural(n, 'revisión', 'revisiones')} en 30 días`,
     inativo: 'Inactivo',
     nenhum: 'No se encontró ningún manual.',
+    vazioDoWorkspace: { titulo: 'El workspace todavía no tiene manual de revisión propio', texto: 'Cree un manual con las reglas del equipo o duplique un manual del sistema para adaptarlo.' },
     acoes: { abrir: 'Abrir', editar: 'Editar', ver: 'Ver', duplicar: 'Duplicar', duplicarParaEditar: 'Duplicar para editar', ativar: 'Activar', desativar: 'Desactivar', excluir: 'Eliminar' },
     duplicado: (n: string) => `"${n}" duplicado. La copia está en Del workspace.`,
     excluido: (n: string) => `"${n}" eliminado.`,
@@ -566,6 +568,7 @@ export const es: Textos = {
 
   /* ─────────────── Ejecuciones ─────────────── */
   execucoes: {
+    graficos: { porDia: 'Ejecuciones por día', porDiaAjuda: 'En el período y los filtros de la barra.', porAgente: 'Por agente', porAgenteAjuda: 'Ejecuciones de cada agente, por estado.', serie: 'Ejecuciones', outros: (n: number) => `+${n} otros` },
     titulo: 'Ejecuciones de los agentes',
     filtroAgente: 'Todos los agentes',
     filtroOrigem: 'Todos los orígenes',
@@ -657,20 +660,53 @@ export const es: Textos = {
     salvo: 'Políticas guardadas. Valen para todos los agentes a partir de ahora.',
   },
 
+  /* ─────────────── Estados de la pantalla (propuesta) ─────────────── */
+  estadosDaTela: {
+    carregando: 'Cargando',
+    semPermissao: {
+      titulo: 'No tiene permiso para gestionar agentes',
+      texto: 'El acceso a la Central de agentes depende del permiso Gestionar agentes, definido en los cargos. Para solicitar acceso, contacte al administrador del workspace.',
+      quemTem: 'Hoy tienen el permiso:',
+    },
+    erro: {
+      titulo: 'No fue posible cargar esta pestaña',
+      texto: 'Verifique la conexión e inténtelo de nuevo. Si el error continúa, contacte al soporte.',
+      tentar: 'Intentar de nuevo',
+    },
+  },
+
   /* ─────────────── Andamio (no es propuesta) ─────────────── */
   andaime: {
-    estado: 'Prototipo · estado',
-    estados: {
-      central: 'Central',
-      vazia: 'Central vacía',
+    escopo: 'Alcance',
+    escopos: { completo: 'Completo', mvp: 'MVP' } as Record<string, string>,
+    mvpTitulo: 'Qué entra en el MVP',
+    mvpDentro: 'Todo lo que mejora el conocimiento y el contexto de los agentes, más lo que se puede hacer sin cambiar el back-end: conocimiento del agente y del workspace, archivo fijo, manuales de revisión, herramientas por tema, crear describiendo, modelos listos, duplicar y probar con 2 modelos.',
+    mvpFora: 'Fuera del MVP, porque requieren back-end nuevo:',
+    foraDoMvp: {
+      acesso: 'Acceso por agente (quién usa y quién edita)',
+      confirmacao: 'Confirmación antes de una acción que graba',
+      sugestoes: 'Sugerencias en la conversación nueva',
+      modelosPermitidos: 'Modelos permitidos por agente',
+      historico: 'Historial de versiones',
+      desempenho: 'Desempeño del agente',
+      execucoes: 'Ejecuciones',
+      politicas: 'Políticas del workspace y modelo estándar',
+    } as Record<string, string>,
+    estado: 'Estado',
+    estadoAjuda: 'Vale para la pestaña abierta.',
+    estados: { carregando: 'Cargando', cheio: 'Lleno', vazio: 'Vacío', semPermissao: 'Sin permiso', erro: 'Error' } as Record<string, string>,
+    semVazio: 'Las políticas no tienen estado vacío: siempre existe el estándar del workspace.',
+    atalhos: 'Atajos',
+    grupos: { agentes: 'Agentes', execucoes: 'Ejecuciones', chat: 'Chat' } as Record<string, string>,
+    atalho: {
       criar: 'Crear agente',
       editor: 'Editar agente',
       testar: 'Probar y comparar',
+      historico: 'Historial del agente',
+      execucao: 'Resumen de la ejecución',
       chat: 'Chat con confirmación',
       minuta: 'Borrador armado',
       fixo: 'Modelo fijo en el chat',
-      historico: 'Historial del agente',
-      execucao: 'Resumen de la ejecución',
     } as Record<string, string>,
     porTras: 'Detrás de escena',
     cartao: 'Tarjeta',

@@ -26,7 +26,7 @@ import Conversa from './_Conversa.vue'
 import SeletorDeModelo from './_SeletorDeModelo.vue'
 import { modeloPorId, ferramentaPorSlug } from './catalogo'
 import { idDaMensagem, respostaDeExemplo, roteiroDeConfirmacao, roteiroDeMinuta, type Mensagem } from './conversa'
-import { conhecimentoDoAgente, espera, fixadosCabemNo, useArquivos } from './estado'
+import { conhecimentoDoAgente, espera, fixadosCabemNo, useArquivos, useEscopo } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente }>()
 const comparando = defineModel<boolean>('comparando', { default: false })
@@ -49,7 +49,13 @@ const metricas = (id: string) => {
   return { seg: (2.1 + m.custo * 1.3).toFixed(1).replace('.', ','), cred: 4 + m.custo * 9 }
 }
 
-function montarUnica() { unica.value = roteiroDeConfirmacao('pendente', modelo.value ?? props.a.model) }
+const mostra = useEscopo()
+/* No MVP não há confirmação antes de gravar: o teste mostra a minuta montada com o conhecimento. */
+function montarUnica() {
+  const m = modelo.value ?? props.a.model
+  unica.value = mostra('confirmacao') ? roteiroDeConfirmacao('pendente', m) : roteiroDeMinuta(m)
+}
+watch(() => mostra('confirmacao'), montarUnica)
 function montarColunas() {
   const outros = props.a.modelosPermitidos.filter(x => x !== props.a.model)
   const ids = [props.a.model, ...outros].slice(0, 2)
@@ -116,7 +122,7 @@ const gravam = computed(() => Object.keys(props.a.ferramentas).filter(s => ferra
     </div>
 
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg bg-elevated/50 px-4 py-3">
-      <USwitch v-model="confirmarTudo" :label="tt.confirmarTudo" :description="gravam ? tt.confirmarTudoAjuda : undefined" />
+      <USwitch v-if="mostra('confirmacao')" v-model="confirmarTudo" :label="tt.confirmarTudo" :description="gravam ? tt.confirmarTudoAjuda : undefined" />
       <USwitch v-model="comparando" :label="tt.comparar" :description="tt.compararAjuda" :disabled="a.modelosPermitidos.length < 2" />
     </div>
 

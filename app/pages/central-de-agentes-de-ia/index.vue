@@ -9,7 +9,10 @@ import Execucoes from './_Execucoes.vue'
 import Politicas from './_Politicas.vue'
 import Playbooks from './_Playbooks.vue'
 import { textos } from './textos'
-import { useTela, type EstadoDoCartao } from './estado'
+import EsqueletoDaAba from './_EsqueletoDaAba.vue'
+import type { DropdownMenuItem } from '@nuxt/ui'
+import { cargosQueGerenciamAgentes } from './mocks'
+import { FORA_DO_MVP, useEscopo, useTela, type EstadoDoCartao, type EstadoDosDados } from './estado'
 
 import briefingMd from './BRIEFING.md?raw'
 import pesquisaMd from './PESQUISA.md?raw'
@@ -26,24 +29,79 @@ definePageMeta({
 const t = useTextos(textos)
 const tela = useTela()
 
+const mostra = useEscopo()
 const abas = computed(() => [
   { value: 'agentes', label: t.value.abas.agentes, icon: 'i-lucide-bot' },
   { value: 'conhecimento', label: t.value.abas.conhecimento, icon: 'i-lucide-library' },
   { value: 'playbooks', label: t.value.abas.playbooks, icon: 'i-lucide-book-open-check' },
-  { value: 'execucoes', label: t.value.abas.execucoes, icon: 'i-lucide-activity' },
-  { value: 'politicas', label: t.value.abas.politicas, icon: 'i-lucide-shield-check' },
+  ...(mostra('execucoes') ? [{ value: 'execucoes', label: t.value.abas.execucoes, icon: 'i-lucide-activity' }] : []),
+  ...(mostra('politicas') ? [{ value: 'politicas', label: t.value.abas.politicas, icon: 'i-lucide-shield-check' }] : []),
 ])
+/* Trocar para o MVP fecha o que saiu do escopo. */
+watch(() => tela.value.escopo, () => {
+  if (!abas.value.some(a => a.value === tela.value.aba)) tela.value.aba = 'agentes'
+  if (!mostra('confirmacao') && tela.value.chatAberto && ['confirmacao', 'lote'].includes(tela.value.cenario)) tela.value.chatAberto = false
+})
 
-/* ───────────── Andaime: pular direto para cada estado ───────────── */
+/* ───────────── Estados da tela: sem permissão e erro (PROPOSTA) ───────────── */
 
-type Estado = 'central' | 'vazia' | 'criar' | 'editor' | 'testar' | 'historico' | 'execucao' | 'chat' | 'minuta' | 'fixo'
-const estado = ref<Estado>('central')
-const estados: Estado[] = ['central', 'vazia', 'criar', 'editor', 'testar', 'historico', 'execucao', 'chat', 'minuta', 'fixo']
+const tentando = ref(false)
+function tentarDeNovo() {
+  tentando.value = true
+  setTimeout(() => {
+    tentando.value = false
+    tela.value.dados = 'carregando'
+    setTimeout(() => { tela.value.dados = 'cheio' }, 900)
+  }, 500)
+}
 
-function irPara(e: Estado) {
-  estado.value = e
+/*
+ * ───────────── Andaime ─────────────
+ * Correção da redatora em 2026-12-01: "os estados nao sao esses. estado é:
+ * inicial, cheio, vazio, sem permissao... qualquer coisa assim. o resto que
+ * voce botou ali é atalho". O Estado vale para a aba aberta; os Atalhos abrem
+ * uma camada já no ponto que se quer ver.
+ */
+
+const estadosDosDados: EstadoDosDados[] = ['carregando', 'cheio', 'vazio', 'semPermissao', 'erro']
+function mudarDados(d: EstadoDosDados) {
   const s = tela.value
-  s.vazia = e === 'vazia'
+  s.dados = d
+  s.criarAberto = false
+  s.editorAberto = false
+  s.chatAberto = false
+  s.execucaoAberta = null
+}
+
+type Atalho = 'criar' | 'editor' | 'testar' | 'historico' | 'execucao' | 'chat' | 'minuta' | 'fixo'
+const iconeDoAtalho: Record<Atalho, string> = {
+  criar: 'i-lucide-plus',
+  editor: 'i-lucide-pencil',
+  testar: 'i-lucide-flask-conical',
+  historico: 'i-lucide-history',
+  execucao: 'i-lucide-activity',
+  chat: 'i-lucide-shield-check',
+  minuta: 'i-lucide-file-text',
+  fixo: 'i-lucide-lock',
+}
+const gruposDeAtalhos: { grupo: string, itens: Atalho[] }[] = [
+  { grupo: 'agentes', itens: ['criar', 'editor', 'testar', 'historico'] },
+  { grupo: 'execucoes', itens: ['execucao'] },
+  { grupo: 'chat', itens: ['chat', 'minuta', 'fixo'] },
+]
+/* O atalho some quando o que ele abre está fora do escopo. */
+const recursoDoAtalho: Partial<Record<Atalho, Parameters<typeof mostra>[0]>> = { historico: 'historico', execucao: 'execucoes', chat: 'confirmacao', fixo: 'modelosPermitidos' }
+const atalhos = computed<DropdownMenuItem[][]>(() => gruposDeAtalhos
+  .map(g => ({ ...g, itens: g.itens.filter(a => !recursoDoAtalho[a] || mostra(recursoDoAtalho[a]!)) }))
+  .filter(g => g.itens.length)
+  .map(g => [
+    { type: 'label', label: t.value.andaime.grupos[g.grupo] },
+    ...g.itens.map(a => ({ label: t.value.andaime.atalho[a], icon: iconeDoAtalho[a], onSelect: () => irPara(a) })),
+  ]))
+
+function irPara(e: Atalho) {
+  const s = tela.value
+  s.dados = 'cheio'
   s.criarAberto = e === 'criar'
   s.editorAberto = ['editor', 'testar', 'historico'].includes(e)
   s.chatAberto = ['chat', 'minuta', 'fixo'].includes(e)
@@ -106,7 +164,40 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
         leave-active-class="transition duration-100 ease-in"
         leave-to-class="opacity-0"
       >
-        <Central v-if="tela.aba === 'agentes'" key="agentes" :t="t" />
+        <EsqueletoDaAba v-if="tela.dados === 'carregando'" :key="`carregando-${tela.aba}`" :aba="tela.aba" :rotulo="t.estadosDaTela.carregando" />
+
+        <!-- PROPOSTA: sem a permissão Gerenciar agentes, a tela diz quem tem -->
+        <UEmpty
+          v-else-if="tela.dados === 'semPermissao'"
+          key="semPermissao"
+          icon="i-lucide-lock-keyhole"
+          :title="t.estadosDaTela.semPermissao.titulo"
+          :description="t.estadosDaTela.semPermissao.texto"
+          variant="naked"
+          class="mx-auto mt-12 max-w-lg"
+        >
+          <template #footer>
+            <p class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
+              <span class="font-medium text-toned">{{ t.estadosDaTela.semPermissao.quemTem }}</span>
+              <span class="inline-flex items-center gap-1"><UIcon name="i-lucide-crown" class="size-3.5" />{{ t.politicas.owner }}</span>
+              <span v-for="c in cargosQueGerenciamAgentes" :key="c.nome" class="inline-flex items-center gap-1"><UIcon name="i-lucide-users" class="size-3.5" />{{ c.nome }}</span>
+            </p>
+          </template>
+        </UEmpty>
+
+        <!-- PROPOSTA: falha ao carregar, com o tentar de novo no lugar -->
+        <UEmpty
+          v-else-if="tela.dados === 'erro'"
+          key="erro"
+          icon="i-lucide-cloud-alert"
+          :title="t.estadosDaTela.erro.titulo"
+          :description="t.estadosDaTela.erro.texto"
+          variant="naked"
+          class="mx-auto mt-12 max-w-lg"
+          :actions="[{ label: t.estadosDaTela.erro.tentar, icon: 'i-lucide-rotate-cw', color: 'neutral', variant: 'outline', loading: tentando, onClick: tentarDeNovo }]"
+        />
+
+        <Central v-else-if="tela.aba === 'agentes'" key="agentes" :t="t" />
         <ConhecimentoDoWorkspace v-else-if="tela.aba === 'conhecimento'" key="conhecimento" :t="t" />
         <Playbooks v-else-if="tela.aba === 'playbooks'" key="playbooks" :t="t" />
         <Execucoes v-else-if="tela.aba === 'execucoes'" key="execucoes" :t="t" />
@@ -129,32 +220,71 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
     />
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
-    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
-      <div class="flex flex-wrap items-center gap-2 px-4 py-2.5">
-        <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.estado }}</span>
-        <UButton
-          v-for="e in estados"
-          :key="e"
-          :label="t.andaime.estados[e]"
-          size="xs"
-          class="transition-transform hover:-translate-y-0.5"
-          :color="estado === e ? 'primary' : 'neutral'"
-          :variant="estado === e ? 'solid' : 'subtle'"
-          @click="irPara(e)"
-        />
-        <template v-if="tela.chatAberto && ['confirmacao', 'lote'].includes(tela.cenario)">
-          <USeparator orientation="vertical" class="h-5" />
-          <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.cartao }}</span>
-          <UButton
-            v-for="c in cartoes"
-            :key="c"
-            :label="t.andaime.cartoes[c]"
-            size="xs"
-            :color="cartaoAtivo === c ? 'primary' : 'neutral'"
-            :variant="cartaoAtivo === c ? 'soft' : 'ghost'"
-            @click="mostrarCartao(c)"
-          />
-        </template>
+    <div data-andaime class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+        <span class="flex flex-wrap items-center gap-1.5">
+          <UTooltip :text="t.andaime.estadoAjuda">
+            <span class="mr-0.5 cursor-help text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.estado }}</span>
+          </UTooltip>
+          <UFieldGroup size="xs">
+            <UTooltip v-for="d in estadosDosDados" :key="d" :text="d === 'vazio' && tela.aba === 'politicas' ? t.andaime.semVazio : undefined" :disabled="!(d === 'vazio' && tela.aba === 'politicas')">
+              <UButton
+                :label="t.andaime.estados[d]"
+                :color="tela.dados === d ? 'primary' : 'neutral'"
+                :variant="tela.dados === d ? 'solid' : 'subtle'"
+                :disabled="d === 'vazio' && tela.aba === 'politicas'"
+                :aria-pressed="tela.dados === d"
+                @click="mudarDados(d)"
+              />
+            </UTooltip>
+          </UFieldGroup>
+        </span>
+
+        <span class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.escopo }}</span>
+          <UFieldGroup size="xs">
+            <UButton
+              v-for="e in (['completo', 'mvp'] as const)"
+              :key="e"
+              :label="t.andaime.escopos[e]"
+              :color="tela.escopo === e ? 'primary' : 'neutral'"
+              :variant="tela.escopo === e ? 'solid' : 'subtle'"
+              :aria-pressed="tela.escopo === e"
+              @click="tela.escopo = e"
+            />
+          </UFieldGroup>
+          <UPopover mode="hover" :content="{ side: 'top', align: 'start', sideOffset: 8 }">
+            <UButton icon="i-lucide-info" color="neutral" variant="ghost" size="xs" :aria-label="t.andaime.mvpTitulo" />
+            <template #content>
+              <div class="max-w-sm space-y-2 p-3 text-sm">
+                <p class="font-semibold text-highlighted">{{ t.andaime.mvpTitulo }}</p>
+                <p class="text-muted">{{ t.andaime.mvpDentro }}</p>
+                <p class="font-medium text-toned">{{ t.andaime.mvpFora }}</p>
+                <ul class="list-disc space-y-0.5 pl-5 text-muted">
+                  <li v-for="r in FORA_DO_MVP" :key="r">{{ t.andaime.foraDoMvp[r] }}</li>
+                </ul>
+              </div>
+            </template>
+          </UPopover>
+        </span>
+
+        <UDropdownMenu :items="atalhos" :content="{ side: 'top', align: 'start' }">
+          <UButton :label="t.andaime.atalhos" icon="i-lucide-zap" trailing-icon="i-lucide-chevron-up" color="neutral" variant="outline" size="xs" />
+        </UDropdownMenu>
+
+        <span v-if="tela.chatAberto && ['confirmacao', 'lote'].includes(tela.cenario)" class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.cartao }}</span>
+          <UFieldGroup size="xs">
+            <UButton
+              v-for="c in cartoes"
+              :key="c"
+              :label="t.andaime.cartoes[c]"
+              :color="cartaoAtivo === c ? 'primary' : 'neutral'"
+              :variant="cartaoAtivo === c ? 'solid' : 'subtle'"
+              @click="mostrarCartao(c)"
+            />
+          </UFieldGroup>
+        </span>
         <ControlesDePrototipo class="ml-auto" />
         <span class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.porTras }}</span>

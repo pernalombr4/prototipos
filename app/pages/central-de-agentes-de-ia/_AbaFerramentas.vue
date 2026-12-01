@@ -15,10 +15,11 @@
 import type { Textos } from './textos'
 import type { Agente } from './mocks'
 import { ferramentas, grupos, iconeDoEfeito, corDoEfeito, pedeConfirmacaoPorPadrao, type Efeito, type Ferramenta } from './catalogo'
-import { ferramentasDoWorkspace, segueFerramentasDoWorkspace, usePoliticas } from './estado'
+import { ferramentasDoWorkspace, segueFerramentasDoWorkspace, useEscopo, usePoliticas } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente }>()
 const politicas = usePoliticas()
+const mostra = useEscopo()
 const f = computed(() => props.t.ferramentas)
 
 const busca = ref('')
@@ -76,6 +77,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
       <p class="mt-0.5 max-w-3xl text-sm text-muted">{{ f.texto }}</p>
     </div>
 
+    <template v-if="mostra('politicas')">
     <UAlert
       v-if="seguePadrao"
       color="info"
@@ -88,6 +90,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
       <span class="text-sm text-muted">{{ f.personalizado(total, liberadas) }}</span>
       <UButton :label="f.voltarAoPadrao" icon="i-lucide-rotate-ccw" color="neutral" variant="outline" size="xs" class="ml-auto" @click="voltarAoPadrao" />
     </div>
+    </template>
 
     <div class="flex flex-wrap items-center gap-2">
       <UInput v-model="busca" icon="i-lucide-search" :placeholder="f.buscar" class="w-full sm:w-64" size="sm" />
@@ -97,8 +100,8 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
       <span class="ml-auto text-sm tabular-nums text-muted" aria-live="polite">{{ f.ligadas(total, ferramentas.length) }}</span>
     </div>
 
-    <UAlert v-if="diretas" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoExecutaDireto(diretas)" />
-    <UAlert v-if="total === ferramentas.length && !seguePadrao" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoTodas" />
+    <UAlert v-if="diretas && mostra('confirmacao')" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoExecutaDireto(diretas)" />
+    <UAlert v-if="total === ferramentas.length && (!seguePadrao || !mostra('politicas'))" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoTodas" />
 
     <section v-for="{ g, itens } in porGrupo" :key="g" class="overflow-hidden rounded-lg border border-default">
       <header class="flex items-center gap-2 bg-elevated/50 px-4 py-2">
@@ -123,7 +126,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-sm font-medium text-highlighted">{{ f.nomes[x.slug] }}</span>
               <UBadge :label="f.efeitos[x.efeito]" :icon="iconeDoEfeito[x.efeito]" :color="corDoEfeito[x.efeito]" variant="soft" size="sm" />
-              <UBadge v-if="bloqueada(x)" :label="f.bloqueadaPolitica" icon="i-lucide-shield-off" color="neutral" variant="outline" size="sm" />
+              <UBadge v-if="bloqueada(x) && mostra('politicas')" :label="f.bloqueadaPolitica" icon="i-lucide-shield-off" color="neutral" variant="outline" size="sm" />
             </div>
             <p class="mt-0.5 text-xs text-muted">{{ f.descricoes[x.slug] }}</p>
             <p class="mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-dimmed">
@@ -132,7 +135,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
             </p>
           </div>
           <div class="col-start-2 sm:col-start-3">
-              <template v-if="ligada(x)">
+              <template v-if="ligada(x) && mostra('confirmacao')">
                 <p v-if="x.efeito === 'le'" class="flex items-center gap-1.5 pt-1 text-xs text-muted">
                   <UIcon name="i-lucide-zap" class="size-3.5" />{{ f.modoLeitura }}
                 </p>

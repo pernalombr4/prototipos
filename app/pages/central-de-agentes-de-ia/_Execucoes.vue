@@ -52,13 +52,52 @@ const opcoesEstado = computed(() => [{ value: 'todos', label: ex.value.filtroEst
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const visiveis = computed(() => {
   const q = normal(busca.value.trim())
-  return execucoes.filter(x => (filtroAgente.value === 'todos' || x.agente === filtroAgente.value)
+  return (tela.value.dados === 'vazio' ? [] : execucoes).filter(x => (filtroAgente.value === 'todos' || x.agente === filtroAgente.value)
     && (filtroOrigem.value === 'todos' || x.origem === filtroOrigem.value)
     && (filtroEstado.value === 'todos' || x.estado === filtroEstado.value)
     && noPeriodo(x.inicio, periodo.value)
     && (!q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q)))
 })
 watch([busca, periodo, filtroAgente, filtroOrigem, filtroEstado, porPagina], () => { pagina.value = 1 })
+/*
+ * Gráficos (pedido da redatora em 2026-12-01, com o mercado: Stack AI, Dust,
+ * Botpress, AWS AgentCore e Zendesk mostram execuções em gráfico acima da
+ * lista). Seguem os filtros da barra, como a tabela.
+ */
+const CORES_DO_ESTADO: Record<EstadoDaExecucao, string> = {
+  concluida: 'var(--ui-success)',
+  aguardando: 'var(--ui-warning)',
+  cancelada: 'var(--ui-text-dimmed)',
+  erro: 'var(--ui-error)',
+}
+const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
+const porDia = computed(() => {
+  const datas = visiveis.value.map(x => x.inicio.slice(0, 10)).sort()
+  if (!datas.length) return []
+  const conta = new Map<string, number>()
+  datas.forEach(d => conta.set(d, (conta.get(d) ?? 0) + 1))
+  const dias: { dia: string, total: number }[] = []
+  for (let d = new Date(`${datas[0]}T12:00:00`); d <= new Date(`${datas.at(-1)}T12:00:00`); d.setDate(d.getDate() + 1)) {
+    const k = d.toISOString().slice(0, 10)
+    dias.push({ dia: d.toLocaleDateString(idioma.value, { day: '2-digit', month: '2-digit' }), total: conta.get(k) ?? 0 })
+  }
+  return dias
+})
+const porAgente = computed(() => {
+  const grupos = new Map<string, Execucao[]>()
+  visiveis.value.forEach(x => grupos.set(x.agente, [...(grupos.get(x.agente) ?? []), x]))
+  return [...grupos.entries()]
+    .map(([slug, lista]) => ({
+      key: slug,
+      label: nomeDoAgente(slug),
+      value: lista.length,
+      color: corDoAgente(slug),
+      segments: ESTADOS.map(e => ({ key: e, value: lista.filter(x => x.estado === e).length, color: CORES_DO_ESTADO[e], label: ex.value.estados[e] })).filter(x => x.value),
+    }))
+    .sort((a, b) => b.value - a.value)
+})
+const legendaDosEstados = computed(() => ESTADOS.map(e => ({ key: e, label: ex.value.estados[e]!, color: CORES_DO_ESTADO[e] })))
+
 const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
 
 /* ───────────── Tabela ───────────── */
@@ -164,6 +203,20 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
         </UTooltip>
       </template>
     </BarraDaLista>
+
+    <!-- PROPOSTA: 2 gráficos simples acima da tabela, 1 visualização por painel -->
+    <div v-if="visiveis.length" class="mb-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section class="rounded-lg border border-default p-4">
+        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porDia }}</h3>
+        <p class="text-xs text-muted">{{ ex.graficos.porDiaAjuda }}</p>
+        <EnChartBar :data="porDia" x="dia" y="total" :label="ex.graficos.serie" :height="250" :locale="idioma" :aria-label="ex.graficos.porDia" class="mt-3" />
+      </section>
+      <section class="rounded-lg border border-default p-4">
+        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porAgente }}</h3>
+        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porAgenteAjuda }}</p>
+        <EnChartBarList :items="porAgente" :limit="5" :segments-legend="legendaDosEstados" :locale="idioma" :others-label="ex.graficos.outros" />
+      </section>
+    </div>
 
     <div>
       <EnTable

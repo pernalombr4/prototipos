@@ -566,3 +566,46 @@ export const execucoes: Execucao[] = [
     ],
   },
 ]
+
+/*
+ * Histórico de 30 dias para os gráficos e a paginação de Execuções (pedido da
+ * redatora em 2026-12-01: gráficos simples acima da tabela). Valores
+ * inventados e fixos (a mesma semente a cada carga); as execuções detalhadas
+ * acima continuam as mais recentes.
+ */
+const MODELOS_DO_HISTORICO = { oficios: SONNET, triagem: FLASH, contratos: OPUS, processos: 'openai/gpt-6.1-terra' }
+function semente(n: number) {
+  let x = n
+  return () => { x = (x * 9301 + 49297) % 233280; return x / 233280 }
+}
+function gerarHistorico(): Execucao[] {
+  const r = semente(7)
+  const lista: Execucao[] = []
+  let id = 4760
+  for (let d = 29; d >= 3; d--) {
+    const dia = new Date(Date.UTC(2026, 10, 16 - d))
+    const util = dia.getUTCDay() !== 0 && dia.getUTCDay() !== 6
+    const n = util ? 4 + Math.floor(r() * 7) : Math.floor(r() * 2)
+    for (let k = 0; k < n; k++) {
+      const s = r()
+      const tipo = s < 0.45 ? 'triagem' : s < 0.8 ? 'oficios' : s < 0.92 ? 'processos' : 'contratos'
+      const e = r()
+      const estado: EstadoDaExecucao = e < 0.84 ? 'concluida' : e < 0.91 ? 'cancelada' : e < 0.96 ? 'erro' : 'aguardando'
+      const hora = `${String(8 + Math.floor(r() * 10)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}`
+      const data = `${dia.toISOString().slice(0, 10)} ${hora}`
+      id -= 1
+      const num = 3000 + Math.floor(r() * 300)
+      if (tipo === 'triagem') {
+        lista.push({ id, inicio: data, agente: 'triagem-de-chamados', versao: d > 12 ? 2 : 3, origem: 'spaceflow', fluxo: 'Chamados: triagem na entrada', item: `CHA-${2000 + num - 3000}`, modelo: MODELOS_DO_HISTORICO.triagem, estado, segundos: Math.round(40 + r() * 80) / 10, pedido: 'Classifique o chamado {{item.reference}} e sugira prioridade e responsável.', acoes: [{ ferramenta: 'getItemByReference', resumo: `CHA-${2000 + num - 3000}`, resultado: 'feita', segundos: 0.6, creditos: 1 }, { ferramenta: 'updateItem', resumo: 'Prioridade e responsável', resultado: estado === 'erro' ? 'erro' : 'feita', segundos: 0.9, creditos: 2 }] })
+      } else if (tipo === 'oficios') {
+        lista.push({ id, inicio: data, agente: 'respostas-a-oficios', versao: d > 10 ? 6 : 7, origem: 'chat', pessoa: 2 + Math.floor(r() * 2), item: `OFI-${num}`, modelo: MODELOS_DO_HISTORICO.oficios, estado, segundos: Math.round(25 + r() * 40), pedido: 'Ofício anexado. Monta a resposta.', acoes: [{ ferramenta: 'readFile', resumo: `Oficio_${num}_2026.pdf`, resultado: 'feita', segundos: 3, creditos: 4 }] })
+      } else if (tipo === 'processos') {
+        lista.push({ id, inicio: data, agente: 'consulta-de-processos', versao: 1, origem: 'chat', pessoa: 1, modelo: MODELOS_DO_HISTORICO.processos, estado, segundos: Math.round(10 + r() * 20), pedido: 'Qual o andamento do processo do cliente?', acoes: [{ ferramenta: 'smartQueryItems', resumo: 'Processos do cliente', resultado: estado === 'erro' ? 'erro' : 'feita', segundos: 1.2, creditos: 2 }] })
+      } else {
+        lista.push({ id, inicio: data, agente: 'revisor-de-contratos', versao: 1, origem: 'chat', pessoa: 4, modelo: MODELOS_DO_HISTORICO.contratos, estado, segundos: Math.round(60 + r() * 60), pedido: 'Revisa este contrato de prestação de serviços.', acoes: [{ ferramenta: 'readFile', resumo: 'Contrato_prestacao.pdf', resultado: 'feita', segundos: 4, creditos: 6 }] })
+      }
+    }
+  }
+  return lista.sort((a, b) => b.inicio.localeCompare(a.inicio))
+}
+execucoes.push(...gerarHistorico())

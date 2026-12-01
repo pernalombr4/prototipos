@@ -16,11 +16,12 @@
 import type { Textos } from './textos'
 import type { Agente } from './mocks'
 import { modeloPorId, nomeDoProvedor, iconeDoProvedor, provedoresEmOrdem, ferramentaPorSlug } from './catalogo'
-import { conhecimentoDoAgente, fixadosCabemNo, segueFerramentasDoWorkspace, useArquivos, usePoliticas } from './estado'
+import { conhecimentoDoAgente, fixadosCabemNo, segueFerramentasDoWorkspace, useArquivos, useEscopo, usePoliticas } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente, erro: boolean }>()
 const emit = defineEmits<{ ir: [aba: 'ferramentas' | 'conhecimento'] }>()
 const politicas = usePoliticas()
+const mostra = useEscopo()
 const arquivos = useArquivos()
 
 const e = computed(() => props.t.essencial)
@@ -94,7 +95,7 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
         <UTextarea v-model="a.instructions!" :placeholder="e.instrucoesPlaceholder" :rows="12" autoresize :maxrows="24" class="w-full font-mono text-[13px]" :maxlength="MAX_INSTRUCOES" />
       </UFormField>
 
-      <UFormField :label="e.sugestoes" :help="e.sugestoesAjuda">
+      <UFormField v-if="mostra('sugestoes')" :label="e.sugestoes" :help="e.sugestoesAjuda">
         <TransitionGroup ref="listaDeSugestoes" tag="ol" class="space-y-2" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
           <li v-for="(_, i) in a.sugestoes" :key="i" class="flex items-start gap-2">
             <span class="mt-1.5 w-5 text-right text-xs tabular-nums text-dimmed">{{ i + 1 }}.</span>
@@ -119,12 +120,12 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
           <template #default>{{ nomeDoModelo(a.model) }}</template>
           <template #item-trailing="{ item }">
             <span v-if="(item as any).naoCabe" class="text-xs text-error">{{ t.seletorDeModelo.naoCabe }}</span>
-            <span v-else-if="(item as any).value === politicas.modeloPadrao" class="text-xs text-muted">{{ e.padraoDoWorkspace }}</span>
+            <span v-else-if="mostra('politicas') && (item as any).value === politicas.modeloPadrao" class="text-xs text-muted">{{ e.padraoDoWorkspace }}</span>
           </template>
         </USelectMenu>
       </UFormField>
 
-      <UFormField :label="e.modelosPermitidos" :help="e.modelosPermitidosAjuda">
+      <UFormField v-if="mostra('modelosPermitidos')" :label="e.modelosPermitidos" :help="e.modelosPermitidosAjuda">
         <USelectMenu
           v-model="permitidos"
           :items="itensDeModelo"
@@ -167,8 +168,8 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
           <UIcon name="i-lucide-wrench" class="size-4 text-muted" />
           <span class="text-sm font-medium text-highlighted">{{ e.ferramentas }}</span>
         </div>
-        <p class="text-sm text-muted">{{ ligadas.length ? e.ferramentasResumo(ligadas.length, pedem) : e.ferramentasNenhuma }}</p>
-        <p v-if="seguePadrao" class="mt-1 flex items-center gap-1.5 text-xs text-info">
+        <p class="text-sm text-muted">{{ !ligadas.length ? e.ferramentasNenhuma : mostra('confirmacao') ? e.ferramentasResumo(ligadas.length, pedem) : e.ferramentasLigadas(ligadas.length) }}</p>
+        <p v-if="seguePadrao && mostra('politicas')" class="mt-1 flex items-center gap-1.5 text-xs text-info">
           <UIcon name="i-lucide-building-2" class="size-3.5 shrink-0" />{{ e.ferramentasSeguePadrao }}
         </p>
         <div v-if="grupos.length" class="mt-2 flex flex-wrap gap-1">

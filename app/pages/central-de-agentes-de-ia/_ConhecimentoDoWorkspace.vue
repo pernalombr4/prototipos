@@ -19,7 +19,7 @@ import BarraDaLista from './_BarraDaLista.vue'
 import PeriodoDaLista from './_PeriodoDaLista.vue'
 import SelecionadosDaLista from './_SelecionadosDaLista.vue'
 import { EU, type ArquivoDeReferencia } from './mocks'
-import { noPeriodo, useArquivos, type Periodo } from './estado'
+import { noPeriodo, useArquivos, useTela, type Periodo } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const arquivos = useArquivos()
@@ -29,7 +29,8 @@ const w = computed(() => props.t.conhecimentoDoWorkspace)
 
 const busca = ref('')
 const periodo = ref<Periodo>('todo')
-const doWorkspace = computed(() => arquivos.value.filter(d => d.escopo === 'workspace'))
+const tela = useTela()
+const doWorkspace = computed(() => tela.value.dados === 'vazio' ? [] : arquivos.value.filter(d => d.escopo === 'workspace'))
 const filtrados = computed(() => {
   const b = busca.value.trim().toLowerCase()
   return doWorkspace.value.filter(d => (!b || d.nome.toLowerCase().includes(b)) && noPeriodo(d.enviadoEm, periodo.value))

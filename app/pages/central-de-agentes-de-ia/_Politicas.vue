@@ -192,7 +192,6 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
           <h2 class="text-sm font-semibold text-highlighted">{{ p.modelos }}</h2>
           <p class="mt-0.5 text-sm text-muted">
             {{ p.modelosAjuda }}
-            <span class="tabular-nums text-highlighted">{{ p.modelosContagem(modelosLiberados.length, modelos.length) }}</span>
           </p>
         </div>
         <UFormField :label="p.modeloPadrao" :help="p.modeloPadraoAjuda" class="max-w-xl">
@@ -207,6 +206,7 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
           v-model="modelosLiberados"
           :travados="[modeloPadrao]"
           :grupos="gruposDeModelos"
+          :base="p.modelosContagem(modelosLiberados.length, modelos.length)"
           :coluna-nome="p.colunaModelo"
           :coluna-detalhe="p.colunaContexto"
           :rotulo-todos="p.selecionarTodos"
@@ -242,7 +242,6 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
               <h2 class="text-sm font-semibold text-highlighted">{{ p.ferramentas }}</h2>
               <p class="mt-0.5 text-sm text-muted">
                 {{ p.ferramentasAjuda }}
-                <span class="tabular-nums text-highlighted">{{ p.ferramentasContagem(ferramentasLiberadas.length, ferramentas.length) }}</span>
               </p>
             </div>
             <UInput v-model="buscaFerramenta" icon="i-lucide-search" :placeholder="p.buscarFerramenta" size="sm" variant="soft" class="w-56" :aria-label="p.buscarFerramenta" />
@@ -250,6 +249,7 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
           <ArvoreDeSelecao
             v-model="ferramentasLiberadas"
             :grupos="gruposDeFerramentas"
+            :base="p.ferramentasContagem(ferramentasLiberadas.length, ferramentas.length)"
             :busca="buscaFerramenta"
             :vazio="p.nenhumaFerramenta"
             :coluna-nome="p.colunaFerramenta"

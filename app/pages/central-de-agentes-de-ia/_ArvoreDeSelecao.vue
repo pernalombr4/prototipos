@@ -23,6 +23,8 @@ const props = defineProps<{
   vazio?: string
   /** Itens que ficam sempre marcados, com a caixa travada (o modelo padrão do workspace). */
   travados?: string[]
+  /** A contagem de liberados, na base da tabela, como nas outras tabelas (pedido da redatora em 2026-12-01). */
+  base?: string
 }>()
 const selecionados = defineModel<string[]>({ required: true })
 
@@ -74,7 +76,8 @@ const marcadosDe = (g: GrupoDaArvore) => g.itens.filter(i => selecionados.value.
 
     <p v-if="!visiveis.length" class="px-4 py-6 text-center text-sm text-muted">{{ vazio }}</p>
 
-    <div v-for="g in visiveis" :key="g.chave" class="border-b border-default last:border-b-0">
+    <div class="divide-y divide-default">
+    <div v-for="g in visiveis" :key="g.chave">
       <!-- Grupo: chevron, caixa do grupo inteiro e o contador -->
       <div class="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2 transition-colors hover:bg-elevated/40">
         <UButton
@@ -128,5 +131,9 @@ const marcadosDe = (g: GrupoDaArvore) => g.itens.filter(i => selecionados.value.
         </ul>
       </Transition>
     </div>
+    </div>
+
+    <!-- A base, no lugar da base das tabelas de itens -->
+    <p v-if="base" class="border-t border-default bg-elevated px-3 py-3 text-sm tabular-nums text-muted">{{ base }}</p>
   </div>
 </template>

@@ -97,11 +97,32 @@ export function usePoliticas() {
 }
 
 /** O que está aberto na tela. */
+/*
+ * Recorte do MVP (pedido da redatora em 2026-12-01): tudo o que melhora o
+ * conhecimento e o contexto dos agentes, mais o que dá para fazer sem mexer no
+ * back-end, conforme a leitura do código pela skill investigar-codigo
+ * (enlighten-api@develop c16ca25df e en-space@develop b6ed13287, 2026-11-30).
+ * Ficam de fora os recursos abaixo, que pedem back-end novo.
+ */
+export type ForaDoMvp = 'sugestoes' | 'modelosPermitidos' | 'acesso' | 'confirmacao' | 'desempenho' | 'historico' | 'execucoes' | 'politicas'
+export const FORA_DO_MVP: ForaDoMvp[] = ['acesso', 'confirmacao', 'sugestoes', 'modelosPermitidos', 'historico', 'desempenho', 'execucoes', 'politicas']
+
+/** `mostra('politicas')`: o recurso aparece no escopo escolhido no andaime? */
+export function useEscopo() {
+  const tela = useTela()
+  return (r: ForaDoMvp) => tela.value.escopo === 'completo' || !FORA_DO_MVP.includes(r)
+}
+
+/** Carregando, cheio, vazio, sem permissão ou erro: vale para a aba aberta. */
+export type EstadoDosDados = 'carregando' | 'cheio' | 'vazio' | 'semPermissao' | 'erro'
+
 export function useTela() {
   return useState('cda-tela', () => ({
     aba: 'agentes' as AbaDoTopo,
-    /** A central sem nenhum agente do workspace (estado vazio). */
-    vazia: false,
+    /** O estado dos dados da aba aberta: o andaime troca para ver cada um. */
+    dados: 'cheio' as EstadoDosDados,
+    /** Andaime: a proposta inteira ou só o recorte do MVP. */
+    escopo: 'completo' as 'completo' | 'mvp',
     criarAberto: false,
     editorAberto: false,
     /** slug do agente em edição; null = agente novo */

@@ -127,6 +127,67 @@ Trechos literais:
 
 **Captura:** os prints 24 a 28 foram feitos com a barra de rolagem escondida no navegador, por um estilo posto só durante a captura. A barra é o falso alarme conhecido do detector de seta (x=1565); a imagem não foi editada. Os 5 passam no detector.
 
+### Terceira leva: barra do andaime, MVP, gráficos e ajustes (2026-12-01)
+
+Trechos literais:
+- Barra: "os estados nao sao esses. estado é: inicial, cheio, vazio, sem permissao... qualquer coisa assim. o resto que voce botou ali é atalho. otimize a proposta da barra de ferramentas do prototipo"
+- MVP: "faça um filtro na barra tambem só pro que seria o mvp. o mvp deve ter tudo o que diz respeito a melhorar conhecimento dos agentes, contexto etc e outras funcionalidades bem fáceis (que dao pra fazer sem mexer no back, de acordo com /investigar-codigo )"
+- Gaveta: "ta sobrando espaço demais aqui nessa sidebar agora"
+- Card: "no card do agente, o noem do criador + avatar devem estar alinhados à direita"
+- Políticas: "a contagem de 16 de 19 liberados deve estar na base da tabela"
+- Execuções: "voce acha que a tela de execuçoes dos agentes deve ter tambem graficos? outros produtos tem isso? entao ter graficos e logo abaixo a tabela de execuçoes descrita. graficos simples"
+
+**Fronteira:** muda a barra do andaime, os estados da aba aberta (carregando, sem permissão, erro e o vazio em todas as listas), a largura da gaveta do agente, o rodapé do card, a base das árvores de Políticas e o topo de Execuções. Não muda a casca, o chat nem o conteúdo das abas do agente.
+
+**Prints:**
+- `evidencias/proposta-29`: agente no MVP, com a gaveta estreita;
+- `proposta-30`: Central no MVP;
+- `proposta-31`: Execuções com gráficos;
+- `proposta-32`: Políticas com a contagem na base;
+- `proposta-33` a `proposta-35`: os estados carregando, sem permissão e erro.
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Barra do andaime | 10 botões soltos de "estado", que misturavam telas e camadas | 3 grupos. **Estado** (Carregando, Cheio, Vazio, Sem permissão, Erro) vale para a aba aberta. **Escopo** (Completo, MVP) tem um "i" com o que entra e o que fica de fora. **Atalhos** é um menu que abre cada camada já no ponto, agrupado por Agentes, Execuções e Chat. O grupo Cartão só aparece com o chat de confirmação aberto |
+| Carregando | não existia | esqueleto no formato de cada aba: cards em Agentes e Manuais, linhas em Conhecimento e Execuções, banner e árvore em Políticas. A barra fica no mesmo lugar, para a tela não pular |
+| Vazio | só a Central | também Conhecimento, Manuais (o do sistema continua, com o convite para criar o próprio) e Execuções. Políticas não tem vazio: o botão fica desabilitado, com o motivo no tooltip |
+| Sem permissão | não existia | a tela diz que a Central depende da permissão Gerenciar agentes, a quem pedir e quem tem hoje |
+| Erro | não existia | "Não foi possível carregar esta aba", com "Tentar novamente", que carrega e volta ao cheio |
+| Gaveta do agente | 1 largura (`max-w-5xl`), com sobra nas abas de 1 coluna | Essencial, Personalização e Acesso usam `max-w-3xl`; Ferramentas, Conhecimento, Testar, Desempenho e Histórico, a larga; comparar modelos, a maior |
+| Card do agente | dono à esquerda | dono e avatar à direita |
+| Políticas | "16 de 19 liberados" no texto de ajuda | na base da árvore, no lugar da base das tabelas |
+| Execuções | só a tabela | 2 gráficos acima: execuções por dia (barras) e por agente (barra por estado, com legenda). Os 2 seguem a busca, o período e os filtros da barra. A pesquisa de 2026-12-01 achou o mesmo em Stack AI, Dust, Botpress, AWS AgentCore e Zendesk |
+| Mocks de Execuções | 12 execuções em 3 dias | mais 132 inventadas, 144 no total em 30 dias, com semente fixa, para o gráfico e a paginação |
+
+**A árvore de Políticas e as outras tabelas:** a árvore não usa o `EnTable`. O `EnTable` não tem grupo que abre e fecha com caixa de marcar no cabeçalho. A árvore copia o cabeçalho e, agora, a base das tabelas.
+
+**O recorte do MVP, lido no código pela skill investigar-codigo** (develop do back e do front, 2026-11-30):
+
+| Recurso | No MVP? | Por quê |
+|---|---|---|
+| Conhecimento do agente e do workspace | sim | o back já tem bases, documentos, envio e busca; o front ainda não usa |
+| Arquivo fixo no agente | sim | é conhecimento (pedido da redatora), mesmo pedindo back |
+| Manuais de revisão (categoria, busca, limites) | sim | o back já guarda a categoria e os limites maiores |
+| Instruções, papel, abordagem, regras e mascote | sim | o cadastro já tem |
+| Ferramentas por tema, com lê/grava | sim | o back já manda o tema e o efeito |
+| Criar descrevendo | sim | o front pode usar a inferência estruturada que já existe |
+| Modelos prontos, duplicar, ativar e desativar | sim | só front |
+| Testar com escolha de modelo e comparar 2 | sim | o teste já aceita o modelo; comparar são 2 chamadas |
+| Sugestões na conversa nova | não | o agente não tem o campo |
+| Modelos permitidos por agente | não | não existe; o chat aceita qualquer modelo |
+| Acesso (quem usa, quem edita) | não | o agente só tem grupo e dono |
+| Confirmação antes de gravar | não | não existe para agente; o modo Planejamento do BENI é por turno |
+| Histórico de versões | não | não existe versão de agente |
+| Desempenho | não | o uso por agente só se lê no admin |
+| Execuções | não | o chat grava só o texto; só o Spaceflow guarda as ferramentas |
+| Políticas e modelo padrão do workspace | não | não há configuração de IA por workspace |
+
+No MVP, o teste do agente mostra a minuta montada com o conhecimento, no lugar do cartão de confirmação. O teste com vários turnos pede back (o endpoint recebe 1 mensagem); o protótipo não trava isso.
+
+**Achado de passagem, lido no código e não testado na tela:** o agente guarda as bases de conhecimento ligadas, mas o chat não repassa essa lista à busca automática de conhecimento. Hoje o conhecimento chega pela ferramenta de busca, que procura em todas as bases do workspace. Se a tela confirmar, o MVP do conhecimento pede essa correção no back.
+
+**Captura:** os prints 29 a 35 têm a barra de rolagem escondida por um estilo posto só durante a captura (falso alarme do detector em x=1565). Os 7 passam no detector. O "i" do Escopo abre ao passar o mouse e ficou sem print, porque a captura não pode mostrar o ponteiro.
+
 ## Rodada 5 · 2026-12-01
 
 - **Pedido (literal):**

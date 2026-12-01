@@ -15,10 +15,13 @@ import EditorDeManual from './_EditorDeManual.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import type { CategoriaDoManual, Manual } from './mocks'
 import { EU } from './mocks'
-import { corDaSeveridade, ORDEM_DAS_SEVERIDADES, useManuais } from './estado'
+import { corDaSeveridade, ORDEM_DAS_SEVERIDADES, useManuais, useTela } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const manuais = useManuais()
+const tela = useTela()
+/* Estado vazio: o workspace sem manual próprio; os do sistema continuam. */
+const vazio = computed(() => tela.value.dados === 'vazio')
 const toast = useToast()
 const p = computed(() => props.t.playbooks)
 
@@ -30,7 +33,7 @@ const categorias = computed(() => [
 ])
 const filtrados = computed(() => {
   const b = busca.value.trim().toLowerCase()
-  return manuais.value.filter(m => (categoria.value === 'todas' || m.categoria === categoria.value) && (!b || `${m.nome} ${m.descricao}`.toLowerCase().includes(b)))
+  return manuais.value.filter(m => !(vazio.value && !m.sistema) && (categoria.value === 'todas' || m.categoria === categoria.value) && (!b || `${m.nome} ${m.descricao}`.toLowerCase().includes(b)))
 })
 const grupos = computed(() => [
   { chave: 'ws', titulo: p.value.doWorkspace, ajuda: '', lista: filtrados.value.filter(m => !m.sistema) },
@@ -100,6 +103,15 @@ const acoes = (m: Manual) => m.sistema
     </BarraDaLista>
 
     <div class="space-y-5">
+
+    <UEmpty
+      v-if="vazio"
+      icon="i-lucide-book-open-check"
+      :title="p.vazioDoWorkspace.titulo"
+      :description="p.vazioDoWorkspace.texto"
+      variant="outline"
+      :actions="[{ label: p.novo, icon: 'i-lucide-plus', onClick: () => abrir(null) }]"
+    />
 
     <p v-if="!grupos.length" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ p.nenhum }}</p>
 

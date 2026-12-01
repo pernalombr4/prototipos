@@ -14,11 +14,12 @@ import AvatarDoAgente from './_AvatarDoAgente.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import { agentesDoSistema, EU, modelosDeAgente, pessoaPorId, type Agente } from './mocks'
 import { iconeDoProvedor, modeloPorId } from './catalogo'
-import { useAgentes, useTela } from './estado'
+import { useAgentes, useEscopo, useTela } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
 const tela = useTela()
+const mostra = useEscopo()
 const toast = useToast()
 
 type Filtro = 'todos' | 'sistema' | 'workspace' | 'meus'
@@ -26,7 +27,7 @@ const filtro = ref<Filtro>('todos')
 const busca = ref('')
 const ordem = ref<'recentes' | 'uso' | 'nome'>('recentes')
 
-const doWorkspace = computed(() => tela.value.vazia ? [] : agentes.value)
+const doWorkspace = computed(() => tela.value.dados === 'vazio' ? [] : agentes.value)
 
 const contagem = computed(() => ({
   todos: doWorkspace.value.length + agentesDoSistema.length,
@@ -151,7 +152,7 @@ function usarModelo(id: string) {
 
     <!-- Estado vazio: o workspace ainda não tem agente próprio -->
     <UEmpty
-      v-if="tela.vazia && filtro !== 'sistema'"
+      v-if="tela.dados === 'vazio' && filtro !== 'sistema'"
       icon="i-lucide-bot"
       :title="t.central.vazio.titulo"
       :description="t.central.vazio.texto"
@@ -225,14 +226,16 @@ function usarModelo(id: string) {
           <li class="flex items-center gap-1.5">
             <UIcon :name="iconeDoProvedor[modeloPorId(a.model)!.provider]" class="size-3.5 shrink-0 text-muted" />
             <span class="truncate">{{ modeloPorId(a.model)!.name }}</span>
-            <span class="text-dimmed">·</span>
-            <span class="shrink-0 text-muted">{{ t.central.modelosPermitidos(a.modelosPermitidos.length) }}</span>
+            <template v-if="mostra('modelosPermitidos')">
+              <span class="text-dimmed">·</span>
+              <span class="shrink-0 text-muted">{{ t.central.modelosPermitidos(a.modelosPermitidos.length) }}</span>
+            </template>
           </li>
           <li class="flex items-center gap-1.5">
             <UIcon name="i-lucide-wrench" class="size-3.5 shrink-0 text-muted" />
             <span v-if="ligadas(a)">{{ t.central.ferramentas(ligadas(a)) }}</span>
             <span v-else class="text-muted">{{ t.central.semFerramentas }}</span>
-            <template v-if="confirmam(a)">
+            <template v-if="confirmam(a) && mostra('confirmacao')">
               <span class="text-dimmed">·</span>
               <span class="inline-flex items-center gap-1 text-warning"><UIcon name="i-lucide-shield-check" class="size-3.5" />{{ t.central.pedemConfirmacao(confirmam(a)) }}</span>
             </template>
@@ -243,9 +246,10 @@ function usarModelo(id: string) {
           </li>
         </ul>
 
-        <div class="mt-auto flex items-center gap-2 border-t border-default pt-3 text-xs text-muted" :class="a.arquivos.length ? 'mt-3' : 'mt-[1.875rem]'">
+        <!-- Dono à direita (correção da redatora em 2026-12-01) -->
+        <div class="mt-auto flex items-center justify-end gap-2 border-t border-default pt-3 text-xs text-muted" :class="a.arquivos.length ? 'mt-3' : 'mt-[1.875rem]'">
+          <span class="min-w-0 truncate">{{ pessoaPorId(a.dono).nome }}</span>
           <UAvatar :text="pessoaPorId(a.dono).iniciais" size="2xs" />
-          <span class="min-w-0 flex-1 truncate">{{ pessoaPorId(a.dono).nome }}</span>
         </div>
       </article>
     </TransitionGroup>

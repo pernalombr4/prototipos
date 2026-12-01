@@ -163,6 +163,7 @@ export const pt = {
     caracteres: (n: number, max: number) => `${num(n)} de ${num(max)} caracteres`,
     ferramentas: 'Ferramentas',
     ferramentasResumo: (lig: number, conf: number) => `${lig} ${plural(lig, 'ligada', 'ligadas')} · ${conf} ${plural(conf, 'pede', 'pedem')} confirmação`,
+    ferramentasLigadas: (lig: number) => `${lig} ${plural(lig, 'ligada', 'ligadas')}`,
     ferramentasNenhuma: 'Nenhuma ferramenta ligada. O agente só conversa.',
     configurarFerramentas: 'Configurar ferramentas',
     modeloPadrao: 'Modelo padrão',
@@ -458,6 +459,7 @@ export const pt = {
     revisoes: (n: number) => `${num(n)} ${plural(n, 'revisão', 'revisões')} em 30 dias`,
     inativo: 'Inativo',
     nenhum: 'Nenhum manual encontrado.',
+    vazioDoWorkspace: { titulo: 'O workspace ainda não tem manual de revisão próprio', texto: 'Crie um manual com as regras da equipe ou duplique um manual do sistema para adaptar.' },
     acoes: { abrir: 'Abrir', editar: 'Editar', ver: 'Ver', duplicar: 'Duplicar', duplicarParaEditar: 'Duplicar para editar', ativar: 'Ativar', desativar: 'Desativar', excluir: 'Excluir' },
     duplicado: (n: string) => `"${n}" duplicado. A cópia está em Do workspace.`,
     excluido: (n: string) => `"${n}" excluído.`,
@@ -572,6 +574,7 @@ export const pt = {
 
   /* ─────────────── Execuções ─────────────── */
   execucoes: {
+    graficos: { porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da barra.', porAgente: 'Por agente', porAgenteAjuda: 'Execuções de cada agente, pelo estado.', serie: 'Execuções', outros: (n: number) => `+${n} outros` },
     titulo: 'Execuções dos agentes',
     filtroAgente: 'Todos os agentes',
     filtroOrigem: 'Todas as origens',
@@ -663,20 +666,53 @@ export const pt = {
     salvo: 'Políticas salvas. Valem para todos os agentes a partir de agora.',
   },
 
+  /* ─────────────── Estados da tela (proposta) ─────────────── */
+  estadosDaTela: {
+    carregando: 'Carregando',
+    semPermissao: {
+      titulo: 'Você não tem permissão para gerenciar agentes',
+      texto: 'A Central de agentes é liberada pela permissão Gerenciar agentes, definida nos cargos. Para pedir acesso, procure o administrador do workspace.',
+      quemTem: 'Hoje têm a permissão:',
+    },
+    erro: {
+      titulo: 'Não foi possível carregar esta aba',
+      texto: 'Verifique a conexão e tente novamente. Se o erro continuar, entre em contato com o suporte.',
+      tentar: 'Tentar novamente',
+    },
+  },
+
   /* ─────────────── Andaime (não é proposta) ─────────────── */
   andaime: {
-    estado: 'Protótipo · estado',
-    estados: {
-      central: 'Central',
-      vazia: 'Central vazia',
+    escopo: 'Escopo',
+    escopos: { completo: 'Completo', mvp: 'MVP' } as Record<string, string>,
+    mvpTitulo: 'O que entra no MVP',
+    mvpDentro: 'Tudo o que melhora o conhecimento e o contexto dos agentes, mais o que dá para fazer sem mudar o back-end: conhecimento do agente e do workspace, arquivo fixo, manuais de revisão, ferramentas por tema, criar descrevendo, modelos prontos, duplicar e testar com 2 modelos.',
+    mvpFora: 'Fora do MVP, porque pedem back-end novo:',
+    foraDoMvp: {
+      acesso: 'Acesso por agente (quem usa e quem edita)',
+      confirmacao: 'Confirmação antes de ação que grava',
+      sugestoes: 'Sugestões na conversa nova',
+      modelosPermitidos: 'Modelos permitidos por agente',
+      historico: 'Histórico de versões',
+      desempenho: 'Desempenho do agente',
+      execucoes: 'Execuções',
+      politicas: 'Políticas do workspace e modelo padrão',
+    } as Record<string, string>,
+    estado: 'Estado',
+    estadoAjuda: 'Vale para a aba aberta.',
+    estados: { carregando: 'Carregando', cheio: 'Cheio', vazio: 'Vazio', semPermissao: 'Sem permissão', erro: 'Erro' } as Record<string, string>,
+    semVazio: 'Políticas não têm estado vazio: sempre existe o padrão do workspace.',
+    atalhos: 'Atalhos',
+    grupos: { agentes: 'Agentes', execucoes: 'Execuções', chat: 'Chat' } as Record<string, string>,
+    atalho: {
       criar: 'Criar agente',
       editor: 'Editar agente',
       testar: 'Testar e comparar',
+      historico: 'Histórico do agente',
+      execucao: 'Resumo da execução',
       chat: 'Chat com confirmação',
       minuta: 'Minuta montada',
       fixo: 'Modelo fixo no chat',
-      historico: 'Histórico do agente',
-      execucao: 'Resumo da execução',
     } as Record<string, string>,
     porTras: 'Por trás',
     cartao: 'Cartão',

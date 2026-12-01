@@ -157,6 +157,7 @@ export const en: Textos = {
     caracteres: (n: number, max: number) => `${num(n)} of ${num(max)} characters`,
     ferramentas: 'Tools',
     ferramentasResumo: (lig: number, conf: number) => `${lig} enabled · ${conf} ${plural(conf, 'requires', 'require')} confirmation`,
+    ferramentasLigadas: (lig: number) => `${lig} enabled`,
     ferramentasNenhuma: 'No tools enabled. The agent only converses.',
     configurarFerramentas: 'Configure tools',
     modeloPadrao: 'Default model',
@@ -452,6 +453,7 @@ export const en: Textos = {
     revisoes: (n: number) => `${num(n)} ${plural(n, 'review', 'reviews')} in 30 days`,
     inativo: 'Inactive',
     nenhum: 'No playbooks found.',
+    vazioDoWorkspace: { titulo: 'This workspace has no review playbook of its own yet', texto: 'Create a playbook with your team rules or duplicate a system playbook to adapt it.' },
     acoes: { abrir: 'Open', editar: 'Edit', ver: 'View', duplicar: 'Duplicate', duplicarParaEditar: 'Duplicate to edit', ativar: 'Activate', desativar: 'Deactivate', excluir: 'Delete' },
     duplicado: (n: string) => `"${n}" duplicated. The copy is in From the workspace.`,
     excluido: (n: string) => `"${n}" deleted.`,
@@ -566,6 +568,7 @@ export const en: Textos = {
 
   /* ─────────────── Runs ─────────────── */
   execucoes: {
+    graficos: { porDia: 'Runs per day', porDiaAjuda: 'In the period and filters of the bar.', porAgente: 'By agent', porAgenteAjuda: 'Runs of each agent, by state.', serie: 'Runs', outros: (n: number) => `+${n} others` },
     titulo: 'Agent runs',
     filtroAgente: 'All agents',
     filtroOrigem: 'All sources',
@@ -657,20 +660,53 @@ export const en: Textos = {
     salvo: 'Policies saved. They apply to all agents from now on.',
   },
 
+  /* ─────────────── Screen states (proposal) ─────────────── */
+  estadosDaTela: {
+    carregando: 'Loading',
+    semPermissao: {
+      titulo: 'You do not have permission to manage agents',
+      texto: 'Access to the Agents hub comes from the Manage agents permission, set in roles. To request access, contact the workspace administrator.',
+      quemTem: 'Currently have the permission:',
+    },
+    erro: {
+      titulo: 'This tab could not be loaded',
+      texto: 'Check your connection and try again. If the error persists, contact support.',
+      tentar: 'Try again',
+    },
+  },
+
   /* ─────────────── Scaffolding (not a proposal) ─────────────── */
   andaime: {
-    estado: 'Prototype · state',
-    estados: {
-      central: 'Hub',
-      vazia: 'Empty hub',
+    escopo: 'Scope',
+    escopos: { completo: 'Full', mvp: 'MVP' } as Record<string, string>,
+    mvpTitulo: 'What the MVP includes',
+    mvpDentro: 'Everything that improves agent knowledge and context, plus what can be built without changing the back end: agent and workspace knowledge, pinned file, review playbooks, tools by theme, create by describing, ready-made templates, duplicate and test with 2 models.',
+    mvpFora: 'Outside the MVP, because they need new back-end work:',
+    foraDoMvp: {
+      acesso: 'Access per agent (who uses and who edits)',
+      confirmacao: 'Confirmation before actions that write',
+      sugestoes: 'Suggestions in a new conversation',
+      modelosPermitidos: 'Allowed models per agent',
+      historico: 'Version history',
+      desempenho: 'Agent performance',
+      execucoes: 'Runs',
+      politicas: 'Workspace policies and default model',
+    } as Record<string, string>,
+    estado: 'State',
+    estadoAjuda: 'Applies to the open tab.',
+    estados: { carregando: 'Loading', cheio: 'Full', vazio: 'Empty', semPermissao: 'No permission', erro: 'Error' } as Record<string, string>,
+    semVazio: 'Policies have no empty state: the workspace default always exists.',
+    atalhos: 'Shortcuts',
+    grupos: { agentes: 'Agents', execucoes: 'Runs', chat: 'Chat' } as Record<string, string>,
+    atalho: {
       criar: 'Create agent',
       editor: 'Edit agent',
       testar: 'Test and compare',
+      historico: 'Agent history',
+      execucao: 'Run summary',
       chat: 'Chat with confirmation',
       minuta: 'Draft assembled',
       fixo: 'Fixed model in the chat',
-      historico: 'Agent history',
-      execucao: 'Run summary',
     } as Record<string, string>,
     porTras: 'Behind the scenes',
     cartao: 'Card',
