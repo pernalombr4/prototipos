@@ -50,4 +50,4 @@ completo de um guia está no `MODELO-EXIGE-ACAO.md` da pasta do protótipo.
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P1 | Qual número de ordem a pasta "Guias de migração" recebe na Referência, antes ou depois de "Limitações Conhecidas"? | produtos | O `<n>` do nome da pasta |
+| P101 | Qual número de ordem a pasta "Guias de migração" recebe na Referência, antes ou depois de "Limitações Conhecidas"? | produtos | O `<n>` do nome da pasta |

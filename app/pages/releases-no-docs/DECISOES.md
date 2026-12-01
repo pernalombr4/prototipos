@@ -34,6 +34,29 @@ Escritos pela skill `requisitos`, em 2 épicos separados pelo esforço:
 
 Para a redatora decidir: se Assinar vira um épico à parte (P902), e as linhas de relevância Desejável e Opcional, que são proposta do agente. Sem os prints de requisito e sem card: os 2 saem quando o protótipo for aprovado (regras 41 e 42 da spec).
 
+## Cards no ENSPACE (2026-11-30)
+
+Pedido (literal): "se tiver sido feito, voce deve fazer os cards no enspace referentes à demanda, com as tarefas fragmentadas dentro [...] fragmente como fizer sentido lógico, do mais facil pro mais complexo [...] use /investigar-codigo pra ver o codigo de en-docs e estimar o que seria mais facil ou mais dificil".
+
+Respostas da redatora na mesma conversa: a inscrição por e-mail vira um 3º card (P902 respondida); prioridade Alta no 1º card e Média nos outros.
+
+Leitura do `en-docs@develop db605236` (2026-11-27), que mudou a ordem das partes:
+
+- a aba Releases é 1 página só, que lê os posts `category: release` do Blog e uma lista de 14 versões antigas escrita no código. A data sai de `new Date(deployDate)`, lida em UTC e mostrada no fuso de quem lê (o dia anterior), e o rótulo `badge.label` é lido e não vai para a tela: a correção é de poucas linhas;
+- nenhuma página do `en-docs` usa a área de transferência nem toast, e não há `router.options`: copiar o link e rolar até a âncora com destaque são código novo;
+- a pasta da Referência é só conteúdo (`.navigation.yml` e markdown), com trilha e menu montados pelo Nuxt Content: os guias de migração não pedem código;
+- o schema do conteúdo é 1 só para os 3 idiomas, sem campo de item, tipo, Tier nem `actionRequired`;
+- o servidor do `en-docs` tem só rotas de login e de imagem: o feed RSS é rota nova; nada envia e-mail;
+- o quadro escuro (`ReleaseNotesBanner`) escreve "v<versão>" em letra grande: o mês no lugar da versão muda o componente.
+
+Como ficou:
+
+- **Épico 1, com o que já existe** (3 tarefas): 1. Data e rótulo da versão; 2. Guias de migração na Referência; 3. Link da versão e post de lançamento. A antiga parte 1 se dividiu em 2, porque a data é correção de poucas linhas e o link traz código novo.
+- **Épico 2, changelog por item** (5 tarefas): 1. Texto da versão na trilha; 2. Versão em breve e patches; 3. Mudança que exige ação; 4. Feeds RSS; 5. Post do mês no Blog. O RSS veio antes do post do mês porque é 1 rota que lê os itens; o post do mês muda o Blog, o quadro escuro e o link de cada versão. A pergunta de onde moram os itens (antiga P901) foi para a parte 1, onde ela se decide.
+- **Épico 3, inscrição por e-mail** (1 documento, sem tarefas): a parte "Por e-mail" da janela e o convite no fim do post do mês (antigo RF308), que esperam o serviço de envio.
+- Os IDs se renumeraram para não se repetir entre os épicos, porque os prints usam o ID no nome: épico 1 com 0xx, 1xx e 2xx; épico 2 com 3xx (regras comuns) a 8xx; épico 3 com 9xx.
+- Prints de requisito: `requisitos/prints.json` e `evidencias/requisitos/` (39 prints, 61 requisitos). Os 2 de abrir o endereço com âncora (RF205, RF412) vão sem print, com o endereço para testar.
+
 ## A jornada
 
 ```mermaid

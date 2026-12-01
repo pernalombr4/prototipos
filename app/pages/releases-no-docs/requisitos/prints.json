@@ -1,0 +1,883 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/releases-no-docs/",
+  "andaime": "Versão",
+  "cenas": {
+    "v340": [
+      {
+        "esperar": 2500
+      },
+      {
+        "rolar": {
+          "css": "#v3-4-0"
+        }
+      }
+    ],
+    "v340aberta": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "css": "#v3-4-0 button[aria-expanded]:not([aria-haspopup])"
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "v350aberta": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "css": "#v3-5-0 button[aria-expanded]:not([aria-haspopup])"
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "v337aberta": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "css": "#v3-3-7 button[aria-expanded]:not([aria-haspopup])"
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "resumo340": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "css": "#v3-4-0 [data-slot=meta] button"
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "guia": [
+      {
+        "esperar": 2500
+      },
+      {
+        "js": "location.hash = '#guia-assinatura-dos-webhooks'"
+      },
+      {
+        "esperar": 1800
+      }
+    ],
+    "assinar": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": "Assinar"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "blog": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "texto": "Blog",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "post": [
+      {
+        "esperar": 2500
+      },
+      {
+        "clicar": {
+          "texto": "Blog",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "texto": "Ler o post",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 1500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 time",
+        "n": 0
+      }
+    },
+    "RF002": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 time",
+        "n": 0
+      }
+    },
+    "RF003": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=meta] > span",
+        "n": 0
+      }
+    },
+    "RF101": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "Guias de migração",
+        "n": 0
+      }
+    },
+    "RF102": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "A nova assinatura dos webhooks passa a ser obrigatória",
+        "n": 0
+      }
+    },
+    "RF103": {
+      "cena": "guia",
+      "destacar": {
+        "css": "nav[aria-label=breadcrumb]"
+      }
+    },
+    "RF104": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "Docs",
+        "n": 0
+      }
+    },
+    "RF105": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "Agir até 9 de fevereiro de 2027.",
+        "ancestral": "div"
+      }
+    },
+    "RF106": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "Anunciada no changelog:",
+        "ancestral": "p"
+      }
+    },
+    "RF107": {
+      "cena": "guia",
+      "passos": [
+        {
+          "rolar": {
+            "css": "table"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "table"
+      }
+    },
+    "RF108": {
+      "cena": "guia",
+      "passos": [
+        {
+          "rolar": {
+            "css": "#passos-da-migracao"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#passos-da-migracao + div"
+      }
+    },
+    "RF109": {
+      "cena": "guia",
+      "passos": [
+        {
+          "rolar": {
+            "css": "#passos-da-migracao + div pre"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#passos-da-migracao + div pre",
+        "ancestral": "div"
+      }
+    },
+    "RF110": {
+      "cena": "guia",
+      "passos": [
+        {
+          "rolar": {
+            "texto": "Dúvidas sobre a migração? Abra um chamado no suporte com o nome do workspace."
+          }
+        }
+      ],
+      "destacar": {
+        "texto": "Dúvidas sobre a migração? Abra um chamado no suporte com o nome do workspace.",
+        "ancestral": "div"
+      }
+    },
+    "RF111": {
+      "cena": "guia",
+      "destacar": {
+        "texto": "Nesta página",
+        "ancestral": "nav"
+      }
+    },
+    "RS101": {
+      "sem": "regra de como o guia se escreve; o guia aberto nos prints acima usa só esses componentes"
+    },
+    "RS102": {
+      "sem": "estrutura de arquivos do en-docs, sem tela"
+    },
+    "RF201": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=title] a"
+      }
+    },
+    "RF202": {
+      "cena": "v340",
+      "passos": [
+        {
+          "clicar": {
+            "css": "#v3-4-0 [data-slot=title] a"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#v3-4-0 [data-slot=title] a"
+        },
+        {
+          "texto": "Link copiado",
+          "ancestral": "li"
+        }
+      ]
+    },
+    "RF203": {
+      "cena": "v340",
+      "passos": [
+        {
+          "clicar": {
+            "css": "#v3-4-0 [data-slot=title] a"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Link copiado",
+        "ancestral": "li"
+      }
+    },
+    "RF204": {
+      "cena": "v340",
+      "passos": [
+        {
+          "pairar": {
+            "css": "#v3-4-0 [data-slot=title] a"
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=title] a > span"
+      }
+    },
+    "RF205": {
+      "sem": "acontece ao abrir o endereço com a âncora: https://pernalombr4.github.io/prototipos/releases-no-docs/#v3-4-0"
+    },
+    "RF206": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=footer] button"
+      }
+    },
+    "RF401": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=container]"
+      }
+    },
+    "RF402": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=description]"
+      }
+    },
+    "RF403": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 button[aria-expanded]:not([aria-haspopup])"
+      }
+    },
+    "RF404": {
+      "cena": "v340aberta",
+      "destacar": {
+        "css": "#v3-4-0 button[aria-expanded]:not([aria-haspopup])"
+      }
+    },
+    "RF405": {
+      "cena": "v340",
+      "destacar": [
+        {
+          "css": "#v3-4-0 [data-slot=title] a"
+        },
+        {
+          "css": "#v3-4-0 [data-slot=description]"
+        }
+      ]
+    },
+    "RF406": {
+      "cena": "v340aberta",
+      "destacar": [
+        {
+          "css": "#v3-4-0 h3",
+          "n": 0
+        },
+        {
+          "css": "#v3-4-0 h3",
+          "n": 1
+        }
+      ]
+    },
+    "RF407": {
+      "cena": "v340aberta",
+      "destacar": {
+        "css": "#spaceflow-no-de-espera-por-data"
+      }
+    },
+    "RF408": {
+      "cena": "v337aberta",
+      "destacar": {
+        "css": "#spaceflow-execucao-nao-duplica-com-gatilho-repetido"
+      }
+    },
+    "RF409": {
+      "cena": "v350aberta",
+      "destacar": {
+        "css": "#tarefas-quadro-com-raias-por-responsavel strong"
+      }
+    },
+    "RF410": {
+      "cena": "v340aberta",
+      "passos": [
+        {
+          "clicar": {
+            "css": "#v3-4-0-novidades a"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#v3-4-0-novidades"
+        },
+        {
+          "texto": "Link copiado",
+          "ancestral": "li"
+        }
+      ]
+    },
+    "RF411": {
+      "cena": "v340aberta",
+      "passos": [
+        {
+          "clicar": {
+            "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca a"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca strong"
+        },
+        {
+          "texto": "Link copiado",
+          "ancestral": "li"
+        }
+      ]
+    },
+    "RF412": {
+      "sem": "acontece ao abrir o endereço com a âncora do item: https://pernalombr4.github.io/prototipos/releases-no-docs/#integracoes-webhooks-com-nova-assinatura-de-seguranca"
+    },
+    "RI401": {
+      "sem": "schema do conteúdo, sem tela; o exemplo está no dado de exemplo do protótipo"
+    },
+    "RF501": {
+      "passos": [
+        {
+          "esperar": 2500
+        },
+        {
+          "rolar": {
+            "css": "#v3-4-3"
+          }
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#v3-5-0 [data-slot=title]"
+        },
+        {
+          "css": "#v3-4-3 [data-slot=title]"
+        }
+      ]
+    },
+    "RF502": {
+      "passos": [
+        {
+          "esperar": 2500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#v3-5-0 [data-slot=title]"
+        },
+        {
+          "css": "#v3-5-0 [data-slot=description]"
+        }
+      ]
+    },
+    "RF503": {
+      "passos": [
+        {
+          "esperar": 2500
+        },
+        {
+          "rolar": {
+            "css": "#v3-4-3"
+          }
+        }
+      ],
+      "destacar": [
+        {
+          "css": "#v3-5-0 [data-slot=dot]"
+        },
+        {
+          "css": "#v3-4-3 [data-slot=dot]"
+        }
+      ]
+    },
+    "RF504": {
+      "cena": "v350aberta",
+      "destacar": {
+        "css": "#tarefas-quadro-com-raias-por-responsavel"
+      }
+    },
+    "RF505": {
+      "passos": [
+        {
+          "esperar": 2500
+        },
+        {
+          "rolar": {
+            "css": "#v3-3-7"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#v3-3-7 [data-slot=container]"
+      }
+    },
+    "RF506": {
+      "passos": [
+        {
+          "esperar": 2500
+        },
+        {
+          "rolar": {
+            "css": "#v3-3-7"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#v3-3-7 [data-slot=footer]"
+      }
+    },
+    "RF601": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=meta] button"
+      }
+    },
+    "RF602": {
+      "cena": "resumo340",
+      "destacar": {
+        "css": "[data-slot=content]"
+      }
+    },
+    "RF603": {
+      "cena": "resumo340",
+      "destacar": [
+        {
+          "texto": "A nova assinatura dos webhooks passa a ser obrigatória",
+          "n": 0
+        },
+        {
+          "texto": "Agir até 9 de fevereiro de 2027.",
+          "n": 0
+        }
+      ]
+    },
+    "RF604": {
+      "sem": "nenhuma versão do protótipo tem 2 mudanças que exigem ação"
+    },
+    "RF605": {
+      "cena": "resumo340",
+      "destacar": {
+        "texto": "Ver na versão"
+      }
+    },
+    "RF606": {
+      "cena": "resumo340",
+      "destacar": {
+        "texto": "Abrir o guia de migração"
+      }
+    },
+    "RF607": {
+      "cena": "v340aberta",
+      "destacar": [
+        {
+          "css": "#v3-4-0 h3",
+          "n": 1
+        },
+        {
+          "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca"
+        }
+      ]
+    },
+    "RF608": {
+      "cena": "v340aberta",
+      "destacar": {
+        "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca p",
+        "n": 0
+      }
+    },
+    "RF609": {
+      "cena": "v340aberta",
+      "destacar": {
+        "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca p",
+        "n": 1
+      }
+    },
+    "RF610": {
+      "cena": "v340aberta",
+      "destacar": {
+        "css": "#integracoes-webhooks-com-nova-assinatura-de-seguranca p",
+        "n": 2
+      }
+    },
+    "RI601": {
+      "sem": "bloco do conteúdo, sem tela; o molde está no MODELO-EXIGE-ACAO.md do protótipo"
+    },
+    "RF701": {
+      "cena": "assinar",
+      "destacar": [
+        {
+          "texto": "Acompanhar as releases"
+        },
+        {
+          "texto": "Por feed RSS"
+        }
+      ]
+    },
+    "RF702": {
+      "cena": "assinar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Copiar endereço",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Changelog inteiro"
+        },
+        {
+          "texto": "Só o que exige ação"
+        },
+        {
+          "texto": "Copiar endereço",
+          "n": 0
+        }
+      ]
+    },
+    "RF703": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RF704": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RI701": {
+      "sem": "endereço do feed; os 2 endereços aparecem na janela, no print acima"
+    },
+    "RF801": {
+      "cena": "blog",
+      "destacar": {
+        "texto": "Novidades do mês",
+        "n": 0
+      }
+    },
+    "RF802": {
+      "cena": "blog",
+      "destacar": {
+        "texto": "Novidades de dezembro",
+        "n": 0
+      }
+    },
+    "RF803": {
+      "passos": [
+        {
+          "largura": 390
+        },
+        {
+          "esperar": 2500
+        },
+        {
+          "clicar": {
+            "css": "button[aria-label='Abrir menu']"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Blog",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "texto": "Dezembro de 2026",
+        "n": 0
+      }
+    },
+    "RF804": {
+      "cena": "post",
+      "destacar": {
+        "css": "#exige-acao"
+      }
+    },
+    "RF805": {
+      "cena": "post",
+      "passos": [
+        {
+          "rolar": {
+            "css": "#em-destaque"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#em-destaque h2"
+      }
+    },
+    "RF806": {
+      "cena": "post",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "^Ver o passo a passo \\(\\d+ passos\\)$"
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^Ver o passo a passo \\(\\d+ passos\\)$"
+      }
+    },
+    "RF807": {
+      "cena": "post",
+      "passos": [
+        {
+          "rolar": {
+            "css": "#outros"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "#outros"
+      }
+    },
+    "RF808": {
+      "cena": "post",
+      "destacar": {
+        "texto": "Nesta página",
+        "ancestral": "nav"
+      }
+    },
+    "RF809": {
+      "cena": "v340",
+      "destacar": {
+        "css": "#v3-4-0 [data-slot=footer] button"
+      }
+    },
+    "RI801": {
+      "sem": "schema do conteúdo, sem tela; o exemplo está no dado de exemplo do protótipo"
+    },
+    "RF901": {
+      "cena": "assinar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Por e-mail"
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Por e-mail"
+        },
+        {
+          "texto": "voce@empresa.com.br"
+        },
+        {
+          "texto": "O que receber"
+        }
+      ]
+    },
+    "RF902": {
+      "cena": "assinar",
+      "passos": [
+        {
+          "focar": "voce@empresa.com.br"
+        },
+        {
+          "digitar": "ana@empresa"
+        },
+        {
+          "clicar": "Inscrever"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Informe um e-mail válido."
+      }
+    },
+    "RF903": {
+      "cena": "assinar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "O post do mês, no dia do lançamento",
+            "exato": true
+          }
+        },
+        {
+          "clicar": {
+            "texto": "Só as mudanças que exigem ação, no dia do aviso",
+            "exato": true
+          }
+        },
+        {
+          "focar": "voce@empresa.com.br"
+        },
+        {
+          "digitar": "ana@empresa.com.br"
+        },
+        {
+          "clicar": "Inscrever"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Escolha pelo menos 1 opção."
+      }
+    },
+    "RF904": {
+      "cena": "assinar",
+      "passos": [
+        {
+          "focar": "voce@empresa.com.br"
+        },
+        {
+          "digitar": "ana@empresa.com.br"
+        },
+        {
+          "clicar": "Inscrever"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Falta confirmar"
+        },
+        {
+          "texto": "Enviamos um link de confirmação para ana@empresa.com.br."
+        }
+      ]
+    },
+    "RF905": {
+      "sem": "envio do serviço de e-mail, sem tela"
+    },
+    "RF906": {
+      "cena": "post",
+      "passos": [
+        {
+          "rolar": {
+            "texto": "Receba o post do mês por e-mail"
+          }
+        }
+      ],
+      "destacar": {
+        "texto": "Receba o post do mês por e-mail"
+      }
+    },
+    "RI901": {
+      "sem": "serviço de envio de e-mail, sem tela"
+    }
+  }
+}
