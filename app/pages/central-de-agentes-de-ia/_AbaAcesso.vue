@@ -23,7 +23,7 @@ const alvos = computed(() => ({
 watch(() => props.a.acesso, () => { props.a.acessoAlvos = props.a.acessoAlvos.filter(x => (alvos.value as string[]).includes(x)) })
 
 const novoEditor = ref<number | undefined>()
-const candidatos = computed(() => pessoas.filter(p => p.id !== props.a.dono && !props.a.editores.includes(p.id)).map(p => ({ value: p.id, label: p.nome })))
+const candidatos = computed(() => pessoas.filter(p => !p.saiu && p.id !== props.a.dono && !props.a.editores.includes(p.id)).map(p => ({ value: p.id, label: p.nome })))
 watch(novoEditor, (id) => {
   if (id == null) return
   props.a.editores.push(id)

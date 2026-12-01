@@ -16,7 +16,8 @@ import { ferramentas, pedeConfirmacaoPorPadrao } from './catalogo'
 
 /* ────────────────────────────── Pessoas ────────────────────────────── */
 
-export interface Pessoa { id: number, nome: string, iniciais: string, cargo: string }
+/** `saiu`: a pessoa saiu do workspace; o agente dela fica sem dono (rodada 7). */
+export interface Pessoa { id: number, nome: string, iniciais: string, cargo: string, saiu?: boolean }
 
 export const pessoas: Pessoa[] = [
   { id: 1, nome: 'Renata Lopes', iniciais: 'RL', cargo: 'Coordenadora jurídica' },
@@ -24,6 +25,7 @@ export const pessoas: Pessoa[] = [
   { id: 3, nome: 'Juliana Prado', iniciais: 'JP', cargo: 'Analista de BPO' },
   { id: 4, nome: 'Carlos Eduardo Albuquerque de Vasconcellos', iniciais: 'CV', cargo: 'Gerente de operações' },
   { id: 5, nome: 'Marina Tavares', iniciais: 'MT', cargo: 'Administradora do workspace' },
+  { id: 6, nome: 'Paulo Siqueira', iniciais: 'PS', cargo: 'Analista jurídico', saiu: true },
 ]
 
 export const pessoaPorId = (id: number) => pessoas.find(p => p.id === id)!
@@ -256,7 +258,7 @@ export const agentes: Agente[] = [
     acesso: 'pessoas',
     acessoAlvos: ['Renata Lopes', 'Carlos Eduardo Albuquerque de Vasconcellos'],
     editores: [4],
-    dono: 4,
+    dono: 6,
     sugestoes: [],
     uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-09-18',
@@ -475,6 +477,15 @@ const OPUS = 'anthropic/claude-opus-5.5'
 const FLASH = 'google/gemini-3.8-flash'
 
 export const execucoes: Execucao[] = [
+  /* Rodada 7: uma resposta parada à espera do analista, para a fila da Central. */
+  {
+    id: 4823, inicio: '2026-11-16 15:05', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 2, item: 'OFI-3320', modelo: SONNET, estado: 'aguardando', segundos: 39,
+    pedido: 'Ofício anexado. Monta a resposta e envia.',
+    acoes: [
+      { ferramenta: 'readFile', resumo: 'Oficio_3320_2026.pdf', resultado: 'feita', segundos: 3.2, creditos: 4 },
+      { ferramenta: 'sendEmail', resumo: 'envio da resposta do ofício 3320/2026 ao tribunal', resultado: 'pendente', quem: 2, segundos: 0, creditos: 0 },
+    ],
+  },
   {
     id: 4821, inicio: '2026-11-16 14:31', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 3, item: 'OFI-3318', modelo: SONNET, estado: 'concluida', segundos: 48,
     pedido: 'Ofício anexado. Monta a resposta e manda para a vara.',

@@ -5,7 +5,7 @@
  * dado sem passar tudo por props: a lista de agentes, os manuais de
  * revisão, os arquivos, as políticas e o que está aberto na tela.
  */
-import { agentes as agentesIniciais, arquivos as arquivosIniciais, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
+import { agentes as agentesIniciais, arquivos as arquivosIniciais, execucoes, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
 import { ferramentas as catalogoDeFerramentas, modeloPorId, modelos, pedeConfirmacaoPorPadrao } from './catalogo'
 import { conectoresIniciais, pluginsIniciais, skillDoManual, skillsDosAgentes, skillsIniciais, type Conector, type Plugin, type Skill } from './plugins'
 
@@ -235,3 +235,19 @@ export function noPeriodo(data: string, p: Periodo) {
   const d = new Date(data.replace(' ', 'T'))
   return (HOJE.getTime() - d.getTime()) / 86_400_000 <= DIAS[p]
 }
+
+/* ───────────── Central: números e fila (rodada 7) ───────────── */
+
+/** O mock de execuções para em 16/11; os 7 dias contam a partir da execução mais recente. */
+const ULTIMA_EXECUCAO = new Date(`${execucoes.reduce((m, e) => e.inicio > m ? e.inicio : m, '').replace(' ', 'T')}:00`)
+const diasAte = (inicio: string) => (ULTIMA_EXECUCAO.getTime() - new Date(`${inicio.replace(' ', 'T')}:00`).getTime()) / 86_400_000
+
+/** Execuções com erro nos últimos 7 dias, da mais recente para a mais antiga. */
+export const errosRecentes = () => execucoes.filter(e => e.estado === 'erro' && diasAte(e.inicio) <= 7).sort((a, b) => b.inicio.localeCompare(a.inicio))
+/** Execuções paradas numa ação que pede a confirmação de alguém. */
+export const confirmacoesPendentes = () => execucoes.filter(e => e.estado === 'aguardando' && e.acoes.some(a => a.resultado === 'pendente')).sort((a, b) => b.inicio.localeCompare(a.inicio))
+
+/** As pendências que a pessoa dispensou da fila; voltam no reload. */
+export const useDispensadas = () => useState<string[]>('cda-fila-dispensadas', () => [])
+/** Cards ou Tabela, na Central. */
+export const useVisaoDaCentral = () => useState<'cards' | 'tabela'>('cda-visao-central', () => 'cards')

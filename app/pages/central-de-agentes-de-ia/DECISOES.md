@@ -43,7 +43,32 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 ### Fica para depois
 
 - As ferramentas que um conector traz ainda não aparecem na aba Ferramentas do agente.
-- A Central com números e fila, o outro item da rodada 7 na proposta da rodada 5.
+
+### Segunda parte: a Central com números e fila (2026-12-01)
+
+- **Pedido (literal):** "pode seguir com a central". O plano da rodada 5: "central em 3 camadas: números que filtram a lista (ativos, erros em 7 dias, confirmações pendentes, sem dono, créditos do mês), fila de pendências, alternador Cards e Tabela com filtros em chips e ações em lote."
+- **Fronteira:** muda a aba Agentes da Central (números, fila, alternador, tabela, chips, ações em lote, Definir dono). Não mudam os cards (só ganham o selo "Sem dono"), as outras abas, o cadastro do agente nem a casca.
+- **Prints:** `evidencias/proposta-44` (números e fila sobre os cards), `proposta-45` (tabela com 2 selecionados e as ações em lote na barra), `proposta-46` (Definir dono de 2 agentes) e `proposta-47` (MVP, em espanhol: Ativos, Sem responsable e a fila só com o agente sem dono).
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Números | não existiam | 5 números entre a barra e a lista: Ativos, Erros em 7 dias, Confirmações pendentes e Sem dono filtram a lista (selecionar de novo tira o filtro); Créditos no mês ordena por consumo |
+| Fila de pendências | não existia | as ações à espera de confirmação, as execuções com erro nos últimos 7 dias e os agentes cujo dono saiu do workspace; cada linha leva à ação que resolve (Abrir execução, Ver execução, Definir dono) e tem Dispensar; mostra 3 e abre o resto em "Ver todas" |
+| Visualização | só cards | alternador Cards e Tabela à direita da barra, antes de Criar Novo Agente |
+| Tabela | não existia | EnTable das outras abas: Ações primeiro com o ⋮, Agente, Status, Modelo, Ferramentas (com as que pedem confirmação), Dono, Conversas, Créditos e Editado em; a base conta e pagina |
+| Ações em lote | não existiam | com linhas selecionadas, a barra mostra "N Selecionados" e Ativar, Desativar, Definir dono e Excluir (com confirmação e a lista dos agentes) |
+| Filtros | só o seletor de origem | o número e a origem escolhidos aparecem em chips acima da lista, cada um com o X, e Limpar filtros |
+| Dono | sempre um membro | Definir dono no menu do agente, na fila e em lote; o agente cujo dono saiu mostra o nome riscado e o selo "Sem dono" |
+
+- **Decisões de forma:**
+  - **Número que filtra, não painel.** Os números são botões que filtram a mesma lista, sem gráfico: o gráfico de uso fica em Execuções e no Desempenho do agente (painel enxuto, 1 visualização por lugar).
+  - **Créditos ordena, não filtra.** Não há corte que faça sentido em créditos; o número leva à ordem "Mais créditos", que também entrou no seletor de ordem.
+  - **Fila curta.** Só o que pede alguém agora. Agente inativo ou sem uso não entra: é estado, não pendência, e já aparece no status.
+  - **Sem dono = o dono saiu do workspace.** O dado novo do mock é a pessoa que saiu (Paulo Siqueira, dono de Consulta de processos). Quem saiu não aparece mais como candidato a dono nem a editor.
+  - **Os 7 dias contam da execução mais recente do mock** (16/11), porque o mock de execuções para nessa data.
+  - **Agentes do sistema** continuam em cards abaixo, nas 2 visualizações. Com um número escolhido, eles saem: os números contam só os do workspace.
+- **No MVP:** ficam Ativos e Sem dono, e a fila só com "Sem dono". Erros, confirmações e créditos dependem de Execuções, Confirmação e Desempenho, fora do recorte; a tabela perde Conversas e Créditos.
+- **O slot de ações do bloco de selecionados** (`_SelecionadosDaLista.vue`) é proposta: na tabela de itens do develop, ele só tem a ação de remover.
 
 ## Rodada 6 · 2026-12-01
 
