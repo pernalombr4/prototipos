@@ -209,6 +209,8 @@ const cenario = ref<Cenario>('normal')
 
 /** O relógio do protótipo: começa em HOJE e anda com o tempo real desde que a tela abriu. */
 const agora = ref(HOJE.getTime())
+/** O painel "Registrar tempo" do timer do topo. Fica aqui para a grade vazia abri-lo, como o "Rastrear tempo" do ClickUp. */
+const painelDoTimer = ref(false)
 let tique: ReturnType<typeof setInterval> | undefined
 let abertoEm = 0
 function ligarRelogio() {
@@ -695,6 +697,7 @@ export function useTimesheet() {
   }
 
   return {
+    painelDoTimer,
     t, agora, minutoAgora, papel, fase, tela, cenario, faseAte,
     lancamentos, timers, tarefas, visualizacoes, envios, jornada, jornadas, aprovacao, regrasDeEnvio, grupoQueVale,
     ehOwner, podePorOutros, podeVerEquipe, podeRegistrarAlgo, participa, podeRegistrarNa, podeEditar,

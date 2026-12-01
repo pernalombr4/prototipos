@@ -77,7 +77,7 @@ export interface Textos {
     estaSemana: string, anterior: string, proxima: string, ocultarFds: string, grade: string, lancamentos: string
     faturavel: string, todos: string, sim: string, nao: string, origem: string, tarefa: string, total: string
     adicionarTarefa: string, buscarTarefa: string, novaTarefa: string, novaTarefaTitulo: string, criar: string, nenhumaTarefa: string
-    novoLancamento: string, adicionarLancamento: (dia: string) => string, vazioTitulo: string, vazioDescricao: string, minhasTarefas: string
+    novoLancamento: string, adicionarLancamento: (dia: string) => string, vazioTitulo: string, vazioDescricao: string, minhasTarefas: string, registrarTempo: string
     semanaPassada: string, celulaCria: (dur: string) => string, celulaMenor: string
     menu: { alterarData: string, moverTarefa: string, removerTarefa: string, excluir: string }, excluirLinha: string
     confirmarExcluirLinha: Plural, colunas: { tarefa: string, nota: string, faturavel: string, origem: string, horario: string, duracao: string }
@@ -284,7 +284,8 @@ const pt: Textos = {
     faturavel: 'Faturável', todos: 'Todos', sim: 'Sim', nao: 'Não', origem: 'Origem', tarefa: 'Tarefa', total: 'Total',
     adicionarTarefa: 'Adicionar tarefa', buscarTarefa: 'Buscar tarefa rápida', novaTarefa: 'Nova tarefa', novaTarefaTitulo: 'Nova tarefa rápida',
     criar: 'Criar', nenhumaTarefa: 'Nenhuma tarefa encontrada.', novoLancamento: 'Novo lançamento', adicionarLancamento: dia => `Adicionar lançamento em ${dia}`, vazioTitulo: 'Nenhum tempo registrado neste período',
-    vazioDescricao: 'Registre pelo timer do topo ou adicione tarefas à grade.', minhasTarefas: 'Adicionar minhas tarefas abertas',
+    vazioDescricao: 'Adicione tarefas à grade ou registre o tempo, com ou sem tarefa.', minhasTarefas: 'Adicionar minhas tarefas abertas',
+    registrarTempo: 'Registrar tempo',
     semanaPassada: 'Repetir as tarefas da semana passada', celulaCria: dur => `Ao sair do campo, cria um lançamento de ${dur}.`,
     celulaMenor: 'Para reduzir o tempo do dia, edite ou exclua os lançamentos abaixo.',
     menu: { alterarData: 'Alterar data', moverTarefa: 'Mover para outra tarefa', removerTarefa: 'Remover da tarefa', excluir: 'Excluir lançamento' },
@@ -616,7 +617,8 @@ const en: Textos = {
     faturavel: 'Billable', todos: 'All', sim: 'Yes', nao: 'No', origem: 'Source', tarefa: 'Task', total: 'Total',
     adicionarTarefa: 'Add task', buscarTarefa: 'Search quick task', novaTarefa: 'New task', novaTarefaTitulo: 'New quick task',
     criar: 'Create', nenhumaTarefa: 'No tasks found.', novoLancamento: 'New entry', adicionarLancamento: dia => `Add entry on ${dia}`, vazioTitulo: 'No time tracked in this period',
-    vazioDescricao: 'Track with the top bar timer or add tasks to the grid.', minhasTarefas: 'Add my open tasks',
+    vazioDescricao: 'Add tasks to the grid or track time, with or without a task.', minhasTarefas: 'Add my open tasks',
+    registrarTempo: 'Track time',
     semanaPassada: 'Repeat last week\'s tasks', celulaCria: dur => `When you leave the field, a ${dur} entry is created.`,
     celulaMenor: 'To reduce the day\'s time, edit or delete the entries below.',
     menu: { alterarData: 'Change date', moverTarefa: 'Move to another task', removerTarefa: 'Remove from task', excluir: 'Delete entry' },
@@ -948,7 +950,8 @@ const es: Textos = {
     faturavel: 'Facturable', todos: 'Todos', sim: 'Sí', nao: 'No', origem: 'Origen', tarefa: 'Tarea', total: 'Total',
     adicionarTarefa: 'Agregar tarea', buscarTarefa: 'Buscar tarea rápida', novaTarefa: 'Nueva tarea', novaTarefaTitulo: 'Nueva tarea rápida',
     criar: 'Crear', nenhumaTarefa: 'No se encontraron tareas.', novoLancamento: 'Nuevo registro', adicionarLancamento: dia => `Agregar registro el ${dia}`, vazioTitulo: 'No hay tiempo registrado en este período',
-    vazioDescricao: 'Registre con el temporizador de la barra superior o agregue tareas a la cuadrícula.', minhasTarefas: 'Agregar mis tareas abiertas',
+    vazioDescricao: 'Agregue tareas a la cuadrícula o registre el tiempo, con o sin tarea.', minhasTarefas: 'Agregar mis tareas abiertas',
+    registrarTempo: 'Registrar tiempo',
     semanaPassada: 'Repetir las tareas de la semana pasada', celulaCria: dur => `Al salir del campo, se crea un registro de ${dur}.`,
     celulaMenor: 'Para reducir el tiempo del día, edite o elimine los registros de abajo.',
     menu: { alterarData: 'Cambiar fecha', moverTarefa: 'Mover a otra tarea', removerTarefa: 'Quitar de la tarea', excluir: 'Eliminar registro' },

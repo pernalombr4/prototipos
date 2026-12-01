@@ -23,7 +23,7 @@ const emit = defineEmits<{ abrirTimesheet: [] }>()
 
 const ts = useTimesheet()
 const { t } = ts
-const aberto = ref(false)
+const aberto = ts.painelDoTimer
 
 const meu = computed(() => ts.timerDe(EU))
 const nomeDoTimer = computed(() => (meu.value ? ts.nomeDaTarefa(meu.value.tarefa) : ''))

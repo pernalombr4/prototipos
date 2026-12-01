@@ -562,13 +562,16 @@ function local(tarefa: number) {
 
             <tr v-if="!linhas.length">
               <td :colspan="dias.length + colunasExtras" class="px-3 py-8">
+                <!-- Rodada 10, ajuste: Registrar tempo abre o painel do timer do topo, com ou sem tarefa, como o Rastrear tempo da
+                     grade vazia do ClickUp (tempo sem tarefa: plano Business e acima, que o ENSPACE segue) -->
                 <UEmpty
                   icon="i-lucide-calendar-range"
                   :title="t.timesheet.vazioTitulo"
                   :description="t.timesheet.vazioDescricao"
                   :actions="travada ? [] : [
                     { label: t.timesheet.minhasTarefas, icon: 'i-lucide-list-plus', color: 'neutral', variant: 'outline', onClick: minhasAbertas },
-                    { label: t.timesheet.semanaPassada, icon: 'i-lucide-repeat', color: 'neutral', variant: 'ghost', onClick: repetirSemanaPassada },
+                    { label: t.timesheet.semanaPassada, icon: 'i-lucide-repeat', color: 'neutral', variant: 'outline', onClick: repetirSemanaPassada },
+                    { label: t.timesheet.registrarTempo, icon: 'i-lucide-timer', color: 'neutral', variant: 'outline', onClick: () => { ts.painelDoTimer.value = true } },
                   ]"
                   size="sm"
                 />
