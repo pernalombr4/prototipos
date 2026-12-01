@@ -167,7 +167,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-5">
     <!-- Rodada 10, ajuste: a revisão abre dentro da aba, no lugar da lista, como a pessoa aberta no Timesheet da equipe (sai a tela cheia da rodada 8) -->
     <RevisaoDaSemana
       v-if="aberta"
@@ -204,7 +204,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
     </div>
 
     <!-- Linha 3: o chip Pessoa à esquerda; o status da fila à direita, no mesmo seletor de Grade | Lançamentos -->
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex min-h-8 flex-wrap items-center gap-2">
       <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
         <UButton :label="rotuloPessoa" icon="i-lucide-user" color="neutral" :variant="quemFiltro.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
       </UDropdownMenu>

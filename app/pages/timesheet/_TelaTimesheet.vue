@@ -404,7 +404,7 @@ const configAberta = ref(false)
       </div>
 
       <!-- Linha 3: os filtros em chip à esquerda; à direita, fins de semana e Grade | Lançamentos -->
-      <div v-if="aba === 'meu' || ts.podeVerEquipe.value" class="flex flex-wrap items-center gap-2">
+      <div v-if="aba === 'meu' || ts.podeVerEquipe.value" class="flex min-h-8 flex-wrap items-center gap-2">
         <UDropdownMenu v-if="aba === 'equipe' && !pessoaAberta" :items="itensPessoaEquipe" :content="{ align: 'start' }">
           <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" color="neutral" :variant="quemNaEquipe.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
         </UDropdownMenu>
@@ -733,7 +733,7 @@ const configAberta = ref(false)
       </template>
 
       <!-- APROVAÇÕES (fase 3) -->
-      <Aprovacoes v-else class="animate-[entrada_.25s_ease-out]" @exportar="exportar" />
+      <Aprovacoes v-else @exportar="exportar" />
     </div>
 
     <UModal v-model:open="modalEdicao" :title="t.form.editando" :ui="{ content: 'sm:max-w-md' }">
