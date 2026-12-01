@@ -178,7 +178,7 @@ export interface Conector {
   id: string
   nome: string
   descricao: string
-  /** Logotipo: ícone genérico, sem marca. */
+  /** Ícone de reserva; a logo oficial vem do _LogoDoConector.vue, pelo id. */
   icone: string
   categoria: 'assinatura' | 'mensagens'
   /** Instalado no workspace, em Integrações. */

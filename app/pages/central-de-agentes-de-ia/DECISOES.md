@@ -135,6 +135,49 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **Maquete:** o arquivo não é lido. Qualquer arquivo, ou "Usar um arquivo de exemplo", mostra o conteúdo de exemplo; exportar mostra o aviso com o nome do arquivo, sem baixar nada.
 - **Sem print do manual:** o modal é o mesmo da skill, com 1 item em "Entra" (conferido na tela em 2026-12-01).
 
+### Correção da redatora: números em Execuções, filtro na coluna e logos (2026-12-01)
+
+- **Pedido (literal):**
+  - "a aba d agentes nao deve ter graficos. esses graficos que estao la podem passar pra exeucçoes. contagem de agentes atviso nao precisa, por exemplo. passe pra essa aba de execuçoes so o que fizer sentido"
+  - "pendencias pode tirar.essa tabela nao vai dar pra fazer."
+  - "manuais de revisao pode ser a ultima sub-aba"
+  - "os conectores devem ter a logo oficial dos produtos relacionados."
+  - "e em todas as tabelas do prototipo, as colunas devem ter filtro nelas mesmas. como no enspce nas tabelas de itens e tarefas."
+  - Depois: "aqui no dashboard tem espaço sobrando abaixo. o card ta muito mais pra baixo que o dash em si", "o grafico de "por agente" ta mostrando so 5 agentes. e se o user tiver 100 cadastrados? [...] teria um scroll?" e "nos cards dos agente a badge de ativo e inativo nao pode ocupar o espaço que sobra entre o titulo com truncamento e os 3 pontinhos de açao?"
+  - Depois: "a visao em tabela deve ser unificada nos agentes, nao deve ter 2 agrupamentos como os cards possuem (do workspace e outro)".
+- **Fronteira:** mudam a aba Agentes (sem números nem fila, tabela única, selo de status no topo do card), a aba Execuções (números e gráficos), a ordem das sub-abas de Plugins, a logo dos conectores e o cabeçalho de todas as tabelas. Não mudam o cadastro do agente, as Políticas nem a casca.
+- **Prints:**
+  - `evidencias/proposta-65`: Execuções com os 3 números e os 2 painéis da mesma altura;
+  - `proposta-66`: o número Erros filtra a coluna Estado (ponto no funil);
+  - `proposta-67`: tabela única de agentes, com os do sistema no fim;
+  - `proposta-68` e `proposta-69`: filtro da coluna Dono (lista, com "Sem dono") e da coluna Agente (texto, "contém");
+  - `proposta-70`: cards com o status entre o nome e o ⋮;
+  - `proposta-71` e `proposta-72`: Conectores com as logos, no escuro e no claro.
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Aba Agentes | 5 números e a fila de pendências acima da lista | só a barra e a lista |
+| Aba Execuções | gráficos sem números | Erros e Aguardando confirmação filtram a coluna Estado (selecionar de novo tira); Créditos no período é só leitura |
+| Painéis de Execuções | Por agente mostrava 5 agentes e a altura sobrava | os 2 painéis com a mesma altura; Por agente lista todos, do que mais roda ao que menos roda, com rolagem dentro do painel; selecionar um filtra a tabela |
+| Fila de pendências | lista de confirmações, erros e agentes sem dono | saiu |
+| Sub-abas de Plugins | Skills, Manuais de revisão, Plugins, Conectores | Skills, Plugins, Conectores, Manuais de revisão |
+| Conectores | ícone genérico | logo oficial do produto em cada card, no detalhe do plugin, no plugin criado com o BENI e na revisão de importação |
+| Filtro das tabelas | seletores na barra (origem, ordem) e chips | funil no cabeçalho de cada coluna, como nas tabelas de itens e de tarefas do develop |
+| Tabela de agentes | 2 grupos, como os cards | 1 tabela; os do sistema entram no fim, com o selo "Sistema", células vazias e o dono "Agente do sistema. Não é editável" |
+| Card do agente | status embaixo, ao lado do tipo | status no topo, entre o nome e o ⋮; o tipo (Revisor) vira uma linha da lista |
+
+- **Os números que ficaram:** Ativos e Sem dono saíram (a lista já mostra os 2 na coluna Status e no selo "Sem dono"). Erros, Aguardando confirmação e Créditos foram para Execuções, onde contam execuções no período escolhido.
+- **O filtro da coluna copia o do produto:**
+  - funil cinza que fica primário com filtro, com o ponto;
+  - popover "Filtrar <coluna>" com o controle do tipo: lista com busca, Todos e Limpar; texto com "contém", "não contém" e "igual a"; número com "igual a", "maior que" e "menor que"; data com De e Até.
+  - O produto usa o funil do Solar; o protótipo só tem Lucide, então o funil é o do Lucide.
+- **Desvio de forma:** a `EnTable` não expõe slot para o cabeçalho. O funil entra no `th` de cada coluna por `Teleport` (`_FiltrosNoCabecalho.vue`), procurando a coluna pelo rótulo. No produto, o dev põe o funil no cabeçalho da própria tabela.
+- **Tabelas com o funil:** Agentes, Execuções, Skills, Manuais de revisão e a tabela de documentos (Conhecimento e arquivos do agente).
+- **Agentes do sistema na tabela:** ficam fora das ações em lote. Se a seleção tem algum, o aviso diz quantos ficaram de fora. A linha não abre o cadastro; o ⋮ tem Abrir no chat e Duplicar, como no card do sistema.
+- **Logos:** as 6 dos assinadores e do SendGrid são as da tela de integrações do develop, com a versão clara e a escura. O WhatsApp não está lá: a logo vem do Simple Icons, na cor da marca.
+- **Mais agentes no mock:** 16 agentes a mais, com execuções, para o gráfico Por agente mostrar o caso de 20 agentes com rolagem.
+- **No MVP:** a aba Agentes perde os números que tinha (Ativos e Sem dono) e a fila. O filtro da coluna vale no MVP: é o mesmo componente das tabelas de itens.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

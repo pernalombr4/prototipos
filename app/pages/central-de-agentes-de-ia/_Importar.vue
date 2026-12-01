@@ -18,6 +18,7 @@
  * exemplo", leva ao conteúdo de exemplo abaixo.
  */
 import type { Textos } from './textos'
+import LogoDoConector from './_LogoDoConector.vue'
 import { EU, type Manual } from './mocks'
 import type { Plugin, Skill } from './plugins'
 import { espera, useConectores, useManuais, usePlugins, useSkills } from './estado'
@@ -273,7 +274,8 @@ const conectorInstalado = (id?: string) => !!conectores.value.find(c => c.id ===
                 :style="{ animationDelay: `${i * 40}ms` }"
               >
                 <UCheckbox v-if="g.chave !== 'fora'" v-model="l.marcado" class="mt-0.5" :aria-label="l.nome" />
-                <UIcon :name="l.icone" class="mt-0.5 size-4 shrink-0" :class="g.chave === 'fora' ? 'text-dimmed' : 'text-muted'" />
+                <LogoDoConector v-if="l.conector" :id="l.conector" :nome="l.nome" :icone="l.icone" tamanho="sm" class="mt-0.5" />
+                <UIcon v-else :name="l.icone" class="mt-0.5 size-4 shrink-0" :class="g.chave === 'fora' ? 'text-dimmed' : 'text-muted'" />
                 <div class="min-w-0 flex-1" :class="g.chave !== 'fora' && !l.marcado ? 'opacity-50' : ''">
                   <p class="text-sm" :class="g.chave === 'fora' ? 'text-muted line-through decoration-dimmed' : 'text-highlighted'">{{ l.nome }}</p>
                   <p class="text-xs text-muted">{{ l.detalhe }}</p>

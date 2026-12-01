@@ -296,6 +296,60 @@ export const agentes: Agente[] = [
   },
 ]
 
+/*
+ * Mais 16 agentes, só para dar volume à lista, à tabela e aos gráficos de
+ * Execuções (pedido da redatora em 2026-12-01: "e se o user tiver 100
+ * cadastrados?"). Valores inventados.
+ */
+const MAIS_AGENTES: [slug: string, nome: string, descricao: string, cor: string, papel: string][] = [
+  ['resumo-de-audiencias', 'Resumo de audiências', 'Resume a ata da audiência e lista os próximos passos do processo.', '#0ea5e9', 'Assistente jurídico'],
+  ['calculo-de-prazos', 'Cálculo de prazos', 'Calcula o prazo processual com feriados e suspensões do tribunal.', '#22c55e', 'Pesquisador'],
+  ['minutas-de-procuracao', 'Minutas de procuração', 'Monta a procuração com os dados do cliente e os poderes pedidos.', '#a855f7', 'Redator'],
+  ['conferencia-de-notas', 'Conferência de notas fiscais', 'Confere a nota fiscal com o pedido de compra e aponta divergências.', '#f97316', 'Analista financeiro'],
+  ['boas-vindas-a-clientes', 'Boas-vindas a clientes', 'Escreve o e-mail de boas-vindas com os contatos e o primeiro passo.', '#ec4899', 'Atendimento'],
+  ['due-diligence', 'Due diligence societária', 'Lista os documentos societários que faltam e o risco de cada um.', '#14b8a6', 'Revisor'],
+  ['triagem-de-intimacoes', 'Triagem de intimações', 'Lê a intimação, identifica o prazo e cria a tarefa para o responsável.', '#eab308', 'Assistente jurídico'],
+  ['relatorio-mensal', 'Relatório mensal ao cliente', 'Monta o relatório do mês com os processos e as entregas do cliente.', '#6366f1', 'Redator'],
+  ['pesquisa-de-jurisprudencia', 'Pesquisa de jurisprudência', 'Busca decisões parecidas e resume o entendimento de cada tribunal.', '#06b6d4', 'Pesquisador'],
+  ['controle-de-contratos', 'Controle de vencimentos', 'Avisa os contratos que vencem em 60 dias e sugere a renovação.', '#84cc16', 'Analista'],
+  ['respostas-a-reclamacoes', 'Respostas a reclamações', 'Escreve a resposta à reclamação do consumidor com o histórico do caso.', '#f43f5e', 'Atendimento'],
+  ['checagem-de-assinaturas', 'Checagem de assinaturas', 'Confere quem já assinou o contrato e cobra quem falta.', '#8b5cf6', 'Assistente'],
+  ['onboarding-de-colaboradores', 'Onboarding de colaboradores', 'Responde dúvidas de quem chegou sobre ferramentas e processos internos.', '#10b981', 'Atendimento'],
+  ['classificacao-de-despesas', 'Classificação de despesas', 'Classifica a despesa no centro de custo certo e pede o comprovante.', '#d946ef', 'Analista financeiro'],
+  ['revisao-de-peticoes', 'Revisão de petições', 'Revisa a petição inicial contra o checklist da área.', '#f59e0b', 'Revisor'],
+  ['agenda-de-prazos', 'Agenda de prazos da semana', 'Lista os prazos da semana de cada advogado e quem está sobrecarregado.', '#3b82f6', 'Assistente'],
+]
+const MODELOS_EXTRAS = ['anthropic/claude-sonnet-5.5', 'google/gemini-3.8-flash', 'openai/gpt-6.1-terra', 'anthropic/claude-opus-5.5', 'alibaba/qwen3.8-max']
+agentes.push(...MAIS_AGENTES.map(([slug, name, description, cor, role], i): Agente => ({
+  slug,
+  name,
+  description,
+  role,
+  approach: '',
+  instructions: '',
+  rules: [],
+  writing_style: 'concise',
+  model: MODELOS_EXTRAS[i % MODELOS_EXTRAS.length]!,
+  modelosPermitidos: [MODELOS_EXTRAS[i % MODELOS_EXTRAS.length]!],
+  type: i % 5 === 4 ? 'reviewer' : 'chat',
+  status: i % 4 === 3 ? 'inactive' : 'active',
+  source: 'workspace',
+  icon: 'i-lucide-bot',
+  ferramentas: {},
+  arquivos: [],
+  skills: [],
+  usarDoWorkspace: true,
+  acesso: 'todos',
+  acessoAlvos: [],
+  editores: [1 + (i % 5)],
+  dono: 1 + (i % 5),
+  sugestoes: [],
+  uso: { conversas: 120 - i * 7, pessoas: 2 + (i % 6), creditos: 2400 - i * 130, positivas: 30 - i, negativas: i % 3, confirmacoes: 0, canceladas: 0 },
+  atualizadoEm: `2026-${i % 2 ? '10' : '11'}-${String(2 + i).padStart(2, '0')}`,
+  cor,
+  beni: { corFim: cor, olhos: '#e6fbff', acessorio: ([null, 'helmet', 'beanie', 'partyhat'] as const)[i % 4] },
+})))
+
 /** Os 3 agentes do sistema, como o develop mostra. Não se editam. */
 export const agentesDoSistema = [
   { slug: 'beni', name: 'BENI', description: 'Agente generalista para usos diversos, incluindo revisão de documentos e textos.', cor: '#60a5fa' },
@@ -627,3 +681,23 @@ function gerarHistorico(): Execucao[] {
   return lista.sort((a, b) => b.inicio.localeCompare(a.inicio))
 }
 execucoes.push(...gerarHistorico())
+
+/* Execuções dos 16 agentes a mais: poucas, cada vez menos, para o gráfico "Por agente" ter cauda longa. */
+function gerarDosOutros(): Execucao[] {
+  const r = semente(11)
+  const lista: Execucao[] = []
+  let id = 9000
+  MAIS_AGENTES.forEach(([slug, nome], i) => {
+    const n = Math.max(1, 14 - i)
+    for (let k = 0; k < n; k++) {
+      const dia = new Date(Date.UTC(2026, 10, 16 - Math.floor(r() * 27)))
+      const hora = `${String(8 + Math.floor(r() * 10)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}`
+      const e = r()
+      const estado: EstadoDaExecucao = e < 0.85 ? 'concluida' : e < 0.92 ? 'cancelada' : e < 0.97 ? 'erro' : 'aguardando'
+      lista.push({ id: id++, inicio: `${dia.toISOString().slice(0, 10)} ${hora}`, agente: slug, versao: 1, origem: 'chat', pessoa: 1 + (k % 5), modelo: MODELOS_EXTRAS[i % MODELOS_EXTRAS.length]!, estado, segundos: Math.round(8 + r() * 30), pedido: `${nome}: pedido de exemplo.`, acoes: [{ ferramenta: 'smartQueryItems', resumo: 'Itens do pedido', resultado: estado === 'erro' ? 'erro' : 'feita', segundos: 1, creditos: 2 }] })
+    }
+  })
+  return lista
+}
+execucoes.push(...gerarDosOutros())
+execucoes.sort((a, b) => b.inicio.localeCompare(a.inicio))

@@ -12,6 +12,7 @@
  * palavra (e-mail, WhatsApp, assinatura).
  */
 import type { Textos } from './textos'
+import LogoDoConector from './_LogoDoConector.vue'
 import { EU } from './mocks'
 import type { Plugin, Skill } from './plugins'
 import { espera, useConectores, usePlugins, useSkills } from './estado'
@@ -149,7 +150,7 @@ function criar() {
             <ul v-if="proposta.conectores.length" class="divide-y divide-default rounded-lg border border-default">
               <li v-for="c in proposta.conectores" :key="c.id" class="flex items-center gap-3 px-3 py-2">
                 <UCheckbox v-model="c.marcado" :aria-label="conectorPorId(c.id).nome" />
-                <UIcon :name="conectorPorId(c.id).icone" class="size-4 shrink-0 text-muted" />
+                <LogoDoConector :id="c.id" :nome="conectorPorId(c.id).nome" :icone="conectorPorId(c.id).icone" tamanho="sm" />
                 <span class="min-w-0 flex-1 text-sm text-highlighted" :class="c.marcado ? '' : 'opacity-50'">{{ conectorPorId(c.id).nome }}</span>
                 <UBadge v-if="conectorPorId(c.id).instalado" :label="pl.estaInstalado" icon="i-lucide-circle-check" color="success" variant="subtle" size="sm" />
                 <UBadge v-else :label="pl.precisaInstalar" color="neutral" variant="outline" size="sm" />

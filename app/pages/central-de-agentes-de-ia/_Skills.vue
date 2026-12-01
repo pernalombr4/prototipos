@@ -13,6 +13,10 @@
  * Colunas do plano: Nome, Quando usar, Origem, Usada por N agentes, Usos em 30
  * dias.
  *
+ * Rodada 7 (pedido da redatora em 2026-12-01): filtro em cada coluna, como nas
+ * tabelas de itens e de tarefas; o filtro de origem saiu da barra e foi para a
+ * coluna Origem.
+ *
  * Skill do ENSPACE abre só para leitura, com "Duplicar para editar", como o
  * agente e o manual do sistema. Manual abre o formulário de manual; instrução
  * abre o de skill.
@@ -26,6 +30,8 @@ import EditorDeSkill from './_EditorDeSkill.vue'
 import EditorDeManual from './_EditorDeManual.vue'
 import CriarSkillComBeni from './_CriarSkillComBeni.vue'
 import Importar from './_Importar.vue'
+import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import { algumFiltroAtivo, aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 import { EU, pessoaPorId, type Manual } from './mocks'
 import type { Skill, TipoDeSkill } from './plugins'
 import { useAgentes, useEscopo, useManuais, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
@@ -51,18 +57,13 @@ const idioma = useIdioma()
 const vazio = computed(() => tela.value.dados === 'vazio')
 
 const busca = ref('')
-const origem = ref<'todas' | 'enspace' | 'workspace'>('todas')
-const origens = computed(() => [
-  { value: 'todas', label: s.value.todasAsOrigens },
-  { value: 'enspace', label: s.value.origens.enspace },
-  { value: 'workspace', label: s.value.origens.workspace },
-])
+const filtrosDaColuna = ref<ValoresDosFiltros>({})
+const comFiltro = computed(() => algumFiltroAtivo(filtrosDaColuna.value))
+const doTipo = computed(() => todas.value.filter(k => !(vazio.value && k.origem === 'workspace') && k.tipo === props.tipo))
 const filtradas = computed(() => {
   const b = busca.value.trim().toLowerCase()
-  return todas.value.filter(k => !(vazio.value && k.origem === 'workspace')
-    && k.tipo === props.tipo
-    && (origem.value === 'todas' || k.origem === origem.value)
-    && (!b || `${k.nome} ${k.quandoUsar}`.toLowerCase().includes(b)))
+  const lista = doTipo.value.filter(k => !b || `${k.nome} ${k.quandoUsar}`.toLowerCase().includes(b))
+  return aplicarFiltros(lista, defs.value, filtrosDaColuna.value)
 })
 
 const usadaPor = (k: Skill) => agentes.value.filter(a => a.skills.includes(k.id))
@@ -92,6 +93,38 @@ const colunas = computed<EnTableColumn[]>(() => {
   ]
 })
 /* Correção da redatora em 2026-12-01: Origem, Plugin e Criada por em 3 colunas, no lugar de 1 com tudo. */
+const SEM_PLUGIN = 'sem-plugin'
+const defs = computed<DefDeFiltro<Skill>[]>(() => {
+  const c = s.value.colunas
+  const unicos = <T,>(l: T[]) => [...new Set(l)]
+  const doWs = doTipo.value.filter(k => k.origem === 'workspace')
+  const l: DefDeFiltro<Skill>[] = [
+    { key: 'nome', label: tx.value.coluna, tipo: 'texto', valor: k => k.nome },
+    { key: 'quando', label: c.quando, tipo: 'texto', valor: k => k.quandoUsar },
+    { key: 'origem', label: c.origem, tipo: 'opcoes', opcoes: (['enspace', 'workspace'] as const).map(o => ({ valor: o, rotulo: s.value.origens[o]!, icone: o === 'enspace' ? 'i-lucide-badge-check' : 'i-lucide-building-2' })), valor: k => k.origem },
+  ]
+  if (mostra('plugins')) {
+    l.push({
+      key: 'plugin',
+      label: c.plugin,
+      tipo: 'opcoes',
+      opcoes: [{ valor: SEM_PLUGIN, rotulo: s.value.semPlugin }, ...unicos(doTipo.value.map(k => k.plugin).filter(Boolean) as string[]).map(id => ({ valor: id, rotulo: nomeDoPlugin(id), icone: 'i-lucide-package' }))],
+      valor: k => k.plugin ?? SEM_PLUGIN,
+    })
+  }
+  l.push(
+    {
+      key: 'criadaPor',
+      label: c.criadaPor,
+      tipo: 'opcoes',
+      opcoes: [{ valor: 'enspace', rotulo: s.value.origens.enspace! }, ...unicos(doWs.map(k => k.dono)).map(d => ({ valor: String(d), rotulo: pessoaPorId(d)?.nome ?? '' }))],
+      valor: k => k.origem === 'workspace' ? String(k.dono) : 'enspace',
+    },
+    { key: 'usadaPor', label: c.usadaPor, tipo: 'numero', valor: k => usadaPor(k).length },
+    { key: 'usos', label: c.usos, tipo: 'numero', valor: k => k.usos30d },
+  )
+  return l
+})
 const larguras = { acoes: 64, nome: 280, quando: 340, origem: 140, plugin: 210, criadaPor: 170, usadaPor: 120, usos: 120 }
 const linhas = computed(() => filtradas.value as unknown as Record<string, unknown>[])
 const sk = (row: unknown) => row as Skill
@@ -230,7 +263,6 @@ function salvoManual(m: Manual) {
   <div>
     <BarraDaLista :rotulo="tx.titulo">
       <UInput v-model="busca" :placeholder="tx.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="tx.buscar" />
-      <USelect v-model="origem" :items="origens" value-key="value" icon="i-lucide-package" size="sm" variant="ghost" class="text-dimmed" :aria-label="s.colunas.origem" />
       <SelecionadosDaLista v-if="selecionadas.length" :t="t" :n="selecionadas.length">
         <UButton v-if="mostra('importacao')" :label="s.acoes.exportar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="mx-1" @click="exportarSelecionadas" />
         <UButton :label="t.tabela.removerSelecionados" icon="i-lucide-trash-2" color="error" variant="soft" size="sm" class="mx-1" @click="excluirSelecionadas" />
@@ -262,8 +294,8 @@ function salvoManual(m: Manual) {
           ]"
       />
 
-      <template v-if="filtradas.length">
-        <div>
+      <template v-if="filtradas.length || comFiltro">
+        <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
           <EnTable v-model:selected="selecionadas" :columns="colunas" :rows="linhas" :locale="idioma" :column-sizing="larguras" selectable>
             <template #cell-acoes="{ row }">
               <UDropdownMenu :items="acoes(sk(row))" :content="{ align: 'start' }">
@@ -334,7 +366,7 @@ function salvoManual(m: Manual) {
             </template>
           </EnTable>
           <BaseDaTabela :t="t" :total="filtradas.length" />
-        </div>
+        </FiltrosNoCabecalho>
       </template>
       <p v-else-if="!vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ tx.nenhuma }}</p>
     </div>

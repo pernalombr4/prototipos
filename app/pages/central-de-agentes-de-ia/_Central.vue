@@ -8,16 +8,18 @@
  * "Do sistema", com o número de cada parte, como os Manuais de revisão. A
  * busca e o filtro de origem continuam e valem para as 2 partes.
  *
- * Rodada 7 (plano da rodada 5, retomado pela redatora em 2026-12-01): a
- * Central em 3 camadas.
- * 1. Números que filtram a lista: ativos, erros em 7 dias, confirmações
- *    pendentes e sem dono filtram; créditos do mês ordena por consumo.
- * 2. Fila de pendências (_FilaDePendencias.vue).
- * 3. Alternador Cards e Tabela. A tabela é a EnTable das outras abas, com a
- *    coluna Ações primeiro, a seleção na barra e as ações em lote (Ativar,
- *    Desativar, Definir dono, Excluir). O filtro ativo aparece em chip.
- * No MVP, ficam ativos e sem dono; erros, confirmações e créditos dependem de
- * Execuções, Confirmação e Desempenho, fora do recorte.
+ * Rodada 7: alternador Cards e Tabela. A tabela é a EnTable das outras abas,
+ * com a coluna Ações primeiro, a seleção na barra, as ações em lote (Ativar,
+ * Desativar, Definir dono, Excluir) e o filtro em cada coluna, como nas
+ * tabelas de itens e de tarefas. O filtro de origem ativo aparece em chip.
+ *
+ * Correção da redatora em 2026-12-01: a aba Agentes fica sem números e sem a
+ * fila de pendências. Erros, confirmações e créditos foram para Execuções;
+ * "Sem dono" virou opção do filtro da coluna Dono.
+ *
+ * Correção da redatora em 2026-12-01: a Tabela é uma lista só, sem os 2
+ * grupos dos Cards. Os agentes do sistema entram como linhas, com o selo
+ * Sistema, o menu deles (abrir no chat e duplicar) e sem as ações em lote.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
@@ -26,11 +28,12 @@ import AvatarDoAgente from './_AvatarDoAgente.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import BaseDaTabela from './_BaseDaTabela.vue'
 import SelecionadosDaLista from './_SelecionadosDaLista.vue'
-import FilaDePendencias from './_FilaDePendencias.vue'
+import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
 import DefinirDono from './_DefinirDono.vue'
 import { agentesDoSistema, EU, modelosDeAgente, pessoaPorId, type Agente } from './mocks'
 import { iconeDoProvedor, modeloPorId } from './catalogo'
-import { confirmacoesPendentes, errosRecentes, formatarData, useAgentes, useEscopo, useTela, useVisaoDaCentral } from './estado'
+import { formatarData, useAgentes, useEscopo, useTela, useVisaoDaCentral } from './estado'
+import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
@@ -45,45 +48,42 @@ const filtro = ref<Filtro>('todos')
 const busca = ref('')
 const ordem = ref<'recentes' | 'uso' | 'nome' | 'creditos'>('recentes')
 
-/* ───────────── Números (rodada 7) ───────────── */
-
-type Numero = 'ativos' | 'erros' | 'pendentes' | 'semDono'
-const numero = ref<Numero | null>(null)
-const semDono = (a: Agente) => !!pessoaPorId(a.dono)?.saiu
-const comErro = computed(() => new Set(errosRecentes().map(e => e.agente)))
-const comPendencia = computed(() => new Set(confirmacoesPendentes().map(e => e.agente)))
-const passaNoNumero: Record<Numero, (a: Agente) => boolean> = {
-  ativos: a => a.status === 'active',
-  erros: a => comErro.value.has(a.slug),
-  pendentes: a => comPendencia.value.has(a.slug),
-  semDono,
-}
-
+/* Linha da Tabela: agente do workspace ou do sistema. */
+type Linha = Agente & { sistema?: boolean }
+const semDono = (a: Linha) => !a.sistema && !!pessoaPorId(a.dono)?.saiu
 const doWorkspace = computed(() => tela.value.dados === 'vazio' ? [] : agentes.value)
-
-const slugs = computed(() => new Set(doWorkspace.value.map(a => a.slug)))
-const numeros = computed(() => {
-  const n = props.t.central.numeros
-  const aj = props.t.central.numerosAjuda
-  const ws = doWorkspace.value
-  return [
-    { chave: 'ativos' as const, rotulo: n.ativos, valor: ws.filter(a => a.status === 'active').length, ajuda: aj.ativos(ws.length), icone: 'i-lucide-circle-check', cor: 'text-success', mostra: true },
-    { chave: 'erros' as const, rotulo: n.erros, valor: errosRecentes().filter(e => slugs.value.has(e.agente)).length, ajuda: aj.erros, icone: 'i-lucide-circle-x', cor: 'text-error', mostra: mostra('execucoes') },
-    { chave: 'pendentes' as const, rotulo: n.pendentes, valor: confirmacoesPendentes().filter(e => slugs.value.has(e.agente)).length, ajuda: aj.pendentes, icone: 'i-lucide-shield-check', cor: 'text-warning', mostra: mostra('confirmacao') },
-    { chave: 'semDono' as const, rotulo: n.semDono, valor: ws.filter(semDono).length, ajuda: aj.semDono, icone: 'i-lucide-user-x', cor: 'text-warning', mostra: true },
-  ].filter(x => x.mostra)
-})
-const creditosDoMes = computed(() => doWorkspace.value.reduce((s, a) => s + a.uso.creditos, 0))
 const numeroFmt = (n: number) => n.toLocaleString(idioma.value)
-function alternarNumero(c: Numero) {
-  numero.value = numero.value === c ? null : c
-}
-function alternarCreditos() {
-  ordem.value = ordem.value === 'creditos' ? 'recentes' : 'creditos'
-}
-/* O número que saiu do recorte (troca para MVP) sai do filtro. */
-watch(numeros, (l) => { if (numero.value && !l.some(x => x.chave === numero.value)) numero.value = null })
 watch(() => mostra('desempenho'), (v) => { if (!v && ordem.value === 'creditos') ordem.value = 'recentes' })
+
+/* ───────────── Filtro em cada coluna da Tabela ───────────── */
+
+const SEM_DONO = 'sem-dono'
+const filtrosDaColuna = ref<ValoresDosFiltros>({})
+const SISTEMA = 'sistema'
+const defs = computed<DefDeFiltro<Linha>[]>(() => {
+  const c = props.t.central.colunas
+  const unicos = <T,>(l: T[]) => [...new Set(l)]
+  const l: DefDeFiltro<Linha>[] = [
+    { key: 'agente', label: c.agente, tipo: 'texto', valor: a => `${a.name} ${a.slug}` },
+    { key: 'status', label: c.status, tipo: 'opcoes', opcoes: (['active', 'inactive'] as const).map(s => ({ valor: s, rotulo: props.t.central.status[s] })), valor: a => a.status },
+    { key: 'modelo', label: c.modelo, tipo: 'opcoes', opcoes: unicos(doWorkspace.value.map(a => a.model)).map(m => ({ valor: m, rotulo: modeloPorId(m)?.name ?? m, icone: iconeDoProvedor[modeloPorId(m)!.provider] })), valor: a => a.model },
+    { key: 'ferramentas', label: c.ferramentas, tipo: 'numero', valor: a => ligadas(a) },
+    {
+      key: 'dono',
+      label: c.dono,
+      tipo: 'opcoes',
+      opcoes: [
+        { valor: SEM_DONO, rotulo: props.t.central.semDono, icone: 'i-lucide-user-x' },
+        { valor: SISTEMA, rotulo: props.t.central.sistema, icone: 'i-lucide-lock' },
+        ...unicos(doWorkspace.value.map(a => a.dono)).map(d => ({ valor: String(d), rotulo: pessoaPorId(d).nome })),
+      ],
+      valor: a => a.sistema ? [SISTEMA] : semDono(a) ? [String(a.dono), SEM_DONO] : [String(a.dono)],
+    },
+  ]
+  if (mostra('desempenho')) l.push({ key: 'conversas', label: c.conversas, tipo: 'numero', valor: a => a.uso.conversas }, { key: 'creditos', label: c.creditos, tipo: 'numero', valor: a => a.uso.creditos })
+  l.push({ key: 'editado', label: c.editado, tipo: 'data', valor: a => a.atualizadoEm })
+  return l
+})
 
 const contagem = computed(() => ({
   todos: doWorkspace.value.length + agentesDoSistema.length,
@@ -99,7 +99,6 @@ const visiveis = computed(() => {
   let lista = doWorkspace.value
   if (filtro.value === 'sistema') lista = []
   if (filtro.value === 'meus') lista = lista.filter(a => a.dono === EU || a.editores.includes(EU))
-  if (numero.value) lista = lista.filter(passaNoNumero[numero.value])
   if (q) lista = lista.filter(a => normal(`${a.name} ${a.description} ${a.slug} ${pessoaPorId(a.dono).nome}`).includes(q))
   const ordenada = [...lista].sort((a, b) => {
     if (ordem.value === 'uso') return b.uso.conversas - a.uso.conversas
@@ -111,10 +110,22 @@ const visiveis = computed(() => {
 })
 
 const sistemaVisiveis = computed(() => {
-  if (filtro.value === 'workspace' || filtro.value === 'meus' || numero.value) return []
+  if (filtro.value === 'workspace' || filtro.value === 'meus') return []
   const q = normal(busca.value.trim())
   return agentesDoSistema.filter(a => !q || normal(`${a.name} ${a.description}`).includes(q))
 })
+
+/* A Tabela junta os 2 grupos numa lista só e aplica o filtro de cada coluna. */
+const comoLinha = (s: typeof agentesDoSistema[number]): Linha => ({
+  ...s,
+  sistema: true,
+  role: '', approach: '', instructions: '', rules: [], writing_style: 'concise', model: '', modelosPermitidos: [],
+  type: 'chat', status: 'active', source: 'system', icon: 'i-lucide-bot', ferramentas: {}, arquivos: [], skills: [],
+  usarDoWorkspace: false, acesso: 'todos', acessoAlvos: [], editores: [], dono: 0, sugestoes: [],
+  uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
+  atualizadoEm: '',
+} as unknown as Linha)
+const daTabela = computed<Linha[]>(() => aplicarFiltros<Linha>([...visiveis.value, ...sistemaVisiveis.value.map(comoLinha)], defs.value, filtrosDaColuna.value))
 
 const filtros = computed(() => (['todos', 'workspace', 'meus', 'sistema'] as Filtro[]).map(f => ({ value: f, label: `${props.t.central.filtros[f]} (${contagem.value[f]})` })))
 const ordens = computed(() => (['recentes', 'uso', 'nome', 'creditos'] as const).filter(o => o !== 'creditos' || mostra('desempenho')).map(o => ({ value: o, label: props.t.central.ordens[o] })))
@@ -122,12 +133,11 @@ const ordens = computed(() => (['recentes', 'uso', 'nome', 'creditos'] as const)
 /* Chips dos filtros ativos (rodada 7) */
 const chips = computed(() => {
   const l: { chave: string, rotulo: string, limpar: () => void }[] = []
-  if (numero.value) l.push({ chave: 'numero', rotulo: props.t.central.numeros[numero.value], limpar: () => { numero.value = null } })
   if (filtro.value !== 'todos') l.push({ chave: 'origem', rotulo: props.t.central.filtros[filtro.value], limpar: () => { filtro.value = 'todos' } })
   return l
 })
 function limparFiltros() {
-  numero.value = null
+  filtrosDaColuna.value = {}
   filtro.value = 'todos'
   busca.value = ''
 }
@@ -198,20 +208,26 @@ function menuDoSistema(slug: string, nome: string): DropdownMenuItem[] {
 /* ───────────── Tabela e ações em lote (rodada 7) ───────────── */
 
 const definindoDono = ref<Agente[]>([])
-const selecionados = ref<Agente[]>([])
+const selecionados = ref<Linha[]>([])
 const selecao = computed({
   get: () => selecionados.value as unknown as Record<string, unknown>[],
-  set: (v: Record<string, unknown>[]) => { selecionados.value = v as unknown as Agente[] },
+  set: (v: Record<string, unknown>[]) => { selecionados.value = v as unknown as Linha[] },
 })
-watch(visiveis, (v) => { selecionados.value = selecionados.value.filter(x => v.includes(x)) })
+watch(daTabela, (v) => { selecionados.value = selecionados.value.filter(x => v.some(l => l.slug === x.slug)) })
 watch(visao, () => { selecionados.value = [] })
 
 const pagina = ref(1)
 const porPagina = ref(25)
-watch([busca, filtro, numero, ordem, porPagina], () => { pagina.value = 1 })
-const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
+watch([busca, filtro, filtrosDaColuna, ordem, porPagina], () => { pagina.value = 1 })
+const daPagina = computed(() => daTabela.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
 const linhas = computed(() => daPagina.value as unknown as Record<string, unknown>[])
-const agenteDa = (row: unknown) => row as Agente
+const agenteDa = (row: unknown) => row as Linha
+/* As ações em lote valem para os agentes do workspace; os do sistema ficam como estão. */
+const doWsSelecionados = computed(() => selecionados.value.filter(a => !a.sistema) as Agente[])
+function avisoDoSistema() {
+  const n = selecionados.value.length - doWsSelecionados.value.length
+  return n ? props.t.central.lote.sistemaFica(n) : undefined
+}
 
 const colunas = computed<EnTableColumn[]>(() => {
   const c = props.t.central.colunas
@@ -231,16 +247,17 @@ const colunas = computed<EnTableColumn[]>(() => {
 const larguras = { acoes: 64, agente: 300, status: 120, modelo: 210, ferramentas: 220, dono: 250, conversas: 110, creditos: 100, editado: 120 }
 
 function emLote(status: Agente['status']) {
-  const n = selecionados.value.length
-  selecionados.value.forEach((a) => { a.status = status })
+  const lista = doWsSelecionados.value
+  const aviso = avisoDoSistema()
+  lista.forEach((a) => { a.status = status })
   selecionados.value = []
   const l = props.t.central.lote
-  toast.add({ title: status === 'active' ? l.ativados(n) : l.desativados(n), icon: 'i-lucide-power', color: 'neutral' })
+  toast.add({ title: status === 'active' ? l.ativados(lista.length) : l.desativados(lista.length), description: aviso, icon: 'i-lucide-power', color: 'neutral' })
 }
 const excluindoLote = ref(false)
 function excluirLote() {
-  const n = selecionados.value.length
-  const fora = new Set(selecionados.value.map(a => a.slug))
+  const n = doWsSelecionados.value.length
+  const fora = new Set(doWsSelecionados.value.map(a => a.slug))
   agentes.value = agentes.value.filter(a => !fora.has(a.slug))
   selecionados.value = []
   excluindoLote.value = false
@@ -274,7 +291,7 @@ function usarModelo(id: string) {
         <div class="mx-1 flex items-center gap-1">
           <UButton :label="t.central.lote.ativar" icon="i-lucide-power" color="neutral" variant="soft" size="sm" @click="emLote('active')" />
           <UButton :label="t.central.lote.desativar" icon="i-lucide-power-off" color="neutral" variant="soft" size="sm" @click="emLote('inactive')" />
-          <UButton :label="t.central.lote.definirDono" icon="i-lucide-user-check" color="neutral" variant="soft" size="sm" @click="definindoDono = [...selecionados]" />
+          <UButton :label="t.central.lote.definirDono" icon="i-lucide-user-check" color="neutral" variant="soft" size="sm" @click="definindoDono = [...doWsSelecionados]" />
           <UButton :label="t.central.lote.excluir" icon="i-lucide-trash-2" color="error" variant="soft" size="sm" @click="excluindoLote = true" />
         </div>
       </SelecionadosDaLista>
@@ -291,40 +308,6 @@ function usarModelo(id: string) {
         <UButton :label="t.central.criar" icon="i-lucide-plus" size="sm" @click="tela.criarAberto = true" />
       </template>
     </BarraDaLista>
-
-    <!-- 1. Números que filtram a lista -->
-    <div v-if="doWorkspace.length" role="group" :aria-label="t.central.rotuloNumeros" class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      <button
-        v-for="(x, i) in numeros"
-        :key="x.chave"
-        type="button"
-        :aria-pressed="numero === x.chave"
-        class="rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
-        :class="numero === x.chave ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-default bg-default'"
-        :style="{ animationDelay: `${i * 40}ms` }"
-        @click="alternarNumero(x.chave)"
-      >
-        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon :name="x.icone" class="size-3.5" :class="x.valor ? x.cor : 'text-dimmed'" />{{ x.rotulo }}</span>
-        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ numeroFmt(x.valor) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ x.ajuda }}</span>
-      </button>
-      <button
-        v-if="mostra('desempenho')"
-        type="button"
-        :aria-pressed="ordem === 'creditos'"
-        class="rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
-        :class="ordem === 'creditos' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-default bg-default'"
-        :style="{ animationDelay: `${numeros.length * 40}ms` }"
-        @click="alternarCreditos"
-      >
-        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-coins" class="size-3.5 text-primary" />{{ t.central.numeros.creditos }}</span>
-        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ numeroFmt(creditosDoMes) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ t.central.numerosAjuda.creditos }}</span>
-      </button>
-    </div>
-
-    <!-- 2. Fila de pendências -->
-    <FilaDePendencias :t="t" @definir-dono="a => { definindoDono = [a] }" />
 
     <!-- Filtros ativos em chip -->
     <div v-if="chips.length" class="mb-4 flex flex-wrap items-center gap-1.5">
@@ -368,12 +351,10 @@ function usarModelo(id: string) {
       <UButton :label="t.central.limparFiltros" icon="i-lucide-filter-x" color="neutral" variant="outline" size="sm" class="ml-2" @click="limparFiltros" />
     </p>
 
-    <div class="space-y-6">
-    <section v-if="visiveis.length" class="space-y-3">
-      <h2 class="text-sm font-semibold text-highlighted">{{ t.central.doWorkspace }} <span class="font-normal text-muted">({{ visiveis.length }})</span></h2>
+    <!-- Tabela: uma lista só, com os agentes do workspace e os do sistema -->
 
-    <!-- 3b. Tabela: a EnTable das outras abas, com Ações primeiro e a seleção na barra -->
-    <template v-if="visao === 'tabela'">
+    <!-- Tabela: a EnTable das outras abas, com Ações primeiro, a seleção na barra e o filtro em cada coluna -->
+    <FiltrosNoCabecalho v-if="visao === 'tabela' && (visiveis.length || sistemaVisiveis.length)" v-model="filtrosDaColuna" :t="t" :defs="defs">
       <EnTable
         v-model:selected="selecao"
         :columns="colunas"
@@ -382,11 +363,11 @@ function usarModelo(id: string) {
         :column-sizing="larguras"
         selectable
         class="[&_tbody_tr]:cursor-pointer"
-        @row-click="(row: unknown) => abrir(agenteDa(row))"
+        @row-click="(row: unknown) => { if (!agenteDa(row).sistema) abrir(agenteDa(row)) }"
       >
         <template #cell-acoes="{ row }">
           <div @click.stop>
-            <UDropdownMenu :items="menu(agenteDa(row))" :content="{ align: 'start' }">
+            <UDropdownMenu :items="agenteDa(row).sistema ? menuDoSistema(agenteDa(row).slug, agenteDa(row).name) : menu(agenteDa(row))" :content="{ align: 'start' }">
               <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" :aria-label="`${t.central.colunas.acoes}: ${agenteDa(row).name}`" />
             </UDropdownMenu>
           </div>
@@ -395,7 +376,10 @@ function usarModelo(id: string) {
           <span class="flex min-w-0 items-center gap-2 py-0.5">
             <AvatarDoAgente :cor="agenteDa(row).cor" :tema="agenteDa(row).beni" tamanho="sm" />
             <span class="min-w-0">
-              <span class="block truncate font-medium text-highlighted">{{ agenteDa(row).name }}</span>
+              <span class="flex min-w-0 items-center gap-1.5">
+                <span class="truncate font-medium text-highlighted">{{ agenteDa(row).name }}</span>
+                <UBadge v-if="agenteDa(row).sistema" :label="t.central.sistema" color="neutral" variant="outline" size="sm" icon="i-lucide-lock" class="shrink-0" />
+              </span>
               <span class="block truncate font-mono text-xs text-dimmed">{{ agenteDa(row).slug }}</span>
             </span>
           </span>
@@ -405,13 +389,15 @@ function usarModelo(id: string) {
           <UBadge v-else :label="t.central.status.active" color="success" variant="soft" size="sm" icon="i-lucide-circle-check" />
         </template>
         <template #cell-modelo="{ row }">
-          <span class="flex min-w-0 items-center gap-1.5 text-toned">
+          <span v-if="agenteDa(row).sistema" aria-hidden="true" />
+          <span v-else class="flex min-w-0 items-center gap-1.5 text-toned">
             <UIcon :name="iconeDoProvedor[modeloPorId(agenteDa(row).model)!.provider]" class="size-3.5 shrink-0 text-muted" />
             <span class="truncate">{{ modeloPorId(agenteDa(row).model)!.name }}</span>
           </span>
         </template>
         <template #cell-ferramentas="{ row }">
-          <span class="flex flex-wrap items-center gap-x-1.5 text-toned">
+          <span v-if="agenteDa(row).sistema" aria-hidden="true" />
+          <span v-else class="flex flex-wrap items-center gap-x-1.5 text-toned">
             <span v-if="ligadas(agenteDa(row))">{{ t.central.ferramentas(ligadas(agenteDa(row))) }}</span>
             <span v-else class="text-muted">{{ t.central.semFerramentas }}</span>
             <UTooltip v-if="confirmam(agenteDa(row)) && mostra('confirmacao')" :text="t.central.pedemConfirmacao(confirmam(agenteDa(row)))">
@@ -420,28 +406,36 @@ function usarModelo(id: string) {
           </span>
         </template>
         <template #cell-dono="{ row }">
-          <span class="flex min-w-0 items-center gap-1.5">
+          <span v-if="agenteDa(row).sistema" class="text-muted">{{ t.central.sistemaSoLeitura }}</span>
+          <span v-else class="flex min-w-0 items-center gap-1.5">
             <UAvatar :text="pessoaPorId(agenteDa(row).dono).iniciais" size="2xs" />
             <span class="truncate" :class="semDono(agenteDa(row)) ? 'text-muted line-through' : 'text-toned'">{{ pessoaPorId(agenteDa(row).dono).nome }}</span>
             <UBadge v-if="semDono(agenteDa(row))" :label="t.central.semDono" color="warning" variant="subtle" size="sm" class="shrink-0" />
           </span>
         </template>
         <template #cell-conversas="{ row }">
-          <span class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.conversas) }}</span>
+          <span v-if="agenteDa(row).sistema" aria-hidden="true" />
+          <span v-else class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.conversas) }}</span>
         </template>
         <template #cell-creditos="{ row }">
-          <span class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.creditos) }}</span>
+          <span v-if="agenteDa(row).sistema" aria-hidden="true" />
+          <span v-else class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.creditos) }}</span>
         </template>
         <template #cell-editado="{ row }">
-          <span class="whitespace-nowrap text-muted">{{ formatarData(agenteDa(row).atualizadoEm, idioma) }}</span>
+          <span v-if="agenteDa(row).sistema" aria-hidden="true" />
+          <span v-else class="whitespace-nowrap text-muted">{{ formatarData(agenteDa(row).atualizadoEm, idioma) }}</span>
         </template>
       </EnTable>
-      <BaseDaTabela v-model:pagina="pagina" v-model:por-pagina="porPagina" :t="t" :total="visiveis.length" embutida />
-    </template>
+      <BaseDaTabela v-model:pagina="pagina" v-model:por-pagina="porPagina" :t="t" :total="daTabela.length" embutida />
+    </FiltrosNoCabecalho>
 
-    <!-- 3a. Cards -->
+    <!-- Cards: Do workspace e Do sistema -->
+    <div v-else class="space-y-6">
+    <section v-if="visiveis.length" class="space-y-3">
+      <h2 class="text-sm font-semibold text-highlighted">{{ t.central.doWorkspace }} <span class="font-normal text-muted">({{ visiveis.length }})</span></h2>
+
+    <!-- Cards -->
     <TransitionGroup
-      v-else
       tag="div"
       class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4"
       enter-active-class="transition duration-300 ease-out"
@@ -465,20 +459,21 @@ function usarModelo(id: string) {
             </h2>
             <p class="truncate font-mono text-xs text-dimmed">{{ a.slug }}</p>
           </div>
+          <!-- Status no espaço entre o título e o menu (pedido da redatora em 2026-12-01) -->
+          <UBadge v-if="a.status === 'inactive'" :label="t.central.status.inactive" color="neutral" variant="soft" size="sm" icon="i-lucide-circle-pause" class="mt-0.5 shrink-0" />
+          <UBadge v-else :label="t.central.status.active" color="success" variant="soft" size="sm" icon="i-lucide-circle-check" class="mt-0.5 shrink-0" />
           <UDropdownMenu :items="menu(a)" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" class="relative z-10" :aria-label="t.central.menu.editar" />
+            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" class="relative z-10 -mt-0.5" :aria-label="t.central.menu.editar" />
           </UDropdownMenu>
         </div>
 
         <p class="mt-3 line-clamp-2 min-h-10 text-sm text-muted">{{ a.description }}</p>
 
-        <div class="mt-3 flex flex-wrap gap-1.5">
-          <UBadge v-if="a.status === 'inactive'" :label="t.central.status.inactive" color="neutral" variant="soft" size="sm" icon="i-lucide-circle-pause" />
-          <UBadge v-else :label="t.central.status.active" color="success" variant="soft" size="sm" icon="i-lucide-circle-check" />
-          <UBadge v-if="a.type !== 'chat'" :label="t.central.tipos[a.type]" color="neutral" variant="outline" size="sm" />
-        </div>
-
         <ul class="mt-3 space-y-1.5 text-xs text-toned">
+          <li v-if="a.type !== 'chat'" class="flex items-center gap-1.5">
+            <UIcon name="i-lucide-file-search" class="size-3.5 shrink-0 text-muted" />
+            {{ t.central.tipos[a.type] }}
+          </li>
           <li class="flex items-center gap-1.5">
             <UIcon :name="iconeDoProvedor[modeloPorId(a.model)!.provider]" class="size-3.5 shrink-0 text-muted" />
             <span class="truncate">{{ modeloPorId(a.model)!.name }}</span>
@@ -569,13 +564,13 @@ function usarModelo(id: string) {
     <!-- Exclusão em lote -->
     <UModal
       :open="excluindoLote"
-      :title="t.central.lote.excluirTitulo(selecionados.length)"
+      :title="t.central.lote.excluirTitulo(doWsSelecionados.length)"
       :description="t.central.excluirTexto"
       @update:open="v => { excluindoLote = v }"
     >
       <template #body>
         <ul class="flex flex-wrap gap-1.5">
-          <li v-for="a in selecionados" :key="a.slug"><UBadge :label="a.name" color="neutral" variant="soft" /></li>
+          <li v-for="a in doWsSelecionados" :key="a.slug"><UBadge :label="a.name" color="neutral" variant="soft" /></li>
         </ul>
       </template>
       <template #footer>

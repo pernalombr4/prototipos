@@ -22,6 +22,7 @@
  * Instalar de fora (servidor MCP com aprovação) é a rodada 8.
  */
 import type { Textos } from './textos'
+import LogoDoConector from './_LogoDoConector.vue'
 import Skills from './_Skills.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import DetalheDoPlugin from './_DetalheDoPlugin.vue'
@@ -46,9 +47,10 @@ type Subaba = 'skills' | 'manuais' | 'plugins' | 'conectores'
 const subaba = ref<Subaba>('skills')
 const subabas = computed(() => [
   { value: 'skills', label: pl.value.subabas.skills, icon: 'i-lucide-sparkles', ajuda: pl.value.ajudaDasSubabas.skills },
-  { value: 'manuais', label: pl.value.subabas.manuais, icon: 'i-lucide-book-open-check', ajuda: pl.value.ajudaDasSubabas.manuais },
   ...(mostra('plugins') ? [{ value: 'plugins', label: pl.value.subabas.plugins, icon: 'i-lucide-package', ajuda: pl.value.ajudaDasSubabas.plugins }] : []),
   ...(mostra('conectores') ? [{ value: 'conectores', label: pl.value.subabas.conectores, icon: 'i-lucide-plug', ajuda: pl.value.ajudaDasSubabas.conectores }] : []),
+  /* Manuais de revisão por último (pedido da redatora em 2026-12-01). */
+  { value: 'manuais', label: pl.value.subabas.manuais, icon: 'i-lucide-book-open-check', ajuda: pl.value.ajudaDasSubabas.manuais },
 ])
 watch(() => tela.value.escopo, () => { if (!mostra('plugins') && (subaba.value === 'plugins' || subaba.value === 'conectores')) subaba.value = 'skills' })
 
@@ -280,7 +282,7 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
                   :style="{ animationDelay: `${i * 40}ms` }"
                 >
                   <div class="flex items-start gap-3">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-elevated text-highlighted"><UIcon :name="c.icone" class="size-5" /></span>
+                    <span class="flex h-10 w-32 shrink-0 items-center justify-center rounded-lg border border-default bg-default px-2"><LogoDoConector :id="c.id" :nome="c.nome" :icone="c.icone" /></span>
                     <div class="min-w-0 flex-1">
                       <h3 class="text-sm font-semibold text-highlighted">{{ c.nome }}</h3>
                       <p class="mt-0.5 line-clamp-2 text-xs text-muted">{{ c.descricao }}</p>

@@ -247,7 +247,5 @@ export const errosRecentes = () => execucoes.filter(e => e.estado === 'erro' && 
 /** Execuções paradas numa ação que pede a confirmação de alguém. */
 export const confirmacoesPendentes = () => execucoes.filter(e => e.estado === 'aguardando' && e.acoes.some(a => a.resultado === 'pendente')).sort((a, b) => b.inicio.localeCompare(a.inicio))
 
-/** As pendências que a pessoa dispensou da fila; voltam no reload. */
-export const useDispensadas = () => useState<string[]>('cda-fila-dispensadas', () => [])
 /** Cards ou Tabela, na Central. */
 export const useVisaoDaCentral = () => useState<'cards' | 'tabela'>('cda-visao-central', () => 'cards')

@@ -11,6 +11,9 @@
  * EnTable não tem espaço para ajuda no cabeçalho; a ajuda da coluna Leitura
  * fica na dica do botão Fixar de cada linha.
  *
+ * Rodada 7 (pedido da redatora em 2026-12-01): filtro em cada coluna, como nas
+ * tabelas de itens e de tarefas.
+ *
  * `compacta` mostra só Documento, Tamanho e Leitura: é o resumo do
  * conhecimento do workspace dentro do cadastro do agente, onde ele só se lê.
  */
@@ -19,6 +22,8 @@ import type { Textos } from './textos'
 import { pessoaPorId, EU, type ArquivoDeReferencia } from './mocks'
 import { formatarData, iconeDoDocumento } from './estado'
 import BaseDaTabela from './_BaseDaTabela.vue'
+import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 
 const props = defineProps<{ t: Textos, docs: ArquivoDeReferencia[], compacta?: boolean, embutida?: boolean }>()
 const emit = defineEmits<{ remover: [id: string] }>()
@@ -46,8 +51,26 @@ const colunas = computed<EnTableColumn[]>(() => {
 const larguras = computed(() => props.compacta
   ? { nome: 420, tamanho: 120, leitura: 170 }
   : { acoes: 64, nome: 360, tamanho: 110, leitura: 150, enviado: 130, por: 210 })
+const filtrosDaColuna = ref<ValoresDosFiltros>({})
+const defs = computed<DefDeFiltro<ArquivoDeReferencia>[]>(() => {
+  const c = k.value.colunas
+  const unicos = <T,>(l: T[]) => [...new Set(l)]
+  const l: DefDeFiltro<ArquivoDeReferencia>[] = [
+    { key: 'nome', label: c.nome, tipo: 'texto', valor: d => d.nome },
+    { key: 'tamanho', label: c.tamanho, tipo: 'numero', valor: d => d.tamanho },
+    { key: 'leitura', label: c.leitura, tipo: 'opcoes', opcoes: [{ valor: 'fixado', rotulo: props.compacta ? k.value.leituraFixado : k.value.fixado, icone: 'i-lucide-pin' }, { valor: 'automatica', rotulo: k.value.leituraAuto, icone: 'i-lucide-sparkles' }], valor: d => d.fixado ? 'fixado' : 'automatica' },
+  ]
+  if (!props.compacta) {
+    l.push(
+      { key: 'enviado', label: c.enviado, tipo: 'data', valor: d => d.enviadoEm },
+      { key: 'por', label: c.por, tipo: 'opcoes', opcoes: unicos(props.docs.map(d => d.enviadoPor)).map(id => ({ valor: String(id), rotulo: pessoaPorId(id).nome })), valor: d => String(d.enviadoPor) },
+    )
+  }
+  return l
+})
+const filtrados = computed(() => aplicarFiltros(props.docs, defs.value, filtrosDaColuna.value))
 /* As linhas são os próprios documentos: Fixar e Substituir mudam o objeto da lista. */
-const linhas = computed(() => props.docs as unknown as Record<string, unknown>[])
+const linhas = computed(() => filtrados.value as unknown as Record<string, unknown>[])
 const doc = (row: unknown) => row as ArquivoDeReferencia
 const selecao = computed({
   get: () => selecionados.value as unknown as Record<string, unknown>[],
@@ -120,6 +143,7 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
 
 <template>
   <input ref="seletor" type="file" class="hidden" accept=".pdf,.docx,.xlsx,.txt,.md" @change="aoEscolher">
+  <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
   <EnTable
     v-model:selected="selecao"
     :columns="colunas"
@@ -178,7 +202,8 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
       </span>
     </template>
   </EnTable>
-  <BaseDaTabela v-if="!compacta" :t="t" :total="docs.length" :embutida="embutida" />
+  <BaseDaTabela v-if="!compacta" :t="t" :total="filtrados.length" :embutida="embutida" />
+  </FiltrosNoCabecalho>
 
   <UModal v-model:open="editorAberto" :title="k.editarTitulo" :ui="{ content: 'max-w-2xl' }">
     <template #body>

@@ -12,6 +12,12 @@
  * itens do develop. Busca à esquerda dos filtros, filtro de período, e a base
  * (_BaseDaTabela.vue) conta os registros; a barra perde o total e a tabela
  * perde a nota de baixo (o texto virou a ajuda da aba).
+ *
+ * Rodada 7 (correção da redatora em 2026-12-01): os números que estavam na aba
+ * Agentes vieram para cá, os que servem a execuções: erros, aguardando
+ * confirmação e créditos, no período escolhido. Erros e aguardando filtram a
+ * coluna Estado. Agente, origem e estado saíram da barra e viraram filtro na
+ * própria coluna, como nas tabelas de itens e de tarefas.
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
@@ -19,9 +25,11 @@ import BarraDaLista from './_BarraDaLista.vue'
 import BaseDaTabela from './_BaseDaTabela.vue'
 import PeriodoDaLista from './_PeriodoDaLista.vue'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
+import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 import { execucoes, pessoaPorId, type EstadoDaExecucao, type Execucao, type OrigemDaExecucao, type ResultadoDaAcao } from './mocks'
 import { ferramentaPorSlug, iconeDoEfeito, modeloPorId } from './catalogo'
-import { noPeriodo, useAgentes, useTela, type Periodo } from './estado'
+import { noPeriodo, useAgentes, useEscopo, useTela, type Periodo } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
@@ -29,6 +37,7 @@ const tela = useTela()
 const toast = useToast()
 const idioma = useIdioma()
 const ex = computed(() => props.t.execucoes)
+const mostra = useEscopo()
 
 const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' }
 const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
@@ -36,29 +45,68 @@ const corDoResultado: Record<ResultadoDaAcao, 'success' | 'warning' | 'neutral' 
 
 /* ───────────── Filtros ───────────── */
 
-const filtroAgente = ref(tela.value.filtroExecucoes ?? 'todos')
-const filtroOrigem = ref<OrigemDaExecucao | 'todos'>('todos')
-const filtroEstado = ref<EstadoDaExecucao | 'todos'>('todos')
 const busca = ref('')
 const periodo = ref<Periodo>('todo')
 const pagina = ref(1)
 const porPagina = ref(25)
+/* Quem chega pelo "Ver execuções" de um agente já entra com a coluna Agente filtrada. */
+const filtrosDaColuna = ref<ValoresDosFiltros>(tela.value.filtroExecucoes ? { agente: { opcoes: [tela.value.filtroExecucoes] } } : {})
 onMounted(() => { tela.value.filtroExecucoes = null })
 
-const opcoesAgente = computed(() => [{ value: 'todos', label: ex.value.filtroAgente }, ...agentes.value.map(a => ({ value: a.slug, label: a.name }))])
-const opcoesOrigem = computed(() => [{ value: 'todos', label: ex.value.filtroOrigem }, ...(['chat', 'spaceflow'] as const).map(k => ({ value: k, label: ex.value.origens[k]!, icon: iconeDaOrigem[k] }))])
-const opcoesEstado = computed(() => [{ value: 'todos', label: ex.value.filtroEstado }, ...(['concluida', 'aguardando', 'cancelada', 'erro'] as const).map(k => ({ value: k, label: ex.value.estados[k]! }))])
+const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
+const tipoDoResumo = (e: Execucao) => [e.acoes.length ? 'acoes' : 'respondeu', ...(confirmadas(e) ? ['confirmadas'] : [])]
+const defs = computed<DefDeFiltro<Execucao>[]>(() => {
+  const c = ex.value.colunas
+  return [
+    { key: 'inicio', label: c.inicio, tipo: 'data', valor: e => e.inicio },
+    { key: 'agente', label: c.agente, tipo: 'opcoes', opcoes: agentes.value.map(a => ({ valor: a.slug, rotulo: a.name })), valor: e => e.agente },
+    { key: 'origem', label: c.origem, tipo: 'opcoes', opcoes: (['chat', 'spaceflow'] as const).map(k => ({ valor: k, rotulo: ex.value.origens[k]!, icone: iconeDaOrigem[k] })), valor: e => e.origem },
+    { key: 'item', label: c.item, tipo: 'texto', valor: e => e.item ?? '' },
+    { key: 'resumo', label: c.resumo, tipo: 'opcoes', opcoes: (['respondeu', 'acoes', 'confirmadas'] as const).map(k => ({ valor: k, rotulo: ex.value.filtroResumo[k] })), valor: tipoDoResumo },
+    { key: 'estado', label: c.estado, tipo: 'opcoes', opcoes: ESTADOS.map(k => ({ valor: k, rotulo: ex.value.estados[k]! })), valor: e => e.estado },
+    { key: 'duracao', label: c.duracao, tipo: 'numero', valor: e => e.segundos },
+    { key: 'creditos', label: c.creditos, tipo: 'numero', valor: e => creditos(e) },
+  ]
+})
 
-const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const normal = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+/* O período da barra vale para os números, os gráficos e a tabela. */
+const noPeriodoEscolhido = computed(() => (tela.value.dados === 'vazio' ? [] : execucoes).filter(x => noPeriodo(x.inicio, periodo.value)))
 const visiveis = computed(() => {
   const q = normal(busca.value.trim())
-  return (tela.value.dados === 'vazio' ? [] : execucoes).filter(x => (filtroAgente.value === 'todos' || x.agente === filtroAgente.value)
-    && (filtroOrigem.value === 'todos' || x.origem === filtroOrigem.value)
-    && (filtroEstado.value === 'todos' || x.estado === filtroEstado.value)
-    && noPeriodo(x.inicio, periodo.value)
-    && (!q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q)))
+  const lista = noPeriodoEscolhido.value.filter(x => !q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q))
+  return aplicarFiltros(lista, defs.value, filtrosDaColuna.value)
 })
-watch([busca, periodo, filtroAgente, filtroOrigem, filtroEstado, porPagina], () => { pagina.value = 1 })
+watch([busca, periodo, filtrosDaColuna, porPagina], () => { pagina.value = 1 })
+
+/* ───────────── Números (vieram da aba Agentes) ───────────── */
+
+const estadoFiltrado = computed(() => filtrosDaColuna.value.estado?.opcoes ?? [])
+const numeros = computed(() => {
+  const n = ex.value.numeros
+  const base = noPeriodoEscolhido.value
+  return [
+    { chave: 'erro' as const, rotulo: n.erros, ajuda: n.errosAjuda, valor: base.filter(x => x.estado === 'erro').length, icone: 'i-lucide-circle-x', cor: 'text-error', mostra: true },
+    { chave: 'aguardando' as const, rotulo: n.aguardando, ajuda: n.aguardandoAjuda, valor: base.filter(x => x.estado === 'aguardando').length, icone: 'i-lucide-shield-check', cor: 'text-warning', mostra: mostra('confirmacao') },
+  ].filter(x => x.mostra)
+})
+const creditosNoPeriodo = computed(() => noPeriodoEscolhido.value.reduce((s, e) => s + creditos(e), 0))
+const fmt = (n: number) => n.toLocaleString(idioma.value)
+const soEsteEstado = (e: EstadoDaExecucao) => estadoFiltrado.value.length === 1 && estadoFiltrado.value[0] === e
+/* Selecionar um agente no gráfico filtra a coluna Agente da tabela; de novo, tira o filtro. */
+function filtrarAgente(item: { key: string }) {
+  const copia = { ...filtrosDaColuna.value }
+  const atual = copia.agente?.opcoes ?? []
+  if (atual.length === 1 && atual[0] === item.key) delete copia.agente
+  else copia.agente = { opcoes: [item.key] }
+  filtrosDaColuna.value = copia
+}
+function alternarEstado(e: EstadoDaExecucao) {
+  const copia = { ...filtrosDaColuna.value }
+  if (soEsteEstado(e)) delete copia.estado
+  else copia.estado = { opcoes: [e] }
+  filtrosDaColuna.value = copia
+}
 /*
  * Gráficos (pedido da redatora em 2026-12-01, com o mercado: Stack AI, Dust,
  * Botpress, AWS AgentCore e Zendesk mostram execuções em gráfico acima da
@@ -70,7 +118,6 @@ const CORES_DO_ESTADO: Record<EstadoDaExecucao, string> = {
   cancelada: 'var(--ui-text-dimmed)',
   erro: 'var(--ui-error)',
 }
-const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
 const porDia = computed(() => {
   const datas = visiveis.value.map(x => x.inicio.slice(0, 10)).sort()
   if (!datas.length) return []
@@ -194,9 +241,6 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
         </template>
       </UInput>
       <PeriodoDaLista v-model="periodo" :t="t" />
-      <USelect v-model="filtroAgente" :items="opcoesAgente" value-key="value" icon="i-lucide-bot" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.agente" />
-      <USelect v-model="filtroOrigem" :items="opcoesOrigem" value-key="value" icon="i-lucide-git-fork" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.origem" />
-      <USelect v-model="filtroEstado" :items="opcoesEstado" value-key="value" icon="i-lucide-circle-check" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.estado" />
       <template #direita>
         <UTooltip :text="ex.exportar">
           <UButton icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="ex.exportar" @click="toast.add({ title: ex.exportar, icon: 'i-lucide-download' })" />
@@ -204,21 +248,52 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
       </template>
     </BarraDaLista>
 
+    <!-- PROPOSTA: os números que vieram da aba Agentes; erros e aguardando filtram a coluna Estado -->
+    <div v-if="noPeriodoEscolhido.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <button
+        v-for="(x, i) in numeros"
+        :key="x.chave"
+        type="button"
+        :aria-pressed="soEsteEstado(x.chave)"
+        class="rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
+        :class="soEsteEstado(x.chave) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-default bg-default'"
+        :style="{ animationDelay: `${i * 40}ms` }"
+        @click="alternarEstado(x.chave)"
+      >
+        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon :name="x.icone" class="size-3.5" :class="x.valor ? x.cor : 'text-dimmed'" />{{ x.rotulo }}</span>
+        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(x.valor) }}</span>
+        <span class="block truncate text-xs text-dimmed">{{ x.ajuda }}</span>
+      </button>
+      <div class="rounded-lg border border-default bg-default p-3 animate-[entrada_300ms_ease-out_both]" :style="{ animationDelay: `${numeros.length * 40}ms` }">
+        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-coins" class="size-3.5 text-primary" />{{ ex.numeros.creditos }}</span>
+        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(creditosNoPeriodo) }}</span>
+        <span class="block truncate text-xs text-dimmed">{{ ex.numeros.creditosAjuda }}</span>
+      </div>
+    </div>
+
     <!-- PROPOSTA: 2 gráficos simples acima da tabela, 1 visualização por painel -->
+    <!--
+      Correção da redatora em 2026-12-01: os 2 painéis têm a mesma altura, sem
+      sobra embaixo do gráfico por dia. "Por agente" mostra todos os agentes,
+      do que mais roda para o que menos roda, e rola dentro do painel: com 100
+      agentes, o painel continua do mesmo tamanho.
+    -->
     <div v-if="visiveis.length" class="mb-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <section class="rounded-lg border border-default p-4">
+      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
         <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porDia }}</h3>
         <p class="text-xs text-muted">{{ ex.graficos.porDiaAjuda }}</p>
         <EnChartBar :data="porDia" x="dia" y="total" :label="ex.graficos.serie" :height="250" :locale="idioma" :aria-label="ex.graficos.porDia" class="mt-3" />
       </section>
-      <section class="rounded-lg border border-default p-4">
+      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
         <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porAgente }}</h3>
-        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porAgenteAjuda }}</p>
-        <EnChartBarList :items="porAgente" :limit="5" :segments-legend="legendaDosEstados" :locale="idioma" :others-label="ex.graficos.outros" />
+        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porAgenteAjuda(porAgente.length) }}</p>
+        <div class="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
+          <EnChartBarList :items="porAgente" :limit="porAgente.length" :segments-legend="legendaDosEstados" :locale="idioma" interactive @select="filtrarAgente" />
+        </div>
       </section>
     </div>
 
-    <div>
+    <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
       <EnTable
         :columns="colunas"
         :rows="linhas"
@@ -272,7 +347,7 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
       </EnTable>
 
       <BaseDaTabela v-model:pagina="pagina" v-model:por-pagina="porPagina" :t="t" :total="visiveis.length" />
-    </div>
+    </FiltrosNoCabecalho>
 
     <!-- Resumo da execução -->
     <USlideover v-model:open="resumoAberto" side="right" :ui="{ content: 'max-w-xl' }">

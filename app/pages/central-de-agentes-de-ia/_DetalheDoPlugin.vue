@@ -5,6 +5,7 @@
  * do workspace que já usam alguma skill dele. Gaveta estreita, 1 coluna.
  */
 import type { Textos } from './textos'
+import LogoDoConector from './_LogoDoConector.vue'
 import { pessoaPorId } from './mocks'
 import type { Plugin } from './plugins'
 import { ferramentaPorSlug } from './catalogo'
@@ -78,7 +79,7 @@ function abrirAgente(slug: string) {
           <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-plug" class="size-4 text-muted" />{{ pl.nConectores(conectoresDoPlugin.length) }}</h3>
           <ul class="divide-y divide-default rounded-lg border border-default">
             <li v-for="c in conectoresDoPlugin" :key="c.id" class="flex items-center gap-3 px-3 py-2.5">
-              <UIcon :name="c.icone" class="size-4 shrink-0 text-muted" />
+              <LogoDoConector :id="c.id" :nome="c.nome" :icone="c.icone" tamanho="sm" />
               <span class="min-w-0 flex-1 text-sm text-highlighted">{{ c.nome }}</span>
               <UBadge v-if="c.instalado" :label="pl.estaInstalado" icon="i-lucide-circle-check" color="success" variant="subtle" size="sm" />
               <UBadge v-else :label="pl.precisaInstalar" color="neutral" variant="outline" size="sm" />
