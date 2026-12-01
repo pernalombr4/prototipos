@@ -31,6 +31,24 @@ export const en: Textos = {
 
   /* ─────────────── Top tabs ─────────────── */
   abas: { agentes: 'Agents', conhecimento: 'Knowledge', playbooks: 'Review playbooks', execucoes: 'Runs', politicas: 'Policies' },
+  ajudaDasAbas: {
+    agentes: 'The agents that answer in the chat and in Spaceflow flows. System agents are maintained by ENSPACE; to change one, duplicate it and edit the copy.',
+    conhecimento: 'Reference documents for the agents: policies, standards, glossary and approved templates. Pin what the agent must read in full in every conversation.',
+    playbooks: 'Rules and checklist items that the Reviewer agent follows when reviewing a document. The agent offers the playbook in the chat, and the person chooses.',
+    execucoes: 'Each request made to an agent, in the chat, in a Spaceflow flow or in the agent test. Click a row to see the actions, who confirmed them and the credits used.',
+    politicas: 'Limits that apply to all agents in the workspace. An agent can restrict more, never allow beyond them.',
+    rotulo: (aba: string) => `About ${aba}`,
+  },
+  tabela: {
+    mostrando: (a: number, b: number, n: number) => `Showing ${a} to ${b} of ${num(n)} results`,
+    nenhum: 'No results found',
+    porPagina: (n: number) => `${n} per page`,
+    rotuloPorPagina: 'Items per page',
+    selecionados: (n: number) => `${n} ${plural(n, 'Selected', 'Selected')}`,
+    periodo: { todo: 'The entire period', d7: 'Last 7 days', d14: 'Last 14 days', d30: 'Last 30 days', m3: 'Last 3 months', m6: 'Last 6 months', ano: 'Last year' },
+    removerSelecionados: 'Remove selected',
+    rotuloPeriodo: 'Period',
+  },
 
   /* ─────────────── Hub ─────────────── */
   central: {
@@ -43,6 +61,9 @@ export const en: Textos = {
     ordens: { recentes: 'Last edited', uso: 'Most used', nome: 'Name' },
     status: { active: 'Active', inactive: 'Inactive' },
     sistema: 'System',
+    doWorkspace: 'From the workspace',
+    doSistema: 'From the system',
+    sistemaAjuda: 'Maintained by ENSPACE. To change one, duplicate it and edit the copy.',
     tipos: { chat: 'Chat', reviewer: 'Reviewer', multi_task: 'Multi-task' },
     pedemConfirmacao: (n: number) => `${n} ${plural(n, 'requires', 'require')} confirmation`,
     ferramentas: (n: number) => `${n} ${plural(n, 'tool', 'tools')}`,
@@ -250,6 +271,7 @@ export const en: Textos = {
     editarTitulo: 'Edit text',
     baixar: 'Download',
     remover: 'Remove',
+    removidos: (n: number) => `${n} ${plural(n, 'document removed', 'documents removed')}.`,
     removido: (nome: string) => `"${nome}" removed. Save the agent for the chat to stop consulting the document.`,
     substituido: (nome: string, v: number) => `"${nome}" updated to version ${v}.`,
     enviado: (nome: string) => `"${nome}" uploaded.`,
@@ -260,8 +282,6 @@ export const en: Textos = {
     titulo: 'Workspace knowledge',
     texto: 'Documents that all agents consult: policies, standards, glossary, approved templates. Each agent can turn off this use in its own setup.',
     buscar: 'Search document',
-    usadoPor: (n: number) => `${n} ${plural(n, 'agent uses', 'agents use')} this knowledge`,
-    leitura: 'Up to the capacity of each agent, everything is read in full. Beyond it, the agent reads only the pinned documents in full and searches the others for the passages relevant to each question.',
     nenhum: 'No documents found.',
     vazio: 'The workspace has no knowledge yet. Upload a file or write a text that all agents should consult.',
   },
@@ -543,7 +563,6 @@ export const en: Textos = {
   /* ─────────────── Runs ─────────────── */
   execucoes: {
     titulo: 'Agent runs',
-    nota: 'Each run gathers what the agent did from one request: in the chat, in a Spaceflow flow or in the form test.',
     filtroAgente: 'All agents',
     filtroOrigem: 'All sources',
     filtroEstado: 'All states',
@@ -555,8 +574,8 @@ export const en: Textos = {
     resumo: (acoes: number, confirmadas: number) => acoes
       ? `${acoes} ${plural(acoes, 'action', 'actions')}${confirmadas ? `, ${confirmadas} confirmed` : ''}`
       : 'Replied only',
-    total: (n: number) => `${num(n)} ${plural(n, 'run', 'runs')} in the last 30 days`,
     exportar: 'Export CSV',
+    buscar: 'Search runs...',
     duracao: (s: number) => s < 60 ? `${s.toLocaleString('en-US', { maximumFractionDigits: 1 })} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`,
     creditos: (n: number) => `${num(n)} ${plural(n, 'credit', 'credits')}`,
     menu: { ver: 'View summary', versao: (n: number) => `Open version ${n}`, item: 'Open item' },
@@ -580,6 +599,23 @@ export const en: Textos = {
   /* ─────────────── Policies ─────────────── */
   politicas: {
     titulo: 'Policies',
+    abas: { modelos: 'Models', ferramentas: 'Tools', consumo: 'Usage' },
+    hojeTem: 'Currently have the permission:',
+    ferramentas: 'Enabled tools',
+    ferramentasAjuda: 'Once unchecked here, the tool cannot be enabled in any agent. By default, all tools are enabled.',
+    ferramentasContagem: (n: number, total: number) => `${n} of ${total} enabled`,
+    buscarFerramenta: 'Search tool...',
+    nenhumaFerramenta: 'No tool found.',
+    colunaModelo: 'Model',
+    colunaContexto: 'Context and cost',
+    colunaFerramenta: 'Tool',
+    colunaEfeito: 'Effect',
+    selecionarTodos: 'Select all',
+    abrirGrupo: (grupo: string) => `Show or hide ${grupo}`,
+    contexto: (n: number) => n >= 1000 ? `${n / 1000}M tokens` : `${n}K tokens`,
+    custo: (n: number) => `Cost ${n} of 4`,
+    regras: 'Action rules',
+    regrasAjuda: 'They apply to every enabled tool.',
     subtitulo: 'Limits that apply to all agents in the workspace. An agent can restrict more, never allow beyond them.',
     acesso: 'Who creates and edits agents',
     acessoAjuda: 'Defined in the roles, by the Manage agents permission. The workspace Owner always has it.',
@@ -590,13 +626,9 @@ export const en: Textos = {
     modelos: 'Enabled models',
     modelosAjuda: 'A disabled model disappears from the agent setup and from the chat.',
     modelosContagem: (n: number, total: number) => `${n} of ${total} enabled`,
-    liberarTodos: 'Enable all',
     todosDe: (provedor: string) => `All ${provedor} models`,
     acoes: 'Agent actions',
     acoesAjuda: 'What agents do outside the conversation: tools, confirmation and email recipients.',
-    ferramentas: 'Blocked tools',
-    ferramentasAjuda: 'Once blocked here, the tool cannot be enabled in any agent.',
-    ferramentasPlaceholder: 'No blocked tools',
     confirmacaoObrigatoria: 'Required confirmation',
     confirmacaoObrigatoriaAjuda: 'Whatever sends, charges or changes access always asks for confirmation. The agent owner cannot switch it to "Runs directly".',
     dominios: 'Allowed email domains',

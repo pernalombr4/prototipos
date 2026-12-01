@@ -152,3 +152,15 @@ export const formatarData = (iso: string, locale: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
 
 export const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
+
+/* ───────────── Filtro de período das listas (cópia do develop) ───────────── */
+
+export type Periodo = 'todo' | 'd7' | 'd14' | 'd30' | 'm3' | 'm6' | 'ano'
+/* "Hoje" do protótipo: a data da rodada, para os mocks caírem nos períodos. */
+const HOJE = new Date('2026-12-01T23:59:00')
+const DIAS: Record<Periodo, number> = { todo: Infinity, d7: 7, d14: 14, d30: 30, m3: 92, m6: 183, ano: 366 }
+export function noPeriodo(data: string, p: Periodo) {
+  if (p === 'todo') return true
+  const d = new Date(data.replace(' ', 'T'))
+  return (HOJE.getTime() - d.getTime()) / 86_400_000 <= DIAS[p]
+}

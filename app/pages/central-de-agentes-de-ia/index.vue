@@ -76,7 +76,28 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
         variant="link"
         :content="false"
         :ui="{ trigger: 'shrink-0' }"
-      />
+      >
+        <!-- PROPOSTA (rodada 6): o "i" de cada aba explica a aba ao passar o mouse -->
+        <template #trailing="{ item }">
+          <UPopover mode="hover" :open-delay="150" :close-delay="80" :content="{ side: 'bottom', align: 'start', sideOffset: 10 }">
+            <span
+              role="img"
+              tabindex="0"
+              :aria-label="t.ajudaDasAbas.rotulo(item.label)"
+              class="inline-flex size-4 items-center justify-center rounded-full text-dimmed transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+              @click.stop
+            >
+              <UIcon name="i-lucide-info" class="size-3.5" />
+            </span>
+            <template #content>
+              <div class="max-w-xs p-3">
+                <p class="flex items-center gap-1.5 text-sm font-semibold text-highlighted"><UIcon :name="item.icon" class="size-4 text-primary" />{{ item.label }}</p>
+                <p class="mt-1 text-sm text-muted">{{ t.ajudaDasAbas[item.value as keyof typeof t.ajudaDasAbas] }}</p>
+              </div>
+            </template>
+          </UPopover>
+        </template>
+      </UTabs>
 
       <Transition
         mode="out-in"

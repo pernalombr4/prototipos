@@ -4,18 +4,59 @@
  * agente. Cada linha diz como o agente lê o documento: "Fixado" (sempre
  * inteiro) ou "Automática" (inteiro enquanto couber, por trechos acima disso).
  *
- * `compacta` esconde data, autor e ações: é o resumo do conhecimento do
- * workspace dentro do cadastro do agente, onde ele só se lê.
+ * Montagem das tabelas de itens do ENSPACE (rodada 6, correção da redatora em
+ * 2026-12-01): EnTable do SDK, caixa de seleção, coluna Ações primeiro com o ⋮
+ * vertical e, embaixo, a base da tabela de itens (_BaseDaTabela.vue), que conta
+ * os registros. Os selecionados aparecem na barra, como na tabela de itens. A
+ * EnTable não tem espaço para ajuda no cabeçalho; a ajuda da coluna Leitura
+ * fica na dica do botão Fixar de cada linha.
+ *
+ * `compacta` mostra só Documento, Tamanho e Leitura: é o resumo do
+ * conhecimento do workspace dentro do cadastro do agente, onde ele só se lê.
  */
+import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
 import { pessoaPorId, EU, type ArquivoDeReferencia } from './mocks'
 import { formatarData, iconeDoDocumento } from './estado'
+import BaseDaTabela from './_BaseDaTabela.vue'
 
-const props = defineProps<{ t: Textos, docs: ArquivoDeReferencia[], compacta?: boolean }>()
+const props = defineProps<{ t: Textos, docs: ArquivoDeReferencia[], compacta?: boolean, embutida?: boolean }>()
 const emit = defineEmits<{ remover: [id: string] }>()
+const selecionados = defineModel<ArquivoDeReferencia[]>('selecionados', { default: () => [] })
 const toast = useToast()
 const idioma = useIdioma()
 const k = computed(() => props.t.conhecimento)
+
+/* ───────────── Tabela ───────────── */
+
+const colunas = computed<EnTableColumn[]>(() => {
+  const c = k.value.colunas
+  return props.compacta
+    ? [{ key: 'nome', label: c.nome }, { key: 'tamanho', label: c.tamanho }, { key: 'leitura', label: c.leitura }]
+    : [
+        { key: 'acoes', label: c.acoes },
+        { key: 'nome', label: c.nome },
+        { key: 'tamanho', label: c.tamanho },
+        { key: 'leitura', label: c.leitura },
+        { key: 'enviado', label: c.enviado },
+        { key: 'por', label: c.por },
+      ]
+})
+/* Larguras fixas: sem elas a EnTable divide por igual, e Ações fica tão larga quanto Documento. */
+const larguras = computed(() => props.compacta
+  ? { nome: 420, tamanho: 120, leitura: 170 }
+  : { acoes: 64, nome: 360, tamanho: 110, leitura: 150, enviado: 130, por: 210 })
+/* As linhas são os próprios documentos: Fixar e Substituir mudam o objeto da lista. */
+const linhas = computed(() => props.docs as unknown as Record<string, unknown>[])
+const doc = (row: unknown) => row as ArquivoDeReferencia
+const selecao = computed({
+  get: () => selecionados.value as unknown as Record<string, unknown>[],
+  set: (v: Record<string, unknown>[]) => { selecionados.value = v as unknown as ArquivoDeReferencia[] },
+})
+/* Documento que saiu da lista sai da seleção. */
+watch(() => props.docs, (d) => { selecionados.value = selecionados.value.filter(x => d.includes(x)) })
+
+/* ───────────── Ações ───────────── */
 
 function fixar(d: ArquivoDeReferencia) {
   d.fixado = !d.fixado
@@ -79,64 +120,66 @@ const detalhe = (d: ArquivoDeReferencia) => `${d.tipo === 'texto' ? k.value.tipo
 
 <template>
   <input ref="seletor" type="file" class="hidden" accept=".pdf,.docx,.xlsx,.txt,.md" @change="aoEscolher">
-  <div class="overflow-x-auto rounded-lg border border-default">
-    <table class="w-full text-sm">
-      <thead class="bg-elevated/50 text-left text-xs text-muted">
-        <tr>
-          <th class="px-3 py-2 font-medium">{{ k.colunas.nome }}</th>
-          <th class="px-3 py-2 font-medium">{{ k.colunas.tamanho }}</th>
-          <th class="px-3 py-2 font-medium">{{ k.colunas.leitura }}</th>
-          <template v-if="!compacta">
-            <th class="px-3 py-2 font-medium">{{ k.colunas.enviado }}</th>
-            <th class="px-3 py-2 font-medium">{{ k.colunas.por }}</th>
-            <th class="w-12 px-3 py-2"><span class="sr-only">{{ k.colunas.acoes }}</span></th>
-          </template>
-        </tr>
-      </thead>
-      <TransitionGroup tag="tbody" class="divide-y divide-default" enter-active-class="transition duration-300" enter-from-class="opacity-0 bg-primary/10" leave-active-class="transition duration-200" leave-to-class="opacity-0">
-        <tr v-for="d in docs" :key="d.id">
-          <td class="px-3 py-2.5">
-            <div class="flex items-center gap-2">
-              <UIcon :name="iconeDoDocumento(d.tipo).icone" class="size-5 shrink-0" :class="iconeDoDocumento(d.tipo).cor" />
-              <div class="min-w-0">
-                <p class="truncate font-medium text-highlighted">{{ d.nome }}</p>
-                <p class="text-xs text-muted">{{ detalhe(d) }}</p>
-              </div>
-            </div>
-          </td>
-          <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{{ k.tamanhoArquivo(d.tamanho) }}</td>
-          <td class="whitespace-nowrap px-3 py-2.5">
-            <UBadge v-if="compacta" :label="d.fixado ? k.leituraFixado : k.leituraAuto" :icon="d.fixado ? 'i-lucide-pin' : undefined" :color="d.fixado ? 'primary' : 'neutral'" variant="soft" size="sm" />
-            <UButton
-              v-else
-              :label="d.fixado ? k.fixado : k.fixar"
-              :icon="d.fixado ? 'i-lucide-pin' : 'i-lucide-pin-off'"
-              :color="d.fixado ? 'primary' : 'neutral'"
-              :variant="d.fixado ? 'soft' : 'outline'"
-              size="xs"
-              :aria-pressed="d.fixado"
-              :aria-label="`${d.fixado ? k.desafixar : k.fixar}: ${d.nome}`"
-              @click="fixar(d)"
-            />
-          </td>
-          <template v-if="!compacta">
-            <td class="whitespace-nowrap px-3 py-2.5 text-muted">{{ formatarData(d.enviadoEm, idioma) }}</td>
-            <td class="px-3 py-2.5">
-              <span class="flex items-center gap-1.5">
-                <UAvatar :text="pessoaPorId(d.enviadoPor).iniciais" size="2xs" />
-                <span class="truncate text-muted">{{ pessoaPorId(d.enviadoPor).nome }}</span>
-              </span>
-            </td>
-            <td class="px-3 py-2.5 text-right">
-              <UDropdownMenu :items="acoes(d)" :content="{ align: 'end' }">
-                <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" :aria-label="k.colunas.acoes" />
-              </UDropdownMenu>
-            </td>
-          </template>
-        </tr>
-      </TransitionGroup>
-    </table>
-  </div>
+  <EnTable
+    v-model:selected="selecao"
+    :columns="colunas"
+    :rows="linhas"
+    :locale="idioma"
+    :column-sizing="larguras"
+    :selectable="!compacta"
+  >
+    <template #cell-acoes="{ row }">
+      <UDropdownMenu :items="acoes(doc(row))" :content="{ align: 'start' }">
+        <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" :aria-label="`${k.colunas.acoes}: ${doc(row).nome}`" />
+      </UDropdownMenu>
+    </template>
+    <template #cell-nome="{ row }">
+      <span class="flex min-w-0 items-center gap-2 py-0.5">
+        <UIcon :name="iconeDoDocumento(doc(row).tipo).icone" class="size-5 shrink-0" :class="iconeDoDocumento(doc(row).tipo).cor" />
+        <span class="min-w-0">
+          <span class="block truncate font-medium text-highlighted">{{ doc(row).nome }}</span>
+          <span class="block text-xs text-muted">{{ detalhe(doc(row)) }}</span>
+        </span>
+      </span>
+    </template>
+    <template #cell-tamanho="{ row }">
+      <span class="whitespace-nowrap tabular-nums text-muted">{{ k.tamanhoArquivo(doc(row).tamanho) }}</span>
+    </template>
+    <template #cell-leitura="{ row }">
+      <UTooltip :text="k.fixadoAjuda" :content="{ side: 'top' }">
+        <UBadge
+          v-if="compacta"
+          :label="doc(row).fixado ? k.leituraFixado : k.leituraAuto"
+          :icon="doc(row).fixado ? 'i-lucide-pin' : undefined"
+          :color="doc(row).fixado ? 'primary' : 'neutral'"
+          variant="soft"
+          size="sm"
+        />
+        <UButton
+          v-else
+          :label="doc(row).fixado ? k.fixado : k.fixar"
+          :icon="doc(row).fixado ? 'i-lucide-pin' : 'i-lucide-pin-off'"
+          :color="doc(row).fixado ? 'primary' : 'neutral'"
+          :variant="doc(row).fixado ? 'soft' : 'outline'"
+          size="xs"
+          :aria-pressed="doc(row).fixado"
+          :aria-label="`${doc(row).fixado ? k.desafixar : k.fixar}: ${doc(row).nome}`"
+          @click="fixar(doc(row))"
+        />
+      </UTooltip>
+    </template>
+    <template #cell-enviado="{ row }">
+      <span class="whitespace-nowrap text-muted">{{ formatarData(doc(row).enviadoEm, idioma) }}</span>
+    </template>
+    <template #cell-por="{ row }">
+      <span class="flex min-w-0 items-center gap-1.5">
+        <UAvatar :text="pessoaPorId(doc(row).enviadoPor).iniciais" size="2xs" />
+        <span class="truncate text-muted">{{ pessoaPorId(doc(row).enviadoPor).nome }}</span>
+      </span>
+    </template>
+  </EnTable>
+  <BaseDaTabela v-if="!compacta" :t="t" :total="docs.length" :embutida="embutida" />
+
   <UModal v-model:open="editorAberto" :title="k.editarTitulo" :ui="{ content: 'max-w-2xl' }">
     <template #body>
       <div class="space-y-4">

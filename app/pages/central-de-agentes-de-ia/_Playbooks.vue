@@ -149,7 +149,6 @@ const acoes = (m: Manual) => m.sistema
       </div>
     </section>
 
-    <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ p.subtitulo }}</p>
     </div>
 
     <EditorDeManual v-model:open="aberto" :t="t" :manual="emEdicao" @salvo="salvo" @duplicar="duplicarEEditar" />

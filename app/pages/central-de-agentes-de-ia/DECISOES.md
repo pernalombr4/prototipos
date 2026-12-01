@@ -43,6 +43,43 @@ Nenhum. Linha do tempo no `UTimeline`, painel no `USlideover`, tabela na `EnTabl
 - O histórico de exemplo existe para "Respostas a ofícios" (7 versões) e "Triagem de chamados" (3); os outros agentes começam na versão 1.
 - As 12 execuções são fixas; o total "1.482 execuções" é texto. "Abrir item" e "Exportar CSV" só mostram um aviso.
 
+### Correções da redatora na mesma rodada (2026-12-01)
+
+3 mensagens com prints. Trechos literais:
+- Conhecimento: "o botao de açoes ta numa coluna na direita e nao na esquerda. tabela tambem num formato diferente do nosso"; "quantos agentes usam nao interessa informar ali"; "esses helps deveriam ser helps da coluna SE FOREM UTEIS"; "deereia ser um texto informativo no topo da tela, antes do campo de arquivo/texto".
+- Todas as abas: "a tela de agentes nao devria fazer isso tambem? e permitir filtro mesmo assim, exatamente como nos manuais de revisao?"; "vale toda aba ter um "i" com um help ali"; "na aba atividade falta tambem uma caixa de busca à esquerda dos filtros"; "copiar o modelo que existe na tela de itens ou tarefas (tabela de itens ou tarefas). só usar /investigar-codigo".
+- Políticas: "da pra aninhar na vertical (modelos do alibaba abaixo do alibaba escondidos por um chvron)"; "o liberar todos pode ser simplesmente um checkbox no header"; "deveria ser "ferramentas liberadas" e por padrao vem todas selecionadas"; "vale agrupar sob chevrons dentro do mesmo tema de tools"; "o aviso dos cargos e permissoes vale estar num blockquote de uma corzinha especifica"; "talvez essa tela tenha que ser dividida em subabas".
+
+**Fronteira:** muda a tabela de documentos, a barra e a base das tabelas, as abas do topo, a lista de agentes e a aba Políticas. Não muda o cadastro do agente (além da tabela de documentos), o chat nem a casca.
+
+**Prints:** `evidencias/proposta-18` (agentes do workspace e do sistema), `proposta-19` (Execuções com a busca e a base da tabela), `proposta-20` (Conhecimento na tabela do ENSPACE, com 2 selecionados), `proposta-21` (ajuda "i" da aba), `proposta-22` (Políticas, modelos em árvore) e `proposta-23` (Políticas, ferramentas liberadas com busca).
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Tabela de documentos | tabela HTML própria, ⋮ na última coluna | EnTable do SDK com caixa de seleção, Ações primeiro (⋮ vertical) e a base da tabela de itens |
+| Barra do Conhecimento | "4 documentos · 697 KB" e "4 agentes usam este conhecimento" | busca e período; ao marcar linhas, "2 Selecionados" com Remover selecionados, como na tabela de itens |
+| Notas abaixo da tabela | 3 linhas (para todos os agentes, leitura, fixado) | o "para todos os agentes" virou aviso azul no topo, antes do envio; "Fixado" virou a dica do botão Fixar; a nota da leitura saiu |
+| Base das tabelas | só o rodapé da EnTable, sem contador | cópia do paginador da tabela de itens: "Mostrando 1 a 12 de 12 resultados", itens por página e páginas (Conhecimento, documentos do agente, Execuções) |
+| Barra das Execuções | filtros e "1.482 execuções nos últimos 30 dias" | busca à esquerda, período e os filtros; o total sai (a base conta) |
+| Nota das Execuções | texto abaixo da tabela | virou a ajuda da aba |
+| Abas do topo | sem explicação | "i" em cada aba, com popover ao passar o mouse; as notas soltas de Manuais e o subtítulo de Políticas viraram essa ajuda |
+| Agentes | 1 grade com os 2 tipos misturados | "Do workspace (5)" e "Do sistema (3)", como nos Manuais; busca, origem e ordem continuam |
+| Quem gerencia (Políticas) | faixa com chips de borda, que pareciam clicáveis | banner azul com quem tem a permissão em texto e o botão Abrir Cargos e permissões |
+| Políticas | 4 faixas empilhadas com divisórias | 3 sub-abas: Modelos, Ferramentas e Consumo, com o número de liberados na sub-aba |
+| Modelos liberados | 1 linha por provedor, modelos lado a lado; botão Liberar todos | árvore: provedor fechado num chevron, modelos um abaixo do outro, contexto e custo à direita; caixa do cabeçalho marca todos |
+| Ferramentas | "Ferramentas bloqueadas" num dropdown de 51 | "Ferramentas liberadas", todas marcadas por padrão, em árvore por tema (Itens, Tarefas, Utilitários, Jurídico, Estrutura, Pessoas, Workspaces), com o efeito de cada uma e busca |
+| Regras das ações | dentro da faixa Ações | abaixo da árvore, na sub-aba Ferramentas |
+
+**Como a base da tabela foi copiada:** lida no código do front pela skill investigar-codigo em 2026-12-01: o paginador da tabela de itens e de tarefas, a barra de ferramentas com busca e período, e o bloco de selecionados com a ação em lote. As 3 cópias moram em `_BaseDaTabela.vue`, `_PeriodoDaLista.vue` e `_SelecionadosDaLista.vue`, cada uma com o comentário "nada aqui é proposta". O filtro de período do produto abre um calendário ao lado dos períodos prontos; a cópia traz só os períodos prontos.
+
+**Ajuda de coluna:** a EnTable não tem espaço no cabeçalho para um ícone de ajuda (o cabeçalho é só o rótulo). A única ajuda útil, o que é "Fixado", foi para a dica do botão de cada linha.
+
+**O que veio do protótipo de permissões, e o que não veio:** veio o cabeçalho de grupo com caixa e contador "2/3", a caixa no cabeçalho que marca tudo e as sub-abas. Não veio a matriz de várias ações por linha (Ver, Criar, Editar...), porque aqui cada modelo e cada ferramenta só tem liberado ou não.
+
+**Forma:** a árvore é um componente só, `_ArvoreDeSelecao.vue`, usado por Modelos e Ferramentas. A UTable aninhada do Nuxt UI foi descartada: a seleção em grupo com estado parcial pede a caixa no cabeçalho do grupo, que a árvore própria resolve com UCheckbox e UButton.
+
+**Captura:** os prints 22 e 23 mostram 1 grupo aberto (e, no 23, a busca), porque com mais grupos abertos a página rola e a barra de rolagem dá falso alarme no detector de seta.
+
 ## Rodada 5 · 2026-12-01
 
 - **Pedido (literal):**

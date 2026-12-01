@@ -3,6 +3,10 @@
  * A lista de agentes. Continua em cards, como no produto (regra 15), com o que
  * a pessoa precisa para decidir sem abrir o agente: status, modelo,
  * ferramentas que pedem confirmação, arquivos, dono e uso.
+ *
+ * Rodada 6 (pedido da redatora em 2026-12-01): dividida em "Do workspace" e
+ * "Do sistema", com o número de cada parte, como os Manuais de revisão. A
+ * busca e o filtro de origem continuam e valem para as 2 partes.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
@@ -177,6 +181,9 @@ function usarModelo(id: string) {
       <UButton :label="t.central.limparBusca" variant="link" @click="busca = ''; filtro = 'todos'" />
     </p>
 
+    <div class="space-y-6">
+    <section v-if="visiveis.length" class="space-y-3">
+      <h2 class="text-sm font-semibold text-highlighted">{{ t.central.doWorkspace }} <span class="font-normal text-muted">({{ visiveis.length }})</span></h2>
     <TransitionGroup
       tag="div"
       class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4"
@@ -241,8 +248,24 @@ function usarModelo(id: string) {
           <span class="min-w-0 flex-1 truncate">{{ pessoaPorId(a.dono).nome }}</span>
         </div>
       </article>
+    </TransitionGroup>
+    </section>
 
-      <!-- Agentes do sistema: não se editam; o menu duplica ou abre no chat -->
+    <!-- Agentes do sistema: não se editam; o menu duplica ou abre no chat -->
+    <section v-if="sistemaVisiveis.length" class="space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-highlighted">{{ t.central.doSistema }} <span class="font-normal text-muted">({{ sistemaVisiveis.length }})</span></h2>
+        <p class="text-xs text-muted">{{ t.central.sistemaAjuda }}</p>
+      </div>
+    <TransitionGroup
+      tag="div"
+      class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4"
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 translate-y-2"
+      leave-active-class="transition duration-150 ease-in absolute"
+      leave-to-class="opacity-0"
+      move-class="transition duration-300"
+    >
       <article
         v-for="s in sistemaVisiveis"
         :key="s.slug"
@@ -265,6 +288,8 @@ function usarModelo(id: string) {
         <p class="mt-auto pt-3 text-xs text-dimmed">{{ t.central.sistemaSoLeitura }}</p>
       </article>
     </TransitionGroup>
+    </section>
+    </div>
 
     <UModal
       :open="!!excluindo"

@@ -17,6 +17,7 @@
 import type { Textos } from './textos'
 import TabelaDeDocumentos from './_TabelaDeDocumentos.vue'
 import NovoDocumento from './_NovoDocumento.vue'
+import SelecionadosDaLista from './_SelecionadosDaLista.vue'
 import { arquivoGrande, type Agente, type ArquivoDeReferencia } from './mocks'
 import { modeloPorId } from './catalogo'
 import { conhecimentoDoAgente, fixadosCabemNo, useArquivos, useTela } from './estado'
@@ -37,6 +38,14 @@ function remover(id: string) {
   const d = arquivos.value.find(x => x.id === id)!
   props.a.arquivos = props.a.arquivos.filter(x => x !== id)
   toast.add({ title: k.value.removido(d.nome), icon: 'i-lucide-trash-2', color: 'neutral' })
+}
+const selecionados = ref<ArquivoDeReferencia[]>([])
+function removerSelecionados() {
+  const n = selecionados.value.length
+  const ids = selecionados.value.map(d => d.id)
+  props.a.arquivos = props.a.arquivos.filter(x => !ids.includes(x))
+  selecionados.value = []
+  toast.add({ title: k.value.removidos(n), icon: 'i-lucide-trash-2', color: 'neutral' })
 }
 /* Tira dos permitidos os modelos que não comportam os fixados (o padrão fica). */
 function tirarModelos() {
@@ -99,14 +108,16 @@ function abrirDoWorkspace() {
 
     <!-- Deste agente -->
     <section class="space-y-3">
-      <div>
-        <h4 class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-bot" class="size-4 text-muted" />{{ k.agenteTitulo }}</h4>
-        <p class="mt-0.5 max-w-2xl text-sm text-muted">{{ k.agenteTexto }}</p>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4 class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-bot" class="size-4 text-muted" />{{ k.agenteTitulo }}</h4>
+          <p class="mt-0.5 max-w-2xl text-sm text-muted">{{ k.agenteTexto }}</p>
+        </div>
+        <SelecionadosDaLista v-if="selecionados.length" :t="t" :n="selecionados.length" @remover="removerSelecionados" />
       </div>
       <NovoDocumento :t="t" escopo="agente" :exemplo="arquivoGrande" @criado="criado" />
-      <TabelaDeDocumentos v-if="saber.doAgente.length" :t="t" :docs="saber.doAgente" @remover="remover" />
+      <TabelaDeDocumentos v-if="saber.doAgente.length" v-model:selecionados="selecionados" :t="t" :docs="saber.doAgente" embutida @remover="remover" />
       <p v-else class="rounded-lg bg-elevated/50 px-4 py-6 text-center text-sm text-muted">{{ k.vazio }}</p>
-      <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-pin" class="mt-0.5 size-3.5 shrink-0" />{{ k.fixadoAjuda }}</p>
     </section>
   </div>
 </template>

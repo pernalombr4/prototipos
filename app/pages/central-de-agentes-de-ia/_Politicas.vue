@@ -4,14 +4,22 @@
  * restringir mais, nunca liberar além (PESQUISA: Notion "Models Custom Agents
  * can use", Copilot Studio, Claude, ServiceNow).
  *
- * Rodada 5: cada assunto é uma faixa com o título à esquerda e os controles à
- * direita, no padrão de configurações do Nuxt UI (UFormField horizontal).
- * "Quem cria agentes" sai daqui: é a permissão de cargo "Gerenciar agentes"
- * (`ai::agents`), que o develop já tem. A faixa mostra quem tem e leva aos cargos.
- * O salvar fica no topo e só aparece quando algo mudou, como em Cargos.
+ * Rodada 5: "Quem cria agentes" sai daqui: é a permissão de cargo "Gerenciar
+ * agentes" (`ai::agents`), que o develop já tem. A tela mostra quem tem e leva
+ * aos cargos. O salvar fica no topo e só aparece quando algo mudou, como em
+ * Cargos.
+ *
+ * Rodada 6 (pedido da redatora em 2026-12-01): quem gerencia vira um banner
+ * colorido (antes parecia uma parte clicável da tela); o resto vai para 3
+ * sub-abas, Modelos, Ferramentas e Consumo, no lugar das faixas empilhadas com
+ * divisórias. Modelos e Ferramentas usam a mesma árvore (_ArvoreDeSelecao.vue):
+ * grupo fechado num chevron e a caixa do cabeçalho marca todos. Ferramentas
+ * passam de "bloqueadas" num dropdown para "liberadas", todas marcadas por
+ * padrão e agrupadas por tema.
  */
 import type { Textos } from './textos'
-import { modelos, ferramentas, nomeDoProvedor, iconeDoProvedor, provedoresEmOrdem } from './catalogo'
+import { corDoEfeito, ferramentaPorSlug, ferramentas, grupos, iconeDoEfeito, iconeDoProvedor, modeloPorId, modelos, nomeDoProvedor, provedoresEmOrdem, type Grupo } from './catalogo'
+import ArvoreDeSelecao, { type GrupoDaArvore } from './_ArvoreDeSelecao.vue'
 import { cargosQueGerenciamAgentes } from './mocks'
 import { espera, usePoliticas } from './estado'
 
@@ -35,53 +43,80 @@ async function salvar() {
   toast.add({ title: p.value.salvo, icon: 'i-lucide-shield-check', color: 'success' })
 }
 
-/* Modelos, um provedor por linha. */
-const porProvedor = computed(() => provedoresEmOrdem.map((pr) => {
-  const itens = modelos.filter(m => m.provider === pr)
-  const ligados = itens.filter(m => politicas.value.modelos.includes(m.id)).length
-  const estado: boolean | 'indeterminate' = ligados === itens.length ? true : ligados === 0 ? false : 'indeterminate'
-  return { pr, itens, estado }
-}))
-const liberados = computed(() => modelos.filter(m => politicas.value.modelos.includes(m.id)).length)
-function alternarModelo(id: string, v: boolean) {
-  politicas.value.modelos = v ? [...politicas.value.modelos, id] : politicas.value.modelos.filter(x => x !== id)
-}
-function alternarProvedor(itens: typeof modelos, ligar: boolean) {
-  const ids = itens.map(m => m.id)
-  const fora = politicas.value.modelos.filter(x => !ids.includes(x))
-  politicas.value.modelos = ligar ? [...fora, ...ids] : fora
-}
-function liberarTodos() {
-  politicas.value.modelos = modelos.map(m => m.id)
-}
+/* ───────────── Modelos: o provedor é o grupo, fechado num chevron ───────────── */
 
-/* Ações dos agentes. */
-const escritas = ferramentas.filter(f => f.efeito !== 'le')
-const itensFerramentas = computed(() => escritas.map(f => ({ value: f.slug, label: props.t.ferramentas.nomes[f.slug] ?? f.slug })))
+const gruposDeModelos = computed<GrupoDaArvore[]>(() => provedoresEmOrdem.map(pr => ({
+  chave: pr,
+  rotulo: nomeDoProvedor[pr],
+  icone: iconeDoProvedor[pr],
+  itens: modelos.filter(m => m.provider === pr).map(m => ({ id: m.id, rotulo: m.name })),
+})))
+const modelosLiberados = computed({
+  get: () => politicas.value.modelos,
+  set: (v: string[]) => { politicas.value.modelos = v },
+})
+
+/* ───────────── Ferramentas: liberadas, todas por padrão ───────────── */
+
+/* O estado guarda as bloqueadas, que é o que o cadastro do agente lê. */
+const iconeDoGrupo: Record<Grupo, string> = {
+  itens: 'i-lucide-file-text',
+  tarefas: 'i-lucide-list-checks',
+  utilitarios: 'i-lucide-wrench',
+  juridico: 'i-lucide-scale',
+  estrutura: 'i-lucide-blocks',
+  pessoas: 'i-lucide-users',
+  workspaces: 'i-lucide-building-2',
+}
+const buscaFerramenta = ref('')
+const gruposDeFerramentas = computed<GrupoDaArvore[]>(() => grupos.map(g => ({
+  chave: g,
+  rotulo: props.t.ferramentas.grupos[g] ?? g,
+  icone: iconeDoGrupo[g],
+  itens: ferramentas.filter(x => x.grupo === g).map(x => ({
+    id: x.slug,
+    rotulo: props.t.ferramentas.nomes[x.slug] ?? x.slug,
+    ajuda: props.t.ferramentas.descricoes[x.slug],
+  })),
+})))
+const ferramentasLiberadas = computed({
+  get: () => ferramentas.map(x => x.slug).filter(s => !politicas.value.bloqueadas.includes(s)),
+  set: (v: string[]) => { politicas.value.bloqueadas = ferramentas.map(x => x.slug).filter(s => !v.includes(s)) },
+})
+const efeitoDe = (slug: string) => ferramentaPorSlug(slug).efeito
+
+/* ───────────── Sub-abas: uma coisa por vez ───────────── */
+
+type Subaba = 'modelos' | 'ferramentas' | 'consumo'
+const subaba = ref<Subaba>('modelos')
+const subabas = computed(() => [
+  { value: 'modelos', label: p.value.abas.modelos, icon: 'i-lucide-cpu', badge: { label: `${modelosLiberados.value.length}/${modelos.length}`, color: 'neutral' as const, variant: 'subtle' as const } },
+  { value: 'ferramentas', label: p.value.abas.ferramentas, icon: 'i-lucide-wrench', badge: { label: `${ferramentasLiberadas.value.length}/${ferramentas.length}`, color: 'neutral' as const, variant: 'subtle' as const } },
+  { value: 'consumo', label: p.value.abas.consumo, icon: 'i-lucide-coins' },
+])
+
+/* ───────────── Consumo ───────────── */
 
 const limite = computed({
   get: () => politicas.value.limite ?? undefined,
   set: (v: number | undefined) => { politicas.value.limite = v ?? null },
 })
 
-/* A mesma linha de campo nas faixas de Ações e Consumo. */
+/* A mesma linha de campo nas regras das ações e no consumo. */
 const campoEmLinha = {
   root: 'flex-col gap-x-10 gap-y-2 px-4 py-4 sm:flex-row sm:items-center',
   wrapper: 'min-w-0 flex-1',
   description: 'mt-0.5 text-xs',
   container: 'w-full shrink-0 sm:w-[26rem]',
 }
-const entrada = (i: number) => ({ animationDelay: `${i * 50}ms` })
+const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-lucide-external-link', color: 'info' as const, variant: 'outline' as const, size: 'sm' as const, to: '/permissoes-de-cargos', target: '_blank' }])
 </script>
 
 <template>
   <div class="pb-10 pt-5">
     <!-- Título e salvar: o botão só aparece quando há alteração -->
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 class="text-base font-semibold text-highlighted">{{ p.titulo }}</h1>
-        <p class="mt-0.5 text-sm text-muted">{{ p.subtitulo }}</p>
-      </div>
+      <h1 class="text-base font-semibold text-highlighted">{{ p.titulo }}</h1>
       <Transition
         mode="out-in"
         enter-active-class="transition duration-200 ease-out"
@@ -102,86 +137,118 @@ const entrada = (i: number) => ({ animationDelay: `${i * 50}ms` })
       </Transition>
     </div>
 
-    <div class="mt-6 divide-y divide-default">
-      <!-- Quem cria e edita: a permissão de cargo -->
-      <section class="grid gap-x-12 gap-y-3 pb-7 lg:grid-cols-[17rem_minmax(0,1fr)] animate-[entrada_300ms_ease-out_both]" :style="entrada(0)">
-        <div>
-          <h2 class="text-sm font-semibold text-highlighted">{{ p.acesso }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ p.acessoAjuda }}</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-default px-2.5 py-1.5 text-sm">
-            <UIcon name="i-lucide-crown" class="size-4 text-primary" />
-            <span class="font-medium text-highlighted">{{ p.owner }}</span>
-            <span class="text-xs text-dimmed">{{ p.sempre }}</span>
-          </span>
-          <span v-for="c in cargosQueGerenciamAgentes" :key="c.nome" class="inline-flex items-center gap-1.5 rounded-md border border-default px-2.5 py-1.5 text-sm">
-            <UIcon name="i-lucide-users" class="size-4 text-muted" />
-            <span class="font-medium text-highlighted">{{ c.nome }}</span>
-            <span class="text-xs text-dimmed">{{ p.pessoas(c.pessoas) }}</span>
-          </span>
-          <UButton :label="p.abrirCargos" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" to="/permissoes-de-cargos" target="_blank" class="ml-auto" />
-        </div>
-      </section>
+    <!-- Quem cria e edita: banner informativo, não uma faixa da tela -->
+    <UAlert
+      color="info"
+      variant="subtle"
+      icon="i-lucide-key-round"
+      :title="p.acesso"
+      orientation="horizontal"
+      :actions="acaoDosCargos"
+      class="mt-4 animate-[entrada_300ms_ease-out_both]"
+    >
+      <template #description>
+        <p>{{ p.acessoAjuda }}</p>
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <span class="font-medium">{{ p.hojeTem }}</span>
+          <span class="inline-flex items-center gap-1"><UIcon name="i-lucide-crown" class="size-3.5" />{{ p.owner }} ({{ p.sempre }})</span>
+          <span v-for="c in cargosQueGerenciamAgentes" :key="c.nome" class="inline-flex items-center gap-1"><UIcon name="i-lucide-users" class="size-3.5" />{{ c.nome }} ({{ p.pessoas(c.pessoas) }})</span>
+        </p>
+      </template>
+    </UAlert>
 
-      <!-- Modelos: um provedor por linha, com a caixa do provedor inteiro -->
-      <section class="grid gap-x-12 gap-y-3 py-7 lg:grid-cols-[17rem_minmax(0,1fr)] animate-[entrada_300ms_ease-out_both]" :style="entrada(1)">
+    <UTabs v-model="subaba" :items="subabas" :content="false" variant="pill" color="neutral" size="sm" class="mt-6 w-fit" />
+
+    <Transition
+      mode="out-in"
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="opacity-0 translate-y-1"
+      leave-active-class="transition duration-100 ease-in"
+      leave-to-class="opacity-0"
+    >
+      <!-- Modelos -->
+      <section v-if="subaba === 'modelos'" key="modelos" class="mt-5 space-y-3">
         <div>
           <h2 class="text-sm font-semibold text-highlighted">{{ p.modelos }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ p.modelosAjuda }}</p>
-          <p class="mt-3 text-xs font-medium tabular-nums text-highlighted">{{ p.modelosContagem(liberados, modelos.length) }}</p>
-          <UButton v-if="liberados < modelos.length" :label="p.liberarTodos" icon="i-lucide-check-check" color="neutral" variant="outline" size="xs" class="mt-2" @click="liberarTodos" />
+          <p class="mt-0.5 text-sm text-muted">
+            {{ p.modelosAjuda }}
+            <span class="tabular-nums text-highlighted">{{ p.modelosContagem(modelosLiberados.length, modelos.length) }}</span>
+          </p>
         </div>
-        <div class="divide-y divide-default rounded-lg border border-default">
-          <div v-for="g in porProvedor" :key="g.pr" class="grid items-center gap-x-6 gap-y-2 px-4 py-2.5 transition-colors hover:bg-elevated/40 sm:grid-cols-[11rem_minmax(0,1fr)]">
-            <UCheckbox
-              :model-value="g.estado"
-              :aria-label="p.todosDe(nomeDoProvedor[g.pr])"
-              :ui="{ label: 'flex items-center gap-1.5 font-medium text-highlighted' }"
-              @update:model-value="(v) => alternarProvedor(g.itens, v === true)"
-            >
-              <template #label>
-                <UIcon :name="iconeDoProvedor[g.pr]" class="size-3.5 text-muted" />{{ nomeDoProvedor[g.pr] }}
-              </template>
-            </UCheckbox>
-            <div class="flex flex-wrap gap-x-5 gap-y-1.5">
-              <UCheckbox
-                v-for="m in g.itens"
-                :key="m.id"
-                :model-value="politicas.modelos.includes(m.id)"
-                :label="m.name"
-                :ui="{ label: 'font-normal text-default' }"
-                @update:model-value="(v) => alternarModelo(m.id, !!v)"
-              />
+        <ArvoreDeSelecao
+          v-model="modelosLiberados"
+          :grupos="gruposDeModelos"
+          :coluna-nome="p.colunaModelo"
+          :coluna-detalhe="p.colunaContexto"
+          :rotulo-todos="p.selecionarTodos"
+          :rotulo-abrir="p.abrirGrupo"
+        >
+          <template #detalhe="{ item }">
+            <span class="text-xs tabular-nums text-muted">{{ p.contexto(modeloPorId(item.id)!.contexto) }}</span>
+            <span class="w-10 text-right font-mono text-xs" :aria-label="p.custo(modeloPorId(item.id)!.custo)">
+              <span class="text-toned">{{ '$'.repeat(modeloPorId(item.id)!.custo) }}</span><span class="text-dimmed">{{ '$'.repeat(4 - modeloPorId(item.id)!.custo) }}</span>
+            </span>
+          </template>
+        </ArvoreDeSelecao>
+      </section>
+
+      <!-- Ferramentas -->
+      <section v-else-if="subaba === 'ferramentas'" key="ferramentas" class="mt-5 space-y-8">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-highlighted">{{ p.ferramentas }}</h2>
+              <p class="mt-0.5 text-sm text-muted">
+                {{ p.ferramentasAjuda }}
+                <span class="tabular-nums text-highlighted">{{ p.ferramentasContagem(ferramentasLiberadas.length, ferramentas.length) }}</span>
+              </p>
             </div>
+            <UInput v-model="buscaFerramenta" icon="i-lucide-search" :placeholder="p.buscarFerramenta" size="sm" variant="soft" class="w-56" :aria-label="p.buscarFerramenta" />
+          </div>
+          <ArvoreDeSelecao
+            v-model="ferramentasLiberadas"
+            :grupos="gruposDeFerramentas"
+            :busca="buscaFerramenta"
+            :vazio="p.nenhumaFerramenta"
+            :coluna-nome="p.colunaFerramenta"
+            :coluna-detalhe="p.colunaEfeito"
+            :rotulo-todos="p.selecionarTodos"
+            :rotulo-abrir="p.abrirGrupo"
+          >
+            <template #detalhe="{ item }">
+              <UBadge
+                :label="t.ferramentas.efeitos[efeitoDe(item.id)]"
+                :icon="iconeDoEfeito[efeitoDe(item.id)]"
+                :color="corDoEfeito[efeitoDe(item.id)]"
+                variant="subtle"
+                size="sm"
+                class="whitespace-nowrap"
+              />
+            </template>
+          </ArvoreDeSelecao>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold text-highlighted">{{ p.regras }}</h2>
+            <p class="mt-0.5 text-sm text-muted">{{ p.regrasAjuda }}</p>
+          </div>
+          <div class="divide-y divide-default rounded-lg border border-default">
+            <UFormField :label="p.confirmacaoObrigatoria" :description="p.confirmacaoObrigatoriaAjuda" orientation="horizontal" :ui="{ ...campoEmLinha, container: 'shrink-0 sm:w-[26rem] flex sm:justify-end' }">
+              <USwitch v-model="politicas.confirmacaoObrigatoria" :aria-label="p.confirmacaoObrigatoria" />
+            </UFormField>
+            <UFormField :label="p.dominios" :description="p.dominiosAjuda" orientation="horizontal" :ui="campoEmLinha">
+              <UInputTags v-model="politicas.dominios" :placeholder="p.dominiosPlaceholder" icon="i-lucide-at-sign" class="w-full" />
+            </UFormField>
           </div>
         </div>
       </section>
 
-      <!-- Ações dos agentes -->
-      <section class="grid gap-x-12 gap-y-3 py-7 lg:grid-cols-[17rem_minmax(0,1fr)] animate-[entrada_300ms_ease-out_both]" :style="entrada(2)">
-        <div>
-          <h2 class="text-sm font-semibold text-highlighted">{{ p.acoes }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ p.acoesAjuda }}</p>
-        </div>
-        <div class="divide-y divide-default rounded-lg border border-default">
-          <UFormField :label="p.ferramentas" :description="p.ferramentasAjuda" orientation="horizontal" :ui="campoEmLinha">
-            <USelectMenu v-model="politicas.bloqueadas" :items="itensFerramentas" value-key="value" multiple :placeholder="p.ferramentasPlaceholder" icon="i-lucide-shield-off" class="w-full" />
-          </UFormField>
-          <UFormField :label="p.confirmacaoObrigatoria" :description="p.confirmacaoObrigatoriaAjuda" orientation="horizontal" :ui="{ ...campoEmLinha, container: 'shrink-0 sm:w-[26rem] flex sm:justify-end' }">
-            <USwitch v-model="politicas.confirmacaoObrigatoria" :aria-label="p.confirmacaoObrigatoria" />
-          </UFormField>
-          <UFormField :label="p.dominios" :description="p.dominiosAjuda" orientation="horizontal" :ui="campoEmLinha">
-            <UInputTags v-model="politicas.dominios" :placeholder="p.dominiosPlaceholder" icon="i-lucide-at-sign" class="w-full" />
-          </UFormField>
-        </div>
-      </section>
-
       <!-- Consumo -->
-      <section class="grid gap-x-12 gap-y-3 pt-7 lg:grid-cols-[17rem_minmax(0,1fr)] animate-[entrada_300ms_ease-out_both]" :style="entrada(3)">
+      <section v-else key="consumo" class="mt-5 space-y-3">
         <div>
           <h2 class="text-sm font-semibold text-highlighted">{{ p.consumo }}</h2>
-          <p class="mt-1 text-sm text-muted">{{ p.consumoAjuda }}</p>
+          <p class="mt-0.5 text-sm text-muted">{{ p.consumoAjuda }}</p>
         </div>
         <div class="rounded-lg border border-default">
           <UFormField :label="p.limite" :description="p.limiteAjuda" orientation="horizontal" :ui="campoEmLinha">
@@ -192,6 +259,6 @@ const entrada = (i: number) => ({ animationDelay: `${i * 50}ms` })
           </UFormField>
         </div>
       </section>
-    </div>
+    </Transition>
   </div>
 </template>

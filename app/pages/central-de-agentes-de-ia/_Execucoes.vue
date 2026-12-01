@@ -7,14 +7,21 @@
  * duração e créditos. Clicar na linha abre o resumo das ações, sem entrada e
  * saída técnicas (decisão da redatora em 2026-12-01). Lista na EnTable do SDK,
  * com a coluna Ações primeiro, como nas outras tabelas do ENSPACE.
+ *
+ * Correção da redatora em 2026-12-01: a barra e a base seguem a tabela de
+ * itens do develop. Busca à esquerda dos filtros, filtro de período, e a base
+ * (_BaseDaTabela.vue) conta os registros; a barra perde o total e a tabela
+ * perde a nota de baixo (o texto virou a ajuda da aba).
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
+import BaseDaTabela from './_BaseDaTabela.vue'
+import PeriodoDaLista from './_PeriodoDaLista.vue'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
 import { execucoes, pessoaPorId, type EstadoDaExecucao, type Execucao, type OrigemDaExecucao, type ResultadoDaAcao } from './mocks'
 import { ferramentaPorSlug, iconeDoEfeito, modeloPorId } from './catalogo'
-import { useAgentes, useTela } from './estado'
+import { noPeriodo, useAgentes, useTela, type Periodo } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
@@ -32,15 +39,27 @@ const corDoResultado: Record<ResultadoDaAcao, 'success' | 'warning' | 'neutral' 
 const filtroAgente = ref(tela.value.filtroExecucoes ?? 'todos')
 const filtroOrigem = ref<OrigemDaExecucao | 'todos'>('todos')
 const filtroEstado = ref<EstadoDaExecucao | 'todos'>('todos')
+const busca = ref('')
+const periodo = ref<Periodo>('todo')
+const pagina = ref(1)
+const porPagina = ref(25)
 onMounted(() => { tela.value.filtroExecucoes = null })
 
 const opcoesAgente = computed(() => [{ value: 'todos', label: ex.value.filtroAgente }, ...agentes.value.map(a => ({ value: a.slug, label: a.name }))])
 const opcoesOrigem = computed(() => [{ value: 'todos', label: ex.value.filtroOrigem }, ...(['chat', 'spaceflow', 'teste'] as const).map(k => ({ value: k, label: ex.value.origens[k]!, icon: iconeDaOrigem[k] }))])
 const opcoesEstado = computed(() => [{ value: 'todos', label: ex.value.filtroEstado }, ...(['concluida', 'aguardando', 'cancelada', 'erro'] as const).map(k => ({ value: k, label: ex.value.estados[k]! }))])
 
-const visiveis = computed(() => execucoes.filter(x => (filtroAgente.value === 'todos' || x.agente === filtroAgente.value)
-  && (filtroOrigem.value === 'todos' || x.origem === filtroOrigem.value)
-  && (filtroEstado.value === 'todos' || x.estado === filtroEstado.value)))
+const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const visiveis = computed(() => {
+  const q = normal(busca.value.trim())
+  return execucoes.filter(x => (filtroAgente.value === 'todos' || x.agente === filtroAgente.value)
+    && (filtroOrigem.value === 'todos' || x.origem === filtroOrigem.value)
+    && (filtroEstado.value === 'todos' || x.estado === filtroEstado.value)
+    && noPeriodo(x.inicio, periodo.value)
+    && (!q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q)))
+})
+watch([busca, periodo, filtroAgente, filtroOrigem, filtroEstado, porPagina], () => { pagina.value = 1 })
+const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
 
 /* ───────────── Tabela ───────────── */
 
@@ -57,7 +76,7 @@ const colunas = computed<EnTableColumn[]>(() => [
 ])
 /* Larguras fixas: a EnTable divide por igual sem elas, e a coluna Ações ficava tão larga quanto Agente. */
 const larguras = { acoes: 64, inicio: 120, agente: 270, origem: 230, item: 100, resumo: 190, estado: 190, duracao: 100, creditos: 90 }
-const linhas = computed(() => visiveis.value.map(x => ({ ...x })) as unknown as Record<string, unknown>[])
+const linhas = computed(() => daPagina.value.map(x => ({ ...x })) as unknown as Record<string, unknown>[])
 const comoExecucao = (row: unknown) => row as Execucao
 const abrirLinha = (row: unknown) => { tela.value.execucaoAberta = comoExecucao(row).id }
 
@@ -130,18 +149,23 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
 <template>
   <div>
     <BarraDaLista :rotulo="ex.titulo">
+      <UInput v-model="busca" icon="i-lucide-search" :placeholder="ex.buscar" size="sm" variant="soft" class="w-48" :aria-label="ex.buscar" :ui="{ trailing: 'pe-1' }">
+        <template v-if="busca" #trailing>
+          <UButton icon="i-lucide-circle-x" color="neutral" variant="link" size="xs" :aria-label="t.central.limparBusca" @click="busca = ''" />
+        </template>
+      </UInput>
+      <PeriodoDaLista v-model="periodo" :t="t" />
       <USelect v-model="filtroAgente" :items="opcoesAgente" value-key="value" icon="i-lucide-bot" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.agente" />
       <USelect v-model="filtroOrigem" :items="opcoesOrigem" value-key="value" icon="i-lucide-git-fork" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.origem" />
       <USelect v-model="filtroEstado" :items="opcoesEstado" value-key="value" icon="i-lucide-circle-check" size="sm" variant="ghost" class="text-dimmed" :aria-label="ex.colunas.estado" />
       <template #direita>
-        <span class="px-1.5 text-xs text-dimmed">{{ ex.total(1482) }}</span>
         <UTooltip :text="ex.exportar">
           <UButton icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="ex.exportar" @click="toast.add({ title: ex.exportar, icon: 'i-lucide-download' })" />
         </UTooltip>
       </template>
     </BarraDaLista>
 
-    <div class="space-y-4">
+    <div>
       <EnTable
         :columns="colunas"
         :rows="linhas"
@@ -194,7 +218,7 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
         </template>
       </EnTable>
 
-      <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ ex.nota }}</p>
+      <BaseDaTabela v-model:pagina="pagina" v-model:por-pagina="porPagina" :t="t" :total="visiveis.length" />
     </div>
 
     <!-- Resumo da execução -->

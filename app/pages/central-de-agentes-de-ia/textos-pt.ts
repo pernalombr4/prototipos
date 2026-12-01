@@ -36,6 +36,25 @@ export const pt = {
 
   /* ─────────────── Abas do topo ─────────────── */
   abas: { agentes: 'Agentes', conhecimento: 'Conhecimento', playbooks: 'Manuais de revisão', execucoes: 'Execuções', politicas: 'Políticas' },
+  ajudaDasAbas: {
+    agentes: 'Os agentes que respondem no chat e nos fluxos do Spaceflow. Os do sistema são mantidos pelo ENSPACE; para mudar um deles, duplique e edite a cópia.',
+    conhecimento: 'Documentos de referência dos agentes: políticas, normas, glossário e modelos aprovados. Fixe o que o agente deve ler inteiro em toda conversa.',
+    playbooks: 'Regras e itens de verificação que o agente Revisor segue ao revisar um documento. O agente oferece o manual no chat, e a pessoa escolhe.',
+    execucoes: 'Cada pedido feito a um agente, no chat, num fluxo do Spaceflow ou no teste do cadastro. Clique na linha para ver as ações, quem confirmou e os créditos gastos.',
+    politicas: 'Limites que valem para todos os agentes do workspace. O agente pode restringir mais, nunca liberar além.',
+    rotulo: (aba: string) => `Sobre ${aba}`,
+  },
+  /* A base das tabelas do ENSPACE (cópia do develop, nada aqui é proposta) */
+  tabela: {
+    mostrando: (a: number, b: number, n: number) => `Mostrando ${a} a ${b} de ${num(n)} resultados`,
+    nenhum: 'Nenhum resultado encontrado',
+    porPagina: (n: number) => `${n} por página`,
+    rotuloPorPagina: 'Itens por página',
+    selecionados: (n: number) => `${n} ${plural(n, 'Selecionado', 'Selecionados')}`,
+    periodo: { todo: 'Todo o período', d7: 'Últimos 7 dias', d14: 'Últimos 14 dias', d30: 'Últimos 30 dias', m3: 'Últimos 3 meses', m6: 'Últimos 6 meses', ano: 'Último ano' },
+    removerSelecionados: 'Remover selecionados',
+    rotuloPeriodo: 'Período',
+  },
 
   /* ─────────────── Central ─────────────── */
   central: {
@@ -48,6 +67,9 @@ export const pt = {
     ordens: { recentes: 'Editados por último', uso: 'Mais usados', nome: 'Nome' },
     status: { active: 'Ativo', inactive: 'Inativo' },
     sistema: 'Sistema',
+    doWorkspace: 'Do workspace',
+    doSistema: 'Do sistema',
+    sistemaAjuda: 'Mantidos pelo ENSPACE. Para mudar, duplique e edite a cópia.',
     tipos: { chat: 'Chat', reviewer: 'Revisor', multi_task: 'Multi-tarefa' },
     pedemConfirmacao: (n: number) => `${n} ${plural(n, 'pede', 'pedem')} confirmação`,
     ferramentas: (n: number) => `${n} ${plural(n, 'ferramenta', 'ferramentas')}`,
@@ -255,6 +277,7 @@ export const pt = {
     editarTitulo: 'Editar texto',
     baixar: 'Baixar',
     remover: 'Remover',
+    removidos: (n: number) => `${n} ${plural(n, 'documento removido', 'documentos removidos')}.`,
     removido: (nome: string) => `"${nome}" removido. Salve o agente para o chat deixar de consultar o documento.`,
     substituido: (nome: string, v: number) => `"${nome}" atualizado para a versão ${v}.`,
     enviado: (nome: string) => `"${nome}" enviado.`,
@@ -265,8 +288,6 @@ export const pt = {
     titulo: 'Conhecimento do workspace',
     texto: 'Documentos que todos os agentes consultam: políticas, normas, glossário, modelos aprovados. Cada agente pode desligar o uso no próprio cadastro.',
     buscar: 'Buscar documento',
-    usadoPor: (n: number) => `${n} ${plural(n, 'agente usa', 'agentes usam')} este conhecimento`,
-    leitura: 'Até a capacidade de cada agente, tudo é lido inteiro. Acima dela, o agente lê inteiros só os fixados e busca nos outros os trechos de cada pergunta.',
     nenhum: 'Nenhum documento encontrado.',
     vazio: 'O workspace ainda não tem conhecimento. Envie um arquivo ou escreva um texto que todos os agentes devem consultar.',
   },
@@ -548,7 +569,6 @@ export const pt = {
   /* ─────────────── Execuções ─────────────── */
   execucoes: {
     titulo: 'Execuções dos agentes',
-    nota: 'Cada execução reúne o que o agente fez a partir de um pedido: no chat, num fluxo do Spaceflow ou no teste do cadastro.',
     filtroAgente: 'Todos os agentes',
     filtroOrigem: 'Todas as origens',
     filtroEstado: 'Todos os estados',
@@ -560,8 +580,8 @@ export const pt = {
     resumo: (acoes: number, confirmadas: number) => acoes
       ? `${acoes} ${plural(acoes, 'ação', 'ações')}${confirmadas ? `, ${confirmadas} ${plural(confirmadas, 'confirmada', 'confirmadas')}` : ''}`
       : 'Só respondeu',
-    total: (n: number) => `${num(n)} ${plural(n, 'execução', 'execuções')} nos últimos 30 dias`,
     exportar: 'Exportar CSV',
+    buscar: 'Buscar execução...',
     duracao: (s: number) => s < 60 ? `${s.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`,
     creditos: (n: number) => `${num(n)} ${plural(n, 'crédito', 'créditos')}`,
     menu: { ver: 'Ver resumo', versao: (n: number) => `Abrir a versão ${n}`, item: 'Abrir item' },
@@ -585,6 +605,23 @@ export const pt = {
   /* ─────────────── Políticas ─────────────── */
   politicas: {
     titulo: 'Políticas',
+    abas: { modelos: 'Modelos', ferramentas: 'Ferramentas', consumo: 'Consumo' },
+    hojeTem: 'Hoje têm a permissão:',
+    ferramentas: 'Ferramentas liberadas',
+    ferramentasAjuda: 'Desmarcada aqui, a ferramenta não pode ser ligada em nenhum agente. Por padrão, todas vêm liberadas.',
+    ferramentasContagem: (n: number, total: number) => `${n} de ${total} liberadas`,
+    buscarFerramenta: 'Buscar ferramenta...',
+    nenhumaFerramenta: 'Nenhuma ferramenta encontrada.',
+    colunaModelo: 'Modelo',
+    colunaContexto: 'Contexto e custo',
+    colunaFerramenta: 'Ferramenta',
+    colunaEfeito: 'Efeito',
+    selecionarTodos: 'Selecionar todos',
+    abrirGrupo: (grupo: string) => `Mostrar ou ocultar ${grupo}`,
+    contexto: (n: number) => n >= 1000 ? `${n / 1000} mi de tokens` : `${n} mil tokens`,
+    custo: (n: number) => `Custo ${n} de 4`,
+    regras: 'Regras das ações',
+    regrasAjuda: 'Valem para toda ferramenta liberada.',
     subtitulo: 'Limites que valem para todos os agentes do workspace. O agente pode restringir mais, nunca liberar além.',
     acesso: 'Quem cria e edita agentes',
     acessoAjuda: 'Definido nos cargos, pela permissão Gerenciar agentes. O Owner do workspace sempre tem.',
@@ -595,13 +632,9 @@ export const pt = {
     modelos: 'Modelos liberados',
     modelosAjuda: 'O modelo desligado some do cadastro dos agentes e do chat.',
     modelosContagem: (n: number, total: number) => `${n} de ${total} liberados`,
-    liberarTodos: 'Liberar todos',
     todosDe: (provedor: string) => `Todos os modelos ${provedor}`,
     acoes: 'Ações dos agentes',
     acoesAjuda: 'O que os agentes fazem fora da conversa: as ferramentas, a confirmação e o destino dos e-mails.',
-    ferramentas: 'Ferramentas bloqueadas',
-    ferramentasAjuda: 'Bloqueada aqui, a ferramenta não pode ser ligada em nenhum agente.',
-    ferramentasPlaceholder: 'Nenhuma ferramenta bloqueada',
     confirmacaoObrigatoria: 'Confirmação obrigatória',
     confirmacaoObrigatoriaAjuda: 'O que envia, cobra ou muda acessos sempre pede confirmação. O dono do agente não consegue trocar para "Executa direto".',
     dominios: 'Domínios de e-mail permitidos',
