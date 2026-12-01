@@ -616,7 +616,7 @@ export const pt = {
 
   /* ─────────────── Execuções ─────────────── */
   execucoes: {
-    graficos: { porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da tabela.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para filtrar a tabela.`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
+    graficos: { porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da tabela.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para filtrar a tabela.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, do que mais consome ao que menos consome.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'execução', 'execuções')}`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
     rotuloNumeros: 'Resumo das execuções',
     numeros: {
       erros: 'Erros',

@@ -157,25 +157,28 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
       </Transition>
     </div>
 
-    <!-- Quem cria e edita: banner informativo, não uma faixa da tela -->
-    <UAlert
-      color="info"
-      variant="subtle"
-      icon="i-lucide-key-round"
-      :title="p.acesso"
-      orientation="horizontal"
-      :actions="acaoDosCargos"
-      class="mt-4 animate-[entrada_300ms_ease-out_both]"
+    <!--
+      Quem cria e edita: banner informativo, não uma faixa da tela.
+      Bloco próprio no formato do UAlert subtle: o UAlert pinta título e texto
+      com a cor do alerta, e a redatora pediu o azul só no contorno e no ícone,
+      com o texto nas cores de texto do resto da tela (2026-12-01).
+    -->
+    <section
+      class="mt-4 flex animate-[entrada_300ms_ease-out_both] flex-col gap-3 rounded-lg border border-info/25 bg-info/5 px-4 py-3.5 sm:flex-row sm:items-center"
+      :aria-label="p.acesso"
     >
-      <template #description>
-        <p>{{ p.acessoAjuda }}</p>
-        <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span class="font-medium">{{ p.hojeTem }}</span>
-          <span class="inline-flex items-center gap-1"><UIcon name="i-lucide-crown" class="size-3.5" />{{ p.owner }} ({{ p.sempre }})</span>
-          <span v-for="c in cargosQueGerenciamAgentes" :key="c.nome" class="inline-flex items-center gap-1"><UIcon name="i-lucide-users" class="size-3.5" />{{ c.nome }} ({{ p.pessoas(c.pessoas) }})</span>
+      <UIcon name="i-lucide-key-round" class="size-5 shrink-0 text-info sm:self-start sm:mt-0.5" />
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-highlighted">{{ p.acesso }}</p>
+        <p class="mt-0.5 text-sm text-toned">{{ p.acessoAjuda }}</p>
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span>{{ p.hojeTem }}</span>
+          <span class="inline-flex items-center gap-1 text-toned"><UIcon name="i-lucide-crown" class="size-3.5 text-warning" />{{ p.owner }} ({{ p.sempre }})</span>
+          <span v-for="c in cargosQueGerenciamAgentes" :key="c.nome" class="inline-flex items-center gap-1 text-toned"><UIcon name="i-lucide-users" class="size-3.5 text-muted" />{{ c.nome }} ({{ p.pessoas(c.pessoas) }})</span>
         </p>
-      </template>
-    </UAlert>
+      </div>
+      <UButton v-for="a in acaoDosCargos" :key="a.label" v-bind="a" color="neutral" class="shrink-0 self-start sm:self-center" />
+    </section>
 
     <UTabs v-model="subaba" :items="subabas" :content="false" variant="pill" color="neutral" size="sm" class="mt-6 w-fit" />
 

@@ -609,7 +609,7 @@ export const es: Textos = {
 
   /* ─────────────── Ejecuciones ─────────────── */
   execucoes: {
-    graficos: { porDia: 'Ejecuciones por día', porDiaAjuda: 'En el período y los filtros de la tabla.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, del que más se ejecuta al que menos. Seleccione uno para filtrar la tabla.`, serie: 'Ejecuciones', outros: (n: number) => `+${n} otros` },
+    graficos: { porDia: 'Ejecuciones por día', porDiaAjuda: 'En el período y los filtros de la tabla.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, del que más se ejecuta al que menos. Seleccione uno para filtrar la tabla.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, del que más consume al que menos consume.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'ejecución', 'ejecuciones')}`, serie: 'Ejecuciones', outros: (n: number) => `+${n} otros` },
     rotuloNumeros: 'Resumen de las ejecuciones',
     numeros: {
       erros: 'Errores',

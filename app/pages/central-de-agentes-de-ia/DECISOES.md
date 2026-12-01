@@ -178,6 +178,21 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **Mais agentes no mock:** 16 agentes a mais, com execuções, para o gráfico Por agente mostrar o caso de 20 agentes com rolagem.
 - **No MVP:** a aba Agentes perde os números que tinha (Ativos e Sem dono) e a fila. O filtro da coluna vale no MVP: é o mesmo componente das tabelas de itens.
 
+#### Aviso de acesso sem o azul no texto e uso por modelo
+
+- **Pedido (literal):** "usar o prose component do nuxt de blockquote aqui atrapalhou um pouco por limitar em uso de cor. tente criar o componente organicamente mesmo, no memo formato, mas permitindo usar melhor as cores (nao ficar tudo 100% azul). poder usar a fonte "branca"/cinza que voce ta usando no retante pode ser bom por exemplo" e "nas exeucçoes pode ter grafico de uso por modelo tambem".
+- **Prints:** `evidencias/proposta-73` (Execuções com o painel Por modelo), `proposta-74` e `proposta-75` (aviso "Quem cria e edita agentes", no escuro e no claro).
+- **Aviso de acesso (Políticas):** o banner era um `UAlert` subtle, que pinta título, texto e botão com a cor do alerta. Agora é um bloco próprio no mesmo formato:
+  - azul só no contorno, no fundo leve e no ícone da chave;
+  - título em branco (texto de destaque), explicação e cargos em cinza, "Hoje têm a permissão" mais apagado;
+  - coroa do Owner em amarelo; botão "Abrir Cargos e permissões" neutro.
+- **CSS próprio:** o bloco do aviso. O `ui` do `UAlert` troca a cor do título e da descrição, mas a redatora pediu o componente montado à mão, para ter as cores livres em cada pedaço.
+- **Por modelo (Execuções):** terceiro painel, ao lado de Por dia e Por agente, com a mesma altura e rolagem.
+  - mostra os créditos de cada modelo nas execuções visíveis, do que mais consome ao que menos, e quantas execuções usaram o modelo;
+  - segue o período e os filtros da tabela, como os outros 2;
+  - não filtra a tabela: a tabela não tem coluna de modelo;
+  - em tela menor que 1280 px, os painéis ficam 2 por linha.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

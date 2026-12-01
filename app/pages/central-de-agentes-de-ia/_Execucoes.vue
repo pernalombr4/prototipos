@@ -143,6 +143,21 @@ const porAgente = computed(() => {
     }))
     .sort((a, b) => b.value - a.value)
 })
+/*
+ * Uso por modelo (pedido da redatora em 2026-12-01): créditos de cada modelo
+ * nas execuções visíveis, do que mais consome ao que menos. Só leitura: a
+ * tabela não tem coluna de modelo para filtrar.
+ */
+const porModelo = computed(() => {
+  const grupos = new Map<string, { creditos: number, execucoes: number }>()
+  visiveis.value.forEach((x) => {
+    const g = grupos.get(x.modelo) ?? { creditos: 0, execucoes: 0 }
+    grupos.set(x.modelo, { creditos: g.creditos + creditos(x), execucoes: g.execucoes + 1 })
+  })
+  return [...grupos.entries()]
+    .map(([id, g]) => ({ key: id, label: `${modeloPorId(id)?.name ?? id} · ${ex.value.graficos.execucoesDoModelo(g.execucoes)}`, value: g.creditos, color: 'var(--ui-primary)' }))
+    .sort((a, b) => b.value - a.value)
+})
 const legendaDosEstados = computed(() => ESTADOS.map(e => ({ key: e, label: ex.value.estados[e]!, color: CORES_DO_ESTADO[e] })))
 
 const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
@@ -278,7 +293,7 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
       do que mais roda para o que menos roda, e rola dentro do painel: com 100
       agentes, o painel continua do mesmo tamanho.
     -->
-    <div v-if="visiveis.length" class="mb-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div v-if="visiveis.length" class="mb-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
         <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porDia }}</h3>
         <p class="text-xs text-muted">{{ ex.graficos.porDiaAjuda }}</p>
@@ -289,6 +304,13 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
         <p class="mb-3 text-xs text-muted">{{ ex.graficos.porAgenteAjuda(porAgente.length) }}</p>
         <div class="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
           <EnChartBarList :items="porAgente" :limit="porAgente.length" :segments-legend="legendaDosEstados" :locale="idioma" interactive @select="filtrarAgente" />
+        </div>
+      </section>
+      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
+        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porModelo }}</h3>
+        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porModeloAjuda(porModelo.length) }}</p>
+        <div class="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
+          <EnChartBarList :items="porModelo" :limit="porModelo.length" :locale="idioma" />
         </div>
       </section>
     </div>
