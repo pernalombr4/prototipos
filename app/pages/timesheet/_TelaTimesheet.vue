@@ -65,9 +65,9 @@ const toast = useToast()
 const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovadores.includes(EU)))
 const aba = ref<'meu' | 'equipe' | 'aprovacoes'>('meu')
 const abas = computed(() => [
-  { value: 'meu' as const, label: t.value.timesheet.abas.meu, icon: 'i-lucide-timer' },
-  { value: 'equipe' as const, label: t.value.timesheet.abas.equipe, icon: 'i-lucide-users-round' },
-  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes' as const, label: t.value.timesheet.abas.aprovacoes, icon: 'i-lucide-badge-check' }] : []),
+  { value: 'meu' as const, label: t.value.timesheet.abas.meu },
+  { value: 'equipe' as const, label: t.value.timesheet.abas.equipe },
+  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes' as const, label: t.value.timesheet.abas.aprovacoes }] : []),
 ])
 watch(() => ts.fase.value, () => { if (aba.value === 'aprovacoes' && !ts.faseAte('fase3')) aba.value = 'meu' })
 
@@ -293,25 +293,21 @@ const configAberta = ref(false)
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <!-- Rodada 10, topo (aprovado pela redatora em 01/12/2026): as 3 abas no mesmo esqueleto de Tarefas Rápidas e Assinaturas.
          Linha 1: as abas no formato da aba de visualização de Tarefas Rápidas e, à direita, o que vale para o módulo inteiro.
-         Sai o título "Timesheet": a trilha do topo já diz onde se está. -->
-    <div class="sticky top-0 z-10 flex items-center gap-1 overflow-x-auto border-b border-default bg-default px-3 py-2">
-      <UButton
-        v-for="x in abas"
-        :key="x.value"
-        :icon="x.icon"
-        :label="x.label"
-        size="sm"
-        :color="aba === x.value ? 'primary' : 'neutral'"
-        :variant="aba === x.value ? 'soft' : 'ghost'"
-        :aria-pressed="aba === x.value"
-        class="shrink-0"
-        @click="aba = x.value"
-      />
-      <span class="flex-1" />
-      <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" class="shrink-0" @click="enviosAbertos = true" />
-      <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
-        <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.configuracoes" class="shrink-0" @click="configAberta = true" />
-      </UTooltip>
+         Sai o título "Timesheet": a trilha do topo já diz onde se está.
+         Ajuste (redatora, 01/12/2026): as abas voltam ao desenho de antes, texto com a linha fina embaixo da aba ativa
+         (UTabs link), em vez de botão. A barra leva shrink-0: na coluna com rolagem, ela encolhia quando o conteúdo de
+         Meu timesheet passava da altura da tela. -->
+    <div class="sticky top-0 z-10 shrink-0 border-b border-default bg-default">
+      <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:px-8">
+        <UTabs v-model="aba" :items="abas" :content="false" variant="link" :ui="{ list: 'border-0', trigger: 'py-3.5' }" />
+        <span class="flex-1" />
+        <span class="flex items-center gap-1 py-2">
+          <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" @click="enviosAbertos = true" />
+          <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
+            <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
+          </UTooltip>
+        </span>
+      </div>
     </div>
 
     <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
