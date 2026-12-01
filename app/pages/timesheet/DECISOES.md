@@ -575,7 +575,11 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
    - o filtro de semana mostra os envios que cruzam a semana;
    - envio de 1 lançamento ou complementar não tem jornada nem "Acima da jornada";
    - a revisão mostra só o lote do envio.
-6. **Meus envios:** os cartões são envios de qualquer tipo, com os períodos por enviar e o prazo de cada um.
+6. **Meus envios**, simplificada no modelo do ClickUp (pedido da redatora no meio da rodada: o desenho da rodada 9 tinha informação visual demais para uma lateral):
+   - saem os contadores, os cartões por mês, as barras por dia e o bloco de motivo e ajustes;
+   - ficam as abas de status com o número de cada uma (Todos, Para corrigir, Aguardando, Aprovados, Por enviar) e uma tabela com 1 linha por envio: o ⋮ na 1ª coluna, o período (com o tipo e o último passo, ou o prazo, embaixo), o registrado, o faturável e o status;
+   - o motivo da devolução aparece no tooltip do status; os ajustes das linhas aparecem na grade, ao abrir o envio;
+   - o clique na linha abre o período; o ⋮ tem Abrir, Corrigir ou Enviar e Retirar envio.
 7. **Andaime:** "Ritmo da Bruna" troca o ritmo de "você" para percorrer cada caso.
 8. **Textos de quem envia e do owner** (pedido da redatora no meio da rodada): avisos, Meus envios, Aprovações, revisão, histórico e pedido de alterações deixam de falar em "semana" e passam a falar em envio ou período, nos 3 idiomas. Exemplos: "1 envio com alterações solicitadas", "Devolvido por", "Aprovar 2 envios", "Todos os envios foram revisados". O filtro de semana em Aprovações continua "Semana": ele filtra por semana do calendário.
 9. **Timer do topo:** o chip mostra só o relógio e o ■, como no ClickUp. O nome da tarefa saiu do chip, que crescia demais. O hover mostra a tarefa e o tempo de hoje; o clique abre o painel de sempre. No ClickUp, o clique no timer abre o tempo de hoje contra a jornada e a edição do início ([Track time on tasks](https://help.clickup.com/hc/en-us/articles/6304106812823-Track-time-on-tasks), [Edit time entries](https://help.clickup.com/hc/en-us/articles/24081324850711-Edit-time-entries), vistos em 30/11/2026); a tarefa no hover é pedido de cliente no fórum deles ([Timer hard to see](https://feedback.clickup.com/feature-requests/p/timer-hard-to-see)), sem entrega confirmada.
@@ -627,4 +631,4 @@ Nenhum.
 
 ### Ver
 
-`evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-revisao-dia.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg`
+`evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-meus-envios-escuro.jpg` · `evidencias/proposta-r10-revisao-dia.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg`
