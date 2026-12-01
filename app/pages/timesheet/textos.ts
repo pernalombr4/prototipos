@@ -143,6 +143,9 @@ export interface Textos {
     hoje: string, esteMes: string, esteAno: string, anterior: string, proximo: string, de: string, ate: string
     totalPeriodo: string, jornadaPeriodo: string, somaPorSemana: string, somaPorMes: string
     abrirColuna: (rotulo: string) => string, semanaCurta: string
+    todo: string, d7: string, d14: string, d30: string, m3: string, m6: string, ultimoAno: string
+    semanaPassada: string, mesPassado: string, diaUnico: string, modoIntervalo: string, limparData: string
+    campoDoFiltro: string, periodoDoEnvio: string, escolher: string
   }
   ritmo: {
     aba: string, descricao: string, ritmos: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, ajudaRitmo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, adjetivo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>, rotulo: Record<'diario' | 'semanal' | 'mensal' | 'lancamento', string>
@@ -405,6 +408,9 @@ const pt: Textos = {
     somaPorSemana: 'Neste período, cada coluna soma uma semana. Para registrar tempo, abra a semana pelo cabeçalho da coluna.',
     somaPorMes: 'Neste período, cada coluna soma um mês. Para ver as semanas, abra o mês pelo cabeçalho da coluna.',
     abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+    todo: 'Todo o período', d7: 'Últimos 7 dias', d14: 'Últimos 14 dias', d30: 'Últimos 30 dias', m3: 'Últimos 3 meses', m6: 'Últimos 6 meses', ultimoAno: 'Último ano',
+    semanaPassada: 'Semana passada', mesPassado: 'Mês passado', diaUnico: 'Dia único', modoIntervalo: 'Intervalo', limparData: 'Limpar data',
+    campoDoFiltro: 'Campo usado no filtro de período', periodoDoEnvio: 'Período do envio', escolher: 'Escolher o período',
   },
   ritmo: {
     aba: 'Envio',
@@ -738,6 +744,9 @@ const en: Textos = {
     somaPorSemana: 'In this period, each column adds up one week. To track time, open the week from the column header.',
     somaPorMes: 'In this period, each column adds up one month. To see the weeks, open the month from the column header.',
     abrirColuna: r => `Open ${r}`, semanaCurta: 'Wk',
+    todo: 'The entire period', d7: 'Last 7 days', d14: 'Last 14 days', d30: 'Last 30 days', m3: 'Last 3 months', m6: 'Last 6 months', ultimoAno: 'Last year',
+    semanaPassada: 'Last week', mesPassado: 'Last month', diaUnico: 'Single day', modoIntervalo: 'Range', limparData: 'Clear date',
+    campoDoFiltro: 'Field used in the period filter', periodoDoEnvio: 'Submission period', escolher: 'Choose the period',
   },
   ritmo: {
     aba: 'Submission',
@@ -1071,6 +1080,9 @@ const es: Textos = {
     somaPorSemana: 'En este período, cada columna suma una semana. Para registrar tiempo, abra la semana desde el encabezado de la columna.',
     somaPorMes: 'En este período, cada columna suma un mes. Para ver las semanas, abra el mes desde el encabezado de la columna.',
     abrirColuna: r => `Abrir ${r}`, semanaCurta: 'Sem.',
+    todo: 'Todo el período', d7: 'Últimos 7 días', d14: 'Últimos 14 días', d30: 'Últimos 30 días', m3: 'Últimos 3 meses', m6: 'Últimos 6 meses', ultimoAno: 'Último año',
+    semanaPassada: 'Semana pasada', mesPassado: 'Mes pasado', diaUnico: 'Día único', modoIntervalo: 'Intervalo', limparData: 'Limpiar fecha',
+    campoDoFiltro: 'Campo usado en el filtro de período', periodoDoEnvio: 'Período del envío', escolher: 'Elegir el período',
   },
   ritmo: {
     aba: 'Envío',

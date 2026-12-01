@@ -51,6 +51,7 @@ import type { Coluna } from './tempo'
 import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, mesmoDia, naColuna, paraInputData, rotuloDaColuna, somarDias, somarMeses } from './tempo'
 import Aprovacoes from './_Aprovacoes.vue'
 import BarraDaLista from './_BarraDaLista.vue'
+import PeriodoDaLista from './_PeriodoDaLista.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
 import EnviarParaAprovacao from './_EnviarParaAprovacao.vue'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
@@ -78,7 +79,6 @@ const hojeDia = computed(() => inicioDoDia(new Date(ts.agora.value)))
 const tipoEscolhido = ref<TipoDePeriodo>('semana')
 /** Aprovações trabalham por semana. */
 const tipo = computed<TipoDePeriodo>(() => (aba.value === 'aprovacoes' ? 'semana' : tipoEscolhido.value))
-const tipos = computed(() => (['dia', 'semana', 'mes', 'ano', 'intervalo'] as const).map(v => ({ value: v, label: t.value.periodo[v] })))
 const referencia = ref(inicioDoDia(new Date(ts.agora.value)))
 const intervaloDe = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), -7)))
 const intervaloAte = ref(paraInputData(somarDias(inicioDaSemana(hojeDia.value), 6)))
@@ -99,7 +99,6 @@ function faixaDe(tp: TipoDePeriodo) {
     }
   }
 }
-const ehPeriodoAtual = computed(() => hojeDia.value >= faixa.value.inicio && hojeDia.value < faixa.value.fim)
 function mover(n: number) {
   const r = referencia.value
   referencia.value = tipo.value === 'dia'
@@ -123,17 +122,44 @@ function abrirColuna(c: Coluna) {
   tipoEscolhido.value = c.tipo === 'mes' ? 'mes' : c.tipo === 'semana' ? 'semana' : 'dia'
 }
 const ocultarFds = ref(true)
-/* Rodada 8: o tipo de período mora no menu do próprio rótulo, como no ClickUp */
-const periodoAberto = ref(false)
-function escolherTipo(v: TipoDePeriodo) {
-  tipoEscolhido.value = v
-  if (v !== 'intervalo') periodoAberto.value = false
+/*
+ * Ajuste (redatora, 2026-12-01): o filtro de período do produto (_PeriodoDaLista), o mesmo das Aprovações.
+ * Os períodos prontos são de calendário (a grade sempre mostra um período, então não há "Todo o período" nem X);
+ * "Dia único" abre 1 dia e "Intervalo", um intervalo livre. As setas continuam para andar de período em período.
+ * Saem a lista Dia, Semana, Mês, Ano e Intervalo e o "Ir para o período atual" (o "Esta semana" faz o mesmo).
+ */
+type AtalhoDaGrade = 'estaSemana' | 'semanaPassada' | 'esteMes' | 'mesPassado' | 'esteAno'
+const mesmaData = (x: Date, y: Date) => x.getTime() === y.getTime()
+const atalhoDaGrade = computed<AtalhoDaGrade | null>(() => {
+  const ini = faixa.value.inicio
+  const h = hojeDia.value
+  if (tipo.value === 'semana') return mesmaData(ini, inicioDaSemana(h)) ? 'estaSemana' : mesmaData(ini, somarDias(inicioDaSemana(h), -7)) ? 'semanaPassada' : null
+  if (tipo.value === 'mes') return mesmaData(ini, new Date(h.getFullYear(), h.getMonth(), 1)) ? 'esteMes' : mesmaData(ini, new Date(h.getFullYear(), h.getMonth() - 1, 1)) ? 'mesPassado' : null
+  if (tipo.value === 'ano') return ini.getFullYear() === h.getFullYear() ? 'esteAno' : null
+  return null
+})
+const atalhosDaGrade = computed(() => (['estaSemana', 'semanaPassada', 'esteMes', 'mesPassado', 'esteAno'] as AtalhoDaGrade[]).map(k => ({
+  chave: k,
+  label: k === 'estaSemana' ? t.value.timesheet.estaSemana : k === 'esteMes' ? t.value.periodo.esteMes : k === 'esteAno' ? t.value.periodo.esteAno : t.value.periodo[k],
+  ativo: atalhoDaGrade.value === k,
+})))
+function escolherAtalhoDaGrade(k: string) {
+  const h = hojeDia.value
+  if (k === 'estaSemana' || k === 'semanaPassada') { tipoEscolhido.value = 'semana'; referencia.value = k === 'estaSemana' ? h : somarDias(inicioDaSemana(h), -7) }
+  else if (k === 'esteMes' || k === 'mesPassado') { tipoEscolhido.value = 'mes'; referencia.value = k === 'esteMes' ? h : new Date(h.getFullYear(), h.getMonth() - 1, 1) }
+  else { tipoEscolhido.value = 'ano'; referencia.value = h }
 }
-function irParaAtual() {
-  if (tipoEscolhido.value === 'intervalo') tipoEscolhido.value = 'semana'
-  referencia.value = hojeDia.value
-  periodoAberto.value = false
+function escolherDiaDaGrade(v: string) {
+  referencia.value = dataDe(v, '00:00')
+  tipoEscolhido.value = 'dia'
 }
+function escolherIntervaloDaGrade(de: string, ate: string) {
+  intervaloDe.value = de <= ate ? de : ate
+  intervaloAte.value = de <= ate ? ate : de
+  tipoEscolhido.value = 'intervalo'
+}
+const deDaGrade = computed(() => paraInputData(faixa.value.inicio))
+const ateDaGrade = computed(() => paraInputData(somarDias(faixa.value.fim, -1)))
 const chaveDoPeriodo = computed(() => `${faixa.value.inicio.getTime()}-${faixa.value.fim.getTime()}`)
 
 /* ---------- meu ---------- */
@@ -206,7 +232,7 @@ const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
 const ocultarConcluidas = ref(false)
 const ordem = ref<OrdemDaGrade>('adicao')
 const passaNoFiltro = (l: Lancamento) => filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel
-const rotuloFaturavel = computed(() => ({ todos: t.value.grade.filtroFaturavel, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[filtroFaturavel.value]))
+const rotuloFaturavel = computed(() => ({ todos: t.value.timesheet.faturavel, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[filtroFaturavel.value]))
 const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v => ({
   label: { todos: t.value.timesheet.todos, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[v],
   type: 'checkbox' as const, checked: filtroFaturavel.value === v,
@@ -318,44 +344,18 @@ const configAberta = ref(false)
         <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
         <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
       </template>
-      <UPopover v-model:open="periodoAberto" :content="{ align: 'start', sideOffset: 6 }">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          trailing-icon="i-lucide-chevron-down"
-          :aria-label="`${t.grade.periodoDoTipo}: ${rotuloDoPeriodo}`"
-          size="sm"
-          class="px-2 font-semibold tabular-nums text-highlighted"
-        >
-          {{ rotuloDoPeriodo }}
-        </UButton>
-        <template #content>
-          <div class="flex w-72 flex-col gap-0.5 p-2">
-            <span class="px-2 pb-1 pt-0.5 text-xs font-medium text-muted">{{ t.grade.periodoDoTipo }}</span>
-            <UButton
-              v-for="x in tipos"
-              :key="x.value"
-              :label="x.label"
-              color="neutral"
-              :variant="tipoEscolhido === x.value ? 'soft' : 'ghost'"
-              :trailing-icon="tipoEscolhido === x.value ? 'i-lucide-check' : undefined"
-              block
-              class="justify-between"
-              @click="escolherTipo(x.value)"
-            />
-            <div v-if="tipoEscolhido === 'intervalo'" class="grid animate-[entrada_.2s_ease-out] grid-cols-2 gap-2 px-1 pt-1.5">
-              <UFormField :label="t.periodo.de" size="xs">
-                <UInput v-model="intervaloDe" type="date" :max="intervaloAte" size="sm" class="w-full" />
-              </UFormField>
-              <UFormField :label="t.periodo.ate" size="xs">
-                <UInput v-model="intervaloAte" type="date" :min="intervaloDe" size="sm" class="w-full" />
-              </UFormField>
-            </div>
-            <USeparator class="my-1.5" />
-            <UButton :label="t.grade.irParaAtual" icon="i-lucide-calendar-check" color="neutral" variant="outline" size="sm" block :disabled="ehPeriodoAtual && tipoEscolhido !== 'intervalo'" @click="irParaAtual" />
-          </div>
-        </template>
-      </UPopover>
+      <PeriodoDaLista
+        :rotulo="rotuloDoPeriodo"
+        :atalhos="atalhosDaGrade"
+        :dia="deDaGrade"
+        :de="deDaGrade"
+        :ate="ateDaGrade"
+        :inicial-no-dia="tipo === 'dia'"
+        :textos="{ periodo: t.periodo.tipo, diaUnico: t.periodo.diaUnico, intervalo: t.periodo.modoIntervalo, de: t.periodo.de, ate: t.periodo.ate, dia: t.periodo.dia, limpar: t.periodo.limparData }"
+        @atalho="escolherAtalhoDaGrade"
+        @dia="escolherDiaDaGrade"
+        @intervalo="escolherIntervaloDaGrade"
+      />
       <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
       <UBadge
         v-if="mostrarStatus"
@@ -364,9 +364,9 @@ const configAberta = ref(false)
         :icon="iconeDoStatus[statusDaVez]"
         :color="corDoStatus[statusDaVez]"
         variant="subtle"
-        class="ml-1 animate-[entrada_.2s_ease-out]"
+        class="animate-[entrada_.2s_ease-out]"
       />
-      <USeparator orientation="vertical" class="mx-1 h-5" />
+      <USeparator orientation="vertical" class="mx-0.5 h-5" />
       <!-- os filtros discretos do ENSPACE: ícone, valor e seta, em cinza; o filtro que saiu do padrão fica em destaque -->
       <UDropdownMenu v-if="aba === 'meu'" :items="itensModo" :content="{ align: 'start' }">
         <UButton :label="modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos" :icon="modo === 'grade' ? 'i-lucide-sheet' : 'i-lucide-list'" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.grade.modoDeVer}: ${modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos}`" />
@@ -375,7 +375,7 @@ const configAberta = ref(false)
         <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="quemNaEquipe.length ? 'text-highlighted' : 'text-dimmed'" />
       </UDropdownMenu>
       <UDropdownMenu v-if="aba === 'meu' || ts.podeVerEquipe.value" :items="itensFaturavel" :content="{ align: 'start' }">
-        <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="filtroFaturavel === 'todos' ? 'text-dimmed' : 'text-highlighted'" />
+        <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :aria-label="`${t.grade.filtroFaturavel}: ${rotuloFaturavel}`" :class="filtroFaturavel === 'todos' ? 'text-dimmed' : 'text-highlighted'" />
       </UDropdownMenu>
       <UDropdownMenu v-if="gradeNaTela" :items="itensOrdem" :content="{ align: 'start' }">
         <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-down-wide-narrow" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
@@ -389,9 +389,8 @@ const configAberta = ref(false)
         <UTooltip :text="t.timesheet.exportar">
           <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.exportar" @click="exportar" />
         </UTooltip>
-        <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
-          <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
-        </UTooltip>
+        <!-- Ajuste (redatora, 2026-12-01): Configurações com o nome escrito, em contorno, nas 3 abas, só para quem configura -->
+        <UButton v-if="ts.faseAte('fase3') && ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="outline" size="sm" @click="configAberta = true" />
         <!-- o botão principal como o "Criar Novo Agente": cheio, pequeno, com ícone -->
         <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="pendentes.length ? t.ritmo.porEnviar(pendentes.length) : t.ritmo.nadaAEnviar">
           <UButton
@@ -712,9 +711,7 @@ const configAberta = ref(false)
         <UTooltip :text="t.timesheet.exportar">
           <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.exportar" @click="exportar" />
         </UTooltip>
-        <UTooltip v-if="ts.ehOwner.value" :text="t.timesheet.configuracoes">
-          <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
-        </UTooltip>
+        <UButton v-if="ts.ehOwner.value" :label="t.timesheet.configuracoes" icon="i-lucide-settings" color="neutral" variant="outline" size="sm" @click="configAberta = true" />
       </template>
     </Aprovacoes>
 

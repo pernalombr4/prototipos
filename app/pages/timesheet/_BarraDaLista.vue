@@ -16,8 +16,9 @@ defineProps<{ rotulo: string }>()
 
 <template>
   <div role="toolbar" :aria-label="rotulo" class="shrink-0 border-b border-default">
-    <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center justify-between gap-1.5 px-3 py-2 sm:px-5 lg:px-7">
-      <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+    <!-- ajuste (2026-12-01): na tela larga, o bloco da direita fica sempre na 1ª linha; quem quebra é o grupo dos filtros -->
+    <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center justify-between gap-1.5 px-3 py-2 sm:px-5 lg:flex-nowrap lg:px-7">
+      <div class="flex min-w-0 flex-wrap items-center gap-1.5 lg:flex-1">
         <slot />
       </div>
       <div class="flex shrink-0 flex-wrap items-center gap-1.5">

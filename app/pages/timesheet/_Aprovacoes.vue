@@ -38,13 +38,14 @@
  * Semana, porque o período da linha 2 já filtra a fila.
  */
 import type { StatusDaSemana } from './mocks'
-import { iniciais, pessoas } from './mocks'
+import { HOJE, iniciais, pessoas } from './mocks'
 import type { Envio } from './estado'
 import { aprovadorDe, corDaSemana, EU, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
 import PedirAlteracoes from './_PedirAlteracoes.vue'
 import BarraDaLista from './_BarraDaLista.vue'
+import PeriodoDaLista from './_PeriodoDaLista.vue'
 import RevisaoDaSemana from './_RevisaoDaSemana.vue'
-import { dataDe, diasEntre, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
+import { dataDe, diasEntre, duracao, inicioDoDia, paraInputData, somarDias } from './tempo'
 
 defineSlots<{ modulo?: () => unknown }>()
 
@@ -84,23 +85,58 @@ const todas = computed(() => {
 type Filtro = 'revisar' | 'alteracoes' | 'aprovadas' | 'todas'
 const filtro = ref<Filtro>('revisar')
 const alvo: Record<Filtro, StatusDaSemana[]> = { revisar: ['enviada'], alteracoes: ['alteracoes'], aprovadas: ['aprovada'], todas: ['aberta', 'enviada', 'alteracoes', 'aprovada'] }
-const semana = ref('todas')
-const formatoCurto = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short' }))
-const intervalo = (seg: Date) => `${formatoCurto.value.format(seg)} - ${formatoCurto.value.format(somarDias(seg, 6))}`
-const semanas = computed(() => [
-  { value: 'todas', label: t.value.revisao.todasAsSemanas },
-  ...[...new Set(todas.value.map(x => paraInputData(inicioDaSemana(x.inicio))))].sort().reverse().map(d => ({ value: d, label: intervalo(dataDe(d, '00:00')) })),
+/*
+ * Ajuste (redatora, 2026-12-01): o filtro de período do produto, como em Tarefas Rápidas e na Central de agentes.
+ * Começa em "Todo o período"; os períodos prontos contam a partir de hoje. O campo escolhe o que a data filtra:
+ * "Enviado em" (a data do envio) ou "Período do envio" (o envio entra quando o período dele cruza o filtro).
+ */
+type Campo = 'enviadaEm' | 'periodo'
+const campoData = ref<Campo>('enviadaEm')
+const itensCampo = computed(() => [
+  { value: 'enviadaEm', label: t.value.revisao.enviadaEm, icon: 'i-lucide-calendar' },
+  { value: 'periodo', label: t.value.periodo.periodoDoEnvio, icon: 'i-lucide-calendar-range' },
 ])
-/* Rodada 10: o envio cai na semana quando os 2 intervalos se cruzam (o mês aparece em todas as semanas dele) */
-const naSemana = (x: { inicio: Date, fim: Date }, d: string) => { const s = dataDe(d, '00:00'); return x.inicio < somarDias(s, 7) && x.fim > s }
-const rotuloSemana = computed(() => semanas.value.find(x => x.value === semana.value)?.label ?? '')
-/* as setas: ‹ vai para a semana anterior da fila; de "Todo o período", para a mais recente */
-const posicao = computed(() => semanas.value.findIndex(x => x.value === semana.value))
-const moverSemana = (n: number) => {
-  const i = posicao.value <= 0 ? (n < 0 ? 1 : -1) : posicao.value - n
-  if (i >= 1 && i < semanas.value.length) semana.value = semanas.value[i]!.value
+type Atalho = 'todo' | 'd7' | 'd14' | 'd30' | 'm3' | 'm6' | 'ultimoAno'
+const atalho = ref<Atalho | null>('todo')
+/* a faixa vale de inicio (inclusive) a fim (exclusive); null é todo o período */
+const faixa = ref<{ inicio: Date, fim: Date } | null>(null)
+const amanha = () => somarDias(inicioDoDia(HOJE), 1)
+function escolherAtalho(k: string) {
+  const a = k as Atalho
+  atalho.value = a
+  const dias: Partial<Record<Atalho, number>> = { d7: 7, d14: 14, d30: 30 }
+  const meses: Partial<Record<Atalho, number>> = { m3: 3, m6: 6, ultimoAno: 12 }
+  if (a === 'todo') faixa.value = null
+  else if (dias[a]) faixa.value = { inicio: somarDias(amanha(), -dias[a]!), fim: amanha() }
+  else { const h = inicioDoDia(HOJE); faixa.value = { inicio: new Date(h.getFullYear(), h.getMonth() - meses[a]!, h.getDate()), fim: amanha() } }
 }
-const itensSemana = computed(() => [semanas.value.map(x => ({ label: x.label, type: 'checkbox' as const, checked: semana.value === x.value, onUpdateChecked: () => (semana.value = x.value) }))])
+function escolherDia(v: string) {
+  atalho.value = null
+  const d = dataDe(v, '00:00')
+  faixa.value = { inicio: d, fim: somarDias(d, 1) }
+}
+function escolherIntervalo(de: string, ate: string) {
+  atalho.value = null
+  const a = dataDe(de, '00:00')
+  const b = dataDe(ate, '00:00')
+  faixa.value = a <= b ? { inicio: a, fim: somarDias(b, 1) } : { inicio: b, fim: somarDias(a, 1) }
+}
+const atalhosAprov = computed(() => (['todo', 'd7', 'd14', 'd30', 'm3', 'm6', 'ultimoAno'] as Atalho[]).map(k => ({ chave: k, label: t.value.periodo[k], ativo: atalho.value === k })))
+const formatoData = computed(() => new Intl.DateTimeFormat(t.value.locale, { day: '2-digit', month: 'short', year: 'numeric' }))
+const rotuloFaixa = computed(() => {
+  if (!faixa.value) return t.value.periodo.todo
+  if (atalho.value) return t.value.periodo[atalho.value]
+  const ult = somarDias(faixa.value.fim, -1)
+  return paraInputData(ult) === paraInputData(faixa.value.inicio) ? formatoData.value.format(ult) : `${formatoData.value.format(faixa.value.inicio)} - ${formatoData.value.format(ult)}`
+})
+const deFaixa = computed(() => paraInputData(faixa.value?.inicio ?? somarDias(amanha(), -7)))
+const ateFaixa = computed(() => paraInputData(somarDias(faixa.value?.fim ?? amanha(), -1)))
+const naFaixa = (x: { inicio: Date, fim: Date, enviadaEm: Date | null }) => {
+  const f = faixa.value
+  if (!f) return true
+  if (campoData.value === 'enviadaEm') return !!x.enviadaEm && x.enviadaEm >= f.inicio && x.enviadaEm < f.fim
+  return x.inicio < f.fim && x.fim > f.inicio
+}
 /* Rodada 8: o chip Pessoa, como o "Proprietário da planilha de horas" do ClickUp */
 const quemFiltro = ref<number[]>([])
 const itensPessoa = computed(() => [escopo.value.map(p => ({
@@ -109,7 +145,7 @@ const itensPessoa = computed(() => [escopo.value.map(p => ({
   onSelect: (e: Event) => e.preventDefault(),
 }))])
 const rotuloPessoa = computed(() => (quemFiltro.value.length === 1 ? ts.pessoaPorId(quemFiltro.value[0]!)?.nome ?? '' : quemFiltro.value.length ? `${t.value.timesheet.pessoa} (${quemFiltro.value.length})` : t.value.timesheet.pessoa))
-const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || naSemana(x, semana.value)) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
+const daSemana = computed(() => todas.value.filter(x => naFaixa(x) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
 const quantas = (f: Filtro) => daSemana.value.filter(x => alvo[f].includes(x.status)).length
 const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: t.value.aprovacoes[f], n: quantas(f) })))
 const rotuloFiltro = computed(() => { const f = filtros.value.find(x => x.value === filtro.value)!; return `${f.label} (${f.n})` })
@@ -123,7 +159,7 @@ watch(() => ts.fase.value, () => (aberta.value = null))
 
 /* ---------- seleção e aprovação em lote ---------- */
 const selecionadas = ref<string[]>([])
-watch([filtro, semana, quemFiltro], () => (selecionadas.value = []))
+watch([filtro, faixa, campoData, quemFiltro], () => (selecionadas.value = []))
 watch(fila, f => (selecionadas.value = selecionadas.value.filter(k => f.includes(k))))
 const selecionaveis = computed(() => linhas.value.filter(x => x.status === 'enviada').map(x => x.chave))
 const todasMarcadas = computed({
@@ -178,11 +214,39 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
          o período e os filtros discretos (o status da fila vira "Revisar (3)", como o "Todos (8)" da Central de agentes);
          à direita, os ícones do módulo e "Aprovar selecionados", cheio e pequeno. -->
     <BarraDaLista v-if="!aberta" :rotulo="t.timesheet.abas.aprovacoes">
-      <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :disabled="posicao >= semanas.length - 1" :aria-label="t.timesheet.anterior" @click="moverSemana(-1)" />
-      <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :disabled="posicao <= 1" :aria-label="t.timesheet.proxima" @click="moverSemana(1)" />
-      <UDropdownMenu :items="itensSemana" :content="{ align: 'start' }" :ui="{ content: 'max-h-80' }">
-        <UButton :label="rotuloSemana" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="px-2 font-semibold tabular-nums text-highlighted" />
-      </UDropdownMenu>
+      <!-- o filtro de data do produto: o campo ("Enviado em") e o período ("Todo o período"), com o ponto vermelho e o X -->
+      <USelectMenu
+        v-model="campoData"
+        :items="itensCampo"
+        value-key="value"
+        :search-input="false"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        :icon="campoData === 'enviadaEm' ? 'i-lucide-calendar' : 'i-lucide-calendar-range'"
+        class="cursor-pointer text-dimmed data-[state=open]:bg-elevated"
+        :content="{ align: 'start' }"
+        :ui="{ content: 'min-w-60' }"
+        :aria-label="t.periodo.campoDoFiltro"
+      >
+        <template #content-bottom>
+          <p class="border-t border-default px-2.5 py-1.5 text-xs text-dimmed">{{ t.periodo.campoDoFiltro }}</p>
+        </template>
+      </USelectMenu>
+      <PeriodoDaLista
+        :rotulo="rotuloFaixa"
+        :atalhos="atalhosAprov"
+        :com-filtro="!!faixa"
+        :dia="ateFaixa"
+        :de="deFaixa"
+        :ate="ateFaixa"
+        :inicial-no-dia="!!faixa && !atalho && deFaixa === ateFaixa"
+        :textos="{ periodo: t.periodo.tipo, diaUnico: t.periodo.diaUnico, intervalo: t.periodo.modoIntervalo, de: t.periodo.de, ate: t.periodo.ate, dia: t.periodo.dia, limpar: t.periodo.limparData }"
+        @atalho="escolherAtalho"
+        @dia="escolherDia"
+        @intervalo="escolherIntervalo"
+        @limpar="escolherAtalho('todo')"
+      />
       <USeparator orientation="vertical" class="mx-1 h-5" />
       <UDropdownMenu :items="itensFiltro" :content="{ align: 'start' }">
         <UButton :label="rotuloFiltro" icon="i-lucide-layers" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.revisao.statusDaFila}: ${rotuloFiltro}`" />
