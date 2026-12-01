@@ -95,7 +95,7 @@ export interface Textos {
     nenhuma: string, enviar: string, aprovadorAvisa: string
   }
   revisao: {
-    semana: string, todasAsSemanas: string, enviadaEm: string, pontos: string, revisar: string, aprovarSelecionadas: Plural, aprovarSelecionados: string
+    semana: string, todasAsSemanas: string, enviadaEm: string, pontos: string, revisar: string, aprovarSelecionadas: Plural, aprovarSelecionados: string, statusDaFila: string
     selecionar: (nome: string) => string, selecionarTodas: string, aprovadasEmLote: Plural, acoes: string
     voltar: string, posicao: (i: number, n: number) => string, anterior: string, proxima: string
     enviadaPor: (nome: string, quando: string) => string, naoEnviada: string, reabrir: string, reaberta: (nome: string) => string
@@ -119,6 +119,7 @@ export interface Textos {
     tarefaLocal: string, lancamentosN: Plural, faturavel: string, naoFaturavel: string, semItem: string
     filtroFaturavel: string, faturaveis: string, naoFaturaveis: string, concluidas: string, ocultarConcluidas: string
     ordem: string, ordens: { adicao: string, nome: string, tempo: string }
+    exibir: string, modoDeVer: string
     irParaAtual: string, periodoDoTipo: string, descricao: string, inicio: string, fim: string, tempoRegistrado: string
     adicionarLancamento: string, pessoas: (n: number) => string, horasDe: (nome: string) => string
     capacidade: string, semComentarios: string, aprovacoesTitulo: string, mostrarDia: (dia: string) => string
@@ -314,7 +315,7 @@ const pt: Textos = {
   },
   revisao: {
     semana: 'Semana', todasAsSemanas: 'Todo o período', enviadaEm: 'Enviado em', pontos: 'Alertas', revisar: 'Revisar',
-    aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 envio' : `Aprovar ${n} envios`), aprovarSelecionados: 'Aprovar selecionados',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 envio' : `Aprovar ${n} envios`), aprovarSelecionados: 'Aprovar selecionados', statusDaFila: 'Status da fila',
     selecionar: nome => `Selecionar o envio de ${nome}`, selecionarTodas: 'Selecionar todos os envios para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envio aprovado.' : `${n} envios aprovados.`), acoes: 'Ações',
     voltar: 'Voltar para Aprovações', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envio anterior na fila', proxima: 'Próximo envio na fila',
@@ -362,7 +363,7 @@ const pt: Textos = {
   },
   grade: {
     tarefaLocal: 'Tarefa / Item', lancamentosN: n => (n === 1 ? '1 lançamento' : `${n} lançamentos`), faturavel: 'Faturável', naoFaturavel: 'Não faturável', semItem: 'Sem item',
-    filtroFaturavel: 'Status faturável', faturaveis: 'Somente faturáveis', naoFaturaveis: 'Somente não faturáveis', concluidas: 'Tarefas concluídas', ocultarConcluidas: 'Ocultar tarefas concluídas',
+    filtroFaturavel: 'Status faturável', faturaveis: 'Somente faturáveis', naoFaturaveis: 'Somente não faturáveis', concluidas: 'Tarefas concluídas', ocultarConcluidas: 'Ocultar tarefas concluídas', exibir: 'Exibir', modoDeVer: 'Modo de exibição',
     ordem: 'Ordenar', ordens: { adicao: 'Data de adição', nome: 'Nome da tarefa', tempo: 'Tempo registrado' },
     irParaAtual: 'Ir para o período atual', periodoDoTipo: 'Tipo de período', descricao: 'Descrição', inicio: 'Início', fim: 'Fim', tempoRegistrado: 'Tempo registrado',
     adicionarLancamento: 'Adicionar lançamento', pessoas: n => `Pessoas (${n})`, horasDe: nome => `Horas de ${nome}`,
@@ -647,7 +648,7 @@ const en: Textos = {
   },
   revisao: {
     semana: 'Week', todasAsSemanas: 'All time', enviadaEm: 'Submitted on', pontos: 'Alerts', revisar: 'Review',
-    aprovarSelecionadas: n => (n === 1 ? 'Approve 1 submission' : `Approve ${n} submissions`), aprovarSelecionados: 'Approve selected',
+    aprovarSelecionadas: n => (n === 1 ? 'Approve 1 submission' : `Approve ${n} submissions`), aprovarSelecionados: 'Approve selected', statusDaFila: 'Queue status',
     selecionar: nome => `Select ${nome}'s submission`, selecionarTodas: 'Select all submissions to review',
     aprovadasEmLote: n => (n === 1 ? '1 submission approved.' : `${n} submissions approved.`), acoes: 'Actions',
     voltar: 'Back to Approvals', posicao: (i, n) => `${i} of ${n} to review`, anterior: 'Previous submission in the queue', proxima: 'Next submission in the queue',
@@ -695,7 +696,7 @@ const en: Textos = {
   },
   grade: {
     tarefaLocal: 'Task / Item', lancamentosN: n => (n === 1 ? '1 entry' : `${n} entries`), faturavel: 'Billable', naoFaturavel: 'Non-billable', semItem: 'No item',
-    filtroFaturavel: 'Billable status', faturaveis: 'Billable only', naoFaturaveis: 'Non-billable only', concluidas: 'Completed tasks', ocultarConcluidas: 'Hide completed tasks',
+    filtroFaturavel: 'Billable status', faturaveis: 'Billable only', naoFaturaveis: 'Non-billable only', concluidas: 'Completed tasks', ocultarConcluidas: 'Hide completed tasks', exibir: 'Display', modoDeVer: 'View mode',
     ordem: 'Sort', ordens: { adicao: 'Date added', nome: 'Task name', tempo: 'Time tracked' },
     irParaAtual: 'Go to the current period', periodoDoTipo: 'Period type', descricao: 'Description', inicio: 'Start', fim: 'End', tempoRegistrado: 'Time tracked',
     adicionarLancamento: 'Add entry', pessoas: n => `People (${n})`, horasDe: nome => `${nome}'s hours`,
@@ -980,7 +981,7 @@ const es: Textos = {
   },
   revisao: {
     semana: 'Semana', todasAsSemanas: 'Todo el período', enviadaEm: 'Enviado el', pontos: 'Alertas', revisar: 'Revisar',
-    aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 envío' : `Aprobar ${n} envíos`), aprovarSelecionados: 'Aprobar seleccionados',
+    aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 envío' : `Aprobar ${n} envíos`), aprovarSelecionados: 'Aprobar seleccionados', statusDaFila: 'Estado de la cola',
     selecionar: nome => `Seleccionar el envío de ${nome}`, selecionarTodas: 'Seleccionar todos los envíos para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envío aprobado.' : `${n} envíos aprobados.`), acoes: 'Acciones',
     voltar: 'Volver a Aprobaciones', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envío anterior en la cola', proxima: 'Siguiente envío en la cola',
@@ -1028,7 +1029,7 @@ const es: Textos = {
   },
   grade: {
     tarefaLocal: 'Tarea / Ítem', lancamentosN: n => (n === 1 ? '1 registro' : `${n} registros`), faturavel: 'Facturable', naoFaturavel: 'No facturable', semItem: 'Sin ítem',
-    filtroFaturavel: 'Estado facturable', faturaveis: 'Solo facturables', naoFaturaveis: 'Solo no facturables', concluidas: 'Tareas completadas', ocultarConcluidas: 'Ocultar tareas completadas',
+    filtroFaturavel: 'Estado facturable', faturaveis: 'Solo facturables', naoFaturaveis: 'Solo no facturables', concluidas: 'Tareas completadas', ocultarConcluidas: 'Ocultar tareas completadas', exibir: 'Mostrar', modoDeVer: 'Modo de visualización',
     ordem: 'Ordenar', ordens: { adicao: 'Fecha de adición', nome: 'Nombre de la tarea', tempo: 'Tiempo registrado' },
     irParaAtual: 'Ir al período actual', periodoDoTipo: 'Tipo de período', descricao: 'Descripción', inicio: 'Inicio', fim: 'Fin', tempoRegistrado: 'Tiempo registrado',
     adicionarLancamento: 'Agregar registro', pessoas: n => `Personas (${n})`, horasDe: nome => `Horas de ${nome}`,

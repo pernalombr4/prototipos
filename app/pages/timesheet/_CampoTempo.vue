@@ -56,11 +56,15 @@ const grupos = computed(() => {
     .map(g => ({ ...g, minutos: g.lancamentos.reduce((a, l) => a + ts.minutos(l), 0) + (g.timer ? ts.decorrido(g.timer) / 60000 : 0) }))
     .sort((a, b) => (a.quem === EU ? -1 : b.quem === EU ? 1 : b.minutos - a.minutos))
 })
-const abertos = ref<number[]>([EU])
+/* Ajuste (redatora, 01/12/2026): com lançamentos de 2 ou mais pessoas, todos os grupos abrem fechados; com 1 pessoa só, o grupo abre aberto. */
+const abertos = ref<number[]>([])
 const quantos = computed(() => ts.lancamentosDaTarefa(id.value).length)
 
 const editando = ref<Lancamento | null>(null)
-watch(aberto, (v) => { if (!v) editando.value = null })
+watch(aberto, (v) => {
+  if (v) abertos.value = grupos.value.length === 1 ? [grupos.value[0]!.quem] : []
+  else editando.value = null
+})
 
 function acoes(l: Lancamento) {
   return [[

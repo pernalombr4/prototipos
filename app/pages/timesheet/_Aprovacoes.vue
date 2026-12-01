@@ -27,7 +27,10 @@
  * da aba, no lugar da lista, e não mais em tela cheia. A coluna "Pontos para
  * conferir" vira "Alertas", com o "?" que mostra as 5 regras.
  *
- * Rodada 10, topo (aprovado pela redatora em 2026-12-01): as mesmas 3 linhas
+ * Ajuste (redatora, 2026-12-01): a barra das listas do ENSPACE (_BarraDaLista),
+ * a mesma das outras 2 abas: período, status da fila e Pessoa como filtros
+ * discretos; os ícones do módulo e "Aprovar selecionados" à direita.
+ * Antes, rodada 10, topo (aprovado pela redatora em 2026-12-01): as mesmas 3 linhas
  * de Meu timesheet. Linha 2: o período (começa em "Todo o período" e as setas
  * andam pelas semanas da fila), Exportar e "Aprovar selecionados". Linha 3: o
  * chip Pessoa e, à direita, o status da fila no mesmo seletor de Grade |
@@ -39,10 +42,11 @@ import { iniciais, pessoas } from './mocks'
 import type { Envio } from './estado'
 import { aprovadorDe, corDaSemana, EU, iconeDaSemana, iconeDoPonto, useTimesheet } from './estado'
 import PedirAlteracoes from './_PedirAlteracoes.vue'
+import BarraDaLista from './_BarraDaLista.vue'
 import RevisaoDaSemana from './_RevisaoDaSemana.vue'
 import { dataDe, diasEntre, duracao, inicioDaSemana, paraInputData, somarDias } from './tempo'
 
-const emit = defineEmits<{ exportar: [] }>()
+defineSlots<{ modulo?: () => unknown }>()
 
 const ts = useTimesheet()
 const { t } = ts
@@ -108,6 +112,8 @@ const rotuloPessoa = computed(() => (quemFiltro.value.length === 1 ? ts.pessoaPo
 const daSemana = computed(() => todas.value.filter(x => (semana.value === 'todas' || naSemana(x, semana.value)) && (!quemFiltro.value.length || quemFiltro.value.includes(x.quem))))
 const quantas = (f: Filtro) => daSemana.value.filter(x => alvo[f].includes(x.status)).length
 const filtros = computed(() => (['revisar', 'alteracoes', 'aprovadas', 'todas'] as Filtro[]).map(f => ({ value: f, label: t.value.aprovacoes[f], n: quantas(f) })))
+const rotuloFiltro = computed(() => { const f = filtros.value.find(x => x.value === filtro.value)!; return `${f.label} (${f.n})` })
+const itensFiltro = computed(() => [filtros.value.map(f => ({ label: `${f.label} (${f.n})`, type: 'checkbox' as const, checked: filtro.value === f.value, onUpdateChecked: () => (filtro.value = f.value) }))])
 const linhas = computed(() => daSemana.value.filter(x => alvo[filtro.value].includes(x.status)))
 
 /* A fila da revisão: as semanas enviadas, na ordem da lista. */
@@ -167,7 +173,37 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col">
+    <!-- Ajuste (redatora, 01/12/2026): a barra das listas do ENSPACE, a mesma de Meu timesheet e da equipe. À esquerda,
+         o período e os filtros discretos (o status da fila vira "Revisar (3)", como o "Todos (8)" da Central de agentes);
+         à direita, os ícones do módulo e "Aprovar selecionados", cheio e pequeno. -->
+    <BarraDaLista v-if="!aberta" :rotulo="t.timesheet.abas.aprovacoes">
+      <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :disabled="posicao >= semanas.length - 1" :aria-label="t.timesheet.anterior" @click="moverSemana(-1)" />
+      <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :disabled="posicao <= 1" :aria-label="t.timesheet.proxima" @click="moverSemana(1)" />
+      <UDropdownMenu :items="itensSemana" :content="{ align: 'start' }" :ui="{ content: 'max-h-80' }">
+        <UButton :label="rotuloSemana" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="px-2 font-semibold tabular-nums text-highlighted" />
+      </UDropdownMenu>
+      <USeparator orientation="vertical" class="mx-1 h-5" />
+      <UDropdownMenu :items="itensFiltro" :content="{ align: 'start' }">
+        <UButton :label="rotuloFiltro" icon="i-lucide-layers" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.revisao.statusDaFila}: ${rotuloFiltro}`" />
+      </UDropdownMenu>
+      <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
+        <UButton :label="rotuloPessoa" icon="i-lucide-user" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="quemFiltro.length ? 'text-highlighted' : 'text-dimmed'" />
+      </UDropdownMenu>
+      <template #direita>
+        <slot name="modulo" />
+        <UButton
+          :label="selecionadas.length ? t.revisao.aprovarSelecionadas(selecionadas.length) : t.revisao.aprovarSelecionados"
+          icon="i-lucide-check-check"
+          size="sm"
+          class="ml-1"
+          :disabled="!selecionadas.length"
+          @click="aprovarChaves([...selecionadas])"
+        />
+      </template>
+    </BarraDaLista>
+
+    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 pb-6 pt-5 sm:px-6 lg:px-8">
     <!-- Rodada 10, ajuste: a revisão abre dentro da aba, no lugar da lista, como a pessoa aberta no Timesheet da equipe (sai a tela cheia da rodada 8) -->
     <RevisaoDaSemana
       v-if="aberta"
@@ -179,53 +215,6 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       @ir="(k) => (aberta = k)"
     />
     <template v-else>
-    <!-- Linha 2: o período à esquerda; Exportar e o botão principal à direita -->
-    <div class="flex flex-col gap-2">
-    <div class="flex flex-wrap items-center gap-1">
-      <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :disabled="posicao >= semanas.length - 1" :aria-label="t.timesheet.anterior" @click="moverSemana(-1)" />
-      <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :disabled="posicao <= 1" :aria-label="t.timesheet.proxima" @click="moverSemana(1)" />
-      <UDropdownMenu :items="itensSemana" :content="{ align: 'start' }" :ui="{ content: 'max-h-80' }">
-        <UButton :label="rotuloSemana" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="h-7 px-2 text-base font-semibold tabular-nums text-highlighted" />
-      </UDropdownMenu>
-      <span class="flex-1" />
-      <UTooltip :text="t.timesheet.exportar">
-        <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.exportar" @click="emit('exportar')" />
-      </UTooltip>
-      <UButton
-        :label="selecionadas.length ? t.revisao.aprovarSelecionadas(selecionadas.length) : t.revisao.aprovarSelecionados"
-        icon="i-lucide-check-check"
-        :color="selecionadas.length ? 'primary' : 'neutral'"
-        variant="soft"
-        size="sm"
-        class="ml-1"
-        :disabled="!selecionadas.length"
-        @click="aprovarChaves([...selecionadas])"
-      />
-    </div>
-
-    <!-- Linha 3: o chip Pessoa à esquerda; o status da fila à direita, no mesmo seletor de Grade | Lançamentos -->
-    <div class="flex min-h-8 flex-wrap items-center gap-2">
-      <UDropdownMenu :items="itensPessoa" :content="{ align: 'start' }">
-        <UButton :label="rotuloPessoa" icon="i-lucide-user" color="neutral" :variant="quemFiltro.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
-      </UDropdownMenu>
-      <span class="flex-1" />
-      <div class="flex flex-wrap rounded-md bg-elevated p-0.5" role="group">
-        <UButton
-          v-for="f in filtros"
-          :key="f.value"
-          color="neutral"
-          :variant="filtro === f.value ? 'outline' : 'ghost'"
-          size="sm"
-          :class="filtro === f.value ? 'bg-default' : 'text-muted'"
-          :aria-pressed="filtro === f.value"
-          @click="filtro = f.value"
-        >
-          {{ f.label }}<span class="tabular-nums text-dimmed">{{ f.n }}</span>
-        </UButton>
-      </div>
-    </div>
-    </div>
-
     <div class="overflow-hidden rounded-lg border border-default">
       <div class="overflow-x-auto">
         <table class="w-full min-w-[64rem] text-sm">
@@ -375,5 +364,6 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
       @apontar="(id, txt) => (apontadasDoPedido = { ...apontadasDoPedido, [id]: txt })"
       @confirmar="pedirAlteracoes"
     />
+    </div>
   </div>
 </template>

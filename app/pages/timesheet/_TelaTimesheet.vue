@@ -50,6 +50,7 @@ import { aprovadorDe, corDoStatus, EU, iconeDoStatus, ritmoDe, tipoDoIntervalo, 
 import type { Coluna } from './tempo'
 import { colunasDoPeriodo, dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, mesmoDia, naColuna, paraInputData, rotuloDaColuna, somarDias, somarMeses } from './tempo'
 import Aprovacoes from './_Aprovacoes.vue'
+import BarraDaLista from './_BarraDaLista.vue'
 import ConfigTimesheet from './_ConfigTimesheet.vue'
 import EnviarParaAprovacao from './_EnviarParaAprovacao.vue'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
@@ -65,9 +66,9 @@ const toast = useToast()
 const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovadores.includes(EU)))
 const aba = ref<'meu' | 'equipe' | 'aprovacoes'>('meu')
 const abas = computed(() => [
-  { value: 'meu' as const, label: t.value.timesheet.abas.meu },
-  { value: 'equipe' as const, label: t.value.timesheet.abas.equipe },
-  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes' as const, label: t.value.timesheet.abas.aprovacoes }] : []),
+  { value: 'meu' as const, label: t.value.timesheet.abas.meu, icon: 'i-lucide-timer' },
+  { value: 'equipe' as const, label: t.value.timesheet.abas.equipe, icon: 'i-lucide-users-round' },
+  ...(ts.faseAte('fase3') && ehAprovador.value ? [{ value: 'aprovacoes' as const, label: t.value.timesheet.abas.aprovacoes, icon: 'i-lucide-badge-check' }] : []),
 ])
 watch(() => ts.fase.value, () => { if (aba.value === 'aprovacoes' && !ts.faseAte('fase3')) aba.value = 'meu' })
 
@@ -215,6 +216,16 @@ const itensOrdem = computed(() => [(['adicao', 'nome', 'tempo'] as const).map(v 
   label: t.value.grade.ordens[v], type: 'checkbox' as const, checked: ordem.value === v,
   onUpdateChecked: () => (ordem.value = v),
 }))])
+/* Ajuste (redatora, 01/12/2026): no padrão das listas do ENSPACE, Grade | Lançamentos e as 2 opções de ocultar viram filtros discretos */
+const itensModo = computed(() => [(['grade', 'lista'] as const).map(v => ({
+  label: v === 'grade' ? t.value.timesheet.grade : t.value.timesheet.lancamentos, icon: v === 'grade' ? 'i-lucide-sheet' : 'i-lucide-list',
+  type: 'checkbox' as const, checked: modo.value === v,
+  onUpdateChecked: () => (modo.value = v),
+}))])
+const itensExibir = computed(() => [[
+  ...(gradeNaTela.value ? [{ label: t.value.grade.ocultarConcluidas, type: 'checkbox' as const, checked: ocultarConcluidas.value, onUpdateChecked: (v: boolean) => (ocultarConcluidas.value = v), onSelect: (e: Event) => e.preventDefault() }] : []),
+  ...(tipo.value !== 'dia' && colunas.value.every(c => c.tipo === 'dia') ? [{ label: t.value.timesheet.ocultarFds, type: 'checkbox' as const, checked: ocultarFds.value, onUpdateChecked: (v: boolean) => (ocultarFds.value = v), onSelect: (e: Event) => e.preventDefault() }] : []),
+]])
 
 /* ---------- lista de lançamentos, agrupada por dia como no ClickUp ---------- */
 const diasDaLista = computed(() => {
@@ -291,167 +302,127 @@ const configAberta = ref(false)
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-    <!-- Rodada 10, topo (aprovado pela redatora em 01/12/2026): as 3 abas no mesmo esqueleto de Tarefas Rápidas e Assinaturas.
-         Linha 1: as abas no formato da aba de visualização de Tarefas Rápidas e, à direita, o que vale para o módulo inteiro.
-         Sai o título "Timesheet": a trilha do topo já diz onde se está.
-         Ajuste (redatora, 01/12/2026): as abas voltam ao desenho de antes, texto com a linha fina embaixo da aba ativa
-         (UTabs link), em vez de botão. A barra leva shrink-0: na coluna com rolagem, ela encolhia quando o conteúdo de
-         Meu timesheet passava da altura da tela. -->
+    <!-- Rodada 10, topo. Ajuste (redatora, 01/12/2026): as 3 abas seguem o padrão das listas do ENSPACE, o mesmo da
+         Central de agentes de IA. Abas com ícone e a linha fina embaixo da ativa; logo abaixo, 1 faixa só (_BarraDaLista):
+         o período e os filtros discretos à esquerda, os ícones e o botão principal cheio à direita. Saem as 3 linhas do
+         esqueleto anterior e os chips de contorno. A barra das abas leva shrink-0: na coluna com rolagem, ela encolhia
+         quando o conteúdo de Meu timesheet passava da altura da tela. -->
     <div class="sticky top-0 z-10 shrink-0 border-b border-default bg-default">
-      <div class="mx-auto flex w-full max-w-[120rem] flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:px-8">
-        <UTabs v-model="aba" :items="abas" :content="false" variant="link" :ui="{ list: 'border-0', trigger: 'py-3.5' }" />
-        <span class="flex-1" />
-        <span class="flex items-center gap-1 py-2">
-          <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" @click="enviosAbertos = true" />
-          <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
-            <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
-          </UTooltip>
-        </span>
+      <div class="mx-auto w-full max-w-[120rem] px-4 sm:px-6 lg:px-8">
+        <UTabs v-model="aba" :items="abas" :content="false" variant="link" :ui="{ list: 'border-0', trigger: 'shrink-0 py-3.5' }" />
       </div>
     </div>
 
-    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <!-- Rodada 10, ajuste: a pessoa aberta no Timesheet da equipe vira a 1ª linha do conteúdo, acima do período e dos
-           filtros, como em "Todas as planilhas de horas" do ClickUp (visto em 01/12/2026): o Voltar e o nome dizem de quem
-           é tudo o que vem abaixo. Antes, a linha ficava entre os filtros e a grade e parecia pertencer só à tabela. -->
-      <div v-if="aba === 'equipe' && pessoaAberta && ts.podeVerEquipe.value" class="flex animate-[entrada_.2s_ease-out] items-center gap-3 border-b border-default pb-4">
-        <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="outline" size="sm" @click="pessoaAberta = null" />
-        <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
-        <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
-      </div>
-      <!-- Linhas 2 e 3 do topo (Aprovações monta as suas no mesmo desenho, em _Aprovacoes.vue) -->
-      <div v-if="aba !== 'aprovacoes'" class="flex flex-col gap-2">
-      <!-- Linha 2: o período, o status e o ritmo à esquerda; Exportar e o botão principal à direita -->
-      <div class="flex flex-wrap items-center gap-1">
-        <template v-if="tipo !== 'intervalo'">
-          <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
-          <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
-        </template>
-        <UPopover v-model:open="periodoAberto" :content="{ align: 'start', sideOffset: 6 }">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            trailing-icon="i-lucide-chevron-down"
-            :aria-label="`${t.grade.periodoDoTipo}: ${rotuloDoPeriodo}`"
-            size="sm"
-            class="h-7 px-2 text-base font-semibold tabular-nums text-highlighted"
-          >
-            {{ rotuloDoPeriodo }}
-          </UButton>
-          <template #content>
-            <div class="flex w-72 flex-col gap-0.5 p-2">
-              <span class="px-2 pb-1 pt-0.5 text-xs font-medium text-muted">{{ t.grade.periodoDoTipo }}</span>
-              <UButton
-                v-for="x in tipos"
-                :key="x.value"
-                :label="x.label"
-                color="neutral"
-                :variant="tipoEscolhido === x.value ? 'soft' : 'ghost'"
-                :trailing-icon="tipoEscolhido === x.value ? 'i-lucide-check' : undefined"
-                block
-                class="justify-between"
-                @click="escolherTipo(x.value)"
-              />
-              <div v-if="tipoEscolhido === 'intervalo'" class="grid animate-[entrada_.2s_ease-out] grid-cols-2 gap-2 px-1 pt-1.5">
-                <UFormField :label="t.periodo.de" size="xs">
-                  <UInput v-model="intervaloDe" type="date" :max="intervaloAte" size="sm" class="w-full" />
-                </UFormField>
-                <UFormField :label="t.periodo.ate" size="xs">
-                  <UInput v-model="intervaloAte" type="date" :min="intervaloDe" size="sm" class="w-full" />
-                </UFormField>
-              </div>
-              <USeparator class="my-1.5" />
-              <UButton :label="t.grade.irParaAtual" icon="i-lucide-calendar-check" color="neutral" variant="outline" size="sm" block :disabled="ehPeriodoAtual && tipoEscolhido !== 'intervalo'" @click="irParaAtual" />
+    <BarraDaLista v-if="aba !== 'aprovacoes'" :rotulo="aba === 'meu' ? t.timesheet.abas.meu : t.timesheet.abas.equipe">
+      <template v-if="tipo !== 'intervalo'">
+        <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.anterior : t.periodo.anterior" @click="mover(-1)" />
+        <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" :aria-label="tipo === 'semana' ? t.timesheet.proxima : t.periodo.proximo" @click="mover(1)" />
+      </template>
+      <UPopover v-model:open="periodoAberto" :content="{ align: 'start', sideOffset: 6 }">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          trailing-icon="i-lucide-chevron-down"
+          :aria-label="`${t.grade.periodoDoTipo}: ${rotuloDoPeriodo}`"
+          size="sm"
+          class="px-2 font-semibold tabular-nums text-highlighted"
+        >
+          {{ rotuloDoPeriodo }}
+        </UButton>
+        <template #content>
+          <div class="flex w-72 flex-col gap-0.5 p-2">
+            <span class="px-2 pb-1 pt-0.5 text-xs font-medium text-muted">{{ t.grade.periodoDoTipo }}</span>
+            <UButton
+              v-for="x in tipos"
+              :key="x.value"
+              :label="x.label"
+              color="neutral"
+              :variant="tipoEscolhido === x.value ? 'soft' : 'ghost'"
+              :trailing-icon="tipoEscolhido === x.value ? 'i-lucide-check' : undefined"
+              block
+              class="justify-between"
+              @click="escolherTipo(x.value)"
+            />
+            <div v-if="tipoEscolhido === 'intervalo'" class="grid animate-[entrada_.2s_ease-out] grid-cols-2 gap-2 px-1 pt-1.5">
+              <UFormField :label="t.periodo.de" size="xs">
+                <UInput v-model="intervaloDe" type="date" :max="intervaloAte" size="sm" class="w-full" />
+              </UFormField>
+              <UFormField :label="t.periodo.ate" size="xs">
+                <UInput v-model="intervaloAte" type="date" :min="intervaloDe" size="sm" class="w-full" />
+              </UFormField>
             </div>
-          </template>
-        </UPopover>
-        <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
-        <UBadge
-          v-if="mostrarStatus"
-          :key="`${quemDaVez}-${statusDaVez}-${chaveDoPeriodo}`"
-          :label="t.timesheet.statusSemana[statusDaVez]"
-          :icon="iconeDoStatus[statusDaVez]"
-          :color="corDoStatus[statusDaVez]"
-          variant="subtle"
-          class="ml-1 animate-[entrada_.2s_ease-out]"
-        />
-        <!-- Rodada 10, topo: o ritmo sai do selo e vira texto cinza ao lado do status -->
-        <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="origemDoRitmo" :ui="{ content: 'h-auto max-w-80 py-1.5 text-center' }">
-          <span
-            class="ml-2 flex cursor-help items-center gap-1 text-xs"
-            :class="minhaRegra.origem === 'conflito' ? 'text-warning' : 'text-muted'"
-            tabindex="0"
-          >
-            <UIcon :name="minhaRegra.origem === 'conflito' ? 'i-lucide-circle-alert' : 'i-lucide-calendar-sync'" class="size-3.5 shrink-0" />{{ rotuloDoRitmo(EU) }}<template v-if="proximoPrazo"> · {{ t.ritmo.prazoAte(formatoPrazo.format(proximoPrazo)) }}</template>
-          </span>
-        </UTooltip>
-        <span class="flex-1" />
+            <USeparator class="my-1.5" />
+            <UButton :label="t.grade.irParaAtual" icon="i-lucide-calendar-check" color="neutral" variant="outline" size="sm" block :disabled="ehPeriodoAtual && tipoEscolhido !== 'intervalo'" @click="irParaAtual" />
+          </div>
+        </template>
+      </UPopover>
+      <!-- PROPOSTA (rodada 6): o status de envio ao lado das datas, como no ClickUp -->
+      <UBadge
+        v-if="mostrarStatus"
+        :key="`${quemDaVez}-${statusDaVez}-${chaveDoPeriodo}`"
+        :label="t.timesheet.statusSemana[statusDaVez]"
+        :icon="iconeDoStatus[statusDaVez]"
+        :color="corDoStatus[statusDaVez]"
+        variant="subtle"
+        class="ml-1 animate-[entrada_.2s_ease-out]"
+      />
+      <USeparator orientation="vertical" class="mx-1 h-5" />
+      <!-- os filtros discretos do ENSPACE: ícone, valor e seta, em cinza; o filtro que saiu do padrão fica em destaque -->
+      <UDropdownMenu v-if="aba === 'meu'" :items="itensModo" :content="{ align: 'start' }">
+        <UButton :label="modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos" :icon="modo === 'grade' ? 'i-lucide-sheet' : 'i-lucide-list'" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.grade.modoDeVer}: ${modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos}`" />
+      </UDropdownMenu>
+      <UDropdownMenu v-if="aba === 'equipe' && !pessoaAberta && ts.podeVerEquipe.value" :items="itensPessoaEquipe" :content="{ align: 'start' }">
+        <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="quemNaEquipe.length ? 'text-highlighted' : 'text-dimmed'" />
+      </UDropdownMenu>
+      <UDropdownMenu v-if="aba === 'meu' || ts.podeVerEquipe.value" :items="itensFaturavel" :content="{ align: 'start' }">
+        <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="filtroFaturavel === 'todos' ? 'text-dimmed' : 'text-highlighted'" />
+      </UDropdownMenu>
+      <UDropdownMenu v-if="gradeNaTela" :items="itensOrdem" :content="{ align: 'start' }">
+        <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-down-wide-narrow" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
+      </UDropdownMenu>
+      <UDropdownMenu v-if="itensExibir[0]!.length" :items="itensExibir" :content="{ align: 'start' }">
+        <UButton :label="t.grade.exibir" icon="i-lucide-eye" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="ocultarConcluidas ? 'text-highlighted' : 'text-dimmed'" />
+      </UDropdownMenu>
+
+      <template #direita>
+        <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" class="text-dimmed" @click="enviosAbertos = true" />
         <UTooltip :text="t.timesheet.exportar">
-          <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" :aria-label="t.timesheet.exportar" @click="exportar" />
+          <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.exportar" @click="exportar" />
         </UTooltip>
-        <!-- o botão principal no tamanho do "Nova tarefa" de Tarefas Rápidas: rosa suave, sm -->
+        <UTooltip v-if="ts.faseAte('fase3') && ts.ehOwner.value" :text="t.timesheet.configuracoes">
+          <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
+        </UTooltip>
+        <!-- o botão principal como o "Criar Novo Agente": cheio, pequeno, com ícone -->
         <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="pendentes.length ? t.ritmo.porEnviar(pendentes.length) : t.ritmo.nadaAEnviar">
           <UButton
             :label="pendentes.length ? `${t.ritmo.enviar} (${pendentes.length})` : t.ritmo.enviar"
             icon="i-lucide-send"
-            :color="pendentes.length ? 'primary' : 'neutral'"
-            variant="soft"
             size="sm"
             class="ml-1"
             @click="enviarAberto = true"
           />
         </UTooltip>
-      </div>
+      </template>
+    </BarraDaLista>
 
-      <!-- Linha 3: os filtros em chip à esquerda; à direita, fins de semana e Grade | Lançamentos -->
-      <div v-if="aba === 'meu' || ts.podeVerEquipe.value" class="flex min-h-8 flex-wrap items-center gap-2">
-        <UDropdownMenu v-if="aba === 'equipe' && !pessoaAberta" :items="itensPessoaEquipe" :content="{ align: 'start' }">
-          <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" color="neutral" :variant="quemNaEquipe.length ? 'soft' : 'outline'" size="sm" class="rounded-full px-3" />
-        </UDropdownMenu>
-        <UDropdownMenu :items="itensFaturavel" :content="{ align: 'start' }">
-          <UButton :label="rotuloFaturavel" icon="i-lucide-dollar-sign" color="neutral" :variant="filtroFaturavel === 'todos' ? 'outline' : 'soft'" size="sm" class="rounded-full px-3" />
-        </UDropdownMenu>
-        <template v-if="gradeNaTela">
-          <UButton
-            :label="t.grade.ocultarConcluidas"
-            :icon="ocultarConcluidas ? 'i-lucide-eye-off' : 'i-lucide-circle-check'"
-            color="neutral"
-            :variant="ocultarConcluidas ? 'soft' : 'outline'"
-            size="sm"
-            class="rounded-full px-3"
-            :aria-pressed="ocultarConcluidas"
-            @click="ocultarConcluidas = !ocultarConcluidas"
-          />
-          <UDropdownMenu :items="itensOrdem" :content="{ align: 'start' }">
-            <UButton :label="t.grade.ordens[ordem]" icon="i-lucide-arrow-up-down" color="neutral" :variant="ordem === 'adicao' ? 'outline' : 'soft'" size="sm" class="rounded-full px-3" :aria-label="`${t.grade.ordem}: ${t.grade.ordens[ordem]}`" />
-          </UDropdownMenu>
-        </template>
-        <span class="flex-1" />
-        <USwitch v-if="tipo !== 'dia' && colunas.every(c => c.tipo === 'dia')" v-model="ocultarFds" :label="t.timesheet.ocultarFds" size="sm" />
-        <div v-if="aba === 'meu'" class="ml-2 flex rounded-md bg-elevated p-0.5" role="group">
-          <UButton
-            icon="i-lucide-sheet"
-            :label="t.timesheet.grade"
-            color="neutral"
-            :variant="modo === 'grade' ? 'outline' : 'ghost'"
-            size="sm"
-            :class="modo === 'grade' ? 'bg-default' : 'text-muted'"
-            :aria-pressed="modo === 'grade'"
-            @click="modo = 'grade'"
-          />
-          <UButton
-            icon="i-lucide-list"
-            :label="t.timesheet.lancamentos"
-            color="neutral"
-            :variant="modo === 'lista' ? 'outline' : 'ghost'"
-            size="sm"
-            :class="modo === 'lista' ? 'bg-default' : 'text-muted'"
-            :aria-pressed="modo === 'lista'"
-            @click="modo = 'lista'"
-          />
-        </div>
+    <div v-if="aba !== 'aprovacoes'" class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 pb-6 pt-5 sm:px-6 lg:px-8">
+      <!-- Rodada 10, ajuste: a pessoa aberta no Timesheet da equipe vira a 1ª linha do conteúdo, como em "Todas as
+           planilhas de horas" do ClickUp (visto em 01/12/2026): o Voltar e o nome dizem de quem é tudo o que vem abaixo. -->
+      <div v-if="aba === 'equipe' && pessoaAberta && ts.podeVerEquipe.value" class="flex animate-[entrada_.2s_ease-out] items-center gap-3 border-b border-default pb-4">
+        <UButton icon="i-lucide-arrow-left" :label="t.timesheet.voltarEquipe" color="neutral" variant="outline" size="sm" @click="pessoaAberta = null" />
+        <UAvatar :text="iniciais(ts.pessoaPorId(pessoaAberta)?.nome ?? '')" size="sm" />
+        <span class="text-base font-semibold text-highlighted">{{ t.timesheet.timesheetDe(ts.pessoaPorId(pessoaAberta)?.nome ?? '') }}</span>
       </div>
-      </div>
+      <!-- O ritmo e o prazo do envio, logo acima da grade: dizem até quando enviar -->
+      <UTooltip v-if="aba === 'meu' && ts.faseAte('fase3') && ts.podeRegistrarAlgo.value" :text="origemDoRitmo" :ui="{ content: 'h-auto max-w-80 py-1.5 text-center' }">
+        <span
+          class="-mb-2 flex w-fit cursor-help items-center gap-1 text-xs"
+          :class="minhaRegra.origem === 'conflito' ? 'text-warning' : 'text-muted'"
+          tabindex="0"
+        >
+          <UIcon :name="minhaRegra.origem === 'conflito' ? 'i-lucide-circle-alert' : 'i-lucide-calendar-sync'" class="size-3.5 shrink-0" />{{ rotuloDoRitmo(EU) }}<template v-if="proximoPrazo"> · {{ t.ritmo.prazoAte(formatoPrazo.format(proximoPrazo)) }}</template>
+        </span>
+      </UTooltip>
 
       <!-- MEU TIMESHEET -->
       <template v-if="aba === 'meu'">
@@ -732,9 +703,20 @@ const configAberta = ref(false)
         </div>
       </template>
 
-      <!-- APROVAÇÕES (fase 3) -->
-      <Aprovacoes v-else @exportar="exportar" />
     </div>
+
+    <!-- APROVAÇÕES (fase 3): monta a mesma barra; os ícones do módulo vêm daqui -->
+    <Aprovacoes v-else>
+      <template #modulo>
+        <UButton :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" class="text-dimmed" @click="enviosAbertos = true" />
+        <UTooltip :text="t.timesheet.exportar">
+          <UButton icon="i-lucide-file-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.exportar" @click="exportar" />
+        </UTooltip>
+        <UTooltip v-if="ts.ehOwner.value" :text="t.timesheet.configuracoes">
+          <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="t.timesheet.configuracoes" @click="configAberta = true" />
+        </UTooltip>
+      </template>
+    </Aprovacoes>
 
     <UModal v-model:open="modalEdicao" :title="t.form.editando" :ui="{ content: 'sm:max-w-md' }">
       <template #body>
