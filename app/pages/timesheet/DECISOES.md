@@ -429,7 +429,7 @@ As capturas do ClickUp da pesquisa (`pesquisa-de-mercado/runs/2026-11-30-timeshe
 5. **Lançamentos agrupados por dia**, como as "entradas de tempo" do ClickUp: o dia com o total sobre a jornada e a barra; colunas Tarefa (com status e item), Descrição, Faturável, Início, Fim e Tempo registrado; "+ Adicionar lançamento" no fim de cada dia abre o formulário naquele dia. O dia se recolhe pela seta.
 6. **Timesheet da equipe** no modelo de "Todas as planilhas de horas": "Pessoas (n)", a jornada embaixo do nome, o status da semana, o botão "Abrir" e cada dia numa caixa cinza com a barra.
 7. **Aprovações:** título grande, sub-abas sublinhadas com a contagem, chips Pessoa e Semana, e colunas separadas como as do ClickUp: Registrado (com barra), Jornada, Faturável e Acima da jornada.
-8. **A revisão abre em tela cheia**, como no ClickUp, e não fica mais apertada:
+8. **A revisão abre em tela cheia** (substituído na rodada 10, item 11), como no ClickUp, e não fica mais apertada:
    - topo com as datas em destaque, a pessoa e "Enviada por", o status, a fila, Solicitar alterações, Aprovar e o X que fecha;
    - resumo "Horas de <pessoa>": o total, o tempo registrado contra a jornada com a barra e o anel de Faturável e Não faturável;
    - o chip Status faturável e Ocultar fins de semana sobre a grade;
@@ -440,7 +440,7 @@ As capturas do ClickUp da pesquisa (`pesquisa-de-mercado/runs/2026-11-30-timeshe
 
 - **Ações primeiro:** o menu ⋮ vertical fica no início da linha, padrão de toda tabela do ENSPACE. O ClickUp põe o ⋯ no fim.
 - **Sem a coluna Etiquetas:** as tarefas rápidas não têm etiqueta.
-- **Pontos para conferir e o ajuste na linha** continuam na revisão (acréscimos do ENSPACE desde a rodada 7).
+- **Pontos para conferir (Alertas desde a rodada 10) e o ajuste na linha** continuam na revisão (acréscimos do ENSPACE desde a rodada 7).
 
 ### Fronteira
 
@@ -584,6 +584,18 @@ A pesquisa de mercado da rodada 9 (`pesquisa-de-mercado\runs\2026-11-30-aprovaca
 8. **Textos de quem envia e do owner** (pedido da redatora no meio da rodada): avisos, Meus envios, Aprovações, revisão, histórico e pedido de alterações deixam de falar em "semana" e passam a falar em envio ou período, nos 3 idiomas. Exemplos: "1 envio com alterações solicitadas", "Devolvido por", "Aprovar 2 envios", "Todos os envios foram revisados". O filtro de semana em Aprovações continua "Semana": ele filtra por semana do calendário.
 9. **Timer do topo:** o chip mostra só o relógio e o ■, como no ClickUp. O nome da tarefa saiu do chip, que crescia demais. O hover mostra a tarefa e o tempo de hoje; o clique abre o painel de sempre. No ClickUp, o clique no timer abre o tempo de hoje contra a jornada e a edição do início ([Track time on tasks](https://help.clickup.com/hc/en-us/articles/6304106812823-Track-time-on-tasks), [Edit time entries](https://help.clickup.com/hc/en-us/articles/24081324850711-Edit-time-entries), vistos em 30/11/2026); a tarefa no hover é pedido de cliente no fórum deles ([Timer hard to see](https://feedback.clickup.com/feature-requests/p/timer-hard-to-see)), sem entrega confirmada.
 10. **Tamanho do botão de envio** (pedido da redatora): "Enviar para aprovação" usa o tamanho sm, o mesmo do "Nova tarefa" e dos botões do topo da tela; o selo do ritmo tem a mesma altura (28 px).
+11. **A revisão abre dentro da aba Aprovações** (pedido da redatora): a revisão ocupa o lugar da lista, na largura e na altura da própria tela, com "Voltar para Aprovações" no topo, como a pessoa aberta no Timesheet da equipe. Sai a tela cheia da rodada 8 (item 8) e o X. Os botões da revisão passam ao tamanho sm.
+12. **Alertas, sem IA** (pergunta da redatora: dá para fazer no back sem IA?). Dá: cada alerta é uma regra fixa sobre os lançamentos do envio, calculada no back a cada leitura. "Pontos para conferir" passa a se chamar "Alertas", e o "?" ao lado do título, na revisão e na coluna de Aprovações, mostra o critério de cada um:
+
+   | Alerta | Dispara quando | Não vale para |
+   |---|---|---|
+   | Dia de trabalho sem lançamento | dia do período, até hoje, com jornada maior que 0 e nenhum lançamento da pessoa | envio de 1 lançamento e envio complementar |
+   | Lançamento sem tarefa | lançamento do lote sem tarefa vinculada | |
+   | Lançamento editado | duração, horário ou tarefa alterados depois que o lançamento foi gravado (a marca de editado já existe no lançamento) | |
+   | Horário sobreposto | 2 lançamentos da mesma pessoa em que o início de um é antes do fim do outro e o fim é depois do início do outro | |
+   | Acima da jornada | total do lote maior que a soma da jornada dos dias do período | envio de 1 lançamento e envio complementar |
+
+   O alerta não bloqueia o envio nem a aprovação: só avisa o aprovador.
 
 ### Dados do mock
 
@@ -632,4 +644,4 @@ Nenhum.
 
 ### Ver
 
-`evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-meus-envios-escuro.jpg` · `evidencias/proposta-r10-revisao-dia.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg` · `evidencias/proposta-r10-timesheet-escuro.jpg`
+`evidencias/proposta-r10-aprovacoes-escuro.jpg` · `evidencias/proposta-r10-aprovacoes.jpg` · `evidencias/proposta-r10-config-aprovacao.jpg` · `evidencias/proposta-r10-config-conflitos-es.jpg` · `evidencias/proposta-r10-config-conflitos.jpg` · `evidencias/proposta-r10-config-envio.jpg` · `evidencias/proposta-r10-enviar-en.jpg` · `evidencias/proposta-r10-enviar-livre.jpg` · `evidencias/proposta-r10-enviar.jpg` · `evidencias/proposta-r10-meus-envios.jpg` · `evidencias/proposta-r10-meus-envios-escuro.jpg` · `evidencias/proposta-r10-revisao.jpg` · `evidencias/proposta-r10-revisao-escuro.jpg` · `evidencias/proposta-r10-alertas-regras.jpg` · `evidencias/proposta-r10-timer-hover.jpg` · `evidencias/proposta-r10-timer-painel.jpg` · `evidencias/proposta-r10-timesheet.jpg` · `evidencias/proposta-r10-timesheet-escuro.jpg`

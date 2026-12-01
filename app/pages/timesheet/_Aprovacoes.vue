@@ -22,6 +22,10 @@
  * aprovador na hora do envio; o owner vê todos. O filtro de semana mostra os
  * envios que caem naquela semana. Envio de 1 lançamento e envio complementar
  * não têm jornada.
+ *
+ * Rodada 10, ajuste (pedido da redatora em 2026-11-30): a revisão abre dentro
+ * da aba, no lugar da lista, e não mais em tela cheia. A coluna "Pontos para
+ * conferir" vira "Alertas", com o "?" que mostra as 5 regras.
  */
 import type { StatusDaSemana } from './mocks'
 import { iniciais, pessoas } from './mocks'
@@ -149,27 +153,17 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
 
 <template>
   <div class="flex flex-col gap-4">
-    <!-- Rodada 8: a revisão abre em tela cheia, como no ClickUp, para a grade e a Atividade caberem folgadas -->
-    <UModal
-      :open="!!aberta"
-      fullscreen
-      :title="t.revisao.revisar"
-      :ui="{ content: 'overflow-y-auto' }"
-      :content="{ onOpenAutoFocus: (e: Event) => e.preventDefault() }"
-      @update:open="(v: boolean) => { if (!v) aberta = null }"
-    >
-      <template #content>
-        <RevisaoDaSemana
-          v-if="aberta"
-          :key="aberta"
-          :chave="aberta"
-          :fila="fila"
-          class="animate-[entrada_.25s_ease-out]"
-          @fechar="aberta = null"
-          @ir="(k) => (aberta = k)"
-        />
-      </template>
-    </UModal>
+    <!-- Rodada 10, ajuste: a revisão abre dentro da aba, no lugar da lista, como a pessoa aberta no Timesheet da equipe (sai a tela cheia da rodada 8) -->
+    <RevisaoDaSemana
+      v-if="aberta"
+      :key="aberta"
+      :chave="aberta"
+      :fila="fila"
+      class="animate-[entrada_.25s_ease-out]"
+      @fechar="aberta = null"
+      @ir="(k) => (aberta = k)"
+    />
+    <template v-else>
     <h2 class="text-2xl font-semibold text-highlighted">{{ t.grade.aprovacoesTitulo }}</h2>
     <UTabs v-model="filtro" :items="filtros" :content="false" variant="link" class="-mt-1 border-b border-default" :ui="{ list: 'border-0' }" />
     <div class="flex flex-wrap items-center gap-2">
@@ -208,7 +202,24 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
               <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.jornada }}</th>
               <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.faturavel }}</th>
               <th class="px-3 py-3 text-left font-normal">{{ t.aprovacoes.acima }}</th>
-              <th class="px-3 py-3 text-left font-normal">{{ t.revisao.pontos }}</th>
+              <th class="px-3 py-3 text-left font-normal">
+                <span class="flex items-center gap-1">
+                  {{ t.revisao.pontos }}
+                  <UTooltip :ui="{ content: 'h-auto max-w-96 py-2' }">
+                    <UIcon name="i-lucide-circle-help" class="size-3.5 cursor-help text-dimmed" :aria-label="t.revisao.regrasDosAlertas" />
+                    <template #content>
+                      <div class="flex flex-col">
+                        <p class="text-xs font-medium">{{ t.revisao.regrasDosAlertas }}</p>
+                        <ul class="mt-1.5 flex flex-col gap-1.5 text-xs">
+                          <li v-for="(r, k) in t.revisao.regra" :key="k" class="flex items-start gap-1.5">
+                            <UIcon :name="iconeDoPonto[k]" class="mt-px size-3.5 shrink-0" />{{ r }}
+                          </li>
+                        </ul>
+                      </div>
+                    </template>
+                  </UTooltip>
+                </span>
+              </th>
               <th v-if="filtro === 'todas'" class="px-3 py-3 text-left font-normal">{{ t.ritmo.colunaEnvio }}</th>
               <th class="px-3 py-3" />
             </tr>
@@ -310,6 +321,7 @@ const formatoQuando = computed(() => new Intl.DateTimeFormat(t.value.locale, { d
         </table>
       </div>
     </div>
+    </template>
 
     <PedirAlteracoes
       v-if="pedindoDe"

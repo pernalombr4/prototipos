@@ -22,6 +22,11 @@
  * - o chip Status faturável e o "Ocultar fins de semana" sobre a grade;
  * - sem o painel Atividade do ClickUp (histórico e comentários): decisão da
  *   redatora em 2026-11-30, essa parte não se copia.
+ * Rodada 10, ajuste (pedido da redatora em 2026-11-30): a revisão abre dentro
+ * da aba Aprovações, no lugar da lista, com "Voltar para Aprovações" no topo,
+ * como a pessoa aberta no Timesheet da equipe; sai a tela cheia e o X. Os
+ * "Pontos para conferir" viram "Alertas", 5 regras fixas sobre os lançamentos
+ * do envio, sem IA; o "?" ao lado do título mostra o critério de cada uma.
  * Rodada 10: a revisão é do envio, pela chave dele: o intervalo, o tipo (dia,
  * semana, mês, lançamento, intervalo), a etiqueta de complementar e a grade só
  * com o lote. Envio de 1 lançamento e envio complementar não têm jornada.
@@ -139,10 +144,10 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+  <div class="flex w-full min-w-0 flex-col gap-5">
     <!-- Topo, como na revisão do ClickUp: datas, pessoa, enviada em, status; à direita, as ações -->
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-default pb-4">
-      <UIcon name="i-lucide-badge-check" class="size-5 text-muted" />
+      <UButton icon="i-lucide-arrow-left" :label="t.revisao.voltar" color="neutral" variant="outline" size="sm" @click="emit('fechar')" />
       <span class="text-xl font-semibold tabular-nums text-highlighted">{{ intervalo }}</span>
       <UBadge :label="t.ritmo.tipo[envio.tipo]" color="neutral" variant="soft" />
       <UTooltip v-if="envio.complementar" :text="t.ritmo.complementarAjuda">
@@ -152,7 +157,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
         <UAvatar :text="iniciais(nome)" size="md" />
         <span class="min-w-0">
           <span class="block truncate text-sm font-medium text-highlighted">{{ nome }}</span>
-          <span class="block text-xs text-muted">{{ enviada ? t.revisao.enviadaPor(nome, formatoQuando.format(enviada)) : t.revisao.naoEnviada }}</span>
+          <span class="block text-xs text-muted">{{ enviada ? `${t.revisao.enviadaEm} ${formatoQuando.format(enviada)}` : t.revisao.naoEnviada }}</span>
         </span>
       </span>
       <UBadge
@@ -163,7 +168,7 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
         variant="subtle"
         class="animate-[entrada_.2s_ease-out]"
       />
-      <span class="flex-1" />
+      <div class="ml-auto flex shrink-0 items-center gap-2">
       <div v-if="posicao >= 0 && fila.length > 1" class="flex items-center gap-2">
         <span class="text-xs tabular-nums text-muted">{{ t.revisao.posicao(posicao + 1, fila.length) }}</span>
         <UFieldGroup size="sm">
@@ -181,14 +186,13 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
           icon="i-lucide-message-square-warning"
           color="neutral"
           variant="outline"
+          size="sm"
           @click="pedindo = true"
         />
-        <UButton :label="t.aprovacoes.aprovar" icon="i-lucide-check" color="success" :loading="aprovando" @click="aprovar" />
+        <UButton :label="t.aprovacoes.aprovar" icon="i-lucide-check" color="success" size="sm" :loading="aprovando" @click="aprovar" />
       </template>
-      <UButton v-else-if="status === 'aprovada'" :label="t.revisao.reabrir" icon="i-lucide-lock-open" color="neutral" variant="outline" @click="reabrir" />
-      <UTooltip :text="t.geral.fechar">
-        <UButton icon="i-lucide-x" color="neutral" variant="ghost" :aria-label="t.geral.fechar" @click="emit('fechar')" />
-      </UTooltip>
+      <UButton v-else-if="status === 'aprovada'" :label="t.revisao.reabrir" icon="i-lucide-lock-open" color="neutral" variant="outline" size="sm" @click="reabrir" />
+      </div>
     </div>
 
     <UAlert
@@ -260,6 +264,19 @@ const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v 
           <div class="flex flex-wrap items-center gap-2">
             <UIcon name="i-lucide-scan-search" class="size-4 text-muted" />
             <span class="text-sm font-semibold text-highlighted">{{ t.revisao.pontos }}</span>
+            <UTooltip :ui="{ content: 'h-auto max-w-96 py-2' }">
+              <UIcon name="i-lucide-circle-help" class="size-4 cursor-help text-dimmed" :aria-label="t.revisao.regrasDosAlertas" />
+              <template #content>
+                <div class="flex flex-col">
+                  <p class="text-xs font-medium">{{ t.revisao.regrasDosAlertas }}</p>
+                  <ul class="mt-1.5 flex flex-col gap-1.5 text-xs">
+                    <li v-for="(r, k) in t.revisao.regra" :key="k" class="flex items-start gap-1.5">
+                      <UIcon :name="iconeDoPonto[k]" class="mt-px size-3.5 shrink-0" />{{ r }}
+                    </li>
+                  </ul>
+                </div>
+              </template>
+            </UTooltip>
             <UBadge v-if="pontos.length" :label="String(pontos.length)" color="warning" variant="subtle" size="sm" />
             <span class="flex-1" />
             <UBadge v-if="nApontadas && status === 'enviada'" :label="t.revisao.apontadas(nApontadas)" icon="i-lucide-message-square-warning" color="warning" variant="outline" size="sm" class="animate-[entrada_.2s_ease-out]" />

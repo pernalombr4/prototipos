@@ -100,6 +100,7 @@ export interface Textos {
     voltar: string, posicao: (i: number, n: number) => string, anterior: string, proxima: string
     enviadaPor: (nome: string, quando: string) => string, naoEnviada: string, reabrir: string, reaberta: (nome: string) => string
     atividade: string, ocultarAtividade: string, mostrarAtividade: string, semPontos: string, filaVazia: string
+    regrasDosAlertas: string, regra: { diaVazio: string, semTarefa: string, editado: string, sobreposicao: string, acima: string }
     ponto: { diaVazio: (dias: string) => string, semTarefa: Plural, editado: Plural, sobreposicao: Plural, acima: (dur: string) => string }
     abrirTarefa: string, verLancamentos: string, apontar: string, editarApontamento: string, removerApontamento: string
     apontarTitulo: string, apontarDescricao: (tarefa: string) => string, apontarPlaceholder: string, salvarApontamento: string
@@ -312,15 +313,23 @@ const pt: Textos = {
     nenhuma: 'Nenhum envio nesta lista.', enviar: 'Enviar', aprovadorAvisa: 'A pessoa recebe o motivo por notificação.',
   },
   revisao: {
-    semana: 'Semana', todasAsSemanas: 'Todas as semanas', enviadaEm: 'Enviado em', pontos: 'Pontos para conferir', revisar: 'Revisar',
+    semana: 'Semana', todasAsSemanas: 'Todas as semanas', enviadaEm: 'Enviado em', pontos: 'Alertas', revisar: 'Revisar',
     aprovarSelecionadas: n => (n === 1 ? 'Aprovar 1 envio' : `Aprovar ${n} envios`),
     selecionar: nome => `Selecionar o envio de ${nome}`, selecionarTodas: 'Selecionar todos os envios para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envio aprovado.' : `${n} envios aprovados.`), acoes: 'Ações',
-    voltar: 'Aprovações', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envio anterior na fila', proxima: 'Próximo envio na fila',
+    voltar: 'Voltar para Aprovações', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envio anterior na fila', proxima: 'Próximo envio na fila',
     enviadaPor: (nome, quando) => `Enviado por ${nome} em ${quando}`, naoEnviada: 'Período ainda não enviado.',
     reabrir: 'Reabrir envio', reaberta: nome => `Envio de ${nome} reaberto para edição.`,
     atividade: 'Atividade', ocultarAtividade: 'Ocultar atividade', mostrarAtividade: 'Mostrar atividade',
-    semPontos: 'Nenhum ponto para conferir.', filaVazia: 'Todos os envios foram revisados.',
+    semPontos: 'Nenhum alerta neste envio.', filaVazia: 'Todos os envios foram revisados.',
+    regrasDosAlertas: 'Cada alerta é uma regra fixa, calculada sobre os lançamentos do envio:',
+    regra: {
+      diaVazio: 'Dia de trabalho sem lançamento: dia do período, até hoje, com jornada maior que zero e nenhum lançamento. Não vale para envio de 1 lançamento nem para envio complementar.',
+      semTarefa: 'Lançamento sem tarefa: lançamento gravado sem tarefa vinculada.',
+      editado: 'Lançamento editado: duração, horário ou tarefa alterados depois que o lançamento foi gravado.',
+      sobreposicao: 'Horário sobreposto: 2 lançamentos da mesma pessoa com intervalos que se cruzam.',
+      acima: 'Acima da jornada: total do envio maior que a soma da jornada dos dias do período. Não vale para envio de 1 lançamento nem para envio complementar.',
+    },
     ponto: {
       diaVazio: dias => `Dia de trabalho sem lançamento: ${dias}.`,
       semTarefa: n => (n === 1 ? '1 lançamento sem tarefa.' : `${n} lançamentos sem tarefa.`),
@@ -647,15 +656,23 @@ const en: Textos = {
     nenhuma: 'No submissions in this list.', enviar: 'Send', aprovadorAvisa: 'The person receives the reason as a notification.',
   },
   revisao: {
-    semana: 'Week', todasAsSemanas: 'All weeks', enviadaEm: 'Submitted on', pontos: 'Points to check', revisar: 'Review',
+    semana: 'Week', todasAsSemanas: 'All weeks', enviadaEm: 'Submitted on', pontos: 'Alerts', revisar: 'Review',
     aprovarSelecionadas: n => (n === 1 ? 'Approve 1 submission' : `Approve ${n} submissions`),
     selecionar: nome => `Select ${nome}'s submission`, selecionarTodas: 'Select all submissions to review',
     aprovadasEmLote: n => (n === 1 ? '1 submission approved.' : `${n} submissions approved.`), acoes: 'Actions',
-    voltar: 'Approvals', posicao: (i, n) => `${i} of ${n} to review`, anterior: 'Previous submission in the queue', proxima: 'Next submission in the queue',
+    voltar: 'Back to Approvals', posicao: (i, n) => `${i} of ${n} to review`, anterior: 'Previous submission in the queue', proxima: 'Next submission in the queue',
     enviadaPor: (nome, quando) => `Submitted by ${nome} on ${quando}`, naoEnviada: 'Period not submitted yet.',
     reabrir: 'Reopen submission', reaberta: nome => `${nome}'s submission reopened for editing.`,
     atividade: 'Activity', ocultarAtividade: 'Hide activity', mostrarAtividade: 'Show activity',
-    semPontos: 'No points to check.', filaVazia: 'Every submission has been reviewed.',
+    semPontos: 'No alerts in this submission.', filaVazia: 'Every submission has been reviewed.',
+    regrasDosAlertas: 'Each alert is a fixed rule, calculated on the entries in the submission:',
+    regra: {
+      diaVazio: 'Workday without entries: a day in the period, up to today, with a schedule above zero and no entries. Does not apply to a single-entry submission or a complementary submission.',
+      semTarefa: 'Entry without a task: an entry saved with no linked task.',
+      editado: 'Edited entry: duration, time or task changed after the entry was saved.',
+      sobreposicao: 'Overlapping time: 2 entries by the same person whose ranges cross.',
+      acima: 'Over schedule: submission total greater than the sum of the schedule for the days in the period. Does not apply to a single-entry submission or a complementary submission.',
+    },
     ponto: {
       diaVazio: dias => `Workday without entries: ${dias}.`,
       semTarefa: n => (n === 1 ? '1 entry without a task.' : `${n} entries without a task.`),
@@ -982,15 +999,23 @@ const es: Textos = {
     nenhuma: 'Ningún envío en esta lista.', enviar: 'Enviar', aprovadorAvisa: 'La persona recibe el motivo por notificación.',
   },
   revisao: {
-    semana: 'Semana', todasAsSemanas: 'Todas las semanas', enviadaEm: 'Enviado el', pontos: 'Puntos para revisar', revisar: 'Revisar',
+    semana: 'Semana', todasAsSemanas: 'Todas las semanas', enviadaEm: 'Enviado el', pontos: 'Alertas', revisar: 'Revisar',
     aprovarSelecionadas: n => (n === 1 ? 'Aprobar 1 envío' : `Aprobar ${n} envíos`),
     selecionar: nome => `Seleccionar el envío de ${nome}`, selecionarTodas: 'Seleccionar todos los envíos para revisar',
     aprovadasEmLote: n => (n === 1 ? '1 envío aprobado.' : `${n} envíos aprobados.`), acoes: 'Acciones',
-    voltar: 'Aprobaciones', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envío anterior en la cola', proxima: 'Siguiente envío en la cola',
+    voltar: 'Volver a Aprobaciones', posicao: (i, n) => `${i} de ${n} para revisar`, anterior: 'Envío anterior en la cola', proxima: 'Siguiente envío en la cola',
     enviadaPor: (nome, quando) => `Enviado por ${nome} el ${quando}`, naoEnviada: 'Período aún no enviado.',
     reabrir: 'Reabrir envío', reaberta: nome => `Envío de ${nome} reabierto para edición.`,
     atividade: 'Actividad', ocultarAtividade: 'Ocultar actividad', mostrarAtividade: 'Mostrar actividad',
-    semPontos: 'Ningún punto para revisar.', filaVazia: 'Todos los envíos fueron revisados.',
+    semPontos: 'Ninguna alerta en este envío.', filaVazia: 'Todos los envíos fueron revisados.',
+    regrasDosAlertas: 'Cada alerta es una regla fija, calculada sobre los registros del envío:',
+    regra: {
+      diaVazio: 'Día de trabajo sin registros: día del período, hasta hoy, con jornada mayor que cero y ningún registro. No se aplica al envío de 1 registro ni al envío complementario.',
+      semTarefa: 'Registro sin tarea: registro guardado sin tarea vinculada.',
+      editado: 'Registro editado: duración, horario o tarea modificados después de guardar el registro.',
+      sobreposicao: 'Horario superpuesto: 2 registros de la misma persona con intervalos que se cruzan.',
+      acima: 'Por encima de la jornada: total del envío mayor que la suma de la jornada de los días del período. No se aplica al envío de 1 registro ni al envío complementario.',
+    },
     ponto: {
       diaVazio: dias => `Día de trabajo sin registros: ${dias}.`,
       semTarefa: n => (n === 1 ? '1 registro sin tarea.' : `${n} registros sin tarea.`),
