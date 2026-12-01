@@ -5,20 +5,27 @@
  * centralizado, disponibilizados pelo enspace e podendo criar/instalar tambem
  * de fora". Um catálogo só, em 3 sub-abas, como as Políticas:
  *
- * - Skills: a lista de instruções reutilizáveis, com os manuais de revisão
- *   como um tipo de skill (_Skills.vue);
+ * - Skills: a lista de instruções reutilizáveis (_Skills.vue);
+ * - Manuais de revisão: a sub-aba própria, com a mesma tabela (correção da
+ *   redatora em 2026-12-01: "nao deveria ser outra abinha [...] com tooltip
+ *   de cada uma?"). Cada sub-aba tem a dica do que ela guarda;
  * - Plugins: os pacotes de um assunto (skills, conectores e ferramentas), do
  *   ENSPACE e do workspace, que se instalam de uma vez;
  * - Conectores: as integrações do workspace, que passam a dar ferramentas aos
  *   agentes.
  *
- * No MVP (andaime) ficam só as Skills, sem sub-abas: a aba se chama Skills.
+ * No MVP (andaime) ficam Skills e Manuais de revisão: a aba se chama "Skills
+ * e manuais".
+ *
+ * Novo plugin abre 2 caminhos, como a Nova skill: montar à mão ou criar com o
+ * BENI (_CriarPluginComBeni.vue, pedido da redatora em 2026-12-01).
  * Instalar de fora (servidor MCP com aprovação) é a rodada 8.
  */
 import type { Textos } from './textos'
 import Skills from './_Skills.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import DetalheDoPlugin from './_DetalheDoPlugin.vue'
+import CriarPluginComBeni from './_CriarPluginComBeni.vue'
 import { EU, pessoaPorId } from './mocks'
 import type { Conector, Plugin } from './plugins'
 import { espera, useAgentes, useConectores, useEscopo, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
@@ -34,14 +41,15 @@ const skills = useSkills()
 const todas = useTodasAsSkills()
 const toast = useToast()
 
-type Subaba = 'skills' | 'plugins' | 'conectores'
+type Subaba = 'skills' | 'manuais' | 'plugins' | 'conectores'
 const subaba = ref<Subaba>('skills')
 const subabas = computed(() => [
-  { value: 'skills', label: pl.value.subabas.skills, icon: 'i-lucide-sparkles' },
-  { value: 'plugins', label: pl.value.subabas.plugins, icon: 'i-lucide-package' },
-  { value: 'conectores', label: pl.value.subabas.conectores, icon: 'i-lucide-plug' },
+  { value: 'skills', label: pl.value.subabas.skills, icon: 'i-lucide-sparkles', ajuda: pl.value.ajudaDasSubabas.skills },
+  { value: 'manuais', label: pl.value.subabas.manuais, icon: 'i-lucide-book-open-check', ajuda: pl.value.ajudaDasSubabas.manuais },
+  ...(mostra('plugins') ? [{ value: 'plugins', label: pl.value.subabas.plugins, icon: 'i-lucide-package', ajuda: pl.value.ajudaDasSubabas.plugins }] : []),
+  ...(mostra('conectores') ? [{ value: 'conectores', label: pl.value.subabas.conectores, icon: 'i-lucide-plug', ajuda: pl.value.ajudaDasSubabas.conectores }] : []),
 ])
-watch(() => tela.value.escopo, () => { if (!mostra('plugins')) subaba.value = 'skills' })
+watch(() => tela.value.escopo, () => { if (!mostra('plugins') && (subaba.value === 'plugins' || subaba.value === 'conectores')) subaba.value = 'skills' })
 
 const vazio = computed(() => tela.value.dados === 'vazio')
 
@@ -98,7 +106,12 @@ const acoesDoPlugin = (p: Plugin) => [[
   ...(p.origem === 'workspace' ? [{ label: pl.value.exportar, icon: 'i-lucide-download' }] : []),
 ], ...(p.instalado ? [[{ label: pl.value.desinstalar, icon: 'i-lucide-package-x', color: 'error' as const, onSelect: () => pedirDesinstalar(p) }]] : [])]
 
-/* Novo plugin do workspace: junta skills e conectores do workspace num pacote. */
+/* Novo plugin do workspace: montar à mão ou criar com o BENI. */
+const comBeniAberto = ref(false)
+const novosPlugins = computed(() => [[
+  { label: pl.value.novoPluginMenu.montar, description: pl.value.novoPluginMenu.montarAjuda, icon: 'i-lucide-package-plus', onSelect: abrirNovo },
+  { label: pl.value.novoPluginMenu.comBeni, description: pl.value.novoPluginMenu.comBeniAjuda, icon: 'i-lucide-sparkles', onSelect: () => { comBeniAberto.value = true } },
+]])
 const novoAberto = ref(false)
 const novo = ref({ nome: '', descricao: '', skills: [] as string[], conectores: [] as string[] })
 const tentouNovo = ref(false)
@@ -144,11 +157,15 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
 
 <template>
   <div>
-    <!-- No MVP, só as Skills -->
-    <Skills v-if="!mostra('plugins')" :t="t" />
-
-    <template v-else>
-      <UTabs v-model="subaba" :items="subabas" :content="false" variant="pill" color="neutral" size="sm" class="mb-4 mt-1 w-fit" />
+    <div>
+      <!-- Dica de cada sub-aba ao passar o mouse -->
+      <UTabs v-model="subaba" :items="subabas" :content="false" variant="pill" color="neutral" size="sm" class="mb-4 mt-1 w-fit">
+        <template #default="{ item }">
+          <UTooltip :text="item.ajuda" :content="{ side: 'bottom', sideOffset: 8 }" :ui="{ content: 'max-w-xs h-auto whitespace-normal py-1.5', text: 'whitespace-normal' }">
+            <span>{{ item.label }}</span>
+          </UTooltip>
+        </template>
+      </UTabs>
 
       <Transition
         mode="out-in"
@@ -158,13 +175,16 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
         leave-to-class="opacity-0"
       >
         <Skills v-if="subaba === 'skills'" key="skills" :t="t" />
+        <Skills v-else-if="subaba === 'manuais'" key="manuais" :t="t" tipo="manual" />
 
         <!-- Plugins -->
         <section v-else-if="subaba === 'plugins'" key="plugins">
           <BarraDaLista :rotulo="pl.subabas.plugins!">
             <UInput v-model="buscaPlugin" :placeholder="pl.buscarPlugin" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="pl.buscarPlugin" />
             <template #direita>
-              <UButton :label="pl.novoPlugin" icon="i-lucide-plus" size="sm" @click="abrirNovo" />
+              <UDropdownMenu :items="novosPlugins" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
+                <UButton :label="pl.novoPlugin" icon="i-lucide-plus" trailing-icon="i-lucide-chevron-down" size="sm" />
+              </UDropdownMenu>
             </template>
           </BarraDaLista>
 
@@ -225,7 +245,7 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
               :title="pl.vazio.titulo"
               :description="pl.vazio.texto"
               variant="outline"
-              :actions="[{ label: pl.novoPlugin, icon: 'i-lucide-plus', onClick: abrirNovo }]"
+              :actions="[{ label: pl.novoPluginMenu.comBeni, icon: 'i-lucide-sparkles', onClick: () => { comBeniAberto = true } }, { label: pl.novoPluginMenu.montar, icon: 'i-lucide-package-plus', color: 'neutral', variant: 'outline', onClick: abrirNovo }]"
             />
             <p v-if="!gruposDePlugins.length && !vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ pl.nenhumPlugin }}</p>
           </div>
@@ -292,8 +312,9 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
           </div>
         </section>
       </Transition>
-    </template>
+    </div>
 
+    <CriarPluginComBeni v-model:open="comBeniAberto" :t="t" @criado="abrirPlugin" />
     <DetalheDoPlugin v-model:open="detalheAberto" :t="t" :plugin="emFoco" :instalando="instalando === emFoco?.id" @instalar="instalar" @desinstalar="pedirDesinstalar" />
 
     <!-- Confirmação de desinstalar -->

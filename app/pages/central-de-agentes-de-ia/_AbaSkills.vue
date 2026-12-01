@@ -24,7 +24,12 @@ const tela = useTela()
 const mostra = useEscopo()
 const busca = ref('')
 
-const ativas = computed(() => todas.value.filter(k => k.status === 'active'))
+/*
+ * Manual de revisão só aparece para o Revisor: é ele que oferece o manual no
+ * chat (os manuais ganharam sub-aba própria na Central, correção da redatora
+ * em 2026-12-01).
+ */
+const ativas = computed(() => todas.value.filter(k => k.status === 'active' && (k.tipo !== 'manual' || props.a.type === 'reviewer')))
 
 const grupos = computed<GrupoDaArvore[]>(() => {
   const item = (k: (typeof ativas.value)[number]) => ({ id: k.id, rotulo: k.nome, ajuda: k.quandoUsar })

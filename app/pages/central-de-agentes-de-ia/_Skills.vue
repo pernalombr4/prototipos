@@ -1,8 +1,12 @@
 <script setup lang="ts">
 /**
  * PROPOSTA (rodada 7): a lista de skills do workspace, na sub-aba Skills de
- * Plugins. Os manuais de revisão entram na mesma lista, como um tipo de skill
- * (plano da rodada 5, validado pela redatora em 2026-12-01).
+ * Plugins.
+ *
+ * Correção da redatora em 2026-12-01 ("realmente manual de revisao deve ficar
+ * dentro de skills? nao deveria ser outra abinha"): os manuais de revisão saem
+ * da lista de skills e ganham a sub-aba deles. O mesmo componente monta as 2
+ * listas: `tipo` fixa o que ela mostra, e some o filtro de tipo.
  *
  * Montagem das tabelas da Central (rodada 6): barra da lista, EnTable com
  * caixa de seleção, Ações primeiro com o ⋮ vertical e a base que conta.
@@ -25,8 +29,13 @@ import { EU, pessoaPorId, type Manual } from './mocks'
 import type { Skill, TipoDeSkill } from './plugins'
 import { useAgentes, useEscopo, useManuais, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
 
-const props = defineProps<{ t: Textos }>()
+const props = withDefaults(defineProps<{ t: Textos, tipo?: TipoDeSkill }>(), { tipo: 'instrucoes' })
 const s = computed(() => props.t.plugins.skills)
+const ehManual = computed(() => props.tipo === 'manual')
+/* Os textos que mudam entre a lista de skills e a de manuais */
+const tx = computed(() => ehManual.value
+  ? { titulo: s.value.manuais.titulo, buscar: s.value.manuais.buscar, comoFunciona: s.value.manuais.comoFunciona, nenhuma: s.value.manuais.nenhum, vazio: s.value.manuais.vazio, coluna: s.value.manuais.coluna }
+  : { titulo: s.value.titulo, buscar: s.value.buscar, comoFunciona: s.value.comoFunciona, nenhuma: s.value.nenhuma, vazio: s.value.vazio, coluna: s.value.colunas.nome })
 const tela = useTela()
 const skills = useSkills()
 const manuais = useManuais()
@@ -41,13 +50,7 @@ const idioma = useIdioma()
 const vazio = computed(() => tela.value.dados === 'vazio')
 
 const busca = ref('')
-const tipo = ref<TipoDeSkill | 'todos'>('todos')
 const origem = ref<'todas' | 'enspace' | 'workspace'>('todas')
-const tipos = computed(() => [
-  { value: 'todos', label: s.value.todosOsTipos },
-  { value: 'instrucoes', label: s.value.tipos.instrucoes },
-  { value: 'manual', label: s.value.tipos.manual },
-])
 const origens = computed(() => [
   { value: 'todas', label: s.value.todasAsOrigens },
   { value: 'enspace', label: s.value.origens.enspace },
@@ -56,7 +59,7 @@ const origens = computed(() => [
 const filtradas = computed(() => {
   const b = busca.value.trim().toLowerCase()
   return todas.value.filter(k => !(vazio.value && k.origem === 'workspace')
-    && (tipo.value === 'todos' || k.tipo === tipo.value)
+    && k.tipo === props.tipo
     && (origem.value === 'todas' || k.origem === origem.value)
     && (!b || `${k.nome} ${k.quandoUsar}`.toLowerCase().includes(b)))
 })
@@ -70,14 +73,17 @@ const colunas = computed<EnTableColumn[]>(() => {
   const c = s.value.colunas
   return [
     { key: 'acoes', label: c.acoes },
-    { key: 'nome', label: c.nome },
+    { key: 'nome', label: tx.value.coluna },
     { key: 'quando', label: c.quando },
     { key: 'origem', label: c.origem },
+    ...(mostra('plugins') ? [{ key: 'plugin', label: c.plugin }] : []),
+    { key: 'criadaPor', label: c.criadaPor },
     { key: 'usadaPor', label: c.usadaPor },
     { key: 'usos', label: c.usos },
   ]
 })
-const larguras = { acoes: 64, nome: 300, quando: 380, origem: 200, usadaPor: 140, usos: 130 }
+/* Correção da redatora em 2026-12-01: Origem, Plugin e Criada por em 3 colunas, no lugar de 1 com tudo. */
+const larguras = { acoes: 64, nome: 280, quando: 340, origem: 140, plugin: 210, criadaPor: 170, usadaPor: 120, usos: 120 }
 const linhas = computed(() => filtradas.value as unknown as Record<string, unknown>[])
 const sk = (row: unknown) => row as Skill
 const selecionadas = ref<Record<string, unknown>[]>([])
@@ -167,7 +173,6 @@ const acoes = (k: Skill) => k.origem === 'enspace'
 const novas = computed(() => [[
   { label: s.value.novas.escrever, description: s.value.novas.escreverAjuda, icon: 'i-lucide-pencil-line', onSelect: () => abrir(null) },
   { label: s.value.novas.comBeni, description: s.value.novas.comBeniAjuda, icon: 'i-lucide-sparkles', onSelect: () => { comBeniAberto.value = true } },
-  { label: s.value.novas.manual, description: s.value.novas.manualAjuda, icon: 'i-lucide-book-open-check', onSelect: novoManual },
 ]])
 
 function rascunhoDoBeni(k: Skill) {
@@ -183,31 +188,33 @@ function salvoManual(m: Manual) {
 
 <template>
   <div>
-    <BarraDaLista :rotulo="s.titulo">
-      <UInput v-model="busca" :placeholder="s.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="s.buscar" />
-      <USelect v-model="tipo" :items="tipos" value-key="value" icon="i-lucide-shapes" size="sm" variant="ghost" class="text-dimmed" :aria-label="s.colunas.tipo" />
+    <BarraDaLista :rotulo="tx.titulo">
+      <UInput v-model="busca" :placeholder="tx.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="tx.buscar" />
       <USelect v-model="origem" :items="origens" value-key="value" icon="i-lucide-package" size="sm" variant="ghost" class="text-dimmed" :aria-label="s.colunas.origem" />
       <SelecionadosDaLista v-if="selecionadas.length" :t="t" :n="selecionadas.length" @remover="excluirSelecionadas" />
       <template #direita>
-        <UDropdownMenu :items="novas" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
+        <UButton v-if="ehManual" :label="s.manuais.novo" icon="i-lucide-plus" size="sm" @click="novoManual" />
+        <UDropdownMenu v-else :items="novas" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
           <UButton :label="s.nova" icon="i-lucide-plus" trailing-icon="i-lucide-chevron-down" size="sm" />
         </UDropdownMenu>
       </template>
     </BarraDaLista>
 
     <div class="space-y-4">
-      <UAlert color="info" variant="subtle" icon="i-lucide-info" :description="s.comoFunciona" />
+      <UAlert color="info" variant="subtle" :icon="ehManual ? 'i-lucide-book-open-check' : 'i-lucide-info'" :description="tx.comoFunciona" />
 
       <UEmpty
         v-if="vazio"
-        icon="i-lucide-sparkles"
-        :title="s.vazio.titulo"
-        :description="s.vazio.texto"
+        :icon="ehManual ? 'i-lucide-book-open-check' : 'i-lucide-sparkles'"
+        :title="tx.vazio.titulo"
+        :description="tx.vazio.texto"
         variant="outline"
-        :actions="[
-          { label: s.novas.comBeni, icon: 'i-lucide-sparkles', onClick: () => { comBeniAberto = true } },
-          { label: s.novas.escrever, icon: 'i-lucide-pencil-line', color: 'neutral', variant: 'outline', onClick: () => abrir(null) },
-        ]"
+        :actions="ehManual
+          ? [{ label: s.manuais.novo, icon: 'i-lucide-plus', onClick: novoManual }]
+          : [
+            { label: s.novas.comBeni, icon: 'i-lucide-sparkles', onClick: () => { comBeniAberto = true } },
+            { label: s.novas.escrever, icon: 'i-lucide-pencil-line', color: 'neutral', variant: 'outline', onClick: () => abrir(null) },
+          ]"
       />
 
       <template v-if="filtradas.length">
@@ -226,7 +233,6 @@ function salvoManual(m: Manual) {
                 <span class="min-w-0">
                   <span class="block truncate font-medium text-highlighted hover:underline">{{ sk(row).nome }}</span>
                   <span class="flex items-center gap-1.5 text-xs text-muted">
-                    {{ s.tipos[sk(row).tipo] }}
                     <UBadge v-if="sk(row).status === 'inactive'" :label="s.inativa" color="neutral" variant="solid" size="xs" />
                   </span>
                 </span>
@@ -238,12 +244,22 @@ function salvoManual(m: Manual) {
             <template #cell-origem="{ row }">
               <span class="flex min-w-0 items-center gap-1.5">
                 <UIcon :name="sk(row).origem === 'enspace' ? 'i-lucide-badge-check' : 'i-lucide-building-2'" class="size-4 shrink-0" :class="sk(row).origem === 'enspace' ? 'text-primary' : 'text-muted'" />
-                <span class="min-w-0">
-                  <span class="block truncate text-sm text-default">{{ s.origens[sk(row).origem] }}</span>
-                  <span v-if="mostra('plugins') && sk(row).plugin" class="block truncate text-xs text-muted">{{ s.doPlugin(nomeDoPlugin(sk(row).plugin)) }}</span>
-                  <span v-else-if="sk(row).origem === 'workspace'" class="block truncate text-xs text-muted">{{ pessoaPorId(sk(row).dono)?.nome }}</span>
-                </span>
+                <span class="truncate text-sm text-default">{{ s.origens[sk(row).origem] }}</span>
               </span>
+            </template>
+            <template #cell-plugin="{ row }">
+              <span v-if="sk(row).plugin" class="flex min-w-0 items-center gap-1.5">
+                <UIcon name="i-lucide-package" class="size-4 shrink-0 text-muted" />
+                <span class="truncate text-sm text-default">{{ nomeDoPlugin(sk(row).plugin) }}</span>
+              </span>
+              <span v-else class="text-sm text-dimmed">{{ s.semPlugin }}</span>
+            </template>
+            <template #cell-criadaPor="{ row }">
+              <span v-if="sk(row).origem === 'workspace'" class="flex min-w-0 items-center gap-1.5">
+                <UAvatar :text="pessoaPorId(sk(row).dono)?.iniciais" size="2xs" />
+                <span class="truncate text-sm text-default">{{ pessoaPorId(sk(row).dono)?.nome }}</span>
+              </span>
+              <span v-else class="text-sm text-dimmed">{{ s.origens.enspace }}</span>
             </template>
             <template #cell-usadaPor="{ row }">
               <UPopover v-if="usadaPor(sk(row)).length" mode="hover" :open-delay="150" :content="{ side: 'top' }">
@@ -265,7 +281,7 @@ function salvoManual(m: Manual) {
           <BaseDaTabela :t="t" :total="filtradas.length" />
         </div>
       </template>
-      <p v-else-if="!vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ s.nenhuma }}</p>
+      <p v-else-if="!vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ tx.nenhuma }}</p>
     </div>
 
     <EditorDeSkill v-model:open="editorAberto" :t="t" :skill="emEdicao" @duplicar="duplicarEEditar" />

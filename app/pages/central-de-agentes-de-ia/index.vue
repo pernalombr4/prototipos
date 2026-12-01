@@ -36,7 +36,7 @@ const abas = computed(() => [
   /* Rodada 7: Plugins no lugar de Manuais de revisão; no MVP, só as Skills. */
   mostra('plugins')
     ? { value: 'plugins', label: t.value.abas.plugins, icon: 'i-lucide-package' }
-    : { value: 'plugins', label: t.value.abas.skills, icon: 'i-lucide-sparkles', ajuda: 'skills' },
+    : { value: 'plugins', label: t.value.abas.skillsEManuais, icon: 'i-lucide-sparkles', ajuda: 'skillsEManuais' },
   ...(mostra('execucoes') ? [{ value: 'execucoes', label: t.value.abas.execucoes, icon: 'i-lucide-activity' }] : []),
   ...(mostra('politicas') ? [{ value: 'politicas', label: t.value.abas.politicas, icon: 'i-lucide-shield-check' }] : []),
 ])

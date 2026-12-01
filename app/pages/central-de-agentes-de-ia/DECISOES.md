@@ -70,6 +70,40 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **No MVP:** ficam Ativos e Sem dono, e a fila só com "Sem dono". Erros, confirmações e créditos dependem de Execuções, Confirmação e Desempenho, fora do recorte; a tabela perde Conversas e Créditos.
 - **O slot de ações do bloco de selecionados** (`_SelecionadosDaLista.vue`) é proposta: na tabela de itens do develop, ele só tem a ação de remover.
 
+### Correção da redatora: manuais em sub-aba própria e plugin com o BENI (2026-12-01)
+
+- **Pedido (literal):** "realmente manual de revisao deve ficar dentro de skills? nao deveria ser outra abinha dentro do botao de skills, plugins, conectores? com tooltip de cada uma?" e "pode usar o beni pra criar skill, mas nao pode usar pra criar plugin. adicione pra criar plugin tambem".
+- **Prints:** `evidencias/proposta-48` (sub-aba Manuais de revisão, com a dica dela aberta), `proposta-49` (menu Novo plugin), `proposta-50` e `proposta-51` (criar plugin com o BENI: a descrição e a proposta para revisar) e `proposta-52` (MVP: aba "Skills e manuais", com as 2 sub-abas).
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Sub-abas de Plugins | Skills, Plugins, Conectores; o manual era um tipo de skill na lista | Skills, Manuais de revisão, Plugins, Conectores; cada sub-aba tem a dica do que guarda ao passar o mouse |
+| Lista de skills | filtro de tipo e o tipo embaixo do nome | só skills de instruções, sem o filtro de tipo; "Nova skill" fica com Escrever e Criar com o BENI |
+| Manuais de revisão | dentro da lista de skills | sub-aba com a mesma tabela (coluna Manual), o texto de como o Revisor usa o manual e o botão Novo manual |
+| Novo plugin | só montar à mão | menu com Montar plugin e Criar com o BENI |
+| Criar plugin com o BENI | não existia | a pessoa descreve a área; o BENI propõe nome, descrição, skills novas e os conectores que a área pede, tudo marcado; desmarcar tira do pacote; Criar plugin cria as skills, instala o plugin e abre o detalhe dele |
+| Aba Skills do agente | os manuais apareciam para todo agente | o grupo de manuais aparece só no Revisor |
+| MVP | aba "Skills", com manuais e skills na mesma lista | aba "Skills e manuais", com as sub-abas Skills e Manuais de revisão |
+
+- **Por que a sub-aba:** o manual tem formulário próprio (regras, itens, formato do parecer) e um só usuário, o Revisor, que o oferece no chat. Na mesma lista das skills, ele pedia o filtro de tipo para ser achado.
+- **O plugin do BENI nasce com skills em rascunho:** cada skill proposta entra com instruções genéricas de 3 passos, para revisar na sub-aba Skills. O BENI não reaproveita skill que já existe; fica para quando a proposta tiver back.
+- **Maquete:** o BENI não chama IA. O nome sai do trecho antes dos dois-pontos, cada trecho separado por vírgula ou "e" vira uma skill, e os conectores saem por palavra (e-mail, WhatsApp, assinatura).
+- **A dica das sub-abas é `UTooltip`** no rótulo, como pediu a redatora; as abas do topo continuam com o "i" e o popover da rodada 6.
+
+#### A coluna Origem em 3 colunas
+
+- **Pedido (literal):** "sobre a origem, na tabela de skills (print), tem muita informaçao numa coluna só. fragfmente essas informaçoes em mais de uma coluna. acho que sao 2 ou 3."
+- **Print:** `evidencias/proposta-53` (tabela de skills com Origem, Plugin e Criada por).
+
+| Coluna | O que mostra |
+|---|---|
+| Origem | ENSPACE (selo) ou Do workspace (prédio) |
+| Plugin | o plugin que traz a skill, ou "Avulsa" quando ela não está em nenhum |
+| Criada por | avatar e nome de quem criou a skill do workspace; "ENSPACE" nas do produto |
+
+- **No MVP** a coluna Plugin some, porque o MVP não tem plugins; Origem e Criada por ficam.
+- Vale também para a sub-aba Manuais de revisão, que usa a mesma tabela.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".
