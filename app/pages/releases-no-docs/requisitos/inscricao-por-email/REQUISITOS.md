@@ -1,8 +1,10 @@
 # Releases no docs, inscrição por e-mail
 
-**O que é:** quem quer acompanhar as releases do ENSPACE se inscreve com o e-mail na janela "Acompanhar as releases"
-da aba Releases do docs.enspace.io, escolhe o que receber e confirma pelo link que chega no e-mail. O post do mês
-termina com o convite para a mesma inscrição.
+**Problema:** quem quer acompanhar as releases do ENSPACE precisa voltar ao docs.enspace.io para saber o que mudou e
+o que exige ação; nenhum aviso chega por e-mail.
+
+**Proposta:** a pessoa se inscreve com o e-mail na janela "Acompanhar as releases" da aba Releases, escolhe o que
+receber e confirma pelo link que chega no e-mail. O post do mês termina com o convite para a mesma inscrição.
 
 **Onde vale:** a parte "Por e-mail" da janela "Acompanhar as releases", aberta pelo link "Assinar" da aba Releases
 (`/<idioma>/releases/docs`), e o fim do post do mês no Blog.

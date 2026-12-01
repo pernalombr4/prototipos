@@ -1,9 +1,13 @@
 # Épico: Releases no docs, changelog por item
 
-**O que é:** a aba Releases do docs.enspace.io passa a mostrar o texto curto de cada versão na própria linha do
-tempo, recolhido por padrão, com cada item no tipo dele (Novidades, Melhorias, Correções). A mudança que exige ação
-do cliente ganha o rótulo com o prazo e o link para o guia de migração. O Blog troca o post por versão pelo post do
-mês, e quem quiser acompanha pelo feed RSS.
+**Problema:** com deploy contínuo, o número da versão deixa de marcar o lançamento. Quem administra um workspace
+precisa ler um post de até 9 mil palavras para achar o que mudou no módulo dele e o que precisa fazer até quando, e
+patch e correção não têm registro público depois da 2.8.10.
+
+**Proposta:** a aba Releases mostra o texto curto de cada versão na própria linha do tempo, recolhido por padrão, com
+cada item no tipo dele (Novidades, Melhorias, Correções). A mudança que exige ação do cliente ganha o rótulo com o
+prazo e o link para o guia de migração. O Blog troca o post por versão pelo post do mês, e quem quiser acompanha pelo
+feed RSS.
 
 **Onde vale:** a aba Releases (`/<idioma>/releases/docs`), a aba Blog (`/<idioma>/blog/docs`), o post do mês e os
 feeds RSS.

@@ -57,6 +57,16 @@ Como ficou:
 - Os IDs se renumeraram para não se repetir entre os épicos, porque os prints usam o ID no nome: épico 1 com 0xx, 1xx e 2xx; épico 2 com 3xx (regras comuns) a 8xx; épico 3 com 9xx.
 - Prints de requisito: `requisitos/prints.json` e `evidencias/requisitos/` (39 prints, 61 requisitos). Os 2 de abrir o endereço com âncora (RF205, RF412) vão sem print, com o endereço para testar.
 
+Cards criados no `desenvolvimento-enlighten2` (categoria USER STORY, status To Do, tipo Inovação), ligados em cadeia pelo campo de estórias relacionadas e com a ordem no campo de dependências:
+
+| Card | Prioridade | Tarefas |
+|---|---|---|
+| `USE2827851EF87C4CA682F296C2A81EC` (id 602250), "[DOCS] Releases no docs: data, link da versão e guias de migração" | Alta | 27030, 27031, 27032 |
+| `USE2FA0CE7E5ABC4BA7BF49B6507C513` (id 602251), "[DOCS] Releases no docs: changelog por item, post do mês e feed RSS" | Média | 27033 a 27037 |
+| `USE4C15930AA3434BA6A532AFFC7CCA1` (id 602252), "[DOCS] Releases no docs: inscrição por e-mail" | Média | sem tarefas: os requisitos estão na descrição |
+
+Fica de fora dos cards, para a redatora decidir: a mesma leitura da data em UTC aparece na lista do Blog e no quadro escuro do post, fora da aba Releases.
+
 ## A jornada
 
 ```mermaid

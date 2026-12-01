@@ -1,8 +1,12 @@
 # Épico: Releases no docs, com o que já existe
 
-**O que é:** ajustes na aba Releases do docs.enspace.io e a seção nova "Guias de migração" na Referência, só com os
-campos do conteúdo e os componentes que o `en-docs` já tem. A data da versão passa a sair no dia certo, o título da
-versão copia o link dela, e cada mudança que exige ação do cliente ganha uma página de guia escrita em markdown.
+**Problema:** quem lê a aba Releases do docs.enspace.io vê a data de cada versão 1 dia antes do deploy e no formato
+inglês, não consegue mandar a outra pessoa o link de uma versão, e a mudança que exige ação do cliente não tem uma
+página que diga o que fazer e até quando.
+
+**Proposta:** a data sai no dia certo e no formato do idioma, com o rótulo minor ou patch; o título da versão copia o
+link dela; e cada mudança que exige ação ganha um guia de migração na Referência da aba Docs, escrito em markdown só
+com os componentes que o `en-docs` já tem.
 
 **Onde vale:** a aba Releases (`/<idioma>/releases/docs`) e a Referência da aba Docs
 (`/<idioma>/docs/reference/migration-guides/<id>`).
