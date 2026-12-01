@@ -1,0 +1,27 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/conectores-no-catalogo-de-apps/",
+  "andaime": "Ir para Conectores",
+  "cenas": {
+    "conectores": [{ "esperar": 2500 }, { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 }],
+    "pagina": [{ "esperar": 2500 }, { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 }, { "clicar": { "texto": "Ver conector", "n": 3 }, "esperar": 1200 }]
+  },
+  "requisitos": {
+    "RF001": { "sem": "Acontece no site do conector, fora do protótipo. O print abaixo mostra a tela do Salesforce no ar, com a pergunta que serve de modelo" },
+    "RF002": { "sem": "Acontece no site do conector, fora do protótipo" },
+    "RF003": { "sem": "Acontece no site do conector, fora do protótipo" },
+    "RF004": { "sem": "Envio e retorno, sem tela" },
+    "RF005": { "sem": "Contas já conectadas, sem tela" },
+
+    "RF006": { "cena": "conectores", "destacar": [{ "css": "[role=tab]", "n": 0 }, { "css": "[role=tab]", "n": 1 }] },
+    "RF007": { "cena": "conectores", "destacar": "Os conectores ligam o ENSPACE a sistemas de parceiros. A instalação e a configuração de cada um acontecem no site do conector." },
+
+    "RF008": { "cena": "conectores", "destacar": { "css": "#area-conectores .grid" } },
+    "RF009": { "cena": "conectores", "destacar": { "texto": "Leva o negócio do HubSpot ao ENSPACE como contrato, com empresa, contatos, valores e o PDF do orçamento, e devolve ao negócio o documento assinado, a etapa e o status do contrato.", "ancestral": "[data-slot=root]" } },
+    "RF010": { "cena": "conectores", "destacar": { "texto": "Ver conector", "n": 0 } },
+    "RF011": { "cena": "conectores", "destacar": "Compatível com: QuickBooks Online" },
+
+    "RF012": { "cena": "pagina", "destacar": [{ "css": "h1" }, { "texto": "Leva qualquer objeto do Salesforce ao ENSPACE como contrato, com os registros ligados e os arquivos, e devolve ao registro os campos, o documento assinado e o status do contrato.", "n": 0 }] },
+    "RF013": { "cena": "pagina", "destacar": { "texto": "Abrir conector", "n": 0 } },
+    "RF014": { "cena": "pagina", "destacar": "A instalação e a configuração deste conector acontecem no site dele, fora do ENSPACE." }
+  }
+}

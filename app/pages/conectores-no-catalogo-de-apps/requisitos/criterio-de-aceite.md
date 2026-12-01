@@ -1,0 +1,5 @@
+- Num ambiente dedicado, o HubSpot, o QuickBooks e o Salesforce conectam à conta desse ambiente, e o registro enviado cria o item no workspace dele.
+- As contas já conectadas ao ambiente compartilhado continuam funcionando sem conectar de novo.
+- Apps tem as abas "Integrações" e "Conectores"; a aba Conectores mostra os 4 cards, e cada card abre a página do conector.
+- Na página do conector, "Abrir conector" abre o site do conector numa aba nova.
+- Cada requisito Obrigatório das 2 tarefas está marcado.
