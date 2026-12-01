@@ -6698,6 +6698,12 @@
     },
     "RI851": {
       "sem": "conferência do back, sem tela"
+    },
+    "RT580": {
+      "sem": "regra de transição: o protótipo já mostra o envio complementar do épico 7, que substitui esta trava"
+    },
+    "RT581": {
+      "sem": "regra de transição: o protótipo já mostra o envio complementar do épico 7, que substitui esta trava"
     }
   }
 }
