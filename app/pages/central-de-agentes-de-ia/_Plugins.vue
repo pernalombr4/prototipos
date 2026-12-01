@@ -26,6 +26,7 @@ import Skills from './_Skills.vue'
 import BarraDaLista from './_BarraDaLista.vue'
 import DetalheDoPlugin from './_DetalheDoPlugin.vue'
 import CriarPluginComBeni from './_CriarPluginComBeni.vue'
+import Importar from './_Importar.vue'
 import { EU, pessoaPorId } from './mocks'
 import type { Conector, Plugin } from './plugins'
 import { espera, useAgentes, useConectores, useEscopo, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
@@ -103,14 +104,23 @@ const contagem = (p: Plugin) => [
 
 const acoesDoPlugin = (p: Plugin) => [[
   { label: pl.value.verConteudo, icon: 'i-lucide-eye', onSelect: () => abrirPlugin(p) },
-  ...(p.origem === 'workspace' ? [{ label: pl.value.exportar, icon: 'i-lucide-download' }] : []),
+  ...(p.origem === 'workspace' ? [{ label: pl.value.exportar, icon: 'i-lucide-download', onSelect: () => exportarPlugin(p) }] : []),
 ], ...(p.instalado ? [[{ label: pl.value.desinstalar, icon: 'i-lucide-package-x', color: 'error' as const, onSelect: () => pedirDesinstalar(p) }]] : [])]
 
-/* Novo plugin do workspace: montar à mão ou criar com o BENI. */
+/* Exportar o plugin do workspace no padrão Agent Plugins (PESQUISA.md, rodada 7). */
+function exportarPlugin(p: Plugin) {
+  const arquivo = `${p.nome.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.zip`
+  toast.add({ title: pl.value.importacao.baixado(arquivo), description: pl.value.importacao.baixadoTexto.plugin, icon: 'i-lucide-download', color: 'neutral' })
+}
+
+/* Novo plugin do workspace: montar à mão, criar com o BENI ou importar. */
 const comBeniAberto = ref(false)
+const importarAberto = ref(false)
 const novosPlugins = computed(() => [[
   { label: pl.value.novoPluginMenu.montar, description: pl.value.novoPluginMenu.montarAjuda, icon: 'i-lucide-package-plus', onSelect: abrirNovo },
   { label: pl.value.novoPluginMenu.comBeni, description: pl.value.novoPluginMenu.comBeniAjuda, icon: 'i-lucide-sparkles', onSelect: () => { comBeniAberto.value = true } },
+], [
+  { label: pl.value.novoPluginMenu.importar, description: pl.value.novoPluginMenu.importarAjuda, icon: 'i-lucide-file-down', onSelect: () => { importarAberto.value = true } },
 ]])
 const novoAberto = ref(false)
 const novo = ref({ nome: '', descricao: '', skills: [] as string[], conectores: [] as string[] })
@@ -315,7 +325,8 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
     </div>
 
     <CriarPluginComBeni v-model:open="comBeniAberto" :t="t" @criado="abrirPlugin" />
-    <DetalheDoPlugin v-model:open="detalheAberto" :t="t" :plugin="emFoco" :instalando="instalando === emFoco?.id" @instalar="instalar" @desinstalar="pedirDesinstalar" />
+    <Importar v-model:open="importarAberto" :t="t" tipo="plugin" @importado="(p) => p && abrirPlugin(p)" />
+    <DetalheDoPlugin v-model:open="detalheAberto" :t="t" :plugin="emFoco" :instalando="instalando === emFoco?.id" @instalar="instalar" @desinstalar="pedirDesinstalar" @exportar="exportarPlugin" />
 
     <!-- Confirmação de desinstalar -->
     <UModal :open="!!confirmarSaida" :title="pl.desinstalarTitulo(confirmarSaida?.nome ?? '')" :ui="{ content: 'max-w-lg' }" @update:open="v => { if (!v) confirmarSaida = null }">

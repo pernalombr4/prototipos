@@ -132,8 +132,8 @@ export function usePoliticas() {
  * (enlighten-api@develop c16ca25df e en-space@develop b6ed13287, 2026-11-30).
  * Ficam de fora os recursos abaixo, que pedem back-end novo.
  */
-export type ForaDoMvp = 'sugestoes' | 'modelosPermitidos' | 'acesso' | 'confirmacao' | 'desempenho' | 'historico' | 'execucoes' | 'politicas' | 'plugins' | 'conectores'
-export const FORA_DO_MVP: ForaDoMvp[] = ['acesso', 'confirmacao', 'sugestoes', 'modelosPermitidos', 'historico', 'desempenho', 'execucoes', 'politicas', 'plugins', 'conectores']
+export type ForaDoMvp = 'sugestoes' | 'modelosPermitidos' | 'acesso' | 'confirmacao' | 'desempenho' | 'historico' | 'execucoes' | 'politicas' | 'plugins' | 'conectores' | 'importacao'
+export const FORA_DO_MVP: ForaDoMvp[] = ['acesso', 'confirmacao', 'sugestoes', 'modelosPermitidos', 'historico', 'desempenho', 'execucoes', 'politicas', 'plugins', 'conectores', 'importacao']
 
 /** `mostra('politicas')`: o recurso aparece no escopo escolhido no andaime? */
 export function useEscopo() {

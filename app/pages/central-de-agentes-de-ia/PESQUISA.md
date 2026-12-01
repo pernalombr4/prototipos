@@ -143,3 +143,47 @@ Cada item virou parte do protótipo:
 - **Deixar a pessoa trocar o modelo na conversa dentro do que o agente permite.** O mercado não deixa trocar; o ENSPACE já deixa e ganha a trava.
 
 A Personalização (papel, abordagem, estilo, cor do BENI) é a parte em que o ENSPACE já está à frente: fica como está.
+
+## Rodada 7: as outras IAs exportam skill e plugin? (2026-12-01)
+
+- **Pergunta da redatora (literal):** "deve ter a opçao de exportar tambem entao! porque aí conseguimos trocar de um workspace pra outro. mas se outras ferramentas de ia NAO tiverem a opçao de EXPORTAR as skills e plugins, nem coloque isso."
+- **Método:** documentação e anúncios oficiais, 20 buscas, em 2026-12-01. Sem conta nos produtos: a pergunta é se o botão e o formato existem, e a documentação responde.
+- **Resposta:** exportam. Existem 2 formatos abertos que várias ferramentas escrevem e leem: a skill em pasta com `SKILL.md` e o plugin no padrão Agent Plugins. O agente inteiro não tem formato comum.
+
+| Ferramenta | Exporta | Formato | Importa |
+|---|---|---|---|
+| Claude (claude.ai), skill | Sim, botão Download | .zip com a pasta e o `SKILL.md` | Sim, upload do .zip |
+| Claude Code, plugin | Sim, pasta ou repositório git | pasta com `.claude-plugin/plugin.json` | Sim, pela CLI |
+| ChatGPT, skill | Sim, o admin baixa | não confirmado | Sim, upload |
+| ChatGPT e Codex, plugin | não confirmado | .zip; catálogo JSON no GitHub | Sim, .zip ou GitHub |
+| ChatGPT, GPT personalizado | Não (aposentado em 2026-12-11; a migração o vira plugin) | | |
+| Gemini, skill | Sim, botão Download | .zip com `SKILL.md` | Sim, inclusive `SKILL.md` de outras plataformas |
+| Gemini, Gem | Não (vira skill a partir de 2026-11-17) | | |
+| Codex e GitHub Copilot, skill | arquivo em disco | pasta com `SKILL.md` | Sim |
+| Copilot Studio, agente | Sim | solução .zip do Power Platform | Só em outro ambiente Microsoft |
+| Agentforce, agente | Sim, CLI ou pacote | metadado Salesforce | Só em outra org Salesforce |
+| Glean, agente | Sim, menu Exportar | JSON ou .zip (yaml e md) | Só no Glean, como rascunho |
+| n8n, fluxo | Sim, Download | JSON | Sim |
+| Notion, ClickUp, monday | não confirmado por arquivo; duplicar e template só dentro do produto | | |
+
+### Os 2 formatos comuns
+
+- **Agent Skills:** pasta com `SKILL.md` (nome, descrição e instruções), scripts e referências. A Anthropic doou o padrão ao Agentic AI Foundation, da Linux Foundation, em 2026-10-22; o anúncio cita mais de 70 plataformas, entre elas ChatGPT, Cursor, GitHub Copilot e VS Code. Fonte: https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation
+- **Agent Plugins 1.0:** pasta com `plugin.json`, `skills/` (cada uma com `SKILL.md`) e `mcp.json` (os servidores MCP, que no ENSPACE são os conectores). Agentes, comandos e hooks ficam fora da versão 1. Leem no lançamento ChatGPT, Codex, Cursor, GitHub Copilot, Kiro e VS Code. Anúncio de 2026-08-06. Fontes: https://vercel.com/blog/introducing-agent-plugins e https://agent-plugins.org/
+- **O que a importação no ENSPACE precisa tratar:**
+  - script dentro da skill: o agente do ENSPACE não roda código, então fica de fora com aviso;
+  - servidor MCP do plugin: vira conector "precisa instalar"; a autorização se refaz no workspace;
+  - comando, hook e subagente (plugin do Claude Code): ficam de fora;
+  - nome repetido no workspace: a pessoa escolhe entre substituir e manter as duas.
+
+### Fontes por ferramenta
+
+- Claude, skill: https://support.claude.com/en/articles/12512180-using-skills-in-claude (sem data exata na página)
+- Claude Code, plugin: https://code.claude.com/docs/en/plugin-marketplaces
+- ChatGPT, skill: https://help.openai.com/en/articles/20001066-skills-in-chatgpt ; plugin: https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex ; GPTs: https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq
+- Gemini: https://support.google.com/gemini/answer/18560919
+- Codex: https://learn.chatgpt.com/docs/build-skills ; Copilot: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
+- Copilot Studio: https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-solutions-import-export
+- Agentforce: https://developer.salesforce.com/docs/ai/agentforce/guide/agent-dx-deploy-metadata.html
+- Glean (atualizada em 2026-11-30): https://docs.glean.com/agents/concepts/agent-builder
+- n8n: https://docs.n8n.io/workflows/export-import/

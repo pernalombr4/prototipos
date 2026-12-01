@@ -8,12 +8,12 @@ import type { Textos } from './textos'
 import { pessoaPorId } from './mocks'
 import type { Plugin } from './plugins'
 import { ferramentaPorSlug } from './catalogo'
-import { formatarData, useAgentes, useConectores, useManuais, useSkills } from './estado'
+import { formatarData, useAgentes, useConectores, useManuais, useSkills, useTela } from './estado'
 import { skillDoManual } from './plugins'
 
 const props = defineProps<{ t: Textos, plugin: Plugin | null, instalando?: boolean }>()
 const aberto = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ instalar: [p: Plugin], desinstalar: [p: Plugin] }>()
+const emit = defineEmits<{ instalar: [p: Plugin], desinstalar: [p: Plugin], exportar: [p: Plugin] }>()
 const pl = computed(() => props.t.plugins)
 const skills = useSkills()
 const manuais = useManuais()
@@ -30,6 +30,14 @@ const skillsDoPlugin = computed(() => {
 const conectoresDoPlugin = computed(() => conectores.value.filter(c => props.plugin?.conectores.includes(c.id)))
 const ferramentasDoPlugin = computed(() => (props.plugin?.ferramentas ?? []).map(s => ({ slug: s, nome: props.t.ferramentas.nomes[s] ?? s, f: ferramentaPorSlug(s) })))
 const quemUsa = computed(() => agentes.value.filter(a => a.skills.some(id => props.plugin?.skills.includes(id))))
+/* Cada agente abre o cadastro dele, na aba Skills, como no "Usada por" da lista de skills. */
+const tela = useTela()
+function abrirAgente(slug: string) {
+  aberto.value = false
+  tela.value.editando = slug
+  tela.value.abaDoEditor = 'skills'
+  tela.value.editorAberto = true
+}
 </script>
 
 <template>
@@ -88,8 +96,19 @@ const quemUsa = computed(() => agentes.value.filter(a => a.skills.some(id => pro
 
         <section class="space-y-2">
           <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-bot" class="size-4 text-muted" />{{ pl.quemUsa }}</h3>
-          <ul v-if="quemUsa.length" class="space-y-1">
-            <li v-for="a in quemUsa" :key="a.slug" class="flex items-center gap-1.5 text-sm text-default"><span class="size-2 rounded-full" :style="{ background: a.cor }" />{{ a.name }}</li>
+          <ul v-if="quemUsa.length" class="-mx-2">
+            <li v-for="a in quemUsa" :key="a.slug">
+              <button
+                type="button"
+                class="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-default transition-colors duration-150 hover:bg-elevated focus-visible:bg-elevated focus-visible:outline-none"
+                :aria-label="t.plugins.skills.abrirAgente(a.name)"
+                @click="abrirAgente(a.slug)"
+              >
+                <span class="size-2 shrink-0 rounded-full" :style="{ background: a.cor }" />
+                <span class="min-w-0 flex-1 truncate">{{ a.name }}</span>
+                <UIcon name="i-lucide-arrow-up-right" class="size-3.5 shrink-0 text-dimmed transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-default" />
+              </button>
+            </li>
           </ul>
           <p v-else class="text-sm text-dimmed">{{ pl.ninguemUsa }}</p>
         </section>
@@ -100,6 +119,7 @@ const quemUsa = computed(() => agentes.value.filter(a => a.skills.some(id => pro
       <div v-if="plugin" class="flex w-full items-center justify-end gap-2">
         <span v-if="plugin.instalado" class="mr-auto flex items-center gap-1 text-sm font-medium text-success"><UIcon name="i-lucide-circle-check" class="size-4" />{{ pl.estaInstalado }}</span>
         <UButton :label="pl.fechar" color="neutral" variant="subtle" @click="aberto = false" />
+        <UButton v-if="plugin.origem === 'workspace'" :label="pl.exportar" icon="i-lucide-download" color="neutral" variant="outline" @click="emit('exportar', plugin)" />
         <UButton v-if="plugin.instalado" :label="pl.desinstalar" icon="i-lucide-package-x" color="error" variant="outline" @click="aberto = false; emit('desinstalar', plugin)" />
         <UButton v-else :label="pl.instalar" icon="i-lucide-download" :loading="instalando" @click="emit('instalar', plugin)" />
       </div>

@@ -104,6 +104,37 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **No MVP** a coluna Plugin some, porque o MVP não tem plugins; Origem e Criada por ficam.
 - Vale também para a sub-aba Manuais de revisão, que usa a mesma tabela.
 
+#### "Usada por" leva ao agente
+
+- **Pedido (literal):** "na lista de skills deve dar pra acessar o agente por esse popover. deve estar linkado proa gente".
+- **Prints:** `evidencias/proposta-54` (popover com cada agente e a seta de abrir) e `proposta-55` (o agente aberto na aba Skills, com a skill marcada).
+- Cada agente do popover abre o cadastro dele já na aba Skills, onde a skill aparece ligada. O popover fecha no clique.
+- A lista "Agentes que usam" do detalhe do plugin segue o mesmo padrão.
+
+#### Importar e exportar skill, manual e plugin
+
+- **Pedido (literal):** "deve ter a opçao de exportar tambem entao! porque aí conseguimos trocar de um workspace pra outro. mas se outras ferramentas de ia NAO tiverem a opçao de EXPORTAR as skills e plugins, nem coloque isso."
+- **A condição se cumpre:** Claude, Gemini e ChatGPT exportam skill, e existe o padrão aberto Agent Plugins para plugin. O levantamento, com fonte e data, está no `PESQUISA.md`, "Rodada 7: as outras IAs exportam skill e plugin?".
+- **Prints:** `proposta-56` a `proposta-60` (plugin: menu, arquivo, revisão, plugin importado, exportar) e `proposta-61` a `proposta-64` (skill: menu, revisão, exportar na linha, exportar em lote).
+
+| Onde | Importar | Exportar |
+|---|---|---|
+| Skills | "Nova skill" ganha "Importar skill": .zip ou SKILL.md, de outro workspace ou de outra IA | menu da linha e ação em lote; sai no formato SKILL.md |
+| Manuais de revisão | "Novo manual" vira menu com Escrever e Importar; só arquivo de outro workspace do ENSPACE | menu da linha e ação em lote; só outro workspace do ENSPACE lê |
+| Plugins | "Novo plugin" ganha "Importar plugin": .zip no padrão Agent Plugins ou do ENSPACE | menu do card e botão no detalhe; sai no padrão Agent Plugins |
+
+- **O passo de revisão** mostra 3 grupos antes de importar:
+  - **Entra:** skills e arquivos de apoio, com caixa para desmarcar;
+  - **Entra com ajuste:** skill com nome repetido (escolher "Manter as duas" ou "Substituir a existente") e conector (já instalado, ou "Instalar em Integrações");
+  - **Fica de fora, com o motivo:** script (o agente não executa código), comando, hook e conector que o ENSPACE não tem.
+- **Skill e plugin do ENSPACE não se exportam:** todo workspace já tem. No lote, o aviso diz quantas ficaram de fora.
+- **A skill importada chega sem agente.** O aviso diz para ligá-la na aba Skills do agente.
+- **No MVP, importar e exportar não aparecem.** O código do produto não tem nada disso hoje.
+- **Plugin com manual de revisão:** o manual vai no arquivo, mas só outro workspace do ENSPACE o lê. Outra IA importa só as skills e os conectores.
+- **Agente inteiro fica fora.** Não existe formato comum entre as ferramentas: Copilot Studio, Agentforce e Glean exportam cada um no seu.
+- **Maquete:** o arquivo não é lido. Qualquer arquivo, ou "Usar um arquivo de exemplo", mostra o conteúdo de exemplo; exportar mostra o aviso com o nome do arquivo, sem baixar nada.
+- **Sem print do manual:** o modal é o mesmo da skill, com 1 item em "Entra" (conferido na tela em 2026-12-01).
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

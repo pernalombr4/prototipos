@@ -25,6 +25,7 @@ import SelecionadosDaLista from './_SelecionadosDaLista.vue'
 import EditorDeSkill from './_EditorDeSkill.vue'
 import EditorDeManual from './_EditorDeManual.vue'
 import CriarSkillComBeni from './_CriarSkillComBeni.vue'
+import Importar from './_Importar.vue'
 import { EU, pessoaPorId, type Manual } from './mocks'
 import type { Skill, TipoDeSkill } from './plugins'
 import { useAgentes, useEscopo, useManuais, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
@@ -65,6 +66,14 @@ const filtradas = computed(() => {
 })
 
 const usadaPor = (k: Skill) => agentes.value.filter(a => a.skills.includes(k.id))
+/* Abre o cadastro do agente já na aba Skills, onde a skill aparece ligada. */
+const popoverAberto = ref<string | null>(null)
+function abrirAgente(slug: string) {
+  popoverAberto.value = null
+  tela.value.editando = slug
+  tela.value.abaDoEditor = 'skills'
+  tela.value.editorAberto = true
+}
 const nomeDoPlugin = (id: string | null) => plugins.value.find(p => p.id === id)?.nome ?? ''
 
 /* ───────────── Tabela ───────────── */
@@ -96,6 +105,29 @@ const emEdicao = ref<Skill | null>(null)
 const manualAberto = ref(false)
 const manualEmEdicao = ref<Manual | null>(null)
 const comBeniAberto = ref(false)
+const importarAberto = ref(false)
+
+/* Exportar: skill no formato SKILL.md, que outras IAs leem; manual só para outro workspace do ENSPACE. */
+const im = computed(() => props.t.plugins.importacao)
+const arquivoDe = (nome: string) => `${nome.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.zip`
+function exportar(k: Skill) {
+  toast.add({ title: im.value.baixado(arquivoDe(k.nome)), description: im.value.baixadoTexto[k.tipo === 'manual' ? 'manual' : 'skill'], icon: 'i-lucide-download', color: 'neutral' })
+}
+function exportarSelecionadas() {
+  const lista = selecionadas.value as unknown as Skill[]
+  const doWs = lista.filter(k => k.origem === 'workspace')
+  const fora = lista.length - doWs.length
+  if (!doWs.length) {
+    toast.add({ title: im.value.doEnspaceNaoSai(fora), icon: 'i-lucide-info', color: 'neutral' })
+    return
+  }
+  toast.add({
+    title: doWs.length === 1 ? im.value.baixado(arquivoDe(doWs[0]!.nome)) : im.value.varias(doWs.length),
+    description: [im.value.baixadoTexto[ehManual.value ? 'manual' : 'skill'], fora ? im.value.doEnspaceNaoSai(fora) : ''].filter(Boolean).join(' '),
+    icon: 'i-lucide-download',
+    color: 'neutral',
+  })
+}
 
 function abrir(k: Skill | null) {
   if (k?.tipo === 'manual') {
@@ -165,6 +197,7 @@ const acoes = (k: Skill) => k.origem === 'enspace'
   : [[
       { label: s.value.acoes.editar, icon: 'i-lucide-pencil', onSelect: () => abrir(k) },
       { label: s.value.acoes.duplicar, icon: 'i-lucide-copy', onSelect: () => duplicar(k) },
+      ...(mostra('importacao') ? [{ label: s.value.acoes.exportar, icon: 'i-lucide-download', onSelect: () => exportar(k) }] : []),
       { label: k.status === 'active' ? s.value.acoes.desativar : s.value.acoes.ativar, icon: 'i-lucide-power', onSelect: () => alternar(k) },
     ], [
       { label: s.value.acoes.excluir, icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => excluirUma(k) },
@@ -173,7 +206,14 @@ const acoes = (k: Skill) => k.origem === 'enspace'
 const novas = computed(() => [[
   { label: s.value.novas.escrever, description: s.value.novas.escreverAjuda, icon: 'i-lucide-pencil-line', onSelect: () => abrir(null) },
   { label: s.value.novas.comBeni, description: s.value.novas.comBeniAjuda, icon: 'i-lucide-sparkles', onSelect: () => { comBeniAberto.value = true } },
-]])
+], ...(mostra('importacao') ? [[
+  { label: s.value.novas.importar, description: s.value.novas.importarAjuda, icon: 'i-lucide-file-down', onSelect: () => { importarAberto.value = true } },
+]] : [])])
+const novosManuais = computed(() => [[
+  { label: s.value.manuais.escrever, description: s.value.manuais.escreverAjuda, icon: 'i-lucide-pencil-line', onSelect: novoManual },
+], ...(mostra('importacao') ? [[
+  { label: s.value.manuais.importar, description: s.value.manuais.importarAjuda, icon: 'i-lucide-file-down', onSelect: () => { importarAberto.value = true } },
+]] : [])])
 
 function rascunhoDoBeni(k: Skill) {
   emEdicao.value = k
@@ -191,9 +231,14 @@ function salvoManual(m: Manual) {
     <BarraDaLista :rotulo="tx.titulo">
       <UInput v-model="busca" :placeholder="tx.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="tx.buscar" />
       <USelect v-model="origem" :items="origens" value-key="value" icon="i-lucide-package" size="sm" variant="ghost" class="text-dimmed" :aria-label="s.colunas.origem" />
-      <SelecionadosDaLista v-if="selecionadas.length" :t="t" :n="selecionadas.length" @remover="excluirSelecionadas" />
+      <SelecionadosDaLista v-if="selecionadas.length" :t="t" :n="selecionadas.length">
+        <UButton v-if="mostra('importacao')" :label="s.acoes.exportar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="mx-1" @click="exportarSelecionadas" />
+        <UButton :label="t.tabela.removerSelecionados" icon="i-lucide-trash-2" color="error" variant="soft" size="sm" class="mx-1" @click="excluirSelecionadas" />
+      </SelecionadosDaLista>
       <template #direita>
-        <UButton v-if="ehManual" :label="s.manuais.novo" icon="i-lucide-plus" size="sm" @click="novoManual" />
+        <UDropdownMenu v-if="ehManual" :items="novosManuais" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
+          <UButton :label="s.manuais.novo" icon="i-lucide-plus" trailing-icon="i-lucide-chevron-down" size="sm" />
+        </UDropdownMenu>
         <UDropdownMenu v-else :items="novas" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
           <UButton :label="s.nova" icon="i-lucide-plus" trailing-icon="i-lucide-chevron-down" size="sm" />
         </UDropdownMenu>
@@ -262,12 +307,22 @@ function salvoManual(m: Manual) {
               <span v-else class="text-sm text-dimmed">{{ s.origens.enspace }}</span>
             </template>
             <template #cell-usadaPor="{ row }">
-              <UPopover v-if="usadaPor(sk(row)).length" mode="hover" :open-delay="150" :content="{ side: 'top' }">
+              <UPopover v-if="usadaPor(sk(row)).length" :open="popoverAberto === sk(row).id" mode="hover" :open-delay="150" :content="{ side: 'top' }" @update:open="(v: boolean) => { popoverAberto = v ? sk(row).id : null }">
                 <span tabindex="0" class="cursor-default text-sm tabular-nums text-default underline decoration-dotted underline-offset-4">{{ s.agentes(usadaPor(sk(row)).length) }}</span>
                 <template #content>
-                  <ul class="max-w-xs space-y-1 p-3 text-sm">
-                    <li v-for="a in usadaPor(sk(row))" :key="a.slug" class="flex items-center gap-1.5 text-default">
-                      <span class="size-2 shrink-0 rounded-full" :style="{ background: a.cor }" />{{ a.name }}
+                  <!-- Cada agente abre o cadastro dele, na aba Skills (pedido da redatora em 2026-12-01) -->
+                  <ul class="max-w-xs p-1.5 text-sm">
+                    <li v-for="a in usadaPor(sk(row))" :key="a.slug">
+                      <button
+                        type="button"
+                        class="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-default transition-colors duration-150 hover:bg-elevated focus-visible:bg-elevated focus-visible:outline-none"
+                        :aria-label="s.abrirAgente(a.name)"
+                        @click="abrirAgente(a.slug)"
+                      >
+                        <span class="size-2 shrink-0 rounded-full" :style="{ background: a.cor }" />
+                        <span class="min-w-0 flex-1 truncate">{{ a.name }}</span>
+                        <UIcon name="i-lucide-arrow-up-right" class="size-3.5 shrink-0 text-dimmed transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-default" />
+                      </button>
                     </li>
                   </ul>
                 </template>
@@ -287,5 +342,6 @@ function salvoManual(m: Manual) {
     <EditorDeSkill v-model:open="editorAberto" :t="t" :skill="emEdicao" @duplicar="duplicarEEditar" />
     <EditorDeManual v-model:open="manualAberto" :t="t" :manual="manualEmEdicao" @salvo="salvoManual" @duplicar="(m: Manual) => duplicarEEditar(skillComId(m.id))" />
     <CriarSkillComBeni v-model:open="comBeniAberto" :t="t" @rascunho="rascunhoDoBeni" />
+    <Importar v-model:open="importarAberto" :t="t" :tipo="ehManual ? 'manual' : 'skill'" />
   </div>
 </template>
