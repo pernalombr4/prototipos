@@ -30,9 +30,9 @@ const toast = useToast()
 const idioma = useIdioma()
 const ex = computed(() => props.t.execucoes)
 
-const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow', teste: 'i-lucide-flask-conical' }
+const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' }
 const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
-const corDoResultado: Record<ResultadoDaAcao, 'success' | 'warning' | 'neutral' | 'error' | 'info'> = { feita: 'neutral', confirmada: 'success', cancelada: 'neutral', pendente: 'warning', erro: 'error', simulada: 'info' }
+const corDoResultado: Record<ResultadoDaAcao, 'success' | 'warning' | 'neutral' | 'error'> = { feita: 'neutral', confirmada: 'success', cancelada: 'neutral', pendente: 'warning', erro: 'error' }
 
 /* ───────────── Filtros ───────────── */
 
@@ -46,7 +46,7 @@ const porPagina = ref(25)
 onMounted(() => { tela.value.filtroExecucoes = null })
 
 const opcoesAgente = computed(() => [{ value: 'todos', label: ex.value.filtroAgente }, ...agentes.value.map(a => ({ value: a.slug, label: a.name }))])
-const opcoesOrigem = computed(() => [{ value: 'todos', label: ex.value.filtroOrigem }, ...(['chat', 'spaceflow', 'teste'] as const).map(k => ({ value: k, label: ex.value.origens[k]!, icon: iconeDaOrigem[k] }))])
+const opcoesOrigem = computed(() => [{ value: 'todos', label: ex.value.filtroOrigem }, ...(['chat', 'spaceflow'] as const).map(k => ({ value: k, label: ex.value.origens[k]!, icon: iconeDaOrigem[k] }))])
 const opcoesEstado = computed(() => [{ value: 'todos', label: ex.value.filtroEstado }, ...(['concluida', 'aguardando', 'cancelada', 'erro'] as const).map(k => ({ value: k, label: ex.value.estados[k]! }))])
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

@@ -27,7 +27,7 @@ const aberto = computed({
 })
 
 function criarComo(base: Partial<Agente>, ferramentas: readonly string[] | Agente['ferramentas']) {
-  const novo = { ...agenteVazio(EU), ...base }
+  const novo = { ...agenteVazio(EU, politicas.value), ...base }
   novo.slug = `${(base.name ?? 'agente').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Date.now() % 1000}`
   novo.ferramentas = Array.isArray(ferramentas)
     ? Object.fromEntries(ferramentas.map(s => [s, pedeConfirmacaoPorPadrao(ferramentaPorSlug(s)) ? 'confirmar' : 'executar']))
@@ -49,8 +49,8 @@ function doModelo(id: string) {
   criarComo({
     name: txt.nome,
     description: txt.descricao,
-    icon: mod.icone,
     cor: mod.cor,
+    beni: { corFim: mod.cor, olhos: '#e6fbff', acessorio: null },
     ...mod.essencial,
     model: permitidos.includes(mod.essencial.model) ? mod.essencial.model : permitidos[0] ?? mod.essencial.model,
     modelosPermitidos: permitidos.length ? permitidos : [mod.essencial.model],
@@ -77,8 +77,8 @@ async function gerar() {
     approach: base.approach,
     instructions: base.instructions,
     rules: [...base.rules],
-    icon: base.icon,
-    cor: '#7c3aed',
+    cor: base.cor,
+    beni: { ...base.beni },
   }, ['readFile', 'getCurrentDateTime', 'sendEmail'])
   gerando.value = false
   descricao.value = ''

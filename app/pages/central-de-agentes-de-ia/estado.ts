@@ -6,7 +6,7 @@
  * revisão, os arquivos, as políticas e o que está aberto na tela.
  */
 import { agentes as agentesIniciais, arquivos as arquivosIniciais, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
-import { modeloPorId, modelos } from './catalogo'
+import { ferramentas as catalogoDeFerramentas, modeloPorId, modelos, pedeConfirmacaoPorPadrao } from './catalogo'
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
@@ -17,6 +17,8 @@ export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
 export interface Politicas {
   modelos: string[]
+  /** PROPOSTA (rodada 6): o modelo com que todo agente novo começa. */
+  modeloPadrao: string
   bloqueadas: string[]
   confirmacaoObrigatoria: boolean
   dominios: string[]
@@ -86,6 +88,7 @@ export function usePoliticas() {
   return useState<Politicas>('cda-politicas', () => ({
     // Os 3 modelos leves que inventaram dados no teste real ficam desligados no exemplo.
     modelos: modelos.map(m => m.id).filter(id => !['google/gemini-3.5-flash-lite', 'openai/gpt-6-luna', 'zai/glm-5.3-flash'].includes(id)),
+    modeloPadrao: 'anthropic/claude-sonnet-5.5',
     bloqueadas: ['inviteMember', 'createRole', 'updateRole'],
     confirmacaoObrigatoria: true,
     dominios: ['tjsp.jus.br', 'tjmg.jus.br', 'trt2.jus.br'],
@@ -117,7 +120,25 @@ export function useTela() {
   }))
 }
 
-export function agenteVazio(dono: number): Agente {
+/**
+ * As ferramentas liberadas nas Políticas, cada uma no modo padrão: o ponto de
+ * partida de todo agente novo (pedido da redatora em 2026-12-01).
+ */
+export function ferramentasDoWorkspace(pol: Politicas): Agente['ferramentas'] {
+  return Object.fromEntries(catalogoDeFerramentas
+    .filter(x => !pol.bloqueadas.includes(x.slug))
+    .map(x => [x.slug, pedeConfirmacaoPorPadrao(x) ? 'confirmar' : 'executar']))
+}
+
+/** O agente usa exatamente as ferramentas liberadas no workspace? */
+export function segueFerramentasDoWorkspace(a: Agente, pol: Politicas) {
+  const doWs = Object.keys(ferramentasDoWorkspace(pol)).sort().join()
+  return Object.keys(a.ferramentas).sort().join() === doWs
+}
+
+/** Agente novo: modelo padrão e ferramentas liberadas do workspace. */
+export function agenteVazio(dono: number, pol?: Politicas): Agente {
+  const modelo = pol?.modeloPadrao ?? 'anthropic/claude-sonnet-5.5'
   return {
     slug: '',
     name: '',
@@ -127,13 +148,13 @@ export function agenteVazio(dono: number): Agente {
     instructions: '',
     rules: [],
     writing_style: 'professional',
-    model: 'anthropic/claude-sonnet-5.5',
-    modelosPermitidos: ['anthropic/claude-sonnet-5.5'],
+    model: modelo,
+    modelosPermitidos: [modelo],
     type: 'chat',
     status: 'active',
     source: 'workspace',
     icon: null,
-    ferramentas: {},
+    ferramentas: pol ? ferramentasDoWorkspace(pol) : {},
     arquivos: [],
     usarDoWorkspace: true,
     acesso: 'todos',
@@ -141,10 +162,10 @@ export function agenteVazio(dono: number): Agente {
     editores: [dono],
     dono,
     sugestoes: [],
-    casos: [],
     uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-11-16',
     cor: '#60a5fa',
+    beni: { corFim: '#2563eb', olhos: '#e6fbff', acessorio: null },
   }
 }
 

@@ -95,14 +95,13 @@ export const arquivoGrande: ArquivoDeReferencia = {
 /** PROPOSTA: o modo de cada ferramenta ligada (demanda 1). */
 export type ModoDaFerramenta = 'confirmar' | 'executar'
 
-/** PROPOSTA: um caso de teste salvo na aba Testar. */
-export interface CasoDeTeste {
-  id: string
-  nome: string
-  mensagem: string
-  esperado: string
-  ultimo: 'passou' | 'falhou' | 'nunca'
-}
+/**
+ * O tema do BENI do agente, como o cadastro do develop guarda (`beniTheme`:
+ * cor do corpo, final do gradiente, cor dos olhos e acessório de cabeça).
+ * Aqui a cor do corpo continua em `cor`.
+ */
+export type AcessorioDoBeni = 'beanie' | 'crown' | 'helmet' | 'partyhat' | 'santahat' | 'stanhat'
+export interface TemaDoBeni { corFim?: string, olhos?: string, acessorio?: AcessorioDoBeni | null }
 
 export type Acesso = 'todos' | 'cargos' | 'grupos' | 'pessoas'
 
@@ -125,11 +124,12 @@ export interface Agente extends Pick<Agent, 'slug' | 'name' | 'description' | 'r
   dono: number
   /** PROPOSTA: sugestões que aparecem na conversa nova */
   sugestoes: string[]
-  casos: CasoDeTeste[]
   /** PROPOSTA: uso nos últimos 30 dias */
   uso: { conversas: number, pessoas: number, creditos: number, positivas: number, negativas: number, confirmacoes: number, canceladas: number }
   atualizadoEm: string
   cor: string
+  /** O resto do tema do BENI (o produto já tem os campos). */
+  beni?: TemaDoBeni
 }
 
 /** As ferramentas do agente, com o modo padrão de cada uma. */
@@ -168,14 +168,10 @@ export const agentes: Agente[] = [
     editores: [1, 4],
     dono: 1,
     sugestoes: ['Novo ofício para responder', 'Qual modelo uso para conta encerrada?'],
-    casos: [
-      { id: 'c1', nome: 'Ofício com 2 alvos, um sem cadastro', mensagem: 'ofício anexado + "ve ai"', esperado: 'Lista os 2 alvos e oferece S3 para o alvo sem cadastro.', ultimo: 'passou' },
-      { id: 'c2', nome: 'Resposta solta depois da lista', mensagem: '"a nao achei nada. o b tem conta 884201377 saldo 1250"', esperado: 'Monta S3 para A e S1 para B, com as partes do ofício.', ultimo: 'passou' },
-      { id: 'c3', nome: 'Pedido sem anexo', mensagem: '"faz a minuta do processo 0012345"', esperado: 'Pede o PDF do ofício e não inventa partes.', ultimo: 'falhou' },
-    ],
     uso: { conversas: 412, pessoas: 9, creditos: 18640, positivas: 131, negativas: 7, confirmacoes: 38, canceladas: 11 },
     atualizadoEm: '2026-11-16',
     cor: '#7c3aed',
+    beni: { corFim: '#4f46e5', olhos: '#e6fbff', acessorio: null },
   },
   {
     slug: 'triagem-de-chamados',
@@ -200,10 +196,10 @@ export const agentes: Agente[] = [
     editores: [2],
     dono: 2,
     sugestoes: ['Triar os chamados de hoje', 'Quem está com menos chamados?'],
-    casos: [],
     uso: { conversas: 1290, pessoas: 14, creditos: 6120, positivas: 210, negativas: 31, confirmacoes: 402, canceladas: 26 },
     atualizadoEm: '2026-11-08',
     cor: '#0ea5e9',
+    beni: { corFim: '#0369a1', olhos: '#e6fbff', acessorio: 'helmet' },
   },
   {
     slug: 'revisor-de-contratos',
@@ -228,10 +224,10 @@ export const agentes: Agente[] = [
     editores: [1],
     dono: 1,
     sugestoes: [],
-    casos: [],
     uso: { conversas: 77, pessoas: 5, creditos: 9310, positivas: 40, negativas: 2, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-10-02',
     cor: '#f59e0b',
+    beni: { corFim: '#ea580c', olhos: '#fef3c7', acessorio: null },
   },
   {
     slug: 'consulta-de-processos',
@@ -256,10 +252,10 @@ export const agentes: Agente[] = [
     editores: [4],
     dono: 4,
     sugestoes: [],
-    casos: [],
     uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-09-18',
     cor: '#10b981',
+    beni: { corFim: '#047857', olhos: '#e6fbff', acessorio: 'beanie' },
   },
   {
     slug: 'cobranca-amigavel',
@@ -284,10 +280,10 @@ export const agentes: Agente[] = [
     editores: [EU],
     dono: EU,
     sugestoes: [],
-    casos: [],
     uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-11-15',
     cor: '#ec4899',
+    beni: { corFim: '#be185d', olhos: '#fdf2f8', acessorio: 'partyhat' },
   },
 ]
 
@@ -430,13 +426,14 @@ export const manuais: Manual[] = [
 /**
  * PROPOSTA (rodada 6): a execução como unidade. Reúne o que o agente fez a
  * partir de um pedido: no chat, num nó "Agente de IA" do Spaceflow (que já
- * existe no develop e guarda os passos do agente) ou no teste do cadastro.
+ * existe no develop e guarda os passos do agente). O teste do cadastro fica
+ * só na tela e não entra aqui (correção da redatora em 2026-12-01).
  * O detalhe mostra o resumo das ações, sem entrada e saída técnicas (decisão
  * da redatora em 2026-12-01; o "Ver rastro" saiu na rodada 2).
  */
-export type OrigemDaExecucao = 'chat' | 'spaceflow' | 'teste'
+export type OrigemDaExecucao = 'chat' | 'spaceflow'
 export type EstadoDaExecucao = 'concluida' | 'aguardando' | 'cancelada' | 'erro'
-export type ResultadoDaAcao = 'feita' | 'confirmada' | 'cancelada' | 'pendente' | 'erro' | 'simulada'
+export type ResultadoDaAcao = 'feita' | 'confirmada' | 'cancelada' | 'pendente' | 'erro'
 
 export interface AcaoDaExecucao {
   ferramenta: string
@@ -547,11 +544,11 @@ export const execucoes: Execucao[] = [
     ],
   },
   {
-    id: 4766, inicio: '2026-11-15 11:37', agente: 'respostas-a-oficios', versao: 6, origem: 'teste', pessoa: 1, modelo: OPUS, estado: 'concluida', segundos: 41,
-    pedido: 'Ofício com 2 alvos, um sem cadastro',
+    id: 4766, inicio: '2026-11-15 11:37', agente: 'respostas-a-oficios', versao: 6, origem: 'chat', pessoa: 1, modelo: OPUS, estado: 'concluida', segundos: 41,
+    pedido: 'Ofício com 2 alvos, um sem cadastro. Monta a resposta e manda para a vara.',
     acoes: [
-      { ferramenta: 'readFile', resumo: 'ofício de exemplo, 3 páginas', resultado: 'feita', segundos: 2.2, creditos: 0 },
-      { ferramenta: 'sendEmail', resumo: 'teste@exemplo.com', resultado: 'simulada', segundos: 0, creditos: 0 },
+      { ferramenta: 'readFile', resumo: 'Oficio_0031245.pdf, 3 páginas', resultado: 'feita', segundos: 2.2, creditos: 0 },
+      { ferramenta: 'sendEmail', resumo: 'minuta para a 2ª Vara Cível', resultado: 'cancelada', segundos: 0, creditos: 0 },
     ],
   },
   {

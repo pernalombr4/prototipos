@@ -201,7 +201,7 @@ function usarModelo(id: string) {
         :style="{ transitionDelay: `${Math.min(i, 8) * 30}ms` }"
       >
         <div class="flex items-start gap-3">
-          <AvatarDoAgente :cor="a.cor" tamanho="lg" />
+          <AvatarDoAgente :cor="a.cor" :tema="a.beni" tamanho="lg" />
           <div class="min-w-0 flex-1">
             <h2 class="line-clamp-2 text-sm font-semibold text-highlighted">
               <a href="#" class="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary" @click.prevent="abrir(a)">{{ a.name }}</a>

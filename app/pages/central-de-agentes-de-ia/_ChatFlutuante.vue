@@ -179,7 +179,7 @@ function anexar(e: Event) {
       <!-- Conversa -->
       <div ref="corpo" class="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         <div v-if="!mensagens.length" class="flex h-full flex-col items-center justify-center gap-3 text-center">
-          <AvatarDoAgente :cor="agente.cor" tamanho="lg" />
+          <AvatarDoAgente :cor="agente.cor" :tema="(agente as any).beni" tamanho="lg" />
           <div>
             <p class="font-semibold text-highlighted">{{ t.chat.boasVindas }}</p>
             <p class="text-sm text-muted">{{ agente.description || t.chat.boasVindasTexto }}</p>

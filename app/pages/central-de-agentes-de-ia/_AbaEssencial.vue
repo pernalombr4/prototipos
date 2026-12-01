@@ -7,12 +7,16 @@
  * - Ferramentas vira um resumo com o link para a aba própria (o endereço fica);
  * - "Modelo" vira "Modelo padrão" com o nome do modelo, agrupado por empresa
  *   como no chat, e ganha "Modelos permitidos no chat" (demanda 2);
- * - "Sugestões na conversa nova" (PESQUISA: Notion, GPTs, Copilot Studio).
+ * - "Sugestões na conversa nova" (PESQUISA: Notion, GPTs, Copilot Studio), em
+ *   repetidor como as Regras, até 4 (correção da redatora em 2026-12-01);
+ * - 1 coluna, na ordem do produto (correção da redatora em 2026-12-01: as 2
+ *   colunas quebravam a ordem de leitura do formulário);
+ * - o resumo das Ferramentas diz quando o agente segue o padrão do workspace.
  */
 import type { Textos } from './textos'
 import type { Agente } from './mocks'
 import { modeloPorId, nomeDoProvedor, iconeDoProvedor, provedoresEmOrdem, ferramentaPorSlug } from './catalogo'
-import { conhecimentoDoAgente, fixadosCabemNo, useArquivos, usePoliticas } from './estado'
+import { conhecimentoDoAgente, fixadosCabemNo, segueFerramentasDoWorkspace, useArquivos, usePoliticas } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente, erro: boolean }>()
 const emit = defineEmits<{ ir: [aba: 'ferramentas' | 'conhecimento'] }>()
@@ -51,6 +55,18 @@ function recomendados() {
   props.a.modelosPermitidos = politicas.value.modelos.filter(id => modeloPorId(id)?.provider === prov && !naoCabe(id))
 }
 
+const MAX_SUGESTOES = 4
+const MAX_SUGESTAO = 60
+/* A linha nova já recebe o foco, para digitar sem clicar de novo. */
+const listaDeSugestoes = ref<{ $el: HTMLElement } | null>(null)
+function adicionarSugestao() {
+  if (props.a.sugestoes.length >= MAX_SUGESTOES) return
+  props.a.sugestoes.push('')
+  nextTick(() => [...(listaDeSugestoes.value?.$el.querySelectorAll('input') ?? [])].at(-1)?.focus())
+}
+function removerSugestao(i: number) { props.a.sugestoes.splice(i, 1) }
+
+const seguePadrao = computed(() => segueFerramentasDoWorkspace(props.a, politicas.value))
 const ligadas = computed(() => Object.keys(props.a.ferramentas))
 const pedem = computed(() => Object.values(props.a.ferramentas).filter(x => x === 'confirmar').length)
 const grupos = computed(() => [...new Set(ligadas.value.map(s => ferramentaPorSlug(s).grupo))])
@@ -62,8 +78,7 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
 </script>
 
 <template>
-  <div class="grid gap-x-8 gap-y-6 lg:grid-cols-[1fr_20rem]">
-    <div class="space-y-5">
+  <div class="max-w-3xl space-y-5">
       <UFormField :label="e.nome" required :error="erro && !a.name.trim() ? ' ' : false">
         <UInput v-model="a.name" :placeholder="e.nomePlaceholder" class="w-full" :maxlength="80" />
       </UFormField>
@@ -80,11 +95,22 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
       </UFormField>
 
       <UFormField :label="e.sugestoes" :help="e.sugestoesAjuda">
-        <UInputTags v-model="a.sugestoes" :placeholder="e.sugestoesPlaceholder" class="w-full" :max-length="60" />
+        <TransitionGroup ref="listaDeSugestoes" tag="ol" class="space-y-2" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+          <li v-for="(_, i) in a.sugestoes" :key="i" class="flex items-start gap-2">
+            <span class="mt-1.5 w-5 text-right text-xs tabular-nums text-dimmed">{{ i + 1 }}.</span>
+            <div class="min-w-0 flex-1">
+              <UInput v-model="a.sugestoes[i]" :maxlength="MAX_SUGESTAO" :placeholder="e.sugestaoPlaceholder" class="w-full" :aria-label="`${e.sugestoes} ${i + 1}`" />
+              <p class="mt-0.5 text-right text-xs tabular-nums text-dimmed">{{ t.personalizacao.restam(MAX_SUGESTAO - (a.sugestoes[i]?.length ?? 0)) }}</p>
+            </div>
+            <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="e.removerSugestao" @click="removerSugestao(i)" />
+          </li>
+        </TransitionGroup>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+          <UButton :label="e.adicionarSugestao" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :disabled="a.sugestoes.length >= MAX_SUGESTOES" @click="adicionarSugestao" />
+          <span v-if="a.sugestoes.length >= MAX_SUGESTOES" class="text-xs text-muted">{{ e.limiteSugestoes }}</span>
+        </div>
       </UFormField>
-    </div>
 
-    <div class="space-y-5">
       <UFormField :label="e.modeloPadrao" :help="e.modeloPadraoAjuda">
         <USelectMenu v-model="a.model" :items="itensDeModelo" value-key="value" class="w-full" :search-input="{ placeholder: t.seletorDeModelo.buscar }">
           <template #leading>
@@ -93,6 +119,7 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
           <template #default>{{ nomeDoModelo(a.model) }}</template>
           <template #item-trailing="{ item }">
             <span v-if="(item as any).naoCabe" class="text-xs text-error">{{ t.seletorDeModelo.naoCabe }}</span>
+            <span v-else-if="(item as any).value === politicas.modeloPadrao" class="text-xs text-muted">{{ e.padraoDoWorkspace }}</span>
           </template>
         </USelectMenu>
       </UFormField>
@@ -141,12 +168,16 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
           <span class="text-sm font-medium text-highlighted">{{ e.ferramentas }}</span>
         </div>
         <p class="text-sm text-muted">{{ ligadas.length ? e.ferramentasResumo(ligadas.length, pedem) : e.ferramentasNenhuma }}</p>
+        <p v-if="seguePadrao" class="mt-1 flex items-center gap-1.5 text-xs text-info">
+          <UIcon name="i-lucide-building-2" class="size-3.5 shrink-0" />{{ e.ferramentasSeguePadrao }}
+        </p>
         <div v-if="grupos.length" class="mt-2 flex flex-wrap gap-1">
           <UBadge v-for="g in grupos" :key="g" :label="t.ferramentas.grupos[g]" color="neutral" variant="outline" size="sm" />
         </div>
         <UButton :label="e.configurarFerramentas" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" class="mt-3" @click="emit('ir', 'ferramentas')" />
       </div>
 
+      <div class="grid gap-5 sm:grid-cols-2">
       <UFormField :label="e.tipo">
         <USelect v-model="a.type" :items="tipos" value-key="value" class="w-full">
           <template #item-label="{ item }">
@@ -161,6 +192,6 @@ const nomeDoModelo = (id: string) => modeloPorId(id)?.name ?? id
       <UFormField :label="e.status" :help="e.statusAjuda">
         <USelect v-model="a.status" :items="statusOpcoes" value-key="value" class="w-full" />
       </UFormField>
-    </div>
+      </div>
   </div>
 </template>

@@ -32,7 +32,8 @@ watch(novoEditor, (id) => {
 </script>
 
 <template>
-  <div class="grid gap-8 lg:grid-cols-2">
+  <!-- 1 coluna (correção da redatora em 2026-12-01: "na aba de acesso tambem nao precisa de 2 colunas") -->
+  <div class="max-w-3xl space-y-8">
     <section class="space-y-4">
       <h3 class="text-base font-semibold text-highlighted">{{ c.usoTitulo }}</h3>
       <URadioGroup v-model="a.acesso" :items="opcoes" value-key="value" />
@@ -50,6 +51,8 @@ watch(novoEditor, (id) => {
         <UIcon name="i-lucide-shield-check" class="mt-0.5 size-4 shrink-0" />{{ c.identidade }}
       </p>
     </section>
+
+    <USeparator />
 
     <section class="space-y-4">
       <h3 class="text-base font-semibold text-highlighted">{{ c.edicaoTitulo }}</h3>

@@ -80,6 +80,53 @@ Nenhum. Linha do tempo no `UTimeline`, painel no `USlideover`, tabela na `EnTabl
 
 **Captura:** os prints 22 e 23 mostram 1 grupo aberto (e, no 23, a busca), porque com mais grupos abertos a página rola e a barra de rolagem dá falso alarme no detector de seta.
 
+### Segunda leva de correções do cadastro (2026-12-01)
+
+Trechos literais:
+- Modelo padrão: "como o usuario define qual modelo vai ser o padrao pros agentes dele?"
+- Ferramentas: "na hora de criar os agentes nao tem nenuhma tool liberada ainda. com a mudança de na config ter tools liberadas, nao deveria já seguir o padrão do workspace? e avisar que pode personaizar mas ta seguindo o padrao?"
+- Personalização: "pode tirar ícone da personalizaçao. agora é avatarzinho com a cor, pode botar chapeuzinho... veja toda a personalizaçao possivel com /investigar-codigo pra colocar la"; "eu diria que uma coluna unica faz mais sentido aí. vale olhar pra TODAS as abas e ver onde tem ganho em ter 2 colunas e onde só fica confuso. na aba de acesso tambem nao precisa de 2 colunas."
+- Essencial: "as frases (até 4) que dá pra botar devem ser um repetidor assim como o campo de regras para o agente."
+- Testar: "casos de teste nao devem poder usar conversas salvas. é só na hora o teste, bem local mesmo. cuidado com promessas muito audaciosas. e a comparaçao entre agentes deve permitir a comparaçao entre 2 só por vez. nao 3."
+
+**Resposta à pergunta do modelo padrão:** hoje não existe padrão do workspace. Cada agente tem o próprio campo de modelo, e os agentes do sistema usam o padrão fixo do servidor. A proposta põe o "Modelo padrão do workspace" em Políticas > Modelos.
+
+**Fronteira:** muda Políticas > Modelos e o cadastro do agente (Essencial, Personalização, Ferramentas, Acesso e Testar). As Execuções perdem a origem "Teste". Não muda a Central (além do BENI com acessório nos cards), o chat nem a casca.
+
+**Prints:**
+- `evidencias/proposta-24`: Personalização com o mascote;
+- `proposta-25`: Essencial em 1 coluna, com as sugestões em repetidor e as ferramentas seguindo o padrão;
+- `proposta-26`: agente novo com o aviso das ferramentas do workspace;
+- `proposta-27`: Testar com 2 modelos e sem casos salvos;
+- `proposta-28`: modelo padrão do workspace.
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Políticas > Modelos | só a árvore de liberados | campo "Modelo padrão do workspace" acima da árvore. Na árvore, o padrão leva o selo "Padrão do workspace" e fica com a caixa travada (sempre liberado). Os outros liberados mostram "Tornar padrão" ao passar o mouse |
+| Agente novo | modelo fixo no código e nenhuma ferramenta | começa com o modelo padrão e com todas as ferramentas liberadas nas Políticas, cada uma no modo padrão |
+| Aba Ferramentas | sem relação com as Políticas | aviso azul "usa as 48 ferramentas liberadas [...] Para personalizar, desligue as que ele não precisa". Depois de mexer, vira "Personalizado: 47 das 48" com "Voltar ao padrão do workspace" |
+| Essencial, resumo das ferramentas | só a contagem | a contagem e a linha "Segue o padrão do workspace. Para personalizar, use a aba Ferramentas." |
+| Personalização, ícone | 12 ícones e 8 cores soltas | sai. No lugar, o Mascote BENI: prévia ao vivo, 6 temas prontos, cor do corpo, final do gradiente, cor dos olhos e acessório de cabeça (Nenhum e mais 6) |
+| Personalização, colunas | 2 colunas (campos e regras) | 1 coluna, na ordem do produto |
+| Essencial | 2 colunas (textos à esquerda, modelo, tipo e status à direita) | 1 coluna, na ordem do produto; Tipo e Status lado a lado, por serem 2 seletores curtos |
+| Sugestões na conversa nova | campo de tags | repetidor como as Regras, até 4, com contador de 60 caracteres por linha. A linha nova já recebe o foco (vale também para as Regras) |
+| Acesso | 2 colunas (quem usa e quem edita) | 1 coluna, com divisória entre as 2 seções |
+| Testar, casos de teste | lista salva, "Salvar como caso de teste" e "Rodar todos" com Passou e Falhou | saem. A conversa de teste fica só na tela: o texto da aba diz que ela não é salva e some ao sair da aba ou ao começar outra |
+| Testar, "Simular ferramentas que gravam" | resultado sem gravar | sai, por ser promessa de back-end grande (simular cada uma das 51 ferramentas). No lugar, "Pedir confirmação de toda ação que grava": o que grava para no cartão, mesmo o que no chat executa direto. Confirmada, a ação acontece de verdade |
+| Testar, comparar | até 3 modelos, com "Adicionar modelo" | 2 modelos, sempre lado a lado |
+| Execuções | origem "Teste" e resultado "Simulada" | saem, porque o teste não fica registrado |
+
+**Revisão das 2 colunas, aba por aba:**
+- ficam com 2 colunas a comparação do Testar (é o objetivo dela) e os números do Desempenho (cartões e gráficos, que se leem soltos, sem ordem);
+- passam a 1 coluna Essencial, Personalização e Acesso: são formulários, e a segunda coluna quebrava a ordem de preenchimento;
+- Ferramentas, Conhecimento e Histórico já eram 1 coluna.
+
+**Tema do BENI, lido no código pela skill investigar-codigo (2026-12-01):** o cadastro de agente do develop já guarda o tema do mascote, com 4 campos: cor do corpo, final do gradiente, cor dos olhos e acessório de cabeça. Os rótulos de lá foram mantidos: "Cor do Corpo", "Final do Gradiente do Corpo", "Cor dos Olhos" e "Acessório de Cabeça", com Gorro, Coroa, Capacete, Chapéu de Festa, Gorro de Natal e Chapéu Stan. O pacote do BENI ainda tem humor, forma do corpo e um 7º chapéu (de palha), que o cadastro não usa: ficaram de fora. Os 6 temas prontos imitam o estúdio de exemplo do pacote.
+
+**Mocks:** 3 agentes ganharam acessório (Triagem com capacete, Consulta de processos com gorro, Cobrança com chapéu de festa), para o card mostrar o recurso.
+
+**Captura:** os prints 24 a 28 foram feitos com a barra de rolagem escondida no navegador, por um estilo posto só durante a captura. A barra é o falso alarme conhecido do detector de seta (x=1565); a imagem não foi editada. Os 5 passam no detector.
+
 ## Rodada 5 · 2026-12-01
 
 - **Pedido (literal):**

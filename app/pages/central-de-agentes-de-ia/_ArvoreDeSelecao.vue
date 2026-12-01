@@ -21,6 +21,8 @@ const props = defineProps<{
   /** Texto da busca: abre os grupos com resultado e esconde o resto. */
   busca?: string
   vazio?: string
+  /** Itens que ficam sempre marcados, com a caixa travada (o modelo padrão do workspace). */
+  travados?: string[]
 }>()
 const selecionados = defineModel<string[]>({ required: true })
 
@@ -47,9 +49,11 @@ function estadoDe(ids: string[]): Estado {
   const n = ids.filter(id => selecionados.value.includes(id)).length
   return n === ids.length ? true : n === 0 ? false : 'indeterminate'
 }
+const travado = (id: string) => !!props.travados?.includes(id)
 function definir(ids: string[], ligar: boolean) {
-  const fora = selecionados.value.filter(x => !ids.includes(x))
-  selecionados.value = ligar ? [...fora, ...ids] : fora
+  const mexe = ids.filter(id => !travado(id))
+  const fora = selecionados.value.filter(x => !mexe.includes(x))
+  selecionados.value = ligar ? [...fora, ...mexe] : fora
 }
 const todos = computed(() => props.grupos.flatMap(g => g.itens.map(i => i.id)))
 const idsDe = (g: GrupoDaArvore) => g.itens.map(i => i.id)
@@ -104,7 +108,7 @@ const marcadosDe = (g: GrupoDaArvore) => g.itens.filter(i => selecionados.value.
           <li
             v-for="i in g.itens"
             :key="i.id"
-            class="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-1.5 transition-colors hover:bg-elevated/40"
+            class="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-1.5 transition-colors hover:bg-elevated/40"
           >
             <span />
             <span class="flex min-w-0 items-start gap-3 pl-7">
@@ -112,6 +116,7 @@ const marcadosDe = (g: GrupoDaArvore) => g.itens.filter(i => selecionados.value.
                 :model-value="selecionados.includes(i.id)"
                 :label="i.rotulo"
                 :description="i.ajuda"
+                :disabled="travado(i.id)"
                 :ui="{ label: 'font-normal text-default', description: 'text-xs' }"
                 @update:model-value="v => definir([i.id], v === true)"
               />

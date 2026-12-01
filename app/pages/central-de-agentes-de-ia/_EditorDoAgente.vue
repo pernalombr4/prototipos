@@ -20,7 +20,7 @@ import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
 import AbaHistorico from './_AbaHistorico.vue'
 import { EU, pessoaPorId, type Agente } from './mocks'
-import { agenteVazio, espera, formatarData, useAgentes, useTela, type AbaDoEditor } from './estado'
+import { agenteVazio, espera, formatarData, useAgentes, usePoliticas, useTela, type AbaDoEditor } from './estado'
 import { configuracaoNaVersao, diferencas, useHistorico, versaoAtual } from './historico'
 
 const props = defineProps<{ t: Textos }>()
@@ -28,9 +28,10 @@ const tela = useTela()
 const agentes = useAgentes()
 const toast = useToast()
 const historico = useHistorico()
+const politicas = usePoliticas()
 const idioma = useIdioma()
 
-const rascunho = ref<Agente>(agenteVazio(EU))
+const rascunho = ref<Agente>(agenteVazio(EU, politicas.value))
 const novo = ref(true)
 const publicando = ref(false)
 const comparando = ref(false)
@@ -40,7 +41,7 @@ watch(() => [tela.value.editorAberto, tela.value.editando], ([aberto]) => {
   if (!aberto) return
   const a = agentes.value.find(x => x.slug === tela.value.editando)
   novo.value = !a
-  rascunho.value = JSON.parse(JSON.stringify(a ?? agenteVazio(EU)))
+  rascunho.value = JSON.parse(JSON.stringify(a ?? agenteVazio(EU, politicas.value)))
 }, { immediate: true })
 
 const aberto = computed({
@@ -153,7 +154,7 @@ const larga = computed(() => aba.value === 'testar' && comparando.value)
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center gap-3">
-        <AvatarDoAgente :cor="rascunho.cor" tamanho="lg" :estado="publicando ? 'working' : 'idle'" />
+        <AvatarDoAgente :cor="rascunho.cor" :tema="rascunho.beni" tamanho="lg" :estado="publicando ? 'working' : 'idle'" />
         <div class="min-w-0 flex-1">
           <h2 class="truncate text-lg font-semibold text-highlighted">{{ novo ? t.editor.novo : (rascunho.name || t.editor.novo) }}</h2>
           <div class="mt-0.5 flex flex-wrap items-center gap-1.5">

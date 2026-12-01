@@ -12,7 +12,10 @@
  * Rodada 6 (pedido da redatora em 2026-12-01): quem gerencia vira um banner
  * colorido (antes parecia uma parte clicável da tela); o resto vai para 3
  * sub-abas, Modelos, Ferramentas e Consumo, no lugar das faixas empilhadas com
- * divisórias. Modelos e Ferramentas usam a mesma árvore (_ArvoreDeSelecao.vue):
+ * divisórias. Em Modelos, o "Modelo padrão do workspace", com que todo agente
+ * novo começa (pergunta da redatora em 2026-12-01: "como o usuario define qual
+ * modelo vai ser o padrao pros agentes dele?"); ele fica sempre liberado.
+ * Modelos e Ferramentas usam a mesma árvore (_ArvoreDeSelecao.vue):
  * grupo fechado num chevron e a caixa do cabeçalho marca todos. Ferramentas
  * passam de "bloqueadas" num dropdown para "liberadas", todas marcadas por
  * padrão e agrupadas por tema.
@@ -54,6 +57,23 @@ const gruposDeModelos = computed<GrupoDaArvore[]>(() => provedoresEmOrdem.map(pr
 const modelosLiberados = computed({
   get: () => politicas.value.modelos,
   set: (v: string[]) => { politicas.value.modelos = v },
+})
+
+/* O padrão do workspace: só entre os liberados, agrupado por empresa como no chat. */
+const itensDoPadrao = computed(() => provedoresEmOrdem
+  .map(pr => politicas.value.modelos.map(modeloPorId).filter(m => m?.provider === pr))
+  .filter(g => g.length)
+  .map(g => [
+    { type: 'label' as const, label: nomeDoProvedor[g[0]!.provider] },
+    ...g.map(m => ({ value: m!.id, label: m!.name, icon: iconeDoProvedor[m!.provider] })),
+  ]))
+const modeloPadrao = computed({
+  get: () => politicas.value.modeloPadrao,
+  set: (id: string) => {
+    politicas.value.modeloPadrao = id
+    if (!politicas.value.modelos.includes(id)) politicas.value.modelos.push(id)
+    toast.add({ title: p.value.novoPadrao(modeloPorId(id)!.name), icon: 'i-lucide-star', color: 'success' })
+  },
 })
 
 /* ───────────── Ferramentas: liberadas, todas por padrão ───────────── */
@@ -175,8 +195,17 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
             <span class="tabular-nums text-highlighted">{{ p.modelosContagem(modelosLiberados.length, modelos.length) }}</span>
           </p>
         </div>
+        <UFormField :label="p.modeloPadrao" :help="p.modeloPadraoAjuda" class="max-w-xl">
+          <USelectMenu v-model="modeloPadrao" :items="itensDoPadrao" value-key="value" class="w-full sm:w-80" :search-input="{ placeholder: t.seletorDeModelo.buscar }">
+            <template #leading>
+              <UIcon v-if="modeloPorId(modeloPadrao)" :name="iconeDoProvedor[modeloPorId(modeloPadrao)!.provider]" class="size-4" />
+            </template>
+            <template #default>{{ modeloPorId(modeloPadrao)?.name }}</template>
+          </USelectMenu>
+        </UFormField>
         <ArvoreDeSelecao
           v-model="modelosLiberados"
+          :travados="[modeloPadrao]"
           :grupos="gruposDeModelos"
           :coluna-nome="p.colunaModelo"
           :coluna-detalhe="p.colunaContexto"
@@ -184,6 +213,19 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
           :rotulo-abrir="p.abrirGrupo"
         >
           <template #detalhe="{ item }">
+            <UTooltip v-if="item.id === modeloPadrao" :text="p.padraoSempreLiberado">
+              <UBadge :label="p.padraoDoWorkspace" icon="i-lucide-star" color="primary" variant="soft" size="sm" />
+            </UTooltip>
+            <UButton
+              v-else-if="modelosLiberados.includes(item.id)"
+              :label="p.tornarPadrao"
+              icon="i-lucide-star"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              @click="modeloPadrao = item.id"
+            />
             <span class="text-xs tabular-nums text-muted">{{ p.contexto(modeloPorId(item.id)!.contexto) }}</span>
             <span class="w-10 text-right font-mono text-xs" :aria-label="p.custo(modeloPorId(item.id)!.custo)">
               <span class="text-toned">{{ '$'.repeat(modeloPorId(item.id)!.custo) }}</span><span class="text-dimmed">{{ '$'.repeat(4 - modeloPorId(item.id)!.custo) }}</span>

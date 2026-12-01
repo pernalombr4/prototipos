@@ -8,12 +8,14 @@
  * - o efeito de cada uma (lê, grava, envia, cobra, sai do ENSPACE, muda acessos);
  * - o modo de cada ferramenta ligada: Pede confirmação ou Executa direto
  *   (demanda 1). O padrão: tudo que não só lê pede confirmação;
- * - agente novo nasce com nenhuma ligada (o mercado inteiro: PESQUISA).
+ * - agente novo nasce com as ferramentas liberadas nas Políticas do workspace,
+ *   e a aba avisa que ele segue esse padrão e que dá para personalizar
+ *   (correção da redatora em 2026-12-01; antes nascia com nenhuma ligada).
  */
 import type { Textos } from './textos'
 import type { Agente } from './mocks'
 import { ferramentas, grupos, iconeDoEfeito, corDoEfeito, pedeConfirmacaoPorPadrao, type Efeito, type Ferramenta } from './catalogo'
-import { usePoliticas } from './estado'
+import { ferramentasDoWorkspace, segueFerramentasDoWorkspace, usePoliticas } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente }>()
 const politicas = usePoliticas()
@@ -60,6 +62,9 @@ function atalho(qual: 'nenhuma' | 'soLeitura' | 'recomendadas') {
 }
 
 const total = computed(() => Object.keys(props.a.ferramentas).length)
+const liberadas = computed(() => Object.keys(ferramentasDoWorkspace(politicas.value)).length)
+const seguePadrao = computed(() => segueFerramentasDoWorkspace(props.a, politicas.value))
+function voltarAoPadrao() { props.a.ferramentas = ferramentasDoWorkspace(politicas.value) }
 const diretas = computed(() => Object.entries(props.a.ferramentas).filter(([s, m]) => m === 'executar' && ferramentas.find(x => x.slug === s)!.efeito !== 'le').length)
 const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(x)).length
 </script>
@@ -71,6 +76,19 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
       <p class="mt-0.5 max-w-3xl text-sm text-muted">{{ f.texto }}</p>
     </div>
 
+    <UAlert
+      v-if="seguePadrao"
+      color="info"
+      variant="subtle"
+      icon="i-lucide-building-2"
+      :description="f.seguePadrao(liberadas)"
+    />
+    <div v-else class="flex flex-wrap items-center gap-3 rounded-lg bg-elevated/50 px-4 py-2.5">
+      <UIcon name="i-lucide-sliders-horizontal" class="size-4 shrink-0 text-muted" />
+      <span class="text-sm text-muted">{{ f.personalizado(total, liberadas) }}</span>
+      <UButton :label="f.voltarAoPadrao" icon="i-lucide-rotate-ccw" color="neutral" variant="outline" size="xs" class="ml-auto" @click="voltarAoPadrao" />
+    </div>
+
     <div class="flex flex-wrap items-center gap-2">
       <UInput v-model="busca" icon="i-lucide-search" :placeholder="f.buscar" class="w-full sm:w-64" size="sm" />
       <USelect v-model="efeito" :items="efeitos" value-key="value" size="sm" class="w-48" :aria-label="f.filtroEfeito" />
@@ -80,7 +98,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
     </div>
 
     <UAlert v-if="diretas" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoExecutaDireto(diretas)" />
-    <UAlert v-if="total === ferramentas.length" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoTodas" />
+    <UAlert v-if="total === ferramentas.length && !seguePadrao" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="f.avisoTodas" />
 
     <section v-for="{ g, itens } in porGrupo" :key="g" class="overflow-hidden rounded-lg border border-default">
       <header class="flex items-center gap-2 bg-elevated/50 px-4 py-2">
