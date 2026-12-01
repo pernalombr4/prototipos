@@ -115,6 +115,8 @@ export interface Agente extends Pick<Agent, 'slug' | 'name' | 'description' | 'r
   modelosPermitidos: string[]
   /** PROPOSTA (demanda 3): documentos só deste agente */
   arquivos: string[]
+  /** PROPOSTA (rodada 7): as skills ligadas (ids de skill ou de manual de revisão) */
+  skills: string[]
   /** PROPOSTA: consulta o conhecimento do workspace. Substitui `knowledge_base_ids`, que não tem tela. */
   usarDoWorkspace: boolean
   /** PROPOSTA: quem usa e quem edita */
@@ -162,6 +164,7 @@ export const agentes: Agente[] = [
     icon: 'i-lucide-scale',
     ferramentas: { ...comModoPadrao(['readFile', 'getCurrentDateTime', 'getWorkspaceSchema', 'sendEmail', 'smartCreateItem', 'smartBatchCreateItems', 'legalLookupCase']), legalLookupCase: 'confirmar' },
     arquivos: ['a1', 'a2'],
+    skills: [],
     usarDoWorkspace: true,
     acesso: 'grupos',
     acessoAlvos: ['Time de ofícios', 'Plantão de bloqueios'],
@@ -190,6 +193,7 @@ export const agentes: Agente[] = [
     icon: 'i-lucide-inbox',
     ferramentas: comModoPadrao(['smartQueryItems', 'getItemByReference', 'getWorkspaceMembers', 'createTask', 'updateItem']),
     arquivos: [],
+    skills: [],
     usarDoWorkspace: true,
     acesso: 'cargos',
     acessoAlvos: ['Atendimento'],
@@ -218,6 +222,7 @@ export const agentes: Agente[] = [
     icon: 'i-lucide-file-search',
     ferramentas: comModoPadrao(['readFile']),
     arquivos: ['a3'],
+    skills: [],
     usarDoWorkspace: true,
     acesso: 'todos',
     acessoAlvos: [],
@@ -246,6 +251,7 @@ export const agentes: Agente[] = [
     icon: 'i-lucide-landmark',
     ferramentas: comModoPadrao(['legalLookupCase', 'legalGetCaseMovements', 'legalGetCaseSummary', 'getCurrentDateTime']),
     arquivos: [],
+    skills: [],
     usarDoWorkspace: true,
     acesso: 'pessoas',
     acessoAlvos: ['Renata Lopes', 'Carlos Eduardo Albuquerque de Vasconcellos'],
@@ -274,6 +280,7 @@ export const agentes: Agente[] = [
     icon: 'i-lucide-hand-coins',
     ferramentas: {},
     arquivos: [],
+    skills: [],
     usarDoWorkspace: false,
     acesso: 'todos',
     acessoAlvos: [],

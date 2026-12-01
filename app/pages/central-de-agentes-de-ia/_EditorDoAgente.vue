@@ -15,6 +15,7 @@ import AbaEssencial from './_AbaEssencial.vue'
 import AbaPersonalizacao from './_AbaPersonalizacao.vue'
 import AbaFerramentas from './_AbaFerramentas.vue'
 import AbaConhecimento from './_AbaConhecimento.vue'
+import AbaSkills from './_AbaSkills.vue'
 import AbaAcesso from './_AbaAcesso.vue'
 import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
@@ -66,7 +67,7 @@ const faltando = computed(() => {
 const podePublicar = computed(() => !faltando.value.essencial.length && !faltando.value.personalizacao.length)
 const tentouPublicar = ref(false)
 
-const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'acesso', 'testar', 'desempenho', 'historico']
+const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'skills', 'acesso', 'testar', 'desempenho', 'historico']
 /* No MVP (andaime), Acesso, Desempenho e Histórico saem: pedem back-end novo. */
 const mostra = useEscopo()
 const abaNoEscopo = (k: AbaDoEditor) => !['acesso', 'desempenho', 'historico'].includes(k) || mostra(k as 'acesso' | 'desempenho' | 'historico')
@@ -155,7 +156,7 @@ const sistema = computed(() => rascunho.value.source === 'system')
  */
 const largura = computed(() => {
   if (aba.value === 'testar' && comparando.value) return 'max-w-7xl'
-  return ['essencial', 'personalizacao', 'acesso'].includes(aba.value) ? 'max-w-3xl' : 'max-w-5xl'
+  return ['essencial', 'personalizacao', 'skills', 'acesso'].includes(aba.value) ? 'max-w-3xl' : 'max-w-5xl'
 })
 </script>
 
@@ -205,6 +206,7 @@ const largura = computed(() => {
           <AbaPersonalizacao v-else-if="aba === 'personalizacao'" :t="t" :a="rascunho" :erro="tentouPublicar" />
           <AbaFerramentas v-else-if="aba === 'ferramentas'" :t="t" :a="rascunho" />
           <AbaConhecimento v-else-if="aba === 'conhecimento'" :t="t" :a="rascunho" />
+          <AbaSkills v-else-if="aba === 'skills'" :t="t" :a="rascunho" />
           <AbaAcesso v-else-if="aba === 'acesso'" :t="t" :a="rascunho" />
           <AbaTestar v-else-if="aba === 'testar'" v-model:comparando="comparando" :t="t" :a="rascunho" />
           <AbaDesempenho v-else-if="aba === 'desempenho'" :t="t" :a="rascunho" />

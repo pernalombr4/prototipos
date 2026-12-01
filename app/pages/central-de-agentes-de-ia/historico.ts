@@ -16,7 +16,7 @@ const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 /** Os campos do cadastro que o histórico acompanha. */
 export const CAMPOS = [
   'name', 'description', 'instructions', 'role', 'approach', 'rules', 'writing_style', 'status', 'cor',
-  'model', 'modelosPermitidos', 'ferramentas', 'arquivos', 'usarDoWorkspace', 'acesso', 'acessoAlvos', 'editores', 'sugestoes',
+  'model', 'modelosPermitidos', 'ferramentas', 'arquivos', 'skills', 'usarDoWorkspace', 'acesso', 'acessoAlvos', 'editores', 'sugestoes',
 ] as const
 export type Campo = typeof CAMPOS[number]
 

@@ -25,6 +25,8 @@ const props = defineProps<{
   travados?: string[]
   /** A contagem de liberados, na base da tabela, como nas outras tabelas (pedido da redatora em 2026-12-01). */
   base?: string
+  /** Grupos que começam abertos (a aba Skills do agente abre os que têm skill ligada). */
+  abertosNoInicio?: string[]
 }>()
 const selecionados = defineModel<string[]>({ required: true })
 
@@ -37,7 +39,7 @@ const visiveis = computed(() => {
     .filter(g => g.itens.length)
 })
 
-const abertos = ref(new Set<string>())
+const abertos = ref(new Set<string>(props.abertosNoInicio ?? []))
 const aberto = (g: string) => abertos.value.has(g) || !!props.busca?.trim()
 function alternarGrupo(g: string) {
   const s = new Set(abertos.value)

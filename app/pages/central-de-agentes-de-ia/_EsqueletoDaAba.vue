@@ -5,15 +5,15 @@
  * vazio, sem permissão). A barra da lista e os blocos ficam no mesmo lugar do
  * estado cheio, para a tela não pular quando os dados chegam.
  *
- * - Agentes e Manuais: cards;
- * - Conhecimento e Execuções: linhas da tabela;
+ * - Agentes: cards;
+ * - Conhecimento, Skills e Execuções: linhas da tabela;
  * - Políticas: o banner, as sub-abas e a árvore.
  */
 const props = defineProps<{ aba: string, rotulo: string }>()
 
 const forma = computed(() => ({
   agentes: 'cartoes',
-  playbooks: 'cartoes',
+  plugins: 'tabela',
   conhecimento: 'tabela',
   execucoes: 'tabela',
   politicas: 'formulario',

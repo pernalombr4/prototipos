@@ -1,5 +1,50 @@
 # Decisões
 
+## Rodada 7 · 2026-12-01
+
+- **Pedido (literal):** "Sim, rodada 7", em resposta a "Começo a rodada 7 com a aba Plugins?". Antes: "voce nao aplicou a ideia dos plugins com skills, conectores etc. o que houve com essa ideia?". A ideia vem da rodada 5: "essa aba skills nao poderia ser algo como plugins do claude? [...] aí teríamos conectores, skills, plugins... tudo mais centralizado, disponibilizados pelo enspce e podendo criar/instalar tambem de fora".
+- **Fronteira:** a aba "Manuais de revisão" vira **Plugins**, com as sub-abas Skills, Plugins e Conectores; o cadastro do agente ganha a aba **Skills**, depois de Conhecimento. Não mudam a Central, as outras abas do topo, as outras abas do cadastro nem a casca. O formulário do manual de revisão é o mesmo da rodada 2.
+- **Prints:** `evidencias/proposta-36` (lista de Skills), `proposta-37` (Plugins), `proposta-38` (o que vem no plugin Contratos, em espanhol), `proposta-39` (Conectores, em espanhol), `proposta-40` (aba Skills do agente), `proposta-41` e `proposta-42` (criar skill com o BENI e o rascunho no formulário) e `proposta-43` (MVP: a aba se chama Skills e só tem a lista).
+
+### O que mudou
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Aba do topo | Manuais de revisão | Plugins: sub-abas Skills, Plugins e Conectores, como as sub-abas das Políticas |
+| Skills | não existia | tabela no modelo das outras (Ações primeiro, base que conta, selecionados na barra); colunas Skill, Quando usar, Origem, Usada por N agentes e Usos em 30 dias; filtros de tipo e de origem |
+| Manuais de revisão | cards numa aba própria | um tipo de skill na mesma lista; abrem o mesmo formulário de manual |
+| Nova skill | não existia | 3 caminhos: escrever, criar com o BENI (descrever o processo ou colar uma conversa que deu certo) e manual de revisão |
+| Formulário da skill | não existia | gaveta estreita: nome, Quando usar, instruções, arquivos de apoio, agentes que usam e ativa; a do ENSPACE abre só para leitura, com "Duplicar para editar" |
+| Plugins | não existia | cards do ENSPACE e do workspace, com o que trazem (skills, conectores, ferramentas), Instalar, Desinstalar com confirmação quando há agente usando e Novo plugin (junta skills e conectores do workspace) |
+| Conectores | não existia | as integrações do workspace em cards, por categoria, com o que o agente passa a poder fazer e o plugin em que vêm |
+| Cadastro do agente | sem skills | aba Skills: a mesma árvore das Políticas, um grupo por plugin, grupos com skill ligada já abertos, contagem na base; no Revisor, o grupo com manual vem primeiro |
+| Histórico do agente | | acompanha também as skills ligadas |
+| Andaime | | atalho "Skills do agente"; no MVP, Plugins e Conectores saem e a aba se chama Skills |
+
+### Decisões de forma
+
+- **Skill lida sob demanda.** O agente vê o nome e o "Quando usar" de cada skill ligada e carrega as instruções só quando o pedido combina: é o desenho das skills do Claude, e o motivo de 10 skills não pesarem como 10 documentos fixados. Por isso o campo "Quando usar" é obrigatório e tem ajuda própria.
+- **Plugin é pacote, skill é a unidade.** O agente liga skills, não plugins: instalar o plugin só disponibiliza o conteúdo. Desinstalar tira as skills dele dos agentes, com a lista dos afetados antes.
+- **Conector em card, skill em tabela.** Skills crescem para dezenas e pedem busca e colunas; plugins e conectores são catálogo, com poucos itens e uma ação (Instalar), como nos produtos lidos.
+- **"Skills" fica em inglês** nos 3 idiomas, ao lado de "Plugins" (decisão registrada na rodada 5).
+- Instalar de fora (servidor MCP por endereço, com aprovação de quem administra) continua na rodada 8.
+
+### O que o código diz (leitura de 2026-12-01)
+
+Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735`); relatório completo nas notas da sessão.
+
+| Peça | Hoje no código | Para o MVP |
+|---|---|---|
+| Manual de revisão | existe, com tela; manuais do sistema e do workspace; o Revisor lê o manual por ferramenta | entra como tipo de skill sem back novo |
+| Skill genérica | não existe (nenhum modelo, rota ou tela de skill, template de prompt ou macro) | entra no MVP por ser contexto do agente, mas pede back novo: tabela de skills e o vínculo com o agente. Só no front, a skill viraria texto copiado nas instruções, sem vínculo nem atualização |
+| Conectores | o catálogo de integrações e a instalação por workspace existem; o agente não usa integração como ferramenta e não há cliente MCP | fora do MVP: pede back novo |
+| Plugins | o servidor já agrupa ferramentas e agentes por módulo (o jurídico traz 5 ferramentas e um agente), mas o registro é global, sem instalar por workspace | fora do MVP: pede back novo |
+
+### Fica para depois
+
+- As ferramentas que um conector traz ainda não aparecem na aba Ferramentas do agente.
+- A Central com números e fila, o outro item da rodada 7 na proposta da rodada 5.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

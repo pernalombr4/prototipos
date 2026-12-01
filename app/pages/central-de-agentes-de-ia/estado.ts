@@ -7,11 +7,12 @@
  */
 import { agentes as agentesIniciais, arquivos as arquivosIniciais, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
 import { ferramentas as catalogoDeFerramentas, modeloPorId, modelos, pedeConfirmacaoPorPadrao } from './catalogo'
+import { conectoresIniciais, pluginsIniciais, skillDoManual, skillsDosAgentes, skillsIniciais, type Conector, type Plugin, type Skill } from './plugins'
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
-export type AbaDoTopo = 'agentes' | 'conhecimento' | 'playbooks' | 'execucoes' | 'politicas'
-export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'acesso' | 'testar' | 'desempenho' | 'historico'
+export type AbaDoTopo = 'agentes' | 'conhecimento' | 'plugins' | 'execucoes' | 'politicas'
+export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'skills' | 'acesso' | 'testar' | 'desempenho' | 'historico'
 export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancelado' | 'erro'
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
@@ -26,7 +27,34 @@ export interface Politicas {
 }
 
 export function useAgentes() {
-  return useState<Agente[]>('cda-agentes', () => copia(agentesIniciais))
+  return useState<Agente[]>('cda-agentes', () => copia(agentesIniciais).map(a => ({ ...a, skills: skillsDosAgentes[a.slug] ?? [] })))
+}
+
+/* ───────────── Rodada 7: skills, plugins e conectores (PROPOSTA) ───────────── */
+
+/** As skills de instruções. Os manuais de revisão continuam em `useManuais`. */
+export function useSkills() {
+  return useState<Skill[]>('cda-skills', () => copia(skillsIniciais))
+}
+export function usePlugins() {
+  return useState<Plugin[]>('cda-plugins', () => copia(pluginsIniciais))
+}
+export function useConectores() {
+  return useState<Conector[]>('cda-conectores', () => copia(conectoresIniciais))
+}
+
+/**
+ * Todas as skills que o workspace enxerga: as de instruções e os manuais de
+ * revisão, só as de plugin instalado (ou soltas, criadas no workspace).
+ */
+export function useTodasAsSkills() {
+  const skills = useSkills()
+  const manuais = useManuais()
+  const plugins = usePlugins()
+  return computed(() => {
+    const instalado = (id: string | null) => !id || !!plugins.value.find(p => p.id === id)?.instalado
+    return [...skills.value, ...manuais.value.map(skillDoManual)].filter(s => instalado(s.plugin))
+  })
 }
 
 export function useManuais() {
@@ -104,8 +132,8 @@ export function usePoliticas() {
  * (enlighten-api@develop c16ca25df e en-space@develop b6ed13287, 2026-11-30).
  * Ficam de fora os recursos abaixo, que pedem back-end novo.
  */
-export type ForaDoMvp = 'sugestoes' | 'modelosPermitidos' | 'acesso' | 'confirmacao' | 'desempenho' | 'historico' | 'execucoes' | 'politicas'
-export const FORA_DO_MVP: ForaDoMvp[] = ['acesso', 'confirmacao', 'sugestoes', 'modelosPermitidos', 'historico', 'desempenho', 'execucoes', 'politicas']
+export type ForaDoMvp = 'sugestoes' | 'modelosPermitidos' | 'acesso' | 'confirmacao' | 'desempenho' | 'historico' | 'execucoes' | 'politicas' | 'plugins' | 'conectores'
+export const FORA_DO_MVP: ForaDoMvp[] = ['acesso', 'confirmacao', 'sugestoes', 'modelosPermitidos', 'historico', 'desempenho', 'execucoes', 'politicas', 'plugins', 'conectores']
 
 /** `mostra('politicas')`: o recurso aparece no escopo escolhido no andaime? */
 export function useEscopo() {
@@ -177,6 +205,7 @@ export function agenteVazio(dono: number, pol?: Politicas): Agente {
     icon: null,
     ferramentas: pol ? ferramentasDoWorkspace(pol) : {},
     arquivos: [],
+    skills: [],
     usarDoWorkspace: true,
     acesso: 'todos',
     acessoAlvos: [],

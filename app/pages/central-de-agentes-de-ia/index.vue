@@ -7,7 +7,7 @@ import ChatFlutuante from './_ChatFlutuante.vue'
 import ConhecimentoDoWorkspace from './_ConhecimentoDoWorkspace.vue'
 import Execucoes from './_Execucoes.vue'
 import Politicas from './_Politicas.vue'
-import Playbooks from './_Playbooks.vue'
+import Plugins from './_Plugins.vue'
 import { textos } from './textos'
 import EsqueletoDaAba from './_EsqueletoDaAba.vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -20,7 +20,7 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Central de Agentes de IA',
-  descricao: 'Criar, testar e acompanhar agentes: modelos permitidos, confirmação antes de agir, conhecimento, manuais de revisão, histórico de versões e execuções.',
+  descricao: 'Criar, testar e acompanhar agentes: modelos permitidos, confirmação antes de agir, conhecimento, skills, plugins e conectores, histórico de versões e execuções.',
   status: 'em-revisao',
   atualizado: '2026-12-01',
   tela: 'Proposta',
@@ -33,7 +33,10 @@ const mostra = useEscopo()
 const abas = computed(() => [
   { value: 'agentes', label: t.value.abas.agentes, icon: 'i-lucide-bot' },
   { value: 'conhecimento', label: t.value.abas.conhecimento, icon: 'i-lucide-library' },
-  { value: 'playbooks', label: t.value.abas.playbooks, icon: 'i-lucide-book-open-check' },
+  /* Rodada 7: Plugins no lugar de Manuais de revisão; no MVP, só as Skills. */
+  mostra('plugins')
+    ? { value: 'plugins', label: t.value.abas.plugins, icon: 'i-lucide-package' }
+    : { value: 'plugins', label: t.value.abas.skills, icon: 'i-lucide-sparkles', ajuda: 'skills' },
   ...(mostra('execucoes') ? [{ value: 'execucoes', label: t.value.abas.execucoes, icon: 'i-lucide-activity' }] : []),
   ...(mostra('politicas') ? [{ value: 'politicas', label: t.value.abas.politicas, icon: 'i-lucide-shield-check' }] : []),
 ])
@@ -73,10 +76,11 @@ function mudarDados(d: EstadoDosDados) {
   s.execucaoAberta = null
 }
 
-type Atalho = 'criar' | 'editor' | 'testar' | 'historico' | 'execucao' | 'chat' | 'minuta' | 'fixo'
+type Atalho = 'criar' | 'editor' | 'skills' | 'testar' | 'historico' | 'execucao' | 'chat' | 'minuta' | 'fixo'
 const iconeDoAtalho: Record<Atalho, string> = {
   criar: 'i-lucide-plus',
   editor: 'i-lucide-pencil',
+  skills: 'i-lucide-sparkles',
   testar: 'i-lucide-flask-conical',
   historico: 'i-lucide-history',
   execucao: 'i-lucide-activity',
@@ -85,7 +89,7 @@ const iconeDoAtalho: Record<Atalho, string> = {
   fixo: 'i-lucide-lock',
 }
 const gruposDeAtalhos: { grupo: string, itens: Atalho[] }[] = [
-  { grupo: 'agentes', itens: ['criar', 'editor', 'testar', 'historico'] },
+  { grupo: 'agentes', itens: ['criar', 'editor', 'skills', 'testar', 'historico'] },
   { grupo: 'execucoes', itens: ['execucao'] },
   { grupo: 'chat', itens: ['chat', 'minuta', 'fixo'] },
 ]
@@ -103,14 +107,14 @@ function irPara(e: Atalho) {
   const s = tela.value
   s.dados = 'cheio'
   s.criarAberto = e === 'criar'
-  s.editorAberto = ['editor', 'testar', 'historico'].includes(e)
+  s.editorAberto = ['editor', 'skills', 'testar', 'historico'].includes(e)
   s.chatAberto = ['chat', 'minuta', 'fixo'].includes(e)
   s.aba = e === 'execucao' ? 'execucoes' : 'agentes'
   s.execucaoAberta = e === 'execucao' ? 4821 : null
   s.versaoEmFoco = null
   if (s.editorAberto) {
     s.editando = 'respostas-a-oficios'
-    s.abaDoEditor = e === 'testar' ? 'testar' : e === 'historico' ? 'historico' : 'essencial'
+    s.abaDoEditor = e === 'testar' ? 'testar' : e === 'historico' ? 'historico' : e === 'skills' ? 'skills' : 'essencial'
   }
   if (e === 'chat') { s.chatAgente = 'respostas-a-oficios'; s.cenario = 'confirmacao'; s.cartao = 'pendente' }
   if (e === 'minuta') { s.chatAgente = 'respostas-a-oficios'; s.cenario = 'minuta' }
@@ -150,7 +154,7 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
             <template #content>
               <div class="max-w-xs p-3">
                 <p class="flex items-center gap-1.5 text-sm font-semibold text-highlighted"><UIcon :name="item.icon" class="size-4 text-primary" />{{ item.label }}</p>
-                <p class="mt-1 text-sm text-muted">{{ t.ajudaDasAbas[item.value as keyof typeof t.ajudaDasAbas] }}</p>
+                <p class="mt-1 text-sm text-muted">{{ t.ajudaDasAbas[((item as { ajuda?: string }).ajuda ?? item.value) as keyof typeof t.ajudaDasAbas] }}</p>
               </div>
             </template>
           </UPopover>
@@ -199,7 +203,7 @@ const cartaoAtivo = computed(() => tela.value.cenario === 'lote' ? 'lote' : tela
 
         <Central v-else-if="tela.aba === 'agentes'" key="agentes" :t="t" />
         <ConhecimentoDoWorkspace v-else-if="tela.aba === 'conhecimento'" key="conhecimento" :t="t" />
-        <Playbooks v-else-if="tela.aba === 'playbooks'" key="playbooks" :t="t" />
+        <Plugins v-else-if="tela.aba === 'plugins'" key="plugins" :t="t" />
         <Execucoes v-else-if="tela.aba === 'execucoes'" key="execucoes" :t="t" />
         <Politicas v-else key="politicas" :t="t" />
       </Transition>

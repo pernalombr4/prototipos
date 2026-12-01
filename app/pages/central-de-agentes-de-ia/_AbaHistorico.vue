@@ -11,7 +11,7 @@
 import type { Textos } from './textos'
 import { pessoaPorId, type Agente } from './mocks'
 import { modeloPorId } from './catalogo'
-import { useArquivos, useTela } from './estado'
+import { useArquivos, useTela, useTodasAsSkills } from './estado'
 import { useHistorico, type Campo, type Mudanca, type Versao } from './historico'
 
 const props = defineProps<{ t: Textos, a: Agente, alterado: boolean }>()
@@ -19,6 +19,7 @@ const emit = defineEmits<{ restaurar: [numero: number] }>()
 const tela = useTela()
 const historico = useHistorico()
 const arquivos = useArquivos()
+const todasAsSkills = useTodasAsSkills()
 const idioma = useIdioma()
 const h = computed(() => props.t.historico)
 
@@ -72,7 +73,7 @@ function valorSimples(campo: Campo, v: unknown): string {
 
 function linha(m: Mudanca): Linha {
   const nomes: Partial<Record<Campo, (x: string) => string>> = {
-    modelosPermitidos: nomeDoModelo, arquivos: nomeDoArquivo, editores: x => pessoaPorId(Number(x)).nome,
+    modelosPermitidos: nomeDoModelo, arquivos: nomeDoArquivo, skills: x => todasAsSkills.value.find(k => k.id === x)?.nome ?? x, editores: x => pessoaPorId(Number(x)).nome,
   }
   if (m.campo === 'cor') return { tipo: 'cor', antes: String(m.antes), depois: String(m.depois) }
   if (m.campo === 'ferramentas') {
