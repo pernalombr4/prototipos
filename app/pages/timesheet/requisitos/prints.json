@@ -1,0 +1,6703 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/timesheet",
+  "andaime": "Abrir exemplo",
+  "cenas": {
+    "mvpTopo": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "mvpAbrirSemTempo": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Sem nenhum tempo registrado"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpAbrirComTempo": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Com tempo de 2 pessoas"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpAbrirOutraPessoa": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Timer de outra pessoa rodando"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpAbrirSemVinculo": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Tarefa sem vínculo com você"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpAbrirConcluidaSpaceflow": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Concluída: formulário do Spaceflow"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpAbrirConcluidaManual": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Concluída: tarefa manual"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "mvpFormulario": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Sem nenhum tempo registrado"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^abrir o tempo registrado"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "mvpLancamentos": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Com tempo de 2 pessoas"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^abrir o tempo registrado"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "mvpEdicao": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Com tempo de 2 pessoas"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^abrir o tempo registrado"
+        }
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": {
+          "texto": "Bruna Tavares",
+          "n": 1
+        }
+      },
+      {
+        "esperar": 600
+      }
+    ],
+    "mvpTroca": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Sem nenhum tempo registrado"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Iniciar timer"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Fechar painel"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Com tempo de 2 pessoas"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Iniciar timer"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "mvpPainelDoTopo": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "mvpTimerSemTarefa": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Iniciar timer"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "mvpExtracao": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Extrair relatório"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Relatório Padrão"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Excel"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Ver as colunas (andaime)"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e2Quadro": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Com tempo registrado"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "e2Tabela": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Lista com tempo"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "e2NovaKanban": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Visualizar"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Adicionar tag"
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "e2NovaTabela": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Visualizar"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Tabela"
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "e2Editar": [
+      {
+        "estado": "MVP"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Com tempo registrado"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Editar visualização"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "e3Tarefas": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e3Grade": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "e3PainelTopo": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "e3Linha": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "texto": "Mostrar os lançamentos da linha",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 600
+      }
+    ],
+    "e3MenuLancamento": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "texto": "Mostrar os lançamentos da linha",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": {
+          "texto": "Ações do lançamento",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e3MenuLinha": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "texto": "Ações da linha",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e3Digitar3h": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "focar": {
+          "regex": "^revisar contrato de fornecimento.*30/11$"
+        }
+      },
+      {
+        "js": "document.activeElement.select()"
+      },
+      {
+        "digitar": "3h"
+      },
+      {
+        "esperar": 300
+      }
+    ],
+    "e3Periodo": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^período: "
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e3Mes": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^período: "
+        }
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Este mês"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e3Ano": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^período: "
+        }
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Este ano"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e3Adicionar": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Adicionar tarefa"
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e3NovaTarefa": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Adicionar tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "digitar": "Revisar proposta Beta"
+      },
+      {
+        "esperar": 300
+      },
+      {
+        "clicar": {
+          "regex": "^nova tarefa$"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e3Vazia": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Próxima semana"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e3NovoLancamento": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "pairar": {
+          "regex": "^revisar contrato de fornecimento.*30/11$"
+        }
+      },
+      {
+        "esperar": 300
+      },
+      {
+        "clicar": {
+          "regex": "^adicionar lançamento em seg"
+        }
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "e3Lancamentos": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^modo de exibição:"
+        }
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[role=menu] [role^=menuitem]",
+          "n": 1
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e3Faturavel": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^status faturável:"
+        }
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "e3Ordenar": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^ordenar:"
+        }
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "e3Exibir": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Exibir"
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "e3Esquecido": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "estado": "Normal"
+      },
+      {
+        "esperar": 300
+      },
+      {
+        "clicar": "Timer esquecido desde ontem"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": {
+          "regex": "^timer rodando em"
+        }
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "e3Sobreposicao": [
+      {
+        "estado": "Fase 2"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+      },
+      {
+        "digitar": "2h"
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e4Equipe": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e4PessoaCaio": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "texto": "Caio Mendes"
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e4TimerTopo": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e4RegistrarParaCaio": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": "Bruna Tavares (Você)"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "texto": "Caio Mendes"
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e4TarefaDe2Pessoas": [
+      {
+        "esperar": 1500
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "clicar": {
+          "texto": "Com tempo de 2 pessoas"
+        }
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^abrir o tempo registrado"
+        }
+      },
+      {
+        "esperar": 800
+      },
+      {
+        "clicar": {
+          "texto": "Débora Lins"
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e5Timesheet": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "e5Config": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e5Lancamentos": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^Modo de exibição"
+        }
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "texto": "Lançamentos"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e5Equipe": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e5TimerTopo": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Registrar tempo"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e6Ts": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "e6ConfigAprov": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 2
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e6ConfigEnvio": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 1
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e6Enviar": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^enviar para aprovação"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e6MeusEnvios": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Meus envios"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e6SemanaPassada": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^(semana|período) anterior$"
+        }
+      },
+      {
+        "esperar": 600
+      }
+    ],
+    "e6Lancamentos": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^modo de exibição"
+        }
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": "Lançamentos"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e6Equipe": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e6PessoaCaio": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Caio Mendes"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e6Aprov": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Aprovações"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e6AprovTodos": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Aprovações"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "regex": "^revisar \\(\\d+\\)$"
+        }
+      },
+      {
+        "clicar": {
+          "regex": "^todos \\(\\d+\\)$"
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e6Revisao": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Aprovações"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Caio Mendes"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e6RevisaoFernanda": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Aprovações"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "regex": "^revisar \\(\\d+\\)$"
+        }
+      },
+      {
+        "clicar": {
+          "regex": "^todos \\(\\d+\\)$"
+        }
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Fernanda Kato"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e7Ts": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "e7Config": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e7ConfigAprov": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 2
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e7ConfigEnvio": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').click()"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 1
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ],
+    "e7Enviar": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^enviar para aprovação"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e7MeusEnvios": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Meus envios"
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "e7Equipe": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e7AprovTodos": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Aprovações"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": {
+          "regex": "^revisar \\(\\d+\\)$"
+        }
+      },
+      {
+        "clicar": {
+          "regex": "^todos \\(\\d+\\)$"
+        }
+      },
+      {
+        "esperar": 500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "mvpAbrirSemTempo",
+      "destacar": [
+        {
+          "texto": "Prioridade",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "css": "div.grid > [data-slot=root]:has(button[aria-label^='Abrir o tempo registrado'])"
+        }
+      ]
+    },
+    "RF002": {
+      "cena": "mvpAbrirSemTempo",
+      "destacar": [
+        "Iniciar timer",
+        "Nenhum tempo registrado"
+      ]
+    },
+    "RF003": {
+      "cena": "mvpAbrirComTempo",
+      "destacar": [
+        {
+          "regex": "^abrir o tempo registrado"
+        }
+      ]
+    },
+    "RF004": {
+      "cena": "mvpAbrirSemTempo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 2500
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Parar timer",
+          "n": 1
+        },
+        {
+          "regex": "^abrir o tempo registrado"
+        }
+      ]
+    },
+    "RF005": {
+      "cena": "mvpLancamentos",
+      "destacar": [
+        "Total da tarefa"
+      ]
+    },
+    "RF006": {
+      "cena": "mvpAbrirSemTempo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Parar timer",
+          "n": 1
+        },
+        {
+          "regex": "^timer rodando em"
+        }
+      ]
+    },
+    "RF007": {
+      "cena": "mvpAbrirSemTempo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": {
+            "texto": "Parar timer",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF008": {
+      "cena": "mvpTroca",
+      "destacar": [
+        {
+          "regex": "^timer de "
+        },
+        "Desfazer"
+      ]
+    },
+    "RF009": {
+      "cena": "mvpTroca",
+      "passos": [
+        {
+          "clicar": "Desfazer"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^timer rodando em"
+      }
+    },
+    "RF010": {
+      "sem": "recarregar o protótipo zera a memória; no produto, o timer fica guardado no back"
+    },
+    "RF011": {
+      "cena": "mvpAbrirOutraPessoa",
+      "passos": [
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "regex": "foi parado e registrado",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF012": {
+      "cena": "mvpLancamentos",
+      "destacar": [
+        {
+          "texto": "Bruna Tavares",
+          "n": 1,
+          "ancestral": "button"
+        },
+        {
+          "texto": "Débora Lins",
+          "ancestral": "button"
+        }
+      ]
+    },
+    "RF013": {
+      "cena": "mvpLancamentos",
+      "destacar": {
+        "texto": "Débora Lins",
+        "ancestral": "button"
+      }
+    },
+    "RF014": {
+      "cena": "mvpEdicao",
+      "destacar": {
+        "regex": "^30 de nov\\. · 09:00-10:35$",
+        "ancestral": "li"
+      }
+    },
+    "RF015": {
+      "cena": "mvpAbrirOutraPessoa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Débora Lins",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "li[class*='bg-primary/5']"
+      }
+    },
+    "RF020": {
+      "cena": "mvpAbrirOutraPessoa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Débora Lins",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Débora Lins",
+        "n": 1,
+        "ancestral": "button"
+      }
+    },
+    "RF016": {
+      "cena": "mvpFormulario",
+      "destacar": "Nenhum tempo registrado nesta tarefa."
+    },
+    "RF017": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": "Membro sem as permissões"
+        }
+      ],
+      "cena": "mvpAbrirSemVinculo",
+      "passos": [
+        {
+          "pairar": "Iniciar timer"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Iniciar timer",
+        {
+          "regex": "^somente o criador"
+        }
+      ]
+    },
+    "RF018": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": "Membro sem as permissões"
+        }
+      ],
+      "cena": "mvpAbrirSemVinculo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^somente o criador"
+      }
+    },
+    "RF019": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": "Leitor (viewer)"
+        }
+      ],
+      "cena": "mvpLancamentos",
+      "destacar": {
+        "regex": "^seu tipo de membro permite apenas leitura"
+      }
+    },
+    "RI001": {
+      "sem": "é onde o back guarda o timer rodando; não tem tela"
+    },
+    "RF031": {
+      "cena": "mvpFormulario",
+      "destacar": [
+        "Digite o tempo (ex.: 3h 20m) ou inicie o timer",
+        {
+          "texto": "Iniciar timer",
+          "n": 1
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper] .grid > [data-slot=root]:has(input[type=date])"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper] .grid > [data-slot=root]:has(input[type=time])",
+          "n": 0
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper] .grid > [data-slot=root]:has(input[type=time])",
+          "n": 1
+        },
+        "Salvar"
+      ]
+    },
+    "RF032": {
+      "cena": "mvpFormulario",
+      "destacar": "Descreva o que foi feito (opcional)"
+    },
+    "RF050": {
+      "cena": "mvpFormulario",
+      "destacar": "Faturável"
+    },
+    "RF033": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "1,5"
+        }
+      ],
+      "destacar": {
+        "regex": "^será registrado como"
+      }
+    },
+    "RF034": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "90"
+        }
+      ],
+      "destacar": {
+        "regex": "^mais de 24 horas"
+      }
+    },
+    "RF035": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "abc"
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^formato não reconhecido"
+        },
+        "Salvar"
+      ]
+    },
+    "RF036": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "1h 30m"
+        },
+        {
+          "js": "document.activeElement.blur()"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "input[type=time]",
+          "n": 0
+        },
+        {
+          "css": "input[type=time]",
+          "n": 1
+        }
+      ]
+    },
+    "RF037": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "js": "(() => { const t = [...document.querySelectorAll('input[type=time]')]; const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(t[0], '08:00'); t[0].dispatchEvent(new Event('input', { bubbles: true })); s.call(t[1], '09:45'); t[1].dispatchEvent(new Event('input', { bubbles: true })); return true })()",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+    },
+    "RF038": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "js": "(() => { const t = [...document.querySelectorAll('input[type=time]')]; const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(t[0], '08:00'); t[0].dispatchEvent(new Event('input', { bubbles: true })); s.call(t[1], '09:45'); t[1].dispatchEvent(new Event('input', { bubbles: true })); const d = document.querySelector('input[placeholder^=\"Digite o tempo\"]'); s.call(d, '2h'); d.dispatchEvent(new Event('input', { bubbles: true })); return true })()",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "input[type=time]",
+        "n": 1
+      }
+    },
+    "RF039": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "js": "(() => { const t = [...document.querySelectorAll('input[type=time]')]; const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(t[0], '11:00'); t[0].dispatchEvent(new Event('input', { bubbles: true })); s.call(t[1], '10:00'); t[1].dispatchEvent(new Event('input', { bubbles: true })); return true })()",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^o fim precisa ser depois do início"
+      }
+    },
+    "RF040": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "js": "(() => { const d = document.querySelector('input[type=date]'); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(d, '2026-12-04'); d.dispatchEvent(new Event('input', { bubbles: true })); return true })()",
+          "esperar": 500
+        },
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "2h"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "input[type=date]"
+        },
+        {
+          "regex": "^será registrado como"
+        }
+      ]
+    },
+    "RF041": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "1h 30m"
+        },
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF042": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Descreva o que foi feito (opcional)"
+        },
+        {
+          "digitar": "Ligação com o fornecedor"
+        },
+        {
+          "clicar": "Faturável"
+        },
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^timer rodando em"
+      }
+    },
+    "RF043": {
+      "cena": "mvpFormulario",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "1h"
+        }
+      ],
+      "destacar": {
+        "texto": "Iniciar timer",
+        "n": 1
+      }
+    },
+    "RF044": {
+      "cena": "mvpEdicao",
+      "destacar": "Ações do lançamento"
+    },
+    "RF045": {
+      "cena": "mvpEdicao",
+      "passos": [
+        {
+          "clicar": "Ações do lançamento"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Editar"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Editando lançamento"
+    },
+    "RF046": {
+      "cena": "mvpEdicao",
+      "passos": [
+        {
+          "clicar": "Ações do lançamento"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Editar"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const d = [...document.querySelectorAll('input[placeholder^=\"Digite o tempo\"]')].pop(); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(d, '1h 50m'); d.dispatchEvent(new Event('input', { bubbles: true })); d.form.requestSubmit(); return true })()",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^lançamento atualizado"
+      }
+    },
+    "RF047": {
+      "cena": "mvpEdicao",
+      "passos": [
+        {
+          "clicar": "Ações do lançamento"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Editar"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "texto": "Tarefa",
+        "n": 1,
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF048": {
+      "cena": "mvpEdicao",
+      "passos": [
+        {
+          "clicar": "Ações do lançamento"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Excluir"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^lançamento de .* excluído"
+        },
+        "Desfazer"
+      ]
+    },
+    "RF049": {
+      "cena": "mvpEdicao",
+      "passos": [
+        {
+          "clicar": "Ações do lançamento"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Excluir"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Desfazer"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Total da tarefa"
+    },
+    "RF061": {
+      "cena": "mvpTopo",
+      "destacar": "Registrar tempo"
+    },
+    "RF062": {
+      "cena": "mvpPainelDoTopo",
+      "destacar": [
+        "Lançamentos de hoje",
+        {
+          "regex": "^hoje: "
+        }
+      ]
+    },
+    "RF063": {
+      "cena": "mvpTimerSemTarefa",
+      "destacar": [
+        {
+          "regex": "^timer rodando em"
+        },
+        "Parar timer"
+      ]
+    },
+    "RF064": {
+      "cena": "mvpTimerSemTarefa",
+      "passos": [
+        {
+          "clicar": "Parar timer"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF065": {
+      "cena": "mvpTimerSemTarefa",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^timer rodando em"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^hoje: "
+      }
+    },
+    "RF066": {
+      "cena": "mvpTimerSemTarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^timer rodando em"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Lançamentos de hoje"
+    },
+    "RF067": {
+      "cena": "mvpAbrirSemTempo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^timer rodando em"
+        },
+        {
+          "regex": "^abrir o tempo registrado"
+        }
+      ]
+    },
+    "RF068": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "js": "document.activeElement.blur()"
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^hoje: "
+        },
+        "Lançamentos de hoje"
+      ]
+    },
+    "RF069": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": "Sem tarefa"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Buscar tarefa rápida",
+        {
+          "texto": "Sem tarefa",
+          "n": 1
+        }
+      ]
+    },
+    "RF070": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^timer rodando em"
+      }
+    },
+    "RF071": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[data-reka-popper-content-wrapper] [class*='border-primary/40']"
+      }
+    },
+    "RF073": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "30m"
+        },
+        {
+          "focar": "Descreva o que foi feito (opcional)"
+        },
+        {
+          "digitar": "Reunião de equipe"
+        },
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em .sem tarefa",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF074": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": "Sem tarefa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "Cotação de frete"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Nova tarefa",
+        "n": 1
+      }
+    },
+    "RF075": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": "Leitor (viewer)"
+        }
+      ],
+      "cena": "mvpPainelDoTopo",
+      "destacar": {
+        "regex": "^seu tipo de membro permite apenas leitura"
+      }
+    },
+    "RF076": {
+      "cena": "mvpPainelDoTopo",
+      "destacar": {
+        "css": "[data-reka-popper-content-wrapper] li",
+        "n": 0
+      }
+    },
+    "RF077": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^excluir: atualizar"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Nenhum tempo registrado hoje."
+    },
+    "RF078": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^retomar: "
+          }
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^timer rodando em"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper] li",
+          "n": 0
+        }
+      ]
+    },
+    "RF072": {
+      "cena": "mvpTimerSemTarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^timer rodando em"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "regex": "^retomar: "
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^timer de "
+        },
+        "Desfazer"
+      ]
+    },
+    "RF079": {
+      "sem": "nos lançamentos de hoje do protótipo, a pessoa registra em cada tarefa"
+    },
+    "RF080": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^excluir: atualizar"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^lançamento de .* excluído"
+      }
+    },
+    "RF081": {
+      "sem": "o protótipo roda numa aba só, sem back"
+    },
+    "RF082": {
+      "sem": "o protótipo roda numa aba só, sem back"
+    },
+    "RI061": {
+      "sem": "canal em tempo real do back; não tem tela"
+    },
+    "RF091": {
+      "cena": "mvpAbrirConcluidaSpaceflow",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^a tarefa está concluída"
+      }
+    },
+    "RF092": {
+      "cena": "mvpAbrirConcluidaSpaceflow",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "20m"
+        },
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF093": {
+      "cena": "mvpAbrirConcluidaManual",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Ações do lançamento"
+    },
+    "RF094": {
+      "cena": "mvpAbrirConcluidaManual",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "texto": "Parar timer",
+        "n": 1
+      }
+    },
+    "RF095": {
+      "cena": "mvpAbrirConcluidaManual",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^a tarefa está concluída"
+      }
+    },
+    "RF096": {
+      "cena": "mvpPainelDoTopo",
+      "passos": [
+        {
+          "clicar": "Sem tarefa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "Validar"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Validar dados do contrato de locação",
+        "n": 1
+      }
+    },
+    "RI091": {
+      "sem": "regra das rotas de lançamento no back; não tem tela"
+    },
+    "RF111": {
+      "cena": "mvpExtracao",
+      "destacar": {
+        "css": "thead th:last-child"
+      }
+    },
+    "RF112": {
+      "sem": "a prévia do protótipo é uma só; a extração pelo quadro e por outra visualização sai com a mesma coluna"
+    },
+    "RF113": {
+      "cena": "mvpExtracao",
+      "destacar": {
+        "css": "tbody tr td:last-child",
+        "n": 0
+      }
+    },
+    "RF114": {
+      "cena": "mvpExtracao",
+      "destacar": [
+        {
+          "css": "tbody tr:nth-child(5) td:first-child"
+        },
+        {
+          "css": "tbody tr:nth-child(5) td:last-child"
+        }
+      ]
+    },
+    "RF115": {
+      "cena": "mvpExtracao",
+      "destacar": [
+        {
+          "css": "tbody tr:nth-child(2) td:first-child"
+        },
+        {
+          "css": "tbody tr:nth-child(2) td:last-child"
+        }
+      ]
+    },
+    "RI111": {
+      "sem": "dado que o back monta para o arquivo; não tem tela"
+    },
+    "RF152": {
+      "cena": "e2NovaKanban",
+      "destacar": "Tempo registrado"
+    },
+    "RF153": {
+      "cena": "e2NovaTabela",
+      "destacar": [
+        "CAMPOS DISPONÍVEIS",
+        "Tempo registrado"
+      ]
+    },
+    "RF154": {
+      "cena": "e2Editar",
+      "destacar": "2h 30m"
+    },
+    "RF155": {
+      "sem": "o modal do protótipo não tem Agrupar por; o quadro agrupa por status"
+    },
+    "RF156": {
+      "cena": "e2Quadro",
+      "destacar": {
+        "texto": "Revisar contrato de fornecimento da Alfa Embalagens",
+        "ancestral": "[draggable]"
+      }
+    },
+    "RF157": {
+      "cena": "e2Quadro",
+      "destacar": {
+        "texto": "Preencher dados do novo fornecedor",
+        "ancestral": "[draggable]"
+      }
+    },
+    "RF158": {
+      "cena": "e2Quadro",
+      "destacar": {
+        "texto": "Atualizar planilha de horas faturáveis do cliente Gama",
+        "ancestral": "[draggable]"
+      }
+    },
+    "RF159": {
+      "sem": "a passagem do minuto não cabe num print"
+    },
+    "RF160": {
+      "cena": "e2Tabela",
+      "destacar": {
+        "regex": "^abrir o tempo registrado: [1-9]",
+        "n": 1
+      }
+    },
+    "RF161": {
+      "cena": "e2Tabela",
+      "destacar": {
+        "regex": "^abrir o tempo registrado: 0m$"
+      }
+    },
+    "RF162": {
+      "cena": "e2Tabela",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "tbody button[aria-label='Parar timer']"
+      }
+    },
+    "RF163": {
+      "cena": "e2Tabela",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^0:00:\\d\\d$"
+      }
+    },
+    "RF164": {
+      "cena": "e2Tabela",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^abrir o tempo registrado: [1-9]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Total da tarefa"
+    },
+    "RF165": {
+      "junto": "RF162",
+      "destacar": {
+        "css": "tbody button[aria-label='Parar timer']"
+      }
+    },
+    "RF166": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Membro sem as permissões"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "cena": "e2Tabela",
+      "passos": [
+        {
+          "pairar": {
+            "css": "button[aria-disabled='true']",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "button[aria-disabled='true']",
+          "n": 0
+        },
+        "Somente o criador, o Responsável e os colaboradores registram tempo nesta tarefa."
+      ]
+    },
+    "RI150": {
+      "sem": "contrato da API, sem tela"
+    },
+    "RI151": {
+      "sem": "configuração do componente do SDK, sem tela"
+    },
+    "RF200": {
+      "cena": "e3Tarefas",
+      "destacar": "Timesheet"
+    },
+    "RF201": {
+      "cena": "e3Grade",
+      "destacar": "Trilha"
+    },
+    "RF202": {
+      "cena": "e3PainelTopo",
+      "destacar": "Abrir meu timesheet"
+    },
+    "RF203": {
+      "cena": "e3Grade",
+      "destacar": "Meu timesheet"
+    },
+    "RF204": {
+      "cena": "e3Grade",
+      "destacar": [
+        "Semana anterior",
+        "Próxima semana"
+      ]
+    },
+    "RF205": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "table thead"
+      }
+    },
+    "RF206": {
+      "cena": "e3Grade",
+      "destacar": {
+        "regex": "^concluída · contrato ct-2270"
+      }
+    },
+    "RF207": {
+      "cena": "e3Grade",
+      "destacar": {
+        "regex": "^sem tarefa$"
+      }
+    },
+    "RF208": {
+      "cena": "e3Grade",
+      "destacar": {
+        "regex": "^revisar contrato de fornecimento.*30/11$"
+      }
+    },
+    "RF209": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "thead th",
+        "n": 1
+      }
+    },
+    "RF210": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "thead [role=progressbar]",
+        "n": 0
+      }
+    },
+    "RF211": {
+      "cena": "e3Grade",
+      "destacar": [
+        {
+          "css": "thead th:last-child"
+        },
+        {
+          "css": "tbody tr td:last-child",
+          "n": 0
+        }
+      ]
+    },
+    "RF212": {
+      "passos": [
+        {
+          "estado": "Escolha uma tarefa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Sem nenhum tempo registrado"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Fechar painel"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "rolar": {
+            "texto": "Preencher dados do novo fornecedor"
+          }
+        }
+      ],
+      "destacar": {
+        "texto": "Preencher dados do novo fornecedor",
+        "ancestral": "tr"
+      }
+    },
+    "RF213": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "js": "document.activeElement.blur()"
+        }
+      ],
+      "destacar": {
+        "texto": "Iniciar timer",
+        "n": 0
+      }
+    },
+    "RF214": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "tbody button[aria-label='Parar timer']"
+      }
+    },
+    "RF215": {
+      "sem": "na grade de Bruna, cada linha é de tarefa em que ela registra tempo; o protótipo não monta a linha sem vínculo"
+    },
+    "RF216": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^revisar contrato de fornecimento da alfa embalagens$"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Detalhes da tarefa"
+    },
+    "RF217": {
+      "cena": "e3Linha",
+      "destacar": [
+        {
+          "regex": "^\\d+ lançamentos?$"
+        },
+        {
+          "regex": "^09:00 - 10:35$"
+        }
+      ]
+    },
+    "RF218": {
+      "cena": "e3Digitar3h",
+      "destacar": {
+        "regex": "^revisar contrato de fornecimento.*30/11$"
+      }
+    },
+    "RF219": {
+      "cena": "e3Digitar3h",
+      "passos": [
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "texto": "Mostrar os lançamentos da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^revisar contrato de fornecimento.*30/11$"
+      }
+    },
+    "RF220": {
+      "cena": "e3Digitar3h",
+      "passos": [
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "texto": "Mostrar os lançamentos da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "17:00 - 18:25"
+    },
+    "RF221": {
+      "cena": "e3Digitar3h",
+      "destacar": {
+        "regex": "^ao sair do campo"
+      }
+    },
+    "RF223": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "focar": {
+            "regex": "^revisar contrato de fornecimento.*30/11$"
+          }
+        },
+        {
+          "js": "document.activeElement.select()"
+        },
+        {
+          "digitar": "abc"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "regex": "^revisar contrato de fornecimento.*30/11$"
+      }
+    },
+    "RF224": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "focar": {
+            "regex": "^revisar contrato de fornecimento.*04/12$"
+          }
+        },
+        {
+          "js": "document.activeElement.select()"
+        },
+        {
+          "digitar": "2h"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "regex": "^revisar contrato de fornecimento.*04/12$"
+      }
+    },
+    "RF234": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Leitor (viewer)"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "tbody td",
+        "n": 1
+      }
+    },
+    "RI200": {
+      "sem": "contrato da API, sem tela"
+    },
+    "RF222": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "focar": {
+            "regex": "^revisar contrato de fornecimento.*30/11$"
+          }
+        },
+        {
+          "js": "document.activeElement.select()"
+        },
+        {
+          "digitar": "1h"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^para reduzir o tempo do dia"
+      }
+    },
+    "RF225": {
+      "cena": "e3MenuLancamento",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF226": {
+      "cena": "e3MenuLancamento",
+      "passos": [
+        {
+          "clicar": "Alterar data"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]",
+        "n": 1
+      }
+    },
+    "RF227": {
+      "cena": "e3MenuLancamento",
+      "passos": [
+        {
+          "clicar": "Mover para outra tarefa"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]",
+        "n": 1
+      }
+    },
+    "RF228": {
+      "cena": "e3MenuLancamento",
+      "destacar": "Remover da tarefa"
+    },
+    "RF229": {
+      "cena": "e3MenuLancamento",
+      "passos": [
+        {
+          "clicar": "Remover da tarefa"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "regex": "^sem tarefa$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Editado depois de gravado",
+        "n": 0
+      }
+    },
+    "RF230": {
+      "cena": "e3MenuLancamento",
+      "passos": [
+        {
+          "clicar": "Excluir lançamento"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "^lançamento de .* excluído"
+      }
+    },
+    "RF231": {
+      "cena": "e3MenuLinha",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF232": {
+      "cena": "e3MenuLinha",
+      "passos": [
+        {
+          "clicar": "Excluir os lançamentos da linha"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^\\d+ lançamentos? excluídos?\\.$"
+      }
+    },
+    "RF233": {
+      "passos": [
+        {
+          "estado": "Escolha uma tarefa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Sem nenhum tempo registrado"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Fechar painel"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "texto": "Ações da linha",
+            "n": 5
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": "Excluir os lançamentos da linha"
+    },
+    "RF235": {
+      "cena": "e3Grade",
+      "destacar": {
+        "regex": "^período: "
+      }
+    },
+    "RF236": {
+      "cena": "e3Periodo",
+      "destacar": [
+        "Esta semana",
+        "Dia único",
+        "Intervalo"
+      ]
+    },
+    "RF237": {
+      "cena": "e3Periodo",
+      "passos": [
+        {
+          "clicar": "Mês passado"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^período: "
+      }
+    },
+    "RF238": {
+      "cena": "e3Periodo",
+      "passos": [
+        {
+          "clicar": "Dia único"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "css": "input[type=date]",
+        "n": 0
+      }
+    },
+    "RF239": {
+      "cena": "e3Periodo",
+      "destacar": [
+        {
+          "css": "input[type=date]",
+          "n": 0
+        },
+        {
+          "css": "input[type=date]",
+          "n": 1
+        }
+      ]
+    },
+    "RF240": {
+      "sem": "a troca acontece ao escolher as datas no calendário nativo, que o print sem janela não opera"
+    },
+    "RF241": {
+      "cena": "e3Periodo",
+      "destacar": "Intervalo"
+    },
+    "RF242": {
+      "cena": "e3Periodo",
+      "destacar": [
+        "Esta semana",
+        "Este ano"
+      ]
+    },
+    "RF243": {
+      "cena": "e3Mes",
+      "destacar": [
+        "Período anterior",
+        "Próximo período"
+      ]
+    },
+    "RF244": {
+      "sem": "o intervalo se escolhe no calendário nativo, que o print sem janela não opera; RF239 mostra os campos"
+    },
+    "RF245": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "table thead"
+      }
+    },
+    "RF246": {
+      "cena": "e3Mes",
+      "destacar": {
+        "css": "thead th",
+        "n": 1
+      }
+    },
+    "RF247": {
+      "cena": "e3Ano",
+      "destacar": {
+        "css": "thead th",
+        "n": 1
+      }
+    },
+    "RF248": {
+      "cena": "e3Mes",
+      "destacar": {
+        "css": "tbody td",
+        "n": 1
+      }
+    },
+    "RF249": {
+      "cena": "e3Mes",
+      "destacar": {
+        "regex": "^neste período, cada coluna soma uma semana"
+      }
+    },
+    "RF250": {
+      "cena": "e3Mes",
+      "passos": [
+        {
+          "pairar": {
+            "css": "thead th button",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "^abrir sem\\."
+      }
+    },
+    "RS235": {
+      "cena": "e3Periodo",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF255": {
+      "cena": "e3Adicionar",
+      "destacar": "Buscar tarefa rápida"
+    },
+    "RF256": {
+      "cena": "e3Adicionar",
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF257": {
+      "cena": "e3Adicionar",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "tbody > tr:nth-last-child(2)"
+      }
+    },
+    "RF258": {
+      "cena": "e3Adicionar",
+      "passos": [
+        {
+          "digitar": "xyz"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Nenhuma tarefa encontrada."
+    },
+    "RF259": {
+      "cena": "e3Adicionar",
+      "destacar": {
+        "regex": "^nova tarefa$"
+      }
+    },
+    "RF260": {
+      "cena": "e3NovaTarefa",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF261": {
+      "cena": "e3NovaTarefa",
+      "passos": [
+        {
+          "clicar": "Criar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^tarefa .revisar proposta beta. criada"
+      }
+    },
+    "RF262": {
+      "sem": "a regra é a ausência do botão; o print do Leitor fica em RF234"
+    },
+    "RF263": {
+      "cena": "e3Vazia",
+      "destacar": "Nenhum tempo registrado neste período"
+    },
+    "RF264": {
+      "cena": "e3Vazia",
+      "destacar": "Adicionar minhas tarefas abertas"
+    },
+    "RF265": {
+      "cena": "e3Vazia",
+      "destacar": "Repetir as tarefas da semana passada"
+    },
+    "RF266": {
+      "cena": "e3Vazia",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Registrar tempo').click()"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Tarefa",
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF267": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^revisar contrato de fornecimento.*30/11$"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "js": "document.activeElement.blur()"
+        }
+      ],
+      "destacar": {
+        "regex": "^adicionar lançamento em seg"
+      }
+    },
+    "RF268": {
+      "cena": "e3NovoLancamento",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF269": {
+      "cena": "e3NovoLancamento",
+      "destacar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+    },
+    "RF270": {
+      "cena": "e3NovoLancamento",
+      "destacar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+    },
+    "RF271": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^sem tarefa, seg"
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": {
+            "regex": "^adicionar lançamento em seg"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^seg\\., 30/11 · sem tarefa$"
+      }
+    },
+    "RS255": {
+      "cena": "e3NovaTarefa",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF275": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^modo de exibição:"
+          }
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF276": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section",
+        "n": 0
+      }
+    },
+    "RF277": {
+      "cena": "e3Lancamentos",
+      "destacar": [
+        {
+          "css": "section",
+          "n": 0
+        },
+        {
+          "css": "section",
+          "n": 1
+        }
+      ]
+    },
+    "RF278": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "regex": "^mostrar ou ocultar os lançamentos de qui"
+      }
+    },
+    "RF279": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section [role=progressbar]",
+        "n": 0
+      }
+    },
+    "RF280": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^mostrar ou ocultar os lançamentos de seg"
+          }
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "regex": "^mostrar ou ocultar os lançamentos de seg"
+      }
+    },
+    "RF281": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section table thead",
+        "n": 0
+      }
+    },
+    "RF282": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section table tbody td",
+        "n": 1
+      }
+    },
+    "RF283": {
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section table tbody td",
+        "n": 2
+      }
+    },
+    "RF284": {
+      "sem": "no mock, hoje (quinta, 03/12) tem lançamento; o dia de hoje vazio não aparece na semana de 30/11"
+    },
+    "RF285": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": "Próxima semana"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Nenhum tempo registrado neste período"
+    },
+    "RF286": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações do lançamento",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF287": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações do lançamento",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Editar"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Editando lançamento"
+    },
+    "RF288": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações do lançamento",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Excluir"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^lançamento de .* excluído"
+      }
+    },
+    "RF289": {
+      "cena": "e3Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Adicionar lançamento",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^novo lançamento · "
+      }
+    },
+    "RF290": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Leitor (viewer)"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "cena": "e3Lancamentos",
+      "destacar": {
+        "css": "section",
+        "n": 0
+      }
+    },
+    "RF295": {
+      "cena": "e3Faturavel",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF296": {
+      "cena": "e3Faturavel",
+      "passos": [
+        {
+          "clicar": "Somente faturáveis"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "^status faturável:"
+      }
+    },
+    "RF297": {
+      "cena": "e3Faturavel",
+      "passos": [
+        {
+          "clicar": "Somente faturáveis"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "thead th:last-child"
+      }
+    },
+    "RF298": {
+      "cena": "e3Ordenar",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF299": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "tbody tr",
+        "n": 0
+      }
+    },
+    "RF300": {
+      "cena": "e3Ordenar",
+      "passos": [
+        {
+          "clicar": "Tempo registrado"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "tbody tr",
+        "n": 0
+      }
+    },
+    "RF301": {
+      "cena": "e3Grade",
+      "destacar": {
+        "regex": "^sem tarefa$"
+      }
+    },
+    "RF302": {
+      "cena": "e3Exibir",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF303": {
+      "cena": "e3Exibir",
+      "passos": [
+        {
+          "clicar": "Ocultar tarefas concluídas"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "css": "tbody"
+      }
+    },
+    "RF304": {
+      "cena": "e3Grade",
+      "destacar": {
+        "css": "table thead"
+      }
+    },
+    "RF305": {
+      "cena": "e3Exibir",
+      "passos": [
+        {
+          "clicar": "Ocultar tarefas concluídas"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Exibir"
+    },
+    "RF310": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "pairar": "Exportar"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": "Exportar"
+    },
+    "RF311": {
+      "cena": "e3Grade",
+      "passos": [
+        {
+          "clicar": "Exportar"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Relatório na fila."
+    },
+    "RF312": {
+      "sem": "Relatórios fica fora do protótipo"
+    },
+    "RF320": {
+      "cena": "e3Esquecido",
+      "destacar": {
+        "regex": "^o timer está rodando há"
+      }
+    },
+    "RF321": {
+      "cena": "e3Esquecido",
+      "destacar": [
+        "Ajustar o fim",
+        "Manter",
+        "Descartar"
+      ]
+    },
+    "RF322": {
+      "cena": "e3Esquecido",
+      "passos": [
+        {
+          "clicar": "Ajustar o fim"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Termina às"
+    },
+    "RF323": {
+      "cena": "e3Esquecido",
+      "passos": [
+        {
+          "clicar": "Ajustar o fim"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Aplicar"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF324": {
+      "cena": "e3Esquecido",
+      "passos": [
+        {
+          "clicar": "Manter"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "regex": "^timer rodando em"
+      }
+    },
+    "RF325": {
+      "cena": "e3Esquecido",
+      "passos": [
+        {
+          "clicar": "Descartar"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Timer descartado sem registro."
+    },
+    "RF326": {
+      "cena": "e3Sobreposicao",
+      "destacar": {
+        "regex": "^o intervalo coincide"
+      }
+    },
+    "RF327": {
+      "cena": "e3Sobreposicao",
+      "destacar": {
+        "regex": "^o intervalo coincide"
+      }
+    },
+    "RF328": {
+      "cena": "e3Sobreposicao",
+      "passos": [
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "registrados em",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF329": {
+      "sem": "a regra é o aviso não aparecer na edição; o formulário de edição está no print de RF287"
+    },
+    "RF350": {
+      "sem": "o protótipo não tem a tela do cargo; o Papel da barra do protótipo simula o cargo com as permissões"
+    },
+    "RF351": {
+      "sem": "o protótipo não tem a tela do cargo; o Papel da barra do protótipo simula o cargo com as permissões"
+    },
+    "RF352": {
+      "cena": "e4Equipe",
+      "destacar": "Pessoas (6)"
+    },
+    "RF353": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF354": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF355": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI350": {
+      "sem": "catálogo de permissões do back, sem tela"
+    },
+    "RF370": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": {
+            "texto": "Membro sem as permissões"
+          }
+        }
+      ],
+      "cena": "e4Equipe",
+      "destacar": "Sem acesso ao timesheet da equipe"
+    },
+    "RF371": {
+      "cena": "e4Equipe",
+      "destacar": "Pessoas (6)"
+    },
+    "RF372": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "texto": "Caio Mendes",
+        "ancestral": "td"
+      }
+    },
+    "RF373": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "css": "[aria-label='Rodando agora']",
+        "n": 0
+      }
+    },
+    "RF374": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF375": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "css": "tbody td",
+        "n": 1
+      }
+    },
+    "RF376": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "texto": "Total"
+      }
+    },
+    "RF377": {
+      "sem": "o mock não garante pessoa com tempo acima da jornada na semana de 30/11; a cor de alerta é a mesma da grade"
+    },
+    "RF378": {
+      "cena": "e4PessoaCaio",
+      "destacar": "Timesheet de Caio Mendes"
+    },
+    "RF379": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "regex": "^Período: "
+      }
+    },
+    "RF380": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "texto": "Pessoa"
+      }
+    },
+    "RF381": {
+      "cena": "e4Equipe",
+      "destacar": {
+        "regex": "^Status faturável"
+      }
+    },
+    "RF382": {
+      "cena": "e4Equipe",
+      "passos": [
+        {
+          "clicar": "Exibir"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Ocultar fins de semana"
+    },
+    "RF383": {
+      "cena": "e4PessoaCaio",
+      "destacar": "Voltar para a equipe"
+    },
+    "RF384": {
+      "cena": "e4PessoaCaio",
+      "destacar": {
+        "css": "table"
+      }
+    },
+    "RF385": {
+      "sem": "o andaime não tem papel só com \"Ver o timesheet da equipe\"; o papel \"Cargo com as permissões novas\" tem as 2"
+    },
+    "RF386": {
+      "cena": "e4PessoaCaio",
+      "destacar": {
+        "css": "tbody tr td button",
+        "n": 1
+      }
+    },
+    "RF387": {
+      "cena": "e4PessoaCaio",
+      "destacar": "Voltar para a equipe"
+    },
+    "RF388": {
+      "cena": "e4PessoaCaio",
+      "destacar": "Meu timesheet"
+    },
+    "RF400": {
+      "cena": "e4TimerTopo",
+      "destacar": "Registrar para"
+    },
+    "RF401": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": {
+            "texto": "Membro sem as permissões"
+          }
+        }
+      ],
+      "cena": "e4TimerTopo",
+      "destacar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+    },
+    "RF402": {
+      "cena": "e4TimerTopo",
+      "passos": [
+        {
+          "clicar": "Bruna Tavares (Você)"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF403": {
+      "cena": "e4RegistrarParaCaio",
+      "destacar": "Iniciar timer"
+    },
+    "RF404": {
+      "sem": "gravação; o lançamento aparece no grupo de Caio no campo da tarefa, como no print de RF408"
+    },
+    "RF405": {
+      "cena": "e4RegistrarParaCaio",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Sem tarefa"
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF406": {
+      "cena": "e4RegistrarParaCaio",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Sem tarefa"
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "texto": "Nova tarefa",
+        "n": 1
+      }
+    },
+    "RF407": {
+      "sem": "o aviso depende do horário digitado; o aviso de sobreposição tem print no épico \"Página Timesheet: Meu timesheet\""
+    },
+    "RF408": {
+      "cena": "e4TarefaDe2Pessoas",
+      "destacar": {
+        "texto": "Ações do lançamento",
+        "n": 0
+      }
+    },
+    "RF409": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": {
+            "texto": "Membro sem as permissões"
+          }
+        }
+      ],
+      "cena": "e4TarefaDe2Pessoas",
+      "destacar": [
+        {
+          "texto": "Débora Lins",
+          "ancestral": "button"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper] ul li",
+          "n": 0
+        }
+      ]
+    },
+    "RF410": {
+      "cena": "e4PessoaCaio",
+      "destacar": "Adicionar tarefa"
+    },
+    "RF411": {
+      "cena": "e4PessoaCaio",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Adicionar lançamento em",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Registrar para"
+    },
+    "RF412": {
+      "cena": "e4PessoaCaio",
+      "passos": [
+        {
+          "clicar": "Adicionar tarefa"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF413": {
+      "sem": "o protótipo mostra o play na grade de outra pessoa; o requisito segue a regra de que o timer é de quem o inicia"
+    },
+    "RF450": {
+      "cena": "e5Timesheet",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Configurações').dataset.print = 'cfg'"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=cfg]"
+      }
+    },
+    "RF451": {
+      "cena": "e5Config",
+      "destacar": "Configurações do timesheet"
+    },
+    "RF452": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF453": {
+      "cena": "e5Config",
+      "destacar": {
+        "css": "[role=group][aria-label='Dias de trabalho']"
+      }
+    },
+    "RF454": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 5
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "css": "[role=group][aria-label='Dias de trabalho'] button",
+        "n": 5
+      }
+    },
+    "RF455": {
+      "cena": "e5Config",
+      "destacar": {
+        "css": "input[aria-label='Horas por dia']"
+      }
+    },
+    "RF456": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 1
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 2
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 3
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 4
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "css": "input[aria-label='Horas por dia']"
+      }
+    },
+    "RF457": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Horas diferentes em cada dia"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "input[aria-label='Horas por dia, seg']"
+        },
+        {
+          "css": "input[aria-label='Horas por dia, dom']"
+        }
+      ]
+    },
+    "RF458": {
+      "sem": "a troca de valores ao desligar a chave não deixa estado próprio na tela; o editor está no print de RF457"
+    },
+    "RF459": {
+      "sem": "limite do campo, sem estado próprio na tela"
+    },
+    "RF460": {
+      "cena": "e5Config",
+      "destacar": {
+        "regex": "^8h por dia · 40h por semana$"
+      }
+    },
+    "RF461": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 1
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 2
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 3
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho'] button",
+            "n": 4
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": "Nenhum dia de trabalho selecionado."
+    },
+    "RF462": {
+      "cena": "e5Config",
+      "destacar": {
+        "texto": "Salvar"
+      }
+    },
+    "RF463": {
+      "cena": "e5Config",
+      "destacar": {
+        "texto": "Cancelar"
+      }
+    },
+    "RF464": {
+      "sem": "conflito entre 2 owners que salvam ao mesmo tempo; o protótipo não tem a sessão de outro owner"
+    },
+    "RI450": {
+      "sem": "rota do back, sem tela"
+    },
+    "RI451": {
+      "sem": "rota do back, sem tela"
+    },
+    "RF480": {
+      "cena": "e5Config",
+      "destacar": {
+        "regex": "^seg a sex · 4h por dia · 20h por semana$"
+      }
+    },
+    "RF481": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Editar a jornada de Fernanda Kato"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho, Fernanda Kato'] button",
+            "n": 1
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=group][aria-label='Dias de trabalho, Fernanda Kato'] button",
+            "n": 3
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "regex": "^seg, qua, sex · "
+      }
+    },
+    "RF482": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Remover: Fernanda Kato"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Nenhuma exceção. Todos seguem o padrão do workspace."
+    },
+    "RF483": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF484": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "texto": "Caio Mendes"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=group][aria-label='Dias de trabalho, Caio Mendes']"
+      }
+    },
+    "RF485": {
+      "cena": "e5Config",
+      "passos": [
+        {
+          "clicar": "Editar a jornada de Fernanda Kato"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=group][aria-label='Dias de trabalho, Fernanda Kato']"
+      }
+    },
+    "RF486": {
+      "cena": "e5Config",
+      "destacar": "Remover: Fernanda Kato"
+    },
+    "RF487": {
+      "cena": "e5Config",
+      "destacar": {
+        "texto": "Salvar"
+      }
+    },
+    "RF488": {
+      "cena": "e5Config",
+      "destacar": "Editar a jornada de Fernanda Kato"
+    },
+    "RF489": {
+      "cena": "e5Config",
+      "destacar": {
+        "texto": "Cancelar"
+      }
+    },
+    "RI480": {
+      "sem": "rota do back, sem tela"
+    },
+    "RF500": {
+      "cena": "e5TimerTopo",
+      "destacar": {
+        "regex": "^Hoje: .+ de 8h$"
+      }
+    },
+    "RF501": {
+      "sem": "o relógio do protótipo fica numa quinta com jornada; um dia sem jornada não se alcança no painel"
+    },
+    "RF502": {
+      "cena": "e5TimerTopo",
+      "destacar": {
+        "css": "[role=progressbar]",
+        "n": 0
+      }
+    },
+    "RF503": {
+      "cena": "e5TimerTopo",
+      "passos": [
+        {
+          "clicar": "Iniciar timer"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "pairar": {
+            "regex": "^Timer rodando em"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^Hoje: .+ de 8h$"
+      }
+    },
+    "RF504": {
+      "cena": "e5Timesheet",
+      "destacar": {
+        "css": "thead th",
+        "n": 4
+      }
+    },
+    "RF505": {
+      "cena": "e5Timesheet",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^[0-9]+h( [0-9]+m)?$",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^[0-9]+h( [0-9]+m)? de 8h$"
+      }
+    },
+    "RF506": {
+      "cena": "e5Timesheet",
+      "destacar": {
+        "texto": "Total"
+      }
+    },
+    "RF507": {
+      "cena": "e5Lancamentos",
+      "destacar": {
+        "regex": "^/ 8h$",
+        "n": 0
+      }
+    },
+    "RF508": {
+      "cena": "e5Equipe",
+      "destacar": {
+        "texto": "Fernanda Kato",
+        "ancestral": "td"
+      }
+    },
+    "RF550": {
+      "cena": "e6ConfigAprov",
+      "destacar": "Aprovador padrão"
+    },
+    "RF551": {
+      "cena": "e6ConfigAprov",
+      "destacar": "Aprova os envios de quem não está em um grupo com regra nem tem exceção."
+    },
+    "RF552": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Remover: Eduardo Prado"
+        }
+      ],
+      "destacar": {
+        "regex": "não aprova o próprio envio"
+      }
+    },
+    "RF553": {
+      "cena": "e6ConfigAprov",
+      "destacar": [
+        "Aprovador: Financeiro",
+        "Remover: Financeiro"
+      ]
+    },
+    "RF554": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Adicionar grupo"
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF555": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Remover: Financeiro"
+        },
+        {
+          "clicar": "Remover: Comercial"
+        }
+      ],
+      "destacar": "Nenhuma regra por grupo."
+    },
+    "RF556": {
+      "cena": "e6ConfigAprov",
+      "destacar": [
+        "Aprovador: Eduardo Prado",
+        "Remover: Eduardo Prado"
+      ]
+    },
+    "RF557": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Aprovador: Eduardo Prado"
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF558": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF559": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Remover: Eduardo Prado"
+        }
+      ],
+      "destacar": "Nenhuma exceção."
+    },
+    "RF560": {
+      "cena": "e6ConfigAprov",
+      "destacar": [
+        "A exceção por pessoa vale primeiro; depois, a regra do grupo; depois, o aprovador padrão.",
+        "Conferir quem aprova"
+      ]
+    },
+    "RF561": {
+      "cena": "e6ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Conferir quem aprova"
+        },
+        {
+          "clicar": "Débora Lins"
+        }
+      ],
+      "destacar": {
+        "regex": "^aprovada por"
+      }
+    },
+    "RF562": {
+      "sem": "estado ainda não salvo, sem tela própria: a tela é a de RF561"
+    },
+    "RF563": {
+      "cena": "e6ConfigEnvio",
+      "destacar": "Prazo do envio"
+    },
+    "RF564": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF565": {
+      "sem": "o protótipo não simula 2 owners, e o texto do aviso ainda não existe (P552)"
+    },
+    "RI550": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF580": {
+      "cena": "e6Ts",
+      "destacar": {
+        "regex": "^enviar para aprovação"
+      }
+    },
+    "RF581": {
+      "cena": "e6Ts",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^enviar para aprovação"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "períodos? por enviar$"
+      }
+    },
+    "RF582": {
+      "antes": [
+        {
+          "estado": "Owner"
+        },
+        {
+          "clicar": "Leitor (viewer)"
+        }
+      ],
+      "cena": "e6Ts",
+      "destacar": "Meus envios"
+    },
+    "RF583": {
+      "cena": "e6Enviar",
+      "destacar": "Seu ritmo é semanal: cada semana vai em um envio."
+    },
+    "RF584": {
+      "cena": "e6Enviar",
+      "destacar": {
+        "regex": "^\\d+ lançamentos? · prazo"
+      }
+    },
+    "RF585": {
+      "cena": "e6Enviar",
+      "destacar": "Fora do prazo"
+    },
+    "RF586": {
+      "cena": "e6Enviar",
+      "destacar": {
+        "regex": "^enviar \\d+ períodos?$"
+      }
+    },
+    "RF587": {
+      "cena": "e6Enviar",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^enviar [0-9]+ períodos?$"
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "js": "document.activeElement.blur()"
+        }
+      ],
+      "destacar": "Desfazer"
+    },
+    "RF588": {
+      "cena": "e6Enviar",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^enviar \\d+ períodos?$"
+          }
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": {
+            "regex": "^enviar para aprovação"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Não há lançamento por enviar."
+    },
+    "RF589": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF590": {
+      "cena": "e6Ts",
+      "destacar": "Não enviado"
+    },
+    "RF591": {
+      "cena": "e6PessoaCaio",
+      "destacar": "Enviado"
+    },
+    "RF592": {
+      "cena": "e6Equipe",
+      "destacar": "Alterações solicitadas"
+    },
+    "RF593": {
+      "passos": [
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "clicar": "Semana anterior"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Semana anterior"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": "Total"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": {
+            "texto": "Aprovado",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Aprovado",
+          "n": 0,
+          "exato": true
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper]",
+          "n": 0
+        }
+      ]
+    },
+    "RF594": {
+      "passos": [
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "clicar": "Semana anterior"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Semana anterior"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Mostrar os lançamentos da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "pairar": "Total"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": {
+            "texto": "Aprovado",
+            "n": 5
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Aprovado",
+          "n": 5,
+          "exato": true
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper]",
+          "n": 0
+        }
+      ]
+    },
+    "RF595": {
+      "cena": "e6Lancamentos",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Envio"
+    },
+    "RF596": {
+      "cena": "e6Ts",
+      "destacar": {
+        "regex": "^envio semanal · prazo"
+      }
+    },
+    "RF597": {
+      "sem": "o menu escondido não tem o que destacar"
+    },
+    "RF598": {
+      "sem": "a exclusão parcial aparece só no resultado, sem tela própria"
+    },
+    "RF599": {
+      "sem": "a alteração do owner vai para o histórico do envio, que o protótipo não mostra"
+    },
+    "RF600": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI580": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI581": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF630": {
+      "cena": "e6Ts",
+      "destacar": "Aprovações"
+    },
+    "RF631": {
+      "cena": "e6Aprov",
+      "destacar": {
+        "css": "tbody"
+      }
+    },
+    "RF632": {
+      "sem": "a ausência do próprio envio na fila não tem o que destacar"
+    },
+    "RF633": {
+      "cena": "e6AprovTodos",
+      "destacar": "Não enviado"
+    },
+    "RF634": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead [role=checkbox]"
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^aprovar \\d+ envios?$"
+          }
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Todos os envios foram revisados."
+    },
+    "RF635": {
+      "cena": "e6Aprov",
+      "destacar": {
+        "regex": "^revisar \\(\\d+\\)$"
+      }
+    },
+    "RF636": {
+      "cena": "e6Aprov",
+      "destacar": {
+        "texto": "Enviado em",
+        "n": 0
+      }
+    },
+    "RF637": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": "Todo o período"
+        }
+      ],
+      "destacar": [
+        "Últimos 7 dias",
+        "Intervalo"
+      ]
+    },
+    "RF638": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": "Todo o período"
+        },
+        {
+          "clicar": "Últimos 7 dias"
+        },
+        {
+          "tecla": "Escape"
+        }
+      ],
+      "destacar": {
+        "css": "tbody"
+      }
+    },
+    "RF639": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Enviado em",
+            "n": 0
+          }
+        },
+        {
+          "clicar": "Período do envio"
+        },
+        {
+          "tecla": "Escape"
+        }
+      ],
+      "destacar": {
+        "texto": "Período do envio",
+        "n": 0
+      }
+    },
+    "RF640": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": "Todo o período"
+        },
+        {
+          "clicar": "Últimos 7 dias"
+        },
+        {
+          "tecla": "Escape"
+        }
+      ],
+      "destacar": "Limpar data"
+    },
+    "RF641": {
+      "cena": "e6Aprov",
+      "destacar": "Pessoa"
+    },
+    "RF642": {
+      "cena": "e6AprovTodos",
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF643": {
+      "cena": "e6Aprov",
+      "destacar": [
+        "Registrado",
+        "Jornada"
+      ]
+    },
+    "RF644": {
+      "cena": "e6Aprov",
+      "destacar": "Acima da jornada"
+    },
+    "RF645": {
+      "cena": "e6Aprov",
+      "destacar": "Alertas"
+    },
+    "RF646": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "pairar": "Alertas"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": {
+            "regex": "^cada alerta é uma regra fixa"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^cada alerta é uma regra fixa"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper]",
+          "n": 0
+        }
+      ]
+    },
+    "RF647": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF648": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF649": {
+      "cena": "e6Aprov",
+      "destacar": {
+        "css": "thead [role=checkbox]"
+      }
+    },
+    "RF650": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "css": "tbody [role=checkbox]",
+            "n": 0
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^aprovar 1 envio$"
+      }
+    },
+    "RF651": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "css": "tbody [role=checkbox]",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^aprovar 1 envio$"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Desfazer"
+    },
+    "RF652": {
+      "sem": "a seleção limpa não tem o que destacar"
+    },
+    "RF653": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF654": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF655": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Obrigatório quando nenhuma linha tem ajuste apontado."
+    },
+    "RF656": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].filter(b => b.textContent.trim() === 'Solicitar alterações').pop().click()"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^descreva o que precisa mudar ou aponte"
+        },
+        {
+          "texto": "Solicitar alterações"
+        }
+      ]
+    },
+    "RF657": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        }
+      ],
+      "destacar": "O que ajustar nesta linha"
+    },
+    "RF658": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Nenhuma linha apontada. Aponte abaixo ou pelo menu de ações da linha na grade."
+    },
+    "RF659": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Escolha a linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Conferir o horário."
+        },
+        {
+          "clicar": "Adicionar ajuste"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Escolha a linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Conferir o horário."
+        },
+        {
+          "clicar": "Adicionar ajuste"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Escolha a linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Conferir o horário."
+        },
+        {
+          "clicar": "Adicionar ajuste"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Escolha a linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Conferir o horário."
+        },
+        {
+          "clicar": "Adicionar ajuste"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Apontar ajuste em uma linha"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Conferir o horário."
+        },
+        {
+          "clicar": "Adicionar ajuste"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": {
+        "regex": "^todas as linhas do envio já têm ajuste apontado"
+      }
+    },
+    "RF660": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações",
+            "n": 1
+          }
+        },
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "focar": "Explique o que precisa ser ajustado"
+        },
+        {
+          "digitar": "Faltou o lançamento da reunião de quinta-feira."
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].filter(b => b.textContent.trim() === 'Solicitar alterações').pop().click()"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^alterações solicitadas a",
+          "ancestral": "li"
+        }
+      ]
+    },
+    "RF661": {
+      "sem": "notificação, fora do protótipo"
+    },
+    "RI630": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF680": {
+      "cena": "e6Revisao",
+      "destacar": "Voltar para Aprovações"
+    },
+    "RF681": {
+      "cena": "e6Revisao",
+      "destacar": {
+        "regex": "^enviado em \\d"
+      }
+    },
+    "RF682": {
+      "cena": "e6Revisao",
+      "destacar": {
+        "regex": "^\\d+ de \\d+ para revisar$"
+      }
+    },
+    "RF683": {
+      "cena": "e6RevisaoFernanda",
+      "destacar": {
+        "regex": "^pedido de"
+      }
+    },
+    "RF684": {
+      "cena": "e6Revisao",
+      "destacar": {
+        "regex": "^horas de"
+      }
+    },
+    "RF685": {
+      "cena": "e6Revisao",
+      "destacar": "Alertas"
+    },
+    "RF686": {
+      "cena": "e6Revisao",
+      "destacar": {
+        "css": "table",
+        "n": 0
+      }
+    },
+    "RF687": {
+      "cena": "e6Revisao",
+      "destacar": "Ocultar fins de semana"
+    },
+    "RF688": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "clicar": "Preparar pauta da reunião de alinhamento trimestral com a diretoria"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "texto": "Preparar pauta da reunião de alinhamento trimestral com a diretoria",
+        "n": 1
+      }
+    },
+    "RF689": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Apontar ajuste nesta linha"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog]"
+        },
+        "Salvar ajuste"
+      ]
+    },
+    "RF690": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Apontar ajuste nesta linha"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Indique a tarefa deste lançamento."
+        },
+        {
+          "clicar": "Salvar ajuste"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "texto": "Indique a tarefa deste lançamento.",
+        "exato": true
+      }
+    },
+    "RF691": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações da linha",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Apontar ajuste nesta linha"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "focar": "Descreva o ajuste desta linha"
+        },
+        {
+          "digitar": "Indique a tarefa deste lançamento."
+        },
+        {
+          "clicar": "Salvar ajuste"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^solicitar alterações [(]1[)]$"
+        },
+        {
+          "regex": "^1 linhas? com ajuste apontado"
+        }
+      ]
+    },
+    "RF692": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "clicar": "Solicitar alterações"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^nenhuma linha apontada"
+      }
+    },
+    "RF693": {
+      "sem": "descartar o ajuste não tem tela própria"
+    },
+    "RF694": {
+      "cena": "e6Revisao",
+      "destacar": "Aprovar"
+    },
+    "RF695": {
+      "cena": "e6Revisao",
+      "destacar": "Solicitar alterações"
+    },
+    "RF696": {
+      "cena": "e6Aprov",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^revisar \\(\\d+\\)$"
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^aprovados \\(\\d+\\)$"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Eduardo Prado"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Reabrir envio"
+    },
+    "RF710": {
+      "cena": "e6Ts",
+      "destacar": "Meus envios"
+    },
+    "RF711": {
+      "cena": "e6MeusEnvios",
+      "destacar": {
+        "regex": "^para corrigir"
+      }
+    },
+    "RF712": {
+      "cena": "e6MeusEnvios",
+      "destacar": {
+        "css": "[role=dialog] table"
+      }
+    },
+    "RF713": {
+      "cena": "e6MeusEnvios",
+      "destacar": {
+        "regex": "^semana · devolvido por"
+      }
+    },
+    "RF714": {
+      "cena": "e6MeusEnvios",
+      "destacar": {
+        "css": "[role=dialog] [aria-label='Fora do prazo']"
+      }
+    },
+    "RF715": {
+      "cena": "e6MeusEnvios",
+      "passos": [
+        {
+          "pairar": "23 de nov. - 29 de nov."
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": "Alterações solicitadas"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Alterações solicitadas",
+          "ancestral": "td"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper]",
+          "n": 0
+        }
+      ]
+    },
+    "RF716": {
+      "sem": "o clique fecha o painel e abre a semana: a tela é a de RF720"
+    },
+    "RF717": {
+      "cena": "e6MeusEnvios",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] tbody tr td:first-child button",
+            "n": 0
+          }
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF718": {
+      "passos": [
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "clicar": {
+            "regex": "^enviar para aprovação"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "regex": "^enviar [0-9]+ períodos?$"
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": "Meus envios"
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": {
+            "texto": "Ações do envio",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Retirar envio"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^envio retirado",
+          "ancestral": "li"
+        },
+        {
+          "css": "[role=dialog] tbody tr",
+          "n": 0
+        }
+      ]
+    },
+    "RF719": {
+      "cena": "e6MeusEnvios",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^aguardando"
+          }
+        }
+      ],
+      "destacar": "Nenhum envio nesta lista."
+    },
+    "RF720": {
+      "cena": "e6SemanaPassada",
+      "destacar": [
+        "Corrija os lançamentos e reenvie para aprovação.",
+        "Reenviar para aprovação"
+      ]
+    },
+    "RF721": {
+      "cena": "e6SemanaPassada",
+      "destacar": "Indique a tarefa deste lançamento."
+    },
+    "RF722": {
+      "cena": "e6Ts",
+      "destacar": {
+        "regex": "^\\d+ envios? com alterações solicitadas$"
+      }
+    },
+    "RF723": {
+      "cena": "e6SemanaPassada",
+      "passos": [
+        {
+          "clicar": "Reenviar para aprovação"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Reenvio"
+    },
+    "RF724": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF725": {
+      "passos": [
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "clicar": "Semana anterior"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^modo de exibição"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Lançamentos"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Ações do lançamento",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Editar"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const d = [...document.querySelectorAll('input[type=date]')].filter(e => e.getBoundingClientRect().width > 0).pop(); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(d, '2026-12-01'); d.dispatchEvent(new Event('input', { bubbles: true })); d.dispatchEvent(new Event('change', { bubbles: true })); return true })()",
+          "esperar": 500
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^o lançamento saiu do envio",
+        "ancestral": "li"
+      }
+    },
+    "RF750": {
+      "cena": "e7ConfigEnvio",
+      "destacar": "Padrão do workspace"
+    },
+    "RF751": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Semanal"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "Diário"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": "Cada dia é enviado separadamente."
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "texto": "Cada dia é enviado separadamente.",
+          "exato": true
+        }
+      ]
+    },
+    "RF752": {
+      "cena": "e7ConfigEnvio",
+      "destacar": {
+        "regex": "^a pessoa envia o intervalo que quiser"
+      }
+    },
+    "RF753": {
+      "cena": "e7ConfigEnvio",
+      "destacar": {
+        "regex": "^vale para quem não está em um grupo com regra nem tem exceção. contado"
+      }
+    },
+    "RF754": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^sem padrão"
+      }
+    },
+    "RF755": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 3
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^vale a partir de"
+      }
+    },
+    "RF756": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 4
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^o ritmo a cada lançamento já envia"
+      }
+    },
+    "RF757": {
+      "cena": "e7ConfigEnvio",
+      "destacar": [
+        "Ritmo: Jurídico",
+        "Remover: Jurídico"
+      ]
+    },
+    "RF758": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Adicionar grupo"
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF759": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Remover: Comercial"
+        },
+        {
+          "clicar": "Remover: Financeiro"
+        },
+        {
+          "clicar": "Remover: Jurídico"
+        }
+      ],
+      "destacar": "Nenhum grupo com regra própria."
+    },
+    "RF760": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        },
+        {
+          "clicar": "Débora Lins"
+        }
+      ],
+      "destacar": [
+        "Ritmo: Débora Lins",
+        "Remover: Débora Lins"
+      ]
+    },
+    "RF761": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        },
+        {
+          "clicar": "Fernanda Kato"
+        }
+      ],
+      "destacar": "Ritmo: Fernanda Kato"
+    },
+    "RF762": {
+      "cena": "e7ConfigEnvio",
+      "destacar": "Nenhuma exceção."
+    },
+    "RF763": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI750": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI751": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF770": {
+      "cena": "e7ConfigEnvio",
+      "destacar": {
+        "regex": "^pessoas em grupos com regras diferentes"
+      }
+    },
+    "RF771": {
+      "cena": "e7ConfigEnvio",
+      "destacar": "Grupo que vale: Caio Mendes"
+    },
+    "RF772": {
+      "cena": "e7ConfigEnvio",
+      "destacar": {
+        "regex": "^enquanto não houver escolha"
+      }
+    },
+    "RF773": {
+      "cena": "e7Config",
+      "destacar": {
+        "regex": "^envio 1$"
+      }
+    },
+    "RF774": {
+      "cena": "e7ConfigEnvio",
+      "passos": [
+        {
+          "clicar": "Adicionar pessoa"
+        },
+        {
+          "clicar": {
+            "texto": "Caio Mendes",
+            "n": 1
+          }
+        }
+      ],
+      "destacar": "Grupo que vale: Caio Mendes"
+    },
+    "RF775": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF776": {
+      "cena": "e7ConfigAprov",
+      "passos": [
+        {
+          "clicar": "Conferir quem aprova"
+        },
+        {
+          "clicar": "Caio Mendes"
+        }
+      ],
+      "destacar": {
+        "regex": "^qualquer um entre"
+      }
+    },
+    "RI770": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI771": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF790": {
+      "cena": "e7Ts",
+      "destacar": {
+        "regex": "^envio semanal"
+      }
+    },
+    "RF791": {
+      "cena": "e7Ts",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^envio semanal"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Regra: padrão do workspace."
+    },
+    "RF792": {
+      "cena": "e7Equipe",
+      "destacar": "Envio diário"
+    },
+    "RF793": {
+      "cena": "e7MeusEnvios",
+      "destacar": {
+        "regex": "^semana · "
+      }
+    },
+    "RF794": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": "Diário"
+        }
+      ],
+      "cena": "e7Ts",
+      "destacar": {
+        "regex": "^enviar para aprovação"
+      }
+    },
+    "RF795": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": "Mensal"
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": "Seu ritmo é mensal: cada mês vai em um envio."
+    },
+    "RF796": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": "Diário"
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": {
+        "regex": "^enviar \\d+ períodos?$"
+      }
+    },
+    "RF797": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "A cada lançamento"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "passos": [
+        {
+          "clicar": "Registrar tempo"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "focar": "Digite o tempo (ex.: 3h 20m) ou inicie o timer"
+        },
+        {
+          "digitar": "30m"
+        },
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "conforme o ritmo a cada lançamento",
+        "n": 1,
+        "ancestral": "li"
+      }
+    },
+    "RF798": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": "A cada lançamento"
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": "Seu ritmo é a cada lançamento. Estes lançamentos ficaram sem envio."
+    },
+    "RF799": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": {
+            "regex": "^intervalo livre"
+          }
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": {
+        "regex": "^escolha o intervalo do envio"
+      }
+    },
+    "RF800": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": {
+            "regex": "^intervalo livre"
+          }
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": [
+        "De",
+        "Até"
+      ]
+    },
+    "RF801": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": {
+            "regex": "^intervalo livre"
+          }
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": {
+        "regex": "^\\d+ lançamentos?$"
+      }
+    },
+    "RF802": {
+      "antes": [
+        {
+          "estado": "Pela regra do workspace"
+        },
+        {
+          "clicar": {
+            "regex": "^intervalo livre"
+          }
+        }
+      ],
+      "cena": "e7Enviar",
+      "destacar": "Reenvio"
+    },
+    "RF803": {
+      "sem": "a criação do envio é do back; o botão é o de RF796"
+    },
+    "RF804": {
+      "sem": "o cenário inicial não tem pessoa sem regra, e a barra do protótipo troca o ritmo, não a regra"
+    },
+    "RI790": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI791": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF830": {
+      "cena": "e7AprovTodos",
+      "destacar": {
+        "texto": "Helena Ribeiro",
+        "ancestral": "td"
+      }
+    },
+    "RF831": {
+      "cena": "e7AprovTodos",
+      "destacar": "Jornada"
+    },
+    "RF832": {
+      "sem": "o cenário inicial não tem envio de 1 lançamento na fila"
+    },
+    "RF833": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF834": {
+      "cena": "e6Revisao",
+      "passos": [
+        {
+          "pairar": "Alertas"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "pairar": {
+            "regex": "^cada alerta é uma regra fixa"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^cada alerta é uma regra fixa"
+        },
+        {
+          "css": "[data-reka-popper-content-wrapper]",
+          "n": 0
+        }
+      ]
+    },
+    "RF835": {
+      "cena": "e7AprovTodos",
+      "passos": [
+        {
+          "clicar": "Helena Ribeiro"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^dia$"
+      }
+    },
+    "RF836": {
+      "cena": "e7AprovTodos",
+      "passos": [
+        {
+          "clicar": "Helena Ribeiro"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "table",
+        "n": 0
+      }
+    },
+    "RF837": {
+      "sem": "o cenário inicial não tem envio de 1 lançamento"
+    },
+    "RF850": {
+      "cena": "e7Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Enviado em parte"
+    },
+    "RF851": {
+      "cena": "e7Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "clicar": {
+            "regex": "^(semana|período) anterior$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^parte deste período já foi enviada"
+      }
+    },
+    "RF852": {
+      "cena": "e7Ts",
+      "destacar": {
+        "regex": "^enviar para aprovação"
+      }
+    },
+    "RF853": {
+      "cena": "e7Enviar",
+      "destacar": "Complementar"
+    },
+    "RF854": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RF855": {
+      "cena": "e7MeusEnvios",
+      "destacar": {
+        "regex": "^semana · complementar"
+      }
+    },
+    "RF856": {
+      "sem": "o único envio complementar do cenário é de Bruna, que não vê o próprio envio na fila"
+    },
+    "RF857": {
+      "sem": "o único envio complementar do cenário é de Bruna, que não vê o próprio envio na fila"
+    },
+    "RF858": {
+      "passos": [
+        {
+          "estado": "Escolha uma tarefa"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Sem nenhum tempo registrado"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "texto": "Iniciar timer",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Fechar painel"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Timesheet"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "regex": "^enviar para aprovação"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^o timer em andamento fica fora"
+        },
+        {
+          "regex": "^enviar [0-9]+ períodos?$"
+        }
+      ]
+    },
+    "RF859": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI850": {
+      "sem": "conferência do back, sem tela"
+    },
+    "RI851": {
+      "sem": "conferência do back, sem tela"
+    }
+  }
+}
