@@ -12,6 +12,9 @@
  * do develop. Período do SDK e "Filtro" (origem, modelo, estado; o agente já é
  * este). Cartão e gráfico abrem a lista lateral das execuções daquele número;
  * a linha leva ao resumo da execução, em Execuções.
+ *
+ * Correção da redatora em 2026-12-02 (3ª): é o conteúdo da aba Atividade,
+ * direto, sem seção; o Histórico virou aba própria.
  */
 import type { Textos } from './textos'
 import type { Agente, EstadoDaExecucao, Execucao } from './mocks'
@@ -19,7 +22,7 @@ import FiltrosDoPainel from './_FiltrosDoPainel.vue'
 import PainelDeExecucoes from './_PainelDeExecucoes.vue'
 import { creditosDaExecucao, dimensoesDasExecucoes, execucoesDoAgente, filtrarPeloPainel, noPeriodoDoPainel, PERIODO_DO_PAINEL, textoDoPeriodo, useAgentes, useTela, type PeriodoDoPainel } from './estado'
 
-const props = defineProps<{ t: Textos, a: Agente, /** Dentro de uma seção de Recursos ou Atividade: o título fica no cabeçalho da seção. */ secao?: boolean }>()
+const props = defineProps<{ t: Textos, a: Agente }>()
 const tela = useTela()
 const agentes = useAgentes()
 const idioma = useIdioma()
@@ -52,10 +55,8 @@ function irParaExecucoes(execucao?: number) {
 <template>
   <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <h3 v-if="!secao" class="text-base font-semibold text-highlighted">{{ d.titulo }}</h3>
-        <p class="text-sm text-muted">{{ d.ajuda }}</p>
-      </div>
+      <!-- A aba Atividade já dá o nome; como no Histórico, o topo é só a ajuda. -->
+      <p class="min-w-0 text-sm text-muted">{{ d.ajuda }}</p>
       <UButton :label="d.verExecucoes" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" @click="irParaExecucoes()" />
     </div>
 

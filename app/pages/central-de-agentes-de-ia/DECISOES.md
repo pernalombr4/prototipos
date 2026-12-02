@@ -323,6 +323,18 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **O que mudou no Desempenho do agente:** o mesmo painel, com "Filtro" sem a dimensão Agente e o mesmo período. A lista lateral não tem a coluna Agente; a linha leva ao resumo, em Execuções.
 - **De passagem no develop:** no Painel de tarefas, clicar no centro do gráfico de rosca não abre nada; só a legenda abre a lista. Não foi copiado para cá.
 
+#### Correção da redatora: Atividade e Histórico em abas separadas (2026-12-02)
+
+- **Pedido (literal):** "desempenho e historico nao devem ser 2 cards diferentes dentero de atividade. tudo linear na pagina ou separar em 2 abas atividade e historico"
+- **Escolha:** 2 abas. O painel de desempenho é longo (filtro, 4 cartões, 4 gráficos e as últimas execuções); com o Histórico embaixo, as versões ficariam no fim da rolagem. E o Histórico serve a outra tarefa: ver e restaurar a configuração.
+- **Prints:** `evidencias/proposta-101` (aba Atividade) e `proposta-102` (aba Histórico).
+- **O que mudou:**
+  - o cadastro passa de 6 para 7 abas: Essencial, Personalização, Recursos, Acesso, Testar, Atividade e Histórico (no MVP continuam 4, porque Acesso, Atividade e Histórico saem);
+  - Atividade mostra o painel direto, sem seção recolhível e sem o título "Desempenho", que repetia o nome da aba: o topo é a ajuda e "Ver execuções", como o Histórico, que abre com a ajuda dele;
+  - "Ver a versão N" (resumo da execução) e o atalho do Histórico abrem a aba Histórico;
+  - agente novo continua sem as 2 abas, porque ainda não tem execução nem versão.
+- **Fica:** Recursos continua com as 3 seções recolhíveis (Ferramentas, Skills, Base de conhecimento).
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

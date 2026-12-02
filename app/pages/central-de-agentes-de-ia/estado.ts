@@ -18,8 +18,8 @@ export type AbaDoTopo = 'agentes' | 'conhecimento' | 'plugins' | 'execucoes' | '
  * continuam valendo como destino: abrir em 'skills' abre Recursos com a seção
  * Skills aberta.
  */
-export type AbaDoEditor = 'essencial' | 'personalizacao' | 'recursos' | 'acesso' | 'testar' | 'atividade'
-export type SecaoDoEditor = 'ferramentas' | 'conhecimento' | 'skills' | 'desempenho' | 'historico'
+export type AbaDoEditor = 'essencial' | 'personalizacao' | 'recursos' | 'acesso' | 'testar' | 'atividade' | 'historico'
+export type SecaoDoEditor = 'ferramentas' | 'conhecimento' | 'skills'
 export type DestinoNoEditor = AbaDoEditor | SecaoDoEditor
 export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancelado' | 'erro'
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
