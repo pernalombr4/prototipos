@@ -170,7 +170,14 @@ export const es: Textos = {
     abas: {
       essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Conocimiento',
       skills: 'Skills', acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento', historico: 'Historial',
+      recursos: 'Recursos', atividade: 'Actividad',
     } as Record<string, string>,
+    secoes: {
+      documentos: (ag: number, ws: number) => [ag ? `${ag} ${plural(ag, 'documento del agente', 'documentos del agente')}` : 'Ningún documento del agente', ...(ws ? [`${ws} del workspace`] : [])].join(' · '),
+      skills: (n: number) => n ? `${n} ${plural(n, 'activada', 'activadas')}` : 'Ninguna skill activada',
+      desempenho: (n: number, cred: string) => n ? `${n} ${plural(n, 'ejecución', 'ejecuciones')} · ${cred} créditos` : 'Ninguna ejecución',
+      versoes: (n: number) => `${n} ${plural(n, 'versión', 'versiones')}`,
+    },
     cancelar: 'Cancelar',
     criar: 'Crear agente',
     salvar: 'Guardar',

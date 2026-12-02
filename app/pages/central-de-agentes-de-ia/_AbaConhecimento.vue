@@ -22,7 +22,7 @@ import { arquivoGrande, type Agente, type ArquivoDeReferencia } from './mocks'
 import { modeloPorId } from './catalogo'
 import { conhecimentoDoAgente, fixadosCabemNo, useArquivos, useTela } from './estado'
 
-const props = defineProps<{ t: Textos, a: Agente }>()
+const props = defineProps<{ t: Textos, a: Agente, /** Dentro de uma seção de Recursos ou Atividade: o título fica no cabeçalho da seção. */ secao?: boolean }>()
 const arquivos = useArquivos()
 const tela = useTela()
 const toast = useToast()
@@ -60,7 +60,7 @@ function abrirDoWorkspace() {
 <template>
   <div class="space-y-8">
     <div>
-      <h3 class="text-base font-semibold text-highlighted">{{ k.titulo }}</h3>
+      <h3 v-if="!secao" class="text-base font-semibold text-highlighted">{{ k.titulo }}</h3>
       <p class="mt-0.5 max-w-2xl text-sm text-muted">{{ k.texto }}</p>
     </div>
 

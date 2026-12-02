@@ -113,26 +113,26 @@ const legendaDosEstados = computed(() => ESTADOS.map(e => ({ key: e, label: ex.v
       <div class="rounded-lg border border-default bg-default p-3 animate-[entrada_300ms_ease-out_both]">
         <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-activity" class="size-3.5 text-primary" />{{ ex.numeros.total }}</span>
         <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(numeros.length) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ ex.numeros.totalAjuda }}</span>
+        <span class="block text-xs text-dimmed">{{ ex.numeros.totalAjuda }}</span>
       </div>
       <button
         v-for="(x, i) in filtraveis"
         :key="x.chave"
         type="button"
         :aria-pressed="estadoAtivo === x.chave"
-        class="rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex flex-col items-stretch justify-start rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
         :class="estadoAtivo === x.chave ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-default bg-default'"
         :style="{ animationDelay: `${(i + 1) * 40}ms` }"
         @click="emit('estado', x.chave)"
       >
         <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon :name="x.icone" class="size-3.5" :class="x.valor ? x.cor : 'text-dimmed'" />{{ x.rotulo }}</span>
         <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(x.valor) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ x.ajuda }}</span>
+        <span class="block text-xs text-dimmed">{{ x.ajuda }}</span>
       </button>
       <div class="rounded-lg border border-default bg-default p-3 animate-[entrada_300ms_ease-out_both]" :style="{ animationDelay: `${(filtraveis.length + 1) * 40}ms` }">
         <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-coins" class="size-3.5 text-primary" />{{ ex.numeros.creditos }}</span>
         <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(creditos) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ ex.numeros.creditosAjuda }}</span>
+        <span class="block text-xs text-dimmed">{{ ex.numeros.creditosAjuda }}</span>
       </div>
     </div>
 

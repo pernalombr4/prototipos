@@ -17,7 +17,7 @@ import type { Agente } from './mocks'
 import { ferramentas, grupos, iconeDoEfeito, corDoEfeito, pedeConfirmacaoPorPadrao, type Efeito, type Ferramenta } from './catalogo'
 import { ferramentasDoWorkspace, segueFerramentasDoWorkspace, useEscopo, usePoliticas } from './estado'
 
-const props = defineProps<{ t: Textos, a: Agente }>()
+const props = defineProps<{ t: Textos, a: Agente, /** Dentro de uma seção de Recursos ou Atividade: o título fica no cabeçalho da seção. */ secao?: boolean }>()
 const politicas = usePoliticas()
 const mostra = useEscopo()
 const f = computed(() => props.t.ferramentas)
@@ -73,7 +73,7 @@ const contagem = (g: string) => ferramentas.filter(x => x.grupo === g && ligada(
 <template>
   <div class="space-y-5">
     <div>
-      <h3 class="text-base font-semibold text-highlighted">{{ f.titulo }}</h3>
+      <h3 v-if="!secao" class="text-base font-semibold text-highlighted">{{ f.titulo }}</h3>
       <p class="mt-0.5 max-w-3xl text-sm text-muted">{{ f.texto }}</p>
     </div>
 

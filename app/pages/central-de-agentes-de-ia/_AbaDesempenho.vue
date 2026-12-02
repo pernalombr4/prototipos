@@ -15,7 +15,7 @@ import PainelDeExecucoes from './_PainelDeExecucoes.vue'
 import PeriodoDaLista from './_PeriodoDaLista.vue'
 import { creditosDaExecucao, execucoesDoAgente, noPeriodo, useTela, type Periodo } from './estado'
 
-const props = defineProps<{ t: Textos, a: Agente }>()
+const props = defineProps<{ t: Textos, a: Agente, /** Dentro de uma seção de Recursos ou Atividade: o título fica no cabeçalho da seção. */ secao?: boolean }>()
 const tela = useTela()
 const idioma = useIdioma()
 const d = computed(() => props.t.desempenho)
@@ -45,7 +45,7 @@ function irParaExecucoes(extra: { estado?: EstadoDaExecucao, execucao?: number }
   <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-base font-semibold text-highlighted">{{ d.titulo }}</h3>
+        <h3 v-if="!secao" class="text-base font-semibold text-highlighted">{{ d.titulo }}</h3>
         <p class="text-sm text-muted">{{ d.ajuda }}</p>
       </div>
       <div class="flex items-center gap-2">

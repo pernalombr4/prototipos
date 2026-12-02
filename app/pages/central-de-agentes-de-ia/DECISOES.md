@@ -255,6 +255,29 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - o campo de uso inventado saiu do mock: nenhuma tela lê mais conversas, pessoas ou avaliação.
 - **CSS próprio:** nenhum.
 
+#### Menos abas no cadastro do agente: Recursos e Atividade (2026-12-02)
+
+- **Pedido (literal):** "tente resumir mais as abas do form de criaçao/ediçao de agentes. ta com MUITAS abas e em telas perquenas isso daria um problemao de ux. traga um plano pra unificar algumas abas que façam sentido, se achar espaço. nao execute. só planeje por enquanto"
+- **Plano proposto:** 4 abas (Configuração, Recursos, Testar, Atividade), com a aparência do BENI no avatar do topo e o Acesso num botão Compartilhar.
+- **Validação (literal):** "faz sentido juntar atividade e recursos. o resto nao mexeria por enquanto. mas pode aplicar essas junçoes que validei"
+- **Prints:** `evidencias/proposta-91` (Recursos com as 3 seções fechadas), `proposta-92` (Atividade com Desempenho aberto), `proposta-93` (atalho do Histórico abre Atividade na seção Histórico) e `proposta-94` (MVP com 4 abas).
+- **Fronteira:** juntam-se só Ferramentas, Conhecimento e Skills (Recursos) e Desempenho e Histórico (Atividade). Essencial, Personalização, Acesso e Testar ficam como estavam, e o conteúdo de cada seção é o da aba antiga.
+- **O que mudou:**
+
+| Escopo | Antes | Agora |
+|---|---|---|
+| Completo | Essencial, Personalização, Ferramentas, Conhecimento, Skills, Acesso, Testar, Desempenho, Histórico (9) | Essencial, Personalização, **Recursos**, Acesso, Testar, **Atividade** (6) |
+| MVP | Essencial, Personalização, Ferramentas, Conhecimento, Skills, Testar (6) | Essencial, Personalização, Recursos, Testar (4) |
+| Agente novo | 7 abas, sem Desempenho e Histórico | 5 abas, sem Atividade |
+
+- **Decisões de forma:**
+  - cada seção abre e fecha (`UAccordion`, várias abertas ao mesmo tempo) e mostra no cabeçalho o resumo do que tem dentro: "7 ligadas · 4 pedem confirmação", "2 documentos do agente · 4 do workspace", "2 ligadas", "58 execuções · 365 créditos", "7 versões". O título da aba antiga saiu de dentro da seção, porque o cabeçalho já o mostra;
+  - Recursos abre com Ferramentas aberta; Atividade, com Desempenho aberto;
+  - quem chega por um caminho que apontava para uma aba antiga entra na aba nova com a seção certa aberta e à vista: "Configurar ferramentas" do Essencial, o atalho "Skills do agente", o "Usada por" da lista de Skills e os agentes do detalhe do plugin, "Ver a versão N" das Execuções e os atalhos do andaime;
+  - Recursos e Atividade usam a gaveta larga, como Ferramentas e Desempenho usavam;
+  - de passagem: a ajuda dos cartões de Execuções quebra linha em vez de cortar, porque no Desempenho o cartão "Aguardando confirmação" é estreito.
+- **CSS próprio:** nenhum.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

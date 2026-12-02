@@ -4,6 +4,11 @@
  * Personalização e Testar no lugar de hoje; as abas novas entram entre elas e
  * depois de Testar (regra 20: o que existia continua onde estava).
  *
+ * Rodada 7 (correção da redatora em 2026-12-02, abas demais para tela
+ * pequena): Ferramentas, Conhecimento e Skills viraram seções da aba
+ * Recursos; Desempenho e Histórico, da aba Atividade. De 9 abas para 6 (4 no
+ * MVP).
+ *
  * Salvar grava direto, como hoje: sem rascunho e sem publicar (pedido da
  * redatora na rodada 2). Desde a rodada 6, cada salvamento vira uma versão no
  * Histórico, com autor, data e o que mudou. O agente em edição é uma cópia;
@@ -20,8 +25,9 @@ import AbaAcesso from './_AbaAcesso.vue'
 import AbaTestar from './_AbaTestar.vue'
 import AbaDesempenho from './_AbaDesempenho.vue'
 import AbaHistorico from './_AbaHistorico.vue'
+import SecoesDaAba, { type SecaoDaAba } from './_SecoesDaAba.vue'
 import { EU, pessoaPorId, type Agente } from './mocks'
-import { agenteVazio, espera, formatarData, useAgentes, useEscopo, usePoliticas, useTela, type AbaDoEditor } from './estado'
+import { agenteVazio, conhecimentoDoAgente, espera, formatarData, totaisDoAgente, useAgentes, useArquivos, useEscopo, usePoliticas, useTela, type AbaDoEditor, type DestinoNoEditor, type SecaoDoEditor } from './estado'
 import { configuracaoNaVersao, diferencas, useHistorico, versaoAtual } from './historico'
 
 const props = defineProps<{ t: Textos }>()
@@ -50,9 +56,12 @@ const aberto = computed({
   set: (v) => { tela.value.editorAberto = v },
 })
 
+/* O destino pode ser uma seção; a aba é a que contém a seção. */
+const ABA_DA_SECAO: Record<SecaoDoEditor, AbaDoEditor> = { ferramentas: 'recursos', conhecimento: 'recursos', skills: 'recursos', desempenho: 'atividade', historico: 'atividade' }
+const abaDo = (d: DestinoNoEditor): AbaDoEditor => ABA_DA_SECAO[d as SecaoDoEditor] ?? d as AbaDoEditor
 const aba = computed({
-  get: () => tela.value.abaDoEditor,
-  set: (v: AbaDoEditor) => { tela.value.abaDoEditor = v },
+  get: () => abaDo(tela.value.abaDoEditor),
+  set: (v: DestinoNoEditor) => { tela.value.abaDoEditor = v },
 })
 
 /* O que falta para publicar, por aba. */
@@ -67,20 +76,55 @@ const faltando = computed(() => {
 const podePublicar = computed(() => !faltando.value.essencial.length && !faltando.value.personalizacao.length)
 const tentouPublicar = ref(false)
 
-const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'ferramentas', 'conhecimento', 'skills', 'acesso', 'testar', 'desempenho', 'historico']
-/* No MVP (andaime), Acesso, Desempenho e Histórico saem: pedem back-end novo. */
+const ordem: AbaDoEditor[] = ['essencial', 'personalizacao', 'recursos', 'acesso', 'testar', 'atividade']
+/* No MVP (andaime), Acesso e Atividade (Desempenho e Histórico) saem: pedem back-end novo. */
 const mostra = useEscopo()
-const abaNoEscopo = (k: AbaDoEditor) => !['acesso', 'desempenho', 'historico'].includes(k) || mostra(k as 'acesso' | 'desempenho' | 'historico')
+const abaNoEscopo = (k: AbaDoEditor) => k === 'acesso' ? mostra('acesso') : k === 'atividade' ? mostra('desempenho') || mostra('historico') : true
 watch(() => tela.value.escopo, () => { if (!abaNoEscopo(aba.value)) aba.value = 'essencial' })
 const itens = computed(() => ordem
   .filter(k => abaNoEscopo(k))
-  .filter(k => !novo.value || !['desempenho', 'historico'].includes(k))
+  .filter(k => !novo.value || k !== 'atividade')
   .map(k => ({
     value: k,
     label: props.t.editor.abas[k],
     icon: tentouPublicar.value && (faltando.value as Record<string, string[]>)[k]?.length ? 'i-lucide-circle-alert' : undefined,
     ui: tentouPublicar.value && (faltando.value as Record<string, string[]>)[k]?.length ? { leadingIcon: 'text-error' } : undefined,
   })))
+
+/* ───────────── Seções de Recursos e Atividade ───────────── */
+
+const arquivos = useArquivos()
+const abertasRecursos = ref<string[]>(['ferramentas'])
+const abertasAtividade = ref<string[]>(['desempenho'])
+const documentos = (a: typeof rascunho.value) => {
+  const c = conhecimentoDoAgente(a, arquivos.value)
+  return props.t.editor.secoes.documentos(c.doAgente.length, c.doWorkspace.length)
+}
+const secoesRecursos = computed<SecaoDaAba[]>(() => {
+  const a = rascunho.value
+  const e = props.t.essencial
+  const lig = Object.keys(a.ferramentas).length
+  const pedem = Object.values(a.ferramentas).filter(x => x === 'confirmar').length
+  return [
+    { value: 'ferramentas', label: props.t.editor.abas.ferramentas!, icon: 'i-lucide-wrench', resumo: !lig ? e.ferramentasNenhuma : mostra('confirmacao') ? e.ferramentasResumo(lig, pedem) : e.ferramentasLigadas(lig) },
+    { value: 'conhecimento', label: props.t.editor.abas.conhecimento!, icon: 'i-lucide-library', resumo: documentos(a) },
+    { value: 'skills', label: props.t.editor.abas.skills!, icon: 'i-lucide-sparkles', resumo: props.t.editor.secoes.skills(a.skills.length) },
+  ]
+})
+const secoesAtividade = computed<SecaoDaAba[]>(() => {
+  const tot = tela.value.dados === 'vazio' ? { execucoes: 0, creditos: 0 } : totaisDoAgente(rascunho.value.slug)
+  return [
+    ...(mostra('desempenho') ? [{ value: 'desempenho', label: props.t.editor.abas.desempenho!, icon: 'i-lucide-activity', resumo: props.t.editor.secoes.desempenho(tot.execucoes, tot.creditos.toLocaleString(idioma.value)) }] : []),
+    ...(mostra('historico') ? [{ value: 'historico', label: props.t.editor.abas.historico!, icon: 'i-lucide-history', resumo: props.t.editor.secoes.versoes(versoes.value.length) }] : []),
+  ]
+})
+/* Quem chega por uma seção (atalho, "Ver a versão N", "Usada por" de uma skill) entra com ela aberta e à vista. */
+watch(() => [tela.value.editorAberto, tela.value.abaDoEditor] as const, ([abertoAgora, destino]) => {
+  if (!abertoAgora || !(destino in ABA_DA_SECAO)) return
+  const lista = ABA_DA_SECAO[destino as SecaoDoEditor] === 'recursos' ? abertasRecursos : abertasAtividade
+  if (!lista.value.includes(destino)) lista.value = [...lista.value, destino]
+  if (destino !== 'ferramentas' && destino !== 'desempenho') setTimeout(() => document.getElementById(`secao-${destino}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
+}, { immediate: true })
 
 /* ───────────── Histórico ───────────── */
 
@@ -156,7 +200,7 @@ const sistema = computed(() => rascunho.value.source === 'system')
  */
 const largura = computed(() => {
   if (aba.value === 'testar' && comparando.value) return 'max-w-7xl'
-  return ['essencial', 'personalizacao', 'skills', 'acesso'].includes(aba.value) ? 'max-w-3xl' : 'max-w-5xl'
+  return ['essencial', 'personalizacao', 'acesso'].includes(aba.value) ? 'max-w-3xl' : 'max-w-5xl'
 })
 </script>
 
@@ -204,13 +248,21 @@ const largura = computed(() => {
         >
           <AbaEssencial v-if="aba === 'essencial'" :t="t" :a="rascunho" :erro="tentouPublicar" @ir="aba = $event" />
           <AbaPersonalizacao v-else-if="aba === 'personalizacao'" :t="t" :a="rascunho" :erro="tentouPublicar" />
-          <AbaFerramentas v-else-if="aba === 'ferramentas'" :t="t" :a="rascunho" />
-          <AbaConhecimento v-else-if="aba === 'conhecimento'" :t="t" :a="rascunho" />
-          <AbaSkills v-else-if="aba === 'skills'" :t="t" :a="rascunho" />
+          <SecoesDaAba v-else-if="aba === 'recursos'" v-model="abertasRecursos" :itens="secoesRecursos">
+            <template #default="{ item }">
+              <AbaFerramentas v-if="item.value === 'ferramentas'" :t="t" :a="rascunho" secao />
+              <AbaConhecimento v-else-if="item.value === 'conhecimento'" :t="t" :a="rascunho" secao />
+              <AbaSkills v-else :t="t" :a="rascunho" secao />
+            </template>
+          </SecoesDaAba>
           <AbaAcesso v-else-if="aba === 'acesso'" :t="t" :a="rascunho" />
           <AbaTestar v-else-if="aba === 'testar'" v-model:comparando="comparando" :t="t" :a="rascunho" />
-          <AbaDesempenho v-else-if="aba === 'desempenho'" :t="t" :a="rascunho" />
-          <AbaHistorico v-else :t="t" :a="rascunho" :alterado="alterado" @restaurar="restaurar" />
+          <SecoesDaAba v-else v-model="abertasAtividade" :itens="secoesAtividade">
+            <template #default="{ item }">
+              <AbaDesempenho v-if="item.value === 'desempenho'" :t="t" :a="rascunho" secao />
+              <AbaHistorico v-else :t="t" :a="rascunho" :alterado="alterado" @restaurar="restaurar" />
+            </template>
+          </SecoesDaAba>
         </Transition>
       </div>
     </template>

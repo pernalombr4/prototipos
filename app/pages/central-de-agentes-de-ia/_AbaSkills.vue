@@ -15,7 +15,7 @@ import ArvoreDeSelecao, { type GrupoDaArvore } from './_ArvoreDeSelecao.vue'
 import type { Agente } from './mocks'
 import { useEscopo, usePlugins, useTela, useTodasAsSkills } from './estado'
 
-const props = defineProps<{ t: Textos, a: Agente }>()
+const props = defineProps<{ t: Textos, a: Agente, /** Dentro de uma seção de Recursos ou Atividade: o título fica no cabeçalho da seção. */ secao?: boolean }>()
 const s = computed(() => props.t.plugins.skills)
 const ab = computed(() => props.t.plugins.abaDoAgente)
 const todas = useTodasAsSkills()
@@ -77,7 +77,7 @@ function gerenciar() {
   <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h3 class="text-base font-semibold text-highlighted">{{ ab.titulo }}</h3>
+        <h3 v-if="!secao" class="text-base font-semibold text-highlighted">{{ ab.titulo }}</h3>
         <p class="mt-0.5 max-w-2xl text-sm text-muted">{{ ab.texto }}</p>
       </div>
       <UButton :label="ab.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" @click="gerenciar" />

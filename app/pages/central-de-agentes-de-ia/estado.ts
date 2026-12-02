@@ -12,7 +12,15 @@ import { conectoresIniciais, pluginsIniciais, skillDoManual, skillsDosAgentes, s
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
 export type AbaDoTopo = 'agentes' | 'conhecimento' | 'plugins' | 'execucoes' | 'politicas'
-export type AbaDoEditor = 'essencial' | 'personalizacao' | 'ferramentas' | 'conhecimento' | 'skills' | 'acesso' | 'testar' | 'desempenho' | 'historico'
+/*
+ * As abas do cadastro (rodada 7): Recursos junta Ferramentas, Conhecimento e
+ * Skills; Atividade junta Desempenho e Histórico. Os nomes das seções
+ * continuam valendo como destino: abrir em 'skills' abre Recursos com a seção
+ * Skills aberta.
+ */
+export type AbaDoEditor = 'essencial' | 'personalizacao' | 'recursos' | 'acesso' | 'testar' | 'atividade'
+export type SecaoDoEditor = 'ferramentas' | 'conhecimento' | 'skills' | 'desempenho' | 'historico'
+export type DestinoNoEditor = AbaDoEditor | SecaoDoEditor
 export type EstadoDoCartao = 'pendente' | 'executando' | 'confirmado' | 'cancelado' | 'erro'
 export type CenarioDoChat = 'confirmacao' | 'lote' | 'minuta' | 'novo'
 
@@ -196,7 +204,7 @@ export function useTela() {
     editorAberto: false,
     /** slug do agente em edição; null = agente novo */
     editando: null as string | null,
-    abaDoEditor: 'essencial' as AbaDoEditor,
+    abaDoEditor: 'essencial' as DestinoNoEditor,
     /** A versão que o Histórico abre já expandida (vinda das Execuções). */
     versaoEmFoco: null as number | null,
     /** A execução com o resumo aberto. */
