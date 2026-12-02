@@ -5,7 +5,7 @@
  * dado sem passar tudo por props: a lista de agentes, os manuais de
  * revisão, os arquivos, as políticas e o que está aberto na tela.
  */
-import { agentes as agentesIniciais, arquivos as arquivosIniciais, execucoes, manuais as manuaisIniciais, type Agente, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
+import { agentes as agentesIniciais, arquivos as arquivosIniciais, execucoes, manuais as manuaisIniciais, type Agente, type EstadoDaExecucao, type Execucao, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
 import { ferramentas as catalogoDeFerramentas, modeloPorId, modelos, pedeConfirmacaoPorPadrao } from './catalogo'
 import { conectoresIniciais, pluginsIniciais, skillDoManual, skillsDosAgentes, skillsIniciais, type Conector, type Plugin, type Skill } from './plugins'
 
@@ -203,6 +203,8 @@ export function useTela() {
     execucaoAberta: null as number | null,
     /** Agente que as Execuções abrem já filtrado (vindo do Desempenho). */
     filtroExecucoes: null as string | null,
+    /** Estado que as Execuções abrem já filtrado (vindo de um cartão do Desempenho). */
+    filtroEstadoExecucoes: null as EstadoDaExecucao | null,
     chatAberto: false,
     chatAgente: 'respostas-a-oficios',
     cenario: 'confirmacao' as CenarioDoChat,
@@ -253,7 +255,6 @@ export function agenteVazio(dono: number, pol?: Politicas): Agente {
     editores: [dono],
     dono,
     sugestoes: [],
-    uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-11-16',
     cor: '#60a5fa',
     beni: { corFim: '#2563eb', olhos: '#e6fbff', acessorio: null },
@@ -287,6 +288,20 @@ const diasAte = (inicio: string) => (ULTIMA_EXECUCAO.getTime() - new Date(`${ini
 export const errosRecentes = () => execucoes.filter(e => e.estado === 'erro' && diasAte(e.inicio) <= 7).sort((a, b) => b.inicio.localeCompare(a.inicio))
 /** Execuções paradas numa ação que pede a confirmação de alguém. */
 export const confirmacoesPendentes = () => execucoes.filter(e => e.estado === 'aguardando' && e.acoes.some(a => a.resultado === 'pendente')).sort((a, b) => b.inicio.localeCompare(a.inicio))
+
+/* ───────────── Números por agente, tirados das Execuções (rodada 7) ───────────── */
+
+/** Créditos de uma execução: a soma das ações. */
+export const creditosDaExecucao = (e: Execucao) => e.acoes.reduce((s, a) => s + a.creditos, 0)
+/** As execuções de um agente, da mais recente para a mais antiga. */
+export const execucoesDoAgente = (slug: string) => execucoes.filter(e => e.agente === slug)
+/** Total de execuções e de créditos de cada agente, para a tabela de agentes. */
+const TOTAIS_POR_AGENTE = execucoes.reduce((m, e) => {
+  const t = m.get(e.agente) ?? { execucoes: 0, creditos: 0 }
+  m.set(e.agente, { execucoes: t.execucoes + 1, creditos: t.creditos + creditosDaExecucao(e) })
+  return m
+}, new Map<string, { execucoes: number, creditos: number }>())
+export const totaisDoAgente = (slug: string) => TOTAIS_POR_AGENTE.get(slug) ?? { execucoes: 0, creditos: 0 }
 
 /** Cards ou Tabela, na Central. */
 export const useVisaoDaCentral = () => useState<'cards' | 'tabela'>('cda-visao-central', () => 'cards')

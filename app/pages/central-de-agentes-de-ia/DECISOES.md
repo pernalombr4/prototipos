@@ -232,7 +232,27 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - Políticas: a sub-aba Consumo virou **Regras e consumo**, com as regras das ações (confirmação obrigatória e domínios de e-mail) em cima e o limite de créditos embaixo; a sub-aba Ferramentas ficou só com a lista de ferramentas liberadas;
   - botões de criar no padrão "+ Novo xxx": "Criar Novo Agente" virou "Novo agente", e o título do modal e do cadastro do agente novo também. Nova skill, Novo manual e Novo plugin já seguiam o padrão. O botão que confirma dentro do formulário continua com o verbo ("Criar agente", "Criar skill");
   - a coluna "Usos em 30 dias" saiu da tabela de Skills e da de Manuais de revisão, as 2 tabelas que a tinham.
-- **Fica como está:** as colunas Conversas e Créditos da tabela de agentes (visão completa); elas não dizem 30 dias.
+- **Fica como está:** as colunas Conversas e Créditos da tabela de agentes (visão completa); elas não dizem 30 dias. (Mudou na subseção seguinte: Conversas virou Execuções.)
+- **CSS próprio:** nenhum.
+
+#### Desempenho do agente só com o que existe em Execuções (2026-12-02)
+
+- **Pedido (literal):** "outreo ponto: ao acessar os agentes, tem uma aba de desempenho. ela ta errada hoje. ela mostra dados que nao existem na aba de execuçoes da central de agentes. só poderia ser mostrado ali o que ja existe como dado na central de execuçoes, mas com um filtro especifico por agente, mostrando só o que compete àquele agente. ajuste isso melhorando a aba de exeucçoes e adequando a de desempenho dentro do agente"
+- **Prints:** `evidencias/proposta-87` (Execuções com o cartão Execuções e o gráfico de ferramentas), `proposta-88` (Desempenho do agente, escuro), `proposta-89` (gráficos e últimas execuções do agente) e `proposta-90` (Desempenho no tema claro).
+- **Fronteira:** muda a aba Desempenho do cadastro do agente, os cartões e gráficos de Execuções e as colunas de uso da tabela de agentes; não muda a tabela de Execuções, o resumo da execução nem as outras abas.
+- **O que mudou:**
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Desempenho do agente | "Desempenho nos últimos 30 dias": conversas, pessoas, créditos, respostas bem avaliadas, confirmações pedidas e canceladas pelo usuário, tirados de um campo de uso que Execuções não tem; divisão por modelo inventada (o padrão com peso 6) e ferramentas com percentuais fixos (72, 41, 23, 12, 6) | "Desempenho": o mesmo painel de Execuções com as execuções deste agente. Cartões Execuções, Erros, Aguardando confirmação e Créditos; gráficos Execuções por dia, Por modelo e Ferramentas mais usadas; filtro de período igual ao de Execuções; as 5 últimas execuções |
+| Caminho para Execuções | Botão "Ver nas Execuções" | "Ver execuções", "Ver as N execuções", cartão de Erros ou Aguardando e cada linha das últimas execuções abrem Execuções com a coluna Agente filtrada; o cartão filtra também o Estado e a linha abre o resumo daquela execução |
+| Execuções | Cartões Erros, Aguardando confirmação e Créditos; gráficos por dia, por agente e por modelo numa linha | Cartão novo **Execuções** (total no período) antes dos outros 3; gráfico novo **Ferramentas mais usadas** (quantas vezes cada ferramenta aparece nas ações); os 4 gráficos em 2 por linha |
+| Tabela de agentes | Colunas Conversas e Créditos do campo de uso inventado; ordem "Mais usados" e "Mais créditos" pelo mesmo campo | Coluna **Execuções** e Créditos somados das execuções do agente; as 2 ordens pelos mesmos totais |
+
+- **Decisões de forma:**
+  - um componente só para os cartões e os gráficos (`_PainelDeExecucoes.vue`), usado nas 2 telas: o número de um lugar sempre bate com o do outro (58 execuções de Respostas a ofícios no gráfico Por agente e no Desempenho dele);
+  - no Desempenho, "Por agente" sai (há 1 agente só) e "Execuções por dia" ocupa a largura toda;
+  - o campo de uso inventado saiu do mock: nenhuma tela lê mais conversas, pessoas ou avaliação.
 - **CSS próprio:** nenhum.
 
 ## Rodada 6 · 2026-12-01

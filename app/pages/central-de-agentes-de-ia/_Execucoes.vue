@@ -26,10 +26,11 @@ import BaseDaTabela from './_BaseDaTabela.vue'
 import PeriodoDaLista from './_PeriodoDaLista.vue'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
 import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import PainelDeExecucoes from './_PainelDeExecucoes.vue'
 import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 import { execucoes, pessoaPorId, type EstadoDaExecucao, type Execucao, type OrigemDaExecucao, type ResultadoDaAcao } from './mocks'
 import { ferramentaPorSlug, iconeDoEfeito, modeloPorId } from './catalogo'
-import { noPeriodo, useAgentes, useEscopo, useTela, type Periodo } from './estado'
+import { creditosDaExecucao, noPeriodo, useAgentes, useTela, type Periodo } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
@@ -37,7 +38,6 @@ const tela = useTela()
 const toast = useToast()
 const idioma = useIdioma()
 const ex = computed(() => props.t.execucoes)
-const mostra = useEscopo()
 
 const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' }
 const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
@@ -50,8 +50,12 @@ const periodo = ref<Periodo>('todo')
 const pagina = ref(1)
 const porPagina = ref(25)
 /* Quem chega pelo "Ver execuções" de um agente já entra com a coluna Agente filtrada. */
-const filtrosDaColuna = ref<ValoresDosFiltros>(tela.value.filtroExecucoes ? { agente: { opcoes: [tela.value.filtroExecucoes] } } : {})
-onMounted(() => { tela.value.filtroExecucoes = null })
+/* Quem chega por um cartão do Desempenho entra também com a coluna Estado filtrada. */
+const filtrosDaColuna = ref<ValoresDosFiltros>({
+  ...(tela.value.filtroExecucoes ? { agente: { opcoes: [tela.value.filtroExecucoes] } } : {}),
+  ...(tela.value.filtroEstadoExecucoes ? { estado: { opcoes: [tela.value.filtroEstadoExecucoes] } } : {}),
+})
+onMounted(() => { tela.value.filtroExecucoes = null; tela.value.filtroEstadoExecucoes = null })
 
 const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
 const tipoDoResumo = (e: Execucao) => [e.acoes.length ? 'acoes' : 'respondeu', ...(confirmadas(e) ? ['confirmadas'] : [])]
@@ -79,26 +83,16 @@ const visiveis = computed(() => {
 })
 watch([busca, periodo, filtrosDaColuna, porPagina], () => { pagina.value = 1 })
 
-/* ───────────── Números (vieram da aba Agentes) ───────────── */
+/* ───────────── Cartões e gráficos filtram a tabela ───────────── */
 
 const estadoFiltrado = computed(() => filtrosDaColuna.value.estado?.opcoes ?? [])
-const numeros = computed(() => {
-  const n = ex.value.numeros
-  const base = noPeriodoEscolhido.value
-  return [
-    { chave: 'erro' as const, rotulo: n.erros, ajuda: n.errosAjuda, valor: base.filter(x => x.estado === 'erro').length, icone: 'i-lucide-circle-x', cor: 'text-error', mostra: true },
-    { chave: 'aguardando' as const, rotulo: n.aguardando, ajuda: n.aguardandoAjuda, valor: base.filter(x => x.estado === 'aguardando').length, icone: 'i-lucide-shield-check', cor: 'text-warning', mostra: mostra('confirmacao') },
-  ].filter(x => x.mostra)
-})
-const creditosNoPeriodo = computed(() => noPeriodoEscolhido.value.reduce((s, e) => s + creditos(e), 0))
-const fmt = (n: number) => n.toLocaleString(idioma.value)
 const soEsteEstado = (e: EstadoDaExecucao) => estadoFiltrado.value.length === 1 && estadoFiltrado.value[0] === e
 /* Selecionar um agente no gráfico filtra a coluna Agente da tabela; de novo, tira o filtro. */
-function filtrarAgente(item: { key: string }) {
+function filtrarAgente(slug: string) {
   const copia = { ...filtrosDaColuna.value }
   const atual = copia.agente?.opcoes ?? []
-  if (atual.length === 1 && atual[0] === item.key) delete copia.agente
-  else copia.agente = { opcoes: [item.key] }
+  if (atual.length === 1 && atual[0] === slug) delete copia.agente
+  else copia.agente = { opcoes: [slug] }
   filtrosDaColuna.value = copia
 }
 function alternarEstado(e: EstadoDaExecucao) {
@@ -107,59 +101,6 @@ function alternarEstado(e: EstadoDaExecucao) {
   else copia.estado = { opcoes: [e] }
   filtrosDaColuna.value = copia
 }
-/*
- * Gráficos (pedido da redatora em 2026-12-01, com o mercado: Stack AI, Dust,
- * Botpress, AWS AgentCore e Zendesk mostram execuções em gráfico acima da
- * lista). Seguem os filtros da barra, como a tabela.
- */
-const CORES_DO_ESTADO: Record<EstadoDaExecucao, string> = {
-  concluida: 'var(--ui-success)',
-  aguardando: 'var(--ui-warning)',
-  cancelada: 'var(--ui-text-dimmed)',
-  erro: 'var(--ui-error)',
-}
-const porDia = computed(() => {
-  const datas = visiveis.value.map(x => x.inicio.slice(0, 10)).sort()
-  if (!datas.length) return []
-  const conta = new Map<string, number>()
-  datas.forEach(d => conta.set(d, (conta.get(d) ?? 0) + 1))
-  const dias: { dia: string, total: number }[] = []
-  for (let d = new Date(`${datas[0]}T12:00:00`); d <= new Date(`${datas.at(-1)}T12:00:00`); d.setDate(d.getDate() + 1)) {
-    const k = d.toISOString().slice(0, 10)
-    dias.push({ dia: d.toLocaleDateString(idioma.value, { day: '2-digit', month: '2-digit' }), total: conta.get(k) ?? 0 })
-  }
-  return dias
-})
-const porAgente = computed(() => {
-  const grupos = new Map<string, Execucao[]>()
-  visiveis.value.forEach(x => grupos.set(x.agente, [...(grupos.get(x.agente) ?? []), x]))
-  return [...grupos.entries()]
-    .map(([slug, lista]) => ({
-      key: slug,
-      label: nomeDoAgente(slug),
-      value: lista.length,
-      color: corDoAgente(slug),
-      segments: ESTADOS.map(e => ({ key: e, value: lista.filter(x => x.estado === e).length, color: CORES_DO_ESTADO[e], label: ex.value.estados[e] })).filter(x => x.value),
-    }))
-    .sort((a, b) => b.value - a.value)
-})
-/*
- * Uso por modelo (pedido da redatora em 2026-12-01): créditos de cada modelo
- * nas execuções visíveis, do que mais consome ao que menos. Só leitura: a
- * tabela não tem coluna de modelo para filtrar.
- */
-const porModelo = computed(() => {
-  const grupos = new Map<string, { creditos: number, execucoes: number }>()
-  visiveis.value.forEach((x) => {
-    const g = grupos.get(x.modelo) ?? { creditos: 0, execucoes: 0 }
-    grupos.set(x.modelo, { creditos: g.creditos + creditos(x), execucoes: g.execucoes + 1 })
-  })
-  return [...grupos.entries()]
-    .map(([id, g]) => ({ key: id, label: `${modeloPorId(id)?.name ?? id} · ${ex.value.graficos.execucoesDoModelo(g.execucoes)}`, value: g.creditos, color: 'var(--ui-primary)' }))
-    .sort((a, b) => b.value - a.value)
-})
-const legendaDosEstados = computed(() => ESTADOS.map(e => ({ key: e, label: ex.value.estados[e]!, color: CORES_DO_ESTADO[e] })))
-
 const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
 
 /* ───────────── Tabela ───────────── */
@@ -185,7 +126,7 @@ const abrirLinha = (row: unknown) => { tela.value.execucaoAberta = comoExecucao(
 
 const nomeDoAgente = (s: string) => agentes.value.find(a => a.slug === s)?.name ?? s
 const corDoAgente = (s: string) => agentes.value.find(a => a.slug === s)?.cor ?? '#60a5fa'
-const creditos = (e: Execucao) => e.acoes.reduce((s, a) => s + a.creditos, 0)
+const creditos = creditosDaExecucao
 const confirmadas = (e: Execucao) => e.acoes.filter(a => a.resultado === 'confirmada').length
 const quando = (iso: string) => new Date(iso.replace(' ', 'T')).toLocaleString(idioma.value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 const quemOuFluxo = (e: Execucao) => e.origem === 'spaceflow' ? e.fluxo : e.pessoa ? pessoaPorId(e.pessoa).nome : ''
@@ -263,58 +204,15 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
       </template>
     </BarraDaLista>
 
-    <!-- PROPOSTA: os números que vieram da aba Agentes; erros e aguardando filtram a coluna Estado.
-         Os 3 cartões dividem a largura toda (correção da redatora em 2026-12-02: sem a sobra à direita). -->
-    <div v-if="noPeriodoEscolhido.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <button
-        v-for="(x, i) in numeros"
-        :key="x.chave"
-        type="button"
-        :aria-pressed="soEsteEstado(x.chave)"
-        class="rounded-lg border p-3 text-left transition animate-[entrada_300ms_ease-out_both] hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
-        :class="soEsteEstado(x.chave) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-default bg-default'"
-        :style="{ animationDelay: `${i * 40}ms` }"
-        @click="alternarEstado(x.chave)"
-      >
-        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon :name="x.icone" class="size-3.5" :class="x.valor ? x.cor : 'text-dimmed'" />{{ x.rotulo }}</span>
-        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(x.valor) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ x.ajuda }}</span>
-      </button>
-      <div class="rounded-lg border border-default bg-default p-3 animate-[entrada_300ms_ease-out_both]" :style="{ animationDelay: `${numeros.length * 40}ms` }">
-        <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-coins" class="size-3.5 text-primary" />{{ ex.numeros.creditos }}</span>
-        <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(creditosNoPeriodo) }}</span>
-        <span class="block truncate text-xs text-dimmed">{{ ex.numeros.creditosAjuda }}</span>
-      </div>
-    </div>
-
-    <!-- PROPOSTA: 2 gráficos simples acima da tabela, 1 visualização por painel -->
-    <!--
-      Correção da redatora em 2026-12-01: os 2 painéis têm a mesma altura, sem
-      sobra embaixo do gráfico por dia. "Por agente" mostra todos os agentes,
-      do que mais roda para o que menos roda, e rola dentro do painel: com 100
-      agentes, o painel continua do mesmo tamanho.
-    -->
-    <div v-if="visiveis.length" class="mb-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
-        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porDia }}</h3>
-        <p class="text-xs text-muted">{{ ex.graficos.porDiaAjuda }}</p>
-        <EnChartBar :data="porDia" x="dia" y="total" :label="ex.graficos.serie" :height="250" :locale="idioma" :aria-label="ex.graficos.porDia" class="mt-3" />
-      </section>
-      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
-        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porAgente }}</h3>
-        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porAgenteAjuda(porAgente.length) }}</p>
-        <div class="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
-          <EnChartBarList :items="porAgente" :limit="porAgente.length" :segments-legend="legendaDosEstados" :locale="idioma" interactive @select="filtrarAgente" />
-        </div>
-      </section>
-      <section class="flex h-[21rem] flex-col rounded-lg border border-default p-4">
-        <h3 class="text-sm font-semibold text-highlighted">{{ ex.graficos.porModelo }}</h3>
-        <p class="mb-3 text-xs text-muted">{{ ex.graficos.porModeloAjuda(porModelo.length) }}</p>
-        <div class="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
-          <EnChartBarList :items="porModelo" :limit="porModelo.length" :locale="idioma" />
-        </div>
-      </section>
-    </div>
+    <!-- PROPOSTA: os números e os gráficos, os mesmos do Desempenho de cada agente (_PainelDeExecucoes.vue). -->
+    <PainelDeExecucoes
+      :t="t"
+      :numeros="noPeriodoEscolhido"
+      :graficos="visiveis"
+      :estado-ativo="estadoFiltrado.length === 1 ? estadoFiltrado[0] as EstadoDaExecucao : null"
+      @estado="alternarEstado"
+      @agente="filtrarAgente"
+    />
 
     <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
       <EnTable

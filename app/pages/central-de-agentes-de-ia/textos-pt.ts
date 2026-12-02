@@ -117,7 +117,7 @@ export const pt = {
     limparFiltros: 'Limpar filtros',
     removerFiltro: (f: string) => `Remover o filtro ${f}`,
     visao: { rotulo: 'Visualização', cards: 'Cards', tabela: 'Tabela' },
-    colunas: { acoes: 'Ações', agente: 'Agente', status: 'Status', tipo: 'Tipo', modelo: 'Modelo', ferramentas: 'Ferramentas', dono: 'Dono', conversas: 'Conversas', creditos: 'Créditos', editado: 'Editado em' },
+    colunas: { acoes: 'Ações', agente: 'Agente', status: 'Status', tipo: 'Tipo', modelo: 'Modelo', ferramentas: 'Ferramentas', dono: 'Dono', conversas: 'Execuções', creditos: 'Créditos', editado: 'Editado em' },
     semDono: 'Sem dono',
     lote: {
       ativar: 'Ativar',
@@ -399,18 +399,13 @@ export const pt = {
   },
 
   desempenho: {
-    titulo: 'Desempenho nos últimos 30 dias',
-    conversas: 'Conversas',
-    pessoas: 'Pessoas',
-    creditos: 'Créditos',
-    avaliacao: 'Respostas bem avaliadas',
-    confirmacoes: 'Confirmações pedidas',
-    canceladas: 'Canceladas pelo usuário',
-    porModelo: 'Conversas por modelo',
-    ferramentasMaisUsadas: 'Ferramentas mais usadas',
-    semDados: 'O agente ainda não teve conversas.',
-    verAtividade: 'Ver nas Execuções',
-    pct: (n: number) => `${n}%`,
+    titulo: 'Desempenho',
+    ajuda: 'Os mesmos números da aba Execuções, só com as execuções deste agente.',
+    semDados: 'O agente ainda não tem execuções.',
+    semNoPeriodo: 'Nenhuma execução deste agente no período.',
+    verExecucoes: 'Ver execuções',
+    ultimas: 'Últimas execuções',
+    verTodas: (n: number) => `Ver as ${n} execuções`,
   },
 
   /* ─────────────── Chat ─────────────── */
@@ -616,9 +611,11 @@ export const pt = {
 
   /* ─────────────── Execuções ─────────────── */
   execucoes: {
-    graficos: { porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da tabela.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para filtrar a tabela.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, do que mais consome ao que menos consome.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'execução', 'execuções')}`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
+    graficos: { porDiaAjudaDoAgente: 'No período escolhido.', porFerramenta: 'Ferramentas mais usadas', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'ferramenta', 'ferramentas')}, da mais usada à menos usada. O número é o total de usos.`, porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da tabela.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para filtrar a tabela.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, do que mais consome ao que menos consome.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'execução', 'execuções')}`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
     rotuloNumeros: 'Resumo das execuções',
     numeros: {
+      total: 'Execuções',
+      totalAjuda: 'Pedidos recebidos no período',
       erros: 'Erros',
       errosAjuda: 'Execuções que falharam no período',
       aguardando: 'Aguardando confirmação',

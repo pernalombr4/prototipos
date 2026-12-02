@@ -128,8 +128,6 @@ export interface Agente extends Pick<Agent, 'slug' | 'name' | 'description' | 'r
   dono: number
   /** PROPOSTA: sugestões que aparecem na conversa nova */
   sugestoes: string[]
-  /** PROPOSTA: uso nos últimos 30 dias */
-  uso: { conversas: number, pessoas: number, creditos: number, positivas: number, negativas: number, confirmacoes: number, canceladas: number }
   atualizadoEm: string
   cor: string
   /** O resto do tema do BENI (o produto já tem os campos). */
@@ -173,7 +171,6 @@ export const agentes: Agente[] = [
     editores: [1, 4],
     dono: 1,
     sugestoes: ['Novo ofício para responder', 'Qual modelo uso para conta encerrada?'],
-    uso: { conversas: 412, pessoas: 9, creditos: 18640, positivas: 131, negativas: 7, confirmacoes: 38, canceladas: 11 },
     atualizadoEm: '2026-11-16',
     cor: '#7c3aed',
     beni: { corFim: '#4f46e5', olhos: '#e6fbff', acessorio: null },
@@ -202,7 +199,6 @@ export const agentes: Agente[] = [
     editores: [2],
     dono: 2,
     sugestoes: ['Triar os chamados de hoje', 'Quem está com menos chamados?'],
-    uso: { conversas: 1290, pessoas: 14, creditos: 6120, positivas: 210, negativas: 31, confirmacoes: 402, canceladas: 26 },
     atualizadoEm: '2026-11-08',
     cor: '#0ea5e9',
     beni: { corFim: '#0369a1', olhos: '#e6fbff', acessorio: 'helmet' },
@@ -231,7 +227,6 @@ export const agentes: Agente[] = [
     editores: [1],
     dono: 1,
     sugestoes: [],
-    uso: { conversas: 77, pessoas: 5, creditos: 9310, positivas: 40, negativas: 2, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-10-02',
     cor: '#f59e0b',
     beni: { corFim: '#ea580c', olhos: '#fef3c7', acessorio: null },
@@ -260,7 +255,6 @@ export const agentes: Agente[] = [
     editores: [4],
     dono: 6,
     sugestoes: [],
-    uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-09-18',
     cor: '#10b981',
     beni: { corFim: '#047857', olhos: '#e6fbff', acessorio: 'beanie' },
@@ -289,7 +283,6 @@ export const agentes: Agente[] = [
     editores: [EU],
     dono: EU,
     sugestoes: [],
-    uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
     atualizadoEm: '2026-11-15',
     cor: '#ec4899',
     beni: { corFim: '#be185d', olhos: '#fdf2f8', acessorio: 'partyhat' },
@@ -344,7 +337,6 @@ agentes.push(...MAIS_AGENTES.map(([slug, name, description, cor, role], i): Agen
   editores: [1 + (i % 5)],
   dono: 1 + (i % 5),
   sugestoes: [],
-  uso: { conversas: 120 - i * 7, pessoas: 2 + (i % 6), creditos: 2400 - i * 130, positivas: 30 - i, negativas: i % 3, confirmacoes: 0, canceladas: 0 },
   atualizadoEm: `2026-${i % 2 ? '10' : '11'}-${String(2 + i).padStart(2, '0')}`,
   cor,
   beni: { corFim: cor, olhos: '#e6fbff', acessorio: ([null, 'helmet', 'beanie', 'partyhat'] as const)[i % 4] },

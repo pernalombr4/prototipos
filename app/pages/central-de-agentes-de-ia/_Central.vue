@@ -32,7 +32,7 @@ import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
 import DefinirDono from './_DefinirDono.vue'
 import { agentesDoSistema, EU, pessoaPorId, type Agente } from './mocks'
 import { iconeDoProvedor, modeloPorId } from './catalogo'
-import { formatarData, useAgentes, useEscopo, useTela, useVisaoDaCentral } from './estado'
+import { formatarData, totaisDoAgente, useAgentes, useEscopo, useTela, useVisaoDaCentral } from './estado'
 import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 
 const props = defineProps<{ t: Textos }>()
@@ -80,7 +80,7 @@ const defs = computed<DefDeFiltro<Linha>[]>(() => {
       valor: a => a.sistema ? [SISTEMA] : semDono(a) ? [String(a.dono), SEM_DONO] : [String(a.dono)],
     },
   ]
-  if (mostra('desempenho')) l.push({ key: 'conversas', label: c.conversas, tipo: 'numero', valor: a => a.uso.conversas }, { key: 'creditos', label: c.creditos, tipo: 'numero', valor: a => a.uso.creditos })
+  if (mostra('desempenho')) l.push({ key: 'conversas', label: c.conversas, tipo: 'numero', valor: a => totaisDoAgente(a.slug).execucoes }, { key: 'creditos', label: c.creditos, tipo: 'numero', valor: a => totaisDoAgente(a.slug).creditos })
   l.push({ key: 'editado', label: c.editado, tipo: 'data', valor: a => a.atualizadoEm })
   return l
 })
@@ -101,9 +101,9 @@ const visiveis = computed(() => {
   if (filtro.value === 'meus') lista = lista.filter(a => a.dono === EU || a.editores.includes(EU))
   if (q) lista = lista.filter(a => normal(`${a.name} ${a.description} ${a.slug} ${pessoaPorId(a.dono).nome}`).includes(q))
   const ordenada = [...lista].sort((a, b) => {
-    if (ordem.value === 'uso') return b.uso.conversas - a.uso.conversas
+    if (ordem.value === 'uso') return totaisDoAgente(b.slug).execucoes - totaisDoAgente(a.slug).execucoes
     if (ordem.value === 'nome') return a.name.localeCompare(b.name)
-    if (ordem.value === 'creditos') return b.uso.creditos - a.uso.creditos
+    if (ordem.value === 'creditos') return totaisDoAgente(b.slug).creditos - totaisDoAgente(a.slug).creditos
     return b.atualizadoEm.localeCompare(a.atualizadoEm)
   })
   return ordenada
@@ -122,7 +122,6 @@ const comoLinha = (s: typeof agentesDoSistema[number]): Linha => ({
   role: '', approach: '', instructions: '', rules: [], writing_style: 'concise', model: '', modelosPermitidos: [],
   type: 'chat', status: 'active', source: 'system', icon: 'i-lucide-bot', ferramentas: {}, arquivos: [], skills: [],
   usarDoWorkspace: false, acesso: 'todos', acessoAlvos: [], editores: [], dono: 0, sugestoes: [],
-  uso: { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 },
   atualizadoEm: '',
 } as unknown as Linha)
 const daTabela = computed<Linha[]>(() => aplicarFiltros<Linha>([...visiveis.value, ...sistemaVisiveis.value.map(comoLinha)], defs.value, filtrosDaColuna.value))
@@ -161,7 +160,6 @@ function duplicar(nome: string, base?: Agente) {
   novo.name = props.t.central.copia(nome)
   novo.dono = EU
   novo.editores = [EU]
-  novo.uso = { conversas: 0, pessoas: 0, creditos: 0, positivas: 0, negativas: 0, confirmacoes: 0, canceladas: 0 }
   novo.atualizadoEm = '2026-11-16'
   agentes.value.unshift(novo)
   toast.add({ title: props.t.central.duplicado(nome), icon: 'i-lucide-copy', color: 'success' })
@@ -395,11 +393,11 @@ const confirmam = (a: Agente) => Object.values(a.ferramentas).filter(v => v === 
         </template>
         <template #cell-conversas="{ row }">
           <span v-if="agenteDa(row).sistema" aria-hidden="true" />
-          <span v-else class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.conversas) }}</span>
+          <span v-else class="tabular-nums text-toned">{{ numeroFmt(totaisDoAgente(agenteDa(row).slug).execucoes) }}</span>
         </template>
         <template #cell-creditos="{ row }">
           <span v-if="agenteDa(row).sistema" aria-hidden="true" />
-          <span v-else class="tabular-nums text-toned">{{ numeroFmt(agenteDa(row).uso.creditos) }}</span>
+          <span v-else class="tabular-nums text-toned">{{ numeroFmt(totaisDoAgente(agenteDa(row).slug).creditos) }}</span>
         </template>
         <template #cell-editado="{ row }">
           <span v-if="agenteDa(row).sistema" aria-hidden="true" />

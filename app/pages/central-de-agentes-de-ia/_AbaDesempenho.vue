@@ -1,88 +1,85 @@
 <script setup lang="ts">
 /**
- * PROPOSTA: o uso do agente nos últimos 30 dias, para o dono decidir o que
- * mudar (PESQUISA: Notion Insights, monday, ClickUp Credits, HubSpot).
- * Números do mocks.ts; a divisão por modelo e por ferramenta é inventada a
- * partir deles.
+ * PROPOSTA: o Desempenho do agente é a aba Execuções filtrada por ele.
+ *
+ * Correção da redatora em 2026-12-02: a aba mostrava conversas, pessoas,
+ * avaliação, confirmações pedidas e uma divisão inventada por modelo e por
+ * ferramenta, dados que a aba Execuções não tem. Agora ela só mostra o que já
+ * existe em Execuções, com as execuções deste agente: os mesmos cartões, os
+ * mesmos gráficos (_PainelDeExecucoes.vue) e as últimas linhas da tabela.
+ * Cartão, linha e botão levam a Execuções com a coluna Agente já filtrada.
  */
 import type { Textos } from './textos'
-import type { Agente } from './mocks'
-import { modeloPorId } from './catalogo'
-import { useTela } from './estado'
+import type { Agente, EstadoDaExecucao, Execucao } from './mocks'
+import PainelDeExecucoes from './_PainelDeExecucoes.vue'
+import PeriodoDaLista from './_PeriodoDaLista.vue'
+import { creditosDaExecucao, execucoesDoAgente, noPeriodo, useTela, type Periodo } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente }>()
 const tela = useTela()
+const idioma = useIdioma()
 const d = computed(() => props.t.desempenho)
-const u = computed(() => props.a.uso)
-const fmt = (n: number) => n.toLocaleString('pt-BR')
+const ex = computed(() => props.t.execucoes)
 
-const avaliacao = computed(() => {
-  const total = u.value.positivas + u.value.negativas
-  return total ? Math.round((u.value.positivas / total) * 100) : 0
-})
+const periodo = ref<Periodo>('todo')
+const todas = computed(() => tela.value.dados === 'vazio' ? [] : execucoesDoAgente(props.a.slug))
+const doPeriodo = computed(() => todas.value.filter(e => noPeriodo(e.inicio, periodo.value)))
+const ultimas = computed(() => doPeriodo.value.slice(0, 5))
 
-const cartoes = computed(() => [
-  { rotulo: d.value.conversas, valor: fmt(u.value.conversas), icone: 'i-lucide-messages-square' },
-  { rotulo: d.value.pessoas, valor: fmt(u.value.pessoas), icone: 'i-lucide-users' },
-  { rotulo: d.value.creditos, valor: fmt(u.value.creditos), icone: 'i-lucide-coins' },
-  { rotulo: d.value.avaliacao, valor: d.value.pct(avaliacao.value), icone: 'i-lucide-thumbs-up' },
-  { rotulo: d.value.confirmacoes, valor: fmt(u.value.confirmacoes), icone: 'i-lucide-hand' },
-  { rotulo: d.value.canceladas, valor: fmt(u.value.canceladas), icone: 'i-lucide-circle-slash' },
-])
+const iconeDaOrigem = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' } as const
+const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
+const quando = (iso: string) => new Date(iso.replace(' ', 'T')).toLocaleString(idioma.value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+const confirmadas = (e: Execucao) => e.acoes.filter(x => x.resultado === 'confirmada').length
 
-/* Divisão fictícia: o padrão leva a maior parte. */
-const porModelo = computed(() => {
-  const ids = props.a.modelosPermitidos
-  const pesos = ids.map(id => id === props.a.model ? 6 : 1)
-  const soma = pesos.reduce((s, x) => s + x, 0)
-  return ids.map((id, i) => ({ nome: modeloPorId(id)?.name ?? id, pct: Math.round((pesos[i]! / soma) * 100) }))
-})
-const porFerramenta = computed(() => Object.keys(props.a.ferramentas).slice(0, 5).map((s, i) => ({ nome: props.t.ferramentas.nomes[s] ?? s, pct: [72, 41, 23, 12, 6][i]! })))
-
-function verAtividade() {
+/* Tudo leva a Execuções com a coluna Agente filtrada por este agente. */
+function irParaExecucoes(extra: { estado?: EstadoDaExecucao, execucao?: number } = {}) {
   tela.value.editorAberto = false
   tela.value.filtroExecucoes = props.a.slug
+  tela.value.filtroEstadoExecucoes = extra.estado ?? null
+  tela.value.execucaoAberta = extra.execucao ?? null
   tela.value.aba = 'execucoes'
 }
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h3 class="text-base font-semibold text-highlighted">{{ d.titulo }}</h3>
-      <UButton :label="d.verAtividade" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" @click="verAtividade" />
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="text-base font-semibold text-highlighted">{{ d.titulo }}</h3>
+        <p class="text-sm text-muted">{{ d.ajuda }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <PeriodoDaLista v-if="todas.length" v-model="periodo" :t="t" />
+        <UButton :label="d.verExecucoes" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" @click="irParaExecucoes()" />
+      </div>
     </div>
 
-    <p v-if="!u.conversas" class="rounded-lg bg-elevated/50 px-4 py-8 text-center text-sm text-muted">{{ d.semDados }}</p>
+    <UEmpty v-if="!todas.length" icon="i-lucide-activity" :title="d.semDados" variant="naked" class="py-12" />
+    <UEmpty v-else-if="!doPeriodo.length" icon="i-lucide-calendar-x" :title="d.semNoPeriodo" variant="naked" class="py-12" />
 
     <template v-else>
-      <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div v-for="(c, i) in cartoes" :key="c.rotulo" class="rounded-lg border border-default p-3 animate-[entrada_300ms_ease-out_both]" :style="{ animationDelay: `${i * 40}ms` }">
-          <dt class="flex items-center gap-1.5 text-xs text-muted"><UIcon :name="c.icone" class="size-3.5" />{{ c.rotulo }}</dt>
-          <dd class="mt-1 text-xl font-semibold tabular-nums text-highlighted">{{ c.valor }}</dd>
-        </div>
-      </dl>
+      <PainelDeExecucoes :t="t" :numeros="doPeriodo" :graficos="doPeriodo" do-agente @estado="e => irParaExecucoes({ estado: e })" />
 
-      <div class="grid gap-6 md:grid-cols-2">
-        <section>
-          <h4 class="mb-3 text-sm font-medium text-highlighted">{{ d.porModelo }}</h4>
-          <ul class="space-y-3">
-            <li v-for="m in porModelo" :key="m.nome">
-              <div class="mb-1 flex justify-between text-xs"><span>{{ m.nome }}</span><span class="tabular-nums text-muted">{{ d.pct(m.pct) }}</span></div>
-              <UProgress :model-value="m.pct" size="sm" />
-            </li>
-          </ul>
-        </section>
-        <section v-if="porFerramenta.length">
-          <h4 class="mb-3 text-sm font-medium text-highlighted">{{ d.ferramentasMaisUsadas }}</h4>
-          <ul class="space-y-3">
-            <li v-for="f in porFerramenta" :key="f.nome">
-              <div class="mb-1 flex justify-between text-xs"><span>{{ f.nome }}</span><span class="tabular-nums text-muted">{{ d.pct(f.pct) }}</span></div>
-              <UProgress :model-value="f.pct" color="neutral" size="sm" />
-            </li>
-          </ul>
-        </section>
-      </div>
+      <!-- As últimas linhas da tabela de Execuções deste agente; clicar abre o resumo lá. -->
+      <section>
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h4 class="text-sm font-semibold text-highlighted">{{ d.ultimas }}</h4>
+          <UButton v-if="doPeriodo.length > ultimas.length" :label="d.verTodas(doPeriodo.length)" color="neutral" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" @click="irParaExecucoes()" />
+        </div>
+        <ul class="divide-y divide-default overflow-hidden rounded-lg border border-default">
+          <li v-for="e in ultimas" :key="e.id">
+            <button type="button" class="grid w-full grid-cols-[7.5rem_minmax(0,1fr)_auto_4rem] items-center gap-3 px-3 py-2 text-left transition hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary" @click="irParaExecucoes({ execucao: e.id })">
+              <span class="whitespace-nowrap text-xs tabular-nums text-muted">{{ quando(e.inicio) }}</span>
+              <span class="flex min-w-0 items-center gap-2">
+                <UIcon :name="iconeDaOrigem[e.origem]" class="size-4 shrink-0 text-muted" />
+                <span class="truncate text-sm text-toned">{{ ex.resumo(e.acoes.length, confirmadas(e)) }}</span>
+              </span>
+              <UBadge :label="ex.estados[e.estado]" :color="corDoEstado[e.estado]" variant="soft" size="sm" class="whitespace-nowrap" />
+              <span class="text-right text-sm tabular-nums">{{ creditosDaExecucao(e) }}</span>
+            </button>
+          </li>
+        </ul>
+      </section>
     </template>
   </div>
 </template>

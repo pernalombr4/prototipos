@@ -110,7 +110,7 @@ export const en: Textos = {
     limparFiltros: 'Clear filters',
     removerFiltro: (f: string) => `Remove the ${f} filter`,
     visao: { rotulo: 'View', cards: 'Cards', tabela: 'Table' },
-    colunas: { acoes: 'Actions', agente: 'Agent', status: 'Status', tipo: 'Type', modelo: 'Model', ferramentas: 'Tools', dono: 'Owner', conversas: 'Conversations', creditos: 'Credits', editado: 'Edited on' },
+    colunas: { acoes: 'Actions', agente: 'Agent', status: 'Status', tipo: 'Type', modelo: 'Model', ferramentas: 'Tools', dono: 'Owner', conversas: 'Runs', creditos: 'Credits', editado: 'Edited on' },
     semDono: 'No owner',
     lote: {
       ativar: 'Activate',
@@ -392,18 +392,13 @@ export const en: Textos = {
   },
 
   desempenho: {
-    titulo: 'Performance in the last 30 days',
-    conversas: 'Conversations',
-    pessoas: 'People',
-    creditos: 'Credits',
-    avaliacao: 'Well-rated responses',
-    confirmacoes: 'Confirmations requested',
-    canceladas: 'Canceled by the user',
-    porModelo: 'Conversations by model',
-    ferramentasMaisUsadas: 'Most used tools',
-    semDados: 'The agent has no conversations yet.',
-    verAtividade: 'View in Runs',
-    pct: (n: number) => `${n}%`,
+    titulo: 'Performance',
+    ajuda: 'The same numbers as the Runs tab, only with the runs of this agent.',
+    semDados: 'The agent has no runs yet.',
+    semNoPeriodo: 'No runs of this agent in the period.',
+    verExecucoes: 'View runs',
+    ultimas: 'Latest runs',
+    verTodas: (n: number) => `View all ${n} runs`,
   },
 
   /* ─────────────── Chat ─────────────── */
@@ -609,9 +604,11 @@ export const en: Textos = {
 
   /* ─────────────── Runs ─────────────── */
   execucoes: {
-    graficos: { porDia: 'Runs per day', porDiaAjuda: 'In the period and filters of the table.', porAgente: 'By agent', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agent', 'agents')}, from most to least runs. Select one to filter the table.`, porModelo: 'By model', porModeloAjuda: (n: number) => `Credits of ${n} ${plural(n, 'model', 'models')}, from highest to lowest consumption.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'run', 'runs')}`, serie: 'Runs', outros: (n: number) => `+${n} others` },
+    graficos: { porDiaAjudaDoAgente: 'In the selected period.', porFerramenta: 'Most used tools', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'tool', 'tools')}, from most to least used. The number is the total of uses.`, porDia: 'Runs per day', porDiaAjuda: 'In the period and filters of the table.', porAgente: 'By agent', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agent', 'agents')}, from most to least runs. Select one to filter the table.`, porModelo: 'By model', porModeloAjuda: (n: number) => `Credits of ${n} ${plural(n, 'model', 'models')}, from highest to lowest consumption.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'run', 'runs')}`, serie: 'Runs', outros: (n: number) => `+${n} others` },
     rotuloNumeros: 'Runs summary',
     numeros: {
+      total: 'Runs',
+      totalAjuda: 'Requests received in the period',
       erros: 'Errors',
       errosAjuda: 'Runs that failed in the period',
       aguardando: 'Awaiting confirmation',
