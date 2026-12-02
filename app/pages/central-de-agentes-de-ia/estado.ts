@@ -218,6 +218,15 @@ export function useTela() {
   }))
 }
 
+/** "Ver a versão N" de uma execução: abre o Histórico do agente com aquela versão expandida. */
+export function abrirVersaoDaExecucao(tela: ReturnType<typeof useTela>['value'], e: { agente: string, versao: number }) {
+  tela.execucaoAberta = null
+  tela.editando = e.agente
+  tela.abaDoEditor = 'historico'
+  tela.versaoEmFoco = e.versao
+  tela.editorAberto = true
+}
+
 /**
  * As ferramentas liberadas nas Políticas, cada uma no modo padrão: o ponto de
  * partida de todo agente novo (pedido da redatora em 2026-12-01).

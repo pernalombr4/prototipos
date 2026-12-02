@@ -404,8 +404,6 @@ export const en: Textos = {
     semDados: 'The agent has no runs yet.',
     semNoPeriodo: 'No runs of this agent in the period.',
     verExecucoes: 'View runs',
-    ultimas: 'Latest runs',
-    verTodas: (n: number) => `View all ${n} runs`,
   },
 
   /* ─────────────── Chat ─────────────── */

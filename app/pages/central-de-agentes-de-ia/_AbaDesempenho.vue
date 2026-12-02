@@ -15,12 +15,17 @@
  *
  * Correção da redatora em 2026-12-02 (3ª): é o conteúdo da aba Atividade,
  * direto, sem seção; o Histórico virou aba própria.
+ *
+ * Correção da redatora em 2026-12-02 (4ª): no lugar das 5 últimas execuções,
+ * a tabela "Todas as execuções" de Execuções (_TabelaDeExecucoes.vue), com as
+ * mesmas colunas, só com as execuções deste agente.
  */
 import type { Textos } from './textos'
-import type { Agente, EstadoDaExecucao, Execucao } from './mocks'
+import type { Agente } from './mocks'
 import FiltrosDoPainel from './_FiltrosDoPainel.vue'
 import PainelDeExecucoes from './_PainelDeExecucoes.vue'
-import { creditosDaExecucao, dimensoesDasExecucoes, execucoesDoAgente, filtrarPeloPainel, noPeriodoDoPainel, PERIODO_DO_PAINEL, textoDoPeriodo, useAgentes, useTela, type PeriodoDoPainel } from './estado'
+import TabelaDeExecucoes from './_TabelaDeExecucoes.vue'
+import { dimensoesDasExecucoes, execucoesDoAgente, filtrarPeloPainel, noPeriodoDoPainel, PERIODO_DO_PAINEL, textoDoPeriodo, useAgentes, useTela, type PeriodoDoPainel } from './estado'
 
 const props = defineProps<{ t: Textos, a: Agente }>()
 const tela = useTela()
@@ -35,13 +40,7 @@ const todas = computed(() => tela.value.dados === 'vazio' ? [] : execucoesDoAgen
 const doPeriodo = computed(() => todas.value.filter(e => noPeriodoDoPainel(e.inicio, periodo.value)))
 const dimensoes = computed(() => dimensoesDasExecucoes(doPeriodo.value, props.t, agentes.value, ['agente']))
 const doPainel = computed(() => filtrarPeloPainel(doPeriodo.value, filtros.value))
-const ultimas = computed(() => doPainel.value.slice(0, 5))
 const textoDoIntervalo = computed(() => textoDoPeriodo(periodo.value, idioma.value, ex.value.intervalo))
-
-const iconeDaOrigem = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' } as const
-const corDoEstado: Record<EstadoDaExecucao, 'success' | 'neutral' | 'error'> = { concluida: 'success', cancelada: 'neutral', erro: 'error' }
-const quando = (iso: string) => new Date(iso.replace(' ', 'T')).toLocaleString(idioma.value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-const confirmadas = (e: Execucao) => e.acoes.filter(x => x.resultado === 'confirmada').length
 
 /* "Ver execuções" leva a Execuções com o filtro Agente deste agente; uma linha abre também o resumo dela. */
 function irParaExecucoes(execucao?: number) {
@@ -77,26 +76,8 @@ function irParaExecucoes(execucao?: number) {
       <template v-else>
         <PainelDeExecucoes :t="t" :lista="doPainel" do-agente @abrir="irParaExecucoes" />
 
-        <!-- As últimas linhas da tabela de Execuções deste agente; clicar abre o resumo lá. -->
-        <section>
-          <div class="mb-2 flex items-center justify-between gap-2">
-            <h4 class="text-sm font-semibold text-highlighted">{{ d.ultimas }}</h4>
-            <UButton v-if="doPainel.length > ultimas.length" :label="d.verTodas(doPainel.length)" color="neutral" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" @click="irParaExecucoes()" />
-          </div>
-          <ul class="divide-y divide-default overflow-hidden rounded-lg border border-default">
-            <li v-for="e in ultimas" :key="e.id">
-              <button type="button" class="grid w-full grid-cols-[7.5rem_minmax(0,1fr)_auto_4rem] items-center gap-3 px-3 py-2 text-left transition hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary" @click="irParaExecucoes(e.id)">
-                <span class="whitespace-nowrap text-xs tabular-nums text-muted">{{ quando(e.inicio) }}</span>
-                <span class="flex min-w-0 items-center gap-2">
-                  <UIcon :name="iconeDaOrigem[e.origem]" class="size-4 shrink-0 text-muted" />
-                  <span class="truncate text-sm text-toned">{{ ex.resumo(e.acoes.length, confirmadas(e)) }}</span>
-                </span>
-                <UBadge :label="ex.estados[e.estado]" :color="corDoEstado[e.estado]" variant="soft" size="sm" class="whitespace-nowrap" />
-                <span class="text-right text-sm tabular-nums">{{ creditosDaExecucao(e) }}</span>
-              </button>
-            </li>
-          </ul>
-        </section>
+        <!-- A tabela de Execuções, a mesma, só com as execuções deste agente; a linha abre o resumo lá. -->
+        <TabelaDeExecucoes :t="t" :lista="doPainel" @abrir="irParaExecucoes" />
       </template>
     </template>
   </div>

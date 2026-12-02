@@ -335,6 +335,17 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - agente novo continua sem as 2 abas, porque ainda não tem execução nem versão.
 - **Fica:** Recursos continua com as 3 seções recolhíveis (Ferramentas, Skills, Base de conhecimento).
 
+#### Correção da redatora: a tabela de Execuções na aba Atividade (2026-12-02)
+
+- **Pedido (literal):** "o lugar em "atividade" que é a tabela de ultimas execuçoes deveria justamente ser a tabela de todas as execuçoes, só filtrada por aquele agente. mas nao modifique as colunas da tabela e tal. assim, reaproveitamos componentes"
+- **Print:** `evidencias/proposta-103` (aba Atividade com a tabela "Todas as execuções").
+- **O que mudou:**
+  - a tabela de Execuções virou componente (`_TabelaDeExecucoes.vue`): título, busca, filtros de coluna, as 9 colunas com as mesmas larguras, menu de ações e paginação. Execuções e a aba Atividade usam o mesmo;
+  - na aba Atividade, a lista das 5 últimas execuções saiu; no lugar, essa tabela com as execuções do agente, já passadas pelo período e pelo "Filtro" do painel (57 em 90 dias, em 3 páginas de 25);
+  - a coluna Agente continua, porque o pedido foi não mexer nas colunas. As 9 colunas somam 1354 px e a gaveta tem cerca de 980 px: a tabela rola na horizontal, como em tela estreita;
+  - clicar numa linha leva a Execuções com o resumo aberto, como a lista fazia; "Ver a versão N" do menu abre o Histórico do agente.
+- **De passagem:** "Ver a versão N" passou a ser uma função só (`abrirVersaoDaExecucao`), usada pela tabela e pelo rodapé do resumo.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

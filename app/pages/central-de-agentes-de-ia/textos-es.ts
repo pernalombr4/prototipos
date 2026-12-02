@@ -404,8 +404,6 @@ export const es: Textos = {
     semDados: 'El agente aún no tiene ejecuciones.',
     semNoPeriodo: 'Ninguna ejecución de este agente en el período.',
     verExecucoes: 'Ver ejecuciones',
-    ultimas: 'Últimas ejecuciones',
-    verTodas: (n: number) => `Ver las ${n} ejecuciones`,
   },
 
   /* ─────────────── Chat ─────────────── */

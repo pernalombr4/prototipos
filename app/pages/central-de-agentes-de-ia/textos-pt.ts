@@ -411,8 +411,6 @@ export const pt = {
     semDados: 'O agente ainda não tem execuções.',
     semNoPeriodo: 'Nenhuma execução deste agente no período.',
     verExecucoes: 'Ver execuções',
-    ultimas: 'Últimas execuções',
-    verTodas: (n: number) => `Ver as ${n} execuções`,
   },
 
   /* ─────────────── Chat ─────────────── */
