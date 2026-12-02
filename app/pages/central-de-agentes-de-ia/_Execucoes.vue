@@ -263,8 +263,9 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
       </template>
     </BarraDaLista>
 
-    <!-- PROPOSTA: os números que vieram da aba Agentes; erros e aguardando filtram a coluna Estado -->
-    <div v-if="noPeriodoEscolhido.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <!-- PROPOSTA: os números que vieram da aba Agentes; erros e aguardando filtram a coluna Estado.
+         Os 3 cartões dividem a largura toda (correção da redatora em 2026-12-02: sem a sobra à direita). -->
+    <div v-if="noPeriodoEscolhido.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <button
         v-for="(x, i) in numeros"
         :key="x.chave"

@@ -219,6 +219,22 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 - **No cadastro do agente (aba Skills):** a skill do ENSPACE instalada sozinha aparece no grupo ENSPACE, fora dos plugins.
 - **CSS próprio:** nenhum.
 
+#### Cartões de Execuções, Regras e consumo, "Novo xxx" e sem Usos em 30 dias (2026-12-02)
+
+- **Pedido (literal):**
+  - "na tela de execuçoes tem que ocupar melhor o espaço da lateral direita superior. ta vazio ali pq nao tem um quarto card no topo. se nao for ter, tem que aumentar a largura dos 3 cards da primeira linha pra nao deixar essa sobra";
+  - "na aba de politicas, a subaba de consumo na verdade deve ter consumo e tambem a seçao de regras das açoes. mude o nome da aba pra abarcar esses 2 temas e coloque as 2 coisas juntas ali";
+  - "os botoes de criar devem ter nome padronizado. ou vai ser só "+ criar", ou "+ novo xxx" [...] eu apostaria em "+ novo xxx"";
+  - "em nenhuma TABELA deve ter a informaçao de usos em 30 dias. isso deve ser deletado de todas as TABELAS em que foi colocado".
+- **Prints:** `evidencias/proposta-83` (Execuções), `proposta-84` (Regras e consumo), `proposta-85` (tabela de skills) e `proposta-86` (botão Novo agente).
+- **O que mudou:**
+  - Execuções: os 3 cartões (Erros, Aguardando confirmação, Créditos) dividem a largura toda, sem a sobra à direita;
+  - Políticas: a sub-aba Consumo virou **Regras e consumo**, com as regras das ações (confirmação obrigatória e domínios de e-mail) em cima e o limite de créditos embaixo; a sub-aba Ferramentas ficou só com a lista de ferramentas liberadas;
+  - botões de criar no padrão "+ Novo xxx": "Criar Novo Agente" virou "Novo agente", e o título do modal e do cadastro do agente novo também. Nova skill, Novo manual e Novo plugin já seguiam o padrão. O botão que confirma dentro do formulário continua com o verbo ("Criar agente", "Criar skill");
+  - a coluna "Usos em 30 dias" saiu da tabela de Skills e da de Manuais de revisão, as 2 tabelas que a tinham.
+- **Fica como está:** as colunas Conversas e Créditos da tabela de agentes (visão completa); elas não dizem 30 dias.
+- **CSS próprio:** nenhum.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

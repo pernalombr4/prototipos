@@ -70,7 +70,7 @@ export const es: Textos = {
   /* ─────────────── Central ─────────────── */
   central: {
     titulo: 'Central de Agentes IA',
-    criar: 'Crear nuevo agente',
+    criar: 'Nuevo agente',
     buscar: 'Buscar agentes...',
     origem: 'Origen',
     filtros: { todos: 'Todos', sistema: 'Sistema', workspace: 'Workspace', meus: 'Míos' },
@@ -134,7 +134,7 @@ export const es: Textos = {
 
   /* ─────────────── Crear agente ─────────────── */
   criar: {
-    titulo: 'Crear agente',
+    titulo: 'Nuevo agente',
     subtitulo: 'Elija por dónde comenzar. Todo se puede ajustar después.',
     descrever: 'Describir el agente',
     descreverAjuda: 'Explique en pocas frases lo que hace el agente. El BENI completa el registro y usted lo revisa antes de guardar.',
@@ -165,7 +165,7 @@ export const es: Textos = {
 
   /* ─────────────── Editor del agente ─────────────── */
   editor: {
-    novo: 'Crear agente',
+    novo: 'Nuevo agente',
     salvarAlteracoes: 'Guardar cambios',
     abas: {
       essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Conocimiento',
@@ -654,7 +654,7 @@ export const es: Textos = {
   /* ─────────────── Políticas ─────────────── */
   politicas: {
     titulo: 'Políticas',
-    abas: { modelos: 'Modelos', ferramentas: 'Herramientas', consumo: 'Consumo' },
+    abas: { modelos: 'Modelos', ferramentas: 'Herramientas', consumo: 'Reglas y consumo' },
     hojeTem: 'Hoy tienen el permiso:',
     ferramentas: 'Herramientas habilitadas',
     ferramentasAjuda: 'Desmarcada aquí, la herramienta no se puede activar en ningún agente. De forma predeterminada, todas vienen liberadas, y todo agente nuevo empieza con las liberadas.',

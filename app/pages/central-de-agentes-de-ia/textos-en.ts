@@ -70,7 +70,7 @@ export const en: Textos = {
   /* ─────────────── Hub ─────────────── */
   central: {
     titulo: 'AI Agents Hub',
-    criar: 'Create New Agent',
+    criar: 'New agent',
     buscar: 'Search agents...',
     origem: 'Source',
     filtros: { todos: 'All', sistema: 'System', workspace: 'Workspace', meus: 'Mine' },
@@ -134,7 +134,7 @@ export const en: Textos = {
 
   /* ─────────────── Create agent ─────────────── */
   criar: {
-    titulo: 'Create agent',
+    titulo: 'New agent',
     subtitulo: 'Choose where to start. Everything can be adjusted later.',
     descrever: 'Describe the agent',
     descreverAjuda: 'Explain in a few sentences what the agent does. BENI fills in the setup and you review it before saving.',
@@ -165,7 +165,7 @@ export const en: Textos = {
 
   /* ─────────────── Agent editor ─────────────── */
   editor: {
-    novo: 'Create Agent',
+    novo: 'New agent',
     salvarAlteracoes: 'Save changes',
     abas: {
       essencial: 'Essentials', personalizacao: 'Customization', ferramentas: 'Tools', conhecimento: 'Knowledge',
@@ -654,7 +654,7 @@ export const en: Textos = {
   /* ─────────────── Policies ─────────────── */
   politicas: {
     titulo: 'Policies',
-    abas: { modelos: 'Models', ferramentas: 'Tools', consumo: 'Usage' },
+    abas: { modelos: 'Models', ferramentas: 'Tools', consumo: 'Rules and usage' },
     hojeTem: 'Currently have the permission:',
     ferramentas: 'Enabled tools',
     ferramentasAjuda: 'Unchecked here, the tool cannot be turned on in any agent. By default, all are allowed, and every new agent starts with the allowed ones.',

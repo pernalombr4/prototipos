@@ -10,8 +10,8 @@
  *
  * Montagem das tabelas da Central (rodada 6): barra da lista, EnTable com
  * caixa de seleção, Ações primeiro com o ⋮ vertical e a base que conta.
- * Colunas do plano: Nome, Quando usar, Origem, Usada por N agentes, Usos em 30
- * dias.
+ * Colunas do plano: Nome, Quando usar, Origem, Usada por N agentes. Usos em 30
+ * dias saiu de todas as tabelas (correção da redatora em 2026-12-02).
  *
  * Rodada 7 (pedido da redatora em 2026-12-01): filtro em cada coluna, como nas
  * tabelas de itens e de tarefas; o filtro de origem saiu da barra e foi para a
@@ -105,7 +105,6 @@ const colunas = computed<EnTableColumn[]>(() => {
     ...(mostra('plugins') ? [{ key: 'plugin', label: c.plugin }] : []),
     { key: 'criadaPor', label: c.criadaPor },
     { key: 'usadaPor', label: c.usadaPor },
-    { key: 'usos', label: c.usos },
   ]
 })
 /* Correção da redatora em 2026-12-01: Origem, Plugin e Criada por em 3 colunas, no lugar de 1 com tudo. */
@@ -137,11 +136,10 @@ const defs = computed<DefDeFiltro<Skill>[]>(() => {
       valor: k => k.origem === 'workspace' ? String(k.dono) : 'enspace',
     },
     { key: 'usadaPor', label: c.usadaPor, tipo: 'numero', valor: k => usadaPor(k).length },
-    { key: 'usos', label: c.usos, tipo: 'numero', valor: k => k.usos30d },
   )
   return l
 })
-const larguras = { acoes: 64, nome: 280, quando: 340, origem: 140, plugin: 210, criadaPor: 170, usadaPor: 120, usos: 120 }
+const larguras = { acoes: 64, nome: 280, quando: 340, origem: 140, plugin: 210, criadaPor: 170, usadaPor: 120 }
 const linhas = computed(() => filtradas.value as unknown as Record<string, unknown>[])
 const sk = (row: unknown) => row as Skill
 const selecionadas = ref<Record<string, unknown>[]>([])
@@ -437,9 +435,6 @@ function salvoManual(m: Manual) {
                 </template>
               </UPopover>
               <span v-else class="text-sm text-dimmed">{{ s.nenhumAgente }}</span>
-            </template>
-            <template #cell-usos="{ row }">
-              <span class="tabular-nums text-muted">{{ s.usos(sk(row).usos30d) }}</span>
             </template>
           </EnTable>
           <BaseDaTabela :t="t" :total="filtradas.length" />

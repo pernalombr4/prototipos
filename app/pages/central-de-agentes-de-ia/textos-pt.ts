@@ -76,7 +76,7 @@ export const pt = {
   /* ─────────────── Central ─────────────── */
   central: {
     titulo: 'Central de Agentes IA',
-    criar: 'Criar Novo Agente',
+    criar: 'Novo agente',
     buscar: 'Buscar agentes...',
     origem: 'Origem',
     filtros: { todos: 'Todos', sistema: 'Sistema', workspace: 'Workspace', meus: 'Meus' },
@@ -141,7 +141,7 @@ export const pt = {
 
   /* ─────────────── Criar agente ─────────────── */
   criar: {
-    titulo: 'Criar agente',
+    titulo: 'Novo agente',
     subtitulo: 'Escolha por onde começar. Tudo se ajusta depois.',
     descrever: 'Descrever o agente',
     descreverAjuda: 'Conte em poucas frases o que o agente faz. O BENI preenche o cadastro e você revisa antes de salvar.',
@@ -172,7 +172,7 @@ export const pt = {
 
   /* ─────────────── Editor do agente ─────────────── */
   editor: {
-    novo: 'Criar Agente',
+    novo: 'Novo agente',
     salvarAlteracoes: 'Salvar alterações',
     abas: {
       essencial: 'Essencial', personalizacao: 'Personalização', ferramentas: 'Ferramentas', conhecimento: 'Conhecimento',
@@ -661,7 +661,7 @@ export const pt = {
   /* ─────────────── Políticas ─────────────── */
   politicas: {
     titulo: 'Políticas',
-    abas: { modelos: 'Modelos', ferramentas: 'Ferramentas', consumo: 'Consumo' },
+    abas: { modelos: 'Modelos', ferramentas: 'Ferramentas', consumo: 'Regras e consumo' },
     hojeTem: 'Hoje têm a permissão:',
     ferramentas: 'Ferramentas liberadas',
     ferramentasAjuda: 'Desmarcada aqui, a ferramenta não pode ser ligada em nenhum agente. Por padrão, todas vêm liberadas, e todo agente novo começa com as liberadas.',

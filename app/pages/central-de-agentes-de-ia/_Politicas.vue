@@ -112,7 +112,7 @@ const subaba = ref<Subaba>('modelos')
 const subabas = computed(() => [
   { value: 'modelos', label: p.value.abas.modelos, icon: 'i-lucide-cpu', badge: { label: `${modelosLiberados.value.length}/${modelos.length}`, color: 'neutral' as const, variant: 'subtle' as const } },
   { value: 'ferramentas', label: p.value.abas.ferramentas, icon: 'i-lucide-wrench', badge: { label: `${ferramentasLiberadas.value.length}/${ferramentas.length}`, color: 'neutral' as const, variant: 'subtle' as const } },
-  { value: 'consumo', label: p.value.abas.consumo, icon: 'i-lucide-coins' },
+  { value: 'consumo', label: p.value.abas.consumo, icon: 'i-lucide-sliders-horizontal' },
 ])
 
 /* ───────────── Consumo ───────────── */
@@ -272,7 +272,10 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
             </template>
           </ArvoreDeSelecao>
         </div>
+      </section>
 
+      <!-- Regras e consumo: as regras das ações e o limite de créditos juntos (correção da redatora em 2026-12-02) -->
+      <section v-else key="consumo" class="mt-5 space-y-8">
         <div class="space-y-3">
           <div>
             <h2 class="text-sm font-semibold text-highlighted">{{ p.regras }}</h2>
@@ -287,21 +290,20 @@ const acaoDosCargos = computed(() => [{ label: p.value.abrirCargos, icon: 'i-luc
             </UFormField>
           </div>
         </div>
-      </section>
 
-      <!-- Consumo -->
-      <section v-else key="consumo" class="mt-5 space-y-3">
-        <div>
-          <h2 class="text-sm font-semibold text-highlighted">{{ p.consumo }}</h2>
-          <p class="mt-0.5 text-sm text-muted">{{ p.consumoAjuda }}</p>
-        </div>
-        <div class="rounded-lg border border-default">
-          <UFormField :label="p.limite" :description="p.limiteAjuda" orientation="horizontal" :ui="campoEmLinha">
-            <div class="flex items-center gap-2">
-              <UInputNumber v-model="limite" :placeholder="p.limitePlaceholder" :step="1000" :min="0" class="w-44" />
-              <span class="text-sm text-muted">{{ p.porMes }}</span>
-            </div>
-          </UFormField>
+        <div class="space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold text-highlighted">{{ p.consumo }}</h2>
+            <p class="mt-0.5 text-sm text-muted">{{ p.consumoAjuda }}</p>
+          </div>
+          <div class="rounded-lg border border-default">
+            <UFormField :label="p.limite" :description="p.limiteAjuda" orientation="horizontal" :ui="campoEmLinha">
+              <div class="flex items-center gap-2">
+                <UInputNumber v-model="limite" :placeholder="p.limitePlaceholder" :step="1000" :min="0" class="w-44" />
+                <span class="text-sm text-muted">{{ p.porMes }}</span>
+              </div>
+            </UFormField>
+          </div>
         </div>
       </section>
     </Transition>
