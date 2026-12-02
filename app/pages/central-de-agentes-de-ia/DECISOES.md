@@ -193,6 +193,17 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - não filtra a tabela: a tabela não tem coluna de modelo;
   - em tela menor que 1280 px, os painéis ficam 2 por linha.
 
+#### Estado vazio dos agentes só com as 2 portas (2026-12-02)
+
+- **Pedido (literal):** "ta ruim essa parte. extremamente apertada desnecessariamente. e nao sei se faz sentido mostrar os possíveis templates aí. acho que bastam os 2 botoes de criar com ia ou começar do zero".
+- **Prints:** `evidencias/proposta-76` (escuro) e `proposta-77` (claro), com o estado Vazio do andaime.
+- **O que mudou:**
+  - saíram os 3 cartões de modelo pronto; os modelos continuam dentro de "Descrever o agente";
+  - ficam "Descrever o agente" e "Começar do zero", em tamanho grande; o segundo em contorno neutro;
+  - o bloco ganhou altura (respiro em cima e embaixo) e o texto, largura maior: antes cabia em 24rem e quebrava a cada 4 palavras;
+  - o texto deixou de citar modelo pronto: "Descreva o que o agente deve fazer e o BENI monta a primeira versão, ou comece do zero."
+- **CSS próprio:** nenhum; só o `size` e o `ui` do `UEmpty`.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

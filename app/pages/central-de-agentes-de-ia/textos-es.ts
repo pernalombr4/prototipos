@@ -93,7 +93,7 @@ export const es: Textos = {
     sistemaSoLeitura: 'Agente del sistema. No se puede editar, pero se puede duplicar y partir de la copia.',
     vazio: {
       titulo: 'Aún no hay agentes del workspace',
-      texto: 'Comience con una plantilla lista o describa lo que debe hacer el agente.',
+      texto: 'Describa lo que debe hacer el agente y BENI arma la primera versión, o comience desde cero.',
     },
     nenhumResultado: 'Ningún agente coincide con la búsqueda.',
     limparBusca: 'Limpiar búsqueda',

@@ -99,7 +99,7 @@ export const pt = {
     sistemaSoLeitura: 'Agente do sistema. Não é editável; você pode duplicá-lo e editar a cópia.',
     vazio: {
       titulo: 'Nenhum agente do workspace ainda',
-      texto: 'Comece por um modelo pronto ou descreva o que o agente deve fazer.',
+      texto: 'Descreva o que o agente deve fazer e o BENI monta a primeira versão, ou comece do zero.',
     },
     nenhumResultado: 'Nenhum agente corresponde à busca.',
     limparBusca: 'Limpar busca',

@@ -93,7 +93,7 @@ export const en: Textos = {
     sistemaSoLeitura: 'System agent. It cannot be edited, but you can duplicate it and start from the copy.',
     vazio: {
       titulo: 'No workspace agents yet',
-      texto: 'Start from a ready-made template or describe what the agent should do.',
+      texto: 'Describe what the agent should do and BENI builds the first version, or start from scratch.',
     },
     nenhumResultado: 'No agent matches the search.',
     limparBusca: 'Clear search',

@@ -30,7 +30,7 @@ import BaseDaTabela from './_BaseDaTabela.vue'
 import SelecionadosDaLista from './_SelecionadosDaLista.vue'
 import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
 import DefinirDono from './_DefinirDono.vue'
-import { agentesDoSistema, EU, modelosDeAgente, pessoaPorId, type Agente } from './mocks'
+import { agentesDoSistema, EU, pessoaPorId, type Agente } from './mocks'
 import { iconeDoProvedor, modeloPorId } from './catalogo'
 import { formatarData, useAgentes, useEscopo, useTela, useVisaoDaCentral } from './estado'
 import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
@@ -266,13 +266,6 @@ function excluirLote() {
 
 const ligadas = (a: Agente) => Object.keys(a.ferramentas).length
 const confirmam = (a: Agente) => Object.values(a.ferramentas).filter(v => v === 'confirmar').length
-
-function usarModelo(id: string) {
-  tela.value.editando = null
-  tela.value.abaDoEditor = 'essencial'
-  tela.value.criarAberto = true
-  void id
-}
 </script>
 
 <template>
@@ -319,32 +312,19 @@ function usarModelo(id: string) {
       <UButton :label="t.central.limparFiltros" color="neutral" variant="ghost" size="xs" @click="limparFiltros" />
     </div>
 
-    <!-- Estado vazio: o workspace ainda não tem agente próprio -->
+    <!-- Estado vazio: o workspace ainda não tem agente próprio. Só as 2 portas de criação;
+         os modelos prontos ficam dentro de "Descrever o agente" (rodada 7, pedido da redatora). -->
     <UEmpty
       v-if="tela.dados === 'vazio' && filtro !== 'sistema'"
       icon="i-lucide-bot"
       :title="t.central.vazio.titulo"
       :description="t.central.vazio.texto"
       variant="outline"
-      class="mb-6"
-      :actions="[{ label: t.criar.descrever, icon: 'i-lucide-sparkles', onClick: () => { tela.criarAberto = true } }, { label: t.criar.doZero, icon: 'i-lucide-file-plus', color: 'neutral', variant: 'subtle', onClick: () => { tela.editando = null; tela.editorAberto = true } }]"
-    >
-      <template #footer>
-        <div class="mt-4 grid w-full max-w-3xl grid-cols-1 gap-2 text-left sm:grid-cols-3">
-          <button
-            v-for="mod in modelosDeAgente.slice(0, 3)"
-            :key="mod.id"
-            type="button"
-            class="rounded-lg border border-default p-3 text-left transition hover:-translate-y-0.5 hover:border-primary/50 hover:bg-elevated/60 focus-visible:outline-2 focus-visible:outline-primary"
-            @click="usarModelo(mod.id)"
-          >
-            <UIcon :name="mod.icone" class="mb-2 size-5 text-primary" />
-            <span class="block text-sm font-medium text-highlighted">{{ t.criar.modelos[mod.id]!.nome }}</span>
-            <span class="mt-0.5 block text-xs text-muted">{{ t.criar.modelos[mod.id]!.descricao }}</span>
-          </button>
-        </div>
-      </template>
-    </UEmpty>
+      size="lg"
+      class="mb-6 py-16 sm:py-20"
+      :ui="{ header: 'max-w-lg gap-3', actions: 'mt-2 gap-3' }"
+      :actions="[{ label: t.criar.descrever, icon: 'i-lucide-sparkles', size: 'lg', onClick: () => { tela.criarAberto = true } }, { label: t.criar.doZero, icon: 'i-lucide-file-plus', color: 'neutral', variant: 'outline', size: 'lg', onClick: () => { tela.editando = null; tela.editorAberto = true } }]"
+    />
 
     <p v-else-if="!visiveis.length && !sistemaVisiveis.length" class="py-16 text-center text-sm text-muted">
       {{ t.central.nenhumResultado }}
