@@ -14,10 +14,14 @@
  * perde a nota de baixo (o texto virou a ajuda da aba).
  *
  * Rodada 7 (correção da redatora em 2026-12-01): os números que estavam na aba
- * Agentes vieram para cá, os que servem a execuções: erros, aguardando
- * confirmação e créditos, no período escolhido. Erros e aguardando filtram a
- * coluna Estado. Agente, origem e estado saíram da barra e viraram filtro na
- * própria coluna, como nas tabelas de itens e de tarefas.
+ * Agentes vieram para cá, os que servem a execuções: erros e créditos, no
+ * período escolhido. Erros filtra a coluna Estado. Agente, origem e estado
+ * saíram da barra e viraram filtro na própria coluna, como nas tabelas de
+ * itens e de tarefas.
+ *
+ * Correção da redatora em 2026-12-02: sem "Aguardando confirmação" em lugar
+ * nenhum (cartão, estado, filtro, gráfico, passo do resumo). O produto não tem
+ * esse dado, e mostrar quem está devendo uma confirmação seria invasivo.
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
@@ -40,8 +44,8 @@ const idioma = useIdioma()
 const ex = computed(() => props.t.execucoes)
 
 const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' }
-const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
-const corDoResultado: Record<ResultadoDaAcao, 'success' | 'warning' | 'neutral' | 'error'> = { feita: 'neutral', confirmada: 'success', cancelada: 'neutral', pendente: 'warning', erro: 'error' }
+const corDoEstado: Record<EstadoDaExecucao, 'success' | 'neutral' | 'error'> = { concluida: 'success', cancelada: 'neutral', erro: 'error' }
+const corDoResultado: Record<ResultadoDaAcao, 'success' | 'neutral' | 'error'> = { feita: 'neutral', confirmada: 'success', cancelada: 'neutral', erro: 'error' }
 
 /* ───────────── Filtros ───────────── */
 
@@ -57,7 +61,7 @@ const filtrosDaColuna = ref<ValoresDosFiltros>({
 })
 onMounted(() => { tela.value.filtroExecucoes = null; tela.value.filtroEstadoExecucoes = null })
 
-const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
+const ESTADOS: EstadoDaExecucao[] = ['concluida', 'cancelada', 'erro']
 const tipoDoResumo = (e: Execucao) => [e.acoes.length ? 'acoes' : 'respondeu', ...(confirmadas(e) ? ['confirmadas'] : [])]
 const defs = computed<DefDeFiltro<Execucao>[]>(() => {
   const c = ex.value.colunas
@@ -177,14 +181,14 @@ const passos = computed(() => (aberta.value?.acoes ?? []).map((a, i) => ({
   icon: a.resultado === 'erro' ? 'i-lucide-circle-x' : iconeDoEfeito[ferramentaPorSlug(a.ferramenta).efeito],
   title: props.t.ferramentas.nomes[a.ferramenta] ?? a.ferramenta,
   description: a.resumo,
-  ui: { indicator: a.resultado === 'erro' ? 'bg-error text-inverted' : a.resultado === 'pendente' ? 'bg-warning text-inverted' : 'bg-elevated text-muted ring ring-default' },
+  ui: { indicator: a.resultado === 'erro' ? 'bg-error text-inverted' : 'bg-elevated text-muted ring ring-default' },
 })))
 
 function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
   if (!quem) return ''
   const d = ex.value.detalhe
   const nome = pessoaPorId(quem).nome
-  return r === 'confirmada' ? d.confirmadaPor(nome) : r === 'cancelada' ? d.canceladaPor(nome) : r === 'pendente' ? d.aguardando(nome) : ''
+  return r === 'confirmada' ? d.confirmadaPor(nome) : r === 'cancelada' ? d.canceladaPor(nome) : ''
 }
 </script>
 

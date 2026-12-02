@@ -294,8 +294,6 @@ const diasAte = (inicio: string) => (ULTIMA_EXECUCAO.getTime() - new Date(`${ini
 
 /** Execuções com erro nos últimos 7 dias, da mais recente para a mais antiga. */
 export const errosRecentes = () => execucoes.filter(e => e.estado === 'erro' && diasAte(e.inicio) <= 7).sort((a, b) => b.inicio.localeCompare(a.inicio))
-/** Execuções paradas numa ação que pede a confirmação de alguém. */
-export const confirmacoesPendentes = () => execucoes.filter(e => e.estado === 'aguardando' && e.acoes.some(a => a.resultado === 'pendente')).sort((a, b) => b.inicio.localeCompare(a.inicio))
 
 /* ───────────── Números por agente, tirados das Execuções (rodada 7) ───────────── */
 

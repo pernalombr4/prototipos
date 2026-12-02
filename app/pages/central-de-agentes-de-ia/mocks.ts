@@ -489,14 +489,19 @@ export const manuais: Manual[] = [
  * da redatora em 2026-12-01; o "Ver rastro" saiu na rodada 2).
  */
 export type OrigemDaExecucao = 'chat' | 'spaceflow'
-export type EstadoDaExecucao = 'concluida' | 'aguardando' | 'cancelada' | 'erro'
-export type ResultadoDaAcao = 'feita' | 'confirmada' | 'cancelada' | 'pendente' | 'erro'
+/*
+ * Sem "aguardando confirmação" (correção da redatora em 2026-12-02): o produto
+ * não tem como saber que uma conversa está parada à espera de alguém, e mostrar
+ * isso seria invasivo. A execução e a ação só têm estados que já aconteceram.
+ */
+export type EstadoDaExecucao = 'concluida' | 'cancelada' | 'erro'
+export type ResultadoDaAcao = 'feita' | 'confirmada' | 'cancelada' | 'erro'
 
 export interface AcaoDaExecucao {
   ferramenta: string
   resumo: string
   resultado: ResultadoDaAcao
-  /** Quem confirmou, cancelou ou ainda vai confirmar. */
+  /** Quem confirmou ou cancelou. */
   quem?: number
   segundos: number
   creditos: number
@@ -525,15 +530,6 @@ const OPUS = 'anthropic/claude-opus-5.5'
 const FLASH = 'google/gemini-3.8-flash'
 
 export const execucoes: Execucao[] = [
-  /* Rodada 7: uma resposta parada à espera do analista, para a fila da Central. */
-  {
-    id: 4823, inicio: '2026-11-16 15:05', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 2, item: 'OFI-3320', modelo: SONNET, estado: 'aguardando', segundos: 39,
-    pedido: 'Ofício anexado. Monta a resposta e envia.',
-    acoes: [
-      { ferramenta: 'readFile', resumo: 'Oficio_3320_2026.pdf', resultado: 'feita', segundos: 3.2, creditos: 4 },
-      { ferramenta: 'sendEmail', resumo: 'envio da resposta do ofício 3320/2026 ao tribunal', resultado: 'pendente', quem: 2, segundos: 0, creditos: 0 },
-    ],
-  },
   {
     id: 4821, inicio: '2026-11-16 14:31', agente: 'respostas-a-oficios', versao: 7, origem: 'chat', pessoa: 3, item: 'OFI-3318', modelo: SONNET, estado: 'concluida', segundos: 48,
     pedido: 'Ofício anexado. Monta a resposta e manda para a vara.',
@@ -560,14 +556,6 @@ export const execucoes: Execucao[] = [
       { ferramenta: 'getWorkspaceMembers', resumo: 'Time de atendimento, 6 pessoas', resultado: 'feita', segundos: 0.5, creditos: 1 },
       { ferramenta: 'updateItem', resumo: 'Prioridade alta, responsável Thiago Moreira', resultado: 'feita', segundos: 0.9, creditos: 2 },
       { ferramenta: 'createTask', resumo: 'Desbloquear acesso do cliente', resultado: 'feita', segundos: 1.1, creditos: 2 },
-    ],
-  },
-  {
-    id: 4809, inicio: '2026-11-16 11:48', agente: 'triagem-de-chamados', versao: 3, origem: 'chat', pessoa: 2, modelo: FLASH, estado: 'aguardando', segundos: 12,
-    pedido: 'Triar os chamados de hoje',
-    acoes: [
-      { ferramenta: 'smartQueryItems', resumo: '7 chamados abertos hoje', resultado: 'feita', segundos: 1.4, creditos: 2 },
-      { ferramenta: 'createTask', resumo: '7 tarefas, 1 por chamado', resultado: 'pendente', quem: 2, segundos: 0, creditos: 0 },
     ],
   },
   {
@@ -656,7 +644,7 @@ function gerarHistorico(): Execucao[] {
       const s = r()
       const tipo = s < 0.45 ? 'triagem' : s < 0.8 ? 'oficios' : s < 0.92 ? 'processos' : 'contratos'
       const e = r()
-      const estado: EstadoDaExecucao = e < 0.84 ? 'concluida' : e < 0.91 ? 'cancelada' : e < 0.96 ? 'erro' : 'aguardando'
+      const estado: EstadoDaExecucao = e < 0.84 || e >= 0.96 ? 'concluida' : e < 0.91 ? 'cancelada' : 'erro'
       const hora = `${String(8 + Math.floor(r() * 10)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}`
       const data = `${dia.toISOString().slice(0, 10)} ${hora}`
       id -= 1
@@ -687,7 +675,7 @@ function gerarDosOutros(): Execucao[] {
       const dia = new Date(Date.UTC(2026, 10, 16 - Math.floor(r() * 27)))
       const hora = `${String(8 + Math.floor(r() * 10)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}`
       const e = r()
-      const estado: EstadoDaExecucao = e < 0.85 ? 'concluida' : e < 0.92 ? 'cancelada' : e < 0.97 ? 'erro' : 'aguardando'
+      const estado: EstadoDaExecucao = e < 0.85 || e >= 0.97 ? 'concluida' : e < 0.92 ? 'cancelada' : 'erro'
       lista.push({ id: id++, inicio: `${dia.toISOString().slice(0, 10)} ${hora}`, agente: slug, versao: 1, origem: 'chat', pessoa: 1 + (k % 5), modelo: MODELOS_EXTRAS[i % MODELOS_EXTRAS.length]!, estado, segundos: Math.round(8 + r() * 30), pedido: `${nome}: pedido de exemplo.`, acoes: [{ ferramenta: 'smartQueryItems', resumo: 'Itens do pedido', resultado: estado === 'erro' ? 'erro' : 'feita', segundos: 1, creditos: 2 }] })
     }
   })

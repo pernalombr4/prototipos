@@ -288,6 +288,22 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - a seção se chama "Base de conhecimento" (EN "Knowledge base", ES "Base de conocimiento"). A aba Conhecimento da Central não mudou de nome, porque o pedido foi sobre a seção do cadastro;
   - quem chega por um atalho que aponta para uma seção ("Configurar ferramentas", "Usada por" de uma skill) entra em Recursos só com aquela seção aberta.
 
+#### Correção da redatora: fora o "Aguardando confirmação" (2026-12-02)
+
+- **Pedido (literal):** "saiba que é impossível termos o dado de conversas aguardando confirmaçao. e isso é até invasivo de se mostrar. corte isso do prototipo INTEIRO. de qualquer aba ou form que tiver isso"
+- **Prints:** `evidencias/proposta-96` (Execuções com 3 cartões: Execuções, Erros e Créditos) e `proposta-97` (Desempenho do agente com os mesmos 3 cartões).
+- **O que saiu:**
+  - o cartão "Aguardando confirmação" de Execuções e do Desempenho do agente; os cartões passam a 3, na largura toda;
+  - o estado "Aguardando confirmação" da execução: some da coluna Estado, do filtro da coluna, das cores do gráfico "Por agente" e da legenda;
+  - o resultado "Aguardando" da ação e a linha "Aguardando <pessoa> confirmar" no resumo da execução;
+  - as 2 execuções de exemplo paradas à espera de confirmação (ofício 3320 e triagem dos chamados de hoje). Nas execuções geradas, a faixa que caía em "aguardando" virou "concluída". Respostas a ofícios passa de 58 para 57 execuções, e Triagem de chamados, de 65 para 64;
+  - a função que listava as confirmações pendentes (não aparecia em tela desde a correção de 2026-12-01);
+  - "responde pelas pendências dele" no texto de Definir dono: fica "O dono edita o agente e recebe os avisos de erro."
+- **O que fica, porque não é esse dado:**
+  - "pede confirmação" como regra da ferramenta no cadastro do agente ("4 pedem confirmação"): é configuração, não o estado de uma conversa;
+  - o cartão de confirmação no chat da própria pessoa ("Aguardando sua confirmação") e o roteiro da aba Testar: é a pessoa vendo a ação na conversa dela, no momento de confirmar;
+  - "Confirmada por <pessoa>" e "Cancelada por <pessoa>" no resumo da execução: registram o que já aconteceu.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

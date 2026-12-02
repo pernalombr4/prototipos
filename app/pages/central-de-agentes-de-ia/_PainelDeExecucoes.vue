@@ -16,7 +16,7 @@
 import type { Textos } from './textos'
 import type { EstadoDaExecucao, Execucao } from './mocks'
 import { modeloPorId } from './catalogo'
-import { creditosDaExecucao, useAgentes, useEscopo } from './estado'
+import { creditosDaExecucao, useAgentes } from './estado'
 
 const props = defineProps<{
   t: Textos
@@ -30,14 +30,12 @@ const emit = defineEmits<{ estado: [EstadoDaExecucao], agente: [string] }>()
 
 const agentes = useAgentes()
 const idioma = useIdioma()
-const mostra = useEscopo()
 const ex = computed(() => props.t.execucoes)
 const fmt = (n: number) => n.toLocaleString(idioma.value)
 
-const ESTADOS: EstadoDaExecucao[] = ['concluida', 'aguardando', 'cancelada', 'erro']
+const ESTADOS: EstadoDaExecucao[] = ['concluida', 'cancelada', 'erro']
 const CORES_DO_ESTADO: Record<EstadoDaExecucao, string> = {
   concluida: 'var(--ui-success)',
-  aguardando: 'var(--ui-warning)',
   cancelada: 'var(--ui-text-dimmed)',
   erro: 'var(--ui-error)',
 }
@@ -46,16 +44,14 @@ const corDoAgente = (s: string) => agentes.value.find(a => a.slug === s)?.cor ??
 
 /* ───────────── Cartões ───────────── */
 
+/* Sem cartão "Aguardando confirmação" (correção da redatora em 2026-12-02): o dado não existe e seria invasivo. */
 const filtraveis = computed(() => {
   const n = ex.value.numeros
-  const base = props.numeros
   return [
-    { chave: 'erro' as const, rotulo: n.erros, ajuda: n.errosAjuda, valor: base.filter(x => x.estado === 'erro').length, icone: 'i-lucide-circle-x', cor: 'text-error', mostra: true },
-    { chave: 'aguardando' as const, rotulo: n.aguardando, ajuda: n.aguardandoAjuda, valor: base.filter(x => x.estado === 'aguardando').length, icone: 'i-lucide-shield-check', cor: 'text-warning', mostra: mostra('confirmacao') },
-  ].filter(x => x.mostra)
+    { chave: 'erro' as const, rotulo: n.erros, ajuda: n.errosAjuda, valor: props.numeros.filter(x => x.estado === 'erro').length, icone: 'i-lucide-circle-x', cor: 'text-error' },
+  ]
 })
 const creditos = computed(() => props.numeros.reduce((s, e) => s + creditosDaExecucao(e), 0))
-const colunasDosCartoes = computed(() => filtraveis.value.length === 2 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')
 
 /* ───────────── Gráficos ───────────── */
 
@@ -108,8 +104,8 @@ const legendaDosEstados = computed(() => ESTADOS.map(e => ({ key: e, label: ex.v
 
 <template>
   <div>
-    <!-- Cartões: total, erros e aguardando (filtram o Estado), créditos. Dividem a largura toda. -->
-    <div v-if="numeros.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-1 gap-3" :class="colunasDosCartoes">
+    <!-- Cartões: total, erros (filtra o Estado), créditos. Dividem a largura toda. -->
+    <div v-if="numeros.length" role="group" :aria-label="ex.rotuloNumeros" class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div class="rounded-lg border border-default bg-default p-3 animate-[entrada_300ms_ease-out_both]">
         <span class="flex items-center gap-1.5 text-xs font-medium text-muted"><UIcon name="i-lucide-activity" class="size-3.5 text-primary" />{{ ex.numeros.total }}</span>
         <span class="mt-1 block text-2xl font-semibold tabular-nums text-highlighted">{{ fmt(numeros.length) }}</span>

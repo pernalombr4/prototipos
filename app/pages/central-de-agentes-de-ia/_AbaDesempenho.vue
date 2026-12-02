@@ -27,7 +27,7 @@ const doPeriodo = computed(() => todas.value.filter(e => noPeriodo(e.inicio, per
 const ultimas = computed(() => doPeriodo.value.slice(0, 5))
 
 const iconeDaOrigem = { chat: 'i-lucide-message-square', spaceflow: 'i-lucide-workflow' } as const
-const corDoEstado: Record<EstadoDaExecucao, 'success' | 'warning' | 'neutral' | 'error'> = { concluida: 'success', aguardando: 'warning', cancelada: 'neutral', erro: 'error' }
+const corDoEstado: Record<EstadoDaExecucao, 'success' | 'neutral' | 'error'> = { concluida: 'success', cancelada: 'neutral', erro: 'error' }
 const quando = (iso: string) => new Date(iso.replace(' ', 'T')).toLocaleString(idioma.value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 const confirmadas = (e: Execucao) => e.acoes.filter(x => x.resultado === 'confirmada').length
 

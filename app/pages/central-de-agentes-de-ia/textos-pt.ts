@@ -132,7 +132,7 @@ export const pt = {
     },
     transferir: {
       titulo: (n: number) => n === 1 ? 'Definir o dono do agente' : `Definir o dono de ${n} agentes`,
-      texto: 'O dono edita o agente, responde pelas pendências dele e recebe os avisos de erro.',
+      texto: 'O dono edita o agente e recebe os avisos de erro.',
       rotulo: 'Novo dono',
       salvar: 'Salvar',
       feito: (nome: string) => `${nome} agora é o dono.`,
@@ -625,8 +625,6 @@ export const pt = {
       totalAjuda: 'Pedidos recebidos no período',
       erros: 'Erros',
       errosAjuda: 'Execuções que falharam no período',
-      aguardando: 'Aguardando confirmação',
-      aguardandoAjuda: 'Ações à espera de alguém no período',
       creditos: 'Créditos',
       creditosAjuda: 'Consumo das execuções no período',
     },
@@ -635,8 +633,8 @@ export const pt = {
     vazio: 'Nenhuma execução com estes filtros.',
     colunas: { acoes: 'Ações', inicio: 'Início', agente: 'Agente', origem: 'Origem', item: 'Item', resumo: 'Resumo', estado: 'Estado', duracao: 'Duração', creditos: 'Créditos' },
     origens: { chat: 'Chat', spaceflow: 'Spaceflow' } as Record<string, string>,
-    estados: { concluida: 'Concluída', aguardando: 'Aguardando confirmação', cancelada: 'Cancelada', erro: 'Erro' } as Record<string, string>,
-    resultados: { feita: 'Feita', confirmada: 'Confirmada', cancelada: 'Cancelada', pendente: 'Aguardando', erro: 'Erro' } as Record<string, string>,
+    estados: { concluida: 'Concluída', cancelada: 'Cancelada', erro: 'Erro' } as Record<string, string>,
+    resultados: { feita: 'Feita', confirmada: 'Confirmada', cancelada: 'Cancelada', erro: 'Erro' } as Record<string, string>,
     resumo: (acoes: number, confirmadas: number) => acoes
       ? `${acoes} ${plural(acoes, 'ação', 'ações')}${confirmadas ? `, ${confirmadas} ${plural(confirmadas, 'confirmada', 'confirmadas')}` : ''}`
       : 'Só respondeu',
@@ -655,7 +653,6 @@ export const pt = {
       semAcoes: 'O agente respondeu sem usar ferramentas.',
       confirmadaPor: (nome: string) => `Confirmada por ${nome}`,
       canceladaPor: (nome: string) => `Cancelada por ${nome}`,
-      aguardando: (nome: string) => `Aguardando ${nome} confirmar`,
       abrirItem: 'Abrir item',
       verVersao: (n: number) => `Ver a versão ${n}`,
       fechar: 'Fechar',

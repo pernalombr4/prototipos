@@ -125,7 +125,7 @@ export const es: Textos = {
     },
     transferir: {
       titulo: (n: number) => n === 1 ? 'Definir el responsable del agente' : `Definir el responsable de ${n} agentes`,
-      texto: 'El responsable edita el agente, atiende sus pendientes y recibe los avisos de error.',
+      texto: 'El responsable edita el agente y recibe los avisos de error.',
       rotulo: 'Nuevo responsable',
       salvar: 'Guardar',
       feito: (nome: string) => `${nome} ahora es el responsable.`,
@@ -618,8 +618,6 @@ export const es: Textos = {
       totalAjuda: 'Solicitudes recibidas en el período',
       erros: 'Errores',
       errosAjuda: 'Ejecuciones que fallaron en el período',
-      aguardando: 'Esperando confirmación',
-      aguardandoAjuda: 'Acciones a la espera de alguien en el período',
       creditos: 'Créditos',
       creditosAjuda: 'Consumo de las ejecuciones en el período',
     },
@@ -628,8 +626,8 @@ export const es: Textos = {
     vazio: 'Ninguna ejecución con estos filtros.',
     colunas: { acoes: 'Acciones', inicio: 'Inicio', agente: 'Agente', origem: 'Origen', item: 'Ítem', resumo: 'Resumen', estado: 'Estado', duracao: 'Duración', creditos: 'Créditos' },
     origens: { chat: 'Chat', spaceflow: 'Spaceflow' } as Record<string, string>,
-    estados: { concluida: 'Concluida', aguardando: 'Esperando confirmación', cancelada: 'Cancelada', erro: 'Error' } as Record<string, string>,
-    resultados: { feita: 'Hecha', confirmada: 'Confirmada', cancelada: 'Cancelada', pendente: 'Esperando', erro: 'Error' } as Record<string, string>,
+    estados: { concluida: 'Concluida', cancelada: 'Cancelada', erro: 'Error' } as Record<string, string>,
+    resultados: { feita: 'Hecha', confirmada: 'Confirmada', cancelada: 'Cancelada', erro: 'Error' } as Record<string, string>,
     resumo: (acoes: number, confirmadas: number) => acoes
       ? `${acoes} ${plural(acoes, 'acción', 'acciones')}${confirmadas ? `, ${confirmadas} ${plural(confirmadas, 'confirmada', 'confirmadas')}` : ''}`
       : 'Solo respondió',
@@ -648,7 +646,6 @@ export const es: Textos = {
       semAcoes: 'El agente respondió sin usar herramientas.',
       confirmadaPor: (nome: string) => `Confirmada por ${nome}`,
       canceladaPor: (nome: string) => `Cancelada por ${nome}`,
-      aguardando: (nome: string) => `Esperando que ${nome} confirme`,
       abrirItem: 'Abrir ítem',
       verVersao: (n: number) => `Ver la versión ${n}`,
       fechar: 'Cerrar',
