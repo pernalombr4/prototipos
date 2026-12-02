@@ -611,8 +611,24 @@ export const en: Textos = {
 
   /* ─────────────── Runs ─────────────── */
   execucoes: {
-    graficos: { porDiaAjudaDoAgente: 'In the selected period.', porFerramenta: 'Most used tools', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'tool', 'tools')}, from most to least used. The number is the total of uses.`, porDia: 'Runs per day', porDiaAjuda: 'In the period and filters of the table.', porAgente: 'By agent', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agent', 'agents')}, from most to least runs. Select one to filter the table.`, porModelo: 'By model', porModeloAjuda: (n: number) => `Credits of ${n} ${plural(n, 'model', 'models')}, from highest to lowest consumption.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'run', 'runs')}`, serie: 'Runs', outros: (n: number) => `+${n} others` },
+    graficos: { porDiaAjudaDoAgente: 'In the selected period.', porFerramenta: 'Most used tools', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'tool', 'tools')}, from most to least used. The number is the total of uses.`, porDia: 'Runs per day', porDiaAjuda: 'In the period and filters of the dashboard.', porAgente: 'By agent', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agent', 'agents')}, from most to least runs. Select one to see its runs.`, porModelo: 'By model', porModeloAjuda: (n: number) => `Credits of ${n} ${plural(n, 'model', 'models')}, from highest to lowest consumption.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'run', 'runs')}`, serie: 'Runs', outros: (n: number) => `+${n} others` },
     rotuloNumeros: 'Runs summary',
+    intervalo: (de: string, ate: string) => `${de} to ${ate}`,
+    todas: 'All runs',
+    filtros: {
+      rotulo: 'Dashboard filters',
+      botao: 'Filter',
+      limpar: 'Clear filters',
+      remover: (nome: string) => `Remove the ${nome} filter`,
+      mais: (n: number) => `+${n}`,
+      dimensoes: { agente: 'Agent', origem: 'Source', modelo: 'Model', estado: 'Status' },
+    },
+    detalheDoNumero: {
+      total: (n: number) => `${num(n)} ${plural(n, 'run', 'runs')}`,
+      ordemCreditos: 'From most to least credits used',
+      ordemDuracao: 'From longest to shortest',
+      comFerramenta: 'Runs that used the tool',
+    },
     numeros: {
       total: 'Runs',
       totalAjuda: 'Requests received in the period',
@@ -620,6 +636,9 @@ export const en: Textos = {
       errosAjuda: 'Runs that failed in the period',
       creditos: 'Credits',
       creditosAjuda: 'Usage of the runs in the period',
+      errosDoTotal: (pct: number) => `${pct}% of the runs in the period`,
+      duracao: 'Average duration',
+      duracaoAjuda: 'Per run, in the period',
     },
     titulo: 'Agent runs',
     filtroResumo: { respondeu: 'Only replied', acoes: 'Used tools', confirmadas: 'With a confirmed action' },

@@ -14,27 +14,33 @@
  * perde a nota de baixo (o texto virou a ajuda da aba).
  *
  * Rodada 7 (correção da redatora em 2026-12-01): os números que estavam na aba
- * Agentes vieram para cá, os que servem a execuções: erros e créditos, no
- * período escolhido. Erros filtra a coluna Estado. Agente, origem e estado
+ * Agentes vieram para cá, os que servem a execuções. Agente, origem e estado
  * saíram da barra e viraram filtro na própria coluna, como nas tabelas de
  * itens e de tarefas.
  *
  * Correção da redatora em 2026-12-02: sem "Aguardando confirmação" em lugar
  * nenhum (cartão, estado, filtro, gráfico, passo do resumo). O produto não tem
  * esse dado, e mostrar quem está devendo uma confirmação seria invasivo.
+ *
+ * Correção da redatora em 2026-12-02 (2ª): o topo segue o Painel de tarefas do
+ * develop. Na barra, o "Filtro" com etiquetas (agente, origem, modelo, estado)
+ * e o seletor de período do SDK; os 2 valem para os cartões, os gráficos e a
+ * tabela. Cartão e gráfico não filtram mais a tabela: abrem a lista lateral
+ * (_PainelDeExecucoes.vue). A busca e os filtros de coluna ficam na tabela e
+ * valem só para ela.
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
 import BaseDaTabela from './_BaseDaTabela.vue'
-import PeriodoDaLista from './_PeriodoDaLista.vue'
 import AvatarDoAgente from './_AvatarDoAgente.vue'
 import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import FiltrosDoPainel from './_FiltrosDoPainel.vue'
 import PainelDeExecucoes from './_PainelDeExecucoes.vue'
 import { aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 import { execucoes, pessoaPorId, type EstadoDaExecucao, type Execucao, type OrigemDaExecucao, type ResultadoDaAcao } from './mocks'
 import { ferramentaPorSlug, iconeDoEfeito, modeloPorId } from './catalogo'
-import { creditosDaExecucao, noPeriodo, useAgentes, useTela, type Periodo } from './estado'
+import { creditosDaExecucao, dimensoesDasExecucoes, filtrarPeloPainel, noPeriodoDoPainel, PERIODO_DO_PAINEL, textoDoPeriodo, useAgentes, useTela, type PeriodoDoPainel } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 const agentes = useAgentes()
@@ -47,19 +53,24 @@ const iconeDaOrigem: Record<OrigemDaExecucao, string> = { chat: 'i-lucide-messag
 const corDoEstado: Record<EstadoDaExecucao, 'success' | 'neutral' | 'error'> = { concluida: 'success', cancelada: 'neutral', erro: 'error' }
 const corDoResultado: Record<ResultadoDaAcao, 'success' | 'neutral' | 'error'> = { feita: 'neutral', confirmada: 'success', cancelada: 'neutral', erro: 'error' }
 
-/* ───────────── Filtros ───────────── */
+/* ───────────── Período e filtros do painel (valem para tudo) ───────────── */
+
+const periodo = ref<PeriodoDoPainel>(PERIODO_DO_PAINEL)
+/* Quem chega pelo "Ver execuções" de um agente já entra com o filtro Agente. */
+const filtrosDoPainel = ref<Record<string, string[]>>(tela.value.filtroExecucoes ? { agente: [tela.value.filtroExecucoes] } : {})
+onMounted(() => { tela.value.filtroExecucoes = null })
+
+const doPeriodo = computed(() => (tela.value.dados === 'vazio' ? [] : execucoes).filter(x => noPeriodoDoPainel(x.inicio, periodo.value)))
+const dimensoes = computed(() => dimensoesDasExecucoes(doPeriodo.value, props.t, agentes.value))
+const doPainel = computed(() => filtrarPeloPainel(doPeriodo.value, filtrosDoPainel.value))
+const textoDoIntervalo = computed(() => textoDoPeriodo(periodo.value, idioma.value, ex.value.intervalo))
+
+/* ───────────── Busca e filtros da tabela (valem só para ela) ───────────── */
 
 const busca = ref('')
-const periodo = ref<Periodo>('todo')
 const pagina = ref(1)
 const porPagina = ref(25)
-/* Quem chega pelo "Ver execuções" de um agente já entra com a coluna Agente filtrada. */
-/* Quem chega por um cartão do Desempenho entra também com a coluna Estado filtrada. */
-const filtrosDaColuna = ref<ValoresDosFiltros>({
-  ...(tela.value.filtroExecucoes ? { agente: { opcoes: [tela.value.filtroExecucoes] } } : {}),
-  ...(tela.value.filtroEstadoExecucoes ? { estado: { opcoes: [tela.value.filtroEstadoExecucoes] } } : {}),
-})
-onMounted(() => { tela.value.filtroExecucoes = null; tela.value.filtroEstadoExecucoes = null })
+const filtrosDaColuna = ref<ValoresDosFiltros>({})
 
 const ESTADOS: EstadoDaExecucao[] = ['concluida', 'cancelada', 'erro']
 const tipoDoResumo = (e: Execucao) => [e.acoes.length ? 'acoes' : 'respondeu', ...(confirmadas(e) ? ['confirmadas'] : [])]
@@ -78,33 +89,12 @@ const defs = computed<DefDeFiltro<Execucao>[]>(() => {
 })
 
 const normal = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-/* O período da barra vale para os números, os gráficos e a tabela. */
-const noPeriodoEscolhido = computed(() => (tela.value.dados === 'vazio' ? [] : execucoes).filter(x => noPeriodo(x.inicio, periodo.value)))
 const visiveis = computed(() => {
   const q = normal(busca.value.trim())
-  const lista = noPeriodoEscolhido.value.filter(x => !q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q))
+  const lista = doPainel.value.filter(x => !q || normal(`${x.id} ${nomeDoAgente(x.agente)} ${x.item ?? ''} ${x.pedido} ${quemOuFluxo(x)}`).includes(q))
   return aplicarFiltros(lista, defs.value, filtrosDaColuna.value)
 })
-watch([busca, periodo, filtrosDaColuna, porPagina], () => { pagina.value = 1 })
-
-/* ───────────── Cartões e gráficos filtram a tabela ───────────── */
-
-const estadoFiltrado = computed(() => filtrosDaColuna.value.estado?.opcoes ?? [])
-const soEsteEstado = (e: EstadoDaExecucao) => estadoFiltrado.value.length === 1 && estadoFiltrado.value[0] === e
-/* Selecionar um agente no gráfico filtra a coluna Agente da tabela; de novo, tira o filtro. */
-function filtrarAgente(slug: string) {
-  const copia = { ...filtrosDaColuna.value }
-  const atual = copia.agente?.opcoes ?? []
-  if (atual.length === 1 && atual[0] === slug) delete copia.agente
-  else copia.agente = { opcoes: [slug] }
-  filtrosDaColuna.value = copia
-}
-function alternarEstado(e: EstadoDaExecucao) {
-  const copia = { ...filtrosDaColuna.value }
-  if (soEsteEstado(e)) delete copia.estado
-  else copia.estado = { opcoes: [e] }
-  filtrosDaColuna.value = copia
-}
+watch([busca, periodo, filtrosDoPainel, filtrosDaColuna, porPagina], () => { pagina.value = 1 })
 const daPagina = computed(() => visiveis.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value))
 
 /* ───────────── Tabela ───────────── */
@@ -194,14 +184,12 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
 
 <template>
   <div>
+    <!-- PROPOSTA: a barra do Painel de tarefas. Filtro e período valem para os cartões, os gráficos e a tabela. -->
     <BarraDaLista :rotulo="ex.titulo">
-      <UInput v-model="busca" icon="i-lucide-search" :placeholder="ex.buscar" size="sm" variant="soft" class="w-48" :aria-label="ex.buscar" :ui="{ trailing: 'pe-1' }">
-        <template v-if="busca" #trailing>
-          <UButton icon="i-lucide-circle-x" color="neutral" variant="link" size="xs" :aria-label="t.central.limparBusca" @click="busca = ''" />
-        </template>
-      </UInput>
-      <PeriodoDaLista v-model="periodo" :t="t" />
+      <FiltrosDoPainel v-model="filtrosDoPainel" :t="t" :dimensoes="dimensoes" />
       <template #direita>
+        <span class="hidden text-xs text-muted sm:inline">{{ textoDoIntervalo }}</span>
+        <EnDashboardPeriodPicker v-model="periodo" size="sm" :locale="idioma" />
         <UTooltip :text="ex.exportar">
           <UButton icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="ex.exportar" @click="toast.add({ title: ex.exportar, icon: 'i-lucide-download' })" />
         </UTooltip>
@@ -209,14 +197,17 @@ function quemDaAcao(r: ResultadoDaAcao, quem?: number) {
     </BarraDaLista>
 
     <!-- PROPOSTA: os números e os gráficos, os mesmos do Desempenho de cada agente (_PainelDeExecucoes.vue). -->
-    <PainelDeExecucoes
-      :t="t"
-      :numeros="noPeriodoEscolhido"
-      :graficos="visiveis"
-      :estado-ativo="estadoFiltrado.length === 1 ? estadoFiltrado[0] as EstadoDaExecucao : null"
-      @estado="alternarEstado"
-      @agente="filtrarAgente"
-    />
+    <PainelDeExecucoes :t="t" :lista="doPainel" @abrir="id => (tela.execucaoAberta = id)" />
+
+    <!-- A tabela: a busca e os filtros de coluna valem só para ela. -->
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-sm font-semibold text-highlighted">{{ ex.todas }}</h3>
+      <UInput v-model="busca" icon="i-lucide-search" :placeholder="ex.buscar" size="sm" variant="soft" class="w-56" :aria-label="ex.buscar" :ui="{ trailing: 'pe-1' }">
+        <template v-if="busca" #trailing>
+          <UButton icon="i-lucide-circle-x" color="neutral" variant="link" size="xs" :aria-label="t.central.limparBusca" @click="busca = ''" />
+        </template>
+      </UInput>
+    </div>
 
     <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
       <EnTable

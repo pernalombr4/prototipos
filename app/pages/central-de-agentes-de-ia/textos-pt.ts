@@ -618,8 +618,24 @@ export const pt = {
 
   /* ─────────────── Execuções ─────────────── */
   execucoes: {
-    graficos: { porDiaAjudaDoAgente: 'No período escolhido.', porFerramenta: 'Ferramentas mais usadas', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'ferramenta', 'ferramentas')}, da mais usada à menos usada. O número é o total de usos.`, porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros da tabela.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para filtrar a tabela.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, do que mais consome ao que menos consome.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'execução', 'execuções')}`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
+    graficos: { porDiaAjudaDoAgente: 'No período escolhido.', porFerramenta: 'Ferramentas mais usadas', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'ferramenta', 'ferramentas')}, da mais usada à menos usada. O número é o total de usos.`, porDia: 'Execuções por dia', porDiaAjuda: 'No período e nos filtros do painel.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, do que mais roda ao que menos roda. Selecione um para ver as execuções dele.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, do que mais consome ao que menos consome.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'execução', 'execuções')}`, serie: 'Execuções', outros: (n: number) => `+${n} outros` },
     rotuloNumeros: 'Resumo das execuções',
+    intervalo: (de: string, ate: string) => `${de} a ${ate}`,
+    todas: 'Todas as execuções',
+    filtros: {
+      rotulo: 'Filtros do painel',
+      botao: 'Filtro',
+      limpar: 'Limpar filtros',
+      remover: (nome: string) => `Remover o filtro ${nome}`,
+      mais: (n: number) => `+${n}`,
+      dimensoes: { agente: 'Agente', origem: 'Origem', modelo: 'Modelo', estado: 'Estado' },
+    },
+    detalheDoNumero: {
+      total: (n: number) => `${num(n)} ${plural(n, 'execução', 'execuções')}`,
+      ordemCreditos: 'Da que mais consumiu à que menos consumiu',
+      ordemDuracao: 'Da mais longa à mais curta',
+      comFerramenta: 'Execuções que usaram a ferramenta',
+    },
     numeros: {
       total: 'Execuções',
       totalAjuda: 'Pedidos recebidos no período',
@@ -627,6 +643,9 @@ export const pt = {
       errosAjuda: 'Execuções que falharam no período',
       creditos: 'Créditos',
       creditosAjuda: 'Consumo das execuções no período',
+      errosDoTotal: (pct: number) => `${pct}% das execuções do período`,
+      duracao: 'Duração média',
+      duracaoAjuda: 'Por execução, no período',
     },
     titulo: 'Execuções dos agentes',
     filtroResumo: { respondeu: 'Só respondeu', acoes: 'Usou ferramentas', confirmadas: 'Com ação confirmada' },

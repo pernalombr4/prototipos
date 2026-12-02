@@ -5,7 +5,7 @@
  * dado sem passar tudo por props: a lista de agentes, os manuais de
  * revisão, os arquivos, as políticas e o que está aberto na tela.
  */
-import { agentes as agentesIniciais, arquivos as arquivosIniciais, execucoes, manuais as manuaisIniciais, type Agente, type EstadoDaExecucao, type Execucao, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
+import { agentes as agentesIniciais, arquivos as arquivosIniciais, execucoes, manuais as manuaisIniciais, type Agente, type Execucao, type ArquivoDeReferencia, type Manual, type Severidade } from './mocks'
 import { ferramentas as catalogoDeFerramentas, modeloPorId, modelos, pedeConfirmacaoPorPadrao } from './catalogo'
 import { conectoresIniciais, pluginsIniciais, skillDoManual, skillsDosAgentes, skillsIniciais, type Conector, type Plugin, type Skill } from './plugins'
 
@@ -209,10 +209,8 @@ export function useTela() {
     versaoEmFoco: null as number | null,
     /** A execução com o resumo aberto. */
     execucaoAberta: null as number | null,
-    /** Agente que as Execuções abrem já filtrado (vindo do Desempenho). */
+    /** Agente que as Execuções abrem já no filtro Agente do painel (vindo do Desempenho). */
     filtroExecucoes: null as string | null,
-    /** Estado que as Execuções abrem já filtrado (vindo de um cartão do Desempenho). */
-    filtroEstadoExecucoes: null as EstadoDaExecucao | null,
     chatAberto: false,
     chatAgente: 'respostas-a-oficios',
     cenario: 'confirmacao' as CenarioDoChat,
@@ -284,6 +282,69 @@ export function noPeriodo(data: string, p: Periodo) {
   if (p === 'todo') return true
   const d = new Date(data.replace(' ', 'T'))
   return (HOJE.getTime() - d.getTime()) / 86_400_000 <= DIAS[p]
+}
+
+/*
+ * Período dos painéis de Execuções e do Desempenho (rodada 7, 2026-12-02): o
+ * mesmo seletor do Painel de tarefas do develop (`EnDashboardPeriodPicker` do
+ * SDK, com os valores '7d', '30d', '90d', 'month', 'quarter', 'year' ou um
+ * intervalo do calendário). A janela é contada a partir do "hoje" do protótipo.
+ * O padrão é 90 dias, para o mock de execuções (19/10 a 16/11) caber inteiro.
+ */
+export type PeriodoDoPainel = '7d' | '30d' | '90d' | 'month' | 'quarter' | 'year' | { from: Date, to: Date }
+export const PERIODO_DO_PAINEL: PeriodoDoPainel = '90d'
+export function janelaDoPeriodo(p: PeriodoDoPainel) {
+  const fim = new Date(HOJE)
+  fim.setHours(23, 59, 59, 999)
+  if (typeof p === 'object') {
+    const [a, b] = p.from <= p.to ? [p.from, p.to] : [p.to, p.from]
+    const de = new Date(a); de.setHours(0, 0, 0, 0)
+    const ate = new Date(b); ate.setHours(23, 59, 59, 999)
+    return { de, ate }
+  }
+  const de = new Date(HOJE)
+  de.setHours(0, 0, 0, 0)
+  if (p === '7d' || p === '30d' || p === '90d') de.setDate(de.getDate() - (Number.parseInt(p) - 1))
+  else if (p === 'month') de.setDate(1)
+  else if (p === 'quarter') { de.setMonth(Math.floor(de.getMonth() / 3) * 3); de.setDate(1) }
+  else { de.setMonth(0); de.setDate(1) }
+  return { de, ate: fim }
+}
+export function noPeriodoDoPainel(inicio: string, p: PeriodoDoPainel) {
+  const { de, ate } = janelaDoPeriodo(p)
+  const d = new Date(inicio.replace(' ', 'T'))
+  return d >= de && d <= ate
+}
+/** "02 de set. a 01 de dez.", como o subtítulo do Painel de tarefas. */
+export function textoDoPeriodo(p: PeriodoDoPainel, locale: string, entre: (de: string, ate: string) => string) {
+  const { de, ate } = janelaDoPeriodo(p)
+  const f = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' })
+  return entre(f.format(de).replace('.', ''), f.format(ate).replace('.', ''))
+}
+
+/*
+ * As dimensões do "Filtro" do painel de Execuções, com a contagem de cada
+ * valor no período (como os valores do filtro do Painel de tarefas). `sem`
+ * tira uma dimensão (o Agente, no Desempenho, onde o agente já é fixo).
+ */
+export function dimensoesDasExecucoes(lista: Execucao[], t: import('./textos').Textos, todos: Agente[], sem: string[] = []) {
+  const ex = t.execucoes
+  const contar = (chave: (e: Execucao) => string, rotulo: (v: string) => string) => {
+    const conta = new Map<string, number>()
+    lista.forEach(e => conta.set(chave(e), (conta.get(chave(e)) ?? 0) + 1))
+    return [...conta.entries()].map(([valor, n]) => ({ valor, rotulo: rotulo(valor), n })).sort((a, b) => b.n - a.n)
+  }
+  return [
+    { key: 'agente', rotulo: ex.filtros.dimensoes.agente, valores: contar(e => e.agente, v => todos.find(a => a.slug === v)?.name ?? v) },
+    { key: 'origem', rotulo: ex.filtros.dimensoes.origem, valores: contar(e => e.origem, v => ex.origens[v] ?? v) },
+    { key: 'modelo', rotulo: ex.filtros.dimensoes.modelo, valores: contar(e => e.modelo, v => modeloPorId(v)?.name ?? v) },
+    { key: 'estado', rotulo: ex.filtros.dimensoes.estado, valores: contar(e => e.estado, v => ex.estados[v] ?? v) },
+  ].filter(d => !sem.includes(d.key))
+}
+const VALOR_DA_DIMENSAO: Record<string, (e: Execucao) => string> = { agente: e => e.agente, origem: e => e.origem, modelo: e => e.modelo, estado: e => e.estado }
+export function filtrarPeloPainel(lista: Execucao[], filtros: Record<string, string[]>) {
+  const ativos = Object.entries(filtros).filter(([, v]) => v.length)
+  return ativos.length ? lista.filter(e => ativos.every(([k, v]) => v.includes(VALOR_DA_DIMENSAO[k]!(e)))) : lista
 }
 
 /* ───────────── Central: números e fila (rodada 7) ───────────── */

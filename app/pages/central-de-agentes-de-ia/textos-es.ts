@@ -611,8 +611,24 @@ export const es: Textos = {
 
   /* ─────────────── Ejecuciones ─────────────── */
   execucoes: {
-    graficos: { porDiaAjudaDoAgente: 'En el período elegido.', porFerramenta: 'Herramientas más usadas', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'herramienta', 'herramientas')}, de la más usada a la menos usada. El número es el total de usos.`, porDia: 'Ejecuciones por día', porDiaAjuda: 'En el período y los filtros de la tabla.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, del que más se ejecuta al que menos. Seleccione uno para filtrar la tabla.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, del que más consume al que menos consume.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'ejecución', 'ejecuciones')}`, serie: 'Ejecuciones', outros: (n: number) => `+${n} otros` },
+    graficos: { porDiaAjudaDoAgente: 'En el período elegido.', porFerramenta: 'Herramientas más usadas', porFerramentaAjuda: (n: number) => `${n} ${plural(n, 'herramienta', 'herramientas')}, de la más usada a la menos usada. El número es el total de usos.`, porDia: 'Ejecuciones por día', porDiaAjuda: 'En el período y los filtros del panel.', porAgente: 'Por agente', porAgenteAjuda: (n: number) => `${n} ${plural(n, 'agente', 'agentes')}, del que más se ejecuta al que menos. Seleccione uno para ver sus ejecuciones.`, porModelo: 'Por modelo', porModeloAjuda: (n: number) => `Créditos de ${n} ${plural(n, 'modelo', 'modelos')}, del que más consume al que menos consume.`, execucoesDoModelo: (n: number) => `${n} ${plural(n, 'ejecución', 'ejecuciones')}`, serie: 'Ejecuciones', outros: (n: number) => `+${n} otros` },
     rotuloNumeros: 'Resumen de las ejecuciones',
+    intervalo: (de: string, ate: string) => `${de} a ${ate}`,
+    todas: 'Todas las ejecuciones',
+    filtros: {
+      rotulo: 'Filtros del panel',
+      botao: 'Filtro',
+      limpar: 'Limpiar filtros',
+      remover: (nome: string) => `Quitar el filtro ${nome}`,
+      mais: (n: number) => `+${n}`,
+      dimensoes: { agente: 'Agente', origem: 'Origen', modelo: 'Modelo', estado: 'Estado' },
+    },
+    detalheDoNumero: {
+      total: (n: number) => `${num(n)} ${plural(n, 'ejecución', 'ejecuciones')}`,
+      ordemCreditos: 'De la que más consumió a la que menos',
+      ordemDuracao: 'De la más larga a la más corta',
+      comFerramenta: 'Ejecuciones que usaron la herramienta',
+    },
     numeros: {
       total: 'Ejecuciones',
       totalAjuda: 'Solicitudes recibidas en el período',
@@ -620,6 +636,9 @@ export const es: Textos = {
       errosAjuda: 'Ejecuciones que fallaron en el período',
       creditos: 'Créditos',
       creditosAjuda: 'Consumo de las ejecuciones en el período',
+      errosDoTotal: (pct: number) => `${pct}% de las ejecuciones del período`,
+      duracao: 'Duración media',
+      duracaoAjuda: 'Por ejecución, en el período',
     },
     titulo: 'Ejecuciones de los agentes',
     filtroResumo: { respondeu: 'Solo respondió', acoes: 'Usó herramientas', confirmadas: 'Con acción confirmada' },

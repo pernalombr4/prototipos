@@ -304,6 +304,25 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - o cartão de confirmação no chat da própria pessoa ("Aguardando sua confirmação") e o roteiro da aba Testar: é a pessoa vendo a ação na conversa dela, no momento de confirmar;
   - "Confirmada por <pessoa>" e "Cancelada por <pessoa>" no resumo da execução: registram o que já aconteceu.
 
+#### Correção da redatora: Execuções no padrão do Painel de tarefas (2026-12-02)
+
+- **Pedido (literal):** "olhe a tela do dash de tarefas com /investigar-codigo veja o esqeuamd e filtros no front pro user. faça algo similar pra tela de execuçoes. nao como voce fez que clicando em erros filtra. veja tambem como o dash de tarefas se comporta com clique em cards/areas dos dashes. veja tambem em tela (develop) alem do codigo."
+- **Prints:** `evidencias/proposta-98` (Execuções com o filtro Agente, o período e os 4 cartões), `proposta-99` (lista lateral aberta pelo gráfico "Por agente") e `proposta-100` (Desempenho do agente com o mesmo painel).
+- **O que o Painel de tarefas faz** (código lido só para referência, e tela conferida em develop, workspace teste-ux, em 2026-12-02):
+  - a página usa o painel do SDK (`en-space@develop 980f6be08 src/pages/workspaces/[workspace]/tasks/dashboard.vue`, que monta `EnTasksDashboard` de `en-sdk@develop 696dc27 packages/ui/src/components/tasks/insights/EnTasksDashboard.vue`);
+  - topo: título, o intervalo por extenso ("03 de nov a 02 de dez") e o período em segmentos (Últimos 30 dias, Últimos 90 dias, Personalizado);
+  - barra de filtros (`TasksInsightsFilterBar.vue`, no mesmo pacote): o botão "Filtro" abre as dimensões; escolhida uma, os valores com a contagem, em caixas de marcar; cada filtro vira uma etiqueta "Dimensão: valor" com X; "Limpar filtros" tira todos. O filtro vale para todos os painéis;
+  - cartões: número com linha do tempo ou barra de progresso, no componente de cartão do SDK;
+  - clique: qualquer número, cartão ou item de gráfico abre uma lista lateral com o rótulo clicado no título, "N tarefas" embaixo e a tabela dos registros (`EnTasksDashboard.vue:17-23` e `:220-229`). Clicar numa linha abre a tarefa. Nada filtra a página.
+- **O que mudou em Execuções:**
+  - a barra do topo passa a ser a do Painel de tarefas: "Filtro" (Agente, Origem, Modelo, Estado) com etiquetas à esquerda; à direita, o intervalo por extenso, o período do SDK (`EnDashboardPeriodPicker`, 90 dias por padrão) e Exportar;
+  - os filtros e o período valem para os cartões, os gráficos e a tabela "Todas as execuções". A busca e o filtro de coluna continuam só na tabela;
+  - 4 cartões do SDK (`EnStatCard`): Execuções e Créditos com linha do tempo, Erros com barra do total, e Duração média (novo);
+  - clicar num cartão ou num item dos gráficos "Por agente", "Por modelo" e "Ferramentas mais usadas" abre a lista lateral daquele número, com a tabela das execuções; clicar numa linha abre o resumo da execução. Antes, Erros filtrava a coluna Estado da tabela: isso saiu;
+  - "Ver execuções" no cadastro do agente chega com a etiqueta "Agente: <nome>" já posta.
+- **O que mudou no Desempenho do agente:** o mesmo painel, com "Filtro" sem a dimensão Agente e o mesmo período. A lista lateral não tem a coluna Agente; a linha leva ao resumo, em Execuções.
+- **De passagem no develop:** no Painel de tarefas, clicar no centro do gráfico de rosca não abre nada; só a legenda abre a lista. Não foi copiado para cá.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".
