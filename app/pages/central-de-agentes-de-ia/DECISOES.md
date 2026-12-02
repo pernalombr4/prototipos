@@ -272,11 +272,21 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
 
 - **Decisões de forma:**
   - cada seção abre e fecha (`UAccordion`, várias abertas ao mesmo tempo) e mostra no cabeçalho o resumo do que tem dentro: "7 ligadas · 4 pedem confirmação", "2 documentos do agente · 4 do workspace", "2 ligadas", "58 execuções · 365 créditos", "7 versões". O título da aba antiga saiu de dentro da seção, porque o cabeçalho já o mostra;
-  - Recursos abre com Ferramentas aberta; Atividade, com Desempenho aberto;
+  - Recursos abre com tudo fechado (ver a correção abaixo); Atividade, com Desempenho aberto;
   - quem chega por um caminho que apontava para uma aba antiga entra na aba nova com a seção certa aberta e à vista: "Configurar ferramentas" do Essencial, o atalho "Skills do agente", o "Usada por" da lista de Skills e os agentes do detalhe do plugin, "Ver a versão N" das Execuções e os atalhos do andaime;
   - Recursos e Atividade usam a gaveta larga, como Ferramentas e Desempenho usavam;
   - de passagem: a ajuda dos cartões de Execuções quebra linha em vez de cortar, porque no Desempenho o cartão "Aguardando confirmação" é estreito.
 - **CSS próprio:** nenhum.
+
+#### Correção da redatora: Recursos fechado e Base de conhecimento por último (2026-12-02)
+
+- **Pedido (literal):** "quando o user abrir a aba de recursos deve vir tudo colapsado (ferramentas, conhecimento e skills) e a ordem deve ser: ferramentas skills base de conhecimento (este nome)"
+- **Print:** `evidencias/proposta-95` (Recursos com as 3 seções fechadas, na ordem nova).
+- **O que mudou:**
+  - a aba Recursos abre com as 3 seções fechadas, toda vez que a pessoa entra nela pela aba, mesmo que tenha aberto alguma seção antes;
+  - ordem: Ferramentas, Skills, Base de conhecimento;
+  - a seção se chama "Base de conhecimento" (EN "Knowledge base", ES "Base de conocimiento"). A aba Conhecimento da Central não mudou de nome, porque o pedido foi sobre a seção do cadastro;
+  - quem chega por um atalho que aponta para uma seção ("Configurar ferramentas", "Usada por" de uma skill) entra em Recursos só com aquela seção aberta.
 
 ## Rodada 6 · 2026-12-01
 

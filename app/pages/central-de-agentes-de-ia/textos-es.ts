@@ -168,7 +168,7 @@ export const es: Textos = {
     novo: 'Nuevo agente',
     salvarAlteracoes: 'Guardar cambios',
     abas: {
-      essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Conocimiento',
+      essencial: 'Esencial', personalizacao: 'Personalización', ferramentas: 'Herramientas', conhecimento: 'Base de conocimiento',
       skills: 'Skills', acesso: 'Acceso', testar: 'Probar', desempenho: 'Rendimiento', historico: 'Historial',
       recursos: 'Recursos', atividade: 'Actividad',
     } as Record<string, string>,

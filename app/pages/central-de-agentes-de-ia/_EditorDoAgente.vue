@@ -94,7 +94,8 @@ const itens = computed(() => ordem
 /* ───────────── Seções de Recursos e Atividade ───────────── */
 
 const arquivos = useArquivos()
-const abertasRecursos = ref<string[]>(['ferramentas'])
+/* Recursos abre com tudo fechado (pedido da redatora em 2026-12-02); o resumo de cada cabeçalho já mostra o que tem dentro. */
+const abertasRecursos = ref<string[]>([])
 const abertasAtividade = ref<string[]>(['desempenho'])
 const documentos = (a: typeof rascunho.value) => {
   const c = conhecimentoDoAgente(a, arquivos.value)
@@ -107,8 +108,8 @@ const secoesRecursos = computed<SecaoDaAba[]>(() => {
   const pedem = Object.values(a.ferramentas).filter(x => x === 'confirmar').length
   return [
     { value: 'ferramentas', label: props.t.editor.abas.ferramentas!, icon: 'i-lucide-wrench', resumo: !lig ? e.ferramentasNenhuma : mostra('confirmacao') ? e.ferramentasResumo(lig, pedem) : e.ferramentasLigadas(lig) },
-    { value: 'conhecimento', label: props.t.editor.abas.conhecimento!, icon: 'i-lucide-library', resumo: documentos(a) },
     { value: 'skills', label: props.t.editor.abas.skills!, icon: 'i-lucide-sparkles', resumo: props.t.editor.secoes.skills(a.skills.length) },
+    { value: 'conhecimento', label: props.t.editor.abas.conhecimento!, icon: 'i-lucide-library', resumo: documentos(a) },
   ]
 })
 const secoesAtividade = computed<SecaoDaAba[]>(() => {
@@ -120,9 +121,15 @@ const secoesAtividade = computed<SecaoDaAba[]>(() => {
 })
 /* Quem chega por uma seção (atalho, "Ver a versão N", "Usada por" de uma skill) entra com ela aberta e à vista. */
 watch(() => [tela.value.editorAberto, tela.value.abaDoEditor] as const, ([abertoAgora, destino]) => {
-  if (!abertoAgora || !(destino in ABA_DA_SECAO)) return
-  const lista = ABA_DA_SECAO[destino as SecaoDoEditor] === 'recursos' ? abertasRecursos : abertasAtividade
-  if (!lista.value.includes(destino)) lista.value = [...lista.value, destino]
+  if (!abertoAgora) return
+  /* Entrar em Recursos pela aba: tudo fechado, mesmo que a pessoa tenha aberto alguma seção antes. */
+  if (destino === 'recursos') { abertasRecursos.value = []; return }
+  if (!(destino in ABA_DA_SECAO)) return
+  const recursos = ABA_DA_SECAO[destino as SecaoDoEditor] === 'recursos'
+  const lista = recursos ? abertasRecursos : abertasAtividade
+  /* Em Recursos, o atalho abre só a seção de destino; as outras continuam fechadas. */
+  if (recursos) lista.value = [destino]
+  else if (!lista.value.includes(destino)) lista.value = [...lista.value, destino]
   if (destino !== 'ferramentas' && destino !== 'desempenho') setTimeout(() => document.getElementById(`secao-${destino}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
 }, { immediate: true })
 

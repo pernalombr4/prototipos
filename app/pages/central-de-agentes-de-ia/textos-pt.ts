@@ -175,7 +175,7 @@ export const pt = {
     novo: 'Novo agente',
     salvarAlteracoes: 'Salvar alterações',
     abas: {
-      essencial: 'Essencial', personalizacao: 'Personalização', ferramentas: 'Ferramentas', conhecimento: 'Conhecimento',
+      essencial: 'Essencial', personalizacao: 'Personalização', ferramentas: 'Ferramentas', conhecimento: 'Base de conhecimento',
       skills: 'Skills', acesso: 'Acesso', testar: 'Testar', desempenho: 'Desempenho', historico: 'Histórico',
       recursos: 'Recursos', atividade: 'Atividade',
     } as Record<string, string>,
