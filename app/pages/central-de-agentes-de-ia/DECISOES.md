@@ -204,6 +204,21 @@ Pela skill investigar-codigo, só na develop (back `c16ca25df`, front `6a2ec0735
   - o texto deixou de citar modelo pronto: "Descreva o que o agente deve fazer e o BENI monta a primeira versão, ou comece do zero."
 - **CSS próprio:** nenhum; só o `size` e o `ui` do `UEmpty`.
 
+#### Vazio é nada instalado: Instalados e Descobrir, como no Claude (2026-12-02)
+
+- **Pedido (literal):** "nas skills e plugins o estado vazio parece errado. a questao nao é nao ter criados no workspace ainda. é nao ter instalados tambem. quando o cara começa, ele começa do zero. mesmo os do enspace nao vem ja instalados. vem disponiveis ali, mas nao instalados. faz sentido? copie o comportamento dos plugins do claude nesse sentido. como o claude faz esse comportamento, faremos no nosso prototipo tambem (comportamento do vazio = nao instalado)".
+- **Referência:** no Claude, Customize > Plugins mostra o que está instalado; a aba Discover lista o catálogo oficial, e cada plugin entra com "Add". Nada vem instalado; o administrador da organização pode pôr plugins para instalar sozinhos ([Browse skills, connectors, and plugins in one directory](https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory), [Install plugins](https://claude.com/docs/cowork/guide/plugins), lidos em 2026-12-02).
+- **Prints:** `evidencias/proposta-78` (Skills sem nada instalado), `proposta-79` (Descobrir skills), `proposta-80` (Descobrir plugins), `proposta-81` (o plugin instalado do catálogo) e `proposta-82` (Conectores sem nada instalado, no escuro).
+- **O que mudou:**
+  - Skills, Manuais de revisão, Plugins e Conectores ganharam **Instalados** e **Descobrir**, com a contagem de cada um; a sub-aba abre em Instalados;
+  - Instalados mostra só o que o workspace usa; Descobrir mostra o que o ENSPACE oferece e ainda não está instalado, cada item com Instalar;
+  - a skill e o manual do ENSPACE se instalam sozinhos, sem o plugin; o cartão diz em que plugin eles também vêm. Instalada sozinha, a coluna Plugin mostra "Avulsa", e o ⋮ ganha Desinstalar;
+  - o conector instalado ganhou o ⋮ com Desinstalar;
+  - Instalados sem nada mostra o vazio com "Descobrir ..." como ação principal e criar (com o BENI ou à mão) ao lado; Descobrir sem nada diz que tudo do ENSPACE já está instalado.
+- **Estado Vazio do andaime:** agora é o workspace que acaba de começar: nenhuma skill, manual, plugin ou conector instalado, e nada criado no workspace. O catálogo do ENSPACE fica inteiro em Descobrir. Instalar no Vazio funciona; voltar ao Cheio devolve o estado de antes.
+- **No cadastro do agente (aba Skills):** a skill do ENSPACE instalada sozinha aparece no grupo ENSPACE, fora dos plugins.
+- **CSS próprio:** nenhum.
+
 ## Rodada 6 · 2026-12-01
 
 - **Pedido (literal):** "Sim, rodada 6", em resposta a "Começo a rodada 6, com versões do agente e Execuções?". Antes, sobre a proposta da pesquisa: "fora isso, valido".

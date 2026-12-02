@@ -37,6 +37,8 @@ export interface Skill {
   origem: OrigemDoPlugin
   /** O plugin que trouxe a skill; null = criada solta no workspace. */
   plugin: string | null
+  /** Skill do ENSPACE instalada sozinha, do catálogo, sem o plugin (pedido da redatora em 2026-12-02). */
+  instalada?: boolean
   status: 'active' | 'inactive'
   dono: number
   atualizadoEm: string
@@ -149,6 +151,7 @@ export const skillDoManual = (m: (typeof manuais)[number]): Skill => ({
   icone: m.icone,
   origem: m.sistema ? 'enspace' : 'workspace',
   plugin: m.sistema ? 'p-contratos' : (m.id === 'm1' ? 'p-casa' : null),
+  instalada: m.instalado,
   status: m.status,
   dono: m.sistema ? 0 : m.autor,
   atualizadoEm: m.atualizadoEm,

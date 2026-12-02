@@ -45,7 +45,11 @@ const grupos = computed<GrupoDaArvore[]>(() => {
   const porPlugin: GrupoDaArvore[] = plugins.value
     .filter(p => p.instalado)
     .map(p => ({ chave: p.id, rotulo: p.nome, icone: p.icone, itens: ativas.value.filter(k => k.plugin === p.id).map(item) }))
-  const soltas = ativas.value.filter(k => !k.plugin)
+  /* Fora de plugin instalado: as criadas no workspace e as do ENSPACE instaladas sozinhas, do catálogo. */
+  const semPlugin = (k: (typeof ativas.value)[number]) => !plugins.value.some(p => p.id === k.plugin && p.instalado)
+  const soltas = ativas.value.filter(k => semPlugin(k) && k.origem === 'workspace')
+  const avulsas = ativas.value.filter(k => semPlugin(k) && k.origem === 'enspace')
+  if (avulsas.length) porPlugin.push({ chave: 'avulsas', rotulo: s.value.origens.enspace!, icone: 'i-lucide-badge-check', itens: avulsas.map(item) })
   if (soltas.length) porPlugin.push({ chave: 'soltas', rotulo: s.value.origens.workspace!, icone: 'i-lucide-building-2', itens: soltas.map(item) })
   return ordenar(porPlugin.filter(g => g.itens.length))
 })

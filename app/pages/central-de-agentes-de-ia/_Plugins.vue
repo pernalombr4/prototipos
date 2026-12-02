@@ -20,6 +20,10 @@
  * Novo plugin abre 2 caminhos, como a Nova skill: montar à mão ou criar com o
  * BENI (_CriarPluginComBeni.vue, pedido da redatora em 2026-12-01).
  * Instalar de fora (servidor MCP com aprovação) é a rodada 8.
+ *
+ * Instalados e Descobrir (pedido da redatora em 2026-12-02, como os plugins do
+ * Claude): a sub-aba abre no que está instalado; o catálogo do ENSPACE fica em
+ * Descobrir. No estado Vazio, nada vem instalado (useVazioSemInstalacao).
  */
 import type { Textos } from './textos'
 import LogoDoConector from './_LogoDoConector.vue'
@@ -28,6 +32,7 @@ import BarraDaLista from './_BarraDaLista.vue'
 import DetalheDoPlugin from './_DetalheDoPlugin.vue'
 import CriarPluginComBeni from './_CriarPluginComBeni.vue'
 import Importar from './_Importar.vue'
+import InstaladosOuDescobrir from './_InstaladosOuDescobrir.vue'
 import { EU, pessoaPorId } from './mocks'
 import type { Conector, Plugin } from './plugins'
 import { espera, useAgentes, useConectores, useEscopo, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
@@ -54,14 +59,19 @@ const subabas = computed(() => [
 ])
 watch(() => tela.value.escopo, () => { if (!mostra('plugins') && (subaba.value === 'plugins' || subaba.value === 'conectores')) subaba.value = 'skills' })
 
-const vazio = computed(() => tela.value.dados === 'vazio')
+type Visao = 'instalados' | 'descobrir'
+const visaoPlugins = ref<Visao>('instalados')
+const visaoConectores = ref<Visao>('instalados')
+/* Ao entrar no estado Vazio, cada sub-aba volta para Instalados, que mostra o vazio. */
+watch(() => tela.value.dados, (d) => { if (d === 'vazio') { visaoPlugins.value = 'instalados'; visaoConectores.value = 'instalados' } })
 
 /* ───────────── Plugins ───────────── */
 
 const buscaPlugin = ref('')
+const nPlugins = computed(() => ({ instalados: plugins.value.filter(p => p.instalado).length, descobrir: plugins.value.filter(p => !p.instalado).length }))
 const pluginsFiltrados = computed(() => {
   const b = buscaPlugin.value.trim().toLowerCase()
-  return plugins.value.filter(p => !(vazio.value && p.origem === 'workspace') && (!b || `${p.nome} ${p.descricao}`.toLowerCase().includes(b)))
+  return plugins.value.filter(p => p.instalado === (visaoPlugins.value === 'instalados') && (!b || `${p.nome} ${p.descricao}`.toLowerCase().includes(b)))
 })
 const gruposDePlugins = computed(() => [
   { chave: 'enspace', titulo: pl.value.doEnspace, ajuda: pl.value.doEnspaceAjuda, lista: pluginsFiltrados.value.filter(p => p.origem === 'enspace') },
@@ -150,9 +160,10 @@ function criarPlugin() {
 /* ───────────── Conectores ───────────── */
 
 const buscaConector = ref('')
+const nConectores = computed(() => ({ instalados: conectores.value.filter(c => c.instalado).length, descobrir: conectores.value.filter(c => !c.instalado).length }))
 const conectoresFiltrados = computed(() => {
   const b = buscaConector.value.trim().toLowerCase()
-  return conectores.value.filter(c => !b || `${c.nome} ${c.descricao}`.toLowerCase().includes(b))
+  return conectores.value.filter(c => c.instalado === (visaoConectores.value === 'instalados') && (!b || `${c.nome} ${c.descricao}`.toLowerCase().includes(b)))
 })
 const gruposDeConectores = computed(() => (['assinatura', 'mensagens'] as const)
   .map(cat => ({ chave: cat, titulo: pl.value.categoriasDeConector[cat], lista: conectoresFiltrados.value.filter(c => c.categoria === cat) }))
@@ -164,6 +175,11 @@ async function instalarConector(c: Conector) {
   instalando.value = null
   toast.add({ title: pl.value.conectorInstalado(c.nome), description: pl.value.conectorInstaladoTexto, icon: 'i-lucide-plug-zap', color: 'success' })
 }
+function desinstalarConector(c: Conector) {
+  c.instalado = false
+  toast.add({ title: pl.value.conectorDesinstalado(c.nome), icon: 'i-lucide-unplug', color: 'neutral' })
+}
+const acoesDoConector = (c: Conector) => [[{ label: pl.value.desinstalarConector, icon: 'i-lucide-unplug', color: 'error' as const, onSelect: () => desinstalarConector(c) }]]
 const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.includes(c.id)).map(p => p.nome)
 </script>
 
@@ -192,6 +208,7 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
         <!-- Plugins -->
         <section v-else-if="subaba === 'plugins'" key="plugins">
           <BarraDaLista :rotulo="pl.subabas.plugins!">
+            <InstaladosOuDescobrir v-model="visaoPlugins" :t="t" :instalados="nPlugins.instalados" :descobrir="nPlugins.descobrir" />
             <UInput v-model="buscaPlugin" :placeholder="pl.buscarPlugin" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="pl.buscarPlugin" />
             <template #direita>
               <UDropdownMenu :items="novosPlugins" :content="{ align: 'end' }" :ui="{ content: 'w-80' }">
@@ -251,21 +268,29 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
               </div>
             </section>
 
-            <UEmpty
-              v-if="vazio"
-              icon="i-lucide-package-plus"
-              :title="pl.vazio.titulo"
-              :description="pl.vazio.texto"
-              variant="outline"
-              :actions="[{ label: pl.novoPluginMenu.comBeni, icon: 'i-lucide-sparkles', onClick: () => { comBeniAberto = true } }, { label: pl.novoPluginMenu.montar, icon: 'i-lucide-package-plus', color: 'neutral', variant: 'outline', onClick: abrirNovo }]"
-            />
-            <p v-if="!gruposDePlugins.length && !vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ pl.nenhumPlugin }}</p>
+            <template v-if="!gruposDePlugins.length">
+              <p v-if="buscaPlugin.trim()" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ pl.nenhumPlugin }}</p>
+              <!-- Nada instalado: o caminho é o catálogo, como no Claude -->
+              <UEmpty
+                v-else-if="visaoPlugins === 'instalados'"
+                icon="i-lucide-package"
+                :title="pl.vazio.titulo"
+                :description="pl.vazio.texto"
+                variant="outline"
+                size="lg"
+                class="py-14"
+                :ui="{ header: 'max-w-lg', actions: 'mt-2 gap-3' }"
+                :actions="[{ label: pl.descobrirPlugins, icon: 'i-lucide-compass', size: 'lg', onClick: () => { visaoPlugins = 'descobrir' } }, { label: pl.novoPluginMenu.comBeni, icon: 'i-lucide-sparkles', color: 'neutral', variant: 'outline', size: 'lg', onClick: () => { comBeniAberto = true } }]"
+              />
+              <p v-else class="flex items-center justify-center gap-1.5 rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted"><UIcon name="i-lucide-circle-check" class="size-4 text-success" />{{ pl.tudoInstalado }}</p>
+            </template>
           </div>
         </section>
 
         <!-- Conectores -->
         <section v-else key="conectores">
           <BarraDaLista :rotulo="pl.subabas.conectores!">
+            <InstaladosOuDescobrir v-model="visaoConectores" :t="t" :instalados="nConectores.instalados" :descobrir="nConectores.descobrir" />
             <UInput v-model="buscaConector" :placeholder="pl.buscarConector" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="pl.buscarConector" />
           </BarraDaLista>
 
@@ -287,6 +312,9 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
                       <h3 class="text-sm font-semibold text-highlighted">{{ c.nome }}</h3>
                       <p class="mt-0.5 line-clamp-2 text-xs text-muted">{{ c.descricao }}</p>
                     </div>
+                    <UDropdownMenu v-if="c.instalado" :items="acoesDoConector(c)" :content="{ align: 'end' }">
+                      <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" :aria-label="`${pl.acoes}: ${c.nome}`" />
+                    </UDropdownMenu>
                   </div>
                   <p class="mt-3 text-xs font-medium text-toned">{{ pl.oAgentePode }}</p>
                   <ul class="mt-1 mb-3 space-y-1">
@@ -321,6 +349,22 @@ const usadoEmPlugins = (c: Conector) => plugins.value.filter(p => p.conectores.i
                 </article>
               </div>
             </section>
+
+            <template v-if="!gruposDeConectores.length">
+              <p v-if="buscaConector.trim()" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ pl.nenhumConectorEncontrado }}</p>
+              <UEmpty
+                v-else-if="visaoConectores === 'instalados'"
+                icon="i-lucide-plug"
+                :title="pl.conectoresVazio.titulo"
+                :description="pl.conectoresVazio.texto"
+                variant="outline"
+                size="lg"
+                class="py-14"
+                :ui="{ header: 'max-w-lg', actions: 'mt-2' }"
+                :actions="[{ label: pl.descobrirConectores, icon: 'i-lucide-compass', size: 'lg', onClick: () => { visaoConectores = 'descobrir' } }]"
+              />
+              <p v-else class="flex items-center justify-center gap-1.5 rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted"><UIcon name="i-lucide-circle-check" class="size-4 text-success" />{{ pl.todosOsConectores }}</p>
+            </template>
           </div>
         </section>
       </Transition>

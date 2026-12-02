@@ -407,6 +407,8 @@ export interface Manual {
   regras: RegraDoManual[]
   checklist: ItemDoManual[]
   sistema: boolean
+  /** PROPOSTA (rodada 7): manual do ENSPACE instalado sozinho, sem o plugin. */
+  instalado?: boolean
   status: 'active' | 'inactive'
   autor: number
   atualizadoEm: string

@@ -45,16 +45,57 @@ export function useConectores() {
 
 /**
  * Todas as skills que o workspace enxerga: as de instruções e os manuais de
- * revisão, só as de plugin instalado (ou soltas, criadas no workspace).
+ * revisão instalados. Instalada = do plugin instalado, instalada sozinha do
+ * catálogo ou criada solta no workspace.
  */
+export const skillEstaInstalada = (s: Skill, plugins: Plugin[]) =>
+  !!s.instalada || (s.plugin ? !!plugins.find(p => p.id === s.plugin)?.instalado : s.origem === 'workspace')
+
 export function useTodasAsSkills() {
   const skills = useSkills()
   const manuais = useManuais()
   const plugins = usePlugins()
-  return computed(() => {
-    const instalado = (id: string | null) => !id || !!plugins.value.find(p => p.id === id)?.instalado
-    return [...skills.value, ...manuais.value.map(skillDoManual)].filter(s => instalado(s.plugin))
-  })
+  return computed(() => [...skills.value, ...manuais.value.map(skillDoManual)].filter(s => skillEstaInstalada(s, plugins.value)))
+}
+
+/** O catálogo do ENSPACE: as skills e os manuais disponíveis e ainda não instalados. */
+export function useCatalogoDeSkills() {
+  const skills = useSkills()
+  const manuais = useManuais()
+  const plugins = usePlugins()
+  return computed(() => [...skills.value, ...manuais.value.map(skillDoManual)].filter(s => s.origem === 'enspace' && !skillEstaInstalada(s, plugins.value)))
+}
+
+/**
+ * Estado Vazio do andaime = nada instalado (pedido da redatora em 2026-12-02,
+ * no comportamento dos plugins do Claude): o workspace começa do zero, sem
+ * skill, manual, plugin nem conector instalado. O que o ENSPACE oferece fica
+ * em Descobrir, disponível para instalar. Ao entrar no Vazio, o estado cheio
+ * fica guardado; ao sair, ele volta. Instalar no Vazio funciona de verdade.
+ */
+export function useVazioSemInstalacao() {
+  const tela = useTela()
+  const plugins = usePlugins()
+  const skills = useSkills()
+  const manuais = useManuais()
+  const conectores = useConectores()
+  const guardado = useState<{ plugins: Plugin[], skills: Skill[], manuais: Manual[], conectores: Conector[] } | null>('cda-cheio-guardado', () => null)
+  watch(() => tela.value.dados, (d) => {
+    if (d === 'vazio' && !guardado.value) {
+      guardado.value = copia({ plugins: plugins.value, skills: skills.value, manuais: manuais.value, conectores: conectores.value })
+      plugins.value = plugins.value.filter(p => p.origem === 'enspace').map(p => ({ ...p, instalado: false }))
+      skills.value = skills.value.filter(k => k.origem === 'enspace').map(k => ({ ...k, instalada: false }))
+      manuais.value = manuais.value.filter(m => m.sistema).map(m => ({ ...m, instalado: false }))
+      conectores.value = conectores.value.map(c => ({ ...c, instalado: false }))
+    }
+    else if (d !== 'vazio' && guardado.value) {
+      plugins.value = guardado.value.plugins
+      skills.value = guardado.value.skills
+      manuais.value = guardado.value.manuais
+      conectores.value = guardado.value.conectores
+      guardado.value = null
+    }
+  }, { immediate: true })
 }
 
 export function useManuais() {

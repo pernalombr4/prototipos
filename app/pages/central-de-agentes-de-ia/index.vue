@@ -12,7 +12,7 @@ import { textos } from './textos'
 import EsqueletoDaAba from './_EsqueletoDaAba.vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { cargosQueGerenciamAgentes } from './mocks'
-import { FORA_DO_MVP, useEscopo, useTela, type EstadoDoCartao, type EstadoDosDados } from './estado'
+import { FORA_DO_MVP, useEscopo, useTela, useVazioSemInstalacao, type EstadoDoCartao, type EstadoDosDados } from './estado'
 
 import briefingMd from './BRIEFING.md?raw'
 import pesquisaMd from './PESQUISA.md?raw'
@@ -28,6 +28,8 @@ definePageMeta({
 
 const t = useTextos(textos)
 const tela = useTela()
+/* Vazio = nada instalado em Skills, Manuais, Plugins e Conectores (estado.ts). */
+useVazioSemInstalacao()
 
 const mostra = useEscopo()
 const abas = computed(() => [

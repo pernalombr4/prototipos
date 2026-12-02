@@ -20,6 +20,11 @@
  * Skill do ENSPACE abre só para leitura, com "Duplicar para editar", como o
  * agente e o manual do sistema. Manual abre o formulário de manual; instrução
  * abre o de skill.
+ *
+ * Instalados e Descobrir (pedido da redatora em 2026-12-02, como os plugins do
+ * Claude): a tabela mostra só o que está instalado; as skills e os manuais do
+ * ENSPACE que faltam ficam em Descobrir, cada um com Instalar. Instalar sozinho
+ * não depende do plugin; desinstalar sozinho só vale para o que entrou assim.
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Textos } from './textos'
@@ -31,42 +36,51 @@ import EditorDeManual from './_EditorDeManual.vue'
 import CriarSkillComBeni from './_CriarSkillComBeni.vue'
 import Importar from './_Importar.vue'
 import FiltrosNoCabecalho from './_FiltrosNoCabecalho.vue'
+import InstaladosOuDescobrir from './_InstaladosOuDescobrir.vue'
 import { algumFiltroAtivo, aplicarFiltros, type DefDeFiltro, type ValoresDosFiltros } from './filtroDaColuna'
 import { EU, pessoaPorId, type Manual } from './mocks'
 import type { Skill, TipoDeSkill } from './plugins'
-import { useAgentes, useEscopo, useManuais, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
+import { espera, useAgentes, useCatalogoDeSkills, useEscopo, useManuais, usePlugins, useSkills, useTela, useTodasAsSkills } from './estado'
 
 const props = withDefaults(defineProps<{ t: Textos, tipo?: TipoDeSkill }>(), { tipo: 'instrucoes' })
 const s = computed(() => props.t.plugins.skills)
 const ehManual = computed(() => props.tipo === 'manual')
 /* Os textos que mudam entre a lista de skills e a de manuais */
 const tx = computed(() => ehManual.value
-  ? { titulo: s.value.manuais.titulo, buscar: s.value.manuais.buscar, comoFunciona: s.value.manuais.comoFunciona, nenhuma: s.value.manuais.nenhum, vazio: s.value.manuais.vazio, coluna: s.value.manuais.coluna }
-  : { titulo: s.value.titulo, buscar: s.value.buscar, comoFunciona: s.value.comoFunciona, nenhuma: s.value.nenhuma, vazio: s.value.vazio, coluna: s.value.colunas.nome })
+  ? { titulo: s.value.manuais.titulo, buscar: s.value.manuais.buscar, comoFunciona: s.value.manuais.comoFunciona, nenhuma: s.value.manuais.nenhum, vazio: s.value.manuais.vazio, coluna: s.value.manuais.coluna, descobrir: s.value.manuais.descobrir, tudoInstalado: s.value.manuais.tudoInstalado, instalado: s.value.manuais.instalado }
+  : { titulo: s.value.titulo, buscar: s.value.buscar, comoFunciona: s.value.comoFunciona, nenhuma: s.value.nenhuma, vazio: s.value.vazio, coluna: s.value.colunas.nome, descobrir: s.value.descobrir, tudoInstalado: s.value.tudoInstalado, instalado: s.value.instalada })
 const tela = useTela()
 const skills = useSkills()
 const manuais = useManuais()
 const plugins = usePlugins()
 const agentes = useAgentes()
 const todas = useTodasAsSkills()
+const catalogo = useCatalogoDeSkills()
 const mostra = useEscopo()
 const toast = useToast()
 const idioma = useIdioma()
 
-/* Estado vazio: o workspace sem skill própria; as do ENSPACE continuam. */
-const vazio = computed(() => tela.value.dados === 'vazio')
+/* Instalados (a tabela) ou Descobrir (o catálogo do ENSPACE). O estado Vazio não tem nada instalado. */
+const visao = ref<'instalados' | 'descobrir'>('instalados')
+watch(() => tela.value.dados, (d) => { if (d === 'vazio') visao.value = 'instalados' })
 
 const busca = ref('')
 const filtrosDaColuna = ref<ValoresDosFiltros>({})
 const comFiltro = computed(() => algumFiltroAtivo(filtrosDaColuna.value))
-const doTipo = computed(() => todas.value.filter(k => !(vazio.value && k.origem === 'workspace') && k.tipo === props.tipo))
+const doTipo = computed(() => todas.value.filter(k => k.tipo === props.tipo))
+const noCatalogo = computed(() => catalogo.value.filter(k => k.tipo === props.tipo))
+const catalogoFiltrado = computed(() => {
+  const b = busca.value.trim().toLowerCase()
+  return noCatalogo.value.filter(k => !b || `${k.nome} ${k.quandoUsar}`.toLowerCase().includes(b))
+})
 const filtradas = computed(() => {
   const b = busca.value.trim().toLowerCase()
   const lista = doTipo.value.filter(k => !b || `${k.nome} ${k.quandoUsar}`.toLowerCase().includes(b))
   return aplicarFiltros(lista, defs.value, filtrosDaColuna.value)
 })
 
-const usadaPor = (k: Skill) => agentes.value.filter(a => a.skills.includes(k.id))
+/* No estado Vazio, o workspace não tem agente próprio: ninguém usa a skill. */
+const usadaPor = (k: Skill) => tela.value.dados === 'vazio' ? [] : agentes.value.filter(a => a.skills.includes(k.id))
 /* Abre o cadastro do agente já na aba Skills, onde a skill aparece ligada. */
 const popoverAberto = ref<string | null>(null)
 function abrirAgente(slug: string) {
@@ -76,6 +90,8 @@ function abrirAgente(slug: string) {
   tela.value.editorAberto = true
 }
 const nomeDoPlugin = (id: string | null) => plugins.value.find(p => p.id === id)?.nome ?? ''
+/* A coluna Plugin mostra o plugin só quando ele está instalado; a skill instalada sozinha é avulsa. */
+const pluginDe = (k: Skill) => plugins.value.find(p => p.id === k.plugin && p.instalado)?.id ?? null
 
 /* ───────────── Tabela ───────────── */
 
@@ -108,8 +124,8 @@ const defs = computed<DefDeFiltro<Skill>[]>(() => {
       key: 'plugin',
       label: c.plugin,
       tipo: 'opcoes',
-      opcoes: [{ valor: SEM_PLUGIN, rotulo: s.value.semPlugin }, ...unicos(doTipo.value.map(k => k.plugin).filter(Boolean) as string[]).map(id => ({ valor: id, rotulo: nomeDoPlugin(id), icone: 'i-lucide-package' }))],
-      valor: k => k.plugin ?? SEM_PLUGIN,
+      opcoes: [{ valor: SEM_PLUGIN, rotulo: s.value.semPlugin }, ...unicos(doTipo.value.map(pluginDe).filter(Boolean) as string[]).map(id => ({ valor: id, rotulo: nomeDoPlugin(id), icone: 'i-lucide-package' }))],
+      valor: k => pluginDe(k) ?? SEM_PLUGIN,
     })
   }
   l.push(
@@ -222,11 +238,30 @@ function excluirSelecionadas() {
   })
 }
 
+/* Instalar do catálogo: a skill ou o manual do ENSPACE entra sozinho, sem o plugin. */
+const instalando = ref<string | null>(null)
+async function instalar(k: Skill) {
+  instalando.value = k.id
+  await espera(700)
+  marcarInstalada(k, true)
+  instalando.value = null
+  toast.add({ title: tx.value.instalado(k.nome), description: s.value.instaladaTexto, icon: 'i-lucide-circle-check', color: 'success' })
+}
+function marcarInstalada(k: Skill, v: boolean) {
+  if (k.tipo === 'manual') manuais.value.find(m => m.id === k.manual)!.instalado = v
+  else skills.value.find(x => x.id === k.id)!.instalada = v
+}
+function desinstalar(k: Skill) {
+  marcarInstalada(k, false)
+  for (const a of agentes.value) a.skills = a.skills.filter(x => x !== k.id)
+  toast.add({ title: s.value.desinstalada(k.nome), icon: 'i-lucide-circle-minus', color: 'neutral' })
+}
+
 const acoes = (k: Skill) => k.origem === 'enspace'
   ? [[
       { label: s.value.acoes.ver, icon: 'i-lucide-eye', onSelect: () => abrir(k) },
       { label: s.value.acoes.duplicarParaEditar, icon: 'i-lucide-copy', onSelect: () => duplicarEEditar(k) },
-    ]]
+    ], ...(k.instalada && !pluginDe(k) ? [[{ label: s.value.acoes.desinstalar, icon: 'i-lucide-circle-minus', color: 'error' as const, onSelect: () => desinstalar(k) }]] : [])]
   : [[
       { label: s.value.acoes.editar, icon: 'i-lucide-pencil', onSelect: () => abrir(k) },
       { label: s.value.acoes.duplicar, icon: 'i-lucide-copy', onSelect: () => duplicar(k) },
@@ -262,8 +297,9 @@ function salvoManual(m: Manual) {
 <template>
   <div>
     <BarraDaLista :rotulo="tx.titulo">
+      <InstaladosOuDescobrir v-model="visao" :t="t" :instalados="doTipo.length" :descobrir="noCatalogo.length" />
       <UInput v-model="busca" :placeholder="tx.buscar" icon="i-lucide-search" size="sm" variant="soft" class="w-48" :aria-label="tx.buscar" />
-      <SelecionadosDaLista v-if="selecionadas.length" :t="t" :n="selecionadas.length">
+      <SelecionadosDaLista v-if="visao === 'instalados' && selecionadas.length" :t="t" :n="selecionadas.length">
         <UButton v-if="mostra('importacao')" :label="s.acoes.exportar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" class="mx-1" @click="exportarSelecionadas" />
         <UButton :label="t.tabela.removerSelecionados" icon="i-lucide-trash-2" color="error" variant="soft" size="sm" class="mx-1" @click="excluirSelecionadas" />
       </SelecionadosDaLista>
@@ -280,21 +316,62 @@ function salvoManual(m: Manual) {
     <div class="space-y-4">
       <UAlert color="info" variant="subtle" :icon="ehManual ? 'i-lucide-book-open-check' : 'i-lucide-info'" :description="tx.comoFunciona" />
 
+      <!-- Descobrir: o catálogo do ENSPACE, com o que ainda não está instalado -->
+      <template v-if="visao === 'descobrir'">
+        <div v-if="catalogoFiltrado.length" class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4">
+          <article
+            v-for="(k, i) in catalogoFiltrado"
+            :key="k.id"
+            class="flex flex-col rounded-lg border border-default bg-default p-4 transition hover:border-accented hover:shadow-sm animate-[entrada_300ms_ease-out_both]"
+            :style="{ animationDelay: `${i * 40}ms` }"
+          >
+            <div class="flex items-start gap-3">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-lg" :class="k.tipo === 'manual' ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'">
+                <UIcon :name="k.icone" class="size-5" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-semibold text-highlighted">{{ k.nome }}</h3>
+                <p class="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                  <UIcon name="i-lucide-badge-check" class="size-3.5 text-primary" />{{ s.origens.enspace }}
+                </p>
+              </div>
+            </div>
+            <p class="mt-3 line-clamp-3 text-sm text-muted">{{ k.quandoUsar }}</p>
+            <p v-if="k.plugin && mostra('plugins')" class="mt-2 mb-3 flex items-center gap-1 text-xs text-toned">
+              <UIcon name="i-lucide-package" class="size-3.5 text-dimmed" />{{ s.tambemNoPlugin(nomeDoPlugin(k.plugin)) }}
+            </p>
+            <div class="mt-auto flex items-center justify-between gap-2 border-t border-default pt-3">
+              <UButton :label="s.acoes.ver" icon="i-lucide-eye" color="neutral" variant="ghost" size="xs" @click="abrir(k)" />
+              <UButton :label="t.plugins.instalar" icon="i-lucide-download" color="neutral" variant="outline" size="xs" :loading="instalando === k.id" @click="instalar(k)" />
+            </div>
+          </article>
+        </div>
+        <p v-else-if="busca.trim()" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ tx.nenhuma }}</p>
+        <p v-else class="flex items-center justify-center gap-1.5 rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted"><UIcon name="i-lucide-circle-check" class="size-4 text-success" />{{ tx.tudoInstalado }}</p>
+      </template>
+
+      <!-- Instalados sem nada: o caminho é o catálogo, como no Claude -->
       <UEmpty
-        v-if="vazio"
+        v-else-if="!doTipo.length"
         :icon="ehManual ? 'i-lucide-book-open-check' : 'i-lucide-sparkles'"
         :title="tx.vazio.titulo"
         :description="tx.vazio.texto"
         variant="outline"
+        size="lg"
+        class="py-14"
+        :ui="{ header: 'max-w-lg', actions: 'mt-2 gap-3' }"
         :actions="ehManual
-          ? [{ label: s.manuais.novo, icon: 'i-lucide-plus', onClick: novoManual }]
+          ? [
+            { label: tx.descobrir, icon: 'i-lucide-compass', size: 'lg', onClick: () => { visao = 'descobrir' } },
+            { label: s.manuais.novo, icon: 'i-lucide-plus', color: 'neutral', variant: 'outline', size: 'lg', onClick: novoManual },
+          ]
           : [
-            { label: s.novas.comBeni, icon: 'i-lucide-sparkles', onClick: () => { comBeniAberto = true } },
-            { label: s.novas.escrever, icon: 'i-lucide-pencil-line', color: 'neutral', variant: 'outline', onClick: () => abrir(null) },
+            { label: tx.descobrir, icon: 'i-lucide-compass', size: 'lg', onClick: () => { visao = 'descobrir' } },
+            { label: s.novas.comBeni, icon: 'i-lucide-sparkles', color: 'neutral', variant: 'outline', size: 'lg', onClick: () => { comBeniAberto = true } },
           ]"
       />
 
-      <template v-if="filtradas.length || comFiltro">
+      <template v-else-if="filtradas.length || comFiltro">
         <FiltrosNoCabecalho v-model="filtrosDaColuna" :t="t" :defs="defs">
           <EnTable v-model:selected="selecionadas" :columns="colunas" :rows="linhas" :locale="idioma" :column-sizing="larguras" selectable>
             <template #cell-acoes="{ row }">
@@ -325,9 +402,9 @@ function salvoManual(m: Manual) {
               </span>
             </template>
             <template #cell-plugin="{ row }">
-              <span v-if="sk(row).plugin" class="flex min-w-0 items-center gap-1.5">
+              <span v-if="pluginDe(sk(row))" class="flex min-w-0 items-center gap-1.5">
                 <UIcon name="i-lucide-package" class="size-4 shrink-0 text-muted" />
-                <span class="truncate text-sm text-default">{{ nomeDoPlugin(sk(row).plugin) }}</span>
+                <span class="truncate text-sm text-default">{{ nomeDoPlugin(pluginDe(sk(row))) }}</span>
               </span>
               <span v-else class="text-sm text-dimmed">{{ s.semPlugin }}</span>
             </template>
@@ -368,7 +445,7 @@ function salvoManual(m: Manual) {
           <BaseDaTabela :t="t" :total="filtradas.length" />
         </FiltrosNoCabecalho>
       </template>
-      <p v-else-if="!vazio" class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ tx.nenhuma }}</p>
+      <p v-else class="rounded-lg bg-elevated/50 px-4 py-10 text-center text-sm text-muted">{{ tx.nenhuma }}</p>
     </div>
 
     <EditorDeSkill v-model:open="editorAberto" :t="t" :skill="emEdicao" @duplicar="duplicarEEditar" />
