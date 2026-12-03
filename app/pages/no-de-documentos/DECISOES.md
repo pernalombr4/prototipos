@@ -387,3 +387,73 @@ Conferido em PT e ES, sem erro no console.
 Muda: o campo Itens e os filtros, o rodapé das Colunas, o nome de "Salvar o arquivo no item", as ajudas e instruções
 dos campos e Quem revisa. Não muda: as seções e a ordem (rodada 3), o mapa de formato e origem (rodada 4), o fim do
 formulário na Chancela (rodada 5), a tarefa de revisão e a casca.
+
+## Rodada 7 · 2026-12-03 · a tarefa de revisão na gaveta de tarefa do develop
+
+> "na simulaçao de como a pessoa preencheria a tarefa, voce tem que simular corretamente o que seria o front da tarefa
+> no spaceflow. olhe como é nossa sidebar. [...] pra simular de modo realista e saber o que caberia e o qe nao, no
+> formato de sidebar que temos hoje."
+
+### O que o código e a tela do develop mostram (2026-12-03, pela skill investigar-codigo e na tela)
+
+- **A tarefa abre numa gaveta à direita, por cima do quadro de tarefas.** Ela nasce com 700 px e se redimensiona pela
+  borda esquerda, de 400 a 1400 px.
+- **A gaveta tem 2 colunas:** a sidebar de detalhes, recolhida por padrão num trilho de ícones, e as abas Tarefa, Item,
+  Comentários e Logs de Auditoria. A aba Tarefa leva o "!" enquanto a tarefa pede ação.
+- **Quanto cabe:** numa janela de 1920 px, com a sidebar recolhida, o conteúdo tem 624 px; com a sidebar aberta, 360 px.
+- **A ordem da aba Tarefa:** o cabeçalho (só com a sidebar recolhida), "Detalhes da tarefa" (nome, descrição,
+  responsável, colaboradores, prioridade e datas) e a seção "Ação", com "Complete a ação necessária para avançar nesta
+  tarefa".
+- **A tarefa de aprovação de hoje** é um campo de escolha "Aprovação", com Aprovado e Rejeitado, e Rejeitado pede
+  "Motivo". Quem decide clica em "Concluir tarefa", no rodapé fixo, ao lado de "Salvar alterações" e "Guardar
+  progresso". Não há botão de aprovar nem de recusar.
+- **O campo de PDF do produto** mostra o arquivo numa linha, com olho e download, e abre o documento num modal largo.
+- **Achado do produto:** com a sidebar aberta, o rodapé corta "Salvar alterações" (dev-09). Fica como está na casca.
+
+![Develop: a tarefa de aprovação na gaveta, sidebar recolhida](evidencias/dev-06-tarefa-de-aprovacao-na-gaveta.jpg)
+
+![Develop: a seção Ação com o campo Aprovação](evidencias/dev-07-tarefa-de-aprovacao-secao-acao.jpg)
+
+![Develop: Rejeitado abre o Motivo](evidencias/dev-08-tarefa-de-aprovacao-rejeitado-e-motivo.jpg)
+
+![Develop: a sidebar aberta deixa 360 px e corta o rodapé](evidencias/dev-09-tarefa-de-aprovacao-sidebar-aberta.jpg)
+
+Para ver isso no develop, ficaram no workspace de exploração o fluxo de teste 2015 e a tarefa #16435, pendente.
+
+### O que mudou
+
+- **A tela de quem revisa virou a gaveta do develop**, por cima do quadro de Tarefas Rápidas: 700 px, redimensionável
+  de 400 a 1400 px, sidebar recolhida, as 4 abas, o rodapé fixo. Tudo isso é casca, copiada sem melhoria.
+- **A decisão mora na seção "Ação"** (PROPOSTA), na ordem:
+  1. o aviso "Revise o documento", que diz onde a chancela entra e por qual saída o fluxo segue;
+  2. o documento gerado numa linha de arquivo, como o campo de PDF: olho, download e editar;
+  3. a linha da chancela, ou o aviso de quem não tem chancela cadastrada, com Aprovado desligado;
+  4. o campo "Aprovação", com Aprovado e Recusado, e Motivo obrigatório no Recusado;
+  5. depois de concluir, o aviso com o resultado, e o rodapé some.
+- **Sai o painel largo da rodada 1**, com o documento ao lado e os botões Recusar e Chancelar. Em 624 px não cabe uma
+  página A4 legível; em 360 px, menos ainda. O documento inteiro abre no modal (768 px), por cima da gaveta.
+- **Recusado, não Rejeitado:** o produto diz "Rejeitado" na tarefa de aprovação; o protótipo mantém "Recusado" porque é
+  o nome da saída do nó aprovado na rodada 2. O dev escolhe um dos 2 e usa o mesmo na saída e na tarefa.
+- **A aba Item** mostra os campos do item; Comentários e Logs de Auditoria seguem o develop, com "Concluiu" no log
+  depois da decisão.
+
+![A tarefa de revisão na gaveta, sidebar recolhida](evidencias/proposta-36-tarefa-na-gaveta-do-develop.jpg)
+
+![A seção Ação: aviso, documento, chancela e Aprovação](evidencias/proposta-37-tarefa-secao-acao.jpg)
+
+![Recusado sem Motivo: o erro ao concluir](evidencias/proposta-38-tarefa-recusado-pede-motivo.jpg)
+
+![O documento inteiro no modal, por cima da gaveta](evidencias/proposta-39-tarefa-visualizador-do-documento.jpg)
+
+![Concluída com Aprovado: chancela aplicada, resultado e rodapé fora](evidencias/proposta-40-tarefa-concluida-com-chancela.jpg)
+
+![Sidebar aberta: o nome do arquivo trunca e o rodapé corta, como no develop](evidencias/proposta-41-tarefa-com-a-sidebar-aberta.jpg)
+
+![Quem revisa sem chancela cadastrada: o aviso e Aprovado desligado](evidencias/proposta-42-tarefa-revisor-sem-chancela.jpg)
+
+Conferido em PT e ES, sem erro no console.
+
+### A fronteira
+
+Muda: o conteúdo da seção "Ação" da aba Tarefa (os 5 itens PROPOSTA). Não muda: a gaveta, a sidebar, as abas,
+"Detalhes da tarefa", o rodapé e o quadro ao fundo, copiados do develop; e o formulário do nó (rodadas 1 a 6).
