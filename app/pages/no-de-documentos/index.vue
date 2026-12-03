@@ -7,7 +7,9 @@
  *
  * As 2 telas da jornada:
  *  1. Configurações › Estrutura › Spaceflow › fluxo › paleta › Gerar documento: o modal do nó;
- *  2. Tarefas › Rápidas: a tarefa que o modo "Com revisão e chancela" cria, com o documento, Chancelar e Recusar.
+ *  2. Tarefas › Rápidas: a tarefa que o modo Manual cria, com o documento, Aprovar (ou Chancelar) e Recusar.
+ *
+ * Modo de execução (Automático ou Manual) e Inserir chancela são 2 chaves independentes (rodada 2).
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -19,7 +21,7 @@ import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoDocumento from './_ModalDoDocumento.vue'
 import TarefaDeRevisao from './_TarefaDeRevisao.vue'
 import type { ConfiguracaoDoDocumento } from './mocks'
-import { configuracaoAutomatica, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoNova, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
+import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoNova, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
 import { errosDe, resumoDe } from './documento'
 import { textos } from './textos'
 
@@ -38,7 +40,7 @@ const t = useTextos(textos)
  * ------------------------------------------------------------------ */
 type Tela = 'editor' | 'tarefa'
 type Versao = 'hoje' | 'proposta'
-type Cenario = 'contrato' | 'automatico' | 'planilha' | 'novo' | 'semModelo' | 'erro'
+type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'planilha' | 'semModelo' | 'erro'
 type Revisor = 'comChancela' | 'semChancela'
 
 const tela = ref<Tela>('editor')
@@ -46,10 +48,11 @@ const versao = ref<Versao>('proposta')
 const cenario = ref<Cenario>('contrato')
 const quemRevisa = ref<Revisor>('comChancela')
 const cenarios: { valor: Cenario, rotulo: string }[] = [
-  { valor: 'contrato', rotulo: 'Contrato com revisão' },
-  { valor: 'automatico', rotulo: 'Automático, chancela única' },
-  { valor: 'planilha', rotulo: 'Planilha de itens' },
-  { valor: 'novo', rotulo: 'Nó novo pela paleta' },
+  { valor: 'novo', rotulo: 'Estado inicial (nó novo)' },
+  { valor: 'contrato', rotulo: 'Manual, com chancela' },
+  { valor: 'semChancela', rotulo: 'Manual, sem chancela' },
+  { valor: 'automatico', rotulo: 'Automático, com chancela' },
+  { valor: 'planilha', rotulo: 'Automático, planilha de itens' },
   { valor: 'semModelo', rotulo: 'Categoria sem modelo' },
   { valor: 'erro', rotulo: 'Salvar incompleto' },
 ]
@@ -58,6 +61,8 @@ function configDo(c: Cenario): ConfiguracaoDoDocumento {
   if (c === 'contrato') return configuracaoDoContrato()
   if (c === 'automatico') return configuracaoAutomatica()
   if (c === 'planilha') return configuracaoDaPlanilha()
+  if (c === 'semChancela') return configuracaoSemChancela()
+  if (c === 'semModelo' || c === 'erro') return configuracaoComModelo()
   return configuracaoNova()
 }
 
@@ -95,8 +100,8 @@ function adicionarNo() {
 const resumo = computed(() => resumoDe(config.value, t.value))
 const estado = computed<'ok' | 'modificado' | 'erro'>(() => errosDe(config.value).length ? 'erro' : 'modificado')
 
-/** A tarefa só existe no modo com revisão; fora dele, a tela usa o caso do contrato. */
-const configDaTarefa = computed(() => config.value.mode === 'review' ? config.value : configuracaoDoContrato())
+/** A tarefa só existe no modo Manual; fora dele, a tela usa o caso do contrato com chancela. */
+const configDaTarefa = computed(() => config.value.mode === 'manual' ? config.value : configuracaoDoContrato())
 const revisor = computed(() => quemRevisa.value === 'semChancela'
   ? pessoas.find(p => !p.custom_seal)!
   : pessoas.find(p => p.id === configDaTarefa.value.review.assignee) ?? pessoas[0]!)
@@ -142,7 +147,7 @@ function reiniciar() {
       <TarefaDeRevisao
         v-else
         ref="tarefa"
-        :key="`${quemRevisa}-${configDaTarefa.review.assignee}`"
+        :key="`${quemRevisa}-${configDaTarefa.review.assignee}-${configDaTarefa.seal.enabled}`"
         :t="t"
         :config="configDaTarefa"
         :revisor="revisor"
@@ -198,7 +203,18 @@ function reiniciar() {
         </template>
         <template v-else>
           <UButton
-            v-for="r in ([{ v: 'comChancela', l: 'Revisora com chancela' }, { v: 'semChancela', l: 'Revisor sem chancela' }] as const)"
+            v-for="c in ([{ v: 'contrato', l: 'Nó com chancela' }, { v: 'semChancela', l: 'Nó sem chancela' }] as const)"
+            :key="c.v"
+            :label="c.l"
+            size="xs"
+            class="transition-transform hover:-translate-y-0.5"
+            :color="cenario === c.v ? 'primary' : 'neutral'"
+            :variant="cenario === c.v ? 'solid' : 'subtle'"
+            @click="cenario = c.v"
+          />
+          <USeparator v-if="configDaTarefa.seal.enabled" orientation="vertical" class="mx-1 h-5" />
+          <UButton
+            v-for="r in (configDaTarefa.seal.enabled ? [{ v: 'comChancela', l: 'Revisora com chancela cadastrada' }, { v: 'semChancela', l: 'Revisor sem chancela cadastrada' }] as const : [])"
             :key="r.v"
             :label="r.l"
             size="xs"

@@ -14,7 +14,7 @@
  */
 import type { ConfiguracaoDoDocumento } from './mocks'
 import type { Textos } from './textos'
-import { quantasSaidas } from './documento'
+import { errosDe, quantasSaidas } from './documento'
 
 const props = defineProps<{
   t: Textos
@@ -87,7 +87,7 @@ function curva(a: { x1: number, y1: number, x2: number, y2: number }) {
 
 const nomesDasSaidas = computed(() => {
   const s = props.t.nos.saidas
-  return [s.chancelado, s.recusado, s.prazo].slice(0, saidas.value)
+  return [s.aprovado, s.recusado, s.prazo].slice(0, saidas.value)
 })
 
 const zoom = ref(0.8)
@@ -206,7 +206,7 @@ function soltarNoCanvas(e: DragEvent) {
                 </span>
                 <span class="min-w-0">
                   <span class="block text-base font-semibold text-highlighted">
-                    {{ no.id === 'start' ? t.nos.start.titulo : no.id === 'doc' ? config.label : textoDo(no.id).titulo }}
+                    {{ no.id === 'start' ? t.nos.start.titulo : no.id === 'doc' ? (config.label || t.paleta.noProposto.titulo) : textoDo(no.id).titulo }}
                   </span>
                   <span class="mt-0.5 block text-sm leading-snug text-muted">
                     <template v-if="no.id === 'start'">
@@ -224,7 +224,7 @@ function soltarNoCanvas(e: DragEvent) {
               <span class="mt-auto flex items-center gap-2 pt-3 text-xs font-medium tracking-wide">
                 <template v-if="no.id === 'doc' && estado === 'erro'">
                   <span class="size-2 rounded-full bg-error" />
-                  <span class="text-muted">{{ t.nos.erros(1) }}</span>
+                  <span class="text-muted">{{ t.nos.erros(errosDe(config).length) }}</span>
                   <UTooltip :text="t.nos.semConfiguracao"><UIcon name="i-lucide-circle-alert" class="ml-auto size-4 text-error" /></UTooltip>
                 </template>
                 <template v-else-if="no.id === 'end' || no.id === 'start'">

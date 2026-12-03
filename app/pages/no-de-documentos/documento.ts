@@ -3,7 +3,8 @@
  *
  * - O formato é filtrado pela origem e pela família do modelo (padrão do Carbone, PESQUISA.md).
  * - A chancela e o "Unir documentos" só valem em PDF (o carimbo e a junção são de PDF, como no fluxo antigo).
- * - O modo com revisão tem 2 saídas, ou 3 quando o prazo vencido segue pela saída própria.
+ * - Modo e chancela são 2 chaves independentes: automático ou manual, com ou sem chancela.
+ * - O modo manual tem 2 saídas (Aprovado e Recusado), ou 3 quando o prazo vencido segue pela saída própria.
  */
 import type { ConfiguracaoDoDocumento, Formato, ItemDeContrato, TipoDePagina } from './mocks'
 import { modelosDeContratos, pessoas } from './mocks'
@@ -14,6 +15,7 @@ export function modeloDe(c: ConfiguracaoDoDocumento) {
 }
 
 export function formatosPermitidos(c: ConfiguracaoDoDocumento): Formato[] {
+  if (!c.source) return []
   if (c.source === 'item_list') return ['xlsx']
   if (c.source === 'file') return ['pdf']
   const m = modeloDe(c)
@@ -55,16 +57,17 @@ export function revisor(c: ConfiguracaoDoDocumento) {
   return pessoas.find(p => p.id === c.review.assignee) ?? null
 }
 
-export type CampoComErro = 'modelo' | 'arquivo' | 'colunas' | 'nome' | 'imagem' | 'responsavel'
+export type CampoComErro = 'origem' | 'modelo' | 'arquivo' | 'colunas' | 'nome' | 'imagem' | 'responsavel'
 
 export function errosDe(c: ConfiguracaoDoDocumento): CampoComErro[] {
   const e: CampoComErro[] = []
+  if (!c.source) e.push('origem')
   if (c.source === 'template' && !c.template_id) e.push('modelo')
   if (c.source === 'file' && !c.file_source.trim()) e.push('arquivo')
   if (c.source === 'item_list' && !c.item_list.columns.length) e.push('colunas')
   if (!c.file_name.trim()) e.push('nome')
   if (chancelaLigada(c) && c.seal.type === 'single' && !c.seal.image) e.push('imagem')
-  if (c.mode === 'review' && !c.review.assignee) e.push('responsavel')
+  if (c.mode === 'manual' && !c.review.assignee) e.push('responsavel')
   return e
 }
 
@@ -75,8 +78,8 @@ export function resumoDe(c: ConfiguracaoDoDocumento, t: Textos): string {
   const partes: string[] = []
   if (c.source === 'item_list') partes.push(r.tabela(c.item_list.columns.length))
   else if (c.source === 'file') partes.push(r.arquivo)
-  else partes.push(r.modelo(modeloDe(c)!.nome, c.format.toUpperCase()))
-  if (c.mode === 'review') partes.push(r.revisa(revisor(c)!.nome))
+  else partes.push(r.modelo(modeloDe(c)!.nome, (c.format ?? '').toUpperCase()))
+  if (c.mode === 'manual') partes.push(r.revisa(revisor(c)!.nome, chancelaLigada(c)))
   else if (chancelaLigada(c)) partes.push(c.seal.type === 'single' ? r.chancelaUnica : r.chancelaDeQuemDisparou)
   return partes.join(' ')
 }

@@ -77,7 +77,7 @@ function salvar() {
 
 /* ---------- opções ---------- */
 
-const modos = computed(() => (['automatic', 'review'] as const).map(v => ({ value: v, label: p.value.modo.opcoes[v].label, ajuda: p.value.modo.opcoes[v].ajuda })))
+const modos = computed(() => (['automatic', 'manual'] as const).map(v => ({ value: v, label: p.value.modo.opcoes[v].label, ajuda: p.value.modo.opcoes[v].ajuda })))
 const origens = computed(() => (['template', 'item_list', 'file'] as const).map(v => ({ value: v, label: p.value.origem.opcoes[v].label, ajuda: p.value.origem.opcoes[v].ajuda })))
 const modelos = computed(() => props.semModelo
   ? []
@@ -89,11 +89,12 @@ const formatos = computed(() => formatosPermitidos(rascunho.value)
 /** Trocou a origem ou o modelo e o formato não cabe mais: vai o 1º permitido. */
 watch(() => [rascunho.value.source, rascunho.value.template_id], () => {
   const ok = formatosPermitidos(rascunho.value)
-  if (!ok.includes(rascunho.value.format)) rascunho.value.format = ok[0] as Formato
+  if (!rascunho.value.format || !ok.includes(rascunho.value.format)) rascunho.value.format = (ok[0] as Formato | undefined) ?? null
 })
 
 const instrucaoDoFormato = computed(() => {
   const c = rascunho.value
+  if (!c.source) return p.value.formato.semOrigem
   if (c.source === 'item_list') return p.value.formato.instrucoes.item_list
   if (c.source === 'file') return p.value.formato.instrucoes.file
   return p.value.formato.instrucoes[modeloDe(c)?.familia ?? 'texto']
@@ -113,14 +114,15 @@ const filtros = computed(() => Object.entries(p.value.tabela.filtros).map(([valu
 
 const tiposDeChancela = computed(() => [
   { value: 'single', label: ch.value.tipos.single.label, ajuda: ch.value.tipos.single.ajuda },
-  { value: 'user', label: ch.value.tipos.user.label, ajuda: rascunho.value.mode === 'review' ? ch.value.tipos.user.ajudaRevisao : ch.value.tipos.user.ajudaAutomatico },
+  { value: 'user', label: ch.value.tipos.user.label, ajuda: rascunho.value.mode === 'manual' ? ch.value.tipos.user.ajudaRevisao : ch.value.tipos.user.ajudaAutomatico },
 ])
 const posicoes = computed(() => (['bottom_left', 'bottom_right', 'top_left', 'top_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
+const pedeChancelaDeQuemRevisa = computed(() => chancelaLigada(rascunho.value) && rascunho.value.seal.type === 'user')
 const responsaveis = computed(() => pessoas.map(pe => ({
   value: pe.id,
-  label: pe.custom_seal ? pe.nome : `${pe.nome} (${p.value.revisao.semChancela})`,
+  label: pe.custom_seal || !pedeChancelaDeQuemRevisa.value ? pe.nome : `${pe.nome} (${p.value.revisao.semChancela})`,
 })))
 const unidadesDoPrazo = computed(() => (['hour', 'day'] as const).map(v => ({ value: v, label: p.value.revisao.unidades[v] })))
 const opcoesDoVencimento = computed(() => (['keep_open', 'timeout_output', 'reject'] as const)
@@ -134,11 +136,11 @@ const ehPdf = computed(() => rascunho.value.format === 'pdf')
 const editarDisponivel = computed(() => rascunho.value.source === 'file' || (rascunho.value.source === 'template' && modelo.value?.familia === 'texto'))
 const revisorSemChancela = computed(() => {
   const c = rascunho.value
-  if (c.mode !== 'review' || !chancelaLigada(c) || c.seal.type !== 'user') return null
+  if (c.mode !== 'manual' || !chancelaLigada(c) || c.seal.type !== 'user') return null
   const pe = pessoas.find(x => x.id === c.review.assignee)
   return pe && !pe.custom_seal ? pe.nome : null
 })
-const exemploDoNome = computed(() => rascunho.value.file_name.trim()
+const exemploDoNome = computed(() => rascunho.value.file_name.trim() && rascunho.value.format
   ? `${preencherNome(rascunho.value.file_name, itens[0]!)}.${rascunho.value.format}`
   : '')
 
@@ -208,13 +210,14 @@ const variaveisDeSaida = computed(() => {
     { chave: 'file_name', nome: s.nome, tipo: 'String', grupo: s.todas },
     { chave: 'format', nome: s.formato, tipo: 'String', grupo: s.todas },
   ]
-  if (rascunho.value.mode === 'review') {
+  if (rascunho.value.mode === 'manual') {
     lista.push(
       { chave: 'decision', nome: s.decisao, tipo: 'String', grupo: s.soRevisao },
       { chave: 'rejection_reason', nome: s.motivo, tipo: 'String', grupo: s.soRevisao },
       { chave: 'reviewed_by', nome: s.revisadoPor, tipo: 'Member', grupo: s.soRevisao },
-      { chave: 'sealed_at', nome: s.chanceladoEm, tipo: 'Date', grupo: s.soRevisao },
+      { chave: 'decided_at', nome: s.decididoEm, tipo: 'Date', grupo: s.soRevisao },
     )
+    if (chancelaLigada(rascunho.value)) lista.push({ chave: 'sealed_at', nome: s.chanceladoEm, tipo: 'Date', grupo: s.soRevisao })
   }
   return lista
 })
@@ -222,7 +225,7 @@ const nomesDasSaidas = computed(() => {
   const n = props.t.nos.saidas
   const q = quantasSaidas(rascunho.value)
   if (q === 1) return []
-  return q === 3 ? [n.chancelado, n.recusado, n.prazo] : [n.chancelado, n.recusado]
+  return q === 3 ? [n.aprovado, n.recusado, n.prazo] : [n.aprovado, n.recusado]
 })
 </script>
 
@@ -251,7 +254,7 @@ const nomesDasSaidas = computed(() => {
                 <template #hint>
                   <UTooltip :text="t.modal.ajudaNome"><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></UTooltip>
                 </template>
-                <UInput v-model="rascunho.label" class="w-full" />
+                <UInput v-model="rascunho.label" :placeholder="t.paleta.noProposto.titulo" class="w-full" />
               </UFormField>
               <UFormField :label="p.modo.label" :help="p.modo.instrucao">
                 <SelecaoComAjuda v-model="rascunho.mode" :items="modos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
@@ -263,8 +266,8 @@ const nomesDasSaidas = computed(() => {
             <!-- 2. De onde vem o documento -->
             <section class="space-y-4">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.origem }}</h3>
-              <UFormField :label="p.origem.label" :help="p.origem.instrucao">
-                <SelecaoComAjuda v-model="rascunho.source" :items="origens" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+              <UFormField :label="p.origem.label" :help="p.origem.instrucao" :error="erro('origem', p.erros.origem)" :data-erro="!!erro('origem', 'x')" required>
+                <SelecaoComAjuda v-model="rascunho.source" :items="origens" :placeholder="p.origem.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('origem', 'x')" />
               </UFormField>
 
               <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
@@ -334,7 +337,7 @@ const nomesDasSaidas = computed(() => {
                 </div>
 
                 <!-- Arquivo que já existe -->
-                <div v-else key="arquivo">
+                <div v-else-if="rascunho.source === 'file'" key="arquivo">
                   <UFormField :label="p.arquivoDeOrigem.label" :help="p.arquivoDeOrigem.instrucao" :error="erro('arquivo', p.erros.arquivo)" :data-erro="!!erro('arquivo', 'x')" required>
                     <UInput
                       v-model="rascunho.file_source"
@@ -361,7 +364,7 @@ const nomesDasSaidas = computed(() => {
               <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.arquivo }}</h3>
               <div class="grid gap-4 sm:grid-cols-[180px_1fr]">
                 <UFormField :label="p.formato.label" :help="instrucaoDoFormato">
-                  <SelecaoComAjuda v-model="rascunho.format" :items="formatos" :rotulo-da-ajuda="p.ajudaDaOpcao" :disabled="formatos.length === 1" />
+                  <SelecaoComAjuda v-model="rascunho.format" :items="formatos" :placeholder="p.formato.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :disabled="formatos.length <= 1" />
                 </UFormField>
                 <UFormField :label="p.nome.label" :help="p.nome.instrucao" :error="erro('nome', p.erros.nome)" :data-erro="!!erro('nome', 'x')" required>
                   <UInput
@@ -373,7 +376,7 @@ const nomesDasSaidas = computed(() => {
                     @dragover.prevent
                   >
                     <template #trailing>
-                      <span class="text-xs text-muted">.{{ rascunho.format }}</span>
+                      <span v-if="rascunho.format" class="text-xs text-muted">.{{ rascunho.format }}</span>
                     </template>
                   </UInput>
                 </UFormField>
@@ -486,14 +489,14 @@ const nomesDasSaidas = computed(() => {
 
             <!-- 6. Revisão -->
             <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-              <div v-if="rascunho.mode === 'review'" class="space-y-7">
+              <div v-if="rascunho.mode === 'manual'" class="space-y-7">
                 <USeparator />
                 <section class="space-y-4">
                   <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
                     {{ p.secoes.revisao }}
                   </h3>
                   <UFormField :label="p.revisao.responsavel" :help="p.revisao.responsavelInstrucao" :error="erro('responsavel', p.erros.responsavel)" :data-erro="!!erro('responsavel', 'x')" required>
-                    <USelect v-model="rascunho.review.assignee" :items="responsaveis" :placeholder="p.revisao.responsavelPlaceholder" class="w-full" />
+                    <USelect :model-value="rascunho.review.assignee ?? undefined" :items="responsaveis" @update:model-value="(v: number) => rascunho.review.assignee = v" :placeholder="p.revisao.responsavelPlaceholder" class="w-full" />
                   </UFormField>
                   <UFormField :label="p.revisao.instrucoes">
                     <UTextarea v-model="rascunho.review.instructions" :placeholder="p.revisao.instrucoesPlaceholder" :rows="2" autoresize class="w-full" />
@@ -512,7 +515,7 @@ const nomesDasSaidas = computed(() => {
                   <USwitch
                     v-model="rascunho.review.allow_edit"
                     :label="p.revisao.editar"
-                    :description="editarDisponivel ? p.revisao.editarAjuda : p.revisao.editarSoTexto"
+                    :description="!editarDisponivel ? p.revisao.editarSoTexto : chancelaLigada(rascunho) ? p.revisao.editarAjuda : p.revisao.editarAjudaSemChancela"
                     :disabled="!editarDisponivel"
                   />
                   <p class="flex items-center gap-2 rounded-md bg-elevated/60 px-3 py-2 text-xs text-toned">
@@ -537,7 +540,7 @@ const nomesDasSaidas = computed(() => {
                     color="neutral"
                     variant="outline"
                     :loading="gerando"
-                    :disabled="rascunho.source === 'template' && !modelo || rascunho.source === 'file' && !rascunho.file_source || rascunho.source === 'item_list' && !rascunho.item_list.columns.length"
+                    :disabled="!rascunho.source || rascunho.source === 'template' && !modelo || rascunho.source === 'file' && !rascunho.file_source || rascunho.source === 'item_list' && !rascunho.item_list.columns.length"
                     @click="gerarPrevia"
                   />
                 </div>

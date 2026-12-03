@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A tarefa que o modo "Com revisão e chancela" cria para quem revisa. PROPOSTA.
+ * A tarefa que o modo Manual cria para quem revisa. PROPOSTA.
  *
  * Onde aparece: Tarefas › Rápidas, como as tarefas criadas pelo nó Aprovação. Ao fundo, o quadro reduzido
  * (a cópia inteira do quadro e da gaveta está no protótipo `origem-da-tarefa`). A gaveta segue a do develop:
@@ -8,9 +8,10 @@
  *
  * O que muda na gaveta:
  *  1. a aba Tarefa mostra o documento gerado, página por página, com o lugar onde a chancela vai entrar;
- *  2. o rodapé troca "Concluir tarefa" por Recusar (com motivo obrigatório) e Chancelar;
+ *  2. o rodapé troca "Concluir tarefa" por Recusar (com motivo obrigatório) e Aprovar, ou Chancelar quando a
+ *     chancela está ligada no nó;
  *  3. ao chancelar, o ENSPACE converte, junta e aplica a chancela em todas as páginas, e a gaveta mostra o PDF
- *     final e por qual saída o fluxo seguiu;
+ *     final e por qual saída o fluxo seguiu; sem chancela, aprovar só registra a decisão;
  *  4. quem revisa e não tem chancela cadastrada vê o aviso e o botão Chancelar desligado.
  */
 import type { ConfiguracaoDoDocumento, Pessoa } from './mocks'
@@ -33,7 +34,7 @@ const item = itens[0]!
 const aberta = ref(false)
 onMounted(() => setTimeout(() => { aberta.value = true }, 400))
 
-type Estado = 'aberta' | 'recusando' | 'aplicando' | 'chancelado' | 'recusado'
+type Estado = 'aberta' | 'recusando' | 'aplicando' | 'aprovado' | 'recusado'
 const estado = ref<Estado>('aberta')
 const motivo = ref('')
 const tentouRecusar = ref(false)
@@ -58,12 +59,14 @@ const vencimento = computed(() => {
 })
 const nomeDoArquivo = computed(() => `Contrato ${item.numero_do_contrato} ${item.cliente}.pdf`)
 
-function chancelar() {
+function aprovar() {
   estado.value = 'aplicando'
   setTimeout(() => {
-    estado.value = 'chancelado'
-    toast.add({ title: tt.value.toastChancelado, icon: 'i-lucide-stamp', color: 'success' })
-  }, 1100)
+    estado.value = 'aprovado'
+    toast.add(usaChancela.value
+      ? { title: tt.value.toastChancelado, icon: 'i-lucide-stamp', color: 'success' }
+      : { title: tt.value.toastAprovado, icon: 'i-lucide-circle-check', color: 'success' })
+  }, usaChancela.value ? 1100 : 500)
 }
 function confirmarRecusa() {
   tentouRecusar.value = true
@@ -92,12 +95,12 @@ defineExpose({ reiniciar })
       <div v-for="(col, ci) in (['aFazer', 'fazendo', 'feito'] as const)" :key="col" class="flex flex-col gap-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ tt.colunas[col] }}</p>
         <button
-          v-if="ci === (estado === 'chancelado' || estado === 'recusado' ? 2 : 0)"
+          v-if="ci === (estado === 'aprovado' || estado === 'recusado' ? 2 : 0)"
           type="button"
           class="rounded-lg border border-primary/40 bg-default p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           @click="aberta = true"
         >
-          <span class="block text-sm font-medium text-highlighted">{{ tt.nome(item.reference) }}</span>
+          <span class="block text-sm font-medium text-highlighted">{{ tt.nome(item.reference, usaChancela) }}</span>
           <span class="mt-2 flex flex-wrap gap-1.5">
             <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-workflow">Spaceflow</UBadge>
             <UBadge color="neutral" variant="outline" size="sm" icon="i-lucide-calendar">{{ vencimento }}</UBadge>
@@ -110,13 +113,13 @@ defineExpose({ reiniciar })
     </div>
 
     <!-- A gaveta da tarefa -->
-    <USlideover v-model:open="aberta" :title="tt.nome(item.reference)" :ui="{ content: 'max-w-[min(64rem,100vw)]' }">
+    <USlideover v-model:open="aberta" :title="tt.nome(item.reference, usaChancela)" :ui="{ content: 'max-w-[min(64rem,100vw)]' }">
       <template #content>
         <div class="flex h-full min-h-0 flex-col">
           <!-- Cabeçalho -->
           <div class="flex items-start gap-3 border-b border-default px-5 py-4">
             <div class="min-w-0 flex-1 space-y-2">
-              <h2 class="text-lg font-semibold leading-snug text-highlighted">{{ tt.nome(item.reference) }}</h2>
+              <h2 class="text-lg font-semibold leading-snug text-highlighted">{{ tt.nome(item.reference, usaChancela) }}</h2>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                 <span class="flex items-center gap-1.5"><UIcon name="i-lucide-workflow" class="size-3.5 text-primary" />{{ tt.origem }}</span>
                 <span class="flex items-center gap-1.5"><UIcon name="i-lucide-calendar-clock" class="size-3.5" />{{ tt.vencimento }} {{ vencimento }}</span>
@@ -158,13 +161,13 @@ defineExpose({ reiniciar })
                     :numero="i + 1"
                     :total="paginas.length"
                     :lugar-da-chancela="usaChancela && !semChancela ? { posicao: config.seal.position, ...tamanho, texto: tt.aChancelaEntraAqui } : null"
-                    :chancela="estado === 'chancelado' && usaChancela ? { posicao: config.seal.position, ...tamanho, nome: deQuem, url: config.seal.type === 'single' ? config.seal.image?.url : null } : null"
+                    :chancela="estado === 'aprovado' && usaChancela ? { posicao: config.seal.position, ...tamanho, nome: deQuem, url: config.seal.type === 'single' ? config.seal.image?.url : null } : null"
                   />
                 </div>
                 <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
                   <div v-if="estado === 'aplicando'" class="absolute inset-0 flex items-center justify-center bg-default/60 backdrop-blur-[1px]">
                     <span class="flex items-center gap-2 rounded-lg bg-default px-4 py-3 text-sm text-highlighted shadow-lg ring-1 ring-default">
-                      <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-primary" />{{ tt.aplicando }}
+                      <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-primary" />{{ usaChancela ? tt.aplicando : tt.registrando }}
                     </span>
                   </div>
                 </Transition>
@@ -192,7 +195,7 @@ defineExpose({ reiniciar })
                 <UAlert v-if="semChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="tt.semChancelaTitulo" :description="tt.semChancelaDescricao" />
                 <div v-else class="flex items-center gap-3">
                   <span class="size-14 shrink-0"><Chancela :nome="deQuem" :url="config.seal.type === 'single' ? config.seal.image?.url : null" /></span>
-                  <p class="text-sm text-default">{{ estado === 'chancelado' ? tt.aplicada : config.seal.type === 'user' ? tt.suaChancela(canto) : tt.chancelaUnica(canto) }}</p>
+                  <p class="text-sm text-default">{{ estado === 'aprovado' ? tt.aplicada : config.seal.type === 'user' ? tt.suaChancela(canto) : tt.chancelaUnica(canto) }}</p>
                 </div>
               </section>
             </aside>
@@ -201,7 +204,7 @@ defineExpose({ reiniciar })
           <!-- Rodapé: a decisão -->
           <div class="border-t border-default px-5 py-3">
             <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-              <UAlert v-if="estado === 'chancelado'" key="ok" color="success" variant="subtle" icon="i-lucide-stamp" :description="tt.chancelado(revisor.nome, quando)" />
+              <UAlert v-if="estado === 'aprovado'" key="ok" color="success" variant="subtle" :icon="usaChancela ? 'i-lucide-stamp' : 'i-lucide-circle-check'" :description="usaChancela ? tt.chancelado(revisor.nome, quando) : tt.aprovado(revisor.nome, quando)" />
               <div v-else-if="estado === 'recusado'" key="recusado" class="space-y-1">
                 <UAlert color="error" variant="subtle" icon="i-lucide-circle-x" :description="tt.recusado(revisor.nome, quando)" />
                 <p class="px-1 text-xs text-muted">{{ tt.motivo }}: {{ motivo }}</p>
@@ -217,7 +220,7 @@ defineExpose({ reiniciar })
               </div>
               <div v-else key="acoes" class="flex items-center justify-end gap-2">
                 <UButton :label="tt.recusar" color="error" variant="outline" icon="i-lucide-circle-x" :disabled="estado === 'aplicando'" @click="estado = 'recusando'" />
-                <UButton :label="tt.chancelar" icon="i-lucide-stamp" :loading="estado === 'aplicando'" :disabled="semChancela" @click="chancelar" />
+                <UButton :label="usaChancela ? tt.chancelar : tt.aprovar" :icon="usaChancela ? 'i-lucide-stamp' : 'i-lucide-check'" :loading="estado === 'aplicando'" :disabled="semChancela" @click="aprovar" />
               </div>
             </Transition>
           </div>

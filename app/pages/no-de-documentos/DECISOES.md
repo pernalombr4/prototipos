@@ -174,3 +174,45 @@ Tarefas Rápidas já está copiada no protótipo `origem-da-tarefa`; repetir aqu
 | 2 | No fluxo antigo, a tarefa Juntar PDF ignora a chancela do usuário. Aqui a chancela entra em todas as páginas, anexos juntados inclusive. Confirmar que é o comportamento desejado | redatora e dev |
 | 3 | Execução sem quem disparou (webhook, agendamento) com Chancela do usuário no modo automático: o nó para com erro, como no PR. Manter ou cair para a chancela única? | redatora |
 
+
+## Rodada 2 · 2026-12-03 · modo e chancela em 2 chaves, e o estado inicial
+
+O pedido da redatora:
+
+> "o modo pode ser automatico ou manual, nao? [...] parece ser 2 chaves: automatico ou manual (com revisao)
+> aplicar chancela (sim ou nao), e aí uma coisa cruza com a outra."
+>
+> "aproveite a rodada 2 pra prototipar o nó em estado inicial ok? sem nenhuma informaçao preecnhida"
+
+### Modo de execução e chancela são independentes
+
+No fluxo antigo, "Inserir Chancela" é uma chave da ação da tarefa, e a tarefa pode ser de uma pessoa ou automática.
+A rodada 1 juntou as 2 coisas no modo "Com revisão e chancela"; a rodada 2 separa.
+
+| | Sem chancela | Com chancela |
+|---|---|---|
+| **Automático** | Gera e segue. 1 saída | Gera, carimba e segue. Chancela do usuário: de quem disparou |
+| **Manual** | Tarefa com Aprovar e Recusar | Tarefa com Chancelar e Recusar. Chancela do usuário: de quem revisa |
+
+- **O campo:** "Modo de execução", com Automático (padrão) e "Manual (tarefa de revisão)". O nome do campo, os
+  valores (`automatic`, `manual`) e o padrão são os do nó de Assinatura em develop, para os 2 nós falarem igual.
+- **As saídas:** Aprovado, Recusado e, quando escolhido, Prazo esgotado, com ou sem chancela. Ligar a chancela não
+  renomeia as ligações do fluxo.
+- **O botão da tarefa:** Chancelar com a chancela ligada, Aprovar sem ela. O título da tarefa segue: "Revisar e
+  chancelar o contrato" ou "Revisar o contrato".
+- **Variáveis de saída:** "Decidido em" sempre no modo manual; "Chancelado em" só com a chancela ligada.
+- **Quem revisa:** o "(sem chancela)" ao lado do nome só aparece quando o nó pede a chancela do usuário.
+
+### O estado inicial
+
+O nó recém-adicionado pela paleta abre com só os padrões do produto: modo Automático e chancela desligada. Nome do
+nó, origem, formato e nome do arquivo ficam em branco. O formato fica desligado até a origem ser escolhida ("Escolha
+a origem primeiro."), e escolher a origem marca o 1º formato que ela permite. Juntar e Chancela ficam desligados até
+o formato ser PDF. O card no canvas mostra quantos erros faltam corrigir.
+
+### A fronteira
+
+- **Muda:** o campo Modo vira Modo de execução; a chancela vale nos 2 modos; as saídas passam a Aprovado e Recusado;
+  a tarefa ganha Aprovar; o nó novo abre em branco.
+- **Não muda:** o resto do modal, a casca, o quadro de Tarefas Rápidas e as decisões da rodada 1 (chancela dentro do
+  nó, planilha nas 2 formas, Prazo esgotado desligado por padrão).

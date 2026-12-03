@@ -140,7 +140,8 @@ export type ArquivoGerado = Pick<UploadFile, 'id' | 'name' | 'url' | 'mime' | 's
  * PROPOSTA: o que o nó `document` guarda                              *
  * ------------------------------------------------------------------ */
 
-export type Modo = 'automatic' | 'review'
+/** `execution_mode`, com os mesmos valores do nó Assinatura (automático por padrão). */
+export type Modo = 'automatic' | 'manual'
 export type Origem = 'template' | 'item_list' | 'file'
 export type Formato = 'pdf' | 'docx' | 'xlsx'
 /** Os mesmos valores do módulo novo de assinatura (PR do nó Assinatura). */
@@ -164,7 +165,8 @@ export interface Chancela {
 export interface ConfiguracaoDoDocumento {
   label: string
   mode: Modo
-  source: Origem
+  /** Nulo no nó recém-adicionado. */
+  source: Origem | null
   /** Origem "modelo": o Template de Documentos e o item que dá os dados. */
   template_id: number | null
   item_source: string
@@ -172,7 +174,8 @@ export interface ConfiguracaoDoDocumento {
   item_list: { category: string, filter: string, columns: string[], sort: string }
   /** Origem "arquivo": a variável ou o campo com o arquivo que já existe. */
   file_source: string
-  format: Formato
+  /** Nulo até escolher a origem; depois, o 1º formato que a origem permite. */
+  format: Formato | null
   /** Nome sem extensão; a extensão entra sozinha pelo formato. */
   file_name: string
   /** Campo de anexo do item; nulo = só a variável de saída. */
@@ -196,16 +199,17 @@ export function chancelaNova(): Chancela {
   return { enabled: false, type: 'user', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, image: null }
 }
 
+/** O nó recém-adicionado pela paleta: nada preenchido, só os padrões do produto (modo Automático, chancela desligada). */
 export function configuracaoNova(): ConfiguracaoDoDocumento {
   return {
-    label: 'Gerar documento',
+    label: '',
     mode: 'automatic',
-    source: 'template',
+    source: null,
     template_id: null,
     item_source: VARIAVEL_DO_ITEM,
     item_list: { category: 'contratos', filter: '', columns: [], sort: 'numero_do_contrato' },
     file_source: '',
-    format: 'pdf',
+    format: null,
     file_name: '',
     save_to_field: null,
     merge: { enabled: false, sources: '' },
@@ -219,7 +223,9 @@ export function configuracaoDoContrato(): ConfiguracaoDoDocumento {
   return {
     ...configuracaoNova(),
     label: 'Gerar e chancelar o contrato',
-    mode: 'review',
+    mode: 'manual',
+    source: 'template',
+    format: 'pdf',
     template_id: 31,
     file_name: 'Contrato {{nodes.trig.numero_do_contrato}} {{nodes.trig.cliente}}',
     save_to_field: 'contrato_chancelado',
@@ -241,11 +247,30 @@ export function configuracaoAutomatica(): ConfiguracaoDoDocumento {
   return {
     ...configuracaoNova(),
     label: 'Gerar o contrato',
+    source: 'template',
+    format: 'pdf',
     template_id: 31,
     file_name: 'Contrato {{nodes.trig.numero_do_contrato}}',
     save_to_field: 'contrato_gerado',
     seal: { ...chancelaNova(), enabled: true, type: 'single', position: 'bottom_left', image: { name: 'chancela-juridico-aurora.png', url: null } },
   }
+}
+
+/** Manual sem chancela: quem revisa aprova ou recusa, e o PDF sai como foi gerado. Otávio não tem chancela e aprova. */
+export function configuracaoSemChancela(): ConfiguracaoDoDocumento {
+  const c = configuracaoDoContrato()
+  return {
+    ...c,
+    label: 'Gerar e revisar o contrato',
+    merge: { enabled: false, sources: '' },
+    seal: chancelaNova(),
+    review: { ...c.review, assignee: 9, instructions: 'Confira valor, vigência e CNPJ antes de aprovar.', on_deadline: 'keep_open' },
+  }
+}
+
+/** Origem já escolhida (modelo da categoria), o resto em branco: base dos cenários de erro e de categoria sem modelo. */
+export function configuracaoComModelo(): ConfiguracaoDoDocumento {
+  return { ...configuracaoNova(), label: 'Gerar documento', source: 'template', format: 'pdf' }
 }
 
 /** Planilha sem modelo: 1 linha por contrato ativo. */
