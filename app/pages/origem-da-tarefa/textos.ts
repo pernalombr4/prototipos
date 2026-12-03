@@ -49,6 +49,54 @@ export interface Textos {
     criadaAMao: string
   }
 
+
+  /* a barra do quadro e os Filtros por campo (cópia do develop) */
+  barra: {
+    criadoEm: string
+    todoPeriodo: string
+    novaTarefa: string
+    exportar: string
+    colunas: string
+    arquivadas: string
+    lixeira: string
+    filtrosPorCampo: string
+    filtrosDescricao: string
+    campos: string[]
+    fluxoDeOrigem: string
+    porPagina: string
+    limpar: string
+  }
+
+  /* a sidebar de detalhes da tarefa (cópia do develop, com os itens da proposta) */
+  sidebar: {
+    tarefa: string
+    detalhes: string
+    id: string
+    ticket: string
+    responsavel: string
+    vencimento: string
+    prazoFinal: string
+    concluidaEm: string
+    criadoEm: string
+    atualizadoEm: string
+    fluxo: string
+    execucao: string
+    etapa: string
+    expandir: string
+    recolher: string
+    copiar: string
+    apagado: string
+  }
+
+  form: {
+    colaboradores: string
+    prioridade: string
+    datas: string
+    porFavorSelecione: string
+    abaItem: string
+    palavras: string
+  }
+
   vazio: { titulo: string, descricao: string, limpar: string }
   erro: { titulo: string, descricao: string, tentar: string }
 
@@ -187,6 +235,48 @@ export const textos: Record<Idioma, Textos> = {
       criadaAMao: 'Criada à mão',
     },
 
+    barra: {
+      criadoEm: 'Criado em',
+      todoPeriodo: 'Todo o período',
+      novaTarefa: 'Nova tarefa',
+      exportar: 'Exportar',
+      colunas: 'Colunas',
+      arquivadas: 'Arquivadas',
+      lixeira: 'Lixeira',
+      filtrosPorCampo: 'Filtros por campo',
+      filtrosDescricao: 'Os mesmos filtros da tabela: refinam quais tarefas aparecem no quadro.',
+      campos: ['Nome', 'Criada em', 'Vencimento', 'Prazo final', 'Status', 'Responsável', 'Prioridade', 'Descrição'],
+      fluxoDeOrigem: 'Fluxo de origem',
+      porPagina: '500 por página',
+      limpar: 'Limpar',
+    },
+    sidebar: {
+      tarefa: 'Tarefa',
+      detalhes: 'Detalhes',
+      id: 'ID',
+      ticket: 'Ticket',
+      responsavel: 'Responsável',
+      vencimento: 'Vencimento',
+      prazoFinal: 'Prazo final',
+      concluidaEm: 'Concluída em',
+      criadoEm: 'Criado em',
+      atualizadoEm: 'Atualizado em',
+      fluxo: 'Fluxo',
+      execucao: 'Execução',
+      etapa: 'Etapa do Fluxo',
+      expandir: 'Expandir painel',
+      recolher: 'Recolher painel',
+      copiar: 'Copiar',
+      apagado: 'apagado',
+    },
+    form: {
+      colaboradores: 'Colaboradores',
+      prioridade: 'Prioridade',
+      datas: 'Datas',
+      porFavorSelecione: 'Por favor, selecione',
+      abaItem: 'Item',
+      palavras: '{p} palavras · {c} caracteres',
+    },
     vazio: {
       titulo: 'Nenhuma tarefa com esta origem',
       descricao: 'Nenhuma tarefa sua veio deste fluxo. Escolha outra origem ou veja todas.',
@@ -342,6 +432,48 @@ export const textos: Record<Idioma, Textos> = {
       criadaAMao: 'Created by hand',
     },
 
+    barra: {
+      criadoEm: 'Created at',
+      todoPeriodo: 'All time',
+      novaTarefa: 'New task',
+      exportar: 'Export',
+      colunas: 'Columns',
+      arquivadas: 'Archived',
+      lixeira: 'Trash',
+      filtrosPorCampo: 'Field filters',
+      filtrosDescricao: 'The same filters as the table: they narrow which tasks show on the board.',
+      campos: ['Name', 'Created at', 'Due date', 'Final deadline', 'Status', 'Assignee', 'Priority', 'Description'],
+      fluxoDeOrigem: 'Source flow',
+      porPagina: '500 per page',
+      limpar: 'Clear',
+    },
+    sidebar: {
+      tarefa: 'Task',
+      detalhes: 'Details',
+      id: 'ID',
+      ticket: 'Ticket',
+      responsavel: 'Assigned To',
+      vencimento: 'Due date',
+      prazoFinal: 'Final deadline',
+      concluidaEm: 'Completed At',
+      criadoEm: 'Created At',
+      atualizadoEm: 'Updated At',
+      fluxo: 'Flow',
+      execucao: 'Execution',
+      etapa: 'Flow Step',
+      expandir: 'Expand panel',
+      recolher: 'Collapse panel',
+      copiar: 'Copy',
+      apagado: 'deleted',
+    },
+    form: {
+      colaboradores: 'Collaborators',
+      prioridade: 'Priority',
+      datas: 'Dates',
+      porFavorSelecione: 'Please select',
+      abaItem: 'Item',
+      palavras: '{p} words · {c} characters',
+    },
     vazio: {
       titulo: 'No tasks from this source',
       descricao: 'None of your tasks came from this flow. Pick another source or see all.',
@@ -497,6 +629,48 @@ export const textos: Record<Idioma, Textos> = {
       criadaAMao: 'Creada a mano',
     },
 
+    barra: {
+      criadoEm: 'Creado el',
+      todoPeriodo: 'Todo el período',
+      novaTarefa: 'Nueva tarea',
+      exportar: 'Exportar',
+      colunas: 'Columnas',
+      arquivadas: 'Archivadas',
+      lixeira: 'Papelera',
+      filtrosPorCampo: 'Filtros por campo',
+      filtrosDescricao: 'Los mismos filtros de la tabla: definen qué tareas aparecen en el tablero.',
+      campos: ['Nombre', 'Creada el', 'Vencimiento', 'Plazo final', 'Estado', 'Responsable', 'Prioridad', 'Descripción'],
+      fluxoDeOrigem: 'Flujo de origen',
+      porPagina: '500 por página',
+      limpar: 'Limpiar',
+    },
+    sidebar: {
+      tarefa: 'Tarea',
+      detalhes: 'Detalles',
+      id: 'ID',
+      ticket: 'Ticket',
+      responsavel: 'Asignado a',
+      vencimento: 'Vencimiento',
+      prazoFinal: 'Plazo final',
+      concluidaEm: 'Completada en',
+      criadoEm: 'Creado en',
+      atualizadoEm: 'Actualizado en',
+      fluxo: 'Flujo',
+      execucao: 'Ejecución',
+      etapa: 'Etapa del Flujo',
+      expandir: 'Expandir panel',
+      recolher: 'Contraer panel',
+      copiar: 'Copiar',
+      apagado: 'eliminado',
+    },
+    form: {
+      colaboradores: 'Colaboradores',
+      prioridade: 'Prioridad',
+      datas: 'Fechas',
+      porFavorSelecione: 'Por favor, seleccione',
+      abaItem: 'Ítem',
+      palavras: '{p} palabras · {c} caracteres',
+    },
     vazio: {
       titulo: 'Ninguna tarea con este origen',
       descricao: 'Ninguna de tus tareas vino de este flujo. Elige otro origen o mira todas.',

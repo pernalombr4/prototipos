@@ -65,7 +65,8 @@ Visto em 2026-12-03 no develop, workspace de exploração, com um fluxo de teste
 
 ### A casca da tela, item por item
 
-Copiada em `_CascaDoEnspace.vue`, a partir da casca do protótipo tarefas-rapidas, com o menu de hoje:
+Vista no develop em 2026-12-03 e conferida no código do front da mesma data. A casca fica em `_CascaDoEnspace.vue`;
+o cartão, a gaveta e a sidebar, em `_CartaoDeTarefa.vue`, `_PainelDaTarefa.vue` e `_SidebarDaTarefa.vue`:
 
 | Item | Como está no develop | No protótipo |
 |---|---|---|
@@ -77,9 +78,22 @@ Copiada em `_CascaDoEnspace.vue`, a partir da casca do protótipo tarefas-rapida
 | Grupo Ajuda | Releases, Documentação | igual |
 | Barra do topo | recolher, voltar, avançar, recarregar, início, trilha com Ctrl B e estrela, idioma, tema, Suporte, sino, avatar | igual |
 | Abas do quadro | "Tarefas Rápidas" e "+ Visualizar" | igual |
-| Colunas | Pendente, Em andamento, Bloqueada (e Concluída), com contador e ponto de cor | igual; a coluna Concluída aparece rolando no develop |
-| Detalhe | abas Tarefa, Comentários, Logs de Auditoria; rodapé Salvar alterações, Guardar progresso, Concluir tarefa | igual, sem a barra de ícones da esquerda |
+| Barra do quadro | "Pesquisar tarefas...", "Criado em", "Todo o período"; à direita, exportar, colunas, arquivadas, lixeira, "+ Nova tarefa" e seta; na 2ª linha, "Filtros por campo" | igual |
+| Filtros por campo | gaveta à esquerda, com título, frase "Os mesmos filtros da tabela" e 1 item recolhível por campo: Nome, Criada em, Vencimento, Prazo final, Status, Responsável, Prioridade, Descrição. Print: `evidencias/dev-08-filtros-por-campo.jpg` | igual; o conteúdo dos 8 campos não foi copiado |
+| Colunas | Pendente, Em andamento, Bloqueada, Concluída, com ícone, contador, ponto de cor e fundo em degradê da cor da coluna | igual |
+| Cartão | altura fixa; nome e menu ⋮; descrição; avatar; selo da prioridade; no pé, selos de criação, vencimento e "Atrasada" | igual |
+| Rodapé do quadro | "Mostrando 1 a N de N resultados", "500 por página" e paginação | igual |
+| Detalhe | gaveta à direita, por cima do quadro, com 2 colunas: a sidebar e as abas | igual, com cerca de 700 px de largura, o padrão do develop |
+| Sidebar do detalhe | aberta (320 px): "Tarefa", ícone, nome, referência do item ou "-", selos (status cru e "Atrasada") e DETALHES: ID, Ticket, Responsável, Vencimento, Prazo final, Concluída em, Criado em, Atualizado em, com botão de copiar ao passar o mouse. Recolhida (56 px): só os ícones, e cada um mostra o valor ao passar o mouse. Botão » e « na borda, embaixo. Print: `evidencias/dev-06-sidebar-da-tarefa-aberta.jpg` | igual; o develop guarda a escolha no navegador, o protótipo guarda só enquanto a página está aberta |
+| Abas do detalhe | Tarefa, Item (quando a tarefa tem item), Comentários, Logs de Auditoria; os nomes encurtam quando a gaveta é estreita | igual |
+| Cabeçalho da aba Tarefa | nome, Vencimento, Prazo final, Reference e selos; aparece só com a sidebar recolhida | igual |
+| Aba Tarefa | "Detalhes da tarefa": Nome, Descrição (editor com IA e contagem de palavras), Responsável, Colaboradores, Prioridade e DATAS; rodapé Salvar alterações, Guardar progresso, Concluir tarefa | igual; o editor é desenho, sem edição |
+| Logs de Auditoria | ponto verde, avatar, selos "Criou" e "via Workflow", "<pessoa> criou uma Tarefa", data | igual |
 | Execução | abas, linha de status, desenho com grade, painel do nó à direita | simplificado: o desenho é uma fila de nós |
+
+**O precedente que a proposta segue.** A tela da Tarefa Programada (o fluxo da categoria) já mostra, na mesma lista
+de detalhes, "Nome do Fluxo" e "Etapa do Fluxo", com os ícones de fluxo e de camadas. Print:
+`evidencias/dev-07-sidebar-da-tarefa-programada.jpg`.
 
 ### Onde trava
 

@@ -172,6 +172,8 @@ function tarefa(parcial: Partial<Task> & Pick<Task, 'id' | 'reference' | 'name' 
     permissions: null,
     tag_ids: [],
     ...parcial,
+    // Atualizado em: a conclusão, se houver; senão, a criação. Nunca antes da criação.
+    ...(parcial.updated_at ? {} : { updated_at: parcial.completed_at ?? parcial.created_at ?? d('2026-12-01T11:00:00.000Z') }),
   } as Task
 }
 

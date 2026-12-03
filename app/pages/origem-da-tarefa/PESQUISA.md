@@ -73,4 +73,4 @@ Leitura em 2026-12-03. Rótulos: **[no uso]** visto na tela; **[só documentaç�
 - **Explicar em linguagem de membro por que a tarefa existe:** fluxo, etapa, o que a disparou e o que acontece ao
   concluir.
 
-As 3 lacunas viraram o bloco Origem deste protótipo.
+As 3 lacunas viraram, na rodada 2, os itens Fluxo, Execução e Etapa do Fluxo nos detalhes da tarefa, com o aviso embaixo.
