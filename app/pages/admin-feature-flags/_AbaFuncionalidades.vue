@@ -10,7 +10,7 @@
  */
 import type { TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
-import { cabecalho, iconesDosNiveis, opcoesDeAmbiente } from './apoio'
+import { ajudaDaColuna, cabecalho, iconesDosNiveis, opcoesDeAmbiente } from './apoio'
 import { niveisDe, useFlags, valeParaOsMembros } from './estado'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 
@@ -32,7 +32,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
   return [
     {
       id: 'flag', accessorFn: l => l.flag.name, size: 230,
-      header: ({ column }) => cabecalho(column, t.funcionalidades.col.flag),
+      header: ({ column }) => cabecalho(column, t.funcionalidades.col.flag, { ajuda: t.ajudas.funcionalidades.flag }),
       cell: ({ row }) => h('div', { class: 'flex min-w-0 items-center gap-2' }, [
         h(UIcon, { name: row.original.flag.icon, class: 'size-4 shrink-0 text-primary' }),
         h('div', { class: 'min-w-0' }, [
@@ -43,7 +43,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'niveis', accessorFn: l => niveisDe(l.flag), size: 150,
-      header: ({ column }) => cabecalho(column, t.funcionalidades.col.niveis),
+      header: ({ column }) => cabecalho(column, t.funcionalidades.col.niveis, { ajuda: t.ajudas.funcionalidades.niveis }),
       cell: ({ row }) => {
         const nv = niveisDe(row.original.flag)
         return h(UTooltip, { text: t.niveis[nv] }, () => h('span', { 'class': 'inline-flex', 'aria-label': t.niveis[nv] }, [iconesDosNiveis(t, nv)]))
@@ -51,7 +51,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'noWorkspace', accessorFn: l => l.ligada, size: 140,
-      header: ({ column }) => cabecalho(column, t.funcionalidades.col.noWorkspace),
+      header: ({ column }) => cabecalho(column, t.funcionalidades.col.noWorkspace, { ajuda: t.ajudas.funcionalidades.noWorkspace }),
       cell: ({ row }) => h(UBadge, {
         color: row.original.ligada ? 'success' : 'neutral', variant: 'subtle', size: 'sm',
         icon: row.original.ligada ? 'i-lucide-toggle-right' : 'i-lucide-toggle-left',
@@ -60,7 +60,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'ambiente', accessorFn: l => l.flag.ambiente, size: 150,
-      header: ({ column }) => cabecalho(column, t.funcionalidades.col.ambiente),
+      header: ({ column }) => cabecalho(column, t.funcionalidades.col.ambiente, { ajuda: t.ajudas.funcionalidades.ambiente }),
       cell: ({ row }) => {
         const o = ambientes.find(x => x.value === (row.original.flag.ambiente ? 'on' : 'off'))!
         return h(UBadge, { color: o.color, variant: 'subtle', size: 'sm', icon: o.icon, label: o.label })
@@ -70,7 +70,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       id: 'vale', size: 260,
       header: () => h('span', { class: 'flex items-center gap-1' }, [
         t.funcionalidades.col.vale,
-        h(UTooltip, { text: t.funcionalidades.valeAjuda }, () => h(UIcon, { 'name': 'i-lucide-info', 'class': 'size-3.5 text-muted', 'aria-label': t.funcionalidades.valeAjuda })),
+        ajudaDaColuna(t.funcionalidades.valeAjuda),
       ]),
       cell: ({ row }) => {
         const { valor, listaNaoVale } = valeParaOsMembros(row.original.flag, row.original.ligada)

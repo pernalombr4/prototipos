@@ -1,5 +1,37 @@
 # Feature flags no admin: decisões
 
+## Rodada 4 · 2026-12-03
+
+- **Pedido (literal):** "pode ter um atalho pra ir pro painel de fora pra editar ambientes, e um help em cada coluna com um "i" ao lado da label da tabela"
+- **Respostas às perguntas da rodada 3 (literal):** "sobre quem pode mudar: por enquanto nao teremos regra pra isso. qualquer um com acesso ao admin na seçao de produtos pode." e "p5: pode deixar neste épico como aviso, mas nao vamos definir o escopo disso. só tem que deixar claro pro dev que precisamos ter isso e que por enquanto teremos que achar uma forma de controlar por codigo ou config dos ambientes somente com dev tendo o controle disso"
+- **Fronteira:** entram o atalho para o admin de ambientes e o "i" de ajuda nos cabeçalhos das 4 tabelas. O resto fica.
+
+### Decisões
+
+- **O atalho "Editar no admin de ambientes" fica em 2 lugares:** na caixa do "Valor no ambiente", à
+  direita do selo, como botão de contorno com o ícone de link externo (botão não é link); e no menu de 3
+  pontos da flag, que volta com essa única ação. No produto, abre o admin de ambientes numa aba nova; no
+  protótipo, mostra o aviso do que faria, porque o admin de ambientes não existe. No produto, enquanto
+  ele não existe, o atalho não aparece (suposição; está nos requisitos).
+- **O cadeado fica ao lado do selo** e o rótulo "Admin de ambientes" sai da caixa: o botão já diz para onde
+  o valor leva, e a ajuda embaixo continua dizendo que o painel só exibe o valor.
+- **Toda coluna com dado tem o "i" depois do rótulo** (a coluna Ações não tem): lista de Features, aba
+  Workspaces da flag, aba Histórico e aba Funcionalidades do workspace. A ajuda abre no tooltip, com o
+  mouse ou com o foco do teclado; o "i" é um botão com a ajuda no `aria-label`, e o clique nele não ordena
+  a coluna. Um só componente para todos (`ajudaDaColuna`, em `apoio.ts`), que a coluna "Vale para os
+  membros" também passou a usar.
+- **"Quem pode mudar" não tem regra própria de acesso:** qualquer pessoa com acesso à seção Product do
+  en-admin muda. A pergunta da rodada 3 está respondida.
+- **O admin de ambientes entra no épico como aviso, sem escopo:** precisamos dele, e até ele existir o time de
+  desenvolvimento controla o valor no ambiente e a data de virada, por código ou pela configuração de cada
+  ambiente. O texto do aviso está na nota de requisitos.
+
+### Prints (sem a barra de andaime)
+
+Novos: `proposta-atalho-admin-de-ambientes` (com o aviso do clique), `proposta-menu-da-flag` e
+`proposta-ajuda-da-coluna` (tooltip do "Valor no ambiente", aberto pelo foco do teclado). Refeitos:
+`proposta-regras-da-flag` e `proposta-lista-de-features`.
+
 ## Rodada 3 · 2026-12-02
 
 - **Pedido (literal):** "O que te falei sobre as regras, lembre-se de que tudo deve ser configurável. Produtos deve poder escolher as possibilidades dos 3 níveis. Mas saiba que um dos níveis não vai ser controlado pelo painel admin que você tá vendo. Esse admin é por ambiente. Teremos um super admin acima dele pra ser um admin de ambientes. Então a informação de se ta ativado no ambiente ou não simplesmente vai CHEGAR nesse admin aí que hoje é o en-admin. Então não tem como essa informação especificamente ser editável no en-admin que você tá prototipando. Esteja atento a isso. E deixe isso claro nos requisitos também"
@@ -40,7 +72,7 @@ Refeitos nesta rodada: `proposta-regras-da-flag`, `proposta-quem-pode-mudar`,
 de ambientes) e `proposta-regras-escuro-es`. Os outros da rodada 2 não mostram campo do ambiente editável e
 ficam.
 
-### Pergunta em aberto
+### Pergunta em aberto (respondida na rodada 4)
 
 - "Quem pode mudar" é por ambiente (o en-admin de cada ambiente define o seu) ou também chega do admin de
   ambientes? O protótipo supõe por ambiente, editável no en-admin, porque o pedido diz que só o valor no

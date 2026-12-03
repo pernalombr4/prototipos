@@ -11,6 +11,7 @@
  *   "Valor no ambiente" (Ligada ou Desligada), SÓ LEITURA: chega do admin de ambientes, que fica acima
  *   do en-admin; "Quem pode mudar" (só o ambiente; ambiente e workspace; ambiente e usuário; os 3),
  *   editável; e, quando o usuário escolhe, "Valor inicial para o usuário";
+ * - o atalho "Editar no admin de ambientes", ao lado do valor (no protótipo, só o aviso);
  * - "Liga no ambiente em", também só leitura, quando o admin de ambientes marcou uma data;
  * - a cadeia das regras mostra o valor de cada nível e o resultado, enquanto se edita;
  * - salvar uma mudança que tira ou dá a funcionalidade a alguém pede confirmação, com a lista do
@@ -48,6 +49,14 @@ const niveis = computed({
   set: (v: Niveis) => Object.assign(form, comNiveis(v)),
 })
 const iconeDosNiveis = computed(() => niveisOpcoes.value.find(o => o.value === niveis.value)?.icon)
+
+/*
+ * NOVO: o atalho para o admin de ambientes, onde o valor se edita. O admin de ambientes ainda não
+ * existe: no protótipo, o atalho só avisa o que faria (abrir numa aba nova).
+ */
+function abrirAdminDeAmbientes() {
+  toast.add({ title: props.t.ambiente.editarAviso.titulo, description: props.t.ambiente.editarAviso.texto, color: 'neutral', icon: 'i-lucide-external-link' })
+}
 
 /* A data de virada chega com o valor no ambiente e só vale com ele desligado. */
 const virada = computed(() => !original.value.ambiente ? original.value.virada : null)
@@ -155,12 +164,19 @@ const entrada = {
           :class="marcarNovo ? 'p-3 ring-1 ring-primary/30' : ''"
         >
           <UFormField name="ambiente" :label="t.ambiente.titulo" :description="t.ambiente.explica[ambiente.value as 'on' | 'off']" :help="t.ambiente.ajuda">
-            <div class="flex min-h-8 items-center justify-between gap-2 rounded-md bg-elevated/60 px-2.5 py-1.5 ring ring-inset ring-default">
-              <UBadge :color="ambiente.color" variant="subtle" :icon="ambiente.icon" :label="ambiente.label" />
-              <span class="flex items-center gap-1 text-xs text-muted">
-                <UIcon name="i-lucide-lock" class="size-3.5" />
-                {{ t.ambiente.origem }}
+            <div class="flex min-h-8 flex-wrap items-center justify-between gap-2 rounded-md bg-elevated/60 px-2.5 py-1.5 ring ring-inset ring-default">
+              <span class="flex items-center gap-1.5">
+                <UBadge :color="ambiente.color" variant="subtle" :icon="ambiente.icon" :label="ambiente.label" />
+                <UIcon name="i-lucide-lock" class="size-3.5 text-muted" :aria-label="t.ambiente.ajuda" />
               </span>
+              <UButton
+                size="xs"
+                color="neutral"
+                variant="outline"
+                trailing-icon="i-lucide-external-link"
+                :label="t.ambiente.editar"
+                @click="abrirAdminDeAmbientes"
+              />
             </div>
           </UFormField>
 

@@ -9,7 +9,7 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { Nivel, Registro } from './mocks'
-import { cabecalho, data } from './apoio'
+import { ajudaDaColuna, cabecalho, data } from './apoio'
 import { ADMIN_DE_AMBIENTES, useFlags } from './estado'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 
@@ -53,12 +53,12 @@ const columns = computed<TableColumn<Registro>[]>(() => {
   return [
     {
       accessorKey: 'quando', size: 160,
-      header: ({ column }) => cabecalho(column, t.historico.col.quando),
+      header: ({ column }) => cabecalho(column, t.historico.col.quando, { ajuda: t.ajudas.historico.quando }),
       cell: ({ row }) => h('span', { class: 'text-sm text-toned' }, data(row.original.quando, t.locale, true)),
     },
     {
       accessorKey: 'quem', size: 180,
-      header: ({ column }) => cabecalho(column, t.historico.col.quem),
+      header: ({ column }) => cabecalho(column, t.historico.col.quem, { ajuda: t.ajudas.historico.quem }),
       cell: ({ row }) => {
         const quem = row.original.quem
         const icone = quem === 'Sistema' ? 'i-lucide-bot' : quem === ADMIN_DE_AMBIENTES ? 'i-lucide-server' : 'i-lucide-user-round'
@@ -71,12 +71,12 @@ const columns = computed<TableColumn<Registro>[]>(() => {
     },
     {
       accessorKey: 'nivel', size: 140,
-      header: ({ column }) => cabecalho(column, t.historico.col.nivel),
+      header: ({ column }) => cabecalho(column, t.historico.col.nivel, { ajuda: t.ajudas.historico.nivel }),
       cell: ({ row }) => h(UBadge, { color: coresDoNivel[row.original.nivel], variant: 'subtle', size: 'sm', icon: iconesDoNivel[row.original.nivel], label: t.historico.nivel[row.original.nivel] }),
     },
     {
       id: 'alvo', size: 220,
-      header: () => h('span', {}, t.historico.col.alvo),
+      header: () => h('span', { class: 'flex items-center gap-1' }, [t.historico.col.alvo, ajudaDaColuna(t.ajudas.historico.alvo)]),
       cell: ({ row }) => h('span', {
         class: row.original.nivel === 'ambiente' ? 'text-sm text-toned' : 'font-mono text-xs text-toned',
         title: alvo(row.original),
@@ -84,7 +84,7 @@ const columns = computed<TableColumn<Registro>[]>(() => {
     },
     {
       id: 'mudanca', size: 300,
-      header: () => h('span', {}, t.historico.col.mudanca),
+      header: () => h('span', { class: 'flex items-center gap-1' }, [t.historico.col.mudanca, ajudaDaColuna(t.ajudas.historico.mudanca)]),
       cell: ({ row }) => h('div', { class: 'flex flex-wrap items-center gap-1.5 text-sm' }, [
         h('span', { class: row.original.antes === null ? 'text-dimmed' : 'text-muted line-through decoration-dimmed' }, valor(row.original, row.original.antes)),
         h(UIcon, { 'name': 'i-lucide-arrow-right', 'class': 'size-3.5 text-dimmed', 'aria-hidden': 'true' }),

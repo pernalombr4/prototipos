@@ -7,9 +7,9 @@ import type { Column } from '@tanstack/vue-table'
 import type { VNode } from 'vue'
 import type { Textos } from './textos'
 import type { Flag, Niveis } from './mocks'
-import { UBadge, UIcon } from '#components'
+import { UBadge, UIcon, UTooltip } from '#components'
 
-export function cabecalho<T>(column: Column<T, unknown>, rotulo: string, extra: { filtro?: VNode, novo?: string | false } = {}) {
+export function cabecalho<T>(column: Column<T, unknown>, rotulo: string, extra: { filtro?: VNode, novo?: string | false, ajuda?: string } = {}) {
   const ordem = column.getIsSorted()
   const partes: VNode[] = []
   if (column.getCanSort()) {
@@ -20,9 +20,18 @@ export function cabecalho<T>(column: Column<T, unknown>, rotulo: string, extra: 
     }))
   }
   partes.push(h('span', { class: 'whitespace-nowrap' }, rotulo))
+  /* NOVO: o "i" com a ajuda da coluna, ao lado do rótulo. */
+  if (extra.ajuda) partes.push(ajudaDaColuna(extra.ajuda))
   if (extra.novo) partes.push(h(UBadge, { label: extra.novo, size: 'sm', variant: 'soft', class: 'ml-1' }))
   if (extra.filtro) partes.push(extra.filtro)
   return h('div', { class: 'flex w-full items-center justify-start gap-1' }, partes)
+}
+
+/** NOVO: o "i" ao lado do rótulo da coluna; a ajuda abre no tooltip, com o mouse ou o foco do teclado. */
+export function ajudaDaColuna(texto: string) {
+  return h(UTooltip, { text: texto, content: { side: 'top' }, ui: { content: 'max-w-72 h-auto whitespace-normal', text: 'whitespace-normal' } }, () =>
+    h('button', { 'type': 'button', 'class': 'inline-flex shrink-0 rounded-sm text-dimmed transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary', 'aria-label': texto, 'onClick': (e: Event) => e.stopPropagation() },
+      [h(UIcon, { name: 'i-lucide-info', class: 'size-3.5' })]))
 }
 
 export function data(iso: string, locale: string, comHora = false) {

@@ -62,8 +62,16 @@ const detalhes = computed<Detalhe[]>(() => {
   return d
 })
 
-/* Sem ações: a única de hoje (Habilitar/Desabilitar) ligava o ambiente, que agora vem de fora. */
-const acoes: DropdownMenuItem[][] = []
+/*
+ * A ação de hoje (Habilitar/Desabilitar) ligava o ambiente, que agora vem de fora. No lugar dela, o
+ * atalho para o admin de ambientes, onde o valor se edita (no protótipo, só o aviso).
+ */
+const toast = useToast()
+const acoes = computed<DropdownMenuItem[][]>(() => [[{
+  label: props.t.ambiente.editar,
+  icon: 'i-lucide-external-link',
+  onSelect: () => toast.add({ title: props.t.ambiente.editarAviso.titulo, description: props.t.ambiente.editarAviso.texto, color: 'neutral', icon: 'i-lucide-external-link' }),
+}]])
 
 const abas = computed<TabsItem[]>(() => {
   const t = props.t

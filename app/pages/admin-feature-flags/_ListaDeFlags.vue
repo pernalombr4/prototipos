@@ -64,12 +64,12 @@ const columns = computed<TableColumn<Linha>[]>(() => {
   return [
     {
       accessorKey: 'id', meta: { rotulo: 'ID' }, size: 80,
-      header: ({ column }) => cabecalho(column, 'ID'),
+      header: ({ column }) => cabecalho(column, 'ID', { ajuda: t.ajudas.lista.id }),
       cell: ({ row }) => h('span', { class: 'font-mono text-xs text-muted' }, `#${row.original.id}`),
     },
     {
       accessorKey: 'name', meta: { rotulo: t.feature.attr.nome }, size: 330,
-      header: ({ column }) => cabecalho(column, t.feature.attr.nome),
+      header: ({ column }) => cabecalho(column, t.feature.attr.nome, { ajuda: t.ajudas.lista.nome }),
       cell: ({ row }) => h('div', { class: 'flex items-center gap-2 min-w-0' }, [
         h(UIcon, { name: row.original.icon, class: 'size-4 shrink-0 text-primary' }),
         h('div', { class: 'min-w-0 truncate' }, [
@@ -81,6 +81,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     {
       accessorKey: 'porte', meta: { rotulo: t.porte.titulo }, size: 120,
       header: ({ column }) => cabecalho(column, t.porte.titulo, {
+        ajuda: t.ajudas.lista.porte,
         novo: novo.value,
         filtro: h(FiltroDeColuna, { 'opcoes': portes, 'todos': t.tabela.todos, 'rotulo': t.porte.titulo, 'multiplo': true, 'modelValue': filtroPorte.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroPorte.value = v as string[] | undefined } }),
       }),
@@ -89,17 +90,18 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       accessorKey: 'status', meta: { rotulo: t.feature.attr.status }, size: 110,
-      header: ({ column }) => cabecalho(column, t.feature.attr.status),
+      header: ({ column }) => cabecalho(column, t.feature.attr.status, { ajuda: t.ajudas.lista.status }),
       cell: ({ row }) => h(UBadge, { color: ({ alpha: 'warning', beta: 'info', experimental: 'error', stable: 'success' } as const)[row.original.status], variant: 'subtle', size: 'sm', label: t.feature.status[row.original.status] }),
     },
     {
       accessorKey: 'risk', meta: { rotulo: t.feature.attr.risco }, size: 100,
-      header: ({ column }) => cabecalho(column, t.feature.attr.risco),
+      header: ({ column }) => cabecalho(column, t.feature.attr.risco, { ajuda: t.ajudas.lista.risco }),
       cell: ({ row }) => h(UBadge, { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[row.original.risk], variant: 'subtle', size: 'sm', label: t.feature.risco[row.original.risk] }),
     },
     {
       accessorKey: 'ambiente', meta: { rotulo: t.ambiente.titulo }, size: 210,
       header: ({ column }) => cabecalho(column, t.ambiente.titulo, {
+        ajuda: t.ajudas.lista.ambiente,
         novo: novo.value,
         filtro: h(FiltroDeColuna, { 'opcoes': ambientes, 'todos': t.tabela.todos, 'rotulo': t.ambiente.titulo, 'modelValue': filtroAmbiente.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroAmbiente.value = v as string | undefined } }),
       }),
@@ -116,6 +118,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     {
       accessorKey: 'niveis', meta: { rotulo: t.niveis.titulo }, size: 260,
       header: ({ column }) => cabecalho(column, t.niveis.titulo, {
+        ajuda: t.ajudas.lista.niveis,
         novo: novo.value,
         filtro: h(FiltroDeColuna, { 'opcoes': niveis, 'todos': t.tabela.todos, 'rotulo': t.niveis.titulo, 'multiplo': true, 'modelValue': filtroNiveis.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroNiveis.value = v as string[] | undefined } }),
       }),
@@ -127,7 +130,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 190,
-      header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value }),
+      header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value, ajuda: t.ajudas.lista.workspaces }),
       cell: ({ row }) => {
         const f = row.original
         if (f.porWorkspace) return h('span', { class: f.qtdWs ? 'text-sm text-toned' : 'text-sm text-dimmed' }, t.lista.workspaces(f.qtdWs))
@@ -142,7 +145,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       accessorKey: 'created_at', meta: { rotulo: t.feature.attr.criadoEm }, size: 140,
-      header: ({ column }) => cabecalho(column, t.feature.attr.criadoEm),
+      header: ({ column }) => cabecalho(column, t.feature.attr.criadoEm, { ajuda: t.ajudas.lista.criadoEm }),
       cell: ({ row }) => h(UTooltip, { text: data(row.original.created_at, t.locale, true) }, () => h('span', { class: 'flex items-center gap-1 text-sm text-muted' }, [
         data(row.original.created_at, t.locale),
         h(UIcon, { name: 'i-lucide-info', class: 'size-3.5' }),

@@ -96,7 +96,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'nome', accessorFn: l => l.ws.name, size: 300,
-      header: ({ column }) => cabecalho(column, t.abaWs.col.nome),
+      header: ({ column }) => cabecalho(column, t.abaWs.col.nome, { ajuda: t.ajudas.abaWs.nome }),
       cell: ({ row }) => h('div', { class: 'flex min-w-0 items-center gap-2' }, [
         h(UAvatar, { icon: row.original.ws.icon ?? 'i-lucide-briefcase', size: 'sm', class: 'shrink-0' }),
         h('span', { class: 'truncate font-medium text-highlighted', title: row.original.ws.name }, row.original.ws.name),
@@ -104,12 +104,12 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'referencia', accessorFn: l => l.ws.reference, size: 170,
-      header: ({ column }) => cabecalho(column, t.abaWs.col.referencia),
+      header: ({ column }) => cabecalho(column, t.abaWs.col.referencia, { ajuda: t.ajudas.abaWs.referencia }),
       cell: ({ row }) => h('span', { class: 'font-mono text-xs text-muted' }, row.original.ws.reference),
     },
     {
       id: 'estado', accessorFn: l => l.ligada, size: 130,
-      header: ({ column }) => cabecalho(column, t.abaWs.col.estado),
+      header: ({ column }) => cabecalho(column, t.abaWs.col.estado, { ajuda: t.ajudas.abaWs.estado }),
       cell: ({ row }) => h(UBadge, {
         color: row.original.ligada ? 'success' : 'neutral', variant: 'subtle', size: 'sm',
         icon: row.original.ligada ? 'i-lucide-toggle-right' : 'i-lucide-toggle-left',
@@ -118,12 +118,12 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     },
     {
       id: 'membros', accessorFn: l => l.ws.members_count, size: 100,
-      header: ({ column }) => cabecalho(column, t.abaWs.col.membros),
+      header: ({ column }) => cabecalho(column, t.abaWs.col.membros, { ajuda: t.ajudas.abaWs.membros }),
       cell: ({ row }) => h('span', { class: 'text-sm text-toned' }, String(row.original.ws.members_count ?? 0)),
     },
     {
       accessorKey: 'incluidoEm', size: 190,
-      header: ({ column }) => cabecalho(column, t.abaWs.col.incluidoEm),
+      header: ({ column }) => cabecalho(column, t.abaWs.col.incluidoEm, { ajuda: t.ajudas.abaWs.incluidoEm }),
       cell: ({ row }) => h('div', { class: 'leading-tight' }, [
         h('p', { class: 'text-sm text-toned' }, data(row.original.incluidoEm, t.locale, true)),
         h('p', { class: 'text-xs text-muted' }, row.original.incluidoPor),
