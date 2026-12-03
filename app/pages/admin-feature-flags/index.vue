@@ -22,9 +22,9 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Feature flags no admin',
-  descricao: 'Ligar uma funcionalidade no ambiente, por workspace ou por usuário, no admin e sem deploy: regras de quem pode mudar a flag, lista de workspaces, porte, histórico e data de virada.',
+  descricao: 'Ligar uma funcionalidade no ambiente, por workspace ou por usuário, no admin e sem deploy: regras de quem pode mudar a flag, lista de workspaces, porte, histórico, datas do lançamento e saída do código.',
   status: 'em-revisao',
-  atualizado: '2026-12-02',
+  atualizado: '2026-12-03',
   tela: 'ENSPACE Admin › Product › Features',
 })
 

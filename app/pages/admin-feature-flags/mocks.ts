@@ -6,6 +6,9 @@
  *   mudam a flag) foram escolhidas para a tela mostrar as combinações do esquema de regras: só o
  *   ambiente, ambiente e workspace, ambiente e usuário, e os 3 níveis.
  * - A flag do timesheet é a que vai nascer com os cards do timesheet: a chave é suposição.
+ * - A "Nova Tela de Login" (id 12) é inventada: é a flag que já saiu do código.
+ * - Tipo e datas (rodada 5) são inventados, escolhidos para mostrar cada caso: lançamento, mudança que
+ *   exige ação no mês 2, teste com usuários, operação, prazo vencido e flag fora do código.
  * - Workspaces, pessoas e e-mails são inventados. Nenhum dado de cliente.
  */
 import type { Workspace } from '@be-enlighten/enspace-sdk-schemas'
@@ -27,6 +30,11 @@ export type RiscoDaFlag = 'low' | 'medium' | 'high'
 export type Niveis = 'nenhum' | 'workspace' | 'usuario' | 'ambos'
 /** NOVO (pedido da redatora): o porte da funcionalidade. */
 export type Porte = 'large' | 'medium' | 'small'
+/**
+ * NOVO (rodada 5): o tipo da flag, da pesquisa de deploy contínuo (2026-11-24). Diz que datas a flag tem
+ * e quando ela sai do código. A operação fica no código, sem data.
+ */
+export type TipoDaFlag = 'lancamento' | 'exigeAcao' | 'beta' | 'operacao'
 
 export interface Flag {
   id: number
@@ -50,76 +58,111 @@ export interface Flag {
   porte: Porte
   /** NOVO: data e hora em que o ambiente passa a Ligada sozinho (parte 5), ISO com o fuso de Brasília. */
   virada: string | null
+  /** NOVO (rodada 5): o tipo da flag. */
+  tipo: TipoDaFlag
+  /** NOVO (rodada 5), só na mudança que exige ação: o dia do aviso ao cliente (começa o mês opcional). AAAA-MM-DD. */
+  avisoEm: string | null
+  /** NOVO (rodada 5), só na mudança que exige ação: o dia em que fica obrigatória ("Agir até"). AAAA-MM-DD. */
+  obrigatoriaEm: string | null
+  /** NOVO (rodada 5): o prazo para a engenharia tirar a flag do código. Sem valor na operação. AAAA-MM-DD. */
+  sairDoCodigoAte: string | null
+  /**
+   * NOVO (rodada 5): o dia em que a chave saiu do código. O back marca, quando a chave some da lista de
+   * flags que o código declara; o admin só lê. A flag fica no admin, só para leitura.
+   */
+  foraDoCodigoEm: string | null
 }
+
+/** Os campos da rodada 5, para as flags que não usam todos. */
+const semDatas = { avisoEm: null, obrigatoriaEm: null, sairDoCodigoAte: null, foraDoCodigoEm: null }
 
 const DOCS = 'https://docs.enspace.io/{language}/docs/user/lab'
 
 export const flagsIniciais: Flag[] = [
   {
+    // Inventada (não está no seed): a flag que já saiu do código, para mostrar como ela fica no admin.
+    id: 12, key: 'new_login_screen', name: 'Nova Tela de Login', icon: 'i-lucide-log-in',
+    description: 'Entre no ENSPACE pela tela de login nova, com acesso por SSO na primeira tela.',
+    status: 'stable', risk: 'medium', docs_url: DOCS, default_value: false, created_at: '2026-03-10T09:00:00-03:00',
+    ambiente: true, porWorkspace: false, porUsuario: false, porte: 'medium', virada: null,
+    tipo: 'lancamento', ...semDatas, sairDoCodigoAte: '2026-10-31', foraDoCodigoEm: '2026-10-28',
+  },
+  {
     id: 11, key: 'timesheet', name: 'Timesheet', icon: 'i-lucide-clock',
     description: 'Lançamento de horas por tarefa e projeto, com envio para aprovação do gestor.',
     status: 'beta', risk: 'medium', docs_url: DOCS, default_value: false, created_at: '2026-11-28T14:10:00-03:00',
     ambiente: false, porWorkspace: true, porUsuario: false, porte: 'large', virada: '2027-01-15T09:00',
+    tipo: 'lancamento', ...semDatas, sairDoCodigoAte: '2027-02-15',
   },
   {
     id: 10, key: 'editor_ai_beni', name: 'BENI nos Campos HTML', icon: 'i-lucide-sparkles',
     description: 'Troque a IA atual dos campos HTML pelo BENI: peça para escrever, revisar ou ajustar o texto e aceite, ajuste ou descarte a proposta.',
     status: 'beta', risk: 'low', docs_url: DOCS, default_value: false, created_at: '2026-11-22T10:02:00-03:00',
     ambiente: true, porWorkspace: false, porUsuario: true, porte: 'medium', virada: null,
+    tipo: 'beta', ...semDatas, sairDoCodigoAte: '2027-03-31',
   },
   {
     id: 9, key: 'new_c_flow_item_tasks_view', name: 'Nova Visualização de Tarefas do C-Flow', icon: 'i-lucide-clipboard-check',
     description: 'Experimente a nova interface de visualização de tarefas do C-Flow com melhor performance, filtros avançados e experiência aprimorada.',
     status: 'beta', risk: 'low', docs_url: DOCS, default_value: false, created_at: '2026-07-24T17:04:09-03:00',
     ambiente: true, porWorkspace: false, porUsuario: true, porte: 'small', virada: null,
+    tipo: 'beta', ...semDatas, sairDoCodigoAte: '2027-01-29',
   },
   {
     id: 8, key: 'new_item_view', name: 'Nova Visualização de Itens', icon: 'i-lucide-layout-list',
     description: 'Experimente a nova interface de visualização de registros com melhor performance, filtros avançados e experiência aprimorada.',
     status: 'beta', risk: 'low', docs_url: DOCS, default_value: true, created_at: '2026-06-25T11:20:00-03:00',
     ambiente: true, porWorkspace: true, porUsuario: false, porte: 'medium', virada: null,
+    tipo: 'exigeAcao', ...semDatas, avisoEm: '2026-11-02', obrigatoriaEm: '2027-01-04', sairDoCodigoAte: '2027-02-01',
   },
   {
     id: 7, key: 'releases_screen', name: 'Nova Tela de Releases', icon: 'i-lucide-git-branch',
     description: 'Teste a nova tela de Releases, permitindo acompanhar novidades, melhorias, correções e versões disponibilizadas na plataforma.',
     status: 'stable', risk: 'low', docs_url: DOCS, default_value: false, created_at: '2026-06-02T09:00:00-03:00',
     ambiente: true, porWorkspace: false, porUsuario: false, porte: 'small', virada: null,
+    tipo: 'lancamento', ...semDatas, sairDoCodigoAte: '2026-11-20',
   },
   {
     id: 6, key: 'credentials_screen', name: 'Nova Tela de Credenciais', icon: 'i-lucide-key-round',
     description: 'Teste a nova tela de Credenciais, permitindo cadastrar e gerenciar credenciais reutilizáveis, como Bearer Token, Basic Auth e API Key, para utilização em integrações e automações.',
     status: 'stable', risk: 'medium', docs_url: DOCS, default_value: false, created_at: '2026-06-02T09:00:00-03:00',
     ambiente: false, porWorkspace: false, porUsuario: false, porte: 'medium', virada: null,
+    tipo: 'lancamento', ...semDatas,
   },
   {
     id: 5, key: 'logs_screen', name: 'Nova Tela de Logs', icon: 'i-lucide-activity',
     description: 'Teste a nova tela de Logs, permitindo visualizar o histórico de ações dos usuários, incluindo alterações realizadas e eventos registrados no sistema.',
     status: 'stable', risk: 'medium', docs_url: DOCS, default_value: false, created_at: '2026-06-02T09:00:00-03:00',
     ambiente: false, porWorkspace: false, porUsuario: false, porte: 'small', virada: null,
+    tipo: 'lancamento', ...semDatas,
   },
   {
     id: 4, key: 'ai_agents_screen', name: 'Nova Tela de Agentes de IA', icon: 'i-lucide-cpu',
     description: 'Teste a nova experiência da tela de Agentes de IA com interface aprimorada e novos recursos de gerenciamento.',
     status: 'stable', risk: 'medium', docs_url: DOCS, default_value: false, created_at: '2026-06-02T09:00:00-03:00',
     ambiente: false, porWorkspace: false, porUsuario: false, porte: 'large', virada: null,
+    tipo: 'operacao', ...semDatas,
   },
   {
     id: 3, key: 'workflow_dash_v2', name: 'Novo Dashboard de Workflows', icon: 'i-lucide-layout-dashboard',
     description: 'Acompanhe as execuções dos workflows num painel novo, com filtros por período e por status.',
     status: 'beta', risk: 'medium', docs_url: DOCS, default_value: true, created_at: '2026-05-14T15:30:00-03:00',
     ambiente: true, porWorkspace: false, porUsuario: true, porte: 'medium', virada: null,
+    tipo: 'beta', ...semDatas, sairDoCodigoAte: '2027-02-26',
   },
   {
     id: 2, key: 'workflow_editor_v2', name: 'Novo Editor de Workflows', icon: 'i-lucide-workflow',
     description: 'Monte workflows no editor novo, com nós arrastáveis, versões e teste da execução.',
     status: 'beta', risk: 'medium', docs_url: DOCS, default_value: true, created_at: '2026-05-14T15:30:00-03:00',
     ambiente: false, porWorkspace: true, porUsuario: true, porte: 'large', virada: null,
+    tipo: 'beta', ...semDatas,
   },
   {
     id: 1, key: 'new_entity_listing', name: 'Nova Listagem de Registros', icon: 'i-lucide-list',
     description: 'Experimente a nova interface de listagem com melhor performance e novos filtros avançados.',
     status: 'beta', risk: 'low', docs_url: DOCS, default_value: false, created_at: '2026-04-30T10:00:00-03:00',
     ambiente: true, porWorkspace: false, porUsuario: true, porte: 'medium', virada: null,
+    tipo: 'beta', ...semDatas, sairDoCodigoAte: '2027-01-15',
   },
 ]
 
@@ -215,7 +258,7 @@ export interface Registro {
   quando: string
   quem: string // "Sistema" na criação pelo deploy; "Admin de ambientes" no valor no ambiente e na data de virada
   nivel: Nivel
-  /** O que mudou: valor no ambiente, níveis, valor inicial, data de virada ou porte (ambiente); a referência (workspace); o e-mail (usuário). */
+  /** O que mudou: valor no ambiente, níveis, valor inicial, data de virada, porte, tipo, datas do lançamento ou saída do código (ambiente); a referência (workspace); o e-mail (usuário). */
   alvo: string
   antes: string | null // chave de texto ou valor livre; null = "fora da lista" ou "sem valor"
   depois: string | null
@@ -233,10 +276,14 @@ export const historicoInicial: Registro[] = [
   { id: 8, flagId: 11, quando: '2026-12-01T16:07:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: 'ws.desligada', depois: null },
   { id: 9, flagId: 11, quando: '2026-12-02T09:30:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.virada', antes: null, depois: '2027-01-15T09:00' },
   { id: 10, flagId: 8, quando: '2026-06-25T11:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
-  { id: 16, flagId: 8, quando: '2026-07-01T10:00:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: 'ambiente.off', depois: 'ambiente.on' },
+  { id: 16, flagId: 8, quando: '2026-12-01T09:00:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: 'ambiente.off', depois: 'ambiente.on' },
   { id: 11, flagId: 8, quando: '2026-06-25T11:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.niveis', antes: null, depois: 'niveis.usuario' },
   { id: 12, flagId: 8, quando: '2026-11-17T09:00:00-03:00', quem: 'Rafael Nunes', nivel: 'ambiente', alvo: 'alvo.niveis', antes: 'niveis.usuario', depois: 'niveis.workspace' },
   { id: 13, flagId: 8, quando: '2026-11-18T08:45:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'vila-bonita', antes: null, depois: 'ws.desligada' },
   { id: 14, flagId: 2, quando: '2026-05-14T15:30:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.niveis', antes: null, depois: 'niveis.ambos' },
   { id: 15, flagId: 2, quando: '2026-09-02T16:30:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'atlantica-seguros', antes: null, depois: 'ws.desligada' },
+  { id: 17, flagId: 8, quando: '2026-10-20T14:00:00-03:00', quem: 'Rafael Nunes', nivel: 'ambiente', alvo: 'alvo.tipo', antes: 'tipo.beta', depois: 'tipo.exigeAcao' },
+  { id: 18, flagId: 12, quando: '2026-03-10T09:00:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
+  { id: 19, flagId: 12, quando: '2026-10-01T09:00:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: 'ambiente.off', depois: 'ambiente.on' },
+  { id: 20, flagId: 12, quando: '2026-10-28T18:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.foraDoCodigo', antes: null, depois: '2026-10-28' },
 ]

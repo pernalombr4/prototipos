@@ -43,6 +43,7 @@ const selos = computed<Selo[]>(() => {
     { color: e.color, label: `${t.ambiente.titulo}: ${e.label}`, icon: e.icon, novo: true },
     { color: nv.color, label: nv.label, icon: nv.icon, novo: true },
     { color: p.color, label: `${t.porte.titulo}: ${p.label}`, novo: true },
+    ...(f.value.foraDoCodigoEm ? [{ color: 'neutral' as const, label: t.codigo.selo, icon: 'i-lucide-archive', novo: true }] : []),
   ]
 })
 
@@ -59,6 +60,10 @@ const detalhes = computed<Detalhe[]>(() => {
   if (f.value.virada && !f.value.ambiente) {
     d.push({ label: t.virada.titulo, value: `${data(f.value.virada, t.locale, true)} (UTC−3) · ${t.ambiente.origem}`, icon: 'i-lucide-calendar-clock', novo: true })
   }
+  /* Rodada 5: o tipo e o prazo de sair do código (ou o dia em que saiu). */
+  d.push({ label: t.tipo.titulo, value: t.tipo.opcoes[f.value.tipo].label, icon: 'i-lucide-tag', novo: true })
+  const dia = f.value.foraDoCodigoEm ?? f.value.sairDoCodigoAte
+  if (dia) d.push({ label: f.value.foraDoCodigoEm ? t.codigo.selo : t.datas.sair, value: data(`${dia}T12:00`, t.locale), icon: f.value.foraDoCodigoEm ? 'i-lucide-archive' : 'i-lucide-scissors', novo: true })
   return d
 })
 

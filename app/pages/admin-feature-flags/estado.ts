@@ -58,6 +58,10 @@ export function useFlags() {
       registrar(id, 'ambiente', 'alvo.padrao', f.default_value ? 'inicial.on' : 'inicial.off', patch.default_value ? 'inicial.on' : 'inicial.off')
     }
     if (patch.porte && patch.porte !== f.porte) registrar(id, 'ambiente', 'alvo.porte', `porte.${f.porte}`, `porte.${patch.porte}`)
+    if (patch.tipo && patch.tipo !== f.tipo) registrar(id, 'ambiente', 'alvo.tipo', `tipo.${f.tipo}`, `tipo.${patch.tipo}`)
+    for (const [campo, alvo] of [['avisoEm', 'aviso'], ['obrigatoriaEm', 'obrigatoria'], ['sairDoCodigoAte', 'sairDoCodigo']] as const) {
+      if (patch[campo] !== undefined && patch[campo] !== f[campo]) registrar(id, 'ambiente', `alvo.${alvo}`, f[campo], patch[campo])
+    }
     Object.assign(f, patch)
   }
 
@@ -110,6 +114,44 @@ export function useFlags() {
     flags, lista, historico, flag, workspacesDaFlag, flagsDoWorkspace,
     salvar, chegaDoAdminDeAmbientes, incluir, trocar, tirar, reiniciar,
   }
+}
+
+/** Hoje, no fuso de Brasília, em AAAA-MM-DD. */
+export function hoje() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
+}
+
+/** Soma dias a uma data AAAA-MM-DD. */
+export function somaDias(dia: string, dias: number) {
+  const d = new Date(`${dia}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
+}
+
+export function diasEntre(de: string, ate: string) {
+  return Math.round((new Date(`${ate}T12:00:00Z`).getTime() - new Date(`${de}T12:00:00Z`).getTime()) / 86400000)
+}
+
+export type SituacaoNoCodigo = 'fora' | 'vencida' | 'prazo' | 'semPrazo' | 'operacao'
+
+/** NOVO (rodada 5): onde a flag está em relação ao código, para a coluna "Sai do código" e o filtro. */
+export function situacaoNoCodigo(f: Flag, dia = hoje()): SituacaoNoCodigo {
+  if (f.foraDoCodigoEm) return 'fora'
+  if (f.tipo === 'operacao') return 'operacao'
+  if (!f.sairDoCodigoAte) return 'semPrazo'
+  return f.sairDoCodigoAte < dia ? 'vencida' : 'prazo'
+}
+
+/**
+ * NOVO (rodada 5): o dia em que a flag ligou no ambiente (o D0 da trilha), pelo último registro do
+ * histórico que levou o ambiente a Ligada; com o ambiente desligado, a data de virada, se houver.
+ */
+export function ligaNoAmbienteEm(f: Flag, historico: Registro[]): string | null {
+  if (!f.ambiente) return f.virada ? f.virada.slice(0, 10) : null
+  const r = historico
+    .filter(x => x.flagId === f.id && x.alvo === 'alvo.ambiente' && x.depois === 'ambiente.on')
+    .sort((a, b) => b.quando.localeCompare(a.quando))[0]
+  return r ? new Date(r.quando).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) : null
 }
 
 export function niveisDe(f: Pick<Flag, 'porWorkspace' | 'porUsuario'>): Niveis {

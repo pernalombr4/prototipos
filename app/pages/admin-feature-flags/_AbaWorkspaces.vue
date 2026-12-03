@@ -75,7 +75,7 @@ function acoes(l: Linha): DropdownMenuItem[][] {
   ]
 }
 const alvo = ref<Linha>()
-const menuDoClique = computed(() => alvo.value ? acoes(alvo.value) : [[]])
+const menuDoClique = computed(() => alvo.value && !f.value.foraDoCodigoEm ? acoes(alvo.value) : [[]])
 
 const UBadge = resolveComponent('UBadge')
 const UAvatar = resolveComponent('UAvatar')
@@ -88,7 +88,8 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     {
       id: 'acoes', size: 64,
       header: () => h('span', { class: 'whitespace-nowrap' }, t.tabela.acoes),
-      cell: ({ row }) => h(UDropdownMenu, { items: acoes(row.original) }, () => h(UButton, {
+      /* Na flag fora do código, a lista fica só para leitura: sem o menu de ações. */
+      cell: ({ row }) => f.value.foraDoCodigoEm ? null : h(UDropdownMenu, { items: acoes(row.original) }, () => h(UButton, {
         'icon': 'i-lucide-ellipsis-vertical', 'color': 'neutral', 'variant': 'ghost', 'size': 'xs',
         'aria-label': `${t.tabela.acoes}: ${row.original.ws.name}`,
         'onClick': (e: Event) => e.stopPropagation(),
@@ -172,12 +173,12 @@ async function confirmarInclusao() {
           </template>
         </p>
       </div>
-      <UButton :label="t.abaWs.incluir" icon="i-lucide-plus" color="primary" @click="abrirIncluir" />
+      <UButton v-if="!f.foraDoCodigoEm" :label="t.abaWs.incluir" icon="i-lucide-plus" color="primary" @click="abrirIncluir" />
     </div>
 
     <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1">
       <UAlert
-        v-if="!f.porWorkspace"
+        v-if="!f.porWorkspace && !f.foraDoCodigoEm"
         color="warning"
         variant="subtle"
         icon="i-lucide-triangle-alert"
@@ -191,8 +192,8 @@ async function confirmarInclusao() {
       v-if="!naLista.length"
       icon="i-lucide-building-2"
       :title="t.abaWs.vazioTitulo"
-      :description="t.abaWs.vazioTexto"
-      :actions="[{ label: t.abaWs.incluir, icon: 'i-lucide-plus', color: 'primary', variant: 'outline', onClick: abrirIncluir }]"
+      :description="f.foraDoCodigoEm ? t.codigo.vazioFora : t.abaWs.vazioTexto"
+      :actions="f.foraDoCodigoEm ? [] : [{ label: t.abaWs.incluir, icon: 'i-lucide-plus', color: 'primary', variant: 'outline', onClick: abrirIncluir }]"
       variant="naked"
       class="py-12"
     />

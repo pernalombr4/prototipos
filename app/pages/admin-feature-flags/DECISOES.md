@@ -1,5 +1,95 @@
 # Feature flags no admin: decisões
 
+## Rodada 5 · 2026-12-03
+
+- **Pedido (literal):** "realmente esses 3 niveis devem estar num campo so de dropdown pra serem controlados? nao sao toggles diferentes entre si? o que parece fazer mais sentido? nao tenda a concordar xcomigo so porque discordei --- outro ponto: o link da docs que coloca ali no en-admin controla o banner que aparece pro user quando tem flag de usuario pra ligar e desigar. mas se nao tiver flag de user isso nem precisa ser preenchido. --- veja se vale colocar as datas relacionadas as rollout da funcionalidade aí no admin, pra trabalhar com notificaçoes no futuro. como ta na apresentaçao em pptx, funcionalidades qeu sao breaking changes pro user ter um controle de 3 meses em vez de um, a data pra deletar a flag do codigo... coisas do tipo / e na hora de tirar a flag do codigo temos que entender se ela vai SUMIR do admin ou ficar com um status de inativa, deletada, algo do tipo"
+- **Fronteira:** mudam o campo "Quem pode mudar", o lugar da URL da Docs, a seção nova "Lançamento e saída do código", a coluna nova da lista e o estado da flag fora do código. A cadeia das regras, a confirmação, a aba Workspaces e o histórico ficam; o histórico só ganha as linhas novas.
+- **Ver:** "Flag do timesheet" (lançamento), a flag 8 "Nova Visualização de Itens" (mudança que exige ação), a flag 7 (prazo vencido) e a flag 12 "Nova Tela de Login" (fora do código; aparece com o filtro "Fora do código" da coluna "Sai do código").
+
+### "Quem pode mudar": 2 chaves, e não 1 lista de 4 opções
+
+A lista de 4 opções saiu. No lugar, 2 chaves independentes: "Muda por workspace" e "Muda pelo usuário".
+
+- Os 2 níveis são independentes: cada um é sim ou não, e as 4 combinações valem. Uma lista de 4 opções
+  esconde isso e obriga a ler as 4 frases para achar a combinação.
+- O formulário de hoje do en-admin já usa chave para sim ou não ("Ativo", "Oculto", "Valor Padrão").
+- Um nível novo amanhã é 1 chave a mais; na lista, dobraria as opções (8).
+- O que a lista tinha de bom (o efeito em frase) continua: cada chave diz o que faz, e a cadeia embaixo
+  dá o resultado da combinação.
+- O nome da combinação ("Ambiente e workspace" etc.) fica só onde se lê: selo, coluna da lista, filtro e
+  histórico. Ali ele resume, e não se edita.
+- As 2 chaves ficam num grupo com o título "Quem pode mudar", cada uma com o próprio rótulo para o leitor
+  de tela (dentro do `UFormField`, as 2 recebiam o mesmo id e o nome "Quem pode mudar").
+
+### URL da Docs só quando a flag muda pelo usuário
+
+Sai de "Informações Gerais" e aparece ao lado do "Valor inicial para o usuário", com a chave "Muda pelo
+usuário" ligada. Lido no código: `en-space@develop 459b819a5 src/components/FeatureBetaAlert.vue:111-114`
+usa o `docsUrl` no "Saiba mais" do banner da tela nova, e `EntityFeaturesViewManyTable.vue:294`, na tela de
+funcionalidades do usuário. As 2 telas só existem para quem escolhe, então sem o nível do usuário o campo
+não tem onde aparecer. O valor fica guardado quando a chave desliga.
+
+### Datas do lançamento: o que entrou
+
+Seção nova "Lançamento e saída do código", com o tipo da flag e as datas da trilha da apresentação de deploy
+contínuo. Elas servem às notificações do futuro; nenhuma notificação entra agora.
+
+| Campo | Quando aparece | Por quê |
+|---|---|---|
+| Tipo: Lançamento, Mudança que exige ação, Teste com usuários, Operação | sempre | define a trilha e quais datas valem (apresentação e pesquisa: tipo e data de expiração de toda flag) |
+| Liga no ambiente em (só leitura) | sempre | é a data do admin de ambientes (rodada 3); depois de ligar, vira "Ligou no ambiente em", lida do histórico |
+| Aviso ao cliente em | Mudança que exige ação | começa o mês 1, opcional |
+| Obrigatória em | Mudança que exige ação | é o "Agir até" do changelog; pelo menos 30 dias depois do aviso e depois de ligar no ambiente (mês 3 depois do mês 2) |
+| Sai do código até | todos, menos Operação | prazo da engenharia para tirar a flag; sugere 30 dias depois de ligar (Lançamento) ou da data obrigatória (Mudança que exige ação), com "Usar esta data"; na mudança que exige ação, precisa vir depois da data obrigatória |
+
+- A trilha embaixo das datas mostra os marcos na ordem (mês 1, 2 e 3 na mudança que exige ação), com o
+  visto no que passou, o próximo em destaque e o prazo de sair do código vencido em amarelo. Atualiza antes
+  de salvar.
+- Operação não tem prazo: a flag de operação fica no código (é o desligamento de emergência).
+- A lista ganha a coluna "Sai do código": o prazo, "Prazo vencido em" em amarelo, "Sem prazo", "Fica no
+  código" ou "Fora do código desde", com o tipo embaixo. Filtro de várias escolhas: No código, Prazo vencido,
+  Fora do código. O padrão esconde as fora do código.
+- O tipo e as datas entram no histórico.
+
+**O que não entrou:** os passos D-30, D-15, D-10, D-5 e D-1 da apresentação. São o calendário do time
+(congelar, testar, avisar pilotos), e não estado da flag; as datas que o cliente sente (aviso, liga,
+obrigatória) e a de sair do código já dão o gatilho para cada notificação.
+
+### Flag fora do código: fica, só leitura
+
+A flag que sai do código continua no admin, com o selo "Fora do código" e a data. Não some.
+
+- **Histórico e auditoria:** quem ligou, quando, para quais workspaces. Sumir apaga a resposta a "o que o
+  cliente X via em outubro".
+- **Feedbacks e preferências:** lido no código, `enlighten-api@develop 435e0a686
+  plugins/en-features/services/features.ts:34-43` apaga as preferências e os feedbacks junto com a feature.
+  Sumir perde o que os usuários escreveram.
+- **A chave não se reusa:** lido no código, `plugins/en-features/config/seeds/index.ts:8-9` cria a feature
+  pela chave (`uniqueField: 'key'`) com `strategy: 'skip'`: tirar a chave do código não apaga a linha, e uma
+  flag nova com a chave antiga herdaria a linha velha, com lista e escolhas. O caso Knight Capital (pesquisa,
+  `RELATORIO.md`) é o risco de reusar flag antiga. Com a flag guardada, a chave fica reservada.
+- **Não atrapalha:** o filtro padrão da lista a esconde.
+
+Na flag fora do código: aviso no topo da aba Dados, formulário só leitura e sem Salvar, aba Workspaces sem
+incluir nem ações, e a linha "Fora do código" no histórico, com o autor "Sistema".
+
+### Prints (sem a barra de andaime)
+
+Novos: `proposta-lancamento-exige-acao`, `proposta-flag-fora-do-codigo`, `proposta-coluna-sai-do-codigo` e
+`proposta-filtro-sai-do-codigo`. Refeitos: `proposta-regras-da-flag` (as 2 chaves e a URL da Docs),
+`proposta-gaveta-da-flag`, `proposta-confirmacao-das-regras` e `proposta-regras-escuro-es`. Saiu
+`proposta-quem-pode-mudar` (a lista de 4 opções aberta).
+
+### Perguntas em aberto
+
+- **Quem marca "fora do código"?** Proposta: o back, sozinho, no deploy em que a chave some do código (autor
+  "Sistema"). Marcar à mão deixa flag no código marcada como fora, e o contrário.
+- **As datas do lançamento são do ambiente ou da flag?** O protótipo as põe no en-admin, iguais em todo
+  ambiente, e só a de ligar vem do admin de ambientes. Se cada ambiente tiver a sua trilha, elas sobem para
+  o admin de ambientes.
+- **Dono da flag para as notificações:** sugestão de um campo "Responsável", para saber a quem avisar do
+  prazo vencido. Não entrou.
+
 ## Rodada 4 · 2026-12-03
 
 - **Pedido (literal):** "pode ter um atalho pra ir pro painel de fora pra editar ambientes, e um help em cada coluna com um "i" ao lado da label da tabela"

@@ -35,7 +35,9 @@ function valor(r: Registro, v: string | null) {
   if (grupo === 'ws') return chave === 'ligada' ? t.abaWs.ligada : t.abaWs.desligada
   if (grupo === 'porte') return t.porte[chave as 'large' | 'medium' | 'small']
   if (grupo === 'pref') return t.historico.pref[chave as 'forcadaLigada' | 'forcadaDesligada']
+  if (grupo === 'tipo') return t.tipo.opcoes[chave as 'lancamento' | 'exigeAcao' | 'beta' | 'operacao'].label
   if (/^\d{4}-\d{2}-\d{2}T/.test(v)) return data(v, t.locale, true)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return data(`${v}T12:00`, t.locale)
   return v
 }
 
