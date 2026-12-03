@@ -5,7 +5,7 @@
  *   categoria, que é de texto, em PDF ou DOCX; o arquivo que já existe, só em PDF (converter, juntar e chancelar).
  * - A chancela e o "Unir documentos" só valem em PDF (o carimbo e a junção são de PDF, como no fluxo antigo).
  * - Modo e chancela são 2 chaves independentes: automático ou manual, com ou sem chancela.
- * - O modo manual tem 2 saídas (Aprovado e Recusado), ou 3 quando o prazo vencido segue pela saída própria.
+ * - O modo manual tem 2 saídas (Aprovado e Rejeitado), ou 3 quando o prazo vencido segue pela saída própria.
  */
 import type { CampoDaCategoria, ConfiguracaoDoDocumento, FiltroDeItem, Formato, ItemDeContrato, Operador, Origem, TipoDePagina } from './mocks'
 import { camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas } from './mocks'

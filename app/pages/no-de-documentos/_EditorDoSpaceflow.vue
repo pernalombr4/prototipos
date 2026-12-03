@@ -5,7 +5,7 @@
  * ⚠️ NADA AQUI É PROPOSTA, com 2 exceções:
  *  1. na paleta, o grupo Documentação mostra "Gerar documento" ativo no lugar de "Documentação · Em Breve";
  *  2. o card do nó Gerar documento: o resumo da configuração e, no modo com revisão, as saídas
- *     Chancelado, Recusado e Prazo esgotado.
+ *     Chancelado, Rejeitado e Prazo esgotado.
  *
  * O resto reproduz `<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524` em 03/12/2026 (print dev-01):
  * abas Editor, Execuções, Versões, Comentários e Logs; o trilho; a grade; os cards com ícone, título, descrição e

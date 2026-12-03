@@ -7,7 +7,7 @@
  *
  * As 2 telas da jornada:
  *  1. Configurações › Estrutura › Spaceflow › fluxo › paleta › Gerar documento: o modal do nó;
- *  2. Tarefas › Rápidas: a tarefa que o modo Manual cria, com o documento, Aprovar (ou Chancelar) e Recusar.
+ *  2. Tarefas › Rápidas: a tarefa que o modo Manual cria, com o documento, Aprovar (ou Chancelar) e Rejeitar.
  *
  * Modo de execução (Automático ou Manual) e Inserir chancela são 2 chaves independentes (rodada 2).
  *

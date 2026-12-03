@@ -19,7 +19,7 @@
  *  2. o documento gerado como arquivo, no padrão do campo PDF: nome, data, ver (janela por cima) e baixar, e
  *     "Editar no editor" quando o nó permite;
  *  3. onde a chancela entra, ou o aviso de quem não tem chancela cadastrada (Aprovado desligado);
- *  4. o rádio Aprovação com as saídas do nó, Aprovado e Recusado, e o Motivo obrigatório na recusa;
+ *  4. o rádio Aprovação com as saídas do nó, Aprovado e Rejeitado (o mesmo rótulo da tarefa de aprovação do develop), e o Motivo obrigatório;
  *  5. ao concluir com Aprovado e chancela, o ENSPACE converte, junta e chancela, e a seção mostra o PDF final.
  */
 import type { ConfiguracaoDoDocumento, Pessoa } from './mocks'
@@ -149,7 +149,7 @@ function concluir() {
 const resultado = computed(() => {
   if (!concluida.value || !concluidaEm.value) return null
   const quando = fmt(concluidaEm.value)
-  if (decisao.value === 'rejected') return { cor: 'error' as const, icone: 'i-lucide-circle-x', texto: tt.value.resultadoRecusado(props.revisor.nome, quando) }
+  if (decisao.value === 'rejected') return { cor: 'error' as const, icone: 'i-lucide-circle-x', texto: tt.value.resultadoRejeitado(props.revisor.nome, quando) }
   if (usaChancela.value) return { cor: 'success' as const, icone: 'i-lucide-stamp', texto: tt.value.resultadoChancelado(props.revisor.nome, quando) }
   return { cor: 'success' as const, icone: 'i-lucide-circle-check', texto: tt.value.resultadoAprovado(props.revisor.nome, quando) }
 })
@@ -472,7 +472,8 @@ defineExpose({ reiniciar })
                       </div>
 
                       <!-- PROPOSTA 3: a chancela -->
-                      <template v-if="usaChancela">
+                      <!-- Rejeitado e concluído: a chancela não entra, então a linha sai -->
+                      <template v-if="usaChancela && !(concluida && decisao === 'rejected')">
                         <UAlert v-if="semChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="tt.semChancelaTitulo" :description="tt.semChancelaDescricao" />
                         <div v-else class="flex items-center gap-3 text-sm text-default">
                           <span class="size-10 shrink-0"><Chancela :nome="deQuem" :url="config.seal.type === 'single' ? config.seal.image?.url : null" /></span>

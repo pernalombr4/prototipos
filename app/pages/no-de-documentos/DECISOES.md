@@ -457,3 +457,26 @@ Conferido em PT e ES, sem erro no console.
 
 Muda: o conteúdo da seção "Ação" da aba Tarefa (os 5 itens PROPOSTA). Não muda: a gaveta, a sidebar, as abas,
 "Detalhes da tarefa", o rodapé e o quadro ao fundo, copiados do develop; e o formulário do nó (rodadas 1 a 6).
+
+## Rodada 8 · 2026-12-03 · Rejeitado na saída e na tarefa
+
+> "use Rejeitado na saída e na tarefa"
+
+### O que mudou
+
+- **"Recusado" virou "Rejeitado"** em PT, o rótulo da tarefa de aprovação do develop: a saída do nó no canvas, a
+  opção da tarefa, o resultado depois de concluir, "Seguir como Rejeitado" em "Quando o prazo vencer", a contagem das
+  saídas e as ajudas de Modo de execução e Quem revisa. "Motivo da recusa" virou "Motivo da rejeição", e o e-mail do
+  exemplo avisa "sobre a rejeição". EN ("Rejected") e ES ("Rechazado") já usavam a palavra do produto.
+- **Depois de concluir com Rejeitado, a linha da chancela sai da tarefa:** ela dizia que a chancela ia entrar, e não
+  entra.
+
+![A saída Rejeitado no canvas](evidencias/proposta-44-saida-rejeitado-no-canvas.jpg)
+
+![A tarefa concluída com Rejeitado e o motivo](evidencias/proposta-43-tarefa-rejeitado-concluida.jpg)
+
+Conferido em PT, sem erro no console.
+
+### A fronteira
+
+Muda: o rótulo Rejeitado e a linha da chancela depois da rejeição. Não muda: o resto do nó e da tarefa (rodadas 1 a 7).

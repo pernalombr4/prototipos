@@ -258,7 +258,7 @@ export function configuracaoAutomatica(): ConfiguracaoDoDocumento {
   }
 }
 
-/** Manual sem chancela: quem revisa aprova ou recusa, e o PDF sai como foi gerado. Otávio não tem chancela e aprova. */
+/** Manual sem chancela: quem revisa aprova ou rejeita, e o PDF sai como foi gerado. Otávio não tem chancela e aprova. */
 export function configuracaoSemChancela(): ConfiguracaoDoDocumento {
   const c = configuracaoDoContrato()
   return {
