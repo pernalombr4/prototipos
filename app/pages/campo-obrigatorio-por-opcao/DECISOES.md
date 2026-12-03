@@ -309,3 +309,27 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
 - **Decisões em aberto:** as da rodada 3, menos o rótulo (lugar do bloco e as abertas da rodada 2).
 - **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · os prints da rodada 3 seguem
   válidos, porque já mostravam o B.
+
+## Rodada 5 · 2026-12-03
+
+- **Pedido da redatora:** o bloco "Quando é obrigatório" estava exagerado. Os campos têm de usar os tipos do
+  ENSPACE, sem inventar; avisos e desenhos ficam.
+- **O que o código mostra** (en-space, develop, lido pela skill `investigar-codigo`):
+  - campo checkbox: lista de caixas pequenas, uma opção por linha, só com o rótulo;
+  - campo radio: bolinha e rótulo, em linhas quando há menos de 3 opções; a descrição da opção aparece só na dica
+    ao passar o mouse;
+  - lista suspensa: o campo de opções que o drawer já usa.
+- **O que mudou:**
+  - Sempre e Só em algumas opções viram radio simples, um embaixo do outro, sem cartão; a explicação da escolha
+    atual vai na ajuda abaixo do radio;
+  - Campo de opções fica na lista suspensa, sem ícone;
+  - as opções do campo viram a lista de checkbox: uma por linha, só o rótulo, sem cartão e sem a cor da opção;
+  - saem o contador "1 de 10 marcadas" e a busca de opção, que o campo checkbox do ENSPACE não tem.
+- **Fica igual:** título com a seta e o selo Novo, a borda que liga o bloco ao "Obrigatório", os avisos (Vale em toda
+  mudança, Como fica, opção removida, conflito com a visibilidade, nenhuma opção marcada) e as regras.
+- **Fronteira:** muda só o desenho dos campos do bloco; critérios de aceite sem mudança.
+- **Contraste:** os campos usam as cores padrão do Nuxt UI; não medi de novo.
+- **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · prints em `evidencias/`
+  (substituem os da rodada 3):
+  - `proto-01-campo-obrigatorio-em-opcoes.jpg`: o bloco em Só em algumas opções, com a lista de checkbox;
+  - `proto-11-obrigatorio-sempre.jpg`: o bloco em Sempre, no Motivo do cancelamento.

@@ -2,6 +2,11 @@
 /**
  * PROPOSTA: o bloco "Quando é obrigatório", logo abaixo de Validações Básicas.
  *
+ * Rodada 5: os campos copiam os tipos do ENSPACE: radio simples (o
+ * radioButton, com menos de 3 opções em linhas), lista suspensa para o campo
+ * de opções e a lista de checkbox (o checkbox), uma opção por linha, só com o
+ * rótulo. Avisos e desenhos ficam.
+ *
  * Rodada 3: "Obrigatório" continua nas Validações Básicas, como no develop.
  * Este bloco só existe com ele marcado (quem decide é `_TelaCampos.vue`) e
  * tem 2 escolhas: Sempre (o Obrigatório de hoje) e Só em algumas opções. Na
@@ -27,9 +32,15 @@ const toast = useToast()
 const escolhas = computed(() => {
   const e = props.t.obrig.escolhas
   return [
-    { value: 'sempre', label: e.sempre.label, description: e.sempre.description },
-    { value: 'opcoes', label: e.opcoes.label, description: e.opcoes.description },
+    { value: 'sempre', label: e.sempre.label },
+    { value: 'opcoes', label: e.opcoes.label },
   ]
+})
+
+/* No ENSPACE a descrição da opção do radio não aparece na linha; aqui vira a ajuda do campo, pela escolha atual. */
+const ajudaDoModo = computed(() => {
+  const e = props.t.obrig.escolhas
+  return regra.value.modo === 'opcoes' ? e.opcoes.description : e.sempre.description
 })
 
 const modo = computed({
@@ -66,14 +77,8 @@ const campoDeOpcoes = computed({
 
 const opcoesDoCampo = computed(() => acharCampo(regra.value.campo)?.options ?? [])
 
-const busca = ref('')
-const comBusca = computed(() => opcoesDoCampo.value.length > 12)
-const opcoesVisiveis = computed(() => {
-  const q = busca.value.trim().toLowerCase()
-  return opcoesDoCampo.value
-    .filter(o => !q || o.label.toLowerCase().includes(q))
-    .map(o => ({ label: o.label, value: o.value, cor: o.colorScheme }))
-})
+/* Como o campo checkbox do ENSPACE: só o rótulo da opção, sem cor. */
+const opcoesVisiveis = computed(() => opcoesDoCampo.value.map(o => ({ label: o.label, value: o.value })))
 
 /* Marcadas que ainda existem; as removidas ficam guardadas e aparecem à parte. */
 const marcadas = computed({
@@ -100,14 +105,6 @@ const emConflito = computed(() => {
   return conflitos(simulado, regra.value).map(v => rotuloDaOpcao(regra.value.campo!, v) ?? v)
 })
 
-const DOT: Record<string, string> = {
-  neutral: 'bg-inverted/40',
-  primary: 'bg-primary',
-  info: 'bg-info',
-  success: 'bg-success',
-  warning: 'bg-warning',
-  error: 'bg-error',
-}
 </script>
 
 <template>
@@ -121,13 +118,9 @@ const DOT: Record<string, string> = {
       <p class="text-xs text-toned">{{ t.obrig.descricao }}</p>
     </div>
 
-    <URadioGroup
-      v-model="modo"
-      :items="escolhas"
-      variant="card"
-      size="sm"
-      :ui="{ fieldset: 'grid grid-cols-1 gap-2 md:grid-cols-2', item: 'bg-default transition-colors hover:border-primary/60', description: 'text-toned' }"
-    />
+    <UFormField :help="ajudaDoModo" size="sm">
+      <URadioGroup v-model="modo" :items="escolhas" size="sm" />
+    </UFormField>
 
     <Transition
       enter-active-class="transition duration-200 ease-out"
@@ -138,36 +131,11 @@ const DOT: Record<string, string> = {
     >
       <div v-if="modo === 'opcoes'" key="opcoes" class="flex flex-col gap-4">
         <UFormField :label="t.obrig.campoDeOpcoes" :help="t.obrig.campoDeOpcoesAjuda" size="sm" required>
-          <USelect v-model="campoDeOpcoes" :items="itensDoCampo" icon="i-lucide-list" class="w-full sm:w-80" />
+          <USelect v-model="campoDeOpcoes" :items="itensDoCampo" class="w-full sm:w-80" />
         </UFormField>
 
         <UFormField :label="t.obrig.opcoesQueExigem" :help="t.obrig.opcoesAjuda" size="sm" required>
-          <template #hint>
-            <span class="text-xs text-muted">{{ t.obrig.marcadas(marcadas.length, opcoesDoCampo.length) }}</span>
-          </template>
-          <UInput
-            v-if="comBusca"
-            v-model="busca"
-            icon="i-lucide-search"
-            :placeholder="t.obrig.buscarOpcao"
-            size="sm"
-            class="mb-2 w-full sm:w-80"
-          />
-          <UCheckboxGroup
-            v-model="marcadas"
-            :items="opcoesVisiveis"
-            variant="card"
-            size="sm"
-            :ui="{ fieldset: 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3', item: 'bg-default py-2 transition-colors hover:border-primary/60' }"
-          >
-            <template #label="{ item }">
-              <span class="flex items-center gap-2">
-                <span class="size-2 shrink-0 rounded-full" :class="DOT[(item as any).cor]" aria-hidden="true" />
-                {{ (item as any).label }}
-              </span>
-            </template>
-          </UCheckboxGroup>
-          <p v-if="comBusca && !opcoesVisiveis.length" class="text-xs text-muted">{{ t.obrig.nenhumaOpcaoEncontrada }}</p>
+          <UCheckboxGroup v-model="marcadas" :items="opcoesVisiveis" size="sm" />
         </UFormField>
 
         <!-- Opção que saiu do campo de opções: a regra guarda o valor e avisa -->
