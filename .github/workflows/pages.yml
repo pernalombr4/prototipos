@@ -44,9 +44,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # O build de todos os protótipos passou do limite padrão de memória do Node
+      # (heap out of memory em 2026-12-03); 6 GB cabem no runner, que tem 16.
       - run: pnpm generate
         env:
           NUXT_APP_BASE_URL: /prototipos/
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - uses: actions/configure-pages@v6
 

@@ -54,3 +54,5 @@ jobs:
         run: pnpm generate
         env:
           NUXT_APP_BASE_URL: /prototipos/
+          # Mesmo limite de memória do pages.yml.
+          NODE_OPTIONS: --max-old-space-size=6144
