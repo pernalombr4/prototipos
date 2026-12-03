@@ -321,3 +321,69 @@ O pedido da redatora:
 
 Muda: o fim do formulário do nó. Não muda: as seções, o mapa de formato e origem (rodada 4), a tarefa de revisão e a
 casca.
+
+## Rodada 6 · 2026-12-03 · Todos ou Alguns itens, ajudas e quem revisa por variável
+
+O pedido da redatora:
+
+> "pra selecionar se é todos os itens ou com filtro, deve ser só 2 opçoes: todos os itens, alguns itens. e se a pessoa
+> quiser so alguns, ela deve montar os filtros como seria na propria tela do item da categoria. [...] e na hora de
+> selecionar coluna a pessoa deve poder seleiconar tudo de uma vez ou limpar a seleçao. [...] "guardar no campo". o nome
+> ta completamente estranho. [...] botar help em TODOS os campos em que um help for necessario aí no form. [...] o campo
+> de quem revisa deve aceitar variavel tambem"
+
+### O que o código do develop diz (lido em 2026-12-03, pela skill investigar-codigo)
+
+- **Filtros da tela de itens:** o painel "Filtros por campo" monta uma lista de filtros, cada um com campo, operador e
+  valor, e o item precisa atender a todos. Não há grupo nem "Ou". A visualização salva guarda essa mesma lista.
+- **Operadores por tipo de campo:** texto tem Igual, Diferente, Contém e Não contém; número e moeda têm Igual, Maior,
+  Maior ou igual, Menor e Menor ou igual; data tem A partir de e Até; lista e membro têm Inclui um dos e Não inclui
+  nenhum dos.
+- **O back aceita esse filtro** na consulta de itens da categoria, no mesmo formato. O nó CRUD já guarda parâmetros de
+  filtro com campo, operador e valor, e troca a variável pelo valor na execução. Logo, o nó pode guardar os filtros da
+  tela de itens sem formato novo.
+- **Selecionar todos e Limpar** já existem no rodapé das listas de seleção múltipla do produto (o seletor de membros e o
+  filtro de opções da tela de itens), com esses rótulos.
+- **Quem revisa por variável:** a tarefa do fluxo da categoria já aceita, em "Atribuir a", uma variável com o e-mail de
+  um membro, conferido na execução. O nó segue o mesmo padrão.
+
+### O que mudou
+
+- **Itens:** 2 opções, "Todos os itens" e "Alguns itens".
+  - "Alguns itens" abre os filtros: campo, operador e valor por linha, ligados por "E", com "Adicionar filtro" e a
+    lixeira por linha.
+  - Os operadores e os rótulos são os da tela de itens, por tipo de campo.
+  - O valor aceita variável arrastada do painel Variáveis de Entrada. Com variável, a contagem diz que o total sai na
+    execução; sem variável, diz quantos itens atendem hoje ("Hoje, 3 de 6 itens atendem aos filtros.").
+  - Sem filtro completo, o campo acusa erro ao salvar.
+  - A tabela do documento e da tarefa de revisão mostra só os itens que atendem.
+- **Colunas:** o rodapé da lista tem a contagem ("4 de 8 selecionadas"), "Limpar" e "Selecionar todos".
+- **"Guardar no campo" virou "Salvar o arquivo no item"**, e a opção vazia virou "Não salvar no item". A instrução
+  embaixo explica que, em qualquer caso, o arquivo segue como variável para os próximos nós.
+- **Ajuda em todo campo que precisa:** o "?" ao lado do rótulo, com o que o campo é, em Formato, Origem, Modelo, Item
+  com os dados, Categoria, Itens, Colunas, Ordenar por, Arquivo, Nome do arquivo, Salvar o arquivo no item, Documentos
+  a juntar, Modo de execução, Quem revisa, Instruções para quem revisa, Prazo, Quando o prazo vencer, Tipo de chancela,
+  Tamanho da chancela e Imagem da chancela. A instrução embaixo do campo diz como preencher, onde isso ajuda. O "?" é
+  o mesmo desenho do "Nome do Nó" do develop.
+- **Quem revisa aceita variável:** escolhe-se um membro ou arrasta-se uma variável com o e-mail de um membro (um campo
+  de membro do item, por exemplo). A variável aparece como chip, com o nome do campo e o X para tirar.
+  - Com chancela do usuário e quem revisa por variável, um aviso diz que a chancela é conferida na execução: sem
+    chancela cadastrada, a tarefa avisa e só deixa aprovar depois do cadastro.
+
+![Alguns itens com 2 filtros, Status e Valor mensal: 3 de 6 itens atendem](evidencias/proposta-31-alguns-itens-com-filtros.jpg)
+
+![Colunas com a contagem, Limpar e Selecionar todos](evidencias/proposta-32-colunas-selecionar-todos.jpg)
+
+![Salvar o arquivo no item, com a ajuda aberta](evidencias/proposta-33-salvar-o-arquivo-no-item-com-ajuda.jpg)
+
+![Quem revisa com a variável Responsável jurídico](evidencias/proposta-34-quem-revisa-por-variavel.jpg)
+
+![Chancela do usuário com quem revisa por variável: o aviso](evidencias/proposta-35-chancela-do-usuario-com-revisor-variavel.jpg)
+
+Conferido em PT e ES, sem erro no console.
+
+### A fronteira
+
+Muda: o campo Itens e os filtros, o rodapé das Colunas, o nome de "Salvar o arquivo no item", as ajudas e instruções
+dos campos e Quem revisa. Não muda: as seções e a ordem (rodada 3), o mapa de formato e origem (rodada 4), o fim do
+formulário na Chancela (rodada 5), a tarefa de revisão e a casca.

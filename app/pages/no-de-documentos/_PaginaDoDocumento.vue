@@ -17,8 +17,8 @@ const props = defineProps<{
   largura: number
   /** Colunas da tabela de itens. */
   colunas?: string[]
-  /** Filtro da tabela de itens. */
-  filtro?: string
+  /** As linhas da tabela de itens (rodada 6: os itens que atendem aos filtros). */
+  linhas?: ItemDeContrato[]
   /** A chancela aplicada (null = sem chancela). */
   chancela?: { posicao: Posicao, largura: number, altura: number, nome: string, url?: string | null } | null
   /** Onde a chancela vai entrar, antes de aplicada (tarefa de revisão). */
@@ -43,7 +43,7 @@ function caixa(p: Posicao, w: number, h: number) {
   return s
 }
 
-const linhasDaTabela = computed(() => props.filtro === 'status_ativo' ? itens.filter(i => i.status === 'Ativo') : itens)
+const linhasDaTabela = computed(() => props.linhas ?? itens)
 const nomeDaColuna = (slug: string) => camposDeContratos.find(c => c.slug === slug)?.nome ?? slug
 function valor(i: ItemDeContrato, slug: string) {
   const v = (i as unknown as Record<string, unknown>)[slug]

@@ -96,15 +96,19 @@ export interface ItemDeContrato {
   data_de_inicio: string
   vigencia_meses: number
   status: string
+  responsavel_juridico: string
 }
 
+/** As opções do campo Status (lista) da categoria. */
+export const opcoesDeStatus = ['Em elaboração', 'Ativo', 'Suspenso', 'Encerrado']
+
 export const itens: ItemDeContrato[] = [
-  { reference: 'CT-0142', numero_do_contrato: 'CT-0142', cliente: 'Aurora Logística', cnpj: '12.345.678/0001-90', valor_mensal: 18500, data_de_inicio: '2027-01-02', vigencia_meses: 24, status: 'Em elaboração' },
-  { reference: 'CT-0143', numero_do_contrato: 'CT-0143', cliente: 'Vale Verde Alimentos', cnpj: '98.765.432/0001-10', valor_mensal: 7200, data_de_inicio: '2027-01-15', vigencia_meses: 12, status: 'Ativo' },
-  { reference: 'CT-0144', numero_do_contrato: 'CT-0144', cliente: 'Ponte Alta Engenharia', cnpj: '45.678.901/0001-23', valor_mensal: 31000, data_de_inicio: '2027-02-01', vigencia_meses: 36, status: 'Ativo' },
-  { reference: 'CT-0138', numero_do_contrato: 'CT-0138', cliente: 'Serra Azul Transportes', cnpj: '23.456.789/0001-01', valor_mensal: 12400, data_de_inicio: '2026-09-01', vigencia_meses: 24, status: 'Ativo' },
-  { reference: 'CT-0139', numero_do_contrato: 'CT-0139', cliente: 'Lumen Clínicas', cnpj: '34.567.890/0001-12', valor_mensal: 9800, data_de_inicio: '2026-10-01', vigencia_meses: 12, status: 'Ativo' },
-  { reference: 'CT-0140', numero_do_contrato: 'CT-0140', cliente: 'Cais Norte Portos', cnpj: '56.789.012/0001-34', valor_mensal: 44500, data_de_inicio: '2026-11-03', vigencia_meses: 48, status: 'Ativo' },
+  { reference: 'CT-0142', numero_do_contrato: 'CT-0142', cliente: 'Aurora Logística', cnpj: '12.345.678/0001-90', valor_mensal: 18500, data_de_inicio: '2027-01-02', vigencia_meses: 24, status: 'Em elaboração', responsavel_juridico: 'Rafaela Montes' },
+  { reference: 'CT-0143', numero_do_contrato: 'CT-0143', cliente: 'Vale Verde Alimentos', cnpj: '98.765.432/0001-10', valor_mensal: 7200, data_de_inicio: '2027-01-15', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado' },
+  { reference: 'CT-0144', numero_do_contrato: 'CT-0144', cliente: 'Ponte Alta Engenharia', cnpj: '45.678.901/0001-23', valor_mensal: 31000, data_de_inicio: '2027-02-01', vigencia_meses: 36, status: 'Ativo', responsavel_juridico: 'Rafaela Montes' },
+  { reference: 'CT-0138', numero_do_contrato: 'CT-0138', cliente: 'Serra Azul Transportes', cnpj: '23.456.789/0001-01', valor_mensal: 12400, data_de_inicio: '2026-09-01', vigencia_meses: 24, status: 'Ativo', responsavel_juridico: 'Camila Duarte' },
+  { reference: 'CT-0139', numero_do_contrato: 'CT-0139', cliente: 'Lumen Clínicas', cnpj: '34.567.890/0001-12', valor_mensal: 9800, data_de_inicio: '2026-10-01', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado' },
+  { reference: 'CT-0140', numero_do_contrato: 'CT-0140', cliente: 'Cais Norte Portos', cnpj: '56.789.012/0001-34', valor_mensal: 44500, data_de_inicio: '2026-11-03', vigencia_meses: 48, status: 'Ativo', responsavel_juridico: 'Rafaela Montes' },
 ]
 
 /** O membro, com a chancela da Gestão de Membros. `custom_seal` nulo = sem chancela cadastrada. */
@@ -126,6 +130,10 @@ export type ArquivoGerado = Pick<UploadFile, 'id' | 'name' | 'url' | 'mime' | 's
 /** `execution_mode`, com os mesmos valores do nó Assinatura (automático por padrão). */
 export type Modo = 'automatic' | 'manual'
 export type Origem = 'template' | 'item_list' | 'file'
+export type Escopo = 'all' | 'some'
+/** Os operadores da tela de itens, pelo tipo do campo. */
+export type Operador = '_eq' | '_ne' | '_contains' | '_ncontains' | '_gt' | '_gte' | '_lt' | '_lte' | '_in' | '_nin'
+export interface FiltroDeItem { field: string, op: Operador | null, value: string | string[] }
 export type Formato = 'pdf' | 'docx' | 'xlsx'
 /** Os mesmos valores do módulo novo de assinatura (PR do nó Assinatura). */
 export type TipoDeChancela = 'single' | 'user'
@@ -153,8 +161,13 @@ export interface ConfiguracaoDoDocumento {
   /** Origem "modelo": o Template de Documentos e o item que dá os dados. */
   template_id: number | null
   item_source: string
-  /** Origem "tabela de itens": a categoria, o filtro e as colunas. 1 linha por item. */
-  item_list: { category: string, filter: string, columns: string[], sort: string }
+  /**
+   * Origem "tabela de itens": a categoria, quais itens e as colunas. 1 linha por item.
+   * Rodada 6: "Todos os itens" ou "Alguns itens"; em "Alguns", os filtros da tela de itens da categoria, todos
+   * obrigatórios (E), no formato que o back-end já lê: `{ field, op, value }`, como o `field_filters` da
+   * visualização e os parâmetros do nó CRUD. O valor aceita variável.
+   */
+  item_list: { category: string, scope: Escopo, filters: FiltroDeItem[], columns: string[], sort: string }
   /** Origem "arquivo": a variável ou o campo com o arquivo que já existe. */
   file_source: string
   /** Nulo até escolher a origem; depois, o 1º formato que a origem permite. */
@@ -167,6 +180,11 @@ export interface ConfiguracaoDoDocumento {
   seal: Chancela
   review: {
     assignee: number | null
+    /**
+     * Rodada 6: quem revisa também pode vir de uma variável (o e-mail de um membro), como o "Atribuir a" das tarefas
+     * do Spaceflow. Preenchida, vale no lugar do `assignee`.
+     */
+    assignee_variable: string
     instructions: string
     deadline_amount: number
     deadline_unit: 'hour' | 'day'
@@ -190,14 +208,14 @@ export function configuracaoNova(): ConfiguracaoDoDocumento {
     source: null,
     template_id: null,
     item_source: VARIAVEL_DO_ITEM,
-    item_list: { category: 'contratos', filter: '', columns: [], sort: 'numero_do_contrato' },
+    item_list: { category: 'contratos', scope: 'all', filters: [], columns: [], sort: 'numero_do_contrato' },
     file_source: '',
     format: null,
     file_name: '',
     save_to_field: null,
     merge: { enabled: false, sources: '' },
     seal: chancelaNova(),
-    review: { assignee: null, instructions: '', deadline_amount: 2, deadline_unit: 'day', on_deadline: 'keep_open', allow_edit: false },
+    review: { assignee: null, assignee_variable: '', instructions: '', deadline_amount: 2, deadline_unit: 'day', on_deadline: 'keep_open', allow_edit: false },
   }
 }
 
@@ -216,6 +234,7 @@ export function configuracaoDoContrato(): ConfiguracaoDoDocumento {
     seal: { ...chancelaNova(), enabled: true, type: 'user' },
     review: {
       assignee: 7,
+      assignee_variable: '',
       instructions: 'Confira valor, vigência e CNPJ antes de chancelar.',
       deadline_amount: 2,
       deadline_unit: 'day',
@@ -264,7 +283,7 @@ export function configuracaoDaPlanilha(): ConfiguracaoDoDocumento {
     source: 'item_list',
     format: 'xlsx',
     file_name: 'Contratos ativos {{nodes.trig.data_de_execucao}}',
-    item_list: { category: 'contratos', filter: 'status_ativo', columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' },
+    item_list: { category: 'contratos', scope: 'some', filters: [{ field: 'status', op: '_in', value: ['Ativo'] }], columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' },
     save_to_field: null,
   }
 }
@@ -292,7 +311,7 @@ export const variaveisDoGatilho: Variavel[] = [
     chave: `{{nodes.trig.${c.slug}}}`,
     nome: c.nome,
     icone: c.icone,
-    tipo: c.tipo === 'attachment' ? 'File' : c.tipo === 'date' ? 'Date' : 'String',
+    tipo: c.tipo === 'attachment' ? 'File' : c.tipo === 'date' ? 'Date' : c.tipo === 'member' ? 'Member' : 'String',
   })),
   { chave: '{{nodes.trig.data_de_execucao}}', nome: 'Data da execução', icone: 'i-lucide-clock', tipo: 'Date' },
 ]

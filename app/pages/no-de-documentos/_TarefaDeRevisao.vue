@@ -17,7 +17,7 @@
 import type { ConfiguracaoDoDocumento, Pessoa } from './mocks'
 import { AGORA, itens } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, paginasDe, tamanhoDaChancela } from './documento'
+import { chancelaLigada, linhasDaTabela, paginasDe, tamanhoDaChancela } from './documento'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import Chancela from './_Chancela.vue'
 
@@ -158,6 +158,8 @@ defineExpose({ reiniciar })
                     :tipo="pg"
                     :item="item"
                     :largura="440"
+                    :colunas="config.item_list.columns"
+                    :linhas="linhasDaTabela(config)"
                     :numero="i + 1"
                     :total="paginas.length"
                     :lugar-da-chancela="usaChancela && !semChancela ? { posicao: config.seal.position, ...tamanho, texto: tt.aChancelaEntraAqui } : null"
