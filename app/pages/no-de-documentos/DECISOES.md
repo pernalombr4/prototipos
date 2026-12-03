@@ -301,3 +301,23 @@ o "Unir documentos" valem como em qualquer PDF. Cenário novo: "Automático, rel
 
 Muda: as origens de cada formato, o texto da origem e da tabela de itens nos 3 idiomas, a prévia da tabela em PDF e
 DOCX, e o cenário novo. Não muda: a ordem dos campos (rodada 3), o modo, a chancela, a revisão e a casca.
+
+## Rodada 5 · 2026-12-03 · o formulário sem o teste
+
+O pedido da redatora:
+
+> "exclua do nó a parte de "testar com um item". isso nao pode fazer parte do formulário."
+
+- Sai a seção 7, "Testar com um item": o item de teste, o botão "Gerar prévia" e a janela da prévia com a marca TESTE.
+  A prévia do relatório em PDF da rodada 4 (print 29) era essa janela e também sai.
+- O formulário termina na Chancela. A ordem das 6 seções que ficam é a da rodada 3.
+- Fica a miniatura da página na Chancela, que mostra o canto onde o carimbo cai: ela é da seção do PR do nó de
+  Assinatura e não gera documento.
+- A tarefa de revisão continua mostrando o documento: é o que quem revisa aprova, fora do formulário do nó.
+
+![O formulário termina na Chancela, sem a seção de teste](evidencias/proposta-30-formulario-termina-na-chancela.jpg)
+
+### A fronteira
+
+Muda: o fim do formulário do nó. Não muda: as seções, o mapa de formato e origem (rodada 4), a tarefa de revisão e a
+casca.

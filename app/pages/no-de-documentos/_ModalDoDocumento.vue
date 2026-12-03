@@ -3,23 +3,21 @@
  * O modal de configuração do nó "Gerar documento". PROPOSTA inteira.
  *
  * A moldura é a do develop (cabeçalho, rodapé com "Modificado", Cancelar e Salvar e fechar, e as faixas ENTRADA e
- * SAÍDA dos lados). O corpo tem as seções, na ordem em que a pessoa decide:
- *  1. Geral: nome e Modo (Automático ou Com revisão e chancela);
- *  2. De onde vem o documento: Modelo da categoria, Tabela de itens ou Arquivo de um campo ou variável;
- *  3. Arquivo gerado: formato filtrado pela origem, nome com variáveis e campo onde guardar;
+ * SAÍDA dos lados). O corpo tem as seções na ordem da configuração (rodada 3):
+ *  1. Geral: nome do nó;
+ *  2. Documento: formato, origem filtrada pelo formato e os campos da origem;
+ *  3. Arquivo gerado: nome com variáveis e campo onde guardar;
  *  4. Juntar documentos (só PDF);
- *  5. Chancela (só PDF): a seção do PR do nó de Assinatura, com o tipo em dropdown em vez de cartões;
- *  6. Revisão (só no modo com revisão): quem revisa, instruções, prazo e o que fazer quando vence;
- *  7. Testar com um item: a prévia com a marca TESTE.
+ *  5. Execução: Automático ou Manual, com a revisão logo abaixo;
+ *  6. Chancela (só PDF): a seção do PR do nó de Assinatura, com o tipo em dropdown em vez de cartões.
+ * O formulário não tem teste nem prévia do documento (rodada 5).
  */
 import type { ConfiguracaoDoDocumento, Variavel } from './mocks'
 import { camposDeAnexo, camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, errosDe, modeloDe, origensPermitidas, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
+import { chancelaLigada, errosDe, modeloDe, origensPermitidas, quantasSaidas } from './documento'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
-import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import Chancela from './_Chancela.vue'
-import PreviaDePlanilha from './_PreviaDePlanilha.vue'
 
 const props = defineProps<{
   t: Textos
@@ -45,14 +43,11 @@ function copiar(c: ConfiguracaoDoDocumento): ConfiguracaoDoDocumento {
 const rascunho = ref<ConfiguracaoDoDocumento>(copiar(config.value))
 const tentouSalvar = ref(false)
 const salvando = ref(false)
-/** A prévia do teste; declarada antes do watch imediato, que a fecha ao abrir o nó. */
-const previa = ref(false)
 
 watch(aberto, (v) => {
   if (!v) return
   rascunho.value = copiar(config.value)
   tentouSalvar.value = !!props.validarAoAbrir
-  previa.value = false
 }, { immediate: true })
 
 const modificado = computed(() => JSON.stringify(rascunho.value) !== JSON.stringify(config.value))
@@ -178,28 +173,6 @@ function soltar(e: DragEvent, alvo: 'item' | 'arquivo' | 'anexos' | 'nome') {
   if (alvo === 'anexos') c.merge.sources = chave
   if (alvo === 'nome') c.file_name = `${c.file_name.trim()} ${chave}`.trim()
 }
-
-/* ---------- testar com um item ---------- */
-
-const itemDeTeste = ref('CT-0142')
-const itensDeTeste = computed(() => itens.map(i => ({ value: i.reference, label: `${i.reference} · ${i.cliente}` })))
-const gerando = ref(false)
-function gerarPrevia() {
-  gerando.value = true
-  setTimeout(() => {
-    gerando.value = false
-    previa.value = true
-  }, 700)
-}
-const paginasDaPrevia = computed(() => paginasDe(rascunho.value))
-const itemDaPrevia = computed(() => itens.find(i => i.reference === itemDeTeste.value)!)
-const chancelaDaPrevia = computed(() => {
-  const c = rascunho.value
-  if (!chancelaLigada(c)) return null
-  const tam = tamanhoDaChancela(c)
-  const nome = c.seal.type === 'single' ? 'Jurídico Aurora' : (pessoas.find(x => x.id === c.review.assignee)?.nome ?? 'Rafaela Montes')
-  return { posicao: c.seal.position, ...tam, nome, url: c.seal.type === 'single' ? c.seal.image?.url : null }
-})
 
 /* ---------- saídas ---------- */
 
@@ -529,27 +502,6 @@ const nomesDasSaidas = computed(() => {
                 </section>
               </div>
             </Transition>
-
-            <USeparator />
-
-            <!-- 7. Testar com um item -->
-            <section class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.testar }}</h3>
-              <UFormField :label="p.testar.item" :help="p.testar.instrucao">
-                <div class="flex gap-2">
-                  <USelect v-model="itemDeTeste" :items="itensDeTeste" class="flex-1" />
-                  <UButton
-                    :label="p.testar.botao"
-                    icon="i-lucide-eye"
-                    color="neutral"
-                    variant="outline"
-                    :loading="gerando"
-                    :disabled="!rascunho.source || rascunho.source === 'template' && !modelo || rascunho.source === 'file' && !rascunho.file_source || rascunho.source === 'item_list' && !rascunho.item_list.columns.length"
-                    @click="gerarPrevia"
-                  />
-                </div>
-              </UFormField>
-            </section>
           </div>
 
           <!-- Rodapé (cópia do develop, com o resumo dos erros) -->
@@ -648,40 +600,6 @@ const nomesDasSaidas = computed(() => {
           </div>
         </section>
       </div>
-
-      <!-- Prévia do teste -->
-      <UModal v-model:open="previa" :title="p.testar.titulo" :description="exemploDoNome || undefined" :ui="{ content: 'sm:max-w-5xl' }">
-        <template #body>
-          <div class="flex items-center gap-2 pb-3 text-xs text-muted">
-            <UBadge color="error" variant="subtle" size="sm">{{ p.testar.marca }}</UBadge>
-            <span>{{ rascunho.source === 'item_list' ? p.testar.linhas(rascunho.item_list.filter === 'status_ativo' ? itens.filter(i => i.status === 'Ativo').length : itens.length) : rascunho.format === 'xlsx' ? '' : p.testar.paginas(paginasDaPrevia.length) }}</span>
-          </div>
-          <div v-if="rascunho.format === 'xlsx'" class="rounded-lg bg-elevated p-4">
-            <PreviaDePlanilha
-              :colunas="rascunho.item_list.columns"
-              :filtro="rascunho.item_list.filter"
-              :marca="p.testar.marca"
-            />
-          </div>
-          <div v-else class="flex gap-4 overflow-x-auto rounded-lg bg-elevated p-4">
-            <PaginaDoDocumento
-              v-for="(pg, i) in paginasDaPrevia"
-              :key="pg + i"
-              :tipo="pg"
-              :item="itemDaPrevia"
-              :largura="280"
-              :colunas="rascunho.item_list.columns"
-              :filtro="rascunho.item_list.filter"
-              :chancela="chancelaDaPrevia"
-              :marca="p.testar.marca"
-              realcar
-              :numero="i + 1"
-              :total="paginasDaPrevia.length"
-              :style="{ animation: `entrada .3s ease-out ${i * 80}ms backwards` }"
-            />
-          </div>
-        </template>
-      </UModal>
     </template>
   </UModal>
 </template>
