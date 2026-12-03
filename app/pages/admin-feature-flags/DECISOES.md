@@ -1,5 +1,35 @@
 # Feature flags no admin: decisões
 
+## Rodada 6 · 2026-12-03
+
+- **Pedido (literal):** "e a coluna de workspaces nao tem que ter frase, tem que ter os ícones ali dos workspaces como se fosse usuarios e um truncamento com popover pra ver a ista dos workspaces ativados ali."
+- **Fronteira:** muda só a célula da coluna Workspaces da lista de flags. O cabeçalho, a ordenação pela quantidade e as outras colunas ficam.
+
+### Decisões
+
+- **Os ícones dos workspaces da lista, empilhados como avatares de usuário** (`UAvatarGroup`, tamanho
+  `sm`), com o ícone de cada workspace. Até 4 ícones; do 5º em diante, "+N".
+- **Ligados primeiro**, em ordem alfabética; o ícone do desligado na lista fica mais claro.
+- **O clique abre o popover** com o total ("8 workspaces na lista") e 2 grupos, Ligada e Desligada, cada
+  um com a quantidade; em cada linha, o ícone, o nome e a referência. A lista rola quando passa da altura.
+  O clique não abre a gaveta da flag.
+- **Flag que não muda por workspace:** os ícones ficam apagados, com o alerta ao lado, e o popover abre
+  com o aviso de que a lista não vale e fica guardada. Sai a frase "n na lista, não vale".
+- **Sem workspace na lista:** a célula fica vazia. "Não muda por workspace" sai: a coluna "Quem pode
+  mudar", ao lado, já mostra isso nos ícones dos níveis.
+- **O popover mostra a lista inteira, ligados e desligados.** O pedido fala dos ativados; os desligados
+  entram num grupo à parte porque também estão na lista e mudam o valor do workspace. Se a lista do
+  popover deve ter só os ligados, é 1 linha a tirar.
+- A ajuda do "i" da coluna explica os ícones, o clique e o alerta.
+- A flag 2 "Novo Editor de Workflows" ganhou 5 workspaces no mock (8 no total), para o "+N" e a rolagem
+  aparecerem.
+
+### Prints (sem a barra de andaime)
+
+Novos: `proposta-coluna-workspaces` (o popover da flag 2, com os 8) e `proposta-coluna-workspaces-nao-vale`
+(o popover da flag 10, com o aviso). Refeitos, porque mostravam as frases: `proposta-coluna-sai-do-codigo`,
+`proposta-filtro-sai-do-codigo` e `proposta-filtro-quem-pode-mudar`.
+
 ## Rodada 5 · 2026-12-03
 
 - **Pedido (literal):** "realmente esses 3 niveis devem estar num campo so de dropdown pra serem controlados? nao sao toggles diferentes entre si? o que parece fazer mais sentido? nao tenda a concordar xcomigo so porque discordei --- outro ponto: o link da docs que coloca ali no en-admin controla o banner que aparece pro user quando tem flag de usuario pra ligar e desigar. mas se nao tiver flag de user isso nem precisa ser preenchido. --- veja se vale colocar as datas relacionadas as rollout da funcionalidade aí no admin, pra trabalhar com notificaçoes no futuro. como ta na apresentaçao em pptx, funcionalidades qeu sao breaking changes pro user ter um controle de 3 meses em vez de um, a data pra deletar a flag do codigo... coisas do tipo / e na hora de tirar a flag do codigo temos que entender se ela vai SUMIR do admin ou ficar com um status de inativa, deletada, algo do tipo"

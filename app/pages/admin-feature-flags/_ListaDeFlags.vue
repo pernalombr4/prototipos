@@ -10,8 +10,8 @@
  * - saem as colunas Habilitada e Oculta, porque os 2 campos saem da flag (RF101);
  * - entram Porte (badge de escolha e filtro de coluna, como as outras escolhas do admin), Valor no
  *   ambiente (badge e filtro, com a data de virada embaixo, RF404), Quem pode mudar (os 3 níveis em
- *   ícones, com o nome, e filtro) e Workspaces (o número da lista; "Não muda por workspace" quando
- *   a flag não usa a lista, ou "n na lista, não vale" quando a lista existe e não vale);
+ *   ícones, com o nome, e filtro) e Workspaces (rodada 6: os ícones dos workspaces da lista, com "+N"
+ *   e o popover da lista inteira; apagados com alerta quando a flag não muda por workspace);
  * - rodada 5: "Sai do código" (o prazo, com o tipo embaixo; em amarelo quando venceu; "Fora do código"
  *   quando a chave já saiu), com filtro que começa escondendo as flags fora do código.
  */
@@ -20,6 +20,7 @@ import type { Textos } from './textos'
 import type { Flag } from './mocks'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 import FiltroDeColuna from './_FiltroDeColuna.vue'
+import WorkspacesDaFlag from './_WorkspacesDaFlag.vue'
 import { cabecalho, data, iconesDosNiveis, opcoesDeAmbiente, opcoesDeNiveis, opcoesDePorte } from './apoio'
 import { hoje, niveisDe, situacaoNoCodigo, useFlags } from './estado'
 import type { SituacaoNoCodigo } from './estado'
@@ -145,17 +146,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     {
       accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 190,
       header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value, ajuda: t.ajudas.lista.workspaces }),
-      cell: ({ row }) => {
-        const f = row.original
-        if (f.porWorkspace) return h('span', { class: f.qtdWs ? 'text-sm text-toned' : 'text-sm text-dimmed' }, t.lista.workspaces(f.qtdWs))
-        if (f.qtdWs) {
-          return h('span', { class: 'flex items-center gap-1 text-sm text-warning' }, [
-            h(UIcon, { name: 'i-lucide-triangle-alert', class: 'size-3.5 shrink-0' }),
-            t.lista.naoVale(f.qtdWs),
-          ])
-        }
-        return h('span', { class: 'text-sm text-dimmed' }, t.lista.naoUsa)
-      },
+      cell: ({ row }) => h(WorkspacesDaFlag, { t, flagId: row.original.id, vale: row.original.porWorkspace }),
     },
     {
       accessorKey: 'codigo', meta: { rotulo: t.codigo.col }, size: 220,

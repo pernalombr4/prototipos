@@ -240,6 +240,12 @@ export const listaInicial: WorkspaceNaFlag[] = [
   { flagId: 2, workspaceId: 1, ligada: true, incluidoEm: '2026-05-20T09:00:00-03:00', incluidoPor: 'Rafael Nunes' },
   { flagId: 2, workspaceId: 5, ligada: true, incluidoEm: '2026-08-11T14:15:00-03:00', incluidoPor: 'Rafael Nunes' },
   { flagId: 2, workspaceId: 9, ligada: false, incluidoEm: '2026-09-02T16:30:00-03:00', incluidoPor: 'Bruna Tavares' },
+  /* Rodada 6: a flag 2 com 8 workspaces, para o "+N" e o popover da coluna Workspaces aparecerem. */
+  { flagId: 2, workspaceId: 11, ligada: true, incluidoEm: '2026-09-10T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
+  { flagId: 2, workspaceId: 13, ligada: true, incluidoEm: '2026-09-10T10:01:00-03:00', incluidoPor: 'Rafael Nunes' },
+  { flagId: 2, workspaceId: 16, ligada: true, incluidoEm: '2026-09-10T10:02:00-03:00', incluidoPor: 'Rafael Nunes' },
+  { flagId: 2, workspaceId: 24, ligada: true, incluidoEm: '2026-10-05T15:20:00-03:00', incluidoPor: 'Bruna Tavares' },
+  { flagId: 2, workspaceId: 18, ligada: false, incluidoEm: '2026-10-05T15:22:00-03:00', incluidoPor: 'Bruna Tavares' },
   { flagId: 5, workspaceId: 1, ligada: true, incluidoEm: '2026-06-03T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
   { flagId: 5, workspaceId: 2, ligada: true, incluidoEm: '2026-10-14T11:00:00-03:00', incluidoPor: 'Bruna Tavares' },
   { flagId: 8, workspaceId: 26, ligada: false, incluidoEm: '2026-11-18T08:45:00-03:00', incluidoPor: 'Bruna Tavares' },
