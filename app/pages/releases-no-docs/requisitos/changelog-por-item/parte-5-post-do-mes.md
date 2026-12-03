@@ -50,3 +50,4 @@
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P801 | Os posts por versão já publicados continuam na lista do Blog, na categoria "Novidades do mês", ou saem da lista e ficam só pelo endereço? | produtos | RF801 ganha a linha dos posts antigos |
+| P802 | O post do mês é escrito em markdown, como os posts de hoje, ou montado pela página a partir dos itens do mês (RN801, RN802)? Em markdown, o botão "Ver no changelog" (RF804, RF807) pede um componente de texto novo no `en-docs`, porque botão não está entre os componentes que o markdown aceita; o passo a passo recolhido (RF806) usa o `::collapsible` com o texto do botão trocado, e as etiquetas do item usam o `:badge`. | dev do `en-docs` | Montado pela página, nenhum componente de texto muda |

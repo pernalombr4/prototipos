@@ -52,3 +52,4 @@ item para mandar a outra pessoa.
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P401 | Os itens de cada versão ficam no frontmatter do post da versão ou numa coleção própria de changelog, que existe também para a versão sem post (patch e versão em breve)? | dev do `en-docs` | Onde o redator escreve o item; com a coleção própria, a versão sem post entra sem post falso no Blog |
+| P402 | Os itens ficam em campos do conteúdo (RI401) ou em markdown no corpo do post? Em markdown, o título de seção que copia o link e mostra o toast (RF410) muda o título de nível 3 de toda a documentação, e o título em negrito com âncora (RF411) pede um componente de texto novo no `en-docs`, que hoje só tem o do diagrama. | dev do `en-docs` | Em campos, a página desenha no código dela os títulos com link, as âncoras e o botão "Mostrar mais", e nenhum componente de texto muda |

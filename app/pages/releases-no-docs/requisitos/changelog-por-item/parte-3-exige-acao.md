@@ -48,3 +48,4 @@ ação).
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P601 | O rótulo some da versão depois que o prazo passa, ou fica como histórico? | produtos | RF601 ganha a condição "enquanto o prazo não passou" |
+| P602 | O item que exige ação é desenhado pela página a partir do bloco `actionRequired` ou escrito em markdown no corpo do post? Em markdown, o rótulo "Exige ação" do item (RF608) usa o `:badge`, que o `en-docs` já mostra, e o resumo do rótulo (RF602) e o fundo aceso (RF605) continuam no código da página. | dev do `en-docs` | Pela página, nenhum componente de texto muda |

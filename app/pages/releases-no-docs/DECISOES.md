@@ -65,7 +65,9 @@ Cards criados no `desenvolvimento-enlighten2` (categoria USER STORY, status To D
 | `USE2FA0CE7E5ABC4BA7BF49B6507C513` (id 602251), "[DOCS] Releases no docs: changelog por item, post do mês e feed RSS" | Média | 27033 a 27037 |
 | `USE4C15930AA3434BA6A532AFFC7CCA1` (id 602252), "[DOCS] Releases no docs: inscrição por e-mail" | Média | sem tarefas: os requisitos estão na descrição |
 
-Fica de fora dos cards, para a redatora decidir: a mesma leitura da data em UTC aparece na lista do Blog e no quadro escuro do post, fora da aba Releases.
+A data em UTC na lista do Blog e no quadro escuro do post virou o bug `BUG85DB26E102C14E2AA0D4ED037DFD7` (id 602316, 2026-12-01), com 2 prints em `evidencias/bug-data-blog/`.
+
+Componentes de texto (2026-12-02, pergunta da redatora): o `en-docs` não personaliza nenhum componente de texto do Nuxt UI (só tem o `Mermaid` próprio), e o Nuxt UI 4.11.1 só deixa no markdown os componentes de texto (`:badge`, `::collapsible`, `::warning`, `::steps`); `UButton` não entra. As tarefas 1, 3 e 5 do card 2 ganharam as perguntas P402, P602 e P802: com o item ou o post em markdown, o título que copia o link muda o título de nível 3 de toda a doc, e o botão "Ver no changelog" pede componente de texto novo.
 
 ## A jornada
 
