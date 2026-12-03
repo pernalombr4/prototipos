@@ -145,7 +145,8 @@ O que se perde: chancelar um arquivo que não nasceu no fluxo (um anexo que o cl
 No modo com revisão, o campo **Quando o prazo vencer** tem 3 opções: Manter a tarefa aberta (padrão), Seguir pela
 saída Prazo esgotado, Seguir como Recusado. A 3ª saída só aparece no nó quando a 2ª opção está escolhida. Nenhum
 produto pesquisado tem as 3 saídas; o ENSPACE tem prazo em toda tarefa, então a saída dá destino ao que vence.
-**Decisão da redatora em aberto:** confirmar o padrão.
+**Confirmado pela redatora em 2026-12-03** ("Confirmo"): opção desligada por padrão, "Manter a tarefa aberta" como
+padrão e a 3ª saída só quando escolhida.
 
 ### A fronteira
 
@@ -169,8 +170,7 @@ Tarefas Rápidas já está copiada no protótipo `origem-da-tarefa`; repetir aqu
 
 | # | Pergunta | Para quem |
 |---|---|---|
-| 1 | Prazo esgotado: confirmar o padrão "Manter a tarefa aberta" e a 3ª saída opcional | redatora |
-| 2 | O editor do ONLYOFFICE da categoria aceita modelo XLSX? Sem ele, o modelo de planilha espera | dev |
-| 3 | No fluxo antigo, a tarefa Juntar PDF ignora a chancela do usuário. Aqui a chancela entra em todas as páginas, anexos juntados inclusive. Confirmar que é o comportamento desejado | redatora e dev |
-| 4 | Execução sem quem disparou (webhook, agendamento) com Chancela do usuário no modo automático: o nó para com erro, como no PR. Manter ou cair para a chancela única? | redatora |
+| 1 | O editor do ONLYOFFICE da categoria aceita modelo XLSX? Sem ele, o modelo de planilha espera | dev |
+| 2 | No fluxo antigo, a tarefa Juntar PDF ignora a chancela do usuário. Aqui a chancela entra em todas as páginas, anexos juntados inclusive. Confirmar que é o comportamento desejado | redatora e dev |
+| 3 | Execução sem quem disparou (webhook, agendamento) com Chancela do usuário no modo automático: o nó para com erro, como no PR. Manter ou cair para a chancela única? | redatora |
 
