@@ -213,7 +213,7 @@ export interface Registro {
   id: number
   flagId: number
   quando: string
-  quem: string // "Sistema" na virada agendada e na criação pelo deploy
+  quem: string // "Sistema" na criação pelo deploy; "Admin de ambientes" no valor no ambiente e na data de virada
   nivel: Nivel
   /** O que mudou: valor no ambiente, níveis, valor inicial, data de virada ou porte (ambiente); a referência (workspace); o e-mail (usuário). */
   alvo: string
@@ -231,8 +231,9 @@ export const historicoInicial: Registro[] = [
   { id: 6, flagId: 11, quando: '2026-12-01T10:41:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: null, depois: 'ws.ligada' },
   { id: 7, flagId: 11, quando: '2026-12-01T16:05:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: 'ws.ligada', depois: 'ws.desligada' },
   { id: 8, flagId: 11, quando: '2026-12-01T16:07:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: 'ws.desligada', depois: null },
-  { id: 9, flagId: 11, quando: '2026-12-02T09:30:00-03:00', quem: 'Bruna Tavares', nivel: 'ambiente', alvo: 'alvo.virada', antes: null, depois: '2027-01-15T09:00' },
-  { id: 10, flagId: 8, quando: '2026-06-25T11:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.on' },
+  { id: 9, flagId: 11, quando: '2026-12-02T09:30:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.virada', antes: null, depois: '2027-01-15T09:00' },
+  { id: 10, flagId: 8, quando: '2026-06-25T11:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
+  { id: 16, flagId: 8, quando: '2026-07-01T10:00:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: 'ambiente.off', depois: 'ambiente.on' },
   { id: 11, flagId: 8, quando: '2026-06-25T11:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.niveis', antes: null, depois: 'niveis.usuario' },
   { id: 12, flagId: 8, quando: '2026-11-17T09:00:00-03:00', quem: 'Rafael Nunes', nivel: 'ambiente', alvo: 'alvo.niveis', antes: 'niveis.usuario', depois: 'niveis.workspace' },
   { id: 13, flagId: 8, quando: '2026-11-18T08:45:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'vila-bonita', antes: null, depois: 'ws.desligada' },

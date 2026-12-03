@@ -10,6 +10,8 @@ import {
 import type { Flag, Nivel, Niveis, Registro, WorkspaceNaFlag } from './mocks'
 
 export const AUTORA = 'Bruna Tavares'
+/** Quem muda o valor no ambiente e a data de virada: o admin de ambientes, acima do en-admin. */
+export const ADMIN_DE_AMBIENTES = 'Admin de ambientes'
 
 function copia<T>(v: T): T {
   return JSON.parse(JSON.stringify(v))
@@ -20,9 +22,9 @@ export function useFlags() {
   const lista = useState<WorkspaceNaFlag[]>('aff-lista', () => copia(listaInicial))
   const historico = useState<Registro[]>('aff-historico', () => copia(historicoInicial))
 
-  function registrar(flagId: number, nivel: Nivel, alvo: string, antes: string | null, depois: string | null) {
+  function registrar(flagId: number, nivel: Nivel, alvo: string, antes: string | null, depois: string | null, quem = AUTORA) {
     const id = Math.max(0, ...historico.value.map(r => r.id)) + 1
-    historico.value.unshift({ id, flagId, quando: new Date().toISOString(), quem: AUTORA, nivel, alvo, antes, depois })
+    historico.value.unshift({ id, flagId, quando: new Date().toISOString(), quem, nivel, alvo, antes, depois })
   }
 
   function flag(id: number) {
@@ -41,13 +43,13 @@ export function useFlags() {
       .map(l => ({ ...l, flag: flag(l.flagId)! }))
   }
 
-  /** Salva o formulário da aba Dados e registra no histórico o que mudou no nível do ambiente. */
+  /**
+   * Salva o formulário da aba Dados e registra no histórico o que mudou. O valor no ambiente e a data
+   * de virada não passam por aqui: o en-admin só lê os 2 (ver `chegaDoAdminDeAmbientes`).
+   */
   function salvar(id: number, patch: Partial<Flag>) {
     const f = flag(id)
     if (!f) return
-    if (patch.ambiente !== undefined && patch.ambiente !== f.ambiente) {
-      registrar(id, 'ambiente', 'alvo.ambiente', f.ambiente ? 'ambiente.on' : 'ambiente.off', patch.ambiente ? 'ambiente.on' : 'ambiente.off')
-    }
     const niveisAntes = niveisDe(f)
     const niveisDepois = niveisDe({ ...f, ...patch })
     if (niveisAntes !== niveisDepois) registrar(id, 'ambiente', 'alvo.niveis', `niveis.${niveisAntes}`, `niveis.${niveisDepois}`)
@@ -55,14 +57,23 @@ export function useFlags() {
     if (patch.default_value !== undefined && patch.default_value !== f.default_value && (patch.porUsuario ?? f.porUsuario)) {
       registrar(id, 'ambiente', 'alvo.padrao', f.default_value ? 'inicial.on' : 'inicial.off', patch.default_value ? 'inicial.on' : 'inicial.off')
     }
-    if (patch.virada !== undefined && patch.virada !== f.virada) registrar(id, 'ambiente', 'alvo.virada', f.virada, patch.virada)
     if (patch.porte && patch.porte !== f.porte) registrar(id, 'ambiente', 'alvo.porte', `porte.${f.porte}`, `porte.${patch.porte}`)
     Object.assign(f, patch)
   }
 
-  /** Ligar ou desligar no ambiente pelo menu de 3 pontos. Ligar apaga a data de virada. */
-  function mudarAmbiente(id: number, ambiente: boolean) {
-    salvar(id, ambiente ? { ambiente, virada: null } : { ambiente })
+  /**
+   * ANDAIME. Faz o papel do admin de ambientes, que fica acima do en-admin: o valor no ambiente chega
+   * pronto, e o en-admin só mostra e registra no histórico. Ligar apaga a data de virada.
+   */
+  function chegaDoAdminDeAmbientes(id: number, ambiente: boolean) {
+    const f = flag(id)
+    if (!f || f.ambiente === ambiente) return
+    registrar(id, 'ambiente', 'alvo.ambiente', f.ambiente ? 'ambiente.on' : 'ambiente.off', ambiente ? 'ambiente.on' : 'ambiente.off', ADMIN_DE_AMBIENTES)
+    f.ambiente = ambiente
+    if (ambiente && f.virada) {
+      registrar(id, 'ambiente', 'alvo.virada', f.virada, null, ADMIN_DE_AMBIENTES)
+      f.virada = null
+    }
   }
 
   function incluir(flagId: number, ids: number[], ligada: boolean) {
@@ -97,7 +108,7 @@ export function useFlags() {
 
   return {
     flags, lista, historico, flag, workspacesDaFlag, flagsDoWorkspace,
-    salvar, mudarAmbiente, incluir, trocar, tirar, reiniciar,
+    salvar, chegaDoAdminDeAmbientes, incluir, trocar, tirar, reiniciar,
   }
 }
 

@@ -10,7 +10,7 @@ import type { TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { Nivel, Registro } from './mocks'
 import { cabecalho, data } from './apoio'
-import { useFlags } from './estado'
+import { ADMIN_DE_AMBIENTES, useFlags } from './estado'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean }>()
@@ -60,10 +60,12 @@ const columns = computed<TableColumn<Registro>[]>(() => {
       accessorKey: 'quem', size: 180,
       header: ({ column }) => cabecalho(column, t.historico.col.quem),
       cell: ({ row }) => {
-        const sistema = row.original.quem === 'Sistema'
+        const quem = row.original.quem
+        const icone = quem === 'Sistema' ? 'i-lucide-bot' : quem === ADMIN_DE_AMBIENTES ? 'i-lucide-server' : 'i-lucide-user-round'
+        const nome = quem === 'Sistema' ? t.historico.sistema : quem === ADMIN_DE_AMBIENTES ? t.historico.adminDeAmbientes : quem
         return h('div', { class: 'flex items-center gap-2' }, [
-          h(UAvatar, { icon: sistema ? 'i-lucide-bot' : 'i-lucide-user-round', size: 'xs' }),
-          h('span', { class: 'text-sm text-highlighted' }, sistema ? t.historico.sistema : row.original.quem),
+          h(UAvatar, { icon: icone, size: 'xs' }),
+          h('span', { class: 'text-sm text-highlighted' }, nome),
         ])
       },
     },

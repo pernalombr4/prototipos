@@ -8,8 +8,8 @@
  * - selos: sai "Habilitada/Desabilitada"; entram o valor no ambiente, quem pode mudar e o porte;
  * - detalhes: sai "Oculta"; o Valor Padrão vira "Valor inicial para o usuário" (só quando o usuário
  *   escolhe); entra a data de virada, quando há;
- * - menu de 3 pontos: "Habilitar Feature/Desabilitar Feature" vira "Ligar no ambiente" ou "Desligar
- *   no ambiente", com a mesma confirmação do formulário;
+ * - menu de 3 pontos: sai "Habilitar Feature/Desabilitar Feature", e o menu sai junto, porque era a
+ *   única ação. O valor no ambiente chega do admin de ambientes, acima do en-admin, e aqui só se lê;
  * - abas: entram Workspaces, logo depois de Dados, e Histórico, no fim. As de hoje ficam na ordem.
  *
  * Traduções, Estatísticas, Preferências e Feedbacks não mudam: aparecem só os rótulos, para mostrar
@@ -20,19 +20,16 @@ import type { Textos } from './textos'
 import type { Selo, Detalhe } from './_BarraDaEntidade.vue'
 import { data, opcoesDeAmbiente, opcoesDeNiveis, opcoesDePorte } from './apoio'
 import { niveisDe, useFlags } from './estado'
-import { workspaces } from './mocks'
 import BarraDaEntidade from './_BarraDaEntidade.vue'
 import AbaDados from './_AbaDados.vue'
 import AbaWorkspaces from './_AbaWorkspaces.vue'
 import AbaHistorico from './_AbaHistorico.vue'
-import Confirmacao from './_Confirmacao.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean, recolhida?: boolean }>()
 const emit = defineEmits<{ abrirWorkspace: [id: number] }>()
 const aba = defineModel<string>('aba', { default: 'dados' })
 
-const { flag, lista, mudarAmbiente } = useFlags()
-const toast = useToast()
+const { flag, lista } = useFlags()
 const f = computed(() => flag(props.flagId)!)
 
 const selos = computed<Selo[]>(() => {
@@ -60,27 +57,13 @@ const detalhes = computed<Detalhe[]>(() => {
     d.splice(2, 0, { label: t.inicial.titulo, value: f.value.default_value ? t.inicial.on : t.inicial.off, icon: 'i-lucide-user', novo: true })
   }
   if (f.value.virada && !f.value.ambiente) {
-    d.push({ label: t.virada.titulo, value: `${data(f.value.virada, t.locale, true)} (UTC−3)`, icon: 'i-lucide-calendar-clock', novo: true })
+    d.push({ label: t.virada.titulo, value: `${data(f.value.virada, t.locale, true)} (UTC−3) · ${t.ambiente.origem}`, icon: 'i-lucide-calendar-clock', novo: true })
   }
   return d
 })
 
-/* Ligar ou desligar no ambiente pelo menu, com a mesma confirmação do formulário. */
-const confirmarTroca = ref(false)
-const ligados = computed(() => lista.value.filter(l => l.flagId === props.flagId && l.ligada).length)
-const desligados = computed(() => lista.value.filter(l => l.flagId === props.flagId && !l.ligada).length)
-const itemDaTroca = computed(() => f.value.ambiente
-  ? props.t.confirmar.ambienteOff(f.value.porWorkspace ? ligados.value : 0)
-  : props.t.confirmar.ambienteOn(f.value.porWorkspace ? workspaces.length - desligados.value : workspaces.length))
-const acoes = computed<DropdownMenuItem[][]>(() => [[
-  f.value.ambiente
-    ? { label: props.t.acaoFlag.desligar, icon: 'i-lucide-power-off', color: 'warning', onSelect: () => { confirmarTroca.value = true } }
-    : { label: props.t.acaoFlag.ligar, icon: 'i-lucide-toggle-right', color: 'success', onSelect: () => { confirmarTroca.value = true } },
-]])
-function trocarAmbiente() {
-  mudarAmbiente(props.flagId, !f.value.ambiente)
-  toast.add({ title: props.t.feature.form.sucesso, color: 'success', icon: 'i-lucide-circle-check' })
-}
+/* Sem ações: a única de hoje (Habilitar/Desabilitar) ligava o ambiente, que agora vem de fora. */
+const acoes: DropdownMenuItem[][] = []
 
 const abas = computed<TabsItem[]>(() => {
   const t = props.t
@@ -139,15 +122,5 @@ const abas = computed<TabsItem[]>(() => {
       </UTabs>
     </div>
 
-    <Confirmacao
-      v-model:open="confirmarTroca"
-      :titulo="f.ambiente ? t.confirmar.desligarTitulo : t.confirmar.ligarTitulo"
-      :texto="t.confirmar.texto"
-      :itens="[itemDaTroca]"
-      :cor="f.ambiente ? 'error' : 'primary'"
-      :confirmar="t.confirmar.confirmar"
-      :cancelar="t.confirmar.cancelar"
-      @confirmado="trocarAmbiente"
-    />
   </div>
 </template>

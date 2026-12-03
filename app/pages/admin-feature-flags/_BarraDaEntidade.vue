@@ -44,7 +44,7 @@ defineProps<{
 
   <div v-else class="flex h-full flex-col space-y-4">
     <div class="relative flex items-center justify-between gap-2">
-      <div class="absolute top-0 right-0">
+      <div v-if="acoes.flat().length" class="absolute top-0 right-0">
         <UDropdownMenu :items="acoes">
           <UButton color="neutral" size="xs" variant="ghost" icon="i-lucide-ellipsis-vertical" :aria-label="entidade" />
         </UDropdownMenu>

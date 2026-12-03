@@ -1,6 +1,54 @@
 # Feature flags no admin: decisões
 
+## Rodada 3 · 2026-12-02
+
+- **Pedido (literal):** "O que te falei sobre as regras, lembre-se de que tudo deve ser configurável. Produtos deve poder escolher as possibilidades dos 3 níveis. Mas saiba que um dos níveis não vai ser controlado pelo painel admin que você tá vendo. Esse admin é por ambiente. Teremos um super admin acima dele pra ser um admin de ambientes. Então a informação de se ta ativado no ambiente ou não simplesmente vai CHEGAR nesse admin aí que hoje é o en-admin. Então não tem como essa informação especificamente ser editável no en-admin que você tá prototipando. Esteja atento a isso. E deixe isso claro nos requisitos também"
+- **Fronteira:** muda quem edita o valor no ambiente e a data de virada. O esquema da rodada 2 (3 regras, 4 opções de "Quem pode mudar", cadeia, lista guardada) fica. A casca não muda.
+- **Ver:** atalho "Flag do timesheet" na barra de baixo e, nela, o botão "Admin de ambientes: ligar".
+
+### Quem define cada regra
+
+| Regra | Quem define | No en-admin |
+|---|---|---|
+| Valor no ambiente | o admin de ambientes, acima do en-admin | só leitura, com cadeado e "Admin de ambientes" |
+| Data em que liga no ambiente | o admin de ambientes | só leitura, quando existe |
+| Quem pode mudar (workspace, usuário) | produtos, no en-admin | editável |
+| Valor inicial para o usuário | produtos, no en-admin | editável |
+| Lista de workspaces e valor forçado por usuário | produtos, no en-admin | editável |
+
+### Decisões
+
+- **"Valor no ambiente" vira caixa de leitura:** o selo Ligada ou Desligada, o cadeado e a origem, e a ajuda
+  "Definido no admin de ambientes. Este painel apenas exibe o valor." O cartão do ambiente na cadeia leva a
+  mesma origem.
+- **"Liga no ambiente em" também é só leitura** e aparece só quando o admin de ambientes marcou uma data.
+  Nos detalhes da barra, a data vem com "· Admin de ambientes".
+- **Sai o menu de 3 pontos da flag:** "Ligar no ambiente" e "Desligar no ambiente" eram as únicas ações
+  dele. A barra da entidade esconde o botão quando o menu fica vazio.
+- **A confirmação ao salvar só lista efeitos de nível:** o workspace que sai ou entra com lista e o usuário
+  que sai. O valor no ambiente não muda mais por aqui.
+- **O histórico registra o que chega do admin de ambientes**, com o autor "Admin de ambientes" e o ícone de
+  servidor, no nível Ambiente. A mudança feita no en-admin continua com o nome da pessoa.
+- **Simulação no andaime:** o botão "Admin de ambientes: ligar" (ou "desligar") faz o valor chegar, como
+  chegaria do admin de cima. Ele atualiza o selo, a cadeia, a lista e o histórico, e apaga a data de virada
+  quando a flag liga.
+
+### Prints (sem a barra de andaime)
+
+Refeitos nesta rodada: `proposta-regras-da-flag`, `proposta-quem-pode-mudar`,
+`proposta-confirmacao-das-regras`, `proposta-gaveta-da-flag`, `proposta-historico` (com 3 linhas do admin
+de ambientes) e `proposta-regras-escuro-es`. Os outros da rodada 2 não mostram campo do ambiente editável e
+ficam.
+
+### Pergunta em aberto
+
+- "Quem pode mudar" é por ambiente (o en-admin de cada ambiente define o seu) ou também chega do admin de
+  ambientes? O protótipo supõe por ambiente, editável no en-admin, porque o pedido diz que só o valor no
+  ambiente chega de cima.
+
 ## Rodada 2 · 2026-12-02
+
+> A rodada 3 tirou do en-admin a edição do valor no ambiente, a data de virada e o menu de 3 pontos.
 
 - **Pedido (literal):** "tem feature que vai ativar direto por ambiente, independente dos workspaces. em todo workspace vai ativar. tem feature que vai ativar por ambiente e ainda vai poder ser ativada ou desativada em workspaces tem feature que vai ativar por workspace e ainda poder ser tivada ou desativada por usuario tem feature que é por usuario, simplesmente / tem feature que vai poder ser sobrescrita pelas preferencias do workspace definidas no admin tem feature que vai poder ser sobrescrita pelas preferencias do usuario tem feature que simplesmente produtos vai controlar mas nao vai poder ser sobrescrita pelo cliente/pelo usuario em lugar nenhum --- esse schema de regras precisa estar contido nos requisitos e na logica visual do prototipo tambem, ok? precisa ser possivel configurar essas logicas todas."
 - **Fronteira:** muda o modelo da flag e tudo o que mostra o estado: formulário, barra da entidade, menu de 3 pontos, lista de Features, abas Workspaces, Histórico e Funcionalidades. A casca não muda.

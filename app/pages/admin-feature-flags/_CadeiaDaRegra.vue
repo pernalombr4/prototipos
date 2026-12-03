@@ -3,6 +3,7 @@
  * NOVO. A cadeia das regras da flag: os 3 níveis na ordem em que o valor se decide (ambiente,
  * workspace da lista, usuário), cada um com o que vale nele, e a frase do resultado embaixo.
  * O nível que não muda a flag fica apagado. Atualiza enquanto o formulário muda, antes de salvar.
+ * O cartão do ambiente diz de onde vem o valor: do admin de ambientes, acima do en-admin.
  */
 import type { Textos } from './textos'
 import type { Flag } from './mocks'
@@ -63,6 +64,10 @@ const resumo = computed(() => resumoDaRegra(props.t, props.regra, props.ligados,
             </p>
             <p class="text-sm font-medium" :class="p.usa ? p.cor : 'text-dimmed'">
               {{ p.valor }}
+            </p>
+            <p v-if="p.chave === 'ambiente'" class="mt-0.5 flex items-center gap-1 text-xs text-muted">
+              <UIcon name="i-lucide-lock" class="size-3" />
+              {{ t.ambiente.origem }}
             </p>
           </div>
         </li>

@@ -14,14 +14,14 @@ O contexto: o timesheet vai entrar atrás de uma flag, e hoje a flag do ENSPACE 
 
 - **Tela:** ENSPACE Admin › Product › Features: a lista, a gaveta que abre no clique da linha e a página "Feature Details". Também Geral › Workspaces › "Detalhes do Workspace", que ganha a aba Funcionalidades.
 - **Quem usa:** a equipe da ENSPACE com acesso ao admin (RN906). Ninguém de cliente entra aqui.
-- **Jornada principal:** liberar o timesheet para 2 workspaces piloto, conferir quem está com ele ligado, marcar a data em que ele liga para todos e, se der problema, desligar.
+- **Jornada principal:** liberar o timesheet para 2 workspaces piloto, conferir quem está com ele ligado e ver quando ele liga para todos. Desde a rodada 3, o valor no ambiente e a data de virada chegam do admin de ambientes, acima do en-admin; aqui só se leem.
 
 ## O que seria sucesso
 
 - Ligar uma funcionalidade para 1 workspace sem deploy e sem banco.
 - Saber, olhando a lista, o estado de cada flag, quantos workspaces estão na lista e qual é o porte.
 - Configurar quem pode mudar cada flag: só o ambiente, o workspace (no admin), o usuário ou os 2, conforme os 7 casos pedidos na rodada 2 (`DECISOES.md`).
-- Desligar uma funcionalidade inteira de uma vez, sabendo quantos workspaces isso atinge.
+- Saber, na flag, o valor que chegou do admin de ambientes e quando ele muda, sem poder editá-lo aqui.
 - Responder "quem ligou isso e quando" sem perguntar a ninguém.
 
 ## O que a pesquisa de UX já dizia

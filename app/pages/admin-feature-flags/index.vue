@@ -29,7 +29,12 @@ definePageMeta({
 })
 
 const t = useTextos(textos)
-const { reiniciar: reiniciarDados } = useFlags()
+const { reiniciar: reiniciarDados, flag, chegaDoAdminDeAmbientes } = useFlags()
+
+/* ANDAIME: o valor no ambiente chega do admin de ambientes, que não existe no protótipo. Este botão
+ * faz o papel dele na flag aberta, para ver a cadeia, a lista e o histórico reagirem. */
+const flagAberta = computed(() => gaveta.value ?? (lugar.value.tela === 'flag' ? lugar.value.id ?? null : null))
+const ambienteDaFlagAberta = computed(() => flagAberta.value ? flag(flagAberta.value)?.ambiente : undefined)
 
 type Tela = 'flags' | 'flag' | 'workspace' | 'fora'
 interface Lugar { tela: Tela, id?: number, aba?: string, fora?: string }
@@ -210,6 +215,15 @@ function reiniciar() {
         <span class="mx-1 h-5 w-px bg-accented" />
         <USwitch v-model="marcarNovo" :label="t.andaime.marcarNovo" size="sm" :ui="{ label: 'text-xs' }" />
         <UButton :label="t.andaime.reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
+        <UButton
+          v-if="flagAberta"
+          :label="t.andaime.simular(!ambienteDaFlagAberta)"
+          icon="i-lucide-server"
+          size="xs"
+          color="neutral"
+          variant="outline"
+          @click="chegaDoAdminDeAmbientes(flagAberta, !ambienteDaFlagAberta)"
+        />
         <ControlesDePrototipo class="ml-auto" />
         <span class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.porTras }}</span>
