@@ -161,6 +161,29 @@ function exigeDaOpcao(valor: string) {
   return exigidosPor(atual.value.refId, valor)
 }
 
+/* PROPOSTA (decisão 7): a janela da opção, cópia do develop (print develop-08),
+ * com o Valor travado depois de salvo, como o Tipo do campo. Hoje o develop
+ * deixa editar o Valor, e os itens ficam com o valor antigo. */
+const opcaoAberta = ref<{ value: string, label: string } | null>(null)
+const rotuloEditado = ref('')
+const janelaOpcao = computed({
+  get: () => !!opcaoAberta.value,
+  set: (v) => { if (!v) opcaoAberta.value = null },
+})
+function abrirOpcao(o: { value: string, label: string }) {
+  opcaoAberta.value = { value: o.value, label: o.label }
+  rotuloEditado.value = o.label
+}
+function salvarOpcao() {
+  const o = opcaoAberta.value
+  if (!atual.value?.options || !o || !rotuloEditado.value.trim()) return
+  salvarCampo(atual.value.refId, {
+    options: atual.value.options.map(x => x.value === o.value ? { ...x, label: rotuloEditado.value.trim() } : x),
+  })
+  toast.add({ title: props.t.gaveta.opcao.salva, icon: 'i-lucide-check', color: 'success' })
+  opcaoAberta.value = null
+}
+
 /* Lista do develop: Validações Básicas sem o "Obrigatório", que virou a seção nova. */
 const itensValidacao = computed(() => props.t.gaveta.validacoesItens)
 </script>
@@ -306,7 +329,7 @@ const itensValidacao = computed(() => props.t.gaveta.validacoesItens)
                         />
                       </UTooltip>
                     </span>
-                    <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="xs" class="ml-auto" aria-label="Configurar opção" />
+                    <UButton icon="i-lucide-settings" color="neutral" variant="ghost" size="xs" class="ml-auto" :aria-label="t.gaveta.opcao.configurar" @click="abrirOpcao(o)" />
                   </li>
                 </ul>
                 <UButton :label="t.gaveta.adicionar" color="neutral" variant="soft" size="xs" class="self-start" />
@@ -379,5 +402,23 @@ const itensValidacao = computed(() => props.t.gaveta.validacoesItens)
         </div>
       </template>
     </USlideover>
+
+    <!-- PROPOSTA: janela da opção com o Valor travado (decisão 7) -->
+    <UModal v-model:open="janelaOpcao" :title="t.gaveta.opcao.definicao">
+      <template #body>
+        <div v-if="opcaoAberta" class="flex flex-col gap-4">
+          <UFormField :label="t.gaveta.opcao.rotulo" required>
+            <UInput v-model="rotuloEditado" class="w-full" autofocus />
+          </UFormField>
+          <UFormField :label="t.gaveta.opcao.valor" :help="t.gaveta.opcao.valorTravado" required>
+            <UInput :model-value="opcaoAberta.value" class="w-full" disabled trailing-icon="i-lucide-lock" />
+          </UFormField>
+          <p class="text-xs text-toned">{{ t.gaveta.opcao.resto }}</p>
+        </div>
+      </template>
+      <template #footer>
+        <UButton :label="t.gaveta.salvar" color="success" block :disabled="!rotuloEditado.trim()" @click="salvarOpcao" />
+      </template>
+    </UModal>
   </div>
 </template>

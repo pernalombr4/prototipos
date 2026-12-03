@@ -5,17 +5,19 @@
  * CÓPIA do develop (2026-12-03, print develop-09): a barra com as
  * visualizações e "Visualizar", busca, "Criado em", "Todo o período", os
  * ícones e "Novo registro". O quadro é o `EnKanbanBoard` do SDK, com o menu
- * do cartão do SDK 0.21 (Acessar Página, Editar, Enviar para, Enviar para
- * Lixeira). O workspace de exploração não tem kanban de itens e a sessão não
- * grava no develop: o quadro não foi visto ao vivo (BRIEFING, "O kanban").
+ * do cartão do SDK 0.21. O kanban do develop (rodada 2, print develop-12)
+ * diz "Mover para" no menu do cartão; o SDK diz "Enviar para". O protótipo
+ * troca o texto só neste quadro, pelo contexto de idioma do EnApp.
  *
  * PROPOSTA:
  *  - a coluna de uma opção que exige dado ganha o ícone de prancheta, com
  *    "Exige: <campos>" ao passar o mouse (lido da regra de cada campo);
- *  - soltar o cartão nela, ou "Enviar para" no menu, abre a janela só com os
+ *  - soltar o cartão nela, ou "Mover para" no menu, abre a janela só com os
  *    campos que faltam; Cancelar devolve o cartão.
  */
 import type { EnKanbanCardConfig, EnKanbanColumn } from '@be-enlighten/enspace-sdk-ui/base'
+import type { EnUiContext } from '@be-enlighten/enspace-sdk-ui'
+import type { InjectionKey } from 'vue'
 import type { Textos } from './textos'
 import type { CampoMock, Demanda } from './mocks'
 import { useObrigatorioPorOpcao } from './estado'
@@ -27,6 +29,23 @@ const props = defineProps<{ t: Textos }>()
 const { demandas, campo, exigidosPor, faltando, rotuloDaOpcao } = useObrigatorioPorOpcao()
 const idioma = useIdioma()
 const toast = useToast()
+
+/* "Mover para", como no kanban do develop, só neste quadro (decisão 5). */
+/* A chave é `Symbol.for('EnUiContext')` no SDK 0.21; importar a raiz do SDK puxa o módulo de IA. */
+const EnUiContextKey: InjectionKey<EnUiContext> = Symbol.for('EnUiContext')
+const contexto = inject(EnUiContextKey, undefined)
+if (contexto) {
+  provide(EnUiContextKey, {
+    locale: contexto.locale,
+    overrides: computed(() => {
+      const base = contexto.overrides.value ?? {}
+      return {
+        ...base,
+        'pt-BR': { ...base['pt-BR'], kanban: { ...base['pt-BR']?.kanban, moveTo: 'Mover para' } },
+      }
+    }),
+  })
+}
 
 const COR: Record<string, EnKanbanColumn['colorScheme']> = { neutral: 'neutral', primary: 'primary', info: 'info', success: 'success', warning: 'warning', error: 'error' }
 

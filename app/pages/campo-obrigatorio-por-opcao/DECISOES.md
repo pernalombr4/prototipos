@@ -6,10 +6,12 @@ A regra mora no campo exigido. Na gaveta do campo, aba Regras e Condições, a s
 escolhas: Não obrigatório, Sempre obrigatório e **Obrigatório só em algumas opções**. A 3ª escolhe 1 campo de opções
 (Status primeiro) e marca as opções que exigem o campo. A regra guarda o valor interno da opção, então renomear não
 quebra; opção removida aparece como "Opção removida" até sair da regra. A regra vale sozinha, sem depender da
-visibilidade condicional, e a seção avisa quando as Condicionais escondem o campo na opção marcada. A frase "Como
-fica" diz o efeito antes de salvar. O resto só lê a regra: as opções do Status mostram "Exige: <campo>", a coluna do
-kanban ganha o ícone de prancheta com "Exige: <campos>" ao passar o mouse, e soltar o cartão nela abre a janela "Mover
-para <opção>" só com os campos que faltam.
+visibilidade condicional, e a seção avisa quando as Condicionais escondem o campo na opção marcada. A regra vale em
+toda gravação: tela, kanban, API, fluxos do Spaceflow e Beni. A frase "Como fica" diz o efeito antes de salvar. O
+resto só lê a regra: as opções do Status mostram "Exige: <campo>", a coluna do kanban ganha o ícone de prancheta com
+"Exige: <campos>" ao passar o mouse, e soltar o cartão nela abre a janela "Mover para <opção>" só com os campos que
+faltam. O Valor de uma opção salva fica travado, e uma migração leva o Obrigatório + Condicional de hoje para a regra
+nova.
 
 ## A jornada
 
@@ -19,11 +21,58 @@ flowchart LR
     B -->|"Salvar"| C["Status › opções com Exige"]
     C -->|"Exige: <campo>"| B
     B -->|"a regra vale no quadro"| D["Quadro de Demandas › coluna com prancheta"]
-    D -->|"soltar o cartão ou Enviar para"| E["Janela Mover para <opção>"]
+    D -->|"soltar o cartão ou Mover para"| E["Janela Mover para <opção>"]
     E -->|"Mover"| F["Cartão na coluna nova"]
     E -->|"Cancelar ou Esc"| G["Cartão volta à coluna de origem"]
     D -->|"abrir o cartão"| H["Formulário do item com o campo obrigatório"]
 ```
+
+## Critérios de aceite (para o card)
+
+Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótipo.
+
+**Regra no campo**
+1. A aba Regras e Condições do campo tem a seção Obrigatoriedade, com 3 escolhas: Não obrigatório, Sempre
+   obrigatório e Obrigatório só em algumas opções. "Obrigatório" sai das Validações Básicas.
+2. Na 3ª escolha, o admin escolhe 1 campo de opções da mesma categoria e marca ao menos 1 opção. Sem campo ou sem
+   opção, Salvar fica desabilitado.
+3. A regra guarda o valor interno da opção. Renomear o rótulo não muda a regra.
+4. Opção removida do campo aparece como "Opção removida: <valor>", com "Tirar da regra", e não cobra nada.
+5. A regra vale com o campo escondido pela visibilidade condicional. A seção mostra o conflito, com "Ver
+   Condicionais".
+
+**Onde a regra vale (decisão 1)**
+6. A gravação que cria o item numa opção marcada, ou muda o campo de opções para ela, com o campo exigido vazio, é
+   recusada em todo caminho:
+   - formulário do item, ao criar e ao editar;
+   - kanban: soltar o cartão na coluna e "Mover para" no menu do cartão;
+   - API REST, na criação e na atualização do item (o SDK e o MCP gravam por ela);
+   - Spaceflow: nós de criar e de atualizar item;
+   - Beni.
+7. Apagar o campo exigido de um item que está numa opção marcada também é recusado.
+8. A gravação que muda a opção e preenche o campo exigido na mesma vez passa.
+9. Editar outro campo de um item que já estava na opção antes da regra existir passa.
+10. Na tela, o usuário preenche o que falta na hora: o formulário marca o campo; o kanban abre a janela "Mover para
+    <opção>" só com os campos que faltam, e Cancelar devolve o cartão à coluna de origem.
+11. Na API, a resposta é erro de validação com a lista dos campos que faltam (referência técnica e nome).
+12. No Spaceflow, a execução registra a falha do nó com a lista dos campos que faltam.
+13. O Beni diz quais campos faltam e pede o valor antes de gravar.
+
+**Valor da opção (decisão 7)**
+14. Depois de salva, a opção tem o Valor travado, como o Tipo do campo; o Rótulo continua editável. A importação da
+    lista e a API de campos também não trocam o Valor de uma opção salva.
+
+**Migração (decisão 8)**
+15. Na entrega, uma migração converte, em todos os workspaces:
+    - campo com "Obrigatório" nas Validações Básicas: vira Sempre obrigatório;
+    - bloco de formulário obrigatório com visibilidade condicional "<campo de opções> Igual <valor>" (só Igual, ligadas
+      por Ou, sobre 1 campo de opções): vira Obrigatório só em algumas opções, com esses valores marcados.
+16. A visibilidade condicional continua como está.
+17. O que a migração não converte (outro operador, condição E, mais de 1 campo, o mesmo campo com regras diferentes
+    em formulários diferentes) fica como está e entra num relatório por workspace.
+
+**Fora deste card (decisão 9)**
+18. Ação em lote na tabela: sem tela própria. A gravação em lote segue o critério 6.
 
 ## Rodada 1 · 2026-12-03
 
@@ -123,3 +172,66 @@ flowchart LR
   - `proto-05-quadro-sinal-na-coluna.jpg`: a prancheta em Bloqueado e Cancelado;
   - `proto-06-janela-mover-para-cancelado.jpg`: a janela ao soltar o cartão;
   - `proto-07-formulario-do-item.jpg`: o aviso e o asterisco no formulário.
+
+## Rodada 2 · 2026-12-03
+
+- **Pedido (literal):** "1 tem que validar por api e automaçao tambem (spaceflow, nós de crud, beni...). tudo isso
+  tem que estar em criterio. 7 pode confirmar com /investigar-codigo 8 passa sozinha pra nova, tem que fazer uma
+  migraçao. 9 pode deixar fora mesmo. sobre botar o kanban pra funcionar em develop pra testar: pode configurar um
+  kanban de acordo com en-docs como é ensinado. aí voce testa."
+- **Mudou:**
+  - seção "Critérios de aceite (para o card)" no topo, com 18 critérios;
+  - decisão 1: sai a escolha "Mudança sem tela (API e automação)"; no lugar, o aviso "Vale em toda mudança" com
+    tela, kanban, API, fluxos do Spaceflow e Beni;
+  - decisão 5: o menu do cartão diz "Mover para", como o kanban do develop; o protótipo troca o texto do SDK só
+    neste quadro, pelo contexto de idioma do `EnApp`;
+  - decisão 7: a engrenagem da opção abre a janela "Definição" do develop, com o Rótulo editável e o Valor travado
+    (cadeado e a ajuda "O valor não muda depois de salvo");
+  - decisão 8: a migração entrou nos critérios 15 a 17;
+  - decisão 9: fora deste card (critério 18).
+- **Visto no develop:** categoria `qa_cfg_campo_exigido_por_status` no `enspace-releases`, com Status (5 opções), os
+  2 motivos e o formulário com os motivos obrigatórios e visíveis só no status deles, montada como a doc ensina
+  (Campos, Formulários, visualização Kanban agrupada por Status):
+  - o formulário do item barra Cancelado sem o motivo: "Motivo do cancelamento é obrigatório.";
+  - "Mover para > Bloqueado" no menu do cartão grava sem o motivo, sem pergunta;
+  - o PUT na API grava Cancelado sem o motivo (resposta 200);
+  - o menu do cartão é Ver Detalhes, Editar, "Mover para" (com as colunas), Enviar para Lixeira e Copiar Link;
+  - o cabeçalho da coluna tem o ícone, a contagem com o rótulo e o ponto da cor à direita.
+- **Lido no código (decisão 7):** na versão de develop, o campo Valor da opção não tem trava depois de salvo (o Tipo
+  do campo tem); a API grava as opções como lista livre e não mexe nos itens. Trocar o Valor deixa os itens, as
+  condicionais e os fluxos com o valor antigo.
+- **Fronteira:** muda a seção Obrigatoriedade (sem a escolha da mudança sem tela), o texto do menu do cartão e a
+  janela da opção; não muda a casca, a tabela de Campos, o quadro, a janela "Mover para <opção>" nem o formulário do
+  item.
+- **Descartado:**
+  - "Deixar passar e seguir os fluxos" na mudança sem tela. Motivo: a redatora quer a regra na API e na automação;
+  - a regra seguir o Valor quando ele muda. Motivo: travar o Valor resolve itens, condicionais e fluxos de uma vez,
+    como o Tipo do campo já faz.
+- **Decisões em aberto para a redatora:**
+  1. Rótulo da 3ª escolha (decisão 2 da rodada 1): recomendo o B, "Obrigatório só em algumas opções".
+  2. Campo de lista carregada fora da 3ª escolha (decisão 3).
+  3. Sinal na coluna pelo `icon` da coluna, que troca o ícone que ela já tiver (decisão 4). No develop, a coluna tem
+     ícone; o SDK precisa de um lugar próprio para o sinal.
+  4. Nome da categoria no singular para a frase "Como fica" (decisão 6).
+  5. Critério 9: item que já estava em Cancelado sem motivo pode ser editado sem preencher o motivo. A outra saída é
+     cobrar o motivo em qualquer edição desse item.
+  6. Critério 18: com a regra valendo na API, a mudança em lote recusa os itens sem o campo, sem janela para
+     preencher.
+- **Não deu:**
+  - arrastar o cartão no develop pela automação. Por quê: o arrasto do Chrome automatizado não move o cartão;
+    "Mover para" faz a mesma gravação e foi testado;
+  - ver o Beni gravando o Status. Por quê: o teste ficou no formulário, no kanban e na API.
+- **Maquete:** a janela da opção grava o Rótulo em memória; Color Scheme, Icon e Descrição ficam fora dela.
+- **Crítica e acessibilidade:**
+  - o aviso "Vale em toda mudança" usa `UAlert` neutro, abaixo das opções e acima do "Como fica": lê-se antes da
+    frase de conferência;
+  - o Valor travado tem o cadeado e a ajuda em texto, não só o campo cinza;
+  - o texto "Color Scheme, Icon e Descrição ficam como hoje" usa `text-toned`.
+- **CSS próprio:** nenhum.
+- **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · prints em `evidencias/`:
+  - `proto-01-campo-obrigatorio-em-opcoes.jpg`: a seção com o aviso "Vale em toda mudança" (substitui o da rodada 1);
+  - `proto-08-opcao-valor-travado.jpg`: a janela da opção com o Valor travado;
+  - `proto-09-quadro-menu-mover-para.jpg`: o menu do cartão com "Mover para" e o sinal em Bloqueado e Cancelado;
+  - `develop-12-quadro-itens-sem-motivo.jpg`: o quadro do develop com itens em Bloqueado e Cancelado sem motivo;
+  - `develop-13-cartao-menu-mover-para.jpg`: o menu do cartão do develop;
+  - `develop-14-formulario-barra-sem-motivo.jpg`: o formulário do develop barrando Cancelado sem motivo.

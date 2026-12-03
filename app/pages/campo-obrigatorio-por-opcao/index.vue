@@ -8,7 +8,7 @@
  *      "Obrigatoriedade" em Regras e Condições (Motivo do cancelamento) e o
  *      resumo "Exige" nas opções do Status (aba Definição);
  *   2. o quadro de Demandas: o sinal na coluna, a janela "Mover para" ao
- *      soltar o cartão e no "Enviar para", e o formulário do item.
+ *      soltar o cartão e no "Mover para", e o formulário do item.
  */
 import type { Component } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'

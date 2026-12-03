@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * PROPOSTA (experiência já aprovada pela redatora): a janela curta que abre
- * ao soltar o cartão numa coluna que exige dado, ou ao escolher "Enviar para"
+ * ao soltar o cartão numa coluna que exige dado, ou ao escolher "Mover para"
  * no menu do cartão. Mostra só os campos que faltam. Cancelar, Esc, o X ou o
  * clique fora devolvem o cartão; Mover grava o status e os campos juntos.
  */

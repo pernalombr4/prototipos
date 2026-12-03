@@ -7,8 +7,9 @@
  * o admin escolhe 1 campo de opções (Status primeiro) e marca as opções. A
  * regra grava o valor interno da opção; o rótulo se lê na hora.
  *
- * Embaixo: Mudança sem tela, a frase de conferência e os avisos (opção
- * removida, conflito com a visibilidade, nenhuma opção marcada).
+ * Embaixo: onde a regra vale (tela, kanban, API, Spaceflow e Beni, sem
+ * escolha: rodada 2), a frase de conferência e os avisos (opção removida,
+ * conflito com a visibilidade, nenhuma opção marcada).
  */
 import type { Textos } from './textos'
 import type { CampoMock, Obrigatoriedade } from './mocks'
@@ -39,7 +40,6 @@ const modo = computed({
         modo: 'opcoes',
         campo: regra.value.campo ?? camposDeOpcoes.value[0]?.refId,
         valores: regra.value.valores ?? [],
-        semTela: regra.value.semTela ?? 'deixarPassar',
       }
     }
     else regra.value = { ...regra.value, modo: m }
@@ -90,17 +90,6 @@ const listaDeRemovidas = computed(() => removidas(regra.value))
 function tirar(v: string) {
   regra.value = { ...regra.value, valores: (regra.value.valores ?? []).filter(x => x !== v) }
 }
-
-const semTela = computed({
-  get: () => regra.value.semTela ?? 'deixarPassar',
-  set: (v) => { regra.value = { ...regra.value, semTela: v } },
-})
-
-const itensSemTela = computed(() => (['deixarPassar', 'barrar'] as const).map(v => ({
-  value: v,
-  label: props.t.obrig.semTelaEscolhas[v].label,
-  description: props.t.obrig.semTelaEscolhas[v].description,
-})))
 
 const rotulosMarcados = computed(() => marcadas.value.map(v => rotuloDaOpcao(regra.value.campo!, v) ?? v))
 
@@ -202,16 +191,13 @@ const DOT: Record<string, string> = {
           :title="t.obrig.semOpcao"
         />
 
-        <UFormField :label="t.obrig.semTela" :help="t.obrig.semTelaAjuda" size="sm">
-          <URadioGroup v-model="semTela" :items="itensSemTela" size="sm" class="mt-1">
-            <template #label="{ item }">
-              <span class="flex items-center gap-2">
-                {{ (item as any).label }}
-                <UBadge v-if="(item as any).value === 'deixarPassar'" :label="t.obrig.padrao" color="neutral" variant="outline" size="sm" />
-              </span>
-            </template>
-          </URadioGroup>
-        </UFormField>
+        <UAlert
+          color="neutral"
+          variant="subtle"
+          icon="i-lucide-shield-check"
+          :title="t.obrig.valeTitulo"
+          :description="t.obrig.valeEmTudo"
+        />
 
         <Transition
           enter-active-class="transition duration-200 ease-out"

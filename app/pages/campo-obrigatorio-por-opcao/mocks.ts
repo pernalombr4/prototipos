@@ -41,8 +41,6 @@ export interface Obrigatoriedade {
   modo: 'nao' | 'sempre' | 'opcoes'
   campo?: string
   valores?: string[]
-  /** Mudança sem tela (API e automação). Decisão pendente da redatora. */
-  semTela?: 'deixarPassar' | 'barrar'
 }
 
 export interface CampoMock extends Pick<Field, 'refId' | 'name' | 'type'> {
@@ -116,7 +114,7 @@ export const CAMPOS_INICIAIS: CampoMock[] = [
     tipoNaTela: 'Texto Longo',
     /** Como está hoje: aparece só quando Status é Cancelado. */
     conditionals: { or: [{ ref: 'status', op: '==', value: 'cancelado' }], and: [] },
-    obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['cancelado'], semTela: 'deixarPassar' },
+    obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['cancelado'] },
     criado: '09/06/2026',
   },
   {
@@ -125,7 +123,7 @@ export const CAMPOS_INICIAIS: CampoMock[] = [
     type: 'EnTextArea',
     tipoNaTela: 'Texto Longo',
     conditionals: { or: [{ ref: 'status', op: '==', value: 'bloqueado' }], and: [] },
-    obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['bloqueado'], semTela: 'deixarPassar' },
+    obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['bloqueado'] },
     criado: '09/06/2026',
   },
   { refId: 'previsao_entrega', name: 'Previsão de entrega', type: 'EnlCalendar', tipoNaTela: 'Data (Calendário)', obrigatoriedade: { modo: 'nao' }, criado: '21/07/2026' },
