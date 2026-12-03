@@ -317,6 +317,7 @@ const ptBR = {
     usarSugestao: 'Usar esta data',
     operacao: 'Flag de operação: fica no código, sem data para sair.',
     linha: {
+      titulo: 'Trilha',
       aviso: 'Aviso ao cliente',
       liga: 'Liga no ambiente',
       obrigatoria: 'Obrigatória',
@@ -632,6 +633,7 @@ const en: Textos = {
     usarSugestao: 'Use this date',
     operacao: 'Operations flag: stays in the code, with no date to leave.',
     linha: {
+      titulo: 'Track',
       aviso: 'Customer notice',
       liga: 'Turns on in the environment',
       obrigatoria: 'Mandatory',
@@ -942,6 +944,7 @@ const es: Textos = {
     usarSugestao: 'Usar esta fecha',
     operacao: 'Flag de operación: queda en el código, sin fecha de salida.',
     linha: {
+      titulo: 'Trayectoria',
       aviso: 'Aviso al cliente',
       liga: 'Se activa en el entorno',
       obrigatoria: 'Obligatoria',

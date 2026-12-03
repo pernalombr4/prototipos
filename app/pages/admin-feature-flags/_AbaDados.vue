@@ -17,16 +17,17 @@
  * - rodada 5: a seção "Lançamento e saída do código", com o tipo, as datas da trilha, a data de ligar no
  *   ambiente (só leitura, do admin de ambientes) e a linha do lançamento;
  * - rodada 5: a flag fora do código abre só para leitura, com o aviso no topo e sem o Salvar;
- * - a cadeia das regras mostra o valor de cada nível e o resultado, enquanto se edita;
+ * - a frase do resultado diz o que vale, nível por nível, enquanto se edita;
+ * - rodada 8: campos simples, sem caixas nem cartões; a cadeia das regras vira a frase do resultado, e a
+ *   linha do lançamento vira 1 linha de texto com os marcos;
  * - salvar uma mudança que tira ou dá a funcionalidade a alguém pede confirmação, com a lista do
  *   que muda.
  */
 import type { Textos } from './textos'
 import type { Flag, TipoDaFlag } from './mocks'
-import { data, opcoesDeAmbiente, opcoesDePorte } from './apoio'
+import { data, opcoesDeAmbiente, opcoesDePorte, resumoDaRegra } from './apoio'
 import { diasEntre, ligaNoAmbienteEm, somaDias, useFlags } from './estado'
 import Confirmacao from './_Confirmacao.vue'
-import CadeiaDaRegra from './_CadeiaDaRegra.vue'
 import LinhaDoLancamento from './_LinhaDoLancamento.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean }>()
@@ -99,6 +100,16 @@ const virada = computed(() => !original.value.ambiente ? original.value.virada :
 
 const ligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && l.ligada).length)
 const desligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && !l.ligada).length)
+/* O que vale, pela ordem ambiente, workspace da lista, usuário; atualiza antes de salvar. */
+const resultado = computed(() => resumoDaRegra(props.t, form, ligadosNaLista.value, desligadosNaLista.value))
+const ligaNoAmbiente = computed(() => {
+  if (virada.value) return `${data(virada.value, props.t.locale, true)}, ${props.t.virada.fuso}`
+  return ligaEm.value ? data(`${ligaEm.value}T12:00`, props.t.locale) : props.t.datas.linha.semData
+})
+const ajudaDoSair = computed(() => {
+  if (erroSair.value) return undefined
+  return textoDaSugestao.value ? `${props.t.datas.sairAjuda} ${textoDaSugestao.value}` : props.t.datas.sairAjuda
+})
 
 /* ---------- salvar, com confirmação quando a mudança tira ou dá a funcionalidade a alguém ---------- */
 const gravando = ref(false)
@@ -141,12 +152,6 @@ async function gravar(comEspera: boolean) {
   emit('salvo')
 }
 
-const entrada = {
-  'enter-active-class': 'transition duration-200 ease-out',
-  'enter-from-class': 'opacity-0 -translate-y-1',
-  'leave-active-class': 'transition duration-150',
-  'leave-to-class': 'opacity-0',
-}
 </script>
 
 <template>
@@ -194,98 +199,55 @@ const entrada = {
       </div>
 
       <div class="space-y-4">
-        <div>
-          <h3 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
-            {{ t.feature.form.flags }}
-            <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
-          </h3>
-          <p class="mt-1 text-sm text-muted">
-            {{ t.regras.descricao }}
-          </p>
-        </div>
-        <div
-          class="grid gap-4 rounded-lg transition-shadow sm:grid-cols-2"
-          :class="marcarNovo ? 'p-3 ring-1 ring-primary/30' : ''"
-        >
-          <UFormField name="ambiente" :label="t.ambiente.titulo" :description="t.ambiente.explica[ambiente.value as 'on' | 'off']" :help="t.ambiente.ajuda">
-            <div class="flex min-h-8 flex-wrap items-center justify-between gap-2 rounded-md bg-elevated/60 px-2.5 py-1.5 ring ring-inset ring-default">
-              <span class="flex items-center gap-1.5">
-                <UBadge :color="ambiente.color" variant="subtle" :icon="ambiente.icon" :label="ambiente.label" />
-                <UIcon name="i-lucide-lock" class="size-3.5 text-muted" :aria-label="t.ambiente.ajuda" />
-              </span>
-              <UButton
-                size="xs"
-                color="neutral"
-                variant="outline"
-                trailing-icon="i-lucide-external-link"
-                :label="t.ambiente.editar"
-                @click="abrirAdminDeAmbientes"
-              />
-            </div>
+        <h3 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
+          {{ t.feature.form.flags }}
+          <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
+        </h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <UFormField name="ambiente" :label="t.ambiente.titulo">
+            <UInput :model-value="ambiente.label" disabled :icon="ambiente.icon" trailing-icon="i-lucide-lock" class="w-full" />
+            <template #help>
+              {{ t.ambiente.ajuda }}
+              <UButton size="xs" variant="link" color="primary" class="p-0 align-baseline" trailing-icon="i-lucide-external-link" :label="t.ambiente.editar" @click="abrirAdminDeAmbientes" />
+            </template>
           </UFormField>
 
           <!-- Grupo, e não UFormField: o UFormField dá o mesmo id e o mesmo nome às 2 chaves. -->
           <div role="group" aria-labelledby="aff-niveis-titulo" aria-describedby="aff-niveis-explica" class="text-sm">
-            <p id="aff-niveis-titulo" class="block font-medium text-default">
+            <p id="aff-niveis-titulo" class="font-medium text-default">
               {{ t.niveis.titulo }}
             </p>
-            <p id="aff-niveis-explica" class="text-muted">
+            <div class="flex min-h-8 flex-wrap items-center gap-x-6 gap-y-2">
+              <USwitch id="aff-nivel-workspace" v-model="form.porWorkspace" :label="t.niveis.chaves.workspace" />
+              <USwitch id="aff-nivel-usuario" v-model="form.porUsuario" :label="t.niveis.chaves.usuario" />
+            </div>
+            <p id="aff-niveis-explica" class="mt-2 text-muted">
               {{ t.niveis.chaves.explica }}
             </p>
-            <div class="mt-2 space-y-3 pt-1">
-              <USwitch
-                id="aff-nivel-workspace"
-                v-model="form.porWorkspace"
-                :label="t.niveis.chaves.workspace"
-                :description="t.niveis.chaves.workspaceExplica"
-                checked-icon="i-lucide-building-2"
-              />
-              <USwitch
-                id="aff-nivel-usuario"
-                v-model="form.porUsuario"
-                :label="t.niveis.chaves.usuario"
-                :description="t.niveis.chaves.usuarioExplica"
-                checked-icon="i-lucide-user"
-              />
-            </div>
           </div>
 
-          <Transition v-bind="entrada">
-            <div v-if="form.porUsuario" class="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-              <UFormField :label="t.inicial.titulo" name="default_value" :help="t.inicial.ajuda">
-                <USwitch v-model="form.default_value" :label="form.default_value ? t.inicial.on : t.inicial.off" />
-              </UFormField>
-              <UFormField :label="t.feature.attr.docs" name="docs_url" :help="t.docs.ajuda">
-                <UInput v-model="form.docs_url" placeholder="https://docs.example.com/feature" class="w-full" />
-              </UFormField>
-            </div>
-          </Transition>
+          <template v-if="form.porUsuario">
+            <UFormField :label="t.inicial.titulo" name="default_value" :help="t.inicial.ajuda">
+              <USwitch v-model="form.default_value" :label="form.default_value ? t.inicial.on : t.inicial.off" class="min-h-8" />
+            </UFormField>
+            <UFormField :label="t.feature.attr.docs" name="docs_url" :help="t.docs.ajuda">
+              <UInput v-model="form.docs_url" placeholder="https://docs.example.com/feature" class="w-full" />
+            </UFormField>
+          </template>
 
-          <CadeiaDaRegra
-            class="sm:col-span-2"
-            :t="t"
-            :regra="form"
-            :ligados="ligadosNaLista"
-            :desligados="desligadosNaLista"
-          />
+          <p class="text-sm text-muted sm:col-span-2" aria-live="polite">
+            <span class="font-medium text-highlighted">{{ t.regras.resultado }}:</span> {{ resultado }} {{ t.niveis.ajuda }}
+          </p>
         </div>
       </div>
 
       <div class="space-y-4">
-        <div>
-          <h3 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
-            {{ t.datas.secao }}
-            <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
-          </h3>
-          <p class="mt-1 text-sm text-muted">
-            {{ t.datas.secaoExplica }}
-          </p>
-        </div>
-        <div
-          class="grid gap-4 rounded-lg transition-shadow sm:grid-cols-2"
-          :class="marcarNovo ? 'p-3 ring-1 ring-primary/30' : ''"
-        >
-          <UFormField name="tipo" :label="t.tipo.titulo" :description="t.tipo.opcoes[form.tipo].explica">
+        <h3 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
+          {{ t.datas.secao }}
+          <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
+        </h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <UFormField name="tipo" :label="t.tipo.titulo" :help="t.tipo.opcoes[form.tipo].explica">
             <USelectMenu
               v-model="form.tipo"
               :items="tipoOpcoes"
@@ -297,34 +259,21 @@ const entrada = {
             />
           </UFormField>
 
-          <UFormField name="liga" :label="original.ambiente ? t.datas.ligou : t.virada.titulo" :help="virada ? t.virada.ajuda : undefined">
-            <div class="flex min-h-8 flex-wrap items-center gap-3 rounded-md bg-elevated/60 px-2.5 py-1.5 ring ring-inset ring-default">
-              <span class="flex items-center gap-1.5 text-sm text-highlighted">
-                <UIcon name="i-lucide-calendar-clock" class="size-4 text-muted" />
-                <template v-if="virada">{{ data(virada, t.locale, true) }} ({{ t.virada.fuso }})</template>
-                <template v-else-if="ligaEm">{{ data(`${ligaEm}T12:00`, t.locale) }}</template>
-                <template v-else>{{ t.datas.linha.semData }}</template>
-              </span>
-              <span class="flex items-center gap-1 text-xs text-muted">
-                <UIcon name="i-lucide-lock" class="size-3.5" />
-                {{ t.ambiente.origem }}
-              </span>
-            </div>
+          <UFormField name="liga" :label="original.ambiente ? t.datas.ligou : t.virada.titulo" :help="virada ? t.virada.ajuda : t.ambiente.ajuda">
+            <UInput :model-value="ligaNoAmbiente" disabled trailing-icon="i-lucide-lock" class="w-full" />
           </UFormField>
 
-          <Transition v-bind="entrada">
-            <div v-if="form.tipo === 'exigeAcao'" class="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-              <UFormField name="avisoEm" :label="t.datas.aviso" :help="t.datas.avisoAjuda">
-                <UInput type="date" :model-value="form.avisoEm ?? ''" icon="i-lucide-megaphone" class="w-full" @update:model-value="v => dia('avisoEm', v)" />
-              </UFormField>
-              <UFormField name="obrigatoriaEm" :label="t.datas.obrigatoria" :help="erroObrigatoria ? undefined : t.datas.obrigatoriaAjuda" :error="erroObrigatoria">
-                <UInput type="date" :model-value="form.obrigatoriaEm ?? ''" icon="i-lucide-triangle-alert" class="w-full" @update:model-value="v => dia('obrigatoriaEm', v)" />
-              </UFormField>
-            </div>
-          </Transition>
+          <template v-if="form.tipo === 'exigeAcao'">
+            <UFormField name="avisoEm" :label="t.datas.aviso" :help="t.datas.avisoAjuda">
+              <UInput type="date" :model-value="form.avisoEm ?? ''" class="w-full" @update:model-value="v => dia('avisoEm', v)" />
+            </UFormField>
+            <UFormField name="obrigatoriaEm" :label="t.datas.obrigatoria" :help="erroObrigatoria ? undefined : t.datas.obrigatoriaAjuda" :error="erroObrigatoria">
+              <UInput type="date" :model-value="form.obrigatoriaEm ?? ''" class="w-full" @update:model-value="v => dia('obrigatoriaEm', v)" />
+            </UFormField>
+          </template>
 
-          <UFormField v-if="form.tipo !== 'operacao'" name="sairDoCodigoAte" :label="t.datas.sair" :help="erroSair ? undefined : t.datas.sairAjuda" :error="erroSair">
-            <UInput type="date" :model-value="form.sairDoCodigoAte ?? ''" icon="i-lucide-scissors" class="w-full" @update:model-value="v => dia('sairDoCodigoAte', v)" />
+          <UFormField v-if="form.tipo !== 'operacao'" name="sairDoCodigoAte" :label="t.datas.sair" :help="ajudaDoSair" :error="erroSair">
+            <UInput type="date" :model-value="form.sairDoCodigoAte ?? ''" class="w-full" @update:model-value="v => dia('sairDoCodigoAte', v)" />
             <template v-if="sugestaoSair && form.sairDoCodigoAte !== sugestaoSair && !foraDoCodigo" #hint>
               <UButton
                 size="xs"
@@ -334,9 +283,6 @@ const entrada = {
                 :label="t.datas.usarSugestao"
                 @click="form.sairDoCodigoAte = sugestaoSair"
               />
-            </template>
-            <template v-if="textoDaSugestao" #description>
-              {{ textoDaSugestao }}
             </template>
           </UFormField>
 

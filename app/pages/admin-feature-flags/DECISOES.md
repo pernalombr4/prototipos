@@ -1,5 +1,33 @@
 # Feature flags no admin: decisões
 
+## Rodada 8 · 2026-12-03
+
+- **Pedido (literal):** "observe que seu form ta muito exagerado ali nas configs do admin. ao po nto de nem caber as coisar direito / naso precisa de tanto esforço estetico. simplifique a estetica em si, usando campos mais simples, mas mantendo as funçoes todas que ja levantou"
+- **Fronteira:** muda só a aparência das seções "Flags e Comportamento" e "Lançamento e saída do código" da
+  aba Dados. Os campos, as regras, as validações, as sugestões e a confirmação ficam iguais.
+
+### Decisões
+
+- **Campos comuns do formulário, na mesma grade de 2 colunas de "Informações Gerais"**, sem caixa em volta,
+  sem moldura de "Novo" e sem as frases de explicação das seções.
+- **Valor no ambiente e "Liga no ambiente em"** viram campos desabilitados com o cadeado, como a Chave. O
+  atalho "Editar no admin de ambientes" vira link embaixo do valor.
+- **"Quem pode mudar":** as 2 chaves lado a lado, só com o rótulo; 1 frase embaixo explica o grupo.
+- **A cadeia das regras (3 cartões) vira a frase "Resultado"**, que já dizia o valor de cada nível; ela
+  continua mudando enquanto se edita. `_CadeiaDaRegra.vue` sai.
+- **A trilha do lançamento (cartões) vira 1 linha de texto:** "Trilha: Aviso ao cliente 02/11/2026 ›
+  Liga no ambiente 01/12/2026 › ...". O visto marca o que passou, o negrito o próximo marco, o amarelo com
+  alerta o prazo vencido. Os meses da trilha (opcional, ligada com opção de desligar, obrigatória) ficam
+  na ajuda do Tipo.
+- **Datas sem ícone dentro do campo.** A sugestão de "Sai do código até" vai para a ajuda do campo; o link
+  "Usar esta data" fica no canto do rótulo.
+
+### Prints (sem a barra de andaime)
+
+Refeitos: `proposta-regras-da-flag`, `proposta-gaveta-da-flag`, `proposta-confirmacao-das-regras`,
+`proposta-lancamento-exige-acao`, `proposta-flag-fora-do-codigo`, `proposta-regras-escuro-es` e
+`proposta-atalho-admin-de-ambientes`.
+
 ## Rodada 7 · 2026-12-03
 
 - **Pedido (literal):** "aba de features dentro do workspace (deve ser possível eu ter controle por ali tambem, adicionar feature àquele workspace desd que seja ativavel por workspace)"
@@ -292,7 +320,7 @@ notas compartilhada); nenhum documento de requisito foi editado.
 
 ### Componentes e CSS
 
-- A cadeia é `_CadeiaDaRegra.vue`, com flex. O Tailwind não gerou a grade de colunas arbitrárias
+- A cadeia era `_CadeiaDaRegra.vue` (saiu na rodada 8), com flex. O Tailwind não gerou a grade de colunas arbitrárias
   (`grid-cols-[1fr_auto_...]`), como não gerou a largura da rodada 1, e os cartões saíam empilhados.
 - Os ícones dos níveis são `UIcon` com `aria-label` ("Workspace: Não muda neste nível"), para não depender
   da cor.
