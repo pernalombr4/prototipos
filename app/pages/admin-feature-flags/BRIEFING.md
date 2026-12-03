@@ -20,6 +20,7 @@ O contexto: o timesheet vai entrar atrás de uma flag, e hoje a flag do ENSPACE 
 
 - Ligar uma funcionalidade para 1 workspace sem deploy e sem banco.
 - Saber, olhando a lista, o estado de cada flag, quantos workspaces estão na lista e qual é o porte.
+- Configurar quem pode mudar cada flag: só o ambiente, o workspace (no admin), o usuário ou os 2, conforme os 7 casos pedidos na rodada 2 (`DECISOES.md`).
 - Desligar uma funcionalidade inteira de uma vez, sabendo quantos workspaces isso atinge.
 - Responder "quem ligou isso e quando" sem perguntar a ninguém.
 
@@ -42,7 +43,7 @@ O código lido foi o do en-admin, branch develop, commit 0541f56, pela skill `in
 
 ### O que já existe e serve
 
-- A tabela do admin com busca, colunas visíveis, ordenação e filtro de coluna (funil no cabeçalho com "Todos" e 1 botão por opção). O Porte e o Estado no ambiente usam esse filtro.
+- A tabela do admin com busca, colunas visíveis, ordenação e filtro de coluna (funil no cabeçalho com "Todos" e 1 botão por opção). O Porte, o Valor no ambiente e o "Quem pode mudar" usam esse filtro.
 - O badge de escolha (Status e Risco já são assim). O Porte usa o mesmo.
 - A gaveta da flag e a página "Feature Details", com a barra da entidade e as abas. As abas novas entram nela.
 - A aba Members do workspace, que reusa a tabela da lista com filtro fixo. É o modelo das abas Workspaces e Funcionalidades.

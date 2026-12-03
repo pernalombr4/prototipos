@@ -6,6 +6,10 @@
  * lista): título, a tabela do admin com busca e, à direita, a ação "Incluir workspaces".
  * A coluna Ações vem primeiro, com o menu de 3 pontos; o clique direito na linha abre o mesmo menu,
  * como nas listas do admin.
+ *
+ * A frase do topo diz o que a lista faz pelo valor no ambiente: com o ambiente ligado, desliga; com o
+ * ambiente desligado, liga. Na flag que não muda por workspace, a lista fica guardada, apagada e com
+ * o aviso de que não vale, e o aviso leva à aba Dados.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
@@ -16,7 +20,7 @@ import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 import Confirmacao from './_Confirmacao.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean }>()
-const emit = defineEmits<{ abrirWorkspace: [id: number] }>()
+const emit = defineEmits<{ abrirWorkspace: [id: number], irParaDados: [] }>()
 
 const { flag, workspacesDaFlag, incluir, trocar, tirar } = useFlags()
 const toast = useToast()
@@ -44,7 +48,7 @@ const conf = computed(() => {
   if (!p) return { titulo: '', texto: '' }
   const ref = p.linha.ws.reference
   if (p.tipo === 'trocar') return { titulo: props.t.abaWs.trocarTitulo(!p.linha.ligada, ref), texto: props.t.abaWs.trocarTexto(!p.linha.ligada, ref) }
-  return { titulo: props.t.abaWs.tirarTitulo(ref), texto: props.t.abaWs.tirarTexto(ref, props.t.estado[f.value.estado]) }
+  return { titulo: props.t.abaWs.tirarTitulo(ref), texto: props.t.abaWs.tirarTexto(ref, f.value.ambiente ? props.t.ambiente.on : props.t.ambiente.off) }
 })
 function confirmado() {
   const p = pedido.value!
@@ -161,8 +165,11 @@ async function confirmarInclusao() {
           {{ t.abaWs.titulo }}
           <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
         </h3>
-        <p class="text-sm text-muted">
-          {{ t.abaWs.explica[f.estado] }}
+        <p v-if="f.porWorkspace" class="text-sm text-muted">
+          {{ t.abaWs.explica[f.ambiente ? 'on' : 'off'] }}
+          <template v-if="f.porUsuario">
+            {{ t.abaWs.explicaUsuario }}
+          </template>
         </p>
       </div>
       <UButton :label="t.abaWs.incluir" icon="i-lucide-plus" color="primary" @click="abrirIncluir" />
@@ -170,12 +177,13 @@ async function confirmarInclusao() {
 
     <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1">
       <UAlert
-        v-if="f.estado === 'off' && naLista.length"
+        v-if="!f.porWorkspace"
         color="warning"
         variant="subtle"
         icon="i-lucide-triangle-alert"
         :title="t.abaWs.avisoTitulo"
         :description="t.abaWs.avisoTexto"
+        :actions="[{ label: t.abaWs.avisoAcao, color: 'warning', variant: 'outline', icon: 'i-lucide-database', onClick: () => emit('irParaDados') }]"
       />
     </Transition>
 
@@ -189,7 +197,7 @@ async function confirmarInclusao() {
       class="py-12"
     />
     <UContextMenu v-else :items="menuDoClique">
-      <div :class="f.estado === 'off' ? 'opacity-70 transition-opacity' : 'transition-opacity'">
+      <div :class="!f.porWorkspace ? 'opacity-60 transition-opacity' : 'transition-opacity'">
         <TabelaDoAdmin
           v-model:busca="busca"
           v-model:ordem="ordem"

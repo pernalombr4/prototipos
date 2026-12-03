@@ -29,7 +29,9 @@ function valor(r: Registro, v: string | null) {
   const t = props.t
   if (v === null) return r.nivel === 'workspace' ? t.historico.foraDaLista : t.historico.semValor
   const [grupo, chave] = v.split('.') as [string, string]
-  if (grupo === 'estado') return t.estado[chave as keyof typeof t.estado.explica]
+  if (grupo === 'ambiente') return chave === 'on' ? t.ambiente.on : t.ambiente.off
+  if (grupo === 'niveis') return t.niveis[chave as 'nenhum' | 'workspace' | 'usuario' | 'ambos']
+  if (grupo === 'inicial') return chave === 'on' ? t.inicial.on : t.inicial.off
   if (grupo === 'ws') return chave === 'ligada' ? t.abaWs.ligada : t.abaWs.desligada
   if (grupo === 'porte') return t.porte[chave as 'large' | 'medium' | 'small']
   if (grupo === 'pref') return t.historico.pref[chave as 'forcadaLigada' | 'forcadaDesligada']
@@ -38,7 +40,7 @@ function valor(r: Registro, v: string | null) {
 }
 
 function alvo(r: Registro) {
-  if (r.alvo.startsWith('alvo.')) return props.t.historico.alvo[r.alvo.slice(5) as 'estado' | 'padrao' | 'virada' | 'porte']
+  if (r.alvo.startsWith('alvo.')) return props.t.historico.alvo[r.alvo.slice(5) as keyof Textos['historico']['alvo']]
   return r.alvo
 }
 

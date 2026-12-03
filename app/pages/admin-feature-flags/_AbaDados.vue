@@ -7,18 +7,21 @@
  *
  * O que muda:
  * - Porte, novo campo de escolha em Informações Gerais;
- * - em Flags e Comportamento, saem as chaves Habilitada e Oculta e entra "Estado no ambiente", com
- *   as 4 opções e o que cada uma faz (RF101);
- * - Valor Padrão aparece só em Beta (RF102);
- * - "Ligar para todos em", com o fuso ao lado e o botão de apagar (RF401, RF403);
- * - salvar a troca para "Ligada para todos" ou "Desligada" pede confirmação (RF103).
+ * - em Flags e Comportamento, saem as chaves Habilitada e Oculta e entram as regras da flag:
+ *   "Valor no ambiente" (Ligada ou Desligada), "Quem pode mudar" (só o ambiente; ambiente e
+ *   workspace; ambiente e usuário; os 3) e, quando o usuário escolhe, "Valor inicial para o usuário";
+ * - a cadeia das regras mostra o valor de cada nível e o resultado, enquanto se edita;
+ * - "Ligar no ambiente em", com o fuso ao lado e o botão de apagar, só com o ambiente desligado;
+ * - salvar uma mudança que tira ou dá a funcionalidade a alguém pede confirmação, com a lista do
+ *   que muda e quantos workspaces são atingidos.
  */
 import type { Textos } from './textos'
-import type { EstadoNoAmbiente, Flag } from './mocks'
+import type { Flag, Niveis } from './mocks'
 import { workspaces } from './mocks'
-import { opcoesDeEstado, opcoesDePorte } from './apoio'
-import { useFlags } from './estado'
+import { opcoesDeAmbiente, opcoesDeNiveis, opcoesDePorte } from './apoio'
+import { comNiveis, niveisDe, useFlags } from './estado'
 import Confirmacao from './_Confirmacao.vue'
+import CadeiaDaRegra from './_CadeiaDaRegra.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean }>()
 const emit = defineEmits<{ salvo: [] }>()
@@ -33,30 +36,56 @@ watch(original, f => Object.assign(form, f), { deep: true })
 const statusOpcoes = computed(() => (['alpha', 'beta', 'experimental', 'stable'] as const).map(v => ({ value: v, label: props.t.feature.status[v] })))
 const riscoOpcoes = computed(() => (['low', 'medium', 'high'] as const).map(v => ({ value: v, label: props.t.feature.risco[v] })))
 const porteOpcoes = computed(() => opcoesDePorte(props.t).map(o => ({ value: o.value, label: o.label })))
-const estadoOpcoes = computed(() => opcoesDeEstado(props.t).map(o => ({
-  value: o.value, label: o.label, icon: o.icon, description: props.t.estado.explica[o.value as EstadoNoAmbiente],
-})))
-const iconeDoEstado = computed(() => estadoOpcoes.value.find(o => o.value === form.estado)?.icon)
 
-/* "Ligar para todos em" não vale quando a flag já está ligada para todos. */
-const mostraVirada = computed(() => form.estado !== 'on')
+/* ---------- regras ---------- */
+const ambienteOpcoes = computed(() => opcoesDeAmbiente(props.t).map(o => ({
+  value: o.value, label: o.label, icon: o.icon, description: props.t.ambiente.explica[o.value as 'on' | 'off'],
+})))
+const ambiente = computed({
+  get: () => form.ambiente ? 'on' : 'off',
+  set: (v: string) => { form.ambiente = v === 'on' },
+})
+const niveisOpcoes = computed(() => opcoesDeNiveis(props.t).map(o => ({
+  value: o.value, label: o.label, icon: o.icon, description: props.t.niveis.explica[o.value as Niveis],
+})))
+const niveis = computed({
+  get: () => niveisDe(form),
+  set: (v: Niveis) => Object.assign(form, comNiveis(v)),
+})
+const iconeDoAmbiente = computed(() => ambienteOpcoes.value.find(o => o.value === ambiente.value)?.icon)
+const iconeDosNiveis = computed(() => niveisOpcoes.value.find(o => o.value === niveis.value)?.icon)
+
+/* "Ligar no ambiente em" só vale com o ambiente desligado. */
+const mostraVirada = computed(() => !form.ambiente)
 const agora = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 16)
 const viradaPassada = computed(() => !!form.virada && form.virada < agora)
 
+const ligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && l.ligada).length)
+const desligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && !l.ligada).length)
+
+/* ---------- salvar, com confirmação quando a mudança tira ou dá a funcionalidade a alguém ---------- */
 const gravando = ref(false)
 const confirmar = ref(false)
 
-const ligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && l.ligada).length)
-const desligadosNaLista = computed(() => lista.value.filter(l => l.flagId === props.flagId && !l.ligada).length)
-const textoConfirmacao = computed(() => form.estado === 'on'
-  ? props.t.confirmar.on(workspaces.length, desligadosNaLista.value)
-  : props.t.confirmar.off(ligadosNaLista.value))
-const detalheConfirmacao = computed(() => props.t.confirmar.detalhe(props.t.estado[original.value.estado], props.t.estado[form.estado]))
+const consequencias = computed(() => {
+  const t = props.t.confirmar
+  const o = original.value
+  const itens: string[] = []
+  const qtdLista = ligadosNaLista.value + desligadosNaLista.value
+  if (form.ambiente !== o.ambiente) {
+    itens.push(form.ambiente
+      ? t.ambienteOn(form.porWorkspace ? workspaces.length - desligadosNaLista.value : workspaces.length)
+      : t.ambienteOff(form.porWorkspace ? ligadosNaLista.value : 0))
+  }
+  if (o.porWorkspace && !form.porWorkspace && qtdLista) itens.push(t.semWorkspace(qtdLista))
+  if (!o.porWorkspace && form.porWorkspace && qtdLista) itens.push(t.comWorkspace(props.t.regras.lista(ligadosNaLista.value, desligadosNaLista.value)))
+  if (o.porUsuario && !form.porUsuario) itens.push(t.semUsuario)
+  return itens
+})
 
 function aoSalvar() {
   if (viradaPassada.value && mostraVirada.value) return
-  const mudou = form.estado !== original.value.estado
-  if (mudou && (form.estado === 'on' || form.estado === 'off')) {
+  if (consequencias.value.length) {
     confirmar.value = true
     return
   }
@@ -71,12 +100,20 @@ async function gravar(comEspera: boolean) {
   }
   salvar(props.flagId, {
     name: form.name, status: form.status, risk: form.risk, porte: form.porte, icon: form.icon,
-    docs_url: form.docs_url, description: form.description, estado: form.estado,
+    docs_url: form.docs_url, description: form.description,
+    ambiente: form.ambiente, porWorkspace: form.porWorkspace, porUsuario: form.porUsuario,
     default_value: form.default_value,
-    virada: form.estado === 'on' ? null : form.virada,
+    virada: form.ambiente ? null : form.virada,
   })
   toast.add({ title: props.t.feature.form.sucesso, color: 'success', icon: 'i-lucide-circle-check' })
   emit('salvo')
+}
+
+const entrada = {
+  'enter-active-class': 'transition duration-200 ease-out',
+  'enter-from-class': 'opacity-0 -translate-y-1',
+  'leave-active-class': 'transition duration-150',
+  'leave-to-class': 'opacity-0',
 }
 </script>
 
@@ -119,50 +156,56 @@ async function gravar(comEspera: boolean) {
       </div>
 
       <div class="space-y-4">
-        <h3 class="text-sm font-semibold text-highlighted">
-          {{ t.feature.form.flags }}
-        </h3>
+        <div>
+          <h3 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
+            {{ t.feature.form.flags }}
+            <UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" />
+          </h3>
+          <p class="mt-1 text-sm text-muted">
+            {{ t.regras.descricao }}
+          </p>
+        </div>
         <div
           class="grid gap-4 rounded-lg transition-shadow sm:grid-cols-2"
           :class="marcarNovo ? 'p-3 ring-1 ring-primary/30' : ''"
         >
-          <UFormField name="estado" :description="t.estado.explica[form.estado]" :help="t.estado.ajuda">
-            <template #label>
-              <span class="flex items-center gap-1.5">{{ t.estado.titulo }}<UBadge v-if="marcarNovo" :label="t.casca.novo" size="sm" variant="soft" /></span>
-            </template>
+          <UFormField name="ambiente" :label="t.ambiente.titulo" :description="t.ambiente.explica[ambiente as 'on' | 'off']" :help="t.ambiente.ajuda">
             <USelectMenu
-              v-model="form.estado"
-              :items="estadoOpcoes"
+              v-model="ambiente"
+              :items="ambienteOpcoes"
               value-key="value"
               label-key="label"
-              :icon="iconeDoEstado"
+              :icon="iconeDoAmbiente"
               :search-input="false"
               class="w-full"
               :ui="{ content: 'min-w-80', itemDescription: 'whitespace-normal' }"
             />
           </UFormField>
 
-          <Transition
-            enter-active-class="transition duration-200 ease-out"
-            enter-from-class="opacity-0 -translate-y-1"
-            leave-active-class="transition duration-150"
-            leave-to-class="opacity-0"
-          >
-            <UFormField v-if="form.estado === 'beta'" :label="t.feature.attr.padrao" name="default_value" :help="t.estado.padraoAjuda">
-              <USwitch v-model="form.default_value" :label="form.default_value ? t.feature.habilitada : t.feature.desabilitada" />
+          <UFormField name="niveis" :label="t.niveis.titulo" :description="t.niveis.explica[niveis]">
+            <USelectMenu
+              v-model="niveis"
+              :items="niveisOpcoes"
+              value-key="value"
+              label-key="label"
+              :icon="iconeDosNiveis"
+              :search-input="false"
+              class="w-full"
+              :ui="{ content: 'min-w-80', itemDescription: 'whitespace-normal' }"
+            />
+          </UFormField>
+
+          <Transition v-bind="entrada">
+            <UFormField v-if="form.porUsuario" :label="t.inicial.titulo" name="default_value" :help="t.inicial.ajuda">
+              <USwitch v-model="form.default_value" :label="form.default_value ? t.inicial.on : t.inicial.off" />
             </UFormField>
           </Transition>
 
-          <Transition
-            enter-active-class="transition duration-200 ease-out"
-            enter-from-class="opacity-0 -translate-y-1"
-            leave-active-class="transition duration-150"
-            leave-to-class="opacity-0"
-          >
+          <Transition v-bind="entrada">
             <UFormField
               v-if="mostraVirada"
               name="virada"
-              class="sm:col-span-2"
+              :class="form.porUsuario ? '' : 'sm:col-span-2'"
               :help="t.virada.ajuda"
               :error="viradaPassada ? t.virada.passada : undefined"
             >
@@ -194,6 +237,14 @@ async function gravar(comEspera: boolean) {
               </div>
             </UFormField>
           </Transition>
+
+          <CadeiaDaRegra
+            class="sm:col-span-2"
+            :t="t"
+            :regra="form"
+            :ligados="ligadosNaLista"
+            :desligados="desligadosNaLista"
+          />
         </div>
       </div>
 
@@ -204,10 +255,10 @@ async function gravar(comEspera: boolean) {
 
     <Confirmacao
       v-model:open="confirmar"
-      :titulo="form.estado === 'on' ? t.confirmar.onTitulo : t.confirmar.offTitulo"
-      :texto="textoConfirmacao"
-      :detalhe="detalheConfirmacao"
-      :cor="form.estado === 'off' ? 'error' : 'primary'"
+      :titulo="t.confirmar.titulo"
+      :texto="t.confirmar.texto"
+      :itens="consequencias"
+      :cor="original.ambiente && !form.ambiente ? 'error' : 'primary'"
       :confirmar="t.confirmar.confirmar"
       :cancelar="t.confirmar.cancelar"
       @confirmado="gravar(false)"

@@ -4,14 +4,14 @@
  * lista e o estado de cada uma.
  *
  * Segue a aba Members de hoje, que reusa a tabela da lista com o filtro fixo do workspace. Além do
- * estado no workspace, mostra o estado no ambiente e o que vale para os membros pela RN903 (sem o
- * valor forçado de cada usuário): com a flag desligada no ambiente, a linha diz "Desligada pelo
- * ambiente", mesmo que o workspace esteja ligado na lista.
+ * valor na lista, mostra quem pode mudar a flag, o valor no ambiente e o que vale para os membros
+ * pela regra de resolução (sem o valor forçado de cada usuário): na flag que não muda por
+ * workspace, a linha diz que a lista não vale; na que o usuário escolhe, diz com que valor começa.
  */
 import type { TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
-import { cabecalho, opcoesDeEstado, opcoesDePorte } from './apoio'
-import { useFlags, valeParaOsMembros } from './estado'
+import { cabecalho, iconesDosNiveis, opcoesDeAmbiente } from './apoio'
+import { niveisDe, useFlags, valeParaOsMembros } from './estado'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 
 const props = defineProps<{ t: Textos, workspaceId: number, marcarNovo: boolean }>()
@@ -28,11 +28,10 @@ const UTooltip = resolveComponent('UTooltip')
 
 const columns = computed<TableColumn<Linha>[]>(() => {
   const t = props.t
-  const estados = opcoesDeEstado(t)
-  const portes = opcoesDePorte(t)
+  const ambientes = opcoesDeAmbiente(t)
   return [
     {
-      id: 'flag', accessorFn: l => l.flag.name, size: 300,
+      id: 'flag', accessorFn: l => l.flag.name, size: 230,
       header: ({ column }) => cabecalho(column, t.funcionalidades.col.flag),
       cell: ({ row }) => h('div', { class: 'flex min-w-0 items-center gap-2' }, [
         h(UIcon, { name: row.original.flag.icon, class: 'size-4 shrink-0 text-primary' }),
@@ -43,11 +42,11 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       ]),
     },
     {
-      id: 'porte', accessorFn: l => l.flag.porte, size: 110,
-      header: ({ column }) => cabecalho(column, t.funcionalidades.col.porte),
+      id: 'niveis', accessorFn: l => niveisDe(l.flag), size: 150,
+      header: ({ column }) => cabecalho(column, t.funcionalidades.col.niveis),
       cell: ({ row }) => {
-        const o = portes.find(x => x.value === row.original.flag.porte)!
-        return h(UBadge, { color: o.color, variant: 'subtle', size: 'sm', label: o.label })
+        const nv = niveisDe(row.original.flag)
+        return h(UTooltip, { text: t.niveis[nv] }, () => h('span', { 'class': 'inline-flex', 'aria-label': t.niveis[nv] }, [iconesDosNiveis(t, nv)]))
       },
     },
     {
@@ -60,26 +59,36 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       }),
     },
     {
-      id: 'ambiente', accessorFn: l => l.flag.estado, size: 190,
+      id: 'ambiente', accessorFn: l => l.flag.ambiente, size: 150,
       header: ({ column }) => cabecalho(column, t.funcionalidades.col.ambiente),
       cell: ({ row }) => {
-        const o = estados.find(x => x.value === row.original.flag.estado)!
+        const o = ambientes.find(x => x.value === (row.original.flag.ambiente ? 'on' : 'off'))!
         return h(UBadge, { color: o.color, variant: 'subtle', size: 'sm', icon: o.icon, label: o.label })
       },
     },
     {
-      id: 'vale', size: 220,
+      id: 'vale', size: 260,
       header: () => h('span', { class: 'flex items-center gap-1' }, [
         t.funcionalidades.col.vale,
         h(UTooltip, { text: t.funcionalidades.valeAjuda }, () => h(UIcon, { 'name': 'i-lucide-info', 'class': 'size-3.5 text-muted', 'aria-label': t.funcionalidades.valeAjuda })),
       ]),
       cell: ({ row }) => {
-        const v = valeParaOsMembros(row.original.flag.estado, row.original.ligada)
-        return h('span', {
-          class: ['flex items-center gap-1.5 text-sm', v === 'on' ? 'text-success' : 'text-muted'],
-        }, [
-          h(UIcon, { name: v === 'on' ? 'i-lucide-circle-check' : 'i-lucide-circle-minus', class: 'size-4 shrink-0' }),
-          t.funcionalidades.vale[v],
+        const { valor, listaNaoVale } = valeParaOsMembros(row.original.flag, row.original.ligada)
+        const icone = { on: 'i-lucide-circle-check', off: 'i-lucide-circle-minus', usuarioOn: 'i-lucide-user-check', usuarioOff: 'i-lucide-user' }[valor]
+        return h('div', { class: 'flex flex-col items-start gap-0.5' }, [
+          h('span', { class: ['flex items-center gap-1.5 text-sm', valor === 'off' ? 'text-muted' : 'text-success'] }, [
+            h(UIcon, { name: icone, class: 'size-4 shrink-0' }),
+            t.funcionalidades.vale[valor],
+          ]),
+          valor === 'usuarioOn' || valor === 'usuarioOff'
+            ? h('span', { class: 'pl-5.5 text-xs text-muted' }, valor === 'usuarioOn' ? t.inicial.on : t.inicial.off)
+            : null,
+          listaNaoVale
+            ? h('span', { class: 'flex items-center gap-1 text-xs text-warning' }, [
+                h(UIcon, { name: 'i-lucide-triangle-alert', class: 'size-3.5 shrink-0' }),
+                t.funcionalidades.listaNaoVale,
+              ])
+            : null,
         ])
       },
     },

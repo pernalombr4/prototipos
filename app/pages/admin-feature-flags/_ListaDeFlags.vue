@@ -8,17 +8,18 @@
  *
  * O que muda:
  * - saem as colunas Habilitada e Oculta, porque os 2 campos saem da flag (RF101);
- * - entram Porte (badge de escolha e filtro de coluna, como as outras escolhas do admin), Estado no
- *   ambiente (badge e filtro, RF110 e RF111, com a data de virada embaixo, RF404) e Workspaces (o
- *   número da lista, RF110).
+ * - entram Porte (badge de escolha e filtro de coluna, como as outras escolhas do admin), Valor no
+ *   ambiente (badge e filtro, com a data de virada embaixo, RF404), Quem pode mudar (os 3 níveis em
+ *   ícones, com o nome, e filtro) e Workspaces (o número da lista; "Não muda por workspace" quando
+ *   a flag não usa a lista, ou "n na lista, não vale" quando a lista existe e não vale).
  */
 import type { TableColumn, ContextMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { Flag } from './mocks'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 import FiltroDeColuna from './_FiltroDeColuna.vue'
-import { cabecalho, data, opcoesDeEstado, opcoesDePorte } from './apoio'
-import { useFlags } from './estado'
+import { cabecalho, data, iconesDosNiveis, opcoesDeAmbiente, opcoesDeNiveis, opcoesDePorte } from './apoio'
+import { niveisDe, useFlags } from './estado'
 
 const props = defineProps<{ t: Textos, marcarNovo: boolean, estadoLista: 'normal' | 'carregando' | 'vazio' | 'erro' }>()
 const emit = defineEmits<{ abrir: [id: number], irPara: [id: number] }>()
@@ -27,19 +28,21 @@ const { flags, lista } = useFlags()
 
 const busca = ref('')
 const filtroPorte = ref<string[]>()
-const filtroEstado = ref<string>()
+const filtroAmbiente = ref<string>()
+const filtroNiveis = ref<string[]>()
 const ordem = ref([{ id: 'created_at', desc: true }])
 
-type Linha = Flag & { qtdWs: number }
+type Linha = Flag & { qtdWs: number, niveis: string }
 
 const linhas = computed<Linha[]>(() => {
   if (props.estadoLista !== 'normal') return []
   const q = busca.value.trim().toLowerCase()
   return flags.value
-    .map(f => ({ ...f, qtdWs: lista.value.filter(l => l.flagId === f.id).length }))
+    .map(f => ({ ...f, qtdWs: lista.value.filter(l => l.flagId === f.id).length, niveis: niveisDe(f) }))
     .filter(f => !q || f.name.toLowerCase().includes(q) || f.key.includes(q))
     .filter(f => !filtroPorte.value?.length || filtroPorte.value.includes(f.porte))
-    .filter(f => !filtroEstado.value || f.estado === filtroEstado.value)
+    .filter(f => !filtroAmbiente.value || (f.ambiente ? 'on' : 'off') === filtroAmbiente.value)
+    .filter(f => !filtroNiveis.value?.length || filtroNiveis.value.includes(f.niveis))
 })
 
 const UBadge = resolveComponent('UBadge')
@@ -55,7 +58,8 @@ const novo = computed(() => props.marcarNovo ? props.t.casca.novo : false)
 
 const columns = computed<TableColumn<Linha>[]>(() => {
   const t = props.t
-  const estados = opcoesDeEstado(t)
+  const ambientes = opcoesDeAmbiente(t)
+  const niveis = opcoesDeNiveis(t)
   const portes = opcoesDePorte(t)
   return [
     {
@@ -94,14 +98,14 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       cell: ({ row }) => h(UBadge, { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[row.original.risk], variant: 'subtle', size: 'sm', label: t.feature.risco[row.original.risk] }),
     },
     {
-      accessorKey: 'estado', meta: { rotulo: t.estado.titulo }, size: 230,
-      header: ({ column }) => cabecalho(column, t.estado.titulo, {
+      accessorKey: 'ambiente', meta: { rotulo: t.ambiente.titulo }, size: 210,
+      header: ({ column }) => cabecalho(column, t.ambiente.titulo, {
         novo: novo.value,
-        filtro: h(FiltroDeColuna, { 'opcoes': estados, 'todos': t.tabela.todos, 'rotulo': t.estado.titulo, 'modelValue': filtroEstado.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroEstado.value = v as string | undefined } }),
+        filtro: h(FiltroDeColuna, { 'opcoes': ambientes, 'todos': t.tabela.todos, 'rotulo': t.ambiente.titulo, 'modelValue': filtroAmbiente.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroAmbiente.value = v as string | undefined } }),
       }),
       cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
-        badge(estados, row.original.estado),
-        row.original.virada && row.original.estado !== 'on'
+        badge(ambientes, row.original.ambiente ? 'on' : 'off'),
+        row.original.virada && !row.original.ambiente
           ? h('span', { class: 'flex items-center gap-1 text-xs text-muted' }, [
               h(UIcon, { name: 'i-lucide-calendar-clock', class: 'size-3.5 shrink-0' }),
               t.virada.naLinha(data(row.original.virada, t.locale, true)),
@@ -110,9 +114,31 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       ]),
     },
     {
-      accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 140,
+      accessorKey: 'niveis', meta: { rotulo: t.niveis.titulo }, size: 260,
+      header: ({ column }) => cabecalho(column, t.niveis.titulo, {
+        novo: novo.value,
+        filtro: h(FiltroDeColuna, { 'opcoes': niveis, 'todos': t.tabela.todos, 'rotulo': t.niveis.titulo, 'multiplo': true, 'modelValue': filtroNiveis.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroNiveis.value = v as string[] | undefined } }),
+      }),
+      sortingFn: (a, b) => ['nenhum', 'workspace', 'usuario', 'ambos'].indexOf(a.original.niveis) - ['nenhum', 'workspace', 'usuario', 'ambos'].indexOf(b.original.niveis),
+      cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
+        iconesDosNiveis(t, row.original.niveis as any),
+        h('span', { class: 'truncate text-sm text-toned' }, t.niveis[row.original.niveis as 'nenhum']),
+      ]),
+    },
+    {
+      accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 190,
       header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value }),
-      cell: ({ row }) => h('span', { class: row.original.qtdWs ? 'text-sm text-toned' : 'text-sm text-dimmed' }, t.lista.workspaces(row.original.qtdWs)),
+      cell: ({ row }) => {
+        const f = row.original
+        if (f.porWorkspace) return h('span', { class: f.qtdWs ? 'text-sm text-toned' : 'text-sm text-dimmed' }, t.lista.workspaces(f.qtdWs))
+        if (f.qtdWs) {
+          return h('span', { class: 'flex items-center gap-1 text-sm text-warning' }, [
+            h(UIcon, { name: 'i-lucide-triangle-alert', class: 'size-3.5 shrink-0' }),
+            t.lista.naoVale(f.qtdWs),
+          ])
+        }
+        return h('span', { class: 'text-sm text-dimmed' }, t.lista.naoUsa)
+      },
     },
     {
       accessorKey: 'created_at', meta: { rotulo: t.feature.attr.criadoEm }, size: 140,

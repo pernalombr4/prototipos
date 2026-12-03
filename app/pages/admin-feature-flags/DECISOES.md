@@ -1,6 +1,101 @@
 # Feature flags no admin: decisões
 
+## Rodada 2 · 2026-12-02
+
+- **Pedido (literal):** "tem feature que vai ativar direto por ambiente, independente dos workspaces. em todo workspace vai ativar. tem feature que vai ativar por ambiente e ainda vai poder ser ativada ou desativada em workspaces tem feature que vai ativar por workspace e ainda poder ser tivada ou desativada por usuario tem feature que é por usuario, simplesmente / tem feature que vai poder ser sobrescrita pelas preferencias do workspace definidas no admin tem feature que vai poder ser sobrescrita pelas preferencias do usuario tem feature que simplesmente produtos vai controlar mas nao vai poder ser sobrescrita pelo cliente/pelo usuario em lugar nenhum --- esse schema de regras precisa estar contido nos requisitos e na logica visual do prototipo tambem, ok? precisa ser possivel configurar essas logicas todas."
+- **Fronteira:** muda o modelo da flag e tudo o que mostra o estado: formulário, barra da entidade, menu de 3 pontos, lista de Features, abas Workspaces, Histórico e Funcionalidades. A casca não muda.
+- **Ver:** atalho "Flag com os 3 níveis" na barra de baixo, ou `?tela=flag&id=2&aba=dados`.
+
+### O esquema de regras
+
+O estado de 4 opções sai. Cada flag passa a ter 3 regras, todas definidas por produtos no admin:
+
+| Regra | Valores | Na tela |
+|---|---|---|
+| Valor no ambiente | Ligada, Desligada | "Valor no ambiente" |
+| Muda por workspace | sim, não | "Quem pode mudar", 1 campo com 4 opções: "Só o ambiente", "Ambiente e workspace", "Ambiente e usuário", "Ambiente, workspace e usuário" |
+| Muda pelo usuário | sim, não | (o mesmo campo) |
+
+Os 7 casos do pedido cabem nessas combinações:
+
+| Caso | Valor no ambiente | Quem pode mudar | Flag do mock |
+|---|---|---|---|
+| Ativa direto por ambiente, em todo workspace | Ligada | Só o ambiente | Nova Tela de Releases |
+| Ativa por ambiente e muda por workspace | Ligada ou Desligada | Ambiente e workspace | Nova Visualização de Itens, Timesheet |
+| Ativa por workspace e muda por usuário | Desligada | Ambiente, workspace e usuário | Novo Editor de Workflows |
+| Por usuário, simplesmente | Ligada | Ambiente e usuário | BENI nos Campos HTML |
+| Sobrescrita pelo workspace, no admin | qualquer | um nível com workspace | |
+| Sobrescrita pelo usuário | qualquer | um nível com usuário | |
+| Só produtos controla | Ligada ou Desligada | Só o ambiente | Nova Tela de Logs |
+
+Ordem de decisão (a RN903 proposta): o valor forçado pelo admin vence; a base é o valor no ambiente; com
+workspace, o valor da lista vence a base; com usuário e base Ligada, cada usuário escolhe (sem escolha, o
+valor inicial); senão, vale a base. O texto inteiro proposto para os requisitos, com RN, RF e perguntas
+em aberto, foi para a sessão do timesheet (nota `admin-feature-flags-esquema-de-regras.md` na pasta de
+notas compartilhada); nenhum documento de requisito foi editado.
+
+### Decisões
+
+- **"Quem pode mudar" é 1 seletor de 4 opções, e não 2 chaves.** Cada opção leva a frase do efeito, como o
+  seletor do estado da rodada 1, e o nome da opção é o mesmo na lista, no filtro, no selo e no histórico.
+- **A cadeia das regras fica embaixo dos campos:** 3 cartões na ordem da decisão (Ambiente, Workspace,
+  Usuário), o nível que não muda tracejado e apagado, e a frase do resultado com o número de workspaces da
+  lista. Ela muda enquanto se edita, antes de salvar, para quem configura ver o efeito sem abrir outra aba.
+- **O valor forçado por usuário aparece como nota da cadeia** ("vence todos os níveis"), e não como 4º
+  cartão: ele é por pessoa e mora na aba Preferências, que não muda.
+- **"Valor inicial para o usuário" troca o Valor Padrão** e só aparece quando o usuário muda a flag. Nos
+  detalhes da barra, o mesmo.
+- **"Ligar no ambiente em" troca "Ligar para todos em"** e só aparece com o ambiente desligado: a virada
+  muda só o valor no ambiente.
+- **A confirmação lista cada efeito numa linha:** o valor no ambiente que muda (com quantos workspaces),
+  o nível de workspace que sai ou entra com lista, o nível de usuário que sai. Salvar sem efeito sobre
+  ninguém (porte, nome, ligar o nível do usuário) não pede confirmação.
+- **A lista e as escolhas ficam guardadas quando o nível delas sai.** Na flag que não muda por workspace, a
+  aba Workspaces mostra a lista apagada, com o aviso e o botão "Abrir a aba Dados"; a lista de Features diz
+  "n na lista, não vale", em amarelo, ou "Não muda por workspace".
+- **Na lista de Features, "Quem pode mudar" mostra os 3 níveis em ícones** (globo, prédio, pessoa, na
+  ordem da decisão; o que não muda fica apagado) e o nome. O filtro marca várias opções, como o do Porte.
+- **Na aba Funcionalidades do workspace, sai a coluna Porte e "Quem pode mudar" fica só nos ícones**, com o
+  nome no tooltip: com 6 colunas, "Vale para os membros" saía da tela. Essa coluna diz "Cada usuário
+  escolhe" com o valor inicial embaixo, e avisa quando a lista não vale.
+- **O menu de 3 pontos** passa a "Ligar no ambiente" ou "Desligar no ambiente", com a mesma confirmação.
+
+### Componentes e CSS
+
+- A cadeia é `_CadeiaDaRegra.vue`, com flex. O Tailwind não gerou a grade de colunas arbitrárias
+  (`grid-cols-[1fr_auto_...]`), como não gerou a largura da rodada 1, e os cartões saíam empilhados.
+- Os ícones dos níveis são `UIcon` com `aria-label` ("Workspace: Não muda neste nível"), para não depender
+  da cor.
+
+### Prints (sem a barra de andaime)
+
+`proposta-regras-da-flag`, `proposta-quem-pode-mudar`, `proposta-confirmacao-das-regras`,
+`proposta-lista-de-features`, `proposta-filtro-quem-pode-mudar`, `proposta-aba-workspaces`,
+`proposta-flag-desligada-com-lista`, `proposta-historico`, `proposta-workspace-funcionalidades`,
+`proposta-gaveta-da-flag` e `proposta-regras-escuro-es`. Saíram os 3 prints do estado de 4 opções
+(`proposta-estado-no-ambiente`, `proposta-confirmacao-ligada-para-todos`, `proposta-workspace-escuro-es`).
+No escuro, a barra de rolagem foi escondida antes da captura: o detector de seta lia a seta da barra como
+ponteiro.
+
+### Onde cada requisito mora (vale sobre a tabela da rodada 1)
+
+| Requisito proposto | Onde |
+|---|---|
+| RF001, RF101, RF102, RF116 | aba Dados, "Flags e Comportamento" |
+| RF103 | aba Dados ao salvar, e o menu de 3 pontos |
+| RF109 | aba Workspaces (flag "Nova Tela de Logs") |
+| RF110, RF111 | lista de Features |
+| RF112 | workspace `enspace-interno`, aba Funcionalidades |
+| RF401 | aba Dados, "Ligar no ambiente em" |
+
+### Não deu
+
+- A tela de funcionalidades do usuário (parte 3) não está no protótipo: é do produto, não do admin. A
+  regra dela (só as flags que mudam pelo usuário e dão base Ligada) está no texto dos requisitos.
+
 ## Rodada 1 · 2026-12-02
+
+A rodada 2 troca o estado de 4 opções desta rodada pelo esquema de regras. O resto vale.
 
 - **Pedido (literal):** "precisamos poder fazer o controle disso no admin, entao so prototipar esse front de acordo com como o front ja é hoje la. só adicionar funcionalidades." E: "na tabela de feature flags tem que ter uma coluna dizendo se é uma funcionalidade grande, média ou pequena (pode ser uma tag, o que fizer mais sentido no codigo, mas tem que ser filtravel)".
 - **Fronteira:** muda a lista de Features (colunas e filtros), o formulário da flag, a barra da entidade da flag (badges, detalhes e o menu de 3 pontos), entram as abas Workspaces e Histórico na flag e a aba Funcionalidades no workspace. Não muda o menu lateral, a barra do topo, o cabeçalho, a tabela do admin, a gaveta, as abas Traduções, Estatísticas, Preferências e Feedbacks, nem as abas de hoje do workspace.

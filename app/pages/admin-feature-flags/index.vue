@@ -22,7 +22,7 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Feature flags no admin',
-  descricao: 'Ligar uma funcionalidade no ambiente, por workspace ou por usuário, no admin e sem deploy: estado no ambiente, lista de workspaces, porte, histórico e data de virada.',
+  descricao: 'Ligar uma funcionalidade no ambiente, por workspace ou por usuário, no admin e sem deploy: regras de quem pode mudar a flag, lista de workspaces, porte, histórico e data de virada.',
   status: 'em-revisao',
   atualizado: '2026-12-02',
   tela: 'ENSPACE Admin › Product › Features',
@@ -100,6 +100,7 @@ function abrirNaGaveta(id: number) {
 const atalhos = computed(() => [
   { chave: 'lista', rotulo: t.value.andaime.atalhos.lista, icone: 'i-lucide-list', destino: { tela: 'flags' } as Lugar },
   { chave: 'timesheet', rotulo: t.value.andaime.atalhos.timesheet, icone: 'i-lucide-clock', destino: { tela: 'flag', id: 11, aba: 'dados' } as Lugar },
+  { chave: 'ambos', rotulo: t.value.andaime.atalhos.ambos, icone: 'i-lucide-layers', destino: { tela: 'flag', id: 2, aba: 'dados' } as Lugar },
   { chave: 'desligada', rotulo: t.value.andaime.atalhos.desligada, icone: 'i-lucide-power-off', destino: { tela: 'flag', id: 5, aba: 'workspaces' } as Lugar },
   { chave: 'workspace', rotulo: t.value.andaime.atalhos.workspace, icone: 'i-lucide-building-2', destino: { tela: 'workspace', id: 2, aba: 'funcionalidades' } as Lugar },
 ])

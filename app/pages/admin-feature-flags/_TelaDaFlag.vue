@@ -5,10 +5,11 @@
  * página "Feature Details" (barra aberta).
  *
  * O que muda:
- * - selos: sai "Habilitada/Desabilitada"; entram o estado no ambiente e o porte;
- * - detalhes: sai "Oculta"; entra a data de virada, quando há;
- * - menu de 3 pontos: "Habilitar Feature/Desabilitar Feature" vira "Desligar a flag" (com a mesma
- *   confirmação do formulário) ou, com a flag desligada, "Mudar o estado" (abre a aba Dados);
+ * - selos: sai "Habilitada/Desabilitada"; entram o valor no ambiente, quem pode mudar e o porte;
+ * - detalhes: sai "Oculta"; o Valor Padrão vira "Valor inicial para o usuário" (só quando o usuário
+ *   escolhe); entra a data de virada, quando há;
+ * - menu de 3 pontos: "Habilitar Feature/Desabilitar Feature" vira "Ligar no ambiente" ou "Desligar
+ *   no ambiente", com a mesma confirmação do formulário;
  * - abas: entram Workspaces, logo depois de Dados, e Histórico, no fim. As de hoje ficam na ordem.
  *
  * Traduções, Estatísticas, Preferências e Feedbacks não mudam: aparecem só os rótulos, para mostrar
@@ -17,8 +18,9 @@
 import type { DropdownMenuItem, TabsItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { Selo, Detalhe } from './_BarraDaEntidade.vue'
-import { data, opcoesDeEstado, opcoesDePorte } from './apoio'
-import { useFlags } from './estado'
+import { data, opcoesDeAmbiente, opcoesDeNiveis, opcoesDePorte } from './apoio'
+import { niveisDe, useFlags } from './estado'
+import { workspaces } from './mocks'
 import BarraDaEntidade from './_BarraDaEntidade.vue'
 import AbaDados from './_AbaDados.vue'
 import AbaWorkspaces from './_AbaWorkspaces.vue'
@@ -29,18 +31,20 @@ const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean, reco
 const emit = defineEmits<{ abrirWorkspace: [id: number] }>()
 const aba = defineModel<string>('aba', { default: 'dados' })
 
-const { flag, lista, mudarEstado } = useFlags()
+const { flag, lista, mudarAmbiente } = useFlags()
 const toast = useToast()
 const f = computed(() => flag(props.flagId)!)
 
 const selos = computed<Selo[]>(() => {
   const t = props.t
-  const e = opcoesDeEstado(t).find(o => o.value === f.value.estado)!
+  const e = opcoesDeAmbiente(t).find(o => o.value === (f.value.ambiente ? 'on' : 'off'))!
+  const nv = opcoesDeNiveis(t).find(o => o.value === niveisDe(f.value))!
   const p = opcoesDePorte(t).find(o => o.value === f.value.porte)!
   return [
     { color: ({ alpha: 'warning', beta: 'info', experimental: 'error', stable: 'success' } as const)[f.value.status], label: t.feature.status[f.value.status] },
     { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[f.value.risk], label: t.feature.riscoBadge(t.feature.risco[f.value.risk]) },
-    { color: e.color, label: e.label, icon: e.icon, novo: true },
+    { color: e.color, label: `${t.ambiente.titulo}: ${e.label}`, icon: e.icon, novo: true },
+    { color: nv.color, label: nv.label, icon: nv.icon, novo: true },
     { color: p.color, label: `${t.porte.titulo}: ${p.label}`, novo: true },
   ]
 })
@@ -50,24 +54,31 @@ const detalhes = computed<Detalhe[]>(() => {
   const d: Detalhe[] = [
     { label: t.feature.attr.id, value: `#${f.value.id}`, icon: 'i-lucide-hash' },
     { label: t.feature.attr.chave, value: f.value.key, icon: 'i-lucide-key' },
-    { label: t.feature.attr.padrao, value: f.value.default_value ? t.tabela.sim : t.tabela.nao, icon: 'i-lucide-toggle-right' },
     { label: t.feature.attr.criadoEm, value: data(f.value.created_at, t.locale, true), icon: 'i-lucide-calendar-plus' },
   ]
-  if (f.value.virada && f.value.estado !== 'on') {
+  if (f.value.porUsuario) {
+    d.splice(2, 0, { label: t.inicial.titulo, value: f.value.default_value ? t.inicial.on : t.inicial.off, icon: 'i-lucide-user', novo: true })
+  }
+  if (f.value.virada && !f.value.ambiente) {
     d.push({ label: t.virada.titulo, value: `${data(f.value.virada, t.locale, true)} (UTC−3)`, icon: 'i-lucide-calendar-clock', novo: true })
   }
   return d
 })
 
-const confirmarDesligar = ref(false)
+/* Ligar ou desligar no ambiente pelo menu, com a mesma confirmação do formulário. */
+const confirmarTroca = ref(false)
 const ligados = computed(() => lista.value.filter(l => l.flagId === props.flagId && l.ligada).length)
+const desligados = computed(() => lista.value.filter(l => l.flagId === props.flagId && !l.ligada).length)
+const itemDaTroca = computed(() => f.value.ambiente
+  ? props.t.confirmar.ambienteOff(f.value.porWorkspace ? ligados.value : 0)
+  : props.t.confirmar.ambienteOn(f.value.porWorkspace ? workspaces.length - desligados.value : workspaces.length))
 const acoes = computed<DropdownMenuItem[][]>(() => [[
-  f.value.estado === 'off'
-    ? { label: props.t.acaoFlag.mudar, icon: 'i-lucide-toggle-right', color: 'success', onSelect: () => { aba.value = 'dados' } }
-    : { label: props.t.acaoFlag.desligar, icon: 'i-lucide-power-off', color: 'warning', onSelect: () => { confirmarDesligar.value = true } },
+  f.value.ambiente
+    ? { label: props.t.acaoFlag.desligar, icon: 'i-lucide-power-off', color: 'warning', onSelect: () => { confirmarTroca.value = true } }
+    : { label: props.t.acaoFlag.ligar, icon: 'i-lucide-toggle-right', color: 'success', onSelect: () => { confirmarTroca.value = true } },
 ]])
-function desligar() {
-  mudarEstado(props.flagId, 'off')
+function trocarAmbiente() {
+  mudarAmbiente(props.flagId, !f.value.ambiente)
   toast.add({ title: props.t.feature.form.sucesso, color: 'success', icon: 'i-lucide-circle-check' })
 }
 
@@ -117,7 +128,7 @@ const abas = computed<TabsItem[]>(() => {
           <AbaDados :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" />
         </template>
         <template #workspaces>
-          <AbaWorkspaces :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" @abrir-workspace="(id) => emit('abrirWorkspace', id)" />
+          <AbaWorkspaces :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" @abrir-workspace="(id) => emit('abrirWorkspace', id)" @ir-para-dados="aba = 'dados'" />
         </template>
         <template #historico>
           <AbaHistorico :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" />
@@ -129,14 +140,14 @@ const abas = computed<TabsItem[]>(() => {
     </div>
 
     <Confirmacao
-      v-model:open="confirmarDesligar"
-      :titulo="t.confirmar.offTitulo"
-      :texto="t.confirmar.off(ligados)"
-      :detalhe="t.confirmar.detalhe(t.estado[f.estado], t.estado.off)"
-      cor="error"
+      v-model:open="confirmarTroca"
+      :titulo="f.ambiente ? t.confirmar.desligarTitulo : t.confirmar.ligarTitulo"
+      :texto="t.confirmar.texto"
+      :itens="[itemDaTroca]"
+      :cor="f.ambiente ? 'error' : 'primary'"
       :confirmar="t.confirmar.confirmar"
       :cancelar="t.confirmar.cancelar"
-      @confirmado="desligar"
+      @confirmado="trocarAmbiente"
     />
   </div>
 </template>

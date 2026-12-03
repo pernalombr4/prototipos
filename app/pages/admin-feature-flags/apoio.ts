@@ -6,6 +6,7 @@
 import type { Column } from '@tanstack/vue-table'
 import type { VNode } from 'vue'
 import type { Textos } from './textos'
+import type { Flag, Niveis } from './mocks'
 import { UBadge, UIcon } from '#components'
 
 export function cabecalho<T>(column: Column<T, unknown>, rotulo: string, extra: { filtro?: VNode, novo?: string | false } = {}) {
@@ -36,14 +37,54 @@ export function data(iso: string, locale: string, comHora = false) {
 type Cor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'neutral'
 export interface OpcaoDeEscolha { value: string, label: string, color: Cor, icon?: string }
 
-/** NOVO: as 4 opções do estado no ambiente, no formato das opções de escolha do en-admin. */
-export function opcoesDeEstado(t: Textos): OpcaoDeEscolha[] {
+/** NOVO: o valor no ambiente, no formato das opções de escolha do en-admin. */
+export function opcoesDeAmbiente(t: Textos): OpcaoDeEscolha[] {
   return [
-    { value: 'off', label: t.estado.off, color: 'neutral', icon: 'i-lucide-power-off' },
-    { value: 'workspace', label: t.estado.workspace, color: 'info', icon: 'i-lucide-building-2' },
-    { value: 'beta', label: t.estado.beta, color: 'warning', icon: 'i-lucide-flask-conical' },
-    { value: 'on', label: t.estado.on, color: 'success', icon: 'i-lucide-globe' },
+    { value: 'on', label: t.ambiente.on, color: 'success', icon: 'i-lucide-toggle-right' },
+    { value: 'off', label: t.ambiente.off, color: 'neutral', icon: 'i-lucide-power-off' },
   ]
+}
+
+/** NOVO: os níveis que podem mudar a flag (quem pode mudar). */
+export function opcoesDeNiveis(t: Textos): OpcaoDeEscolha[] {
+  return [
+    { value: 'nenhum', label: t.niveis.nenhum, color: 'neutral', icon: 'i-lucide-lock' },
+    { value: 'workspace', label: t.niveis.workspace, color: 'info', icon: 'i-lucide-building-2' },
+    { value: 'usuario', label: t.niveis.usuario, color: 'warning', icon: 'i-lucide-user' },
+    { value: 'ambos', label: t.niveis.ambos, color: 'primary', icon: 'i-lucide-layers' },
+  ]
+}
+
+export const ICONES_DOS_NIVEIS = { ambiente: 'i-lucide-globe', workspace: 'i-lucide-building-2', usuario: 'i-lucide-user' } as const
+
+/**
+ * Os 3 níveis em ícones, na ordem da resolução; o nível que não muda a flag fica apagado. Cada ícone
+ * diz no `aria-label` se muda ou não, para não depender da cor.
+ */
+export function iconesDosNiveis(t: Textos, niveis: Niveis) {
+  const usa = { ambiente: true, workspace: niveis === 'workspace' || niveis === 'ambos', usuario: niveis === 'usuario' || niveis === 'ambos' }
+  return h('span', { class: 'flex shrink-0 items-center gap-0.5' }, (['ambiente', 'workspace', 'usuario'] as const).flatMap((k, i) => [
+    i ? h(UIcon, { 'name': 'i-lucide-chevron-right', 'class': 'size-3 text-dimmed', 'aria-hidden': 'true' }) : null,
+    h(UIcon, {
+      'name': ICONES_DOS_NIVEIS[k],
+      'class': ['size-4', usa[k] ? 'text-primary' : 'text-dimmed opacity-50'],
+      'aria-label': `${t.niveis.curto[k]}: ${usa[k] ? t.niveis.usa : t.niveis.naoUsa}`,
+      'role': 'img',
+    }),
+  ]))
+}
+
+/** A frase do resultado das regras: o que o ambiente e a lista fazem e se o usuário escolhe. */
+export function resumoDaRegra(t: Textos, f: Pick<Flag, 'ambiente' | 'porWorkspace' | 'porUsuario' | 'default_value'>, ligados: number, desligados: number) {
+  const r = t.regras.resumo
+  let base: string
+  if (!f.porWorkspace) base = f.ambiente ? r.todosOn : r.todosOff
+  else if (f.ambiente) base = desligados ? r.onMenos(desligados) : r.onSemDesligado
+  else base = ligados ? r.soLigados(ligados) : r.offSemLigado
+  const algumLigado = f.porWorkspace ? f.ambiente || ligados > 0 : f.ambiente
+  if (!f.porUsuario) return `${base} ${f.porWorkspace ? r.usuarioNaoMuda : r.ninguemMuda}`
+  if (!algumLigado) return `${base} ${r.usuarioSoOndeLigada}`
+  return `${base} ${r.usuarioEscolhe} ${f.default_value ? r.inicioOn : r.inicioOff}`
 }
 
 /** NOVO: as 3 opções de porte. Cor sem leitura de bom ou ruim, para não brigar com o Risco. */

@@ -7,7 +7,7 @@
 import {
   flagsIniciais, historicoInicial, listaInicial, workspaces,
 } from './mocks'
-import type { EstadoNoAmbiente, Flag, Nivel, Registro, WorkspaceNaFlag } from './mocks'
+import type { Flag, Nivel, Niveis, Registro, WorkspaceNaFlag } from './mocks'
 
 export const AUTORA = 'Bruna Tavares'
 
@@ -45,17 +45,24 @@ export function useFlags() {
   function salvar(id: number, patch: Partial<Flag>) {
     const f = flag(id)
     if (!f) return
-    if (patch.estado && patch.estado !== f.estado) registrar(id, 'ambiente', 'alvo.estado', `estado.${f.estado}`, `estado.${patch.estado}`)
-    if (patch.default_value !== undefined && patch.default_value !== f.default_value) {
-      registrar(id, 'ambiente', 'alvo.padrao', f.default_value ? 'ws.ligada' : 'ws.desligada', patch.default_value ? 'ws.ligada' : 'ws.desligada')
+    if (patch.ambiente !== undefined && patch.ambiente !== f.ambiente) {
+      registrar(id, 'ambiente', 'alvo.ambiente', f.ambiente ? 'ambiente.on' : 'ambiente.off', patch.ambiente ? 'ambiente.on' : 'ambiente.off')
+    }
+    const niveisAntes = niveisDe(f)
+    const niveisDepois = niveisDe({ ...f, ...patch })
+    if (niveisAntes !== niveisDepois) registrar(id, 'ambiente', 'alvo.niveis', `niveis.${niveisAntes}`, `niveis.${niveisDepois}`)
+    /* O valor inicial só conta quando o usuário escolhe. */
+    if (patch.default_value !== undefined && patch.default_value !== f.default_value && (patch.porUsuario ?? f.porUsuario)) {
+      registrar(id, 'ambiente', 'alvo.padrao', f.default_value ? 'inicial.on' : 'inicial.off', patch.default_value ? 'inicial.on' : 'inicial.off')
     }
     if (patch.virada !== undefined && patch.virada !== f.virada) registrar(id, 'ambiente', 'alvo.virada', f.virada, patch.virada)
     if (patch.porte && patch.porte !== f.porte) registrar(id, 'ambiente', 'alvo.porte', `porte.${f.porte}`, `porte.${patch.porte}`)
     Object.assign(f, patch)
   }
 
-  function mudarEstado(id: number, estado: EstadoNoAmbiente) {
-    salvar(id, { estado })
+  /** Ligar ou desligar no ambiente pelo menu de 3 pontos. Ligar apaga a data de virada. */
+  function mudarAmbiente(id: number, ambiente: boolean) {
+    salvar(id, ambiente ? { ambiente, virada: null } : { ambiente })
   }
 
   function incluir(flagId: number, ids: number[], ligada: boolean) {
@@ -90,15 +97,36 @@ export function useFlags() {
 
   return {
     flags, lista, historico, flag, workspacesDaFlag, flagsDoWorkspace,
-    salvar, mudarEstado, incluir, trocar, tirar, reiniciar,
+    salvar, mudarAmbiente, incluir, trocar, tirar, reiniciar,
   }
 }
 
+export function niveisDe(f: Pick<Flag, 'porWorkspace' | 'porUsuario'>): Niveis {
+  if (f.porWorkspace && f.porUsuario) return 'ambos'
+  if (f.porWorkspace) return 'workspace'
+  if (f.porUsuario) return 'usuario'
+  return 'nenhum'
+}
+
+export function comNiveis(n: Niveis): Pick<Flag, 'porWorkspace' | 'porUsuario'> {
+  return { porWorkspace: n === 'workspace' || n === 'ambos', porUsuario: n === 'usuario' || n === 'ambos' }
+}
+
+export type ValeParaOsMembros = 'on' | 'off' | 'usuarioOn' | 'usuarioOff'
+
 /**
- * O que os membros de um workspace da lista recebem, pela ordem da RN903, sem contar o valor forçado
- * de cada usuário (RN903.2), que é por pessoa.
+ * O que vale para os membros de um workspace, pela ordem da regra de resolução (RN903), sem o valor
+ * forçado por usuário na aba Preferências, que é por pessoa e vence tudo:
+ * 1. a base é o valor no ambiente;
+ * 2. com `porWorkspace` e o workspace na lista, a base é o valor da lista;
+ * 3. com `porUsuario` e a base Ligada, cada usuário escolhe (quem não escolheu fica com o valor inicial);
+ * 4. senão, vale a base.
+ * `listaNaoVale` marca o workspace que está na lista de uma flag que não muda por workspace.
  */
-export function valeParaOsMembros(estado: EstadoNoAmbiente, ligadaNaLista: boolean): 'on' | 'off' | 'offAmbiente' {
-  if (estado === 'off') return 'offAmbiente'
-  return ligadaNaLista ? 'on' : 'off'
+export function valeParaOsMembros(f: Flag, ligadaNaLista?: boolean): { valor: ValeParaOsMembros, listaNaoVale: boolean } {
+  const naLista = ligadaNaLista !== undefined
+  const base = f.porWorkspace && naLista ? ligadaNaLista : f.ambiente
+  const listaNaoVale = naLista && !f.porWorkspace
+  if (base && f.porUsuario) return { valor: f.default_value ? 'usuarioOn' : 'usuarioOff', listaNaoVale }
+  return { valor: base ? 'on' : 'off', listaNaoVale }
 }
