@@ -236,11 +236,12 @@ async function copiar(d: Detalhe) {
                   as="button"
                   class="truncate text-left text-sm font-medium text-highlighted underline decoration-dotted underline-offset-4 hover:text-primary"
                   :aria-label="d.acaoRotulo"
+                  :title="d.valor"
                   @click="d.acao()"
                 >
                   {{ d.valor }}
                 </ULink>
-                <p v-else class="truncate text-sm font-medium" :class="d.nota ? 'text-muted' : ''">
+                <p v-else class="truncate text-sm font-medium" :class="d.nota ? 'text-muted' : ''" :title="d.valor">
                   {{ d.valor }}
                   <span v-if="d.nota" class="font-normal">({{ d.nota }})</span>
                 </p>

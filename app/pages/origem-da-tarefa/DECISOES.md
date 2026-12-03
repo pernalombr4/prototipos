@@ -101,6 +101,8 @@ flowchart LR
   - **Teclado:** o botão de copiar aparece também no foco, além do passar do mouse.
   - **Movimento:** os itens novos entram com a animação curta da casa; quem pede menos movimento não a vê.
   - **Alvo de toque:** os ícones da sidebar recolhida têm 32 px, como no develop.
+  - **Nome longo:** na sidebar aberta, o nome do fluxo corta em 1 linha, como os outros valores; o nome inteiro aparece
+    ao passar o mouse e na linha "Fluxo" do cabeçalho.
 - **Ver:** https://pernalombr4.github.io/prototipos/origem-da-tarefa · prints em `evidencias/`:
   `proto-06-quadro-com-selo-do-fluxo.jpg`, `proto-07-sidebar-com-a-origem.jpg`, `proto-08-sidebar-recolhida.jpg`,
   `proto-09-sem-acesso-ao-fluxo.jpg`, `proto-10-filtros-por-campo.jpg`. O develop de hoje: `dev-06` a `dev-08`.
