@@ -7,7 +7,7 @@
  * acrescentando. Épico em app/pages/timesheet/requisitos/0-feature-flags/.
  *
  * Telas: só as que mudam. Lista de flags (com a gaveta da flag no clique), página da flag e página do
- * workspace (aba Funcionalidades). O resto do admin aparece só no menu e nos rótulos das abas. Tudo em memória: recarregar volta ao começo. A tela vai na URL
+ * workspace (aba Features). O resto do admin aparece só no menu e nos rótulos das abas. Tudo em memória: recarregar volta ao começo. A tela vai na URL
  * (?tela=flag&id=11&aba=workspaces) para dar link direto.
  */
 import briefingMd from './BRIEFING.md?raw'

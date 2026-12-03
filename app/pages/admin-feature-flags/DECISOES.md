@@ -1,5 +1,35 @@
 # Feature flags no admin: decisões
 
+## Rodada 7 · 2026-12-03
+
+- **Pedido (literal):** "aba de features dentro do workspace (deve ser possível eu ter controle por ali tambem, adicionar feature àquele workspace desd que seja ativavel por workspace)"
+- **Fronteira:** muda só a aba nova da tela do workspace. As abas Data, Members, Logs e Statistics, a barra
+  lateral e a aba Workspaces da flag ficam como estão.
+
+### Decisões
+
+- **A aba se chama "Features"**, como o item do menu e como as outras abas da tela do workspace, que o admin
+  mostra em inglês. Antes era "Funcionalidades".
+- **"Incluir features"**, no topo à direita, como "Incluir workspaces" na aba Workspaces da flag. O modal
+  traz as flags e o estado delas neste workspace (Ligada ou Desligada); cada opção mostra a chave e o valor
+  no ambiente, para quem escolhe saber o que a inclusão muda.
+- **Só entram as flags que mudam por workspace e estão no código**, sem as que já têm o workspace na lista.
+  Embaixo do campo, a ajuda diz quantas flags não mudam por workspace e como incluí-las (ligar "Muda por
+  workspace" na aba Dados da flag). Sem essa frase, a flag que falta pareceria um erro.
+- **Coluna Ações primeiro, com o menu de 3 pontos:** ligar ou desligar neste workspace, abrir a flag, tirar da
+  lista. O clique direito na linha abre o mesmo menu. É o menu da aba Workspaces da flag, visto do outro lado.
+- **Ligar, desligar e tirar pedem confirmação**, com o nome da flag no título e o efeito nos membros do
+  workspace; o histórico da flag registra a mudança no nível Workspace, como na aba Workspaces da flag.
+- **Flag fora do código:** a linha fica só para leitura, com o ícone de arquivo no lugar do menu.
+- **A flag que não muda por workspace e já tem o workspace na lista** continua aparecendo, com o aviso "A lista
+  não vale nesta flag", e pode sair da lista pelo menu.
+- Entra a busca da tabela, como na aba Workspaces da flag.
+
+### Prints (sem a barra de andaime)
+
+Novo: `proposta-workspace-incluir-features` (o modal com as 2 flags que dá para incluir em cliente-piloto).
+Refeito: `proposta-workspace-funcionalidades` (a aba Features com o menu de ações aberto).
+
 ## Rodada 6 · 2026-12-03
 
 - **Pedido (literal):** "e a coluna de workspaces nao tem que ter frase, tem que ter os ícones ali dos workspaces como se fosse usuarios e um truncamento com popover pra ver a ista dos workspaces ativados ali."
