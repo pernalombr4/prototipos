@@ -21,7 +21,7 @@ import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoDocumento from './_ModalDoDocumento.vue'
 import TarefaDeRevisao from './_TarefaDeRevisao.vue'
 import type { ConfiguracaoDoDocumento } from './mocks'
-import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoNova, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
+import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoNova, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
 import { errosDe, resumoDe } from './documento'
 import { textos } from './textos'
 
@@ -40,7 +40,7 @@ const t = useTextos(textos)
  * ------------------------------------------------------------------ */
 type Tela = 'editor' | 'tarefa'
 type Versao = 'hoje' | 'proposta'
-type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'planilha' | 'semModelo' | 'erro'
+type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'planilha' | 'relatorio' | 'semModelo' | 'erro'
 type Revisor = 'comChancela' | 'semChancela'
 
 const tela = ref<Tela>('editor')
@@ -53,6 +53,7 @@ const cenarios: { valor: Cenario, rotulo: string }[] = [
   { valor: 'semChancela', rotulo: 'Manual, sem chancela' },
   { valor: 'automatico', rotulo: 'Automático, com chancela' },
   { valor: 'planilha', rotulo: 'Automático, planilha de itens' },
+  { valor: 'relatorio', rotulo: 'Automático, relatório de itens em PDF' },
   { valor: 'semModelo', rotulo: 'Categoria sem modelo' },
   { valor: 'erro', rotulo: 'Salvar incompleto' },
 ]
@@ -61,6 +62,7 @@ function configDo(c: Cenario): ConfiguracaoDoDocumento {
   if (c === 'contrato') return configuracaoDoContrato()
   if (c === 'automatico') return configuracaoAutomatica()
   if (c === 'planilha') return configuracaoDaPlanilha()
+  if (c === 'relatorio') return configuracaoDoRelatorio()
   if (c === 'semChancela') return configuracaoSemChancela()
   if (c === 'semModelo' || c === 'erro') return configuracaoComModelo()
   return configuracaoNova()

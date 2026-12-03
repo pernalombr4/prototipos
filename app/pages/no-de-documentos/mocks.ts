@@ -47,13 +47,9 @@ export const camposDeContratos: CampoDaCategoria[] = [
 
 export const camposDeAnexo = camposDeContratos.filter(c => c.tipo === 'attachment')
 
-/** Família do modelo: decide os formatos de saída (padrão do Carbone, PESQUISA.md). */
-export type Familia = 'texto' | 'planilha'
-
 export interface ModeloDeDocumento {
   id: number
   nome: string
-  familia: Familia
   /** Nome do arquivo no Template de Documentos, com variáveis. */
   arquivo: string
   /** As variáveis que o modelo usa. `resolve: false` = o campo não existe na categoria. */
@@ -64,7 +60,6 @@ export const modelosDeContratos: ModeloDeDocumento[] = [
   {
     id: 31,
     nome: 'Contrato de prestação de serviços',
-    familia: 'texto',
     arquivo: 'contrato-prestacao-servicos.docx',
     variaveis: [
       { chave: 'data.numero_do_contrato', resolve: true },
@@ -79,19 +74,7 @@ export const modelosDeContratos: ModeloDeDocumento[] = [
   {
     id: 32,
     nome: 'Aditivo contratual',
-    familia: 'texto',
     arquivo: 'aditivo-contratual.docx',
-    variaveis: [
-      { chave: 'data.numero_do_contrato', resolve: true },
-      { chave: 'data.cliente', resolve: true },
-      { chave: 'data.valor_mensal', resolve: true },
-    ],
-  },
-  {
-    id: 33,
-    nome: 'Planilha de medição mensal',
-    familia: 'planilha',
-    arquivo: 'medicao-mensal.xlsx',
     variaveis: [
       { chave: 'data.numero_do_contrato', resolve: true },
       { chave: 'data.cliente', resolve: true },
@@ -148,7 +131,7 @@ export type Formato = 'pdf' | 'docx' | 'xlsx'
 export type TipoDeChancela = 'single' | 'user'
 export type Posicao = 'bottom_left' | 'bottom_right' | 'top_left' | 'top_right'
 /** As páginas que a prévia desenha. */
-export type TipoDePagina = 'contrato-1' | 'contrato-2' | 'anexo' | 'medicao' | 'tabela'
+export type TipoDePagina = 'contrato-1' | 'contrato-2' | 'anexo' | 'tabela'
 export type QuandoVencer = 'keep_open' | 'timeout_output' | 'reject'
 
 export interface Chancela {
@@ -283,6 +266,17 @@ export function configuracaoDaPlanilha(): ConfiguracaoDoDocumento {
     file_name: 'Contratos ativos {{nodes.trig.data_de_execucao}}',
     item_list: { category: 'contratos', filter: 'status_ativo', columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' },
     save_to_field: null,
+  }
+}
+
+/** A mesma tabela de itens em PDF, com a chancela única: a tabela sai em qualquer formato (rodada 4). */
+export function configuracaoDoRelatorio(): ConfiguracaoDoDocumento {
+  return {
+    ...configuracaoDaPlanilha(),
+    label: 'Relatório de contratos',
+    format: 'pdf',
+    file_name: 'Relatório de contratos ativos {{nodes.trig.data_de_execucao}}',
+    seal: { ...chancelaNova(), enabled: true, type: 'single', image: { name: 'chancela-juridico-aurora.png', url: null } },
   }
 }
 

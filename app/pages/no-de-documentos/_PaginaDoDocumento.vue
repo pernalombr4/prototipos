@@ -123,29 +123,10 @@ function valor(i: ItemDeContrato, slug: string) {
         </div>
       </template>
 
-      <!-- Modelo de planilha (medição) -->
-      <template v-else-if="tipo === 'medicao'">
-        <p class="mb-[0.2em] text-[1.1em] font-bold">Medição mensal · {{ item.numero_do_contrato }}</p>
-        <p class="mb-[1em] text-[0.85em] text-[#4b5563]">{{ item.cliente }} · {{ moeda(item.valor_mensal, 'pt-BR') }} por mês</p>
-        <table class="w-full border-collapse text-[0.75em]">
-          <thead>
-            <tr class="bg-[#dcfce7]">
-              <th v-for="h in ['Mês', 'Previsto', 'Realizado', '%']" :key="h" class="border border-[#d1d5db] px-[0.4em] py-[0.2em] text-left">{{ h }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(m, i) in ['jan/27', 'fev/27', 'mar/27', 'abr/27', 'mai/27', 'jun/27']" :key="m">
-              <td class="border border-[#d1d5db] px-[0.4em] py-[0.2em]">{{ m }}</td>
-              <td class="border border-[#d1d5db] px-[0.4em] py-[0.2em]">{{ moeda(item.valor_mensal, 'pt-BR') }}</td>
-              <td class="border border-[#d1d5db] px-[0.4em] py-[0.2em]">{{ moeda(item.valor_mensal * [1, 0.95, 1, 0.9, 1, 0.98][i]!, 'pt-BR') }}</td>
-              <td class="border border-[#d1d5db] px-[0.4em] py-[0.2em]">{{ [100, 95, 100, 90, 100, 98][i] }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <!-- Tabela de itens, sem modelo -->
+      <!-- Tabela de itens, sem modelo: em PDF e DOCX, o nome da categoria vira o título (rodada 4) -->
       <template v-else>
+        <p class="mb-[0.2em] text-[1.1em] font-bold">Contratos</p>
+        <p class="mb-[0.9em] text-[0.8em] text-[#6b7280]">{{ linhasDaTabela.length }} itens</p>
         <table class="w-full border-collapse text-[0.72em]">
           <thead>
             <tr class="bg-[#dcfce7]">

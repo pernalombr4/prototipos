@@ -15,7 +15,7 @@
 import type { ConfiguracaoDoDocumento, Variavel } from './mocks'
 import { camposDeAnexo, camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, errosDe, familiasPermitidas, modeloDe, origensPermitidas, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
+import { chancelaLigada, errosDe, modeloDe, origensPermitidas, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import Chancela from './_Chancela.vue'
@@ -81,23 +81,19 @@ const modos = computed(() => (['automatic', 'manual'] as const).map(v => ({ valu
 const origens = computed(() => origensPermitidas(rascunho.value.format).map(v => ({ value: v, label: p.value.origem.opcoes[v].label, ajuda: p.value.origem.opcoes[v].ajuda })))
 const modelos = computed(() => props.semModelo
   ? []
-  : modelosDeContratos
-      .filter(m => familiasPermitidas(rascunho.value.format).includes(m.familia))
-      .map(m => ({ value: m.id, label: `${m.nome} (${p.value.modelo.familias[m.familia]})` })))
+  : modelosDeContratos.map(m => ({ value: m.id, label: m.nome })))
 
 const formatos = computed(() => (['pdf', 'docx', 'xlsx'] as const)
   .map(f => ({ value: f, label: p.value.formato.opcoes[f].label, ajuda: p.value.formato.opcoes[f].ajuda })))
 
 /**
- * O formato vem primeiro (rodada 3). Trocou o formato: a origem que não serve sai (ou entra sozinha, quando só uma
- * serve, como no DOCX), e o modelo de outra família também sai.
+ * O formato vem primeiro (rodada 3). Trocou o formato: a origem que não serve sai, ou entra sozinha quando só uma
+ * serve, como a tabela de itens no XLSX (rodada 4).
  */
 watch(() => rascunho.value.format, (f) => {
   const c = rascunho.value
   const ok = origensPermitidas(f)
   if (!c.source || !ok.includes(c.source)) c.source = ok.length === 1 ? ok[0]! : null
-  const m = modeloDe(c)
-  if (m && !familiasPermitidas(f).includes(m.familia)) c.template_id = null
 })
 
 const ajudaDaOrigem = computed(() => rascunho.value.format
@@ -137,7 +133,7 @@ const opcoesDoVencimento = computed(() => (['keep_open', 'timeout_output', 'reje
 const modelo = computed(() => modeloDe(rascunho.value))
 const variaveisQueFaltam = computed(() => modelo.value?.variaveis.filter(v => !v.resolve) ?? [])
 const ehPdf = computed(() => rascunho.value.format === 'pdf')
-const editarDisponivel = computed(() => rascunho.value.source === 'file' || (rascunho.value.source === 'template' && modelo.value?.familia === 'texto'))
+const editarDisponivel = computed(() => rascunho.value.source === 'file' || (rascunho.value.source === 'template' && !!modelo.value))
 const revisorSemChancela = computed(() => {
   const c = rascunho.value
   if (c.mode !== 'manual' || !chancelaLigada(c) || c.seal.type !== 'user') return null
@@ -662,8 +658,6 @@ const nomesDasSaidas = computed(() => {
           </div>
           <div v-if="rascunho.format === 'xlsx'" class="rounded-lg bg-elevated p-4">
             <PreviaDePlanilha
-              :tipo="rascunho.source === 'item_list' ? 'tabela' : 'medicao'"
-              :item="itemDaPrevia"
               :colunas="rascunho.item_list.columns"
               :filtro="rascunho.item_list.filter"
               :marca="p.testar.marca"

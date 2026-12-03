@@ -137,7 +137,7 @@ O que se perde: chancelar um arquivo que não nasceu no fluxo (um anexo que o cl
 ### Planilha: as 2 coisas
 
 - **Modelo de planilha:** um Template de Documentos em XLSX, preenchido como o DOCX. Pergunta para o dev: o editor do
-  ONLYOFFICE da categoria aceita modelo XLSX hoje?
+  ONLYOFFICE da categoria aceita modelo XLSX hoje? **Retirado na rodada 4:** o modelo da categoria é de texto.
 - **Tabela de itens:** sem modelo. A pessoa escolhe a categoria, o filtro e as colunas; sai 1 linha por item.
 
 ### Prazo esgotado: opcional, desligado por padrão
@@ -170,7 +170,7 @@ Tarefas Rápidas já está copiada no protótipo `origem-da-tarefa`; repetir aqu
 
 | # | Pergunta | Para quem |
 |---|---|---|
-| 1 | O editor do ONLYOFFICE da categoria aceita modelo XLSX? Sem ele, o modelo de planilha espera | dev |
+| 1 | ~~O editor do ONLYOFFICE da categoria aceita modelo XLSX?~~ Retirada na rodada 4, com o modelo de planilha | dev |
 | 2 | No fluxo antigo, a tarefa Juntar PDF ignora a chancela do usuário. Aqui a chancela entra em todas as páginas, anexos juntados inclusive. Confirmar que é o comportamento desejado | redatora e dev |
 | 3 | Execução sem quem disparou (webhook, agendamento) com Chancela do usuário no modo automático: o nó para com erro, como no PR. Manter ou cair para a chancela única? | redatora |
 
@@ -257,3 +257,47 @@ A ordem segue a execução do nó: gera, junta, espera a revisão (no Manual) e 
 **Diferença do nó de Assinatura:** lá o Modo de execução é o 1º campo, porque no Manual os outros campos viram
 opcionais e só preenchem a tarefa. No "Gerar documento", o modo não muda o que se configura no documento, então ele
 vem depois do documento.
+
+## Rodada 4 · 2026-12-03 · a origem limita menos o formato
+
+O pedido da redatora:
+
+> "voce nao ta limitando demais o tipo de doc pelo lugar de onde estao vindo os dados? da categoria eu posso fazer o
+> tipo de doc que eu quiser. de um arquivo tambem, teoricamente. unica limitaçao é por modelo de documento de
+> categoria. aí eu só posso gerar pdf ou docx mesmo."
+
+### O mapa novo
+
+| Origem | Rodada 3 | Rodada 4 | Por quê |
+|---|---|---|---|
+| Tabela de itens da categoria | só XLSX | PDF, DOCX e XLSX | o back-end já gera os 4 formatos (PDF, DOCX, XLSX e CSV) a partir de dados, sem modelo: é o gerador de arquivos do agente de IA |
+| Modelo de documento da categoria | PDF, DOCX e XLSX (modelo de planilha) | PDF e DOCX | o modelo da categoria é de texto; o modelo de planilha era proposta da rodada 1 e sai, com a pergunta 1 |
+| Arquivo de um campo ou variável | só PDF | só PDF | a conversão do PR da Assinatura aceita DOCX, DOC, ODT e RTF e entrega PDF; manter o formato do arquivo não gera nada, e PDF para DOCX perde a formatação |
+
+Com o formato primeiro (rodada 3), o filtro fica:
+
+| Formato | Origens |
+|---|---|
+| PDF | as 3 |
+| DOCX | modelo ou tabela de itens |
+| XLSX | só tabela de itens, escolhida sozinha e travada |
+
+Trocar para XLSX com o modelo escolhido troca a origem para a tabela de itens. A lista de modelos não mostra mais a
+família (Texto ou Planilha), porque todo modelo é de texto.
+
+**Tabela em PDF ou DOCX:** o nome da categoria vira o título e a contagem de itens fica embaixo; em PDF, a chancela e
+o "Unir documentos" valem como em qualquer PDF. Cenário novo: "Automático, relatório de itens em PDF", com chancela
+única.
+
+![PDF: as 3 origens](evidencias/proposta-26-pdf-tres-origens.jpg)
+
+![DOCX: modelo ou tabela de itens](evidencias/proposta-27-docx-modelo-ou-tabela.jpg)
+
+![XLSX: a tabela de itens entra sozinha no lugar do modelo](evidencias/proposta-28-xlsx-so-tabela.jpg)
+
+![Prévia do relatório de itens em PDF, com a chancela única](evidencias/proposta-29-relatorio-pdf-chancelado.jpg)
+
+### A fronteira
+
+Muda: as origens de cada formato, o texto da origem e da tabela de itens nos 3 idiomas, a prévia da tabela em PDF e
+DOCX, e o cenário novo. Não muda: a ordem dos campos (rodada 3), o modo, a chancela, a revisão e a casca.

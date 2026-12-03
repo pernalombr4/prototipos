@@ -1,13 +1,13 @@
 /**
  * As regras do nó "Gerar documento" (PROPOSTA), num lugar só, para o modal, o card do canvas e a tarefa.
  *
- * - O formato vem primeiro e filtra a origem e o modelo (rodada 3): PDF sai de modelo de texto, de planilha ou de
- *   arquivo; DOCX, de modelo de texto; XLSX, de modelo de planilha ou de tabela de itens.
+ * - O formato vem primeiro e filtra a origem (rodadas 3 e 4): a tabela de itens sai nos 3 formatos; o modelo da
+ *   categoria, que é de texto, em PDF ou DOCX; o arquivo que já existe, só em PDF (converter, juntar e chancelar).
  * - A chancela e o "Unir documentos" só valem em PDF (o carimbo e a junção são de PDF, como no fluxo antigo).
  * - Modo e chancela são 2 chaves independentes: automático ou manual, com ou sem chancela.
  * - O modo manual tem 2 saídas (Aprovado e Recusado), ou 3 quando o prazo vencido segue pela saída própria.
  */
-import type { ConfiguracaoDoDocumento, Familia, Formato, ItemDeContrato, Origem, TipoDePagina } from './mocks'
+import type { ConfiguracaoDoDocumento, Formato, ItemDeContrato, Origem, TipoDePagina } from './mocks'
 import { modelosDeContratos, pessoas } from './mocks'
 import type { Textos } from './textos'
 
@@ -15,19 +15,15 @@ export function modeloDe(c: ConfiguracaoDoDocumento) {
   return modelosDeContratos.find(m => m.id === c.template_id) ?? null
 }
 
-/** As origens que cada formato aceita. */
+/**
+ * As origens que cada formato aceita (rodada 4). A tabela de itens sai em qualquer formato; o modelo da categoria é
+ * de texto, então não gera planilha; o arquivo que já existe só vale convertido em PDF.
+ */
 export function origensPermitidas(f: Formato | null): Origem[] {
-  if (f === 'pdf') return ['template', 'file']
-  if (f === 'docx') return ['template']
-  if (f === 'xlsx') return ['template', 'item_list']
+  if (f === 'pdf') return ['template', 'item_list', 'file']
+  if (f === 'docx') return ['template', 'item_list']
+  if (f === 'xlsx') return ['item_list']
   return []
-}
-
-/** As famílias de modelo que cada formato aceita: PDF sai de qualquer modelo. */
-export function familiasPermitidas(f: Formato | null): Familia[] {
-  if (f === 'docx') return ['texto']
-  if (f === 'xlsx') return ['planilha']
-  return ['texto', 'planilha']
 }
 
 export function ehPdf(c: ConfiguracaoDoDocumento) {
@@ -38,7 +34,6 @@ export function ehPdf(c: ConfiguracaoDoDocumento) {
 export function paginasDe(c: ConfiguracaoDoDocumento): TipoDePagina[] {
   let paginas: TipoDePagina[]
   if (c.source === 'item_list') paginas = ['tabela']
-  else if (c.source === 'template' && modeloDe(c)?.familia === 'planilha') paginas = ['medicao']
   else paginas = ['contrato-1', 'contrato-2']
   if (ehPdf(c) && c.merge.enabled && c.merge.sources.trim()) paginas = [...paginas, 'anexo']
   return paginas
@@ -84,7 +79,7 @@ export function resumoDe(c: ConfiguracaoDoDocumento, t: Textos): string {
   const r = t.proposta.resumo
   if (errosDe(c).length) return r.vazio
   const partes: string[] = []
-  if (c.source === 'item_list') partes.push(r.tabela(c.item_list.columns.length))
+  if (c.source === 'item_list') partes.push(r.tabela(c.item_list.columns.length, (c.format ?? '').toUpperCase()))
   else if (c.source === 'file') partes.push(r.arquivo)
   else partes.push(r.modelo(modeloDe(c)!.nome, (c.format ?? '').toUpperCase()))
   if (c.mode === 'manual') partes.push(r.revisa(revisor(c)!.nome, chancelaLigada(c)))
