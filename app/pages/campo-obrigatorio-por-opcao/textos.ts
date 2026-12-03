@@ -139,7 +139,6 @@ const ptBR = {
 
   obrig: {
     titulo: 'Quando é obrigatório',
-    novo: 'Novo',
     descricao: 'Aparece porque Obrigatório está marcado em Validações Básicas.',
     escolhas: {
       sempre: { label: 'Sempre', description: 'Cobrado em todo formulário onde o campo aparece, como hoje. Se a visibilidade condicional esconder o campo, ele não é cobrado.' },
@@ -157,10 +156,6 @@ const ptBR = {
     removidaAjuda: 'Esta opção não existe mais no campo. Ela não cobra nada até você tirá-la da regra.',
     tirar: 'Tirar da regra',
     semOpcao: 'Marque ao menos 1 opção. Sem opção marcada, o campo não é cobrado.',
-    valeTitulo: 'Vale em toda mudança',
-    valeEmTudo: 'Tela, kanban, API, fluxos do Spaceflow e Beni. Sem o campo, a mudança não é gravada e volta com a lista do que falta.',
-    conferencia: (cat: string, opcoes: string[], campo: string) => `Quem mover um item de ${cat} para ${lista(opcoes, 'ou')} precisa preencher ${campo}.`,
-    conferenciaTitulo: 'Como fica',
     conflitoTitulo: 'Conflito com a visibilidade condicional',
     conflito: (opcoes: string[]) => `As Condicionais deste campo o escondem quando o item está em ${lista(opcoes, 'ou')}. A obrigatoriedade vale assim mesmo: o campo aparece para quem mover o item para essa opção.`,
     verCondicionais: 'Ver Condicionais',
@@ -348,7 +343,6 @@ const en: Textos = {
   },
   obrig: {
     titulo: 'When it is required',
-    novo: 'New',
     descricao: 'Shows because Required is selected in Basic Validations.',
     escolhas: {
       sempre: { label: 'Always', description: 'Checked in every form where the field shows, as today. If conditional visibility hides the field, it is not checked.' },
@@ -366,10 +360,6 @@ const en: Textos = {
     removidaAjuda: 'This option no longer exists in the field. It checks nothing until you take it out of the rule.',
     tirar: 'Remove from rule',
     semOpcao: 'Select at least 1 option. With no option selected, the field is not checked.',
-    valeTitulo: 'Applies to every change',
-    valeEmTudo: 'Screen, kanban, API, Spaceflow flows and Beni. Without the field, the change is not saved and returns the list of what is missing.',
-    conferencia: (cat: string, opcoes: string[], campo: string) => `Whoever moves a ${cat} item to ${lista(opcoes, 'or')} must fill in ${campo}.`,
-    conferenciaTitulo: 'How it works',
     conflitoTitulo: 'Conflict with conditional visibility',
     conflito: (opcoes: string[]) => `This field's Conditionals hide it when the item is in ${lista(opcoes, 'or')}. The requirement still applies: the field shows to whoever moves the item to that option.`,
     verCondicionais: 'See Conditionals',
@@ -551,7 +541,6 @@ const es: Textos = {
   },
   obrig: {
     titulo: 'Cuándo es obligatorio',
-    novo: 'Nuevo',
     descricao: 'Aparece porque Obligatorio está marcado en Validaciones Básicas.',
     escolhas: {
       sempre: { label: 'Siempre', description: 'Se exige en todo formulario donde aparece el campo, como hoy. Si la visibilidad condicional oculta el campo, no se exige.' },
@@ -569,10 +558,6 @@ const es: Textos = {
     removidaAjuda: 'Esta opción ya no existe en el campo. No exige nada hasta que la quite de la regla.',
     tirar: 'Quitar de la regla',
     semOpcao: 'Marque al menos 1 opción. Sin opción marcada, el campo no se exige.',
-    valeTitulo: 'Vale en todo cambio',
-    valeEmTudo: 'Pantalla, kanban, API, flujos de Spaceflow y Beni. Sin el campo, el cambio no se guarda y vuelve con la lista de lo que falta.',
-    conferencia: (cat: string, opcoes: string[], campo: string) => `Quien mueva un ítem de ${cat} a ${lista(opcoes, 'o')} debe completar ${campo}.`,
-    conferenciaTitulo: 'Cómo queda',
     conflitoTitulo: 'Conflicto con la visibilidad condicional',
     conflito: (opcoes: string[]) => `Las Condicionales de este campo lo ocultan cuando el ítem está en ${lista(opcoes, 'o')}. La obligatoriedad vale igual: el campo aparece para quien mueva el ítem a esa opción.`,
     verCondicionais: 'Ver Condicionales',

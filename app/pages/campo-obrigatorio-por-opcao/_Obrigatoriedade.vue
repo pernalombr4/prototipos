@@ -2,6 +2,9 @@
 /**
  * PROPOSTA: o bloco "Quando é obrigatório", logo abaixo de Validações Básicas.
  *
+ * Rodada 6: sem a borda, o selo Novo e os avisos "Vale em toda mudança" e
+ * "Como fica"; a regra de onde vale continua nos critérios.
+ *
  * Rodada 5: os campos copiam os tipos do ENSPACE: radio simples (o
  * radioButton, com menos de 3 opções em linhas), lista suspensa para o campo
  * de opções e a lista de checkbox (o checkbox), uma opção por linha, só com o
@@ -13,13 +16,11 @@
  * 2ª, o admin escolhe 1 campo de opções (Status primeiro) e marca as opções.
  * A regra grava o valor interno da opção; o rótulo se lê na hora.
  *
- * Embaixo: onde a regra vale (tela, kanban, API, Spaceflow e Beni, sem
- * escolha: rodada 2), a frase de conferência e os avisos (opção removida,
- * conflito com a visibilidade, nenhuma opção marcada).
+ * Embaixo: os avisos (opção removida, conflito com a visibilidade, nenhuma
+ * opção marcada).
  */
 import type { Textos } from './textos'
 import type { CampoMock, Obrigatoriedade } from './mocks'
-import { categoria } from './mocks'
 import { useObrigatorioPorOpcao } from './estado'
 
 const props = defineProps<{ t: Textos, campo: CampoMock, condicionais: CampoMock['conditionals'] }>()
@@ -96,10 +97,6 @@ function tirar(v: string) {
   regra.value = { ...regra.value, valores: (regra.value.valores ?? []).filter(x => x !== v) }
 }
 
-const rotulosMarcados = computed(() => marcadas.value.map(v => rotuloDaOpcao(regra.value.campo!, v) ?? v))
-
-const frase = computed(() => props.t.obrig.conferencia(categoria.name, rotulosMarcados.value, props.campo.name))
-
 const emConflito = computed(() => {
   const simulado = { ...props.campo, conditionals: props.condicionais }
   return conflitos(simulado, regra.value).map(v => rotuloDaOpcao(regra.value.campo!, v) ?? v)
@@ -108,12 +105,11 @@ const emConflito = computed(() => {
 </script>
 
 <template>
-  <section class="ml-1 flex flex-col gap-4 border-l-2 border-primary/50 py-1 pl-4" :aria-label="t.obrig.titulo">
+  <section class="flex flex-col gap-4" :aria-label="t.obrig.titulo">
     <div>
       <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
         <UIcon name="i-lucide-corner-down-right" class="size-4 text-primary" aria-hidden="true" />
         {{ t.obrig.titulo }}
-        <UBadge :label="t.obrig.novo" color="primary" variant="subtle" size="sm" />
       </h3>
       <p class="text-xs text-toned">{{ t.obrig.descricao }}</p>
     </div>
@@ -157,30 +153,6 @@ const emConflito = computed(() => {
           icon="i-lucide-info"
           :title="t.obrig.semOpcao"
         />
-
-        <UAlert
-          color="neutral"
-          variant="subtle"
-          icon="i-lucide-shield-check"
-          :title="t.obrig.valeTitulo"
-          :description="t.obrig.valeEmTudo"
-        />
-
-        <Transition
-          enter-active-class="transition duration-200 ease-out"
-          enter-from-class="opacity-0 translate-y-1"
-          leave-active-class="transition duration-100 ease-in"
-          leave-to-class="opacity-0"
-        >
-          <UAlert
-            v-if="marcadas.length"
-            color="success"
-            variant="soft"
-            icon="i-lucide-circle-check"
-            :title="t.obrig.conferenciaTitulo"
-            :description="frase"
-          />
-        </Transition>
 
         <UAlert
           v-if="emConflito.length"

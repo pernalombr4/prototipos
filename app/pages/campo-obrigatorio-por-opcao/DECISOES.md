@@ -333,3 +333,20 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
   (substituem os da rodada 3):
   - `proto-01-campo-obrigatorio-em-opcoes.jpg`: o bloco em Só em algumas opções, com a lista de checkbox;
   - `proto-11-obrigatorio-sempre.jpg`: o bloco em Sempre, no Motivo do cancelamento.
+
+## Rodada 6 · 2026-12-03
+
+- **Pedido da redatora:** simplificar ainda mais o bloco "Quando é obrigatório".
+- **O que saiu:**
+  - a borda rosa que ligava o bloco ao "Obrigatório";
+  - o selo Novo;
+  - o aviso "Vale em toda mudança";
+  - o aviso "Como fica", com a frase de conferência.
+- **Fica:** o título com a seta, a frase "Aparece porque...", o radio com a ajuda, o campo de opções, a lista de
+  checkbox e os avisos de exceção (opção removida, conflito com a visibilidade, nenhuma opção marcada).
+- **Fronteira:** muda só a tela. A regra continua valendo em toda mudança (tela, kanban, API, Spaceflow e Beni),
+  como dizem os critérios de aceite, que não mudam; o admin deixa de ler isso no bloco.
+- **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · prints em `evidencias/`
+  (substituem os da rodada 5):
+  - `proto-01-campo-obrigatorio-em-opcoes.jpg`: o bloco em Só em algumas opções;
+  - `proto-11-obrigatorio-sempre.jpg`: o bloco em Sempre.
