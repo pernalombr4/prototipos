@@ -12,10 +12,10 @@
  *  6. Revisão (só no modo com revisão): quem revisa, instruções, prazo e o que fazer quando vence;
  *  7. Testar com um item: a prévia com a marca TESTE.
  */
-import type { ConfiguracaoDoDocumento, Formato, Variavel } from './mocks'
+import type { ConfiguracaoDoDocumento, Variavel } from './mocks'
 import { camposDeAnexo, camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, errosDe, formatosPermitidos, modeloDe, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
+import { chancelaLigada, errosDe, familiasPermitidas, modeloDe, origensPermitidas, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import Chancela from './_Chancela.vue'
@@ -78,27 +78,31 @@ function salvar() {
 /* ---------- opções ---------- */
 
 const modos = computed(() => (['automatic', 'manual'] as const).map(v => ({ value: v, label: p.value.modo.opcoes[v].label, ajuda: p.value.modo.opcoes[v].ajuda })))
-const origens = computed(() => (['template', 'item_list', 'file'] as const).map(v => ({ value: v, label: p.value.origem.opcoes[v].label, ajuda: p.value.origem.opcoes[v].ajuda })))
+const origens = computed(() => origensPermitidas(rascunho.value.format).map(v => ({ value: v, label: p.value.origem.opcoes[v].label, ajuda: p.value.origem.opcoes[v].ajuda })))
 const modelos = computed(() => props.semModelo
   ? []
-  : modelosDeContratos.map(m => ({ value: m.id, label: `${m.nome} (${p.value.modelo.familias[m.familia]})` })))
+  : modelosDeContratos
+      .filter(m => familiasPermitidas(rascunho.value.format).includes(m.familia))
+      .map(m => ({ value: m.id, label: `${m.nome} (${p.value.modelo.familias[m.familia]})` })))
 
-const formatos = computed(() => formatosPermitidos(rascunho.value)
+const formatos = computed(() => (['pdf', 'docx', 'xlsx'] as const)
   .map(f => ({ value: f, label: p.value.formato.opcoes[f].label, ajuda: p.value.formato.opcoes[f].ajuda })))
 
-/** Trocou a origem ou o modelo e o formato não cabe mais: vai o 1º permitido. */
-watch(() => [rascunho.value.source, rascunho.value.template_id], () => {
-  const ok = formatosPermitidos(rascunho.value)
-  if (!rascunho.value.format || !ok.includes(rascunho.value.format)) rascunho.value.format = (ok[0] as Formato | undefined) ?? null
+/**
+ * O formato vem primeiro (rodada 3). Trocou o formato: a origem que não serve sai (ou entra sozinha, quando só uma
+ * serve, como no DOCX), e o modelo de outra família também sai.
+ */
+watch(() => rascunho.value.format, (f) => {
+  const c = rascunho.value
+  const ok = origensPermitidas(f)
+  if (!c.source || !ok.includes(c.source)) c.source = ok.length === 1 ? ok[0]! : null
+  const m = modeloDe(c)
+  if (m && !familiasPermitidas(f).includes(m.familia)) c.template_id = null
 })
 
-const instrucaoDoFormato = computed(() => {
-  const c = rascunho.value
-  if (!c.source) return p.value.formato.semOrigem
-  if (c.source === 'item_list') return p.value.formato.instrucoes.item_list
-  if (c.source === 'file') return p.value.formato.instrucoes.file
-  return p.value.formato.instrucoes[modeloDe(c)?.familia ?? 'texto']
-})
+const ajudaDaOrigem = computed(() => rascunho.value.format
+  ? p.value.origem.porFormato[rascunho.value.format]
+  : p.value.origem.semFormato)
 
 const camposParaGuardar = computed(() => [
   { value: '__nenhum', label: p.value.guardar.nenhum },
@@ -256,18 +260,18 @@ const nomesDasSaidas = computed(() => {
                 </template>
                 <UInput v-model="rascunho.label" :placeholder="t.paleta.noProposto.titulo" class="w-full" />
               </UFormField>
-              <UFormField :label="p.modo.label" :help="p.modo.instrucao">
-                <SelecaoComAjuda v-model="rascunho.mode" :items="modos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
-              </UFormField>
             </section>
 
             <USeparator />
 
-            <!-- 2. De onde vem o documento -->
+            <!-- 2. Documento: o formato vem primeiro e filtra a origem e o modelo (rodada 3) -->
             <section class="space-y-4">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.origem }}</h3>
-              <UFormField :label="p.origem.label" :help="p.origem.instrucao" :error="erro('origem', p.erros.origem)" :data-erro="!!erro('origem', 'x')" required>
-                <SelecaoComAjuda v-model="rascunho.source" :items="origens" :placeholder="p.origem.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('origem', 'x')" />
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.documento }}</h3>
+              <UFormField :label="p.formato.label" :help="p.formato.instrucao" :error="erro('formato', p.erros.formato)" :data-erro="!!erro('formato', 'x')" required>
+                <SelecaoComAjuda v-model="rascunho.format" :items="formatos" :placeholder="p.formato.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('formato', 'x')" />
+              </UFormField>
+              <UFormField :label="p.origem.label" :help="ajudaDaOrigem" :error="erro('origem', p.erros.origem)" :data-erro="!!erro('origem', 'x')" required>
+                <SelecaoComAjuda v-model="rascunho.source" :items="origens" :placeholder="p.origem.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :disabled="origens.length <= 1" :invalido="!!erro('origem', 'x')" />
               </UFormField>
 
               <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
@@ -359,28 +363,23 @@ const nomesDasSaidas = computed(() => {
 
             <USeparator />
 
-            <!-- 3. Arquivo gerado -->
+            <!-- 3. Arquivo gerado: nome e onde guardar -->
             <section class="space-y-4">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.arquivo }}</h3>
-              <div class="grid gap-4 sm:grid-cols-[180px_1fr]">
-                <UFormField :label="p.formato.label" :help="instrucaoDoFormato">
-                  <SelecaoComAjuda v-model="rascunho.format" :items="formatos" :placeholder="p.formato.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :disabled="formatos.length <= 1" />
-                </UFormField>
-                <UFormField :label="p.nome.label" :help="p.nome.instrucao" :error="erro('nome', p.erros.nome)" :data-erro="!!erro('nome', 'x')" required>
-                  <UInput
-                    v-model="rascunho.file_name"
-                    :placeholder="p.nome.placeholder"
-                    class="w-full"
-                    :ui="{ base: 'text-xs font-mono' }"
-                    @drop.prevent="soltar($event, 'nome')"
-                    @dragover.prevent
-                  >
-                    <template #trailing>
-                      <span v-if="rascunho.format" class="text-xs text-muted">.{{ rascunho.format }}</span>
-                    </template>
-                  </UInput>
-                </UFormField>
-              </div>
+              <UFormField :label="p.nome.label" :help="p.nome.instrucao" :error="erro('nome', p.erros.nome)" :data-erro="!!erro('nome', 'x')" required>
+                <UInput
+                  v-model="rascunho.file_name"
+                  :placeholder="p.nome.placeholder"
+                  class="w-full"
+                  :ui="{ base: 'text-xs font-mono' }"
+                  @drop.prevent="soltar($event, 'nome')"
+                  @dragover.prevent
+                >
+                  <template #trailing>
+                    <span v-if="rascunho.format" class="text-xs text-muted">.{{ rascunho.format }}</span>
+                  </template>
+                </UInput>
+              </UFormField>
               <p v-if="exemploDoNome" class="-mt-2 flex items-center gap-1.5 text-xs text-muted">
                 <UIcon name="i-lucide-file" class="size-3.5" />
                 {{ rascunho.source === 'item_list' ? p.nome.exemploDaTabela : p.nome.exemplo }} <span class="font-medium text-default">{{ exemploDoNome }}</span>
@@ -390,138 +389,147 @@ const nomesDasSaidas = computed(() => {
               </UFormField>
             </section>
 
+            <!-- 4. Juntar documentos (só em PDF; como no PR do nó de Assinatura: "Unir documentos em um PDF") -->
+            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+              <div v-if="ehPdf" class="space-y-7">
+                <USeparator />
+                <section class="space-y-3">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.juntar }}</h3>
+                  <USwitch v-model="rascunho.merge.enabled" :label="p.juntar.label" :description="ehPdf ? p.juntar.ajuda : p.juntar.soPdf" :disabled="!ehPdf" />
+                  <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                    <UFormField v-if="ehPdf && rascunho.merge.enabled" :label="p.juntar.fontes" class="pl-11">
+                      <UInput
+                        v-model="rascunho.merge.sources"
+                        icon="i-lucide-braces"
+                        :placeholder="p.juntar.fontesPlaceholder"
+                        class="w-full font-mono"
+                        :ui="{ base: 'text-xs' }"
+                        @drop.prevent="soltar($event, 'anexos')"
+                        @dragover.prevent
+                      >
+                        <template #trailing>
+                          <UBadge v-if="nomeDaVariavel(rascunho.merge.sources)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.merge.sources) }}</UBadge>
+                        </template>
+                      </UInput>
+                    </UFormField>
+                  </Transition>
+                </section>
+              </div>
+            </Transition>
+
             <USeparator />
 
-            <!-- 4. Juntar documentos (como no PR do nó de Assinatura: "Unir documentos em um PDF") -->
-            <section class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.juntar }}</h3>
-              <USwitch v-model="rascunho.merge.enabled" :label="p.juntar.label" :description="ehPdf ? p.juntar.ajuda : p.juntar.soPdf" :disabled="!ehPdf" />
-              <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-                <UFormField v-if="ehPdf && rascunho.merge.enabled" :label="p.juntar.fontes" class="pl-11">
-                  <UInput
-                    v-model="rascunho.merge.sources"
-                    icon="i-lucide-braces"
-                    :placeholder="p.juntar.fontesPlaceholder"
-                    class="w-full font-mono"
-                    :ui="{ base: 'text-xs' }"
-                    @drop.prevent="soltar($event, 'anexos')"
-                    @dragover.prevent
-                  >
-                    <template #trailing>
-                      <UBadge v-if="nomeDaVariavel(rascunho.merge.sources)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.merge.sources) }}</UBadge>
-                    </template>
-                  </UInput>
-                </UFormField>
-              </Transition>
-            </section>
-
-            <USeparator />
-
-            <!-- 5. Chancela (rótulos do PR do nó de Assinatura) -->
+            <!-- 5. Execução: automático ou manual; no manual, a revisão logo abaixo -->
             <section class="space-y-4">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.chancela }}</h3>
-              <USwitch v-model="rascunho.seal.enabled" :label="ch.inserir" :description="ehPdf ? ch.inserirAjuda : p.chancela.soPdf" :disabled="!ehPdf" />
-
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.execucao }}</h3>
+              <UFormField :label="p.modo.label" :help="p.modo.instrucao">
+                <SelecaoComAjuda v-model="rascunho.mode" :items="modos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+              </UFormField>
               <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-                <div v-if="ehPdf && rascunho.seal.enabled" class="space-y-4 pl-11">
-                  <UFormField :label="ch.tipo">
-                    <SelecaoComAjuda v-model="rascunho.seal.type" :items="tiposDeChancela" :rotulo-da-ajuda="p.ajudaDaOpcao" />
-                  </UFormField>
-
-                  <UAlert
-                    v-if="rascunho.seal.type === 'user' && rascunho.mode === 'automatic'"
-                    color="info"
-                    variant="subtle"
-                    icon="i-lucide-info"
-                    :description="p.chancela.avisoAutomatico"
-                  />
-                  <UAlert v-if="revisorSemChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="p.chancela.avisoSemChancela(revisorSemChancela)" />
-
-                  <div class="grid gap-4 sm:grid-cols-[1fr_120px]">
-                    <div class="space-y-4">
-                      <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
-                        <USelect v-model="rascunho.seal.position" :items="posicoes" class="w-full" />
-                      </UFormField>
-                      <UFormField :label="ch.tamanho">
-                        <USelect v-model="rascunho.seal.size_type" :items="tamanhos" class="w-full" />
-                      </UFormField>
-                      <div v-if="rascunho.seal.size_type === 'personalized'" class="grid grid-cols-2 gap-3">
-                        <UFormField :label="ch.largura" :help="ch.faixa">
-                          <UInputNumber v-model="rascunho.seal.width" :min="1" :max="80" class="w-full" />
-                        </UFormField>
-                        <UFormField :label="ch.altura" :help="ch.faixa">
-                          <UInputNumber v-model="rascunho.seal.height" :min="1" :max="80" class="w-full" />
-                        </UFormField>
-                      </div>
-                    </div>
-                    <!-- Prévia da posição: a página A4 com a caixa no canto escolhido (como no PR) -->
-                    <div :aria-label="ch.previa" role="img" class="relative mx-auto aspect-[210/297] w-[110px] self-start rounded-sm border border-default bg-white p-2.5 shadow-sm">
-                      <div v-for="n in 7" :key="n" class="mb-1.5 h-1 rounded-full bg-gray-200" :style="{ width: `${[60, 100, 92, 100, 80, 96, 50][n - 1]}%` }" />
-                      <div
-                        class="absolute size-6 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
-                        :class="[
-                          rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
-                          rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
-                        ]"
-                      />
-                    </div>
+                <div v-if="rascunho.mode === 'manual'" class="space-y-4 border-l-2 border-default pl-4">
+                  <h4 class="text-xs font-medium text-toned">{{ p.secoes.revisao }}</h4>
+              <UFormField :label="p.revisao.responsavel" :help="p.revisao.responsavelInstrucao" :error="erro('responsavel', p.erros.responsavel)" :data-erro="!!erro('responsavel', 'x')" required>
+                <USelect :model-value="rascunho.review.assignee ?? undefined" :items="responsaveis" @update:model-value="(v: number) => rascunho.review.assignee = v" :placeholder="p.revisao.responsavelPlaceholder" class="w-full" />
+              </UFormField>
+              <UFormField :label="p.revisao.instrucoes">
+                <UTextarea v-model="rascunho.review.instructions" :placeholder="p.revisao.instrucoesPlaceholder" :rows="2" autoresize class="w-full" />
+              </UFormField>
+              <div class="grid gap-4 sm:grid-cols-[minmax(0,200px)_1fr]">
+                <UFormField :label="p.revisao.prazo" :help="p.revisao.prazoInstrucao">
+                  <div class="flex gap-2">
+                    <UInputNumber v-model="rascunho.review.deadline_amount" :min="1" class="w-24" />
+                    <USelect v-model="rascunho.review.deadline_unit" :items="unidadesDoPrazo" class="flex-1" />
                   </div>
-
-                  <UFormField v-if="rascunho.seal.type === 'single'" :label="ch.imagem" :error="erro('imagem', p.erros.imagem)" :data-erro="!!erro('imagem', 'x')" required>
-                    <div v-if="rascunho.seal.image" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                      <span class="size-12 shrink-0"><Chancela nome="Jurídico Aurora" :url="rascunho.seal.image.url" /></span>
-                      <span class="min-w-0 flex-1 truncate text-sm text-default">{{ rascunho.seal.image.name }}</span>
-                      <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.imagem" @click="rascunho.seal.image = null" />
-                    </div>
-                    <UFileUpload
-                      v-else
-                      v-model="arquivoDaImagem"
-                      accept="image/png,image/jpeg"
-                      :label="ch.soltar"
-                      :description="ch.formatosDaImagem"
-                      icon="i-lucide-image-up"
-                      class="min-h-28 w-full"
-                    />
-                  </UFormField>
+                </UFormField>
+                <UFormField :label="p.revisao.quandoVencer">
+                  <SelecaoComAjuda v-model="rascunho.review.on_deadline" :items="opcoesDoVencimento" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                </UFormField>
+              </div>
+              <USwitch
+                v-model="rascunho.review.allow_edit"
+                :label="p.revisao.editar"
+                :description="!editarDisponivel ? p.revisao.editarSoTexto : chancelaLigada(rascunho) ? p.revisao.editarAjuda : p.revisao.editarAjudaSemChancela"
+                :disabled="!editarDisponivel"
+              />
+              <p class="flex items-center gap-2 rounded-md bg-elevated/60 px-3 py-2 text-xs text-toned">
+                <UIcon name="i-lucide-git-fork" class="size-3.5 shrink-0 text-primary" />
+                {{ p.revisao.saidas(quantasSaidas(rascunho)) }}
+              </p>
                 </div>
               </Transition>
             </section>
 
-            <!-- 6. Revisão -->
+            <!-- 6. Chancela (só em PDF; rótulos do PR do nó de Assinatura). Depois da execução: no manual, entra na aprovação -->
             <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-              <div v-if="rascunho.mode === 'manual'" class="space-y-7">
+              <div v-if="ehPdf" class="space-y-7">
                 <USeparator />
                 <section class="space-y-4">
-                  <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                    {{ p.secoes.revisao }}
-                  </h3>
-                  <UFormField :label="p.revisao.responsavel" :help="p.revisao.responsavelInstrucao" :error="erro('responsavel', p.erros.responsavel)" :data-erro="!!erro('responsavel', 'x')" required>
-                    <USelect :model-value="rascunho.review.assignee ?? undefined" :items="responsaveis" @update:model-value="(v: number) => rascunho.review.assignee = v" :placeholder="p.revisao.responsavelPlaceholder" class="w-full" />
-                  </UFormField>
-                  <UFormField :label="p.revisao.instrucoes">
-                    <UTextarea v-model="rascunho.review.instructions" :placeholder="p.revisao.instrucoesPlaceholder" :rows="2" autoresize class="w-full" />
-                  </UFormField>
-                  <div class="grid gap-4 sm:grid-cols-[minmax(0,200px)_1fr]">
-                    <UFormField :label="p.revisao.prazo" :help="p.revisao.prazoInstrucao">
-                      <div class="flex gap-2">
-                        <UInputNumber v-model="rascunho.review.deadline_amount" :min="1" class="w-24" />
-                        <USelect v-model="rascunho.review.deadline_unit" :items="unidadesDoPrazo" class="flex-1" />
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.chancela }}</h3>
+                  <USwitch v-model="rascunho.seal.enabled" :label="ch.inserir" :description="ehPdf ? ch.inserirAjuda : p.chancela.soPdf" :disabled="!ehPdf" />
+
+                  <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                    <div v-if="ehPdf && rascunho.seal.enabled" class="space-y-4 pl-11">
+                      <UFormField :label="ch.tipo">
+                        <SelecaoComAjuda v-model="rascunho.seal.type" :items="tiposDeChancela" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                      </UFormField>
+
+                      <UAlert
+                        v-if="rascunho.seal.type === 'user' && rascunho.mode === 'automatic'"
+                        color="info"
+                        variant="subtle"
+                        icon="i-lucide-info"
+                        :description="p.chancela.avisoAutomatico"
+                      />
+                      <UAlert v-if="revisorSemChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="p.chancela.avisoSemChancela(revisorSemChancela)" />
+
+                      <div class="grid gap-4 sm:grid-cols-[1fr_120px]">
+                        <div class="space-y-4">
+                          <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
+                            <USelect v-model="rascunho.seal.position" :items="posicoes" class="w-full" />
+                          </UFormField>
+                          <UFormField :label="ch.tamanho">
+                            <USelect v-model="rascunho.seal.size_type" :items="tamanhos" class="w-full" />
+                          </UFormField>
+                          <div v-if="rascunho.seal.size_type === 'personalized'" class="grid grid-cols-2 gap-3">
+                            <UFormField :label="ch.largura" :help="ch.faixa">
+                              <UInputNumber v-model="rascunho.seal.width" :min="1" :max="80" class="w-full" />
+                            </UFormField>
+                            <UFormField :label="ch.altura" :help="ch.faixa">
+                              <UInputNumber v-model="rascunho.seal.height" :min="1" :max="80" class="w-full" />
+                            </UFormField>
+                          </div>
+                        </div>
+                        <!-- Prévia da posição: a página A4 com a caixa no canto escolhido (como no PR) -->
+                        <div :aria-label="ch.previa" role="img" class="relative mx-auto aspect-[210/297] w-[110px] self-start rounded-sm border border-default bg-white p-2.5 shadow-sm">
+                          <div v-for="n in 7" :key="n" class="mb-1.5 h-1 rounded-full bg-gray-200" :style="{ width: `${[60, 100, 92, 100, 80, 96, 50][n - 1]}%` }" />
+                          <div
+                            class="absolute size-6 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
+                            :class="[
+                              rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
+                              rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
+                            ]"
+                          />
+                        </div>
                       </div>
-                    </UFormField>
-                    <UFormField :label="p.revisao.quandoVencer">
-                      <SelecaoComAjuda v-model="rascunho.review.on_deadline" :items="opcoesDoVencimento" :rotulo-da-ajuda="p.ajudaDaOpcao" />
-                    </UFormField>
-                  </div>
-                  <USwitch
-                    v-model="rascunho.review.allow_edit"
-                    :label="p.revisao.editar"
-                    :description="!editarDisponivel ? p.revisao.editarSoTexto : chancelaLigada(rascunho) ? p.revisao.editarAjuda : p.revisao.editarAjudaSemChancela"
-                    :disabled="!editarDisponivel"
-                  />
-                  <p class="flex items-center gap-2 rounded-md bg-elevated/60 px-3 py-2 text-xs text-toned">
-                    <UIcon name="i-lucide-git-fork" class="size-3.5 shrink-0 text-primary" />
-                    {{ p.revisao.saidas(quantasSaidas(rascunho)) }}
-                  </p>
+
+                      <UFormField v-if="rascunho.seal.type === 'single'" :label="ch.imagem" :error="erro('imagem', p.erros.imagem)" :data-erro="!!erro('imagem', 'x')" required>
+                        <div v-if="rascunho.seal.image" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
+                          <span class="size-12 shrink-0"><Chancela nome="Jurídico Aurora" :url="rascunho.seal.image.url" /></span>
+                          <span class="min-w-0 flex-1 truncate text-sm text-default">{{ rascunho.seal.image.name }}</span>
+                          <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.imagem" @click="rascunho.seal.image = null" />
+                        </div>
+                        <UFileUpload
+                          v-else
+                          v-model="arquivoDaImagem"
+                          accept="image/png,image/jpeg"
+                          :label="ch.soltar"
+                          :description="ch.formatosDaImagem"
+                          icon="i-lucide-image-up"
+                          class="min-h-28 w-full"
+                        />
+                      </UFormField>
+                    </div>
+                  </Transition>
                 </section>
               </div>
             </Transition>

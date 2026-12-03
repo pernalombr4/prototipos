@@ -216,3 +216,44 @@ o formato ser PDF. O card no canvas mostra quantos erros faltam corrigir.
   a tarefa ganha Aprovar; o nó novo abre em branco.
 - **Não muda:** o resto do modal, a casca, o quadro de Tarefas Rápidas e as decisões da rodada 1 (chancela dentro do
   nó, planilha nas 2 formas, Prazo esgotado desligado por padrão).
+
+## Rodada 3 · 2026-12-03 · os campos na ordem da configuração
+
+O pedido da redatora:
+
+> "pra mim faz sentido selecionar o tipo de arquivo que quero gerar antes de selecioar a origem, já que a origem é
+> filtrada prlo tipo de arquivo [...] a ordem de disposiçao dos campos deve ser justamente a ordem logica da
+> configuraçao pra leitura do usuario"
+
+### O formato vem primeiro
+
+Quem configura sabe o arquivo que quer: um PDF para chancelar, um DOCX para editar, um XLSX para trabalhar os números.
+O formato filtra o resto:
+
+| Formato | Origens | Modelos |
+|---|---|---|
+| PDF | Modelo da categoria, Arquivo de um campo ou variável | texto e planilha |
+| DOCX | Modelo da categoria (entra sozinho) | só texto |
+| XLSX | Modelo da categoria, Tabela de itens | só planilha |
+
+Sem formato, a origem fica desligada ("Escolha o formato primeiro."). Trocar o formato tira a origem e o modelo que
+não servem mais. Juntar e Chancela só aparecem com PDF, e a ajuda do formato avisa: "Chancela e união de documentos
+só existem em PDF."
+
+### A ordem do modal
+
+| # | Seção | Campos | Por que aqui |
+|---|---|---|---|
+| 1 | Geral | Nome do nó | identifica o nó |
+| 2 | Documento | Formato, Origem, Modelo (ou colunas, ou arquivo), Item com os dados | o formato filtra a origem, a origem abre os campos dela |
+| 3 | Arquivo gerado | Nome do arquivo, Guardar no campo | o nome usa a extensão do formato e as variáveis da origem |
+| 4 | Juntar documentos | Unir documentos em um PDF (só PDF) | o arquivo junta os anexos antes de qualquer revisão |
+| 5 | Execução | Modo de execução e, no Manual, a revisão logo abaixo | quem decide e quando; define as saídas do nó |
+| 6 | Chancela | Inserir chancela e as opções (só PDF) | no Manual, a chancela entra na aprovação; a chancela do usuário depende de quem revisa |
+| 7 | Testar com um item | prévia | confere tudo o que veio antes |
+
+A ordem segue a execução do nó: gera, junta, espera a revisão (no Manual) e chancela.
+
+**Diferença do nó de Assinatura:** lá o Modo de execução é o 1º campo, porque no Manual os outros campos viram
+opcionais e só preenchem a tarefa. No "Gerar documento", o modo não muda o que se configura no documento, então ele
+vem depois do documento.

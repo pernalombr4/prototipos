@@ -1,12 +1,13 @@
 /**
  * As regras do nó "Gerar documento" (PROPOSTA), num lugar só, para o modal, o card do canvas e a tarefa.
  *
- * - O formato é filtrado pela origem e pela família do modelo (padrão do Carbone, PESQUISA.md).
+ * - O formato vem primeiro e filtra a origem e o modelo (rodada 3): PDF sai de modelo de texto, de planilha ou de
+ *   arquivo; DOCX, de modelo de texto; XLSX, de modelo de planilha ou de tabela de itens.
  * - A chancela e o "Unir documentos" só valem em PDF (o carimbo e a junção são de PDF, como no fluxo antigo).
  * - Modo e chancela são 2 chaves independentes: automático ou manual, com ou sem chancela.
  * - O modo manual tem 2 saídas (Aprovado e Recusado), ou 3 quando o prazo vencido segue pela saída própria.
  */
-import type { ConfiguracaoDoDocumento, Formato, ItemDeContrato, TipoDePagina } from './mocks'
+import type { ConfiguracaoDoDocumento, Familia, Formato, ItemDeContrato, Origem, TipoDePagina } from './mocks'
 import { modelosDeContratos, pessoas } from './mocks'
 import type { Textos } from './textos'
 
@@ -14,13 +15,19 @@ export function modeloDe(c: ConfiguracaoDoDocumento) {
   return modelosDeContratos.find(m => m.id === c.template_id) ?? null
 }
 
-export function formatosPermitidos(c: ConfiguracaoDoDocumento): Formato[] {
-  if (!c.source) return []
-  if (c.source === 'item_list') return ['xlsx']
-  if (c.source === 'file') return ['pdf']
-  const m = modeloDe(c)
-  if (m?.familia === 'planilha') return ['pdf', 'xlsx']
-  return ['pdf', 'docx']
+/** As origens que cada formato aceita. */
+export function origensPermitidas(f: Formato | null): Origem[] {
+  if (f === 'pdf') return ['template', 'file']
+  if (f === 'docx') return ['template']
+  if (f === 'xlsx') return ['template', 'item_list']
+  return []
+}
+
+/** As famílias de modelo que cada formato aceita: PDF sai de qualquer modelo. */
+export function familiasPermitidas(f: Formato | null): Familia[] {
+  if (f === 'docx') return ['texto']
+  if (f === 'xlsx') return ['planilha']
+  return ['texto', 'planilha']
 }
 
 export function ehPdf(c: ConfiguracaoDoDocumento) {
@@ -57,11 +64,12 @@ export function revisor(c: ConfiguracaoDoDocumento) {
   return pessoas.find(p => p.id === c.review.assignee) ?? null
 }
 
-export type CampoComErro = 'origem' | 'modelo' | 'arquivo' | 'colunas' | 'nome' | 'imagem' | 'responsavel'
+export type CampoComErro = 'formato' | 'origem' | 'modelo' | 'arquivo' | 'colunas' | 'nome' | 'imagem' | 'responsavel'
 
 export function errosDe(c: ConfiguracaoDoDocumento): CampoComErro[] {
   const e: CampoComErro[] = []
-  if (!c.source) e.push('origem')
+  if (!c.format) e.push('formato')
+  else if (!c.source) e.push('origem')
   if (c.source === 'template' && !c.template_id) e.push('modelo')
   if (c.source === 'file' && !c.file_source.trim()) e.push('arquivo')
   if (c.source === 'item_list' && !c.item_list.columns.length) e.push('colunas')

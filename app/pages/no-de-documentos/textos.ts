@@ -108,6 +108,8 @@ const pt = {
       juntar: 'Juntar documentos',
       chancela: 'Chancela',
       revisao: 'Revisão',
+      documento: 'Documento',
+      execucao: 'Execução',
       testar: 'Testar com um item',
     },
     modo: {
@@ -122,6 +124,8 @@ const pt = {
       label: 'Origem',
       placeholder: 'Selecione de onde vem o documento',
       instrucao: 'O que o nó usa para montar o arquivo.',
+      semFormato: 'Escolha o formato primeiro.',
+      porFormato: { pdf: 'PDF sai de um modelo da categoria (texto ou planilha) ou de um arquivo que já existe.', docx: 'DOCX sai de um modelo de texto da categoria.', xlsx: 'XLSX sai de um modelo de planilha da categoria ou de uma tabela de itens.' },
       opcoes: {
         template: { label: 'Modelo de documento da categoria', ajuda: 'Preenche um Template de Documentos da categoria com os dados de um item.' },
         item_list: { label: 'Tabela de itens', ajuda: 'Monta uma planilha com 1 linha por item da categoria, sem modelo.' },
@@ -165,6 +169,7 @@ const pt = {
     formato: {
       label: 'Formato',
       placeholder: 'Selecione',
+      instrucao: 'Chancela e união de documentos só existem em PDF.',
       semOrigem: 'Escolha a origem primeiro.',
       opcoes: {
         pdf: { label: 'PDF', ajuda: 'Converte o documento para PDF. É o único formato que recebe chancela.' },
@@ -237,6 +242,7 @@ const pt = {
       semOrigem: 'Escolha a origem para gerar a prévia.',
     },
     erros: {
+      formato: 'Selecione o formato.',
       modelo: 'Selecione um modelo.',
       arquivo: 'Informe o arquivo.',
       origem: 'Selecione a origem.',
@@ -247,7 +253,7 @@ const pt = {
       resumo: (n: number) => n === 1 ? 'Corrija 1 campo para salvar.' : `Corrija ${n} campos para salvar.`,
     },
     resumo: {
-      vazio: 'Escolha a origem e o formato do documento.',
+      vazio: 'Escolha o formato e a origem do documento.',
       modelo: (modelo: string, formato: string) => `${modelo} em ${formato}.`,
       tabela: (n: number) => `Tabela de Contratos em XLSX, ${n} colunas.`,
       arquivo: 'Arquivo do item em PDF.',
@@ -415,6 +421,8 @@ const en: Textos = {
       juntar: 'Merge documents',
       chancela: 'Seal',
       revisao: 'Review',
+      documento: 'Document',
+      execucao: 'Execution',
       testar: 'Test with an item',
     },
     modo: {
@@ -429,6 +437,8 @@ const en: Textos = {
       label: 'Source',
       placeholder: 'Select where the document comes from',
       instrucao: 'What the node uses to build the file.',
+      semFormato: 'Choose the format first.',
+      porFormato: { pdf: 'PDF comes from a category template (text or spreadsheet) or from an existing file.', docx: 'DOCX comes from a category text template.', xlsx: 'XLSX comes from a category spreadsheet template or from an item table.' },
       opcoes: {
         template: { label: 'Category document template', ajuda: 'Fills a Document Template of the category with the data of an item.' },
         item_list: { label: 'Item table', ajuda: 'Builds a spreadsheet with 1 row per item of the category, without a template.' },
@@ -472,6 +482,7 @@ const en: Textos = {
     formato: {
       label: 'Format',
       placeholder: 'Select',
+      instrucao: 'Seal and document merging only exist in PDF.',
       semOrigem: 'Choose the source first.',
       opcoes: {
         pdf: { label: 'PDF', ajuda: 'Converts the document to PDF. It is the only format that receives a seal.' },
@@ -544,6 +555,7 @@ const en: Textos = {
       semOrigem: 'Choose the source to generate the preview.',
     },
     erros: {
+      formato: 'Select the format.',
       modelo: 'Select a template.',
       arquivo: 'Enter the file.',
       origem: 'Select the source.',
@@ -554,7 +566,7 @@ const en: Textos = {
       resumo: (n: number) => n === 1 ? 'Fix 1 field to save.' : `Fix ${n} fields to save.`,
     },
     resumo: {
-      vazio: 'Choose the source and the format of the document.',
+      vazio: 'Choose the format and the source of the document.',
       modelo: (modelo: string, formato: string) => `${modelo} in ${formato}.`,
       tabela: (n: number) => `Contracts table in XLSX, ${n} columns.`,
       arquivo: 'Item file in PDF.',
@@ -720,6 +732,8 @@ const es: Textos = {
       juntar: 'Unir documentos',
       chancela: 'Sello',
       revisao: 'Revisión',
+      documento: 'Documento',
+      execucao: 'Ejecución',
       testar: 'Probar con un ítem',
     },
     modo: {
@@ -734,6 +748,8 @@ const es: Textos = {
       label: 'Origen',
       placeholder: 'Seleccione de dónde viene el documento',
       instrucao: 'Lo que el nodo usa para armar el archivo.',
+      semFormato: 'Elija el formato primero.',
+      porFormato: { pdf: 'El PDF sale de una plantilla de la categoría (texto u hoja de cálculo) o de un archivo que ya existe.', docx: 'El DOCX sale de una plantilla de texto de la categoría.', xlsx: 'El XLSX sale de una plantilla de hoja de cálculo de la categoría o de una tabla de ítems.' },
       opcoes: {
         template: { label: 'Plantilla de documento de la categoría', ajuda: 'Completa una Plantilla de Documentos de la categoría con los datos de un ítem.' },
         item_list: { label: 'Tabla de ítems', ajuda: 'Arma una hoja de cálculo con 1 fila por ítem de la categoría, sin plantilla.' },
@@ -777,6 +793,7 @@ const es: Textos = {
     formato: {
       label: 'Formato',
       placeholder: 'Seleccione',
+      instrucao: 'El sello y la unión de documentos solo existen en PDF.',
       semOrigem: 'Elija el origen primero.',
       opcoes: {
         pdf: { label: 'PDF', ajuda: 'Convierte el documento a PDF. Es el único formato que recibe sello.' },
@@ -849,6 +866,7 @@ const es: Textos = {
       semOrigem: 'Elija el origen para generar la vista previa.',
     },
     erros: {
+      formato: 'Seleccione el formato.',
       modelo: 'Seleccione una plantilla.',
       arquivo: 'Indique el archivo.',
       origem: 'Seleccione el origen.',
@@ -859,7 +877,7 @@ const es: Textos = {
       resumo: (n: number) => n === 1 ? 'Corrija 1 campo para guardar.' : `Corrija ${n} campos para guardar.`,
     },
     resumo: {
-      vazio: 'Elija el origen y el formato del documento.',
+      vazio: 'Elija el formato y el origen del documento.',
       modelo: (modelo: string, formato: string) => `${modelo} en ${formato}.`,
       tabela: (n: number) => `Tabla de Contratos en XLSX, ${n} columnas.`,
       arquivo: 'Archivo del ítem en PDF.',
