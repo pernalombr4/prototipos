@@ -1,0 +1,300 @@
+/**
+ * O dado do protótipo "Gerar documento". Fictício, tipado pelo SDK quando o SDK tem o tipo, sem API.
+ *
+ * O que vem do produto (develop, 2026-12-03):
+ * - o membro guarda a chancela dele em `Member.custom_seal` (id do upload);
+ * - a tarefa do fluxo antigo guarda a chancela em `FlowTask.actions.pdf`
+ *   (`hasSeal`, `sealType`, `configSeal`, `sealPosition`);
+ * - o arquivo que passa de um nó para outro é um upload (`id`, `name`, `url`, `mime`);
+ * - os Templates de Documentos da categoria são DOCX com `{{data.<campo>}}`, IF e FOR.
+ *
+ * O nó `document` não existe no schema de nós (`WorkflowNode`): tudo em
+ * `ConfiguracaoDoDocumento` é PROPOSTA. Empresas, pessoas e números são inventados.
+ */
+import type { Member, UploadFile } from '@be-enlighten/enspace-sdk-schemas'
+
+export const workspace = { nome: 'Jurídico Aurora', slug: 'juridico-aurora' }
+export const fluxo = { id: 612, nome: 'Contratos: geração e chancela' }
+/** O "agora" do protótipo, fixo para a prévia dar sempre o mesmo resultado. */
+export const AGORA = new Date(2026, 11, 3, 14, 32)
+
+/* ------------------------------------------------------------------ *
+ * Categoria Contratos: campos e modelos                               *
+ * ------------------------------------------------------------------ */
+
+export type TipoDeCampo = 'text' | 'number' | 'money' | 'date' | 'member' | 'attachment' | 'list'
+
+export interface CampoDaCategoria {
+  slug: string
+  nome: string
+  tipo: TipoDeCampo
+  icone: string
+}
+
+export const camposDeContratos: CampoDaCategoria[] = [
+  { slug: 'numero_do_contrato', nome: 'Número do contrato', tipo: 'text', icone: 'i-lucide-hash' },
+  { slug: 'cliente', nome: 'Cliente', tipo: 'text', icone: 'i-lucide-building-2' },
+  { slug: 'cnpj', nome: 'CNPJ', tipo: 'text', icone: 'i-lucide-id-card' },
+  { slug: 'valor_mensal', nome: 'Valor mensal', tipo: 'money', icone: 'i-lucide-circle-dollar-sign' },
+  { slug: 'data_de_inicio', nome: 'Data de início', tipo: 'date', icone: 'i-lucide-calendar' },
+  { slug: 'vigencia_meses', nome: 'Vigência em meses', tipo: 'number', icone: 'i-lucide-calendar-range' },
+  { slug: 'status', nome: 'Status', tipo: 'list', icone: 'i-lucide-list' },
+  { slug: 'responsavel_juridico', nome: 'Responsável jurídico', tipo: 'member', icone: 'i-lucide-user' },
+  { slug: 'documentos_anexos', nome: 'Documentos anexos', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+  { slug: 'contrato_gerado', nome: 'Contrato gerado', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+  { slug: 'contrato_chancelado', nome: 'Contrato chancelado', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+]
+
+export const camposDeAnexo = camposDeContratos.filter(c => c.tipo === 'attachment')
+
+/** Família do modelo: decide os formatos de saída (padrão do Carbone, PESQUISA.md). */
+export type Familia = 'texto' | 'planilha'
+
+export interface ModeloDeDocumento {
+  id: number
+  nome: string
+  familia: Familia
+  /** Nome do arquivo no Template de Documentos, com variáveis. */
+  arquivo: string
+  /** As variáveis que o modelo usa. `resolve: false` = o campo não existe na categoria. */
+  variaveis: { chave: string, resolve: boolean }[]
+}
+
+export const modelosDeContratos: ModeloDeDocumento[] = [
+  {
+    id: 31,
+    nome: 'Contrato de prestação de serviços',
+    familia: 'texto',
+    arquivo: 'contrato-prestacao-servicos.docx',
+    variaveis: [
+      { chave: 'data.numero_do_contrato', resolve: true },
+      { chave: 'data.cliente', resolve: true },
+      { chave: 'data.cnpj', resolve: true },
+      { chave: 'data.valor_mensal', resolve: true },
+      { chave: 'data.data_de_inicio', resolve: true },
+      { chave: 'data.vigencia_meses', resolve: true },
+      { chave: 'data.clausula_de_reajuste', resolve: false },
+    ],
+  },
+  {
+    id: 32,
+    nome: 'Aditivo contratual',
+    familia: 'texto',
+    arquivo: 'aditivo-contratual.docx',
+    variaveis: [
+      { chave: 'data.numero_do_contrato', resolve: true },
+      { chave: 'data.cliente', resolve: true },
+      { chave: 'data.valor_mensal', resolve: true },
+    ],
+  },
+  {
+    id: 33,
+    nome: 'Planilha de medição mensal',
+    familia: 'planilha',
+    arquivo: 'medicao-mensal.xlsx',
+    variaveis: [
+      { chave: 'data.numero_do_contrato', resolve: true },
+      { chave: 'data.cliente', resolve: true },
+      { chave: 'data.valor_mensal', resolve: true },
+    ],
+  },
+]
+
+/* ------------------------------------------------------------------ *
+ * Itens e membros                                                     *
+ * ------------------------------------------------------------------ */
+
+export interface ItemDeContrato {
+  reference: string
+  numero_do_contrato: string
+  cliente: string
+  cnpj: string
+  valor_mensal: number
+  data_de_inicio: string
+  vigencia_meses: number
+  status: string
+}
+
+export const itens: ItemDeContrato[] = [
+  { reference: 'CT-0142', numero_do_contrato: 'CT-0142', cliente: 'Aurora Logística', cnpj: '12.345.678/0001-90', valor_mensal: 18500, data_de_inicio: '2027-01-02', vigencia_meses: 24, status: 'Em elaboração' },
+  { reference: 'CT-0143', numero_do_contrato: 'CT-0143', cliente: 'Vale Verde Alimentos', cnpj: '98.765.432/0001-10', valor_mensal: 7200, data_de_inicio: '2027-01-15', vigencia_meses: 12, status: 'Ativo' },
+  { reference: 'CT-0144', numero_do_contrato: 'CT-0144', cliente: 'Ponte Alta Engenharia', cnpj: '45.678.901/0001-23', valor_mensal: 31000, data_de_inicio: '2027-02-01', vigencia_meses: 36, status: 'Ativo' },
+  { reference: 'CT-0138', numero_do_contrato: 'CT-0138', cliente: 'Serra Azul Transportes', cnpj: '23.456.789/0001-01', valor_mensal: 12400, data_de_inicio: '2026-09-01', vigencia_meses: 24, status: 'Ativo' },
+  { reference: 'CT-0139', numero_do_contrato: 'CT-0139', cliente: 'Lumen Clínicas', cnpj: '34.567.890/0001-12', valor_mensal: 9800, data_de_inicio: '2026-10-01', vigencia_meses: 12, status: 'Ativo' },
+  { reference: 'CT-0140', numero_do_contrato: 'CT-0140', cliente: 'Cais Norte Portos', cnpj: '56.789.012/0001-34', valor_mensal: 44500, data_de_inicio: '2026-11-03', vigencia_meses: 48, status: 'Ativo' },
+]
+
+/** O membro, com a chancela da Gestão de Membros. `custom_seal` nulo = sem chancela cadastrada. */
+export type Pessoa = Pick<Member, 'id' | 'custom_seal'> & { nome: string, iniciais: string }
+
+export const pessoas: Pessoa[] = [
+  { id: 7, nome: 'Rafaela Montes', iniciais: 'RM', custom_seal: 901 },
+  { id: 9, nome: 'Otávio Prado', iniciais: 'OP', custom_seal: null },
+  { id: 12, nome: 'Camila Duarte', iniciais: 'CD', custom_seal: 905 },
+]
+
+/** O arquivo que o nó entrega ao próximo: um upload, como no nó de Assinatura. */
+export type ArquivoGerado = Pick<UploadFile, 'id' | 'name' | 'url' | 'mime' | 'size'>
+
+/* ------------------------------------------------------------------ *
+ * PROPOSTA: o que o nó `document` guarda                              *
+ * ------------------------------------------------------------------ */
+
+export type Modo = 'automatic' | 'review'
+export type Origem = 'template' | 'item_list' | 'file'
+export type Formato = 'pdf' | 'docx' | 'xlsx'
+/** Os mesmos valores do módulo novo de assinatura (PR do nó Assinatura). */
+export type TipoDeChancela = 'single' | 'user'
+export type Posicao = 'bottom_left' | 'bottom_right' | 'top_left' | 'top_right'
+/** As páginas que a prévia desenha. */
+export type TipoDePagina = 'contrato-1' | 'contrato-2' | 'anexo' | 'medicao' | 'tabela'
+export type QuandoVencer = 'keep_open' | 'timeout_output' | 'reject'
+
+export interface Chancela {
+  enabled: boolean
+  type: TipoDeChancela
+  position: Posicao
+  size_type: 'automatic' | 'personalized'
+  width: number
+  height: number
+  /** A imagem da Chancela única: upload PNG ou JPEG até 5 MB. */
+  image: { name: string, url: string | null } | null
+}
+
+export interface ConfiguracaoDoDocumento {
+  label: string
+  mode: Modo
+  source: Origem
+  /** Origem "modelo": o Template de Documentos e o item que dá os dados. */
+  template_id: number | null
+  item_source: string
+  /** Origem "tabela de itens": a categoria, o filtro e as colunas. 1 linha por item. */
+  item_list: { category: string, filter: string, columns: string[], sort: string }
+  /** Origem "arquivo": a variável ou o campo com o arquivo que já existe. */
+  file_source: string
+  format: Formato
+  /** Nome sem extensão; a extensão entra sozinha pelo formato. */
+  file_name: string
+  /** Campo de anexo do item; nulo = só a variável de saída. */
+  save_to_field: string | null
+  merge: { enabled: boolean, sources: string }
+  seal: Chancela
+  review: {
+    assignee: number | null
+    instructions: string
+    deadline_amount: number
+    deadline_unit: 'hour' | 'day'
+    on_deadline: QuandoVencer
+    allow_edit: boolean
+  }
+}
+
+export const VARIAVEL_DO_ITEM = '{{nodes.trig.item}}'
+export const VARIAVEL_DOS_ANEXOS = '{{nodes.trig.documentos_anexos}}'
+
+export function chancelaNova(): Chancela {
+  return { enabled: false, type: 'user', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, image: null }
+}
+
+export function configuracaoNova(): ConfiguracaoDoDocumento {
+  return {
+    label: 'Gerar documento',
+    mode: 'automatic',
+    source: 'template',
+    template_id: null,
+    item_source: VARIAVEL_DO_ITEM,
+    item_list: { category: 'contratos', filter: '', columns: [], sort: 'numero_do_contrato' },
+    file_source: '',
+    format: 'pdf',
+    file_name: '',
+    save_to_field: null,
+    merge: { enabled: false, sources: '' },
+    seal: chancelaNova(),
+    review: { assignee: null, instructions: '', deadline_amount: 2, deadline_unit: 'day', on_deadline: 'keep_open', allow_edit: false },
+  }
+}
+
+/** O caso da demanda: o contrato nasce do modelo, o jurídico revisa e chancela. */
+export function configuracaoDoContrato(): ConfiguracaoDoDocumento {
+  return {
+    ...configuracaoNova(),
+    label: 'Gerar e chancelar o contrato',
+    mode: 'review',
+    template_id: 31,
+    file_name: 'Contrato {{nodes.trig.numero_do_contrato}} {{nodes.trig.cliente}}',
+    save_to_field: 'contrato_chancelado',
+    merge: { enabled: true, sources: VARIAVEL_DOS_ANEXOS },
+    seal: { ...chancelaNova(), enabled: true, type: 'user' },
+    review: {
+      assignee: 7,
+      instructions: 'Confira valor, vigência e CNPJ antes de chancelar.',
+      deadline_amount: 2,
+      deadline_unit: 'day',
+      on_deadline: 'timeout_output',
+      allow_edit: true,
+    },
+  }
+}
+
+/** Automático com Chancela única: sai do modelo já carimbado, sem pessoa no meio. */
+export function configuracaoAutomatica(): ConfiguracaoDoDocumento {
+  return {
+    ...configuracaoNova(),
+    label: 'Gerar o contrato',
+    template_id: 31,
+    file_name: 'Contrato {{nodes.trig.numero_do_contrato}}',
+    save_to_field: 'contrato_gerado',
+    seal: { ...chancelaNova(), enabled: true, type: 'single', position: 'bottom_left', image: { name: 'chancela-juridico-aurora.png', url: null } },
+  }
+}
+
+/** Planilha sem modelo: 1 linha por contrato ativo. */
+export function configuracaoDaPlanilha(): ConfiguracaoDoDocumento {
+  return {
+    ...configuracaoNova(),
+    label: 'Planilha de contratos',
+    source: 'item_list',
+    format: 'xlsx',
+    file_name: 'Contratos ativos {{nodes.trig.data_de_execucao}}',
+    item_list: { category: 'contratos', filter: 'status_ativo', columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' },
+    save_to_field: null,
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * O painel Variáveis de Entrada: o gatilho "item criado em Contratos" *
+ * ------------------------------------------------------------------ */
+
+export interface Variavel { chave: string, nome: string, icone: string, tipo: string }
+
+export const variaveisDoGatilho: Variavel[] = [
+  { chave: VARIAVEL_DO_ITEM, nome: 'Item', icone: 'i-lucide-box', tipo: 'Item' },
+  ...camposDeContratos.map(c => ({
+    chave: `{{nodes.trig.${c.slug}}}`,
+    nome: c.nome,
+    icone: c.icone,
+    tipo: c.tipo === 'attachment' ? 'File' : c.tipo === 'date' ? 'Date' : 'String',
+  })),
+  { chave: '{{nodes.trig.data_de_execucao}}', nome: 'Data da execução', icone: 'i-lucide-clock', tipo: 'Date' },
+]
+
+/** Uma variável do painel ou de um campo, para mostrar como etiqueta. */
+export function nomeDaVariavel(chave: string): string | null {
+  return variaveisDoGatilho.find(v => v.chave === chave.trim())?.nome ?? null
+}
+
+export function preencherNome(modelo: string, item: ItemDeContrato): string {
+  return modelo.replace(/\{\{\s*nodes\.trig\.([a-z_]+)\s*\}\}/g, (_, slug: string) => {
+    if (slug === 'data_de_execucao') return '2026-12-03'
+    return String((item as unknown as Record<string, unknown>)[slug] ?? '')
+  }).replace(/\s+/g, ' ').trim()
+}
+
+export function moeda(v: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL' }).format(v)
+}
+
+export function data(iso: string, locale: string) {
+  const [a, m, d] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'short' }).format(new Date(a!, m! - 1, d!))
+}

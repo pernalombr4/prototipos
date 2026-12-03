@@ -1,0 +1,682 @@
+<script setup lang="ts">
+/**
+ * O modal de configuração do nó "Gerar documento". PROPOSTA inteira.
+ *
+ * A moldura é a do develop (cabeçalho, rodapé com "Modificado", Cancelar e Salvar e fechar, e as faixas ENTRADA e
+ * SAÍDA dos lados). O corpo tem as seções, na ordem em que a pessoa decide:
+ *  1. Geral: nome e Modo (Automático ou Com revisão e chancela);
+ *  2. De onde vem o documento: Modelo da categoria, Tabela de itens ou Arquivo de um campo ou variável;
+ *  3. Arquivo gerado: formato filtrado pela origem, nome com variáveis e campo onde guardar;
+ *  4. Juntar documentos (só PDF);
+ *  5. Chancela (só PDF): a seção do PR do nó de Assinatura, com o tipo em dropdown em vez de cartões;
+ *  6. Revisão (só no modo com revisão): quem revisa, instruções, prazo e o que fazer quando vence;
+ *  7. Testar com um item: a prévia com a marca TESTE.
+ */
+import type { ConfiguracaoDoDocumento, Formato, Variavel } from './mocks'
+import { camposDeAnexo, camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
+import type { Textos } from './textos'
+import { chancelaLigada, errosDe, formatosPermitidos, modeloDe, paginasDe, quantasSaidas, tamanhoDaChancela } from './documento'
+import SelecaoComAjuda from './_SelecaoComAjuda.vue'
+import PaginaDoDocumento from './_PaginaDoDocumento.vue'
+import Chancela from './_Chancela.vue'
+import PreviaDePlanilha from './_PreviaDePlanilha.vue'
+
+const props = defineProps<{
+  t: Textos
+  variaveis: Variavel[]
+  /** A categoria não tem nenhum Template de Documentos (estado do andaime). */
+  semModelo?: boolean
+  validarAoAbrir?: boolean
+}>()
+
+const aberto = defineModel<boolean>('open', { required: true })
+const config = defineModel<ConfiguracaoDoDocumento>('config', { required: true })
+const emit = defineEmits<{ salvo: [] }>()
+
+const toast = useToast()
+const p = computed(() => props.t.proposta)
+const ch = computed(() => props.t.chancela)
+
+/* ---------- rascunho ---------- */
+
+function copiar(c: ConfiguracaoDoDocumento): ConfiguracaoDoDocumento {
+  return JSON.parse(JSON.stringify(toRaw(c)))
+}
+const rascunho = ref<ConfiguracaoDoDocumento>(copiar(config.value))
+const tentouSalvar = ref(false)
+const salvando = ref(false)
+/** A prévia do teste; declarada antes do watch imediato, que a fecha ao abrir o nó. */
+const previa = ref(false)
+
+watch(aberto, (v) => {
+  if (!v) return
+  rascunho.value = copiar(config.value)
+  tentouSalvar.value = !!props.validarAoAbrir
+  previa.value = false
+}, { immediate: true })
+
+const modificado = computed(() => JSON.stringify(rascunho.value) !== JSON.stringify(config.value))
+const erros = computed(() => tentouSalvar.value ? errosDe(rascunho.value) : [])
+const erro = (campo: string, texto: string) => erros.value.includes(campo as never) ? texto : undefined
+
+function salvar() {
+  tentouSalvar.value = true
+  if (errosDe(rascunho.value).length) {
+    nextTick(() => document.querySelector('[data-erro="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    return
+  }
+  salvando.value = true
+  setTimeout(() => {
+    config.value = copiar(rascunho.value)
+    salvando.value = false
+    aberto.value = false
+    emit('salvo')
+    toast.add({ title: p.value.salvo, icon: 'i-lucide-circle-check', color: 'success' })
+  }, 450)
+}
+
+/* ---------- opções ---------- */
+
+const modos = computed(() => (['automatic', 'review'] as const).map(v => ({ value: v, label: p.value.modo.opcoes[v].label, ajuda: p.value.modo.opcoes[v].ajuda })))
+const origens = computed(() => (['template', 'item_list', 'file'] as const).map(v => ({ value: v, label: p.value.origem.opcoes[v].label, ajuda: p.value.origem.opcoes[v].ajuda })))
+const modelos = computed(() => props.semModelo
+  ? []
+  : modelosDeContratos.map(m => ({ value: m.id, label: `${m.nome} (${p.value.modelo.familias[m.familia]})` })))
+
+const formatos = computed(() => formatosPermitidos(rascunho.value)
+  .map(f => ({ value: f, label: p.value.formato.opcoes[f].label, ajuda: p.value.formato.opcoes[f].ajuda })))
+
+/** Trocou a origem ou o modelo e o formato não cabe mais: vai o 1º permitido. */
+watch(() => [rascunho.value.source, rascunho.value.template_id], () => {
+  const ok = formatosPermitidos(rascunho.value)
+  if (!ok.includes(rascunho.value.format)) rascunho.value.format = ok[0] as Formato
+})
+
+const instrucaoDoFormato = computed(() => {
+  const c = rascunho.value
+  if (c.source === 'item_list') return p.value.formato.instrucoes.item_list
+  if (c.source === 'file') return p.value.formato.instrucoes.file
+  return p.value.formato.instrucoes[modeloDe(c)?.familia ?? 'texto']
+})
+
+const camposParaGuardar = computed(() => [
+  { value: '__nenhum', label: p.value.guardar.nenhum },
+  ...camposDeAnexo.map(c => ({ value: c.slug, label: c.nome })),
+])
+const guardarEm = computed({
+  get: () => rascunho.value.save_to_field ?? '__nenhum',
+  set: (v: string) => { rascunho.value.save_to_field = v === '__nenhum' ? null : v },
+})
+
+const colunas = computed(() => camposDeContratos.filter(c => c.tipo !== 'attachment').map(c => ({ value: c.slug, label: c.nome })))
+const filtros = computed(() => Object.entries(p.value.tabela.filtros).map(([value, label]) => ({ value, label })))
+
+const tiposDeChancela = computed(() => [
+  { value: 'single', label: ch.value.tipos.single.label, ajuda: ch.value.tipos.single.ajuda },
+  { value: 'user', label: ch.value.tipos.user.label, ajuda: rascunho.value.mode === 'review' ? ch.value.tipos.user.ajudaRevisao : ch.value.tipos.user.ajudaAutomatico },
+])
+const posicoes = computed(() => (['bottom_left', 'bottom_right', 'top_left', 'top_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
+const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
+
+const responsaveis = computed(() => pessoas.map(pe => ({
+  value: pe.id,
+  label: pe.custom_seal ? pe.nome : `${pe.nome} (${p.value.revisao.semChancela})`,
+})))
+const unidadesDoPrazo = computed(() => (['hour', 'day'] as const).map(v => ({ value: v, label: p.value.revisao.unidades[v] })))
+const opcoesDoVencimento = computed(() => (['keep_open', 'timeout_output', 'reject'] as const)
+  .map(v => ({ value: v, label: p.value.revisao.opcoesVencer[v].label, ajuda: p.value.revisao.opcoesVencer[v].ajuda })))
+
+/* ---------- o que aparece ---------- */
+
+const modelo = computed(() => modeloDe(rascunho.value))
+const variaveisQueFaltam = computed(() => modelo.value?.variaveis.filter(v => !v.resolve) ?? [])
+const ehPdf = computed(() => rascunho.value.format === 'pdf')
+const editarDisponivel = computed(() => rascunho.value.source === 'file' || (rascunho.value.source === 'template' && modelo.value?.familia === 'texto'))
+const revisorSemChancela = computed(() => {
+  const c = rascunho.value
+  if (c.mode !== 'review' || !chancelaLigada(c) || c.seal.type !== 'user') return null
+  const pe = pessoas.find(x => x.id === c.review.assignee)
+  return pe && !pe.custom_seal ? pe.nome : null
+})
+const exemploDoNome = computed(() => rascunho.value.file_name.trim()
+  ? `${preencherNome(rascunho.value.file_name, itens[0]!)}.${rascunho.value.format}`
+  : '')
+
+/* ---------- imagem da Chancela única ---------- */
+
+const arquivoDaImagem = ref<File | null>(null)
+watch(arquivoDaImagem, (f) => {
+  if (!f) return
+  rascunho.value.seal.image = { name: f.name, url: URL.createObjectURL(f) }
+  arquivoDaImagem.value = null
+})
+
+/* ---------- arrastar variável ---------- */
+
+const painel = ref<'nenhum' | 'entrada' | 'saida'>('nenhum')
+const filtro = ref('')
+const variaveisFiltradas = computed(() => {
+  const f = filtro.value.trim().toLowerCase()
+  return props.variaveis.filter(v => !f || v.nome.toLowerCase().includes(f) || v.chave.includes(f))
+})
+
+function arrastar(e: DragEvent, v: Variavel) {
+  e.dataTransfer?.setData('application/json', JSON.stringify({ key: v.chave, label: v.nome, meta: { dataType: v.tipo } }))
+  e.dataTransfer?.setData('text/plain', v.chave)
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy'
+}
+
+/** Soltar no campo: troca o valor (item, arquivo, anexos) ou junta ao texto (nome do arquivo). */
+function soltar(e: DragEvent, alvo: 'item' | 'arquivo' | 'anexos' | 'nome') {
+  const chave = e.dataTransfer?.getData('text/plain') ?? ''
+  if (!chave) return
+  const c = rascunho.value
+  if (alvo === 'item') c.item_source = chave
+  if (alvo === 'arquivo') c.file_source = chave
+  if (alvo === 'anexos') c.merge.sources = chave
+  if (alvo === 'nome') c.file_name = `${c.file_name.trim()} ${chave}`.trim()
+}
+
+/* ---------- testar com um item ---------- */
+
+const itemDeTeste = ref('CT-0142')
+const itensDeTeste = computed(() => itens.map(i => ({ value: i.reference, label: `${i.reference} · ${i.cliente}` })))
+const gerando = ref(false)
+function gerarPrevia() {
+  gerando.value = true
+  setTimeout(() => {
+    gerando.value = false
+    previa.value = true
+  }, 700)
+}
+const paginasDaPrevia = computed(() => paginasDe(rascunho.value))
+const itemDaPrevia = computed(() => itens.find(i => i.reference === itemDeTeste.value)!)
+const chancelaDaPrevia = computed(() => {
+  const c = rascunho.value
+  if (!chancelaLigada(c)) return null
+  const tam = tamanhoDaChancela(c)
+  const nome = c.seal.type === 'single' ? 'Jurídico Aurora' : (pessoas.find(x => x.id === c.review.assignee)?.nome ?? 'Rafaela Montes')
+  return { posicao: c.seal.position, ...tam, nome, url: c.seal.type === 'single' ? c.seal.image?.url : null }
+})
+
+/* ---------- saídas ---------- */
+
+const variaveisDeSaida = computed(() => {
+  const s = p.value.saidas
+  const lista = [
+    { chave: 'file', nome: s.arquivo, tipo: 'File', grupo: s.todas },
+    { chave: 'file_name', nome: s.nome, tipo: 'String', grupo: s.todas },
+    { chave: 'format', nome: s.formato, tipo: 'String', grupo: s.todas },
+  ]
+  if (rascunho.value.mode === 'review') {
+    lista.push(
+      { chave: 'decision', nome: s.decisao, tipo: 'String', grupo: s.soRevisao },
+      { chave: 'rejection_reason', nome: s.motivo, tipo: 'String', grupo: s.soRevisao },
+      { chave: 'reviewed_by', nome: s.revisadoPor, tipo: 'Member', grupo: s.soRevisao },
+      { chave: 'sealed_at', nome: s.chanceladoEm, tipo: 'Date', grupo: s.soRevisao },
+    )
+  }
+  return lista
+})
+const nomesDasSaidas = computed(() => {
+  const n = props.t.nos.saidas
+  const q = quantasSaidas(rascunho.value)
+  if (q === 1) return []
+  return q === 3 ? [n.chancelado, n.recusado, n.prazo] : [n.chancelado, n.recusado]
+})
+</script>
+
+<template>
+  <UModal
+    v-model:open="aberto"
+    :dismissible="!modificado"
+    :ui="{ content: 'max-w-none w-auto bg-transparent shadow-none ring-0 divide-y-0 overflow-visible' }"
+  >
+    <template #content>
+      <div class="flex items-center">
+        <div class="relative z-10 flex max-h-[min(90dvh,860px)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-default bg-default shadow-xl sm:w-[680px]">
+          <!-- Cabeçalho (moldura do develop) -->
+          <div class="flex items-center gap-2 border-b border-default px-5 py-4">
+            <UIcon name="i-lucide-file-text" class="size-4 text-muted" />
+            <h2 class="flex-1 text-base font-semibold text-highlighted">{{ t.paleta.noProposto.titulo }}</h2>
+            <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="sm" :aria-label="t.modal.fechar" @click="aberto = false" />
+          </div>
+
+          <!-- Corpo -->
+          <div class="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-5">
+            <!-- 1. Geral -->
+            <section class="space-y-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.geral }}</h3>
+              <UFormField :label="t.modal.nomeDoNo">
+                <template #hint>
+                  <UTooltip :text="t.modal.ajudaNome"><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></UTooltip>
+                </template>
+                <UInput v-model="rascunho.label" class="w-full" />
+              </UFormField>
+              <UFormField :label="p.modo.label" :help="p.modo.instrucao">
+                <SelecaoComAjuda v-model="rascunho.mode" :items="modos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+              </UFormField>
+            </section>
+
+            <USeparator />
+
+            <!-- 2. De onde vem o documento -->
+            <section class="space-y-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.origem }}</h3>
+              <UFormField :label="p.origem.label" :help="p.origem.instrucao">
+                <SelecaoComAjuda v-model="rascunho.source" :items="origens" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+              </UFormField>
+
+              <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+                <!-- Modelo da categoria -->
+                <div v-if="rascunho.source === 'template'" key="modelo" class="space-y-4">
+                  <div v-if="semModelo" class="rounded-lg border border-dashed border-default p-4 text-center">
+                    <UIcon name="i-lucide-file-x" class="mx-auto size-6 text-muted" />
+                    <p class="mt-2 text-sm font-medium text-highlighted">{{ p.modelo.semModelo }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ p.modelo.semModeloDescricao }}</p>
+                    <UButton class="mt-3" :label="p.modelo.criarModelo" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" />
+                    <p v-if="erro('modelo', 'x')" class="mt-2 text-xs text-error" data-erro="true">{{ p.erros.modelo }}</p>
+                  </div>
+                  <UFormField v-else :label="p.modelo.label" :help="p.modelo.instrucao" :error="erro('modelo', p.erros.modelo)" :data-erro="!!erro('modelo', 'x')" required>
+                    <div class="flex gap-2">
+                      <SelecaoComAjuda v-model="rascunho.template_id" :items="modelos" :placeholder="p.modelo.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('modelo', 'x')" />
+                      <UTooltip :text="p.modelo.abrir">
+                        <UButton icon="i-lucide-external-link" color="neutral" variant="outline" :disabled="!modelo" :aria-label="p.modelo.abrir" />
+                      </UTooltip>
+                    </div>
+                  </UFormField>
+
+                  <!-- Variáveis do modelo: o que resolve e o que não existe na categoria -->
+                  <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                    <div v-if="modelo" class="rounded-lg border border-default bg-elevated/40 p-3">
+                      <p class="mb-2 flex items-center gap-2 text-xs font-medium text-toned">
+                        <UIcon name="i-lucide-braces" class="size-3.5" />
+                        {{ p.modelo.variaveis }}
+                        <span class="ml-auto font-normal text-muted">{{ p.modelo.encontradas(modelo.variaveis.length - variaveisQueFaltam.length, modelo.variaveis.length) }}</span>
+                      </p>
+                      <div class="flex flex-wrap gap-1.5">
+                        <template v-for="v in modelo.variaveis" :key="v.chave">
+                          <UBadge v-if="v.resolve" color="neutral" variant="subtle" size="sm" class="font-mono" icon="i-lucide-check">{{ v.chave }}</UBadge>
+                          <UTooltip v-else :text="p.modelo.naoExiste" :ui="{ content: 'h-auto max-w-64 py-1.5', text: 'whitespace-normal' }">
+                            <UBadge color="warning" variant="subtle" size="sm" class="font-mono" icon="i-lucide-triangle-alert">{{ v.chave }}</UBadge>
+                          </UTooltip>
+                        </template>
+                      </div>
+                      <p v-if="variaveisQueFaltam.length" class="mt-2 text-xs text-warning">{{ p.modelo.avisoNaoExiste(variaveisQueFaltam.length) }}</p>
+                    </div>
+                  </Transition>
+
+                  <UFormField :label="p.item.label" :help="p.item.instrucao">
+                    <UInput v-model="rascunho.item_source" icon="i-lucide-braces" class="w-full font-mono" :ui="{ base: 'text-xs' }" @drop.prevent="soltar($event, 'item')" @dragover.prevent>
+                      <template #trailing>
+                        <UBadge v-if="nomeDaVariavel(rascunho.item_source)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.item_source) }} {{ t.modal.gatilho }}</UBadge>
+                      </template>
+                    </UInput>
+                  </UFormField>
+                </div>
+
+                <!-- Tabela de itens -->
+                <div v-else-if="rascunho.source === 'item_list'" key="tabela" class="space-y-4">
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <UFormField :label="p.tabela.categoria">
+                      <USelect :model-value="'contratos'" :items="[{ value: 'contratos', label: t.categoria }]" class="w-full" />
+                    </UFormField>
+                    <UFormField :label="p.tabela.itens">
+                      <USelect v-model="rascunho.item_list.filter" :items="filtros" class="w-full" :placeholder="p.tabela.filtros.todos" />
+                    </UFormField>
+                  </div>
+                  <UFormField :label="p.tabela.colunas" :help="p.tabela.colunasInstrucao" :error="erro('colunas', p.erros.colunas)" :data-erro="!!erro('colunas', 'x')" required>
+                    <USelectMenu v-model="rascunho.item_list.columns" :items="colunas" value-key="value" multiple :placeholder="p.tabela.colunasPlaceholder" class="w-full" />
+                  </UFormField>
+                  <UFormField :label="p.tabela.ordenar">
+                    <USelect v-model="rascunho.item_list.sort" :items="colunas" class="w-full" />
+                  </UFormField>
+                </div>
+
+                <!-- Arquivo que já existe -->
+                <div v-else key="arquivo">
+                  <UFormField :label="p.arquivoDeOrigem.label" :help="p.arquivoDeOrigem.instrucao" :error="erro('arquivo', p.erros.arquivo)" :data-erro="!!erro('arquivo', 'x')" required>
+                    <UInput
+                      v-model="rascunho.file_source"
+                      icon="i-lucide-braces"
+                      :placeholder="p.arquivoDeOrigem.placeholder"
+                      class="w-full font-mono"
+                      :ui="{ base: 'text-xs' }"
+                      @drop.prevent="soltar($event, 'arquivo')"
+                      @dragover.prevent
+                    >
+                      <template #trailing>
+                        <UBadge v-if="nomeDaVariavel(rascunho.file_source)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.file_source) }}</UBadge>
+                      </template>
+                    </UInput>
+                  </UFormField>
+                </div>
+              </Transition>
+            </section>
+
+            <USeparator />
+
+            <!-- 3. Arquivo gerado -->
+            <section class="space-y-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.arquivo }}</h3>
+              <div class="grid gap-4 sm:grid-cols-[180px_1fr]">
+                <UFormField :label="p.formato.label" :help="instrucaoDoFormato">
+                  <SelecaoComAjuda v-model="rascunho.format" :items="formatos" :rotulo-da-ajuda="p.ajudaDaOpcao" :disabled="formatos.length === 1" />
+                </UFormField>
+                <UFormField :label="p.nome.label" :help="p.nome.instrucao" :error="erro('nome', p.erros.nome)" :data-erro="!!erro('nome', 'x')" required>
+                  <UInput
+                    v-model="rascunho.file_name"
+                    :placeholder="p.nome.placeholder"
+                    class="w-full"
+                    :ui="{ base: 'text-xs font-mono' }"
+                    @drop.prevent="soltar($event, 'nome')"
+                    @dragover.prevent
+                  >
+                    <template #trailing>
+                      <span class="text-xs text-muted">.{{ rascunho.format }}</span>
+                    </template>
+                  </UInput>
+                </UFormField>
+              </div>
+              <p v-if="exemploDoNome" class="-mt-2 flex items-center gap-1.5 text-xs text-muted">
+                <UIcon name="i-lucide-file" class="size-3.5" />
+                {{ rascunho.source === 'item_list' ? p.nome.exemploDaTabela : p.nome.exemplo }} <span class="font-medium text-default">{{ exemploDoNome }}</span>
+              </p>
+              <UFormField :label="p.guardar.label" :help="p.guardar.instrucao">
+                <USelect v-model="guardarEm" :items="camposParaGuardar" class="w-full" />
+              </UFormField>
+            </section>
+
+            <USeparator />
+
+            <!-- 4. Juntar documentos (como no PR do nó de Assinatura: "Unir documentos em um PDF") -->
+            <section class="space-y-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.juntar }}</h3>
+              <USwitch v-model="rascunho.merge.enabled" :label="p.juntar.label" :description="ehPdf ? p.juntar.ajuda : p.juntar.soPdf" :disabled="!ehPdf" />
+              <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                <UFormField v-if="ehPdf && rascunho.merge.enabled" :label="p.juntar.fontes" class="pl-11">
+                  <UInput
+                    v-model="rascunho.merge.sources"
+                    icon="i-lucide-braces"
+                    :placeholder="p.juntar.fontesPlaceholder"
+                    class="w-full font-mono"
+                    :ui="{ base: 'text-xs' }"
+                    @drop.prevent="soltar($event, 'anexos')"
+                    @dragover.prevent
+                  >
+                    <template #trailing>
+                      <UBadge v-if="nomeDaVariavel(rascunho.merge.sources)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.merge.sources) }}</UBadge>
+                    </template>
+                  </UInput>
+                </UFormField>
+              </Transition>
+            </section>
+
+            <USeparator />
+
+            <!-- 5. Chancela (rótulos do PR do nó de Assinatura) -->
+            <section class="space-y-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.chancela }}</h3>
+              <USwitch v-model="rascunho.seal.enabled" :label="ch.inserir" :description="ehPdf ? ch.inserirAjuda : p.chancela.soPdf" :disabled="!ehPdf" />
+
+              <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                <div v-if="ehPdf && rascunho.seal.enabled" class="space-y-4 pl-11">
+                  <UFormField :label="ch.tipo">
+                    <SelecaoComAjuda v-model="rascunho.seal.type" :items="tiposDeChancela" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                  </UFormField>
+
+                  <UAlert
+                    v-if="rascunho.seal.type === 'user' && rascunho.mode === 'automatic'"
+                    color="info"
+                    variant="subtle"
+                    icon="i-lucide-info"
+                    :description="p.chancela.avisoAutomatico"
+                  />
+                  <UAlert v-if="revisorSemChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="p.chancela.avisoSemChancela(revisorSemChancela)" />
+
+                  <div class="grid gap-4 sm:grid-cols-[1fr_120px]">
+                    <div class="space-y-4">
+                      <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
+                        <USelect v-model="rascunho.seal.position" :items="posicoes" class="w-full" />
+                      </UFormField>
+                      <UFormField :label="ch.tamanho">
+                        <USelect v-model="rascunho.seal.size_type" :items="tamanhos" class="w-full" />
+                      </UFormField>
+                      <div v-if="rascunho.seal.size_type === 'personalized'" class="grid grid-cols-2 gap-3">
+                        <UFormField :label="ch.largura" :help="ch.faixa">
+                          <UInputNumber v-model="rascunho.seal.width" :min="1" :max="80" class="w-full" />
+                        </UFormField>
+                        <UFormField :label="ch.altura" :help="ch.faixa">
+                          <UInputNumber v-model="rascunho.seal.height" :min="1" :max="80" class="w-full" />
+                        </UFormField>
+                      </div>
+                    </div>
+                    <!-- Prévia da posição: a página A4 com a caixa no canto escolhido (como no PR) -->
+                    <div :aria-label="ch.previa" role="img" class="relative mx-auto aspect-[210/297] w-[110px] self-start rounded-sm border border-default bg-white p-2.5 shadow-sm">
+                      <div v-for="n in 7" :key="n" class="mb-1.5 h-1 rounded-full bg-gray-200" :style="{ width: `${[60, 100, 92, 100, 80, 96, 50][n - 1]}%` }" />
+                      <div
+                        class="absolute size-6 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
+                        :class="[
+                          rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
+                          rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
+                        ]"
+                      />
+                    </div>
+                  </div>
+
+                  <UFormField v-if="rascunho.seal.type === 'single'" :label="ch.imagem" :error="erro('imagem', p.erros.imagem)" :data-erro="!!erro('imagem', 'x')" required>
+                    <div v-if="rascunho.seal.image" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
+                      <span class="size-12 shrink-0"><Chancela nome="Jurídico Aurora" :url="rascunho.seal.image.url" /></span>
+                      <span class="min-w-0 flex-1 truncate text-sm text-default">{{ rascunho.seal.image.name }}</span>
+                      <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.imagem" @click="rascunho.seal.image = null" />
+                    </div>
+                    <UFileUpload
+                      v-else
+                      v-model="arquivoDaImagem"
+                      accept="image/png,image/jpeg"
+                      :label="ch.soltar"
+                      :description="ch.formatosDaImagem"
+                      icon="i-lucide-image-up"
+                      class="min-h-28 w-full"
+                    />
+                  </UFormField>
+                </div>
+              </Transition>
+            </section>
+
+            <!-- 6. Revisão -->
+            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+              <div v-if="rascunho.mode === 'review'" class="space-y-7">
+                <USeparator />
+                <section class="space-y-4">
+                  <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                    {{ p.secoes.revisao }}
+                  </h3>
+                  <UFormField :label="p.revisao.responsavel" :help="p.revisao.responsavelInstrucao" :error="erro('responsavel', p.erros.responsavel)" :data-erro="!!erro('responsavel', 'x')" required>
+                    <USelect v-model="rascunho.review.assignee" :items="responsaveis" :placeholder="p.revisao.responsavelPlaceholder" class="w-full" />
+                  </UFormField>
+                  <UFormField :label="p.revisao.instrucoes">
+                    <UTextarea v-model="rascunho.review.instructions" :placeholder="p.revisao.instrucoesPlaceholder" :rows="2" autoresize class="w-full" />
+                  </UFormField>
+                  <div class="grid gap-4 sm:grid-cols-[minmax(0,200px)_1fr]">
+                    <UFormField :label="p.revisao.prazo" :help="p.revisao.prazoInstrucao">
+                      <div class="flex gap-2">
+                        <UInputNumber v-model="rascunho.review.deadline_amount" :min="1" class="w-24" />
+                        <USelect v-model="rascunho.review.deadline_unit" :items="unidadesDoPrazo" class="flex-1" />
+                      </div>
+                    </UFormField>
+                    <UFormField :label="p.revisao.quandoVencer">
+                      <SelecaoComAjuda v-model="rascunho.review.on_deadline" :items="opcoesDoVencimento" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                    </UFormField>
+                  </div>
+                  <USwitch
+                    v-model="rascunho.review.allow_edit"
+                    :label="p.revisao.editar"
+                    :description="editarDisponivel ? p.revisao.editarAjuda : p.revisao.editarSoTexto"
+                    :disabled="!editarDisponivel"
+                  />
+                  <p class="flex items-center gap-2 rounded-md bg-elevated/60 px-3 py-2 text-xs text-toned">
+                    <UIcon name="i-lucide-git-fork" class="size-3.5 shrink-0 text-primary" />
+                    {{ p.revisao.saidas(quantasSaidas(rascunho)) }}
+                  </p>
+                </section>
+              </div>
+            </Transition>
+
+            <USeparator />
+
+            <!-- 7. Testar com um item -->
+            <section class="space-y-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.testar }}</h3>
+              <UFormField :label="p.testar.item" :help="p.testar.instrucao">
+                <div class="flex gap-2">
+                  <USelect v-model="itemDeTeste" :items="itensDeTeste" class="flex-1" />
+                  <UButton
+                    :label="p.testar.botao"
+                    icon="i-lucide-eye"
+                    color="neutral"
+                    variant="outline"
+                    :loading="gerando"
+                    :disabled="rascunho.source === 'template' && !modelo || rascunho.source === 'file' && !rascunho.file_source || rascunho.source === 'item_list' && !rascunho.item_list.columns.length"
+                    @click="gerarPrevia"
+                  />
+                </div>
+              </UFormField>
+            </section>
+          </div>
+
+          <!-- Rodapé (cópia do develop, com o resumo dos erros) -->
+          <div class="flex items-center gap-2 border-t border-default px-5 py-3">
+            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+              <span v-if="erros.length" class="flex items-center gap-1.5 text-xs text-error">
+                <UIcon name="i-lucide-circle-alert" class="size-3.5" />{{ p.erros.resumo(erros.length) }}
+              </span>
+              <span v-else-if="modificado" class="flex items-center gap-1.5 text-xs text-warning">
+                <span class="size-1.5 rounded-full bg-warning" />{{ t.modal.modificado }}
+              </span>
+            </Transition>
+            <span class="flex-1" />
+            <template v-if="modificado || tentouSalvar">
+              <UButton :label="t.modal.cancelar" color="neutral" variant="outline" @click="aberto = false" />
+              <UButton :label="t.modal.salvarEFechar" icon="i-lucide-check" :loading="salvando" @click="salvar" />
+            </template>
+            <UButton v-else :label="t.modal.fechar" @click="aberto = false" />
+          </div>
+        </div>
+
+        <!-- ENTRADA, à esquerda (moldura do develop): abre Variáveis de Entrada -->
+        <button
+          v-if="painel !== 'entrada'"
+          type="button"
+          class="order-first -mr-2 hidden h-64 w-12 items-center justify-center rounded-l-xl border border-r-0 border-default bg-default/80 transition-colors hover:bg-elevated sm:flex"
+          :aria-label="t.modal.variaveisDeEntrada"
+          @click="painel = 'entrada'"
+        >
+          <span class="flex rotate-180 items-center gap-2 text-xs font-semibold tracking-[0.2em] text-primary [writing-mode:vertical-rl]">{{ t.modal.entrada }}</span>
+        </button>
+        <section
+          v-else
+          class="order-first -mr-1 hidden max-h-[min(70dvh,560px)] w-72 flex-col overflow-hidden rounded-l-xl border border-r-0 border-default bg-default shadow-lg sm:flex"
+          :aria-label="t.modal.variaveisDeEntrada"
+        >
+          <div class="flex items-center gap-2 border-b border-default px-3 py-3">
+            <span class="flex size-7 items-center justify-center rounded-md bg-elevated text-primary"><UIcon name="i-lucide-arrow-right-to-line" class="size-4" /></span>
+            <h3 class="flex-1 text-sm font-semibold text-highlighted">{{ t.modal.variaveisDeEntrada }}</h3>
+            <UButton icon="i-lucide-panel-left-close" color="neutral" variant="ghost" size="xs" :aria-label="t.modal.recolher" @click="painel = 'nenhum'" />
+          </div>
+          <div class="space-y-2 px-3 pt-3">
+            <p class="text-xs text-muted">{{ t.modal.arrasteAsVariaveis }}</p>
+            <UInput v-model="filtro" icon="i-lucide-search" :placeholder="t.modal.filtrar" size="sm" class="w-full" />
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-2 text-sm">
+            <p class="flex items-center gap-1 px-1 py-1 text-default">
+              <UIcon name="i-lucide-chevron-down" class="size-3.5 text-muted" />Start {{ t.modal.gatilho }}
+            </p>
+            <div
+              v-for="v in variaveisFiltradas"
+              :key="v.chave"
+              draggable="true"
+              class="flex cursor-grab items-center gap-1.5 rounded py-1 pl-6 pr-2 text-default transition-colors hover:bg-elevated active:cursor-grabbing"
+              :title="v.chave"
+              @dragstart="arrastar($event, v)"
+            >
+              <UIcon :name="v.icone" class="size-3.5 shrink-0" :class="v.tipo === 'File' || v.tipo === 'Item' ? 'text-primary' : 'text-muted'" />
+              <span class="truncate">{{ v.nome }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SAÍDA, à direita: abre Variáveis de Saída, com as saídas do nó -->
+        <button
+          v-if="painel !== 'saida'"
+          type="button"
+          class="-ml-2 hidden h-64 w-12 items-center justify-center rounded-r-xl border border-l-0 border-default bg-default/80 transition-colors hover:bg-elevated sm:flex"
+          :aria-label="t.modal.variaveisDeSaida"
+          @click="painel = 'saida'"
+        >
+          <span class="flex rotate-180 items-center gap-2 text-xs font-semibold tracking-[0.2em] text-success [writing-mode:vertical-rl]">{{ t.modal.saida }}</span>
+        </button>
+        <section
+          v-else
+          class="-ml-1 hidden max-h-[min(70dvh,560px)] w-72 flex-col overflow-hidden rounded-r-xl border border-l-0 border-default bg-default shadow-lg sm:flex"
+          :aria-label="t.modal.variaveisDeSaida"
+        >
+          <div class="flex items-center gap-2 border-b border-default px-3 py-3">
+            <span class="flex size-7 items-center justify-center rounded-md bg-elevated text-success"><UIcon name="i-lucide-arrow-right-from-line" class="size-4" /></span>
+            <h3 class="flex-1 text-sm font-semibold text-highlighted">{{ t.modal.variaveisDeSaida }}</h3>
+            <UButton icon="i-lucide-panel-right-close" color="neutral" variant="ghost" size="xs" :aria-label="t.modal.recolher" @click="painel = 'nenhum'" />
+          </div>
+          <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
+            <div v-if="nomesDasSaidas.length" class="flex flex-wrap gap-1.5">
+              <UBadge v-for="(s, i) in nomesDasSaidas" :key="s" :color="i === 0 ? 'success' : i === 1 ? 'error' : 'warning'" variant="subtle" size="sm" icon="i-lucide-git-fork">{{ s }}</UBadge>
+            </div>
+            <template v-for="(grupo, gi) in [...new Set(variaveisDeSaida.map(v => v.grupo))]" :key="gi">
+              <p class="text-xs font-medium text-muted">{{ grupo }}</p>
+              <div v-for="v in variaveisDeSaida.filter(x => x.grupo === grupo)" :key="v.chave" class="flex items-center gap-1.5 rounded py-1 pl-1 pr-2">
+                <UIcon :name="v.tipo === 'File' ? 'i-lucide-file' : v.tipo === 'Date' ? 'i-lucide-calendar' : v.tipo === 'Member' ? 'i-lucide-user' : 'i-lucide-type'" class="size-3.5 shrink-0 text-muted" />
+                <span class="flex-1 truncate">{{ v.nome }}</span>
+                <code class="text-[11px] text-muted">{{ v.chave }}</code>
+              </div>
+            </template>
+          </div>
+        </section>
+      </div>
+
+      <!-- Prévia do teste -->
+      <UModal v-model:open="previa" :title="p.testar.titulo" :description="exemploDoNome || undefined" :ui="{ content: 'sm:max-w-5xl' }">
+        <template #body>
+          <div class="flex items-center gap-2 pb-3 text-xs text-muted">
+            <UBadge color="error" variant="subtle" size="sm">{{ p.testar.marca }}</UBadge>
+            <span>{{ rascunho.source === 'item_list' ? p.testar.linhas(rascunho.item_list.filter === 'status_ativo' ? itens.filter(i => i.status === 'Ativo').length : itens.length) : rascunho.format === 'xlsx' ? '' : p.testar.paginas(paginasDaPrevia.length) }}</span>
+          </div>
+          <div v-if="rascunho.format === 'xlsx'" class="rounded-lg bg-elevated p-4">
+            <PreviaDePlanilha
+              :tipo="rascunho.source === 'item_list' ? 'tabela' : 'medicao'"
+              :item="itemDaPrevia"
+              :colunas="rascunho.item_list.columns"
+              :filtro="rascunho.item_list.filter"
+              :marca="p.testar.marca"
+            />
+          </div>
+          <div v-else class="flex gap-4 overflow-x-auto rounded-lg bg-elevated p-4">
+            <PaginaDoDocumento
+              v-for="(pg, i) in paginasDaPrevia"
+              :key="pg + i"
+              :tipo="pg"
+              :item="itemDaPrevia"
+              :largura="280"
+              :colunas="rascunho.item_list.columns"
+              :filtro="rascunho.item_list.filter"
+              :chancela="chancelaDaPrevia"
+              :marca="p.testar.marca"
+              realcar
+              :numero="i + 1"
+              :total="paginasDaPrevia.length"
+              :style="{ animation: `entrada .3s ease-out ${i * 80}ms backwards` }"
+            />
+          </div>
+        </template>
+      </UModal>
+    </template>
+  </UModal>
+</template>

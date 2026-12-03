@@ -1,0 +1,176 @@
+# Decisões: Nó de Documentos no Spaceflow
+
+## Rodada 0 · 2026-12-03 · comparação das organizações (parada combinada)
+
+- **Pedido (literal):** a demanda inteira está no `BRIEFING.md`, primeira seção. Combinado: parar aqui para a
+  redatora escolher a organização antes do protótipo.
+- **Base:**
+  - `BRIEFING.md`: o que o produto já tem e o mínimo viável MV1 a MV9;
+  - `PESQUISA.md`: 22 produtos.
+
+### Os 3 fatos que decidem
+
+1. **O mercado não separa por formato.** Nenhum dos 22 produtos tem 1 nó por tipo de arquivo. Eles têm 1 ação
+   "Gerar documento" com o formato como campo, e o modelo limita o formato:
+   - modelo de texto sai em DOCX ou PDF;
+   - modelo de planilha sai em XLSX ou PDF.
+2. **No ENSPACE, a chancela é um carimbo aplicado no PDF.** Ela não é um passo de aprovação. O Carimbo do Usuário
+   precisa de uma pessoa que conclua uma tarefa, e por isso o fluxo antigo a liga à tarefa de revisão:
+   - a pessoa revisa o documento;
+   - ao concluir a tarefa, o PDF sai com a chancela dela.
+
+   Um nó automático só aplica o Carimbo Único ou a chancela de quem disparou o fluxo.
+3. **O produto já tem quase tudo, separado:**
+   - o modelo DOCX da categoria;
+   - a conversão para PDF;
+   - a chancela, nas regras do módulo novo de assinatura;
+   - juntar PDFs;
+   - o nó Aprovação;
+   - o nó Assinatura, cujo servidor já aplica a chancela.
+
+   O que falta é juntar as peças num nó e ter o passo humano que mostra o arquivo e carimba ao concluir.
+
+### As organizações
+
+| | A. 1 nó para tudo | B. 3 nós, 1 por formato | **C. 1 nó Gerar + 1 nó Chancelar** |
+|---|---|---|---|
+| **Nós na paleta (grupo Documentos)** | Gerar documento | Gerar PDF, Gerar DOCX, Gerar planilha | **Gerar documento** e **Chancelar documento** |
+| **Formato** | campo do nó, filtrado pelo modelo | o nó já é o formato | campo do Gerar, filtrado pelo modelo |
+| **Chancela** | seção do nó, só Carimbo Único ou de quem disparou (o nó é automático) | seção repetida no Gerar PDF | **automática no Gerar** (Carimbo Único ou de quem disparou) **e humana no Chancelar** (o carimbo de quem chancela, ao concluir) |
+| **Revisão humana antes do carimbo (MV9)** | não cobre, ou o nó ganha um modo manual como o da Assinatura, com 2 saídas | não cobre | **cobre:** o Chancelar abre o documento para a pessoa revisar, com as saídas Chancelado e Recusado |
+| **Paridade com o fluxo antigo (MV1 a MV9)** | 7 de 9 sem modo manual; 9 com ele, mas o nó vira 2 coisas | 7 de 9 | **9 de 9** |
+| **Quem faz assim** | Carbone, Plumsail, Templafy, Formstack | ninguém | a geração como os geradores; a revisão como o passo de aprovação de todos os construtores, com 2 coisas que nenhum deles faz: mostrar o arquivo e carimbar |
+| **O que pesa contra** | o carimbo do revisor fica de fora, ou o nó fica pesado | painel repetido 3 vezes; muda o nó quando muda o modelo; DOCX e PDF saem do mesmo modelo | 1 nó a mais na paleta; quem só quer carimbo automático pode procurar no lugar errado (resolvido com a seção de chancela no Gerar) |
+
+**Recomendação: C.** Ela cobre os 9 itens do mínimo viável sem pôr tarefa humana dentro do nó automático e segue o
+padrão do mercado: gerar num passo, aprovar em outro. O ENSPACE ganha o que nenhum produto pesquisado tem:
+- o arquivo na tela de quem decide;
+- o carimbo de quem chancela, aplicado ao chancelar.
+
+### Como C fica, em 1 frase por nó
+
+- **Gerar documento.** Seções:
+  1. Modelo: os Templates de Documentos da categoria;
+  2. Item: de onde vêm os dados;
+  3. Variáveis: as do modelo, com aviso das que não resolvem, e as extras do fluxo;
+  4. Saída: formato e nome do arquivo;
+  5. Onde guardar: o campo do item;
+  6. Chancela, opcional, só em PDF;
+  7. Juntar PDFs, opcional;
+  8. Testar com um item.
+
+  Saída do nó: o arquivo, como variável.
+- **Chancelar documento.** Tarefa humana:
+  - recebe o arquivo do nó anterior ou de um campo;
+  - a pessoa abre, revisa e escolhe Chancelar ou Recusar, com motivo;
+  - ao chancelar, o DOCX vira PDF, junta os anexos se configurado e recebe o carimbo de quem chancelou ou o
+    Carimbo Único;
+  - grava no campo.
+
+  Saídas: Chancelado (com o PDF como variável) e Recusado.
+- **Assinatura eletrônica, sem mudança de lugar.** O modal ganha a mesma seção de chancela, que o servidor já aceita
+  e a tela ainda não mostra.
+
+A seção de chancela é a mesma peça nos 3 nós: tipo, posição, tamanho e imagem, nas regras do módulo novo. Chancela
+que não resolve recusa e diz o motivo, em vez de passar calada.
+
+```mermaid
+flowchart LR
+    G([Gatilho: contrato criado]) --> D[Gerar documento<br/>modelo Contrato · DOCX]
+    D --> C{Chancelar documento<br/>jurídico revisa}
+    C -- Chancelado --> A[Assinatura eletrônica<br/>PDF chancelado]
+    C -- Recusado --> E[E-mail ao solicitante]
+    A --> F([Fim])
+    E --> F
+```
+
+### O que fica para a redatora decidir junto
+
+1. **Organização:** A, B ou C.
+2. **Planilha:** entra já, e de qual jeito?
+   - **a.** Modelo XLSX preenchido, que o editor ONLYOFFICE da categoria precisa aceitar (pergunta para o dev).
+   - **b.** Tabela montada de uma lista de itens, sem modelo, como o n8n e o relatório que o produto já tem.
+   - **c.** As 2.
+3. **Saída "Prazo esgotado"** no Chancelar: nenhum produto tem as 3 saídas.
+
+### Pendente antes do protótipo
+
+- Explorar por dentro o Pipefy e o monday (`PESQUISA.md`). A conta temporária do Pipefy pede o sim da redatora.
+
+## Rodada 1 · 2026-12-03 · o protótipo de "Gerar documento"
+
+- **Pedido (literal):**
+  > sobre o ponto 2: o nome do nosso nó também pode ser gerar documento. o nó de assintura com chancela ainda nao foi
+  > mergeado, entao pode buscar o pr sobre ele no github com o gh se quiser ver melhor, e usar /investigar-codigo pra
+  > ver como foi aplicado. pode ir com a opçao C pra prototipar. sobre minhas decisoes: Planilha: as 2 coisas; Prazo
+  > esgotado: se o nó Chancelar ganha uma 3ª saída para quando o prazo da tarefa vence. CHANCELAR vai ser um nó
+  > separado??? estranho isso. deve estar no próprio nó de documento, acredito. a não ser que voce defenda muito bem
+  > que tem que ser separado.
+
+### A chancela fica dentro do "Gerar documento"
+
+A C da rodada 0 muda num ponto: o Chancelar deixa de ser um nó e vira um **modo** do Gerar documento. Não há defesa
+boa para separar:
+- **O nó de Assinatura já faz assim.** Ele tem o modo automático e o modo manual, que cria uma tarefa para uma pessoa
+  dentro do próprio nó. O dev já conhece o padrão e o usuário já o viu.
+- **A chancela é do documento.** Separada, ela pede que a pessoa ligue 2 nós e arraste o arquivo de um para o outro.
+  Junto, o arquivo nasce, é revisado e é carimbado no mesmo lugar.
+- **O fluxo antigo é igual:** a tarefa que gera o PDF é a mesma que chancela.
+
+O que se perde: chancelar um arquivo que não nasceu no fluxo (um anexo que o cliente subiu). Resolvido com a
+**Origem** "Arquivo de um campo ou variável": o nó não gera, só revisa, converte e carimba.
+
+### Como o nó fica
+
+| Seção | O que pede |
+|---|---|
+| **Modo** | Automático (1 saída) ou Com revisão e chancela (tarefa para uma pessoa; 2 ou 3 saídas) |
+| **Origem** | Modelo da categoria, Tabela de itens (planilha sem modelo) ou Arquivo de um campo ou variável |
+| **Modelo e item** | o Template de Documentos da categoria e o item que dá os dados; as variáveis do modelo com aviso das que não resolvem |
+| **Saída** | o formato, filtrado pela origem: modelo de texto → DOCX ou PDF; modelo de planilha → XLSX ou PDF; tabela de itens → XLSX; e o nome do arquivo com variáveis |
+| **Onde guardar** | o campo do item; o arquivo também segue como variável |
+| **Chancela** | a seção do PR do nó de Assinatura, igual: tipo, posição com a prévia da página, tamanho e imagem. Só com saída em PDF |
+| **Juntar PDFs** | os PDFs de um campo ou variável, depois do documento |
+| **Revisão** (só no modo com revisão) | quem revisa, o prazo, o que fazer quando o prazo vence |
+| **Testar com um item** | a prévia do arquivo com o dado de um item, com a marca TESTE |
+
+### Planilha: as 2 coisas
+
+- **Modelo de planilha:** um Template de Documentos em XLSX, preenchido como o DOCX. Pergunta para o dev: o editor do
+  ONLYOFFICE da categoria aceita modelo XLSX hoje?
+- **Tabela de itens:** sem modelo. A pessoa escolhe a categoria, o filtro e as colunas; sai 1 linha por item.
+
+### Prazo esgotado: opcional, desligado por padrão
+
+No modo com revisão, o campo **Quando o prazo vencer** tem 3 opções: Manter a tarefa aberta (padrão), Seguir pela
+saída Prazo esgotado, Seguir como Recusado. A 3ª saída só aparece no nó quando a 2ª opção está escolhida. Nenhum
+produto pesquisado tem as 3 saídas; o ENSPACE tem prazo em toda tarefa, então a saída dá destino ao que vence.
+**Decisão da redatora em aberto:** confirmar o padrão.
+
+### A fronteira
+
+- **Muda:** o nó do grupo Documentação deixa de ser "Em Breve", passa a se chamar Gerar documento e ganha o modal
+  inteiro; a tarefa de revisão mostra o documento e os botões Chancelar e Recusar.
+- **Não muda:** a casca das Configurações, o editor do Spaceflow, os outros nós, o nó de Assinatura, os Templates de
+  Documentos da categoria e a Gestão de Membros (de onde vem a chancela do usuário).
+
+### Tipo de chancela em lista, não em cartões
+
+O PR da chancela no nó de Assinatura usa 2 cartões de rádio (Chancela única e Chancela do usuário). Aqui o campo é
+uma lista de seleção com "?" em cada opção: é a regra da casa para escolha em modal de configuração. Os rótulos e as
+ajudas são os do PR.
+
+### O quadro de Tarefas Rápidas é reduzido
+
+A tarefa de revisão aparece num quadro com só as colunas e os cartões necessários para abri-la. A tela inteira de
+Tarefas Rápidas já está copiada no protótipo `origem-da-tarefa`; repetir aqui não muda nada na proposta.
+
+### Perguntas em aberto
+
+| # | Pergunta | Para quem |
+|---|---|---|
+| 1 | Prazo esgotado: confirmar o padrão "Manter a tarefa aberta" e a 3ª saída opcional | redatora |
+| 2 | O editor do ONLYOFFICE da categoria aceita modelo XLSX? Sem ele, o modelo de planilha espera | dev |
+| 3 | No fluxo antigo, a tarefa Juntar PDF ignora a chancela do usuário. Aqui a chancela entra em todas as páginas, anexos juntados inclusive. Confirmar que é o comportamento desejado | redatora e dev |
+| 4 | Execução sem quem disparou (webhook, agendamento) com Chancela do usuário no modo automático: o nó para com erro, como no PR. Manter ou cair para a chancela única? | redatora |
+
