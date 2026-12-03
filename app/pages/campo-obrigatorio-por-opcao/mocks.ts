@@ -5,6 +5,8 @@
  * Estrutura tirada do develop e do código (2026-12-03):
  *  - o tipo de cada campo é o `Field['type']` do SDK; `validation` é a lista
  *    das "Validações Básicas" (o "Obrigatório" é o item `required`);
+ *  - rodada 3: `required` em `validation` e `obrigatoriedade.modo` diferente de
+ *    'nao' andam juntos; o modo diz quando o Obrigatório vale;
  *  - cada opção é `{ label, value, colorScheme }`: o valor interno existe
  *    separado do rótulo (o workspace produtos guarda `cancelado` e mostra
  *    "Cancelado");
@@ -33,7 +35,8 @@ export interface Condicao {
 }
 
 /**
- * PROPOSTA (não existe no develop): a 3ª configuração do campo.
+ * PROPOSTA (não existe no develop): quando o Obrigatório vale. 'nao' = sem
+ * Obrigatório nas Validações Básicas; 'sempre' = o Obrigatório de hoje.
  * Grava o refId do campo de opções e os VALORES internos das opções,
  * nunca o rótulo nem a posição.
  */
@@ -114,6 +117,7 @@ export const CAMPOS_INICIAIS: CampoMock[] = [
     tipoNaTela: 'Texto Longo',
     /** Como está hoje: aparece só quando Status é Cancelado. */
     conditionals: { or: [{ ref: 'status', op: '==', value: 'cancelado' }], and: [] },
+    validation: ['required'],
     obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['cancelado'] },
     criado: '09/06/2026',
   },
@@ -123,6 +127,7 @@ export const CAMPOS_INICIAIS: CampoMock[] = [
     type: 'EnTextArea',
     tipoNaTela: 'Texto Longo',
     conditionals: { or: [{ ref: 'status', op: '==', value: 'bloqueado' }], and: [] },
+    validation: ['required'],
     obrigatoriedade: { modo: 'opcoes', campo: 'status', valores: ['bloqueado'] },
     criado: '09/06/2026',
   },

@@ -10,8 +10,9 @@
  * Salvar.
  *
  * PROPOSTA, e só ela:
- *  - a seção "Obrigatoriedade" no topo de Regras e Condições
- *    (`_Obrigatoriedade.vue`); o item "Obrigatório" sai de Validações Básicas;
+ *  - rodada 3: "Obrigatório" fica em Validações Básicas, como no develop; com
+ *    ele marcado, abre logo abaixo o bloco "Quando é obrigatório"
+ *    (`_Obrigatoriedade.vue`), com Sempre ou Só em algumas opções;
  *  - na Lista Personalizada de um campo de opções, o resumo só de leitura
  *    "Exige: <campo>" em cada opção, com link para o campo exigido.
  */
@@ -117,14 +118,55 @@ const aberta = computed({
 /* Rascunho do que a gaveta edita; Salvar grava no estado. */
 const rascunho = ref<Obrigatoriedade>({ modo: 'nao' })
 const condicionais = ref<CampoMock['conditionals']>()
-const validacoes = ref<string[]>([])
+/* Valores das Validações Básicas na ordem do develop; o rótulo vem do textos.ts. */
+const VALIDACOES = ['required', 'email', 'link', 'letras', 'numeros', 'letrasEspaco', 'letrasNumeros', 'mascara', 'unico', 'cpf']
+const outrasValidacoes = ref<string[]>([])
+/* Escolha guardada ao desmarcar Obrigatório: volta se marcar de novo antes de salvar. */
+const guardada = ref<Obrigatoriedade | null>(null)
 
 watch(atual, (c) => {
   if (!c) return
   rascunho.value = structuredClone(toRaw(c.obrigatoriedade))
   condicionais.value = c.conditionals ? structuredClone(toRaw(c.conditionals)) : { or: [], and: [] }
-  validacoes.value = []
+  outrasValidacoes.value = (c.validation ?? []).filter(v => v !== 'required')
+  guardada.value = null
 }, { immediate: true })
+
+const obrigatorio = computed(() => rascunho.value.modo !== 'nao')
+
+/* "Obrigatório" marcado nas Validações Básicas liga o bloco "Quando é obrigatório". */
+const validacoes = computed({
+  get: () => VALIDACOES.filter(v => v === 'required' ? obrigatorio.value : outrasValidacoes.value.includes(v)),
+  set: (vals: string[]) => {
+    outrasValidacoes.value = vals.filter(v => v !== 'required')
+    const marcou = vals.includes('required')
+    if (marcou && !obrigatorio.value) {
+      rascunho.value = guardada.value ?? { modo: 'sempre' }
+      guardada.value = null
+    }
+    else if (!marcou && obrigatorio.value) {
+      if (rascunho.value.modo === 'opcoes' && (rascunho.value.valores ?? []).length) {
+        guardada.value = rascunho.value
+        toast.add({ title: props.t.obrig.saiuObrigatorio, icon: 'i-lucide-info', color: 'neutral' })
+      }
+      rascunho.value = { modo: 'nao' }
+    }
+  },
+})
+
+const itensValidacao = computed(() => VALIDACOES.map((v, i) => ({
+  value: v,
+  label: props.t.gaveta.validacoesItens[i]!,
+  description: v === 'required' ? props.t.gaveta.validacaoObrigatorioAjuda : undefined,
+})))
+
+function rotuloDaValidacao(v: string) {
+  return props.t.gaveta.validacoesItens[VALIDACOES.indexOf(v)] ?? v
+}
+
+function tirarValidacao(v: string) {
+  validacoes.value = validacoes.value.filter(x => x !== v)
+}
 
 function abrir(ref: string, a: Aba = '3') {
   gaveta.value = ref
@@ -140,7 +182,7 @@ async function salvar() {
   await new Promise(r => setTimeout(r, 450))
   salvarCampo(atual.value.refId, {
     obrigatoriedade: rascunho.value,
-    validation: rascunho.value.modo === 'sempre' ? ['required'] : [],
+    validation: validacoes.value,
   })
   salvando.value = false
   toast.add({ title: props.t.gaveta.salvo, icon: 'i-lucide-check', color: 'success' })
@@ -183,9 +225,6 @@ function salvarOpcao() {
   toast.add({ title: props.t.gaveta.opcao.salva, icon: 'i-lucide-check', color: 'success' })
   opcaoAberta.value = null
 }
-
-/* Lista do develop: Validações Básicas sem o "Obrigatório", que virou a seção nova. */
-const itensValidacao = computed(() => props.t.gaveta.validacoesItens)
 </script>
 
 <template>
@@ -345,19 +384,57 @@ const itensValidacao = computed(() => props.t.gaveta.validacoesItens)
 
           <!-- Regras e Condições -->
           <div v-else class="flex flex-col gap-5 p-4">
-            <!-- PROPOSTA -->
-            <Obrigatoriedade_
-              v-model="rascunho"
-              :t="t"
-              :campo="atual"
-              :condicionais="condicionais"
-              @ver-condicionais="verCondicionais"
-            />
-
-            <!-- Cópia do develop, sem o item "Obrigatório" -->
+            <!-- Cópia do develop: lista múltipla com "Obrigatório" em 1º e as etiquetas com X -->
             <UFormField :label="t.gaveta.validacoesBasicas" :help="t.gaveta.validacoesAjuda" size="sm">
-              <USelectMenu v-model="validacoes" :items="itensValidacao" multiple :placeholder="t.gaveta.porFavorSelecione" class="w-full" />
+              <USelectMenu
+                v-model="validacoes"
+                :items="itensValidacao"
+                value-key="value"
+                multiple
+                :search-input="false"
+                :placeholder="t.gaveta.porFavorSelecione"
+                class="w-full"
+              >
+                <template #default="{ modelValue }">
+                  <span v-if="(modelValue as string[] | undefined)?.length" class="flex flex-wrap gap-1">
+                    <UBadge
+                      v-for="v in (modelValue as string[])"
+                      :key="v"
+                      color="neutral"
+                      variant="outline"
+                      size="md"
+                    >
+                      {{ rotuloDaValidacao(v) }}
+                      <span
+                        role="button"
+                        :aria-label="`${t.gaveta.removerValidacao}: ${rotuloDaValidacao(v)}`"
+                        class="ml-0.5 inline-flex text-muted hover:text-highlighted"
+                        @pointerdown.stop.prevent
+                        @click.stop.prevent="tirarValidacao(v)"
+                      ><UIcon name="i-lucide-x" class="size-3.5" /></span>
+                    </UBadge>
+                  </span>
+                  <span v-else class="text-dimmed">{{ t.gaveta.porFavorSelecione }}</span>
+                </template>
+              </USelectMenu>
             </UFormField>
+
+            <!-- PROPOSTA: só com "Obrigatório" marcado -->
+            <Transition
+              enter-active-class="transition duration-200 ease-out"
+              enter-from-class="opacity-0 -translate-y-1"
+              leave-active-class="transition duration-150 ease-in"
+              leave-to-class="opacity-0 -translate-y-1"
+            >
+              <Obrigatoriedade_
+                v-if="obrigatorio"
+                v-model="rascunho"
+                :t="t"
+                :campo="atual"
+                :condicionais="condicionais"
+                @ver-condicionais="verCondicionais"
+              />
+            </Transition>
             <UFormField :label="t.gaveta.valorInicial" size="sm">
               <UInput :placeholder="t.gaveta.porFavorDigite" class="w-full" />
             </UFormField>

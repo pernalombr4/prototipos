@@ -2,9 +2,10 @@
 
 ## A proposta em 1 parágrafo
 
-A regra mora no campo exigido. Na gaveta do campo, aba Regras e Condições, a seção nova **Obrigatoriedade** tem 3
-escolhas: Não obrigatório, Sempre obrigatório e **Obrigatório só em algumas opções**. A 3ª escolhe 1 campo de opções
-(Status primeiro) e marca as opções que exigem o campo. A regra guarda o valor interno da opção, então renomear não
+A regra mora no campo exigido. Na gaveta do campo, aba Regras e Condições, "Obrigatório" continua nas **Validações
+Básicas**, como hoje. Com ele marcado, abre logo abaixo o bloco **Quando é obrigatório**, com 2 escolhas: Sempre (o
+Obrigatório de hoje) e **Só em algumas opções**. A 2ª escolhe 1 campo de opções (Status primeiro) e marca as opções
+que exigem o campo. A regra guarda o valor interno da opção, então renomear não
 quebra; opção removida aparece como "Opção removida" até sair da regra. A regra vale sozinha, sem depender da
 visibilidade condicional, e a seção avisa quando as Condicionais escondem o campo na opção marcada. A regra vale em
 toda gravação: tela, kanban, API, fluxos do Spaceflow e Beni. A frase "Como fica" diz o efeito antes de salvar. O
@@ -17,7 +18,7 @@ nova.
 
 ```mermaid
 flowchart LR
-    A["Campos de Demandas"] -->|"Editar no campo"| B["Gaveta do campo › Regras e Condições › Obrigatoriedade"]
+    A["Campos de Demandas"] -->|"Editar no campo"| B["Gaveta do campo › Regras e Condições › Validações Básicas: Obrigatório › Quando é obrigatório"]
     B -->|"Salvar"| C["Status › opções com Exige"]
     C -->|"Exige: <campo>"| B
     B -->|"a regra vale no quadro"| D["Quadro de Demandas › coluna com prancheta"]
@@ -32,13 +33,17 @@ flowchart LR
 Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótipo.
 
 **Regra no campo**
-1. A aba Regras e Condições do campo tem a seção Obrigatoriedade, com 3 escolhas: Não obrigatório, Sempre
-   obrigatório e Obrigatório só em algumas opções. "Obrigatório" sai das Validações Básicas.
-2. Na 3ª escolha, o admin escolhe 1 campo de opções da mesma categoria e marca ao menos 1 opção. Sem campo ou sem
-   opção, Salvar fica desabilitado.
+1. "Obrigatório" continua como opção das Validações Básicas, na aba Regras e Condições do campo. Com ele marcado,
+   aparece logo abaixo o bloco "Quando é obrigatório", com 2 escolhas: Sempre e Só em algumas opções. Sem ele
+   marcado, o bloco não aparece e o campo não é obrigatório.
+   - Ao marcar "Obrigatório", a escolha começa em Sempre, que se comporta como o Obrigatório de hoje.
+   - Ao desmarcar "Obrigatório", a regra das opções sai ao salvar. Se o admin marcar de novo antes de salvar, a
+     escolha e as opções marcadas voltam.
+2. Em Só em algumas opções, o admin escolhe 1 campo de opções da mesma categoria e marca ao menos 1 opção. Sem campo
+   ou sem opção, Salvar fica desabilitado.
 3. A regra guarda o valor interno da opção. Renomear o rótulo não muda a regra.
 4. Opção removida do campo aparece como "Opção removida: <valor>", com "Tirar da regra", e não cobra nada.
-5. A regra vale com o campo escondido pela visibilidade condicional. A seção mostra o conflito, com "Ver
+5. A regra vale com o campo escondido pela visibilidade condicional. O bloco mostra o conflito, com "Ver
    Condicionais".
 
 **Onde a regra vale (decisão 1)**
@@ -64,9 +69,10 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
 
 **Migração (decisão 8)**
 15. Na entrega, uma migração converte, em todos os workspaces:
-    - campo com "Obrigatório" nas Validações Básicas: vira Sempre obrigatório;
+    - campo com "Obrigatório" nas Validações Básicas: continua com ele marcado e recebe a escolha Sempre;
     - bloco de formulário obrigatório com visibilidade condicional "<campo de opções> Igual <valor>" (só Igual, ligadas
-      por Ou, sobre 1 campo de opções): vira Obrigatório só em algumas opções, com esses valores marcados.
+      por Ou, sobre 1 campo de opções): o campo ganha "Obrigatório" nas Validações Básicas e a escolha Só em algumas
+      opções, com esses valores marcados.
 16. A visibilidade condicional continua como está.
 17. O que a migração não converte (outro operador, condição E, mais de 1 campo, o mesmo campo com regras diferentes
     em formulários diferentes) fica como está e entra num relatório por workspace.
@@ -235,3 +241,59 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
   - `develop-12-quadro-itens-sem-motivo.jpg`: o quadro do develop com itens em Bloqueado e Cancelado sem motivo;
   - `develop-13-cartao-menu-mover-para.jpg`: o menu do cartão do develop;
   - `develop-14-formulario-barra-sem-motivo.jpg`: o formulário do develop barrando Cancelado sem motivo.
+
+## Rodada 3 · 2026-12-03
+
+- **Pedido (literal):** "a obrigatoriedade hoje é uma validaçao básica, entao opções de labilidade na propria
+  obrigatoriedade devem ser condicionadas a essa opção ter sido selecionada nas validaçoes basicas"
+- **Visto no develop:** campo Título da `qa_cfg_campo_exigido_por_status`, aba Regras e Condições, sem salvar:
+  - Validações Básicas é uma lista de marcação múltipla com 10 itens, "Obrigatório" em 1º; depois Somente E-mail,
+    Somente Link, Somente Letras (Com acentuações), Somente Números, Letras e Espaço (Sem Acentuações), Letras e
+    Números, Validar Máscara, Valor Único e CPF Válido;
+  - o item marcado vira uma etiqueta com X dentro da caixa, e a lista tem "Selecionar Todos" e "Remover Todos".
+- **Mudou:**
+  - "Obrigatório" volta a ser o 1º item das Validações Básicas, com a ajuda "Depois, escolha se é sempre ou só em
+    algumas opções.";
+  - a seção Obrigatoriedade no topo da aba sai; no lugar, o bloco "Quando é obrigatório" logo abaixo de Validações
+    Básicas, recuado e ligado a ela pela borda, só com "Obrigatório" marcado;
+  - o bloco tem 2 escolhas: Sempre e Só em algumas opções; "Não obrigatório" sai, porque é "Obrigatório" desmarcado;
+  - o resto da 2ª escolha fica igual: campo de opções, opções marcadas, "Vale em toda mudança", "Como fica",
+    opção removida e conflito com a visibilidade;
+  - desmarcar "Obrigatório" com opções marcadas mostra o aviso "Sem Obrigatório, o campo deixa de ser cobrado. Se
+    marcar de novo antes de salvar, as opções marcadas voltam.";
+  - a lista das Validações Básicas ganha os 3 itens que faltavam na cópia (Validar Máscara, Valor Único, CPF
+    Válido) e as etiquetas com X, como no develop;
+  - critérios 1, 2 e 15 reescritos;
+  - andaime: "Rótulo da 2ª escolha" com A "Em opções específicas", B "Só em algumas opções" (padrão) e C "Conforme
+    outro campo"; sem o "Obrigatório" antes, porque o bloco já diz "Quando é obrigatório".
+- **Fronteira:** muda a aba Regras e Condições (Obrigatório de volta às Validações Básicas, o bloco abaixo dela e o
+  texto das escolhas); não muda a casca, a tabela de Campos, a aba Definição, o quadro, a janela "Mover para
+  <opção>" nem o formulário do item.
+- **Por que assim:**
+  - "Obrigatório" fica no lugar em que o admin já o procura hoje (regra 20 da spec: destaque soma, não substitui);
+  - a migração fica menor: o campo que já tem "Obrigatório" continua igual e só recebe Sempre.
+- **Descartado:** "Não obrigatório" como escolha do bloco. Motivo: repete "Obrigatório" desmarcado; 2 controles para
+  o mesmo estado podem discordar.
+- **Decisões em aberto para a redatora:**
+  1. Rótulo da 2ª escolha: recomendo o B, "Só em algumas opções".
+  2. Lugar do bloco: logo abaixo da lista, entre Validações Básicas e Valor Inicial. A outra saída é dentro da lista,
+     no item "Obrigatório", mas a lista fecha a cada clique e não cabe a escolha das opções.
+  3. As decisões abertas da rodada 2 (campo de lista carregada, sinal na coluna, nome no singular, critérios 9 e
+     18) seguem como estavam.
+- **Maquete:** as outras Validações Básicas só aparecem marcadas e desmarcadas; "Selecionar Todos" e "Remover Todos"
+  do develop não estão na lista.
+- **Crítica e acessibilidade:**
+  - o bloco aparece colado à lista, com a seta e a borda da cor primária, para ler como continuação do "Obrigatório";
+  - o X da etiqueta tem nome para leitor de tela ("Remover: Obrigatório"), mas não recebe foco pelo teclado; pelo
+    teclado, desmarca-se na lista;
+  - contraste medido com `ferramentas/medir-contraste.js` no bloco, nos 2 temas: nada reprova. Na gaveta reprovam só
+    o Salvar (2,49:1) e a aba ativa (3,39:1), cópias do develop já registradas na rodada 1;
+  - conferido em espanhol no tema escuro, sem texto cortado.
+- **CSS próprio:** nenhum.
+- **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · prints em `evidencias/`:
+  - `develop-15-validacoes-basicas-obrigatorio-marcado.jpg`: o develop com "Obrigatório" marcado nas Validações Básicas;
+  - `proto-01-campo-obrigatorio-em-opcoes.jpg`: o bloco "Quando é obrigatório" em Só em algumas opções (substitui o
+    da rodada 2);
+  - `proto-10-lista-validacoes-com-obrigatorio.jpg`: a lista com "Obrigatório" em 1º e a ajuda;
+  - `proto-11-obrigatorio-sempre.jpg`: o Título com Sempre;
+  - `proto-12-sem-obrigatorio-sem-bloco.jpg`: a Descrição, sem "Obrigatório" e sem o bloco.

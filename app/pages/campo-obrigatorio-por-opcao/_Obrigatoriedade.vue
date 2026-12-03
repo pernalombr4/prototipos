@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
- * PROPOSTA: a seção "Obrigatoriedade" da aba Regras e Condições do campo.
+ * PROPOSTA: o bloco "Quando é obrigatório", logo abaixo de Validações Básicas.
  *
- * 3 escolhas: Não obrigatório, Sempre obrigatório (o "Obrigatório" de hoje,
- * que sai de Validações Básicas) e Obrigatório em opções específicas. Na 3ª,
- * o admin escolhe 1 campo de opções (Status primeiro) e marca as opções. A
- * regra grava o valor interno da opção; o rótulo se lê na hora.
+ * Rodada 3: "Obrigatório" continua nas Validações Básicas, como no develop.
+ * Este bloco só existe com ele marcado (quem decide é `_TelaCampos.vue`) e
+ * tem 2 escolhas: Sempre (o Obrigatório de hoje) e Só em algumas opções. Na
+ * 2ª, o admin escolhe 1 campo de opções (Status primeiro) e marca as opções.
+ * A regra grava o valor interno da opção; o rótulo se lê na hora.
  *
  * Embaixo: onde a regra vale (tela, kanban, API, Spaceflow e Beni, sem
  * escolha: rodada 2), a frase de conferência e os avisos (opção removida,
@@ -26,7 +27,6 @@ const toast = useToast()
 const escolhas = computed(() => {
   const e = props.t.obrig.escolhas
   return [
-    { value: 'nao', label: e.nao.label, description: e.nao.description },
     { value: 'sempre', label: e.sempre.label, description: e.sempre.description },
     { value: 'opcoes', label: e.opcoes.label[rotulo.value], description: e.opcoes.description },
   ]
@@ -111,15 +111,14 @@ const DOT: Record<string, string> = {
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-primary/40 bg-default p-4" :aria-label="t.obrig.titulo">
-    <div class="flex items-start gap-2">
-      <div class="flex-1">
-        <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
-          {{ t.obrig.titulo }}
-          <UBadge :label="t.obrig.novo" color="primary" variant="subtle" size="sm" />
-        </h3>
-        <p class="text-xs text-muted">{{ t.obrig.descricao }}</p>
-      </div>
+  <section class="ml-1 flex flex-col gap-4 border-l-2 border-primary/50 py-1 pl-4" :aria-label="t.obrig.titulo">
+    <div>
+      <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+        <UIcon name="i-lucide-corner-down-right" class="size-4 text-primary" aria-hidden="true" />
+        {{ t.obrig.titulo }}
+        <UBadge :label="t.obrig.novo" color="primary" variant="subtle" size="sm" />
+      </h3>
+      <p class="text-xs text-toned">{{ t.obrig.descricao }}</p>
     </div>
 
     <URadioGroup
@@ -127,7 +126,7 @@ const DOT: Record<string, string> = {
       :items="escolhas"
       variant="card"
       size="sm"
-      :ui="{ fieldset: 'grid grid-cols-1 gap-2 lg:grid-cols-3', item: 'bg-default transition-colors hover:border-primary/60', description: 'text-toned' }"
+      :ui="{ fieldset: 'grid grid-cols-1 gap-2 md:grid-cols-2', item: 'bg-default transition-colors hover:border-primary/60', description: 'text-toned' }"
     />
 
     <Transition

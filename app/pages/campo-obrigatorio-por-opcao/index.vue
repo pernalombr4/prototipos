@@ -5,7 +5,8 @@
  *
  * Uma porta, 2 telas que se navegam por dentro (andaime "Ir para"):
  *   1. Campos de Demandas, com a gaveta do campo aberta: a seção nova
- *      "Obrigatoriedade" em Regras e Condições (Motivo do cancelamento) e o
+ *      "Quando é obrigatório" em Regras e Condições, abaixo de Validações
+ *      Básicas com Obrigatório marcado (Motivo do cancelamento), e o
  *      resumo "Exige" nas opções do Status (aba Definição);
  *   2. o quadro de Demandas: o sinal na coluna, a janela "Mover para" ao
  *      soltar o cartão e no "Mover para", e o formulário do item.
@@ -25,14 +26,14 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Campo obrigatório por opção',
-  descricao: 'A regra mora no campo: "Obrigatório em opções específicas" escolhe um campo de opções, como Status, e as opções que exigem o campo. O Status mostra o resumo "Exige", e o kanban pede o dado numa janela ao soltar o cartão.',
+  descricao: 'A regra mora no campo: com Obrigatório marcado em Validações Básicas, "Só em algumas opções" escolhe um campo de opções, como Status, e as opções que exigem o campo. O Status mostra o resumo "Exige", e o kanban pede o dado numa janela ao soltar o cartão.',
   status: 'em-revisao',
   atualizado: '2026-12-03',
   tela: 'Campos da categoria (gaveta do campo) e quadro kanban de itens',
 })
 
 const t = useTextos(textos)
-useHead({ title: () => t.value.obrig.titulo })
+useHead({ title: () => t.value.andaime.titulo })
 const { tela, gaveta, aba, rotulo, cenario, aplicarCenario, restaurar } = useObrigatorioPorOpcao()
 
 const telas: Record<Tela, Component> = { campos: TelaCampos, quadro: TelaQuadro }
