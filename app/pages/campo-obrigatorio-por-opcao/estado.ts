@@ -18,8 +18,6 @@ export function useObrigatorioPorOpcao() {
   /** refId do campo aberto na gaveta; null = gaveta fechada. */
   const gaveta = useState<string | null>('cop-gaveta', () => 'motivo_cancelamento')
   const aba = useState<Aba>('cop-aba', () => '3')
-  /** Variante do rótulo da 3ª escolha, testada no andaime. */
-  const rotulo = useState<0 | 1 | 2>('cop-rotulo', () => 1)
   const cenario = useState<{ conflito: boolean, renomear: boolean, remover: boolean }>('cop-cenario', () => ({ conflito: false, renomear: false, remover: false }))
 
   function campo(ref: string | null | undefined) {
@@ -129,7 +127,7 @@ export function useObrigatorioPorOpcao() {
   }
 
   return {
-    tela, campos, demandas, gaveta, aba, rotulo, cenario,
+    tela, campos, demandas, gaveta, aba, cenario,
     campo, camposDeOpcoes, opcao, rotuloDaOpcao, exigidosPor, faltando, vazio,
     visivel, conflitos, removidas, cobrado, aparece, salvarCampo, aplicarCenario, restaurar,
   }

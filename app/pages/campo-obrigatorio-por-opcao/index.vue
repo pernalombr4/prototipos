@@ -34,7 +34,7 @@ definePageMeta({
 
 const t = useTextos(textos)
 useHead({ title: () => t.value.andaime.titulo })
-const { tela, gaveta, aba, rotulo, cenario, aplicarCenario, restaurar } = useObrigatorioPorOpcao()
+const { tela, gaveta, aba, cenario, aplicarCenario, restaurar } = useObrigatorioPorOpcao()
 
 const telas: Record<Tela, Component> = { campos: TelaCampos, quadro: TelaQuadro }
 
@@ -91,18 +91,6 @@ function alternar(k: Chave) {
           <UButton :label="t.andaime.irPara" icon="i-lucide-map" trailing-icon="i-lucide-chevron-up" size="xs" color="neutral" variant="subtle" />
         </UDropdownMenu>
 
-        <span class="mx-1 h-5 w-px bg-accented" aria-hidden="true" />
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.rotulo }}</span>
-        <UTooltip v-for="(r, i) in t.andaime.rotulos" :key="r" :text="t.andaime.rotuloAjuda[i]">
-          <UButton
-            :label="r"
-            size="xs"
-            :color="rotulo === i ? 'primary' : 'neutral'"
-            :variant="rotulo === i ? 'solid' : 'subtle'"
-            class="transition-transform hover:-translate-y-0.5"
-            @click="rotulo = i as 0 | 1 | 2"
-          />
-        </UTooltip>
 
         <span class="mx-1 h-5 w-px bg-accented" aria-hidden="true" />
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.cenarios }}</span>

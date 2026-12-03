@@ -21,14 +21,14 @@ const props = defineProps<{ t: Textos, campo: CampoMock, condicionais: CampoMock
 const emit = defineEmits<{ verCondicionais: [] }>()
 const regra = defineModel<Obrigatoriedade>({ required: true })
 
-const { camposDeOpcoes, campo: acharCampo, rotulo, rotuloDaOpcao, removidas, conflitos } = useObrigatorioPorOpcao()
+const { camposDeOpcoes, campo: acharCampo, rotuloDaOpcao, removidas, conflitos } = useObrigatorioPorOpcao()
 const toast = useToast()
 
 const escolhas = computed(() => {
   const e = props.t.obrig.escolhas
   return [
     { value: 'sempre', label: e.sempre.label, description: e.sempre.description },
-    { value: 'opcoes', label: e.opcoes.label[rotulo.value], description: e.opcoes.description },
+    { value: 'opcoes', label: e.opcoes.label, description: e.opcoes.description },
   ]
 })
 

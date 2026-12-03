@@ -144,7 +144,7 @@ const ptBR = {
     escolhas: {
       sempre: { label: 'Sempre', description: 'Cobrado em todo formulário onde o campo aparece, como hoje. Se a visibilidade condicional esconder o campo, ele não é cobrado.' },
       opcoes: {
-        label: ['Em opções específicas', 'Só em algumas opções', 'Conforme outro campo'],
+        label: 'Só em algumas opções',
         description: 'Cobrado quando um campo de opções, como Status, recebe uma das opções marcadas. Vale mesmo com o campo escondido.',
       },
     },
@@ -213,9 +213,6 @@ const ptBR = {
       quadro: 'Usar no quadro de Demandas',
     },
     titulo: 'Campo obrigatório por opção',
-    rotulo: 'Rótulo da 2ª escolha',
-    rotulos: ['A', 'B', 'C'],
-    rotuloAjuda: ['Em opções específicas', 'Só em algumas opções (recomendado)', 'Conforme outro campo'],
     cenarios: 'Cenários',
     cenario: {
       conflito: 'Visibilidade que esconde o campo em Cancelado',
@@ -359,7 +356,7 @@ const en: Textos = {
     escolhas: {
       sempre: { label: 'Always', description: 'Checked in every form where the field shows, as today. If conditional visibility hides the field, it is not checked.' },
       opcoes: {
-        label: ['In specific options', 'Only in some options', 'Based on another field'],
+        label: 'Only in some options',
         description: 'Checked when an options field, such as Status, gets one of the selected options. Applies even when the field is hidden.',
       },
     },
@@ -424,9 +421,6 @@ const en: Textos = {
       quadro: 'Use it on the Demandas board',
     },
     titulo: 'Required field by option',
-    rotulo: '2nd choice label',
-    rotulos: ['A', 'B', 'C'],
-    rotuloAjuda: ['In specific options', 'Only in some options (recommended)', 'Based on another field'],
     cenarios: 'Scenarios',
     cenario: {
       conflito: 'Visibility that hides the field in Cancelado',
@@ -568,7 +562,7 @@ const es: Textos = {
     escolhas: {
       sempre: { label: 'Siempre', description: 'Se exige en todo formulario donde aparece el campo, como hoy. Si la visibilidad condicional oculta el campo, no se exige.' },
       opcoes: {
-        label: ['En opciones específicas', 'Solo en algunas opciones', 'Según otro campo'],
+        label: 'Solo en algunas opciones',
         description: 'Se exige cuando un campo de opciones, como Status, recibe una de las opciones marcadas. Vale aunque el campo esté oculto.',
       },
     },
@@ -633,9 +627,6 @@ const es: Textos = {
       quadro: 'Usar en el tablero de Demandas',
     },
     titulo: 'Campo obligatorio por opción',
-    rotulo: 'Etiqueta de la 2.ª opción',
-    rotulos: ['A', 'B', 'C'],
-    rotuloAjuda: ['En opciones específicas', 'Solo en algunas opciones (recomendado)', 'Según otro campo'],
     cenarios: 'Escenarios',
     cenario: {
       conflito: 'Visibilidad que oculta el campo en Cancelado',

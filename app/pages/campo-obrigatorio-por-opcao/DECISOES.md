@@ -297,3 +297,15 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
   - `proto-10-lista-validacoes-com-obrigatorio.jpg`: a lista com "Obrigatório" em 1º e a ajuda;
   - `proto-11-obrigatorio-sempre.jpg`: o Título com Sempre;
   - `proto-12-sem-obrigatorio-sem-bloco.jpg`: a Descrição, sem "Obrigatório" e sem o bloco.
+
+## Rodada 4 · 2026-12-03
+
+- **Decisão da redatora:** a 2ª escolha do bloco "Quando é obrigatório" se chama **Só em algumas opções** (B).
+- **O que mudou:**
+  - o rótulo fica fixo nos 3 idiomas: "Só em algumas opções", "Only in some options", "Solo en algunas opciones";
+  - o andaime perde a troca "Rótulo da 2ª escolha" (A, B, C), que só servia para essa decisão.
+- **Fronteira:** muda só o rótulo e o andaime; a tela fica igual à da rodada 3 com o B, que já era o padrão.
+- **Descartados:** A "Em opções específicas" e C "Conforme outro campo".
+- **Decisões em aberto:** as da rodada 3, menos o rótulo (lugar do bloco e as abertas da rodada 2).
+- **Ver:** https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao · os prints da rodada 3 seguem
+  válidos, porque já mostravam o B.
