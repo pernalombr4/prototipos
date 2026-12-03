@@ -1,0 +1,164 @@
+<script setup lang="ts">
+/**
+ * Lista de flags (Product › Features).
+ *
+ * Igual a hoje: barra da tabela, colunas ID, Nome (ícone, nome e chave), Status, Risco e Criado em,
+ * clique na linha abrindo a gaveta da flag e clique direito com "Ir para a Feature" e "Detalhes da
+ * Feature" (entity/features/view/many/Table.vue, develop, 2026-12-02).
+ *
+ * O que muda:
+ * - saem as colunas Habilitada e Oculta, porque os 2 campos saem da flag (RF101);
+ * - entram Porte (badge de escolha e filtro de coluna, como as outras escolhas do admin), Estado no
+ *   ambiente (badge e filtro, RF110 e RF111, com a data de virada embaixo, RF404) e Workspaces (o
+ *   número da lista, RF110).
+ */
+import type { TableColumn, ContextMenuItem } from '@nuxt/ui'
+import type { Textos } from './textos'
+import type { Flag } from './mocks'
+import TabelaDoAdmin from './_TabelaDoAdmin.vue'
+import FiltroDeColuna from './_FiltroDeColuna.vue'
+import { cabecalho, data, opcoesDeEstado, opcoesDePorte } from './apoio'
+import { useFlags } from './estado'
+
+const props = defineProps<{ t: Textos, marcarNovo: boolean, estadoLista: 'normal' | 'carregando' | 'vazio' | 'erro' }>()
+const emit = defineEmits<{ abrir: [id: number], irPara: [id: number] }>()
+
+const { flags, lista } = useFlags()
+
+const busca = ref('')
+const filtroPorte = ref<string[]>()
+const filtroEstado = ref<string>()
+const ordem = ref([{ id: 'created_at', desc: true }])
+
+type Linha = Flag & { qtdWs: number }
+
+const linhas = computed<Linha[]>(() => {
+  if (props.estadoLista !== 'normal') return []
+  const q = busca.value.trim().toLowerCase()
+  return flags.value
+    .map(f => ({ ...f, qtdWs: lista.value.filter(l => l.flagId === f.id).length }))
+    .filter(f => !q || f.name.toLowerCase().includes(q) || f.key.includes(q))
+    .filter(f => !filtroPorte.value?.length || filtroPorte.value.includes(f.porte))
+    .filter(f => !filtroEstado.value || f.estado === filtroEstado.value)
+})
+
+const UBadge = resolveComponent('UBadge')
+const UIcon = resolveComponent('UIcon')
+const UTooltip = resolveComponent('UTooltip')
+
+function badge(opcoes: { value: string, label: string, color: any, icon?: string }[], valor: string) {
+  const o = opcoes.find(x => x.value === valor)
+  return h(UBadge, { color: o?.color ?? 'neutral', variant: 'subtle', size: 'sm', icon: o?.icon, label: o?.label ?? '-' })
+}
+
+const novo = computed(() => props.marcarNovo ? props.t.casca.novo : false)
+
+const columns = computed<TableColumn<Linha>[]>(() => {
+  const t = props.t
+  const estados = opcoesDeEstado(t)
+  const portes = opcoesDePorte(t)
+  return [
+    {
+      accessorKey: 'id', meta: { rotulo: 'ID' }, size: 80,
+      header: ({ column }) => cabecalho(column, 'ID'),
+      cell: ({ row }) => h('span', { class: 'font-mono text-xs text-muted' }, `#${row.original.id}`),
+    },
+    {
+      accessorKey: 'name', meta: { rotulo: t.feature.attr.nome }, size: 330,
+      header: ({ column }) => cabecalho(column, t.feature.attr.nome),
+      cell: ({ row }) => h('div', { class: 'flex items-center gap-2 min-w-0' }, [
+        h(UIcon, { name: row.original.icon, class: 'size-4 shrink-0 text-primary' }),
+        h('div', { class: 'min-w-0 truncate' }, [
+          h('span', { class: 'font-medium text-highlighted' }, row.original.name),
+          h('span', { class: 'ml-2 font-mono text-xs text-muted' }, row.original.key),
+        ]),
+      ]),
+    },
+    {
+      accessorKey: 'porte', meta: { rotulo: t.porte.titulo }, size: 120,
+      header: ({ column }) => cabecalho(column, t.porte.titulo, {
+        novo: novo.value,
+        filtro: h(FiltroDeColuna, { 'opcoes': portes, 'todos': t.tabela.todos, 'rotulo': t.porte.titulo, 'multiplo': true, 'modelValue': filtroPorte.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroPorte.value = v as string[] | undefined } }),
+      }),
+      sortingFn: (a, b) => ['small', 'medium', 'large'].indexOf(a.original.porte) - ['small', 'medium', 'large'].indexOf(b.original.porte),
+      cell: ({ row }) => badge(portes, row.original.porte),
+    },
+    {
+      accessorKey: 'status', meta: { rotulo: t.feature.attr.status }, size: 110,
+      header: ({ column }) => cabecalho(column, t.feature.attr.status),
+      cell: ({ row }) => h(UBadge, { color: ({ alpha: 'warning', beta: 'info', experimental: 'error', stable: 'success' } as const)[row.original.status], variant: 'subtle', size: 'sm', label: t.feature.status[row.original.status] }),
+    },
+    {
+      accessorKey: 'risk', meta: { rotulo: t.feature.attr.risco }, size: 100,
+      header: ({ column }) => cabecalho(column, t.feature.attr.risco),
+      cell: ({ row }) => h(UBadge, { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[row.original.risk], variant: 'subtle', size: 'sm', label: t.feature.risco[row.original.risk] }),
+    },
+    {
+      accessorKey: 'estado', meta: { rotulo: t.estado.titulo }, size: 230,
+      header: ({ column }) => cabecalho(column, t.estado.titulo, {
+        novo: novo.value,
+        filtro: h(FiltroDeColuna, { 'opcoes': estados, 'todos': t.tabela.todos, 'rotulo': t.estado.titulo, 'modelValue': filtroEstado.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroEstado.value = v as string | undefined } }),
+      }),
+      cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
+        badge(estados, row.original.estado),
+        row.original.virada && row.original.estado !== 'on'
+          ? h('span', { class: 'flex items-center gap-1 text-xs text-muted' }, [
+              h(UIcon, { name: 'i-lucide-calendar-clock', class: 'size-3.5 shrink-0' }),
+              t.virada.naLinha(data(row.original.virada, t.locale, true)),
+            ])
+          : null,
+      ]),
+    },
+    {
+      accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 140,
+      header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value }),
+      cell: ({ row }) => h('span', { class: row.original.qtdWs ? 'text-sm text-toned' : 'text-sm text-dimmed' }, t.lista.workspaces(row.original.qtdWs)),
+    },
+    {
+      accessorKey: 'created_at', meta: { rotulo: t.feature.attr.criadoEm }, size: 140,
+      header: ({ column }) => cabecalho(column, t.feature.attr.criadoEm),
+      cell: ({ row }) => h(UTooltip, { text: data(row.original.created_at, t.locale, true) }, () => h('span', { class: 'flex items-center gap-1 text-sm text-muted' }, [
+        data(row.original.created_at, t.locale),
+        h(UIcon, { name: 'i-lucide-info', class: 'size-3.5' }),
+      ])),
+    },
+  ]
+})
+
+const alvo = ref<number>()
+const menu = computed<ContextMenuItem[][]>(() => alvo.value === undefined
+  ? [[]]
+  : [[
+      { label: props.t.tabela.irPara, icon: 'i-lucide-external-link', onSelect: () => emit('irPara', alvo.value!) },
+      { label: props.t.tabela.detalhes, icon: 'i-lucide-eye', onSelect: () => emit('abrir', alvo.value!) },
+    ]])
+</script>
+
+<template>
+  <div>
+    <UAlert
+      v-if="estadoLista === 'erro'"
+      class="m-4"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-circle-alert"
+      :title="t.tabela.erroTitulo"
+      :description="t.tabela.erroTexto"
+      :actions="[{ label: t.tabela.tentarDeNovo, color: 'error', variant: 'outline', icon: 'i-lucide-rotate-ccw' }]"
+    />
+    <UContextMenu :items="menu">
+      <TabelaDoAdmin
+        v-model:busca="busca"
+        v-model:ordem="ordem"
+        :t="t"
+        :columns="columns"
+        :data="linhas"
+        :loading="estadoLista === 'carregando'"
+        :busca-ph="t.tabela.buscarFeatures"
+        :vazio="t.feature.vazio"
+        @select="(f: Linha) => emit('abrir', f.id)"
+        @contexto="(f: Linha) => alvo = f.id"
+      />
+    </UContextMenu>
+  </div>
+</template>
