@@ -764,7 +764,7 @@ const configAberta = ref(false)
                   </td>
                   <td class="border-l border-default p-1.5">
                     <span class="flex flex-col items-center gap-1.5 rounded-md bg-elevated/70 px-2 pb-1.5 pt-2 transition-colors group-hover:bg-elevated">
-                      <span class="font-semibold tabular-nums" :class="p.jornada && p.total > p.jornada ? 'text-warning' : 'text-highlighted'">{{ duracao(p.total) }}</span>
+                      <span class="font-semibold tabular-nums" :class="p.jornada && p.total > p.jornada ? 'text-warning' : 'text-highlighted'">{{ p.total ? duracao(p.total) : '0h' }}</span>
                       <UProgress :model-value="Math.min(p.total, p.jornada || p.total)" :max="p.jornada || 1" :color="p.jornada && p.total > p.jornada ? 'warning' : 'primary'" size="2xs" class="w-full" />
                     </span>
                   </td>

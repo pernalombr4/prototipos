@@ -1547,6 +1547,151 @@
       {
         "esperar": 500
       }
+    ],
+    "e8Contratos": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Categorias"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": "Contratos"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "e8Item2291": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Item CT-2291 na pasta Tarefas"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "e8Troca": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Elaborar contrato em CT-2291 (troca de item)"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "e8SemTempo": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "estado": "Escolha uma tarefa"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Elaborar contrato em CT-2310, sem tempo"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "e8Ts": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "e8TsItem": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "regex": "^agrupar por:"
+        }
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[role=menu] [role=menuitemcheckbox]",
+          "n": 1
+        }
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "e8Equipe": [
+      {
+        "estado": "Fase 4"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Timesheet"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Timesheet da equipe"
+      },
+      {
+        "esperar": 1000
+      }
     ]
   },
   "requisitos": {
@@ -6715,6 +6860,622 @@
     },
     "RT581": {
       "sem": "regra de transição: o protótipo já mostra o envio complementar do épico 7, que substitui esta trava"
+    },
+    "RF900": {
+      "sem": "gravação do item no lançamento, feita pelo back, sem tela; o protótipo deriva o item da tarefa"
+    },
+    "RF901": {
+      "sem": "tarefa criada pelo Spaceflow, sem tela no protótipo; segue a mesma regra do item da tarefa"
+    },
+    "RF902": {
+      "sem": "timer de outra pessoa parado depois da troca: comportamento do back, sem tela"
+    },
+    "RF903": {
+      "cena": "e8Troca",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "CT-2291 Contrato Alfa Embalagens"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2305"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "CT-2305 Contrato Beta Logística"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "texto": "passam para CT-2305",
+        "ancestral": "li"
+      }
+    },
+    "RF904": {
+      "cena": "e8Troca",
+      "passos": [
+        {
+          "js": "document.querySelector('[aria-label=\"Tirar o item\"]').click()"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "ficam sem item",
+          "ancestral": "li"
+        },
+        {
+          "texto": "continua em CT-2291",
+          "ancestral": "li"
+        }
+      ]
+    },
+    "RF905": {
+      "cena": "e8Troca",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "CT-2291 Contrato Alfa Embalagens"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2305"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "CT-2305 Contrato Beta Logística"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "regex": "^trocar o item da tarefa\\?$",
+        "ancestral": "[role=dialog]"
+      }
+    },
+    "RF906": {
+      "cena": "e8Troca",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "CT-2291 Contrato Alfa Embalagens"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2305"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "CT-2305 Contrato Beta Logística"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": "Cancelar"
+    },
+    "RF907": {
+      "cena": "e8SemTempo",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "CT-2310 Contrato Gama Consultoria"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2305"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "CT-2305 Contrato Beta Logística"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "CT-2305 Contrato Beta Logística"
+        },
+        {
+          "texto": "Item da tarefa alterado para CT-2305."
+        }
+      ]
+    },
+    "RF908": {
+      "cena": "e8Troca",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "CT-2291 Contrato Alfa Embalagens"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2305"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Buscar por nome ou referência",
+        {
+          "texto": "CT-2305 Contrato Beta Logística"
+        },
+        "Tirar o item"
+      ]
+    },
+    "RI900": {
+      "sem": "leitura da API, sem tela; o item de cada lançamento aparece no agrupamento por item (RF941 e RF945)"
+    },
+    "RT900": {
+      "sem": "migração dos lançamentos que já existem, sem tela"
+    },
+    "RF920": {
+      "cena": "e8Contratos",
+      "passos": [
+        {
+          "clicar": "Colunas"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=menu] [role=menuitemcheckbox]",
+          "n": 5
+        },
+        {
+          "css": "[role=menu] [role=menuitemcheckbox]",
+          "n": 4
+        }
+      ]
+    },
+    "RF921": {
+      "cena": "e8Contratos",
+      "destacar": {
+        "texto": "CT-2310",
+        "ancestral": "tr"
+      }
+    },
+    "RF922": {
+      "sem": "comportamento: o total recalcula a cada lançamento gravado, editado, excluído ou trocado de item, sem tela própria"
+    },
+    "RF923": {
+      "cena": "e8Item2291",
+      "destacar": [
+        {
+          "css": "[role=dialog] aside section:last-child"
+        },
+        {
+          "texto": "Soma do tempo lançado nas tarefas ligadas a este item.",
+          "n": 0
+        }
+      ]
+    },
+    "RF924": {
+      "cena": "e8Item2291",
+      "destacar": [
+        {
+          "texto": "Tempo registrado no item",
+          "ancestral": "div"
+        },
+        "Tempo registrado: 5h 20m",
+        "Tempo registrado: 7h 20m"
+      ]
+    },
+    "RF925": {
+      "cena": "e8Item2291",
+      "passos": [
+        {
+          "clicar": "Ver no timesheet"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^item: ct-2291"
+        },
+        {
+          "css": "table tbody"
+        }
+      ]
+    },
+    "RF926": {
+      "cena": "e8Contratos",
+      "passos": [
+        {
+          "clicar": "Colunas"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu] [role=menuitemcheckbox]",
+        "n": 5
+      }
+    },
+    "RF927": {
+      "cena": "e8Contratos",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th button",
+            "n": 6
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "thead th button",
+            "n": 6
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "thead th button",
+          "n": 6
+        },
+        {
+          "texto": "CT-2291",
+          "ancestral": "tr"
+        }
+      ]
+    },
+    "RF928": {
+      "cena": "e8Contratos",
+      "passos": [
+        {
+          "clicar": "Filtros"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Aplicar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Tempo registrado maior que 10h"
+        },
+        {
+          "texto": "CT-2291",
+          "ancestral": "tr"
+        }
+      ]
+    },
+    "RF929": {
+      "sem": "exportação da listagem, sem tela no protótipo"
+    },
+    "RF930": {
+      "sem": "relatórios de categoria, fora do protótipo"
+    },
+    "RF940": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "js": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "regex": "^agrupar por:"
+      }
+    },
+    "RF941": {
+      "cena": "e8TsItem",
+      "destacar": {
+        "regex": "^abrir o item contratos · ct-2291",
+        "ancestral": "tr"
+      }
+    },
+    "RF942": {
+      "cena": "e8TsItem",
+      "destacar": {
+        "texto": "Sem item",
+        "ancestral": "tr"
+      }
+    },
+    "RF943": {
+      "cena": "e8TsItem",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^mostrar ou ocultar as linhas de contratos · ct-2291"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^abrir o item contratos · ct-2291",
+        "ancestral": "tr"
+      }
+    },
+    "RF944": {
+      "cena": "e8TsItem",
+      "destacar": {
+        "regex": "^abrir o item contratos · ct-2291"
+      }
+    },
+    "RF945": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^modo de exibição"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Lançamentos"
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": {
+            "regex": "^agrupar por:"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=menu] [role=menuitemcheckbox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^agrupar por:"
+        },
+        {
+          "regex": "^abrir o item contratos · ct-2270",
+          "ancestral": "div"
+        }
+      ]
+    },
+    "RF946": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^categoria:"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=menu] [role=menuitemcheckbox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF947": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^categoria:"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=menu] [role=menuitemcheckbox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^tipo de contrato:"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Prestação de serviço"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^cliente:"
+        },
+        {
+          "regex": "^tipo de contrato:"
+        },
+        {
+          "regex": "^responsável:"
+        }
+      ]
+    },
+    "RF948": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^item: "
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2291"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Buscar por nome ou referência",
+        {
+          "texto": "CT-2291 Contrato Alfa Embalagens"
+        }
+      ]
+    },
+    "RF949": {
+      "cena": "e8Ts",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^item: "
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "digitar": "2291"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "CT-2291 Contrato Alfa Embalagens"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "css": "table thead"
+        },
+        {
+          "regex": "^item: ct-2291"
+        }
+      ]
+    },
+    "RF950": {
+      "cena": "e8Equipe",
+      "destacar": [
+        {
+          "regex": "^categoria:"
+        },
+        {
+          "regex": "^item:"
+        }
+      ]
+    },
+    "RF951": {
+      "sem": "arquivo exportado, sem tela no protótipo"
+    },
+    "RF952": {
+      "cena": "e8Equipe",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^categoria:"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[role=menu] [role=menuitemcheckbox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Caio Mendes",
+        "ancestral": "tr"
+      }
     }
   }
 }
