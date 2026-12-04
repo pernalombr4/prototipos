@@ -1,0 +1,2112 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/no-de-documentos/",
+  "andaime": "Protótipo · tela",
+  "cenas": {
+    "contrato": [
+      {
+        "esperar": 1500
+      }
+    ],
+    "paleta": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Estado inicial \\(nó novo\\)$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "novo": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Estado inicial \\(nó novo\\)$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "clicar": {
+          "regex": "^Gerar documento$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "semChancela": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Manual, sem chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "auto": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, com chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "planilha": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, planilha de itens$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "relatorio": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, relatório de itens em PDF$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "semModelo": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Categoria sem modelo$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "erro": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Salvar incompleto$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "canvasContrato": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "esperar": 600
+      }
+    ],
+    "tarefa": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Tarefa de quem revisa"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "canvasNovo": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Estado inicial \\(nó novo\\)$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "clicar": {
+          "regex": "^Gerar documento$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "canvasSemChancela": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Manual, sem chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "canvasAuto": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, com chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "arquivo": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Estado inicial \\(nó novo\\)$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "clicar": {
+          "regex": "^Gerar documento$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Formato\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"formato\") })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=\"formato\"]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": {
+          "regex": "^PDF$"
+        }
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Origem\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"origem\") })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=\"origem\"]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": {
+          "regex": "^Arquivo de um campo ou variável$"
+        }
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "tarefaNoSemChancela": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Tarefa de quem revisa"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "estado": "Nó sem chancela"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "tarefaRevisorSemChancela": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Tarefa de quem revisa"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "estado": "Revisor sem chancela cadastrada"
+      },
+      {
+        "esperar": 1500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "paleta",
+      "destacar": [
+        {
+          "regex": "^Gerar documento$"
+        },
+        {
+          "regex": "^Gera PDF, DOCX ou XLSX"
+        }
+      ]
+    },
+    "RF002": {
+      "cena": "novo",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF003": {
+      "cena": "novo",
+      "destacar": [
+        "Nome do Nó",
+        "Formato",
+        "Origem",
+        "Nome do arquivo"
+      ]
+    },
+    "RF004": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "document.querySelector('[role=dialog] .overflow-y-auto, [role=dialog] [class*=overflow-y]').style.zoom = '0.42'"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Geral$"
+        },
+        {
+          "regex": "^Documento$"
+        },
+        {
+          "regex": "^Arquivo gerado$"
+        },
+        {
+          "regex": "^Juntar documentos$"
+        }
+      ]
+    },
+    "RF005": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Formato\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"formato\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"formato\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF006": {
+      "cena": "novo",
+      "destacar": "Escolha o formato primeiro."
+    },
+    "RF007": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Formato\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"formato\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"formato\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^DOCX \\(Word\\)$"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Origem\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"origem\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"origem\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF008": {
+      "cena": "planilha",
+      "destacar": {
+        "regex": "^Tabela de itens da categoria$"
+      }
+    },
+    "RF009": {
+      "sem": "a limpeza acontece na troca do Formato; no protótipo, troque o Formato de PDF para XLSX com o modelo escolhido"
+    },
+    "RF010": {
+      "cena": "contrato",
+      "destacar": {
+        "regex": "^PDF sai de um modelo"
+      }
+    },
+    "RF011": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "pairar": {
+            "css": "[role=dialog] [aria-label^=\"O tipo de arquivo que o nó gera\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=tooltip]"
+        }
+      ]
+    },
+    "RF012": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Origem\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"origem\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"origem\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF013": {
+      "cena": "erro",
+      "destacar": [
+        {
+          "regex": "^Corrija \\d+ campos? para salvar\\.$"
+        },
+        {
+          "regex": "^Selecione um modelo\\.$"
+        }
+      ]
+    },
+    "RF014": {
+      "junto": "RF013"
+    },
+    "RF015": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "focar": {
+            "css": "[role=dialog] textarea"
+          }
+        },
+        {
+          "digitar": " Confira também o prazo."
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Nó salvo."
+    },
+    "RF016": {
+      "cena": "canvasAuto",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF017": {
+      "cena": "canvasNovo",
+      "destacar": "Escolha o formato e a origem do documento."
+    },
+    "RF101": {
+      "cena": "contrato",
+      "destacar": [
+        "Nome do arquivo",
+        "Aceita variáveis. A extensão entra sozinha."
+      ]
+    },
+    "RF102": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF103": {
+      "cena": "contrato",
+      "destacar": {
+        "regex": "^Com o item CT-0142"
+      }
+    },
+    "RF104": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Salvar o arquivo no item\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"guardar\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"guardar\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF105": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF106": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF107": {
+      "cena": "auto",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[aria-label=\"Variáveis de Saída\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "section[aria-label=\"Variáveis de Saída\"]"
+        }
+      ]
+    },
+    "RF108": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF201": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "rolar": "Item com os dados"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Modelo$"
+        },
+        "Item com os dados"
+      ]
+    },
+    "RF202": {
+      "cena": "erro",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Modelo\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modelo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modelo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF203": {
+      "cena": "contrato",
+      "destacar": {
+        "css": "[role=dialog] button[aria-label=\"Abrir o modelo\"]"
+      }
+    },
+    "RF204": {
+      "cena": "semModelo",
+      "destacar": [
+        {
+          "regex": "^A categoria Contratos não tem modelo"
+        },
+        "Criar modelo na categoria"
+      ]
+    },
+    "RF205": {
+      "cena": "contrato",
+      "destacar": [
+        {
+          "regex": "encontradas na categoria$"
+        }
+      ]
+    },
+    "RF206": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "do modelo não existe"
+          }
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "clausula_de_reajuste"
+        }
+      ]
+    },
+    "RF207": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "rolar": "Item com os dados"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Item com os dados"
+    },
+    "RF208": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF209": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF301": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "^Os itens precisam atender"
+          }
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Categoria$"
+        },
+        {
+          "regex": "^Itens$"
+        },
+        {
+          "regex": "^Colunas$"
+        },
+        {
+          "regex": "^Ordenar por$"
+        }
+      ]
+    },
+    "RF302": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Itens\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"itens\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"itens\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF311": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Colunas\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"colunas\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"colunas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF312": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Colunas\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"colunas\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"colunas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^\\d+ de \\d+ selecionadas$"
+        },
+        "Limpar",
+        "Selecionar todos"
+      ]
+    },
+    "RF313": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Colunas\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"colunas\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"colunas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Limpar"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Selecione ao menos 1 coluna."
+    },
+    "RF314": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Ordenar por\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"ordenar\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"ordenar\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF315": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF316": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF317": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF318": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF303": {
+      "cena": "planilha",
+      "destacar": [
+        {
+          "css": "[role=dialog] [aria-label=\"Campo\"]"
+        },
+        {
+          "css": "[role=dialog] [aria-label=\"Operador\"]"
+        },
+        "Adicionar filtro",
+        {
+          "css": "[role=dialog] button[aria-label=\"Remover filtro\"]"
+        }
+      ]
+    },
+    "RF304": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [aria-label=\"Campo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF305": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [aria-label=\"Operador\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF306": {
+      "sem": "a troca acontece ao mudar o campo do filtro; o print não mostra a troca"
+    },
+    "RF307": {
+      "cena": "planilha",
+      "destacar": {
+        "regex": "^Ativo$"
+      }
+    },
+    "RF308": {
+      "sem": "o valor recebe a variável por arrasto, que o print não mostra"
+    },
+    "RF309": {
+      "cena": "planilha",
+      "destacar": {
+        "regex": "^Hoje, \\d+ de \\d+ itens atendem aos filtros\\.$"
+      }
+    },
+    "RF310": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[aria-label=\"Remover filtro\"]"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Adicione ao menos 1 filtro completo"
+      }
+    },
+    "RF319": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RI301": {
+      "sem": "formato do dado gravado no nó, sem tela"
+    },
+    "RF401": {
+      "cena": "arquivo",
+      "destacar": [
+        {
+          "regex": "^Arquivo$"
+        },
+        {
+          "regex": "^Aceita PDF, DOCX, DOC, ODT ou RTF"
+        }
+      ]
+    },
+    "RF402": {
+      "cena": "arquivo",
+      "passos": [
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Informe o arquivo."
+    },
+    "RF403": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF404": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF501": {
+      "cena": "erro",
+      "destacar": "Unir documentos em um PDF"
+    },
+    "RF502": {
+      "cena": "planilha",
+      "destacar": [
+        {
+          "regex": "^XLSX \\(Excel\\)$"
+        },
+        "Chancela e união de documentos só existem em PDF."
+      ]
+    },
+    "RF503": {
+      "cena": "contrato",
+      "destacar": "Documentos a juntar"
+    },
+    "RF504": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF601": {
+      "cena": "erro",
+      "destacar": "Inserir chancela"
+    },
+    "RF602": {
+      "cena": "planilha",
+      "destacar": [
+        {
+          "regex": "^XLSX \\(Excel\\)$"
+        },
+        "Chancela e união de documentos só existem em PDF."
+      ]
+    },
+    "RF603": {
+      "cena": "auto",
+      "destacar": [
+        "Tipo de chancela",
+        "Posição da chancela",
+        "Tamanho da chancela"
+      ]
+    },
+    "RF604": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF605": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Posi\\u00e7\\u00e3o da chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"posicao\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"posicao\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF606": {
+      "cena": "auto",
+      "destacar": {
+        "css": "[role=img][aria-label=\"Prévia da posição na página\"]"
+      }
+    },
+    "RF607": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tamanho da chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tamanho\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tamanho\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF608": {
+      "cena": "auto",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[aria-label=\"Imagem da chancela\"]"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Clique ou arraste a imagem da chancela",
+        "Imagem PNG ou JPEG, até 5 MB"
+      ]
+    },
+    "RF609": {
+      "sem": "o protótipo não simula o arquivo recusado"
+    },
+    "RF610": {
+      "cena": "auto",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[aria-label=\"Imagem da chancela\"]"
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Envie a imagem da chancela."
+    },
+    "RF611": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF612": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF613": {
+      "cena": "canvasAuto",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF651": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF652": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Chancela do usuário$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^Fluxo disparado por webhook"
+      }
+    },
+    "RF653": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Chancela do usuário$"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF654": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF655": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF656": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF701": {
+      "cena": "novo",
+      "destacar": [
+        "Modo de execução",
+        {
+          "regex": "^Automático$"
+        }
+      ]
+    },
+    "RF702": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Modo de execu\\u00e7\\u00e3o\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF703": {
+      "cena": "contrato",
+      "destacar": [
+        "Quem revisa",
+        "Instruções para quem revisa"
+      ]
+    },
+    "RF704": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Quem revisa\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"revisor\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"revisor\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF705": {
+      "sem": "o campo recebe a variável por arrasto, que o print não mostra"
+    },
+    "RF706": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Modo de execu\\u00e7\\u00e3o\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Manual \\(tarefa de revisão\\)$"
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Selecione quem revisa."
+    },
+    "RF707": {
+      "cena": "contrato",
+      "destacar": [
+        "Instruções para quem revisa",
+        "Opcional."
+      ]
+    },
+    "RF708": {
+      "cena": "canvasSemChancela",
+      "destacar": [
+        {
+          "regex": "^Aprovado$"
+        },
+        {
+          "regex": "^Rejeitado$"
+        }
+      ]
+    },
+    "RF709": {
+      "cena": "semChancela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[aria-label=\"Variáveis de Saída\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Decisão",
+        "Motivo da rejeição",
+        "Revisado por",
+        "Decidido em"
+      ]
+    },
+    "RF710": {
+      "cena": "canvasSemChancela",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF711": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF712": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF713": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF714": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF715": {
+      "cena": "semChancela",
+      "destacar": "O nó tem 2 saídas: Aprovado e Rejeitado."
+    },
+    "RF751": {
+      "cena": "contrato",
+      "destacar": [
+        {
+          "regex": "^Prazo$"
+        },
+        "Contado a partir da criação da tarefa."
+      ]
+    },
+    "RF752": {
+      "sem": "o vencimento sai da execução; a tarefa do protótipo usa uma data fixa"
+    },
+    "RF753": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Quando o prazo vencer\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"vencer\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"vencer\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF754": {
+      "cena": "canvasContrato",
+      "destacar": [
+        {
+          "regex": "^Aprovado$"
+        },
+        {
+          "regex": "^Rejeitado$"
+        },
+        {
+          "regex": "^Prazo esgotado$"
+        }
+      ]
+    },
+    "RF755": {
+      "sem": "a tarefa do protótipo está dentro do prazo; o selo Atrasada é o que o quadro de tarefas já mostra"
+    },
+    "RF756": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF757": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF758": {
+      "cena": "contrato",
+      "destacar": {
+        "regex": "^O nó tem 3 saídas"
+      }
+    },
+    "RF801": {
+      "cena": "tarefaNoSemChancela",
+      "destacar": [
+        "Revise o documento",
+        {
+          "regex": "^Confira o documento gerado\\. Ao concluir, o fluxo"
+        }
+      ]
+    },
+    "RF802": {
+      "cena": "tarefa",
+      "destacar": [
+        "Documento gerado",
+        {
+          "regex": "^Gerado em "
+        },
+        {
+          "css": "button[aria-label=\"Visualizar\"]"
+        },
+        {
+          "css": "button[aria-label=\"Baixar\"]"
+        }
+      ]
+    },
+    "RF803": {
+      "cena": "tarefa",
+      "destacar": {
+        "regex": "^Inclui no fim:"
+      }
+    },
+    "RF804": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[aria-label=\"Visualizar\"]"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]",
+        "n": 1
+      }
+    },
+    "RF805": {
+      "cena": "tarefa",
+      "destacar": {
+        "css": "button[aria-label=\"Baixar\"]"
+      }
+    },
+    "RF806": {
+      "cena": "tarefaNoSemChancela",
+      "destacar": [
+        {
+          "regex": "^Aprovação$"
+        },
+        {
+          "regex": "^Aprovado$"
+        },
+        {
+          "regex": "^Rejeitado$"
+        }
+      ]
+    },
+    "RF807": {
+      "cena": "tarefaNoSemChancela",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rejeitado$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^Motivo$"
+      }
+    },
+    "RF808": {
+      "cena": "tarefaNoSemChancela",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rejeitado$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Motivo é obrigatório."
+    },
+    "RF809": {
+      "cena": "tarefaNoSemChancela",
+      "passos": [
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Aprovação é obrigatório."
+    },
+    "RF810": {
+      "cena": "tarefaNoSemChancela",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rejeitado$"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] textarea"
+          }
+        },
+        {
+          "digitar": "Valor mensal errado."
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 6500
+        }
+      ],
+      "destacar": {
+        "regex": "^Rejeitado por "
+      }
+    },
+    "RF811": {
+      "cena": "tarefaNoSemChancela",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rejeitado$"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] textarea"
+          }
+        },
+        {
+          "digitar": "Valor mensal errado."
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 6500
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Aprovação$"
+        },
+        {
+          "regex": "^Motivo$"
+        }
+      ]
+    },
+    "RF851": {
+      "cena": "contrato",
+      "destacar": {
+        "regex": "^Permitir que quem revisa edite"
+      }
+    },
+    "RF852": {
+      "cena": "planilha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Modo de execu\\u00e7\\u00e3o\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Manual \\(tarefa de revisão\\)$"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Disponível com modelo de texto ou arquivo DOCX."
+    },
+    "RF853": {
+      "cena": "tarefa",
+      "destacar": {
+        "css": "button[aria-label=\"Editar no editor\"]"
+      }
+    },
+    "RF854": {
+      "sem": "a versão salva vem do editor de documentos, fora do protótipo"
+    },
+    "RF855": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF856": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Aprovado$"
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 7000
+        }
+      ],
+      "destacar": [
+        {
+          "css": "button[aria-label=\"Visualizar\"]"
+        },
+        {
+          "css": "button[aria-label=\"Baixar\"]"
+        }
+      ]
+    },
+    "RF881": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF882": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Quem revisa\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"revisor\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"revisor\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "sem chancela"
+        }
+      ]
+    },
+    "RF883": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Quem revisa\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"revisor\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"revisor\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Otávio Prado"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^Otávio Prado não tem chancela cadastrada"
+      }
+    },
+    "RF884": {
+      "sem": "o aviso depende da variável arrastada para Quem revisa, que o print não mostra"
+    },
+    "RF885": {
+      "cena": "canvasContrato",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF895": {
+      "cena": "contrato",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[aria-label=\"Variáveis de Saída\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Chancelado em"
+    },
+    "RF886": {
+      "cena": "tarefa",
+      "destacar": {
+        "regex": "^Confira o documento gerado\\. Ao concluir com Aprovado"
+      }
+    },
+    "RF887": {
+      "cena": "tarefa",
+      "destacar": {
+        "regex": "A sua chancela entra no canto"
+      }
+    },
+    "RF888": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[aria-label=\"Visualizar\"]"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "texto": "A chancela entra aqui"
+      }
+    },
+    "RF889": {
+      "cena": "tarefaRevisorSemChancela",
+      "destacar": [
+        "Você não tem chancela cadastrada.",
+        {
+          "regex": "^Aprovado$"
+        }
+      ]
+    },
+    "RF890": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF891": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Aprovado$"
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": {
+            "regex": "^Concluir tarefa$"
+          }
+        },
+        {
+          "esperar": 350
+        }
+      ],
+      "destacar": {
+        "regex": "^Convertendo para PDF"
+      }
+    },
+    "RF892": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Aprovado$"
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 7000
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Chancelado em "
+        },
+        "Chancela aplicada em todas as páginas.",
+        {
+          "regex": "^Chancelado por "
+        }
+      ]
+    },
+    "RF893": {
+      "cena": "tarefa",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rejeitado$"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] textarea"
+          }
+        },
+        {
+          "digitar": "Valor mensal errado."
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 6500
+        }
+      ],
+      "destacar": {
+        "regex": "^Rejeitado por "
+      }
+    },
+    "RF894": {
+      "sem": "o protótipo não simula a falha da chancela"
+    }
+  }
+}
