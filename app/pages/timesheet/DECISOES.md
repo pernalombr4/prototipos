@@ -739,3 +739,27 @@ Nenhum.
 ### Ver
 
 `evidencias/proposta-item-lista-da-categoria.jpg` · `evidencias/proposta-item-pasta-tarefas.jpg` · `evidencias/proposta-item-troca-de-item.jpg` · `evidencias/proposta-item-tirar-item-escuro-es.jpg` · `evidencias/proposta-item-grade-por-item.jpg` · `evidencias/proposta-item-grade-por-item-escuro-es.jpg` · `evidencias/proposta-item-lista-por-item.jpg` · `evidencias/proposta-item-filtro-por-campo.jpg` · `evidencias/proposta-item-equipe-filtrada.jpg`
+
+## Cards no ENSPACE · 2026-12-04
+
+- **Pedido da redatora:** depois da rodada 12, atualizar os requisitos e os cards do timesheet, criar card para épico
+  novo e ajustar prints e tarefas.
+- **Prints dos requisitos** refeitos inteiros pelo `requisitos/prints.json`: 285 prints para 398 requisitos, com os 26
+  do épico 8 (9 requisitos sem tela ficam com "Sem print"). O Total do Timesheet da equipe passou a mostrar "0h", como
+  os dias, e o print RF950-RF952 foi refeito.
+- **Cards** (desenvolvimento-enlighten2, `user_story`, responsável e tarefas com o Raul):
+
+  | Épico | Card | Tarefas |
+  |---|---|---|
+  | 1. MVP | `USE9FB2D56539054454B868352AE4D6B` (578378) | 27126 a 27130, reescritas com os prints novos |
+  | 2. Tempo nas visualizações | `USED87D93740AA14219A08A7CB7868C7` (602577) | sem tarefas |
+  | 3. Meu timesheet | `USE004FBD3DB3274672A7264A730B4C4` (602579) | 27131 a 27138, reescritas |
+  | 4. Timesheet da equipe | `USEBED7B4ADCBE74594815CBE48CC3D0` (602581) | 27139 a 27141, reescritas |
+  | 5. Jornada | `USE07AE6DE6ECFC4A4294CF1F5A1B992` (602583) | 27142 a 27144, reescritas |
+  | 6. Envio e aprovação | `USE70AFA2DFA9924B38B63F756B62F9E` (602584) | 27145 a 27149, reescritas |
+  | 7. Ritmo de submissão | `USE505C89C3AD4C438EA197C902887DC` (602586) | 27150 a 27154, reescritas |
+  | 8. Tempo no item | `USE6FF90F253444418EAB33CAD65064F` (606370), novo | 27819 a 27821 |
+
+- A descrição dos 7 cards que já existiam não mudou: o texto gerado dos épicos 1 a 7 é igual ao do card.
+- O card 8 tem prioridade Media, complexidade Complexa, Inovação, e fica em Estórias Relacionadas do MVP, de Meu
+  timesheet e do card das feature flags (604758), que também passou a citar o card 8.
