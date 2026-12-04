@@ -119,11 +119,11 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       cell: ({ row }) => h(UBadge, { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[row.original.risk], variant: 'subtle', size: 'sm', label: t.feature.risco[row.original.risk] }),
     },
     {
-      accessorKey: 'ambiente', meta: { rotulo: t.ambiente.titulo }, size: 170,
-      header: ({ column }) => cabecalho(column, t.ambiente.titulo, {
+      accessorKey: 'ambiente', meta: { rotulo: t.lista.col.ambiente }, size: 170,
+      header: ({ column }) => cabecalho(column, t.lista.col.ambiente, {
         ajuda: t.ajudas.lista.ambiente,
         novo: novo.value,
-        filtro: h(FiltroDeColuna, { 'opcoes': ambientes, 'todos': t.tabela.todos, 'rotulo': t.ambiente.titulo, 'modelValue': filtroAmbiente.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroAmbiente.value = v as string | undefined } }),
+        filtro: h(FiltroDeColuna, { 'opcoes': ambientes, 'todos': t.tabela.todos, 'rotulo': t.lista.col.ambiente, 'modelValue': filtroAmbiente.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroAmbiente.value = v as string | undefined } }),
       }),
       /* Rodada 9: a data de virada vai para o tooltip do selo; o relógio no selo avisa que ela existe. */
       cell: ({ row }) => {
@@ -137,11 +137,11 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       },
     },
     {
-      accessorKey: 'niveis', meta: { rotulo: t.niveis.titulo }, size: 260,
-      header: ({ column }) => cabecalho(column, t.niveis.titulo, {
+      accessorKey: 'niveis', meta: { rotulo: t.lista.col.niveis }, size: 260,
+      header: ({ column }) => cabecalho(column, t.lista.col.niveis, {
         ajuda: t.ajudas.lista.niveis,
         novo: novo.value,
-        filtro: h(FiltroDeColuna, { 'opcoes': niveis, 'todos': t.tabela.todos, 'rotulo': t.niveis.titulo, 'multiplo': true, 'modelValue': filtroNiveis.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroNiveis.value = v as string[] | undefined } }),
+        filtro: h(FiltroDeColuna, { 'opcoes': niveis, 'todos': t.tabela.todos, 'rotulo': t.lista.col.niveis, 'multiplo': true, 'modelValue': filtroNiveis.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroNiveis.value = v as string[] | undefined } }),
       }),
       sortingFn: (a, b) => ['nenhum', 'workspace', 'usuario', 'ambos'].indexOf(a.original.niveis) - ['nenhum', 'workspace', 'usuario', 'ambos'].indexOf(b.original.niveis),
       cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [

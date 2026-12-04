@@ -1,5 +1,42 @@
 # Feature flags no admin: decisões
 
+## Rodada 10 · 2026-12-04
+
+- **Pedido (literal):** "nao ta dando pra compreender bem as labels das tabelas. coloque termos mais diretos. é um admin. para de florear. "vale para os membros" nao diz nada."
+- **Fronteira:** mudam só os rótulos das colunas, 2 textos de célula e a frase da aba Features do workspace.
+  Ajudas, filtros, formulário e dados ficam.
+
+### Decisões
+
+Rótulo de coluna em 1 ou 2 palavras, com o nome da coisa. O "i" ao lado explica o resto.
+
+| Tabela | Antes | Agora (PT · EN · ES) |
+|---|---|---|
+| Aba Features do workspace | Funcionalidade | Flag · Flag · Flag |
+| | Quem pode mudar | Níveis · Levels · Niveles |
+| | Na lista | Neste workspace · This workspace · Este workspace |
+| | Valor no ambiente | Ambiente · Environment · Entorno |
+| | Vale para os membros | Valor final · Final value · Valor final |
+| Lista de flags | Valor no ambiente | Ambiente · Environment · Entorno |
+| | Quem pode mudar | Níveis · Levels · Niveles |
+| | Sai do código | Prazo de remoção · Removal deadline · Plazo de eliminación |
+| Aba Workspaces da flag | Estado | Valor · Value · Valor |
+| Aba Histórico da flag | Alvo | O que mudou · What changed · Qué cambió |
+
+- Célula: "Cada usuário escolhe" vira "Usuário escolhe"; "A lista não vale nesta flag" vira "Workspace
+  ignorado: a flag não muda por workspace".
+- A ajuda de "Valor final" diz a ordem: ambiente, workspace, usuário, sem o valor forçado.
+- A frase da aba Features do workspace: "Flags com valor próprio neste workspace. Só entram flags que mudam
+  por workspace; nas demais, vale o valor do ambiente."
+- O formulário da flag e o painel de detalhes mantêm "Valor no ambiente", "Quem pode mudar" e "Sai do código
+  até": são rótulos de campo, com espaço para a frase inteira.
+
+### Prints refeitos
+
+`proposta-workspace-funcionalidades`, `proposta-lista-de-features`, `proposta-coluna-sai-do-codigo`,
+`proposta-aba-workspaces` e `proposta-historico`. Os prints de filtro e de tooltip das rodadas 4 a 9 mostram
+o rótulo antigo no cabeçalho; o comportamento que eles provam não mudou.
+
 ## Rodada 9 · 2026-12-04
 
 - **Pedido (literal):** "te enviei prints de colunas com muita informaçao. ou poderiam ser divididas em 2 colunas, ou pelo menos ali no desligado a informaçao de quando liga deveria ser um popover com hover do mouse na badge de desligada? nao sei. sugira. / a segunda imagem acho que deveriam ser 2 colunas diferente smesmo, pq parecem informaçoes vindas de 2 cmapos diferentes do form"
