@@ -27,7 +27,7 @@
  *   a regra depois não mexe no que já foi enviado.
  */
 import type { EventoDaSemana, Lancamento, RegrasDeAprovacao, RegrasDeEnvio, Ritmo, StatusDaSemana, TarefaRapida, TimerAtivo, Visualizacao } from './mocks'
-import { apontamentosIniciais, aprovacaoInicial, enviosExtrasIniciais, grupoQueValeInicial, grupos, historicoInicial, HOJE, idDoLancamentoTardio, jornadaPadrao, jornadasPorPessoa, lancamentosIniciais, motivosIniciais, pessoaPorId, pessoas, regrasDeEnvioIniciais, semanasIniciais, tarefas as tarefasIniciais, timersIniciais, visualizacoesIniciais } from './mocks'
+import { apontamentosIniciais, aprovacaoInicial, enviosExtrasIniciais, grupoQueValeInicial, grupos, historicoInicial, HOJE, idDoAprovadoDaFase4, idDoCaioDaFase4, idDoLancamentoTardio, ITEM_FORNECEDOR_ALFA, jornadaPadrao, jornadasPorPessoa, lancamentosDaFase4, lancamentosIniciais, motivosIniciais, pessoaPorId, pessoas, regrasDeEnvioIniciais, semanasIniciais, tarefas as tarefasIniciais, tarefasDaFase4, timersIniciais, visualizacoesIniciais } from './mocks'
 import { dataDe, diasEntre, duracao, inicioDaSemana, inicioDoDia, mesmoDia, minutosEntre, paraInputData, somarDias, somarMeses } from './tempo'
 import { textos } from './textos'
 
@@ -35,8 +35,9 @@ import { textos } from './textos'
 
 /** Owner; membro com as permissões novas no cargo; membro sem elas; leitor (viewer). */
 export type Papel = 'owner' | 'comPermissao' | 'membro' | 'leitor'
-export type Fase = 'mvp' | 'fase2' | 'fase3'
-export type Tela = 'tarefas' | 'timesheet'
+export type Fase = 'mvp' | 'fase2' | 'fase3' | 'fase4'
+/** Rodada 12: 'categoria' é a listagem de uma categoria (Categorias › Contratos), com o item aberto na gaveta. */
+export type Tela = 'tarefas' | 'timesheet' | 'categoria'
 export type Cenario = 'normal' | 'esquecido'
 
 /** Quem usa o protótipo é sempre a Bruna (pessoa 1). O papel muda o que ela pode. */
@@ -204,6 +205,54 @@ const envios = ref<Record<string, Envio>>(enviosIniciais())
 
 const papel = ref<Papel>('owner')
 const fase = ref<Fase>('fase3')
+const ORDEM_DA_FASE: Record<Fase, number> = { mvp: 1, fase2: 2, fase3: 3, fase4: 4 }
+
+/* ---------- fase 4 (rodada 12): o dado de contratos entra e sai com a fase ---------- */
+
+/**
+ * O dado da fase 4 só existe na fase 4, para as fases 1 a 3 continuarem como
+ * estavam: as tarefas e os lançamentos de contratos, o envio aprovado de 1
+ * lançamento da Bruna e o lançamento do Caio no envio semanal dele. A tarefa
+ * 101 passa ao fornecedor Alfa Embalagens (o tempo dela, de 4 semanas, não
+ * cabe nos 12h 40m de CT-2291 dos requisitos). Sair da fase tira tudo, com o
+ * que a pessoa fez nessas tarefas.
+ */
+const CHAVE_DO_APROVADO = `1:2026-11-30:2026-12-01:L${idDoAprovadoDaFase4}`
+const CHAVE_DO_CAIO = '2:2026-11-30:2026-12-07'
+function aplicarFase4(ligar: boolean) {
+  const ids = new Set(tarefasDaFase4.map(x => x.id))
+  const jaTem = tarefas.value.some(x => ids.has(x.id))
+  if (ligar && !jaTem) {
+    tarefas.value = [...tarefas.value.map(x => (x.id === 101 ? { ...x, item: ITEM_FORNECEDOR_ALFA } : x)), ...clone(tarefasDaFase4)]
+    lancamentos.value = [...lancamentos.value, ...clone(lancamentosDaFase4)]
+    const caio = envios.value[CHAVE_DO_CAIO]
+    envios.value = {
+      ...envios.value,
+      ...(caio ? { [CHAVE_DO_CAIO]: { ...caio, lote: [...caio.lote, idDoCaioDaFase4] } } : {}),
+      [CHAVE_DO_APROVADO]: {
+        quem: 1, inicio: new Date(2026, 10, 30), fim: new Date(2026, 11, 1), tipo: 'lancamento', lote: [idDoAprovadoDaFase4], status: 'aprovada', motivo: '',
+        historico: [{ tipo: 'enviada', quem: 1, em: new Date(2026, 10, 30, 12, 50) }, { tipo: 'aprovada', quem: 4, em: new Date(2026, 11, 1, 9, 20) }],
+        apontamentos: {}, aprovadores: [4], complementar: false,
+      },
+    }
+  }
+  if (!ligar && jaTem) {
+    const lids = new Set(lancamentosDaFase4.map(l => l.id))
+    const itemOriginal = (id: number) => tarefasIniciais.find(x => x.id === id)?.item ?? null
+    tarefas.value = tarefas.value.filter(x => !ids.has(x.id)).map(x => ({ ...x, item: itemOriginal(x.id) }))
+    lancamentos.value = lancamentos.value
+      .filter(l => !lids.has(l.id) && !(l.tarefa && ids.has(l.tarefa)))
+      .map(({ item: _, ...l }) => l)
+    timers.value = timers.value.filter(x => !(x.tarefa && ids.has(x.tarefa)))
+    const { [CHAVE_DO_APROVADO]: _a, ...resto } = envios.value
+    const caio = resto[CHAVE_DO_CAIO]
+    envios.value = caio ? { ...resto, [CHAVE_DO_CAIO]: { ...caio, lote: caio.lote.filter(id => !lids.has(id)) } } : resto
+  }
+}
+watch(fase, (f, antes) => {
+  if (f === 'fase4') aplicarFase4(true)
+  else if (antes === 'fase4') aplicarFase4(false)
+})
 const tela = ref<Tela>('tarefas')
 const cenario = ref<Cenario>('normal')
 
@@ -254,7 +303,7 @@ export function useTimesheet() {
   const t = useTextos(textos)
   const toast = useToast()
 
-  const faseAte = (f: Fase) => ({ mvp: 1, fase2: 2, fase3: 3 }[fase.value] >= { mvp: 1, fase2: 2, fase3: 3 }[f])
+  const faseAte = (f: Fase) => ORDEM_DA_FASE[fase.value] >= ORDEM_DA_FASE[f]
 
   /* ---------- permissões ---------- */
   const ehOwner = computed(() => papel.value === 'owner')

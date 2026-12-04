@@ -684,3 +684,58 @@ Correções que os prints dos requisitos mostraram. Nada muda de proposta.
 ### CSS próprio
 
 Nenhum.
+
+## Rodada 12 · 2026-12-04
+
+### Pedido
+
+Mostrar no protótipo o tempo no item, dos requisitos de `requisitos/8-tempo-no-item/` (épico e partes 1 a 3), numa fase nova do andaime. As fases 1 a 3 ficam como estavam.
+
+### O que muda no protótipo
+
+1. **Fase 4 no andaime.** Tudo o que é desta rodada só aparece na Fase 4. Entrar nela acrescenta ao mock as tarefas, os lançamentos e os envios do tempo no item; sair tira tudo e devolve o item original de cada tarefa. O "Abrir exemplo" ganha 4 atalhos: a tarefa da troca de item, a tarefa sem tempo e os 2 itens na pasta Tarefas.
+2. **Categorias › Contratos (RF920, RF921, RF926 a RF928).** O menu Categorias abre Contratos, Fornecedores e Reembolsos. A listagem tem a coluna "Tempo registrado", que ordena, entra e sai pelo construtor de colunas e filtra por "Maior que", "Menor que" e "Entre", com o filtro em uso num chip com X. O item sem lançamento mostra "0h".
+3. **Item aberto (RF923 a RF925).** O clique na linha abre o item na gaveta da direita. O painel de informações ganha o grupo "Timesheet" com o "Tempo registrado" e o "?" ("Soma do tempo lançado nas tarefas ligadas a este item."). A pasta Tarefas mostra o total do item no topo, o botão "Ver no timesheet" e o tempo de cada tarefa no cartão. Quando o total tem lançamento travado de uma tarefa que já saiu do item, uma linha diz quanto.
+4. **Troca de item na tarefa (RF903 a RF907).** O painel da tarefa ganha o campo "Item", com busca e agrupado por categoria. Na tarefa com lançamentos, trocar ou tirar o item abre a confirmação com a conta: quantos lançamentos abertos passam (ou ficam sem item) e quantos enviados ou aprovados continuam onde estavam, com o tempo de cada grupo. "Cancelar" mantém tudo. A tarefa sem lançamento troca direto, com um aviso no canto da tela.
+5. **Agrupar por (RF940 a RF945).** Na grade: Tarefa (a de hoje) ou Item. Na lista de lançamentos: Dia (a de hoje) ou Item. Cada grupo mostra categoria, referência e nome, o total por dia (na grade) e o total do grupo, recolhe e abre, e o nome abre o item. "Sem item" fica no fim. Vale em Meu timesheet e na pessoa aberta no Timesheet da equipe.
+6. **Filtros do item (RF946 a RF950, RF952).** Na barra de Meu timesheet e do Timesheet da equipe: Categoria (1 ou mais, mais "Sem item"); com 1 categoria só, 1 filtro por campo de opção, pessoa e relacionamento dela; Item, com busca. O total do período, os totais do dia, a barra contra a jornada e a linha de cada pessoa na equipe somam só o tempo filtrado. "Limpar filtros" aparece quando há filtro em uso.
+
+### Decisões e porquês
+
+- **O item do lançamento é derivado.** O lançamento aberto não guarda item: segue o item da tarefa. Na troca, o lançamento enviado ou aprovado recebe o item de antes e fica nele (RN990 e RN991). Assim a conta da confirmação, o total do item e o agrupamento saem da mesma regra.
+- **A tarefa 101 (Revisar contrato de fornecimento) vai para o fornecedor FO-0118 na Fase 4.** Nas fases 1 a 3 ela está em CT-2291 e soma perto de 47h. Com ela, o total de CT-2291 deixaria de bater com os exemplos dos requisitos (RF923, RF924, RF927 e RF928).
+- **O 2º lançamento do dia 24 passou da tarefa 107 para a 108** em todas as fases, para CT-2270 somar 4h 15m. Nas fases 1 a 3, a tarefa 107 (Validar dados do contrato de locação) passa de 21h 55m para 1h 55m no período inteiro; a semana atual não muda.
+- **O campo "Item" no painel da tarefa é proposta.** Hoje o painel da Tarefa Rápida não troca o item: o formulário da tarefa não leva o item, e a aba Item só mostra. O RF907 diz "como hoje", e o RF903 cita "pelo painel da tarefa".
+- **Os filtros e o agrupamento valem para a página inteira.** O filtro escolhido em Meu timesheet continua no Timesheet da equipe, e o "Ver no timesheet" do item chega com o filtro de item, limpando os outros.
+
+### A casca e a proposta
+
+- **Casca (nada aqui é proposta):** a listagem da categoria (barra, EnTable com Ações na 1ª coluna, rodapé "Mostrando") e a gaveta do item (painel de informações, barra de pastas, Visão Geral, pasta Tarefas com 4 colunas por status), copiadas de pasta-de-apontamentos; os filhos de Categorias no menu vêm do mock.
+- **Proposta:** a coluna, a ordenação e o filtro de "Tempo registrado"; o grupo "Timesheet" no painel do item; o total, o "Ver no timesheet" e o tempo no cartão da pasta Tarefas; o campo "Item" e a confirmação no painel da tarefa; "Agrupar por" e os filtros do item na página Timesheet.
+
+### Dados do mock
+
+- Categorias: Contratos (Cliente, Tipo de contrato, Responsável), Fornecedores e Reembolsos.
+- CT-2291 Contrato Alfa Embalagens: 12h 40m. "Elaborar contrato" tem 5h 20m: 1 lançamento aprovado de 2h e 3 abertos de 3h 20m. "Revisar minuta" tem 7h 20m.
+- CT-2305: 5h (Bruna 3h, Caio 2h). CT-2270: 4h 15m. CT-2318: 3h 55m. CT-2310: 0h, com a tarefa "Elaborar contrato" sem lançamento.
+- Bruna soma 31h na semana de 30/11.
+- Depois de trocar "Elaborar contrato" de CT-2291 para CT-2305: CT-2291 fica com 9h 20m (2h vêm do lançamento aprovado) e CT-2305 com 8h 20m.
+
+### O que os requisitos pedem e o protótipo não mostra
+
+- **RF905:** o exemplo diz "3 lançamentos (5h 20m)", mas 5h 20m é o total da tarefa no RF924, com o aprovado junto. O protótipo mostra "3 lançamentos (3h 20m) passam para CT-2305" e "1 lançamento aprovado (2h) continua em CT-2291".
+- **RT900:** o exemplo põe a tarefa 101 em CT-2291, o que quebra os totais dos outros exemplos. Ver a decisão acima.
+- **RF907:** o exemplo "Preparar pauta" tem tempo no mock e aparece com tempo no RF942. A troca direta se vê na tarefa "Elaborar contrato" de CT-2310.
+- **Sem tela no protótipo:** RF929 (exportar a listagem em horas decimais), RF930 (relatórios), RF951 (exportar o timesheet com categoria e item), RF900 a RF902 (gravação do item pelo timer e pelo Spaceflow, que o modelo derivado cobre sem tela).
+
+### Fronteira
+
+Muda: a listagem da categoria (coluna e filtro), o painel e a pasta Tarefas do item, o painel da tarefa (campo Item e confirmação), a barra e a grade da página Timesheet. Não muda: a casca, as fases 1 a 3, o formulário de lançamento, o envio e Aprovações.
+
+### CSS próprio
+
+Nenhum.
+
+### Ver
+
+`evidencias/proposta-item-lista-da-categoria.jpg` · `evidencias/proposta-item-pasta-tarefas.jpg` · `evidencias/proposta-item-troca-de-item.jpg` · `evidencias/proposta-item-tirar-item-escuro-es.jpg` · `evidencias/proposta-item-grade-por-item.jpg` · `evidencias/proposta-item-grade-por-item-escuro-es.jpg` · `evidencias/proposta-item-lista-por-item.jpg` · `evidencias/proposta-item-filtro-por-campo.jpg` · `evidencias/proposta-item-equipe-filtrada.jpg`

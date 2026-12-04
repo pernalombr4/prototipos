@@ -179,6 +179,12 @@ export interface Lancamento {
   origem: 'timer' | 'manual'
   /** Alguém mudou duração, horário ou tarefa depois de gravado. */
   editado: boolean
+  /**
+   * Fase 4 (rodada 12), INVENTADO: o item gravado no lançamento (RN990). Sem a
+   * chave, o lançamento acompanha o item da tarefa; com ela, fica preso ao item
+   * (o lançamento travado na troca de item da tarefa, RN991). null: sem item.
+   */
+  item?: number | null
 }
 
 export interface TimerAtivo {
@@ -245,7 +251,8 @@ export const lancamentosIniciais: Lancamento[] = [
   l(7, 111, 0, 8, 0, 150),
   // Bruna, as 3 semanas aprovadas antes (rodada 6: "Meus envios" mostra o registrado de cada uma)
   ...semanaCheia(17, [101, 108], 470),
-  ...semanaCheia(24, [107, 103], 480),
+  // Rodada 12: a semana de 9/11 era da 107; passou para a 108, para o contrato CT-2270 da 107 somar 4h 15m (RF927)
+  ...semanaCheia(24, [108, 103], 480),
   ...semanaCheia(31, [101, 104], 455),
   tardio,
 ]
@@ -449,4 +456,136 @@ export const enviosExtrasIniciais: { chave: string, status: StatusDaSemana, hist
   { chave: '7:2026-11-30:2026-12-01', status: 'aprovada', historico: [{ tipo: 'enviada', quem: 7, em: dia(3, 18, 2) }, { tipo: 'aprovada', quem: 4, em: dia(2, 9, 0) }] },
   { chave: '7:2026-12-01:2026-12-02', status: 'aprovada', historico: [{ tipo: 'enviada', quem: 7, em: dia(2, 17, 40) }, { tipo: 'aprovada', quem: 4, em: dia(1, 9, 5) }] },
   { chave: '7:2026-12-02:2026-12-03', status: 'enviada', historico: [{ tipo: 'enviada', quem: 7, em: dia(1, 18, 10) }] },
+]
+
+/* ------------------------------------------------------------------ */
+/* Fase 4 (rodada 12): tempo no item (INVENTADO)                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Um campo da categoria que o timesheet filtra: opção, pessoa ou relacionamento
+ * (RF947). O valor fica como o produto mostra; o nome do campo e as opções são
+ * dado do workspace e não mudam com o idioma.
+ */
+export interface CampoDaCategoria { chave: string, rotulo: string, tipo: 'opcao' | 'pessoa' | 'relacionamento' }
+/** A categoria do workspace (no produto, o `type` do item). */
+export interface Categoria { id: string, nome: string, slug: string, icone: string, campos: CampoDaCategoria[] }
+/**
+ * O item, com o que a tela lê. Do schema `Item`: id, reference, created_at e o
+ * `data` com os campos. A referência curta ("CT-2291") é a dos exemplos dos
+ * requisitos; no produto ela é a referência longa da categoria.
+ */
+export interface ItemDoWorkspace { id: number, reference: string, nome: string, categoria: string, campos: Record<string, string>, criadoEm: Date }
+
+export const categorias: Categoria[] = [
+  {
+    id: 'contratos', nome: 'Contratos', slug: 'contratos', icone: 'i-lucide-file-signature',
+    campos: [
+      { chave: 'cliente', rotulo: 'Cliente', tipo: 'relacionamento' },
+      { chave: 'tipo', rotulo: 'Tipo de contrato', tipo: 'opcao' },
+      { chave: 'responsavel', rotulo: 'Responsável', tipo: 'pessoa' },
+    ],
+  },
+  {
+    id: 'fornecedores', nome: 'Fornecedores', slug: 'fornecedores', icone: 'i-lucide-truck',
+    campos: [
+      { chave: 'segmento', rotulo: 'Segmento', tipo: 'opcao' },
+      { chave: 'responsavel', rotulo: 'Responsável', tipo: 'pessoa' },
+    ],
+  },
+  {
+    id: 'reembolsos', nome: 'Reembolsos', slug: 'reembolsos', icone: 'i-lucide-receipt',
+    campos: [
+      { chave: 'despesa', rotulo: 'Tipo de despesa', tipo: 'opcao' },
+      { chave: 'solicitante', rotulo: 'Solicitante', tipo: 'pessoa' },
+    ],
+  },
+]
+
+/** O item de fornecedor que a tarefa 101 recebe na fase 4 (no lugar de CT-2291: ver DECISOES, rodada 12). */
+export const ITEM_FORNECEDOR_ALFA = 5530
+
+export const itensDoWorkspace: ItemDoWorkspace[] = [
+  { id: 5501, reference: 'CT-2291', nome: 'Contrato Alfa Embalagens', categoria: 'contratos', criadoEm: dia(40, 10), campos: { cliente: 'Alfa Embalagens', tipo: 'Fornecimento', responsavel: 'Bruna Tavares' } },
+  { id: 5520, reference: 'CT-2305', nome: 'Contrato Beta Logística', categoria: 'contratos', criadoEm: dia(21, 14), campos: { cliente: 'Beta Logística', tipo: 'Prestação de serviço', responsavel: 'Caio Mendes' } },
+  { id: 5490, reference: 'CT-2270', nome: 'Contrato Delta Comércio', categoria: 'contratos', criadoEm: dia(62, 9), campos: { cliente: 'Delta Comércio de Alimentos', tipo: 'Locação', responsavel: 'Bruna Tavares' } },
+  { id: 5525, reference: 'CT-2310', nome: 'Contrato Gama Consultoria', categoria: 'contratos', criadoEm: dia(6, 11), campos: { cliente: 'Gama Consultoria', tipo: 'Prestação de serviço', responsavel: 'Eduardo Prado' } },
+  { id: 5528, reference: 'CT-2318', nome: 'Contrato Ômega Transportes', categoria: 'contratos', criadoEm: dia(4, 16), campos: { cliente: 'Ômega Transportes', tipo: 'Prestação de serviço', responsavel: 'Bruna Tavares' } },
+  { id: ITEM_FORNECEDOR_ALFA, reference: 'FO-0118', nome: 'Alfa Embalagens', categoria: 'fornecedores', criadoEm: dia(120, 10), campos: { segmento: 'Embalagens', responsavel: 'Bruna Tavares' } },
+  { id: 5502, reference: 'FO-0123', nome: 'Beta Logística', categoria: 'fornecedores', criadoEm: dia(3, 9), campos: { segmento: 'Logística', responsavel: 'Eduardo Prado' } },
+  { id: 5510, reference: 'RB-0412', nome: 'Reembolso de viagem a Curitiba', categoria: 'reembolsos', criadoEm: dia(3, 8), campos: { despesa: 'Viagem', solicitante: 'Fernanda Kato' } },
+]
+
+/**
+ * As tarefas da fase 4. "Elaborar contrato" existe em CT-2291, CT-2305 e
+ * CT-2310: o nome repetido é o problema que o épico resolve. A de CT-2310 não
+ * tem tempo (troca de item sem confirmação, RF907).
+ */
+export const tarefasDaFase4: TarefaRapida[] = [
+  {
+    id: 120, reference: referencia(120), name: 'Elaborar contrato', description: 'Tarefa criada pelo Spaceflow "Novo contrato".',
+    status: 'working', priority: 'high', due_date: dia(-4, 18), creator: 4, assigned_to: 1, collaborators: [],
+    completed_at: null, completed_by: null, node_execution: 88120, item: 5501, type: 'generic', created_at: dia(12, 9), itemNome: 'Contrato CT-2291',
+  },
+  {
+    id: 121, reference: referencia(121), name: 'Revisar minuta', description: 'Conferir as cláusulas de reajuste e de multa.',
+    status: 'working', priority: 'normal', due_date: dia(-2, 18), creator: 1, assigned_to: 1, collaborators: [4],
+    completed_at: null, completed_by: null, node_execution: null, item: 5501, type: 'generic', created_at: dia(10, 15), itemNome: 'Contrato CT-2291',
+  },
+  {
+    id: 122, reference: referencia(122), name: 'Elaborar contrato', description: 'Tarefa criada pelo Spaceflow "Novo contrato".',
+    status: 'working', priority: 'normal', due_date: dia(-6, 18), creator: 4, assigned_to: 2, collaborators: [1],
+    completed_at: null, completed_by: null, node_execution: 88131, item: 5520, type: 'generic', created_at: dia(8, 10), itemNome: 'Contrato CT-2305',
+  },
+  {
+    id: 123, reference: referencia(123), name: 'Revisar aditivo de reajuste', description: '',
+    status: 'pending', priority: 'normal', due_date: dia(-7, 18), creator: 1, assigned_to: 1, collaborators: [],
+    completed_at: null, completed_by: null, node_execution: null, item: 5528, type: 'generic', created_at: dia(4, 16), itemNome: 'Contrato CT-2318',
+  },
+  {
+    id: 124, reference: referencia(124), name: 'Elaborar contrato', description: 'Tarefa criada pelo Spaceflow "Novo contrato".',
+    status: 'pending', priority: 'normal', due_date: dia(-9, 18), creator: 4, assigned_to: 4, collaborators: [1],
+    completed_at: null, completed_by: null, node_execution: 88140, item: 5525, type: 'generic', created_at: dia(1, 11), itemNome: 'Contrato CT-2310',
+  },
+]
+
+let seqDaFase4 = 9001
+function lf(quem: number, tarefa: number, diasAtras: number, h: number, m: number, minutos: number, extra: Partial<Lancamento> = {}): Lancamento {
+  const inicio = dia(diasAtras, h, m)
+  return { id: seqDaFase4++, quem, tarefa, inicio, fim: new Date(inicio.getTime() + minutos * 60000), nota: '', faturavel: true, origem: 'timer', editado: false, ...extra }
+}
+
+/** O lançamento de 2h de segunda em "Elaborar contrato" (CT-2291), enviado sozinho e aprovado: fica em CT-2291 na troca de item. */
+const aprovadoDeSegunda = lf(1, 120, 3, 10, 45, 120, { nota: 'Primeira versão da minuta' })
+export const idDoAprovadoDaFase4 = aprovadoDeSegunda.id
+/** O lançamento do Caio em CT-2305, que entra no envio semanal dele (enviado). */
+const doCaio = lf(2, 122, 2, 17, 10, 120, { nota: 'Cláusulas de nível de serviço' })
+export const idDoCaioDaFase4 = doCaio.id
+
+/**
+ * Os lançamentos da fase 4. Com eles, a semana da Bruna soma 31h; CT-2291
+ * soma 12h 40m (3h na segunda), "Elaborar contrato" 5h 20m e "Revisar minuta"
+ * 7h 20m; CT-2270 soma 4h 15m com os da tarefa 107; CT-2305 soma 5h; CT-2318,
+ * 3h 55m; CT-2310 fica em 0h.
+ */
+export const lancamentosDaFase4: Lancamento[] = [
+  // Segunda, 30/11
+  aprovadoDeSegunda,
+  lf(1, 122, 3, 13, 0, 60, { origem: 'manual' }),
+  lf(1, 121, 3, 15, 0, 60),
+  lf(1, 123, 3, 17, 0, 125),
+  // Terça, 1/12
+  lf(1, 120, 2, 8, 0, 80, { nota: 'Cláusulas de pagamento' }),
+  lf(1, 121, 2, 11, 40, 100),
+  lf(1, 107, 2, 15, 0, 140, { nota: 'Conferência das garantias' }),
+  lf(1, 121, 2, 17, 30, 100, { origem: 'manual' }),
+  doCaio,
+  // Quarta, 2/12
+  lf(1, 121, 1, 8, 0, 120),
+  lf(1, 121, 1, 11, 0, 60),
+  lf(1, 120, 1, 12, 0, 60, { origem: 'manual' }),
+  lf(1, 122, 1, 13, 0, 120),
+  lf(1, 123, 1, 17, 30, 110),
+  // Quinta, 3/12
+  lf(1, 120, 0, 9, 15, 60),
 ]

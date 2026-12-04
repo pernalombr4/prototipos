@@ -16,9 +16,17 @@
  *    deixam ver o que foi preenchido. A proposta abre em modo leitura, com o
  *    aviso "Concluída por X em Y", e o tempo continua aberto para registro.
  *    A tarefa manual (generic) já abre em leitura e fica como está.
+ * 3. fase 4 (rodada 12, RF903 a RF907): o campo "Item" nos detalhes. Hoje o
+ *    painel só mostra o item na aba Item (o formulário da tarefa deixa o item
+ *    de fora, lido no código do front em 04/12/2026); a troca de item existe
+ *    pela API. Trocar ou tirar o item de uma tarefa com lançamentos abre a
+ *    confirmação com o que passa ao item novo e o que fica no anterior por estar
+ *    enviado ou aprovado. Sem lançamentos, a troca grava direto.
  */
-import { iniciais, pessoaPorId } from './mocks'
+import { iniciais, itensDoWorkspace, pessoaPorId } from './mocks'
 import { useTimesheet } from './estado'
+import { categoriaPorId, itemPorId, useItens } from './itens'
+import { duracao } from './tempo'
 import CampoTempo from './_CampoTempo.vue'
 
 const props = defineProps<{
@@ -28,8 +36,59 @@ const emit = defineEmits<{ fechar: [] }>()
 
 const ts = useTimesheet()
 const { t } = ts
+const it = useItens()
+const toast = useToast()
 
 const tarefa = computed(() => ts.tarefaPorId(props.tarefaId))
+
+/* ---------- fase 4: o campo Item e a confirmação da troca ---------- */
+const comItem = computed(() => ts.faseAte('fase4'))
+const opcoesDeItem = computed(() => {
+  const porCategoria = new Map<string, typeof itensDoWorkspace>()
+  for (const i of itensDoWorkspace) porCategoria.set(i.categoria, [...(porCategoria.get(i.categoria) ?? []), i])
+  return [...porCategoria.entries()].map(([c, is]) => [
+    { type: 'label' as const, label: categoriaPorId(c)?.nome ?? c },
+    ...is.map(i => ({ label: `${i.reference} ${i.nome}`, value: i.id, icon: categoriaPorId(c)?.icone })),
+  ])
+})
+const troca = ref<ReturnType<typeof it.resumoDaTroca> | null>(null)
+const confirmando = computed({ get: () => !!troca.value, set: (v) => { if (!v) troca.value = null } })
+const itemDaTarefa = computed({
+  get: () => it.itemDaTarefa(tarefa.value?.id) ?? undefined,
+  set: (v: number | null | undefined) => {
+    if (!tarefa.value) return
+    const novo = v ?? null
+    if (novo === it.itemDaTarefa(tarefa.value.id)) return
+    const r = it.resumoDaTroca(tarefa.value.id, novo)
+    if (r.temLancamentos) troca.value = r
+    else gravarTroca(tarefa.value.id, novo)
+  },
+})
+const refDe = (id: number | null) => itemPorId(id)?.reference ?? ''
+const frasesDaTroca = computed(() => {
+  const r = troca.value
+  if (!r) return []
+  const x = t.value.item.troca
+  const f: { icone: string, texto: string, cor: string }[] = []
+  if (r.abertos.length) f.push({ icone: r.novo ? 'i-lucide-arrow-right-left' : 'i-lucide-unlink', cor: 'text-primary', texto: r.novo ? x.passam(r.abertos.length, duracao(r.minAbertos), refDe(r.novo)) : x.ficamSemItem(r.abertos.length, duracao(r.minAbertos)) })
+  if (r.aprovados.length) f.push({ icone: 'i-lucide-lock', cor: 'text-success', texto: x.continuamAprovados(r.aprovados.length, duracao(r.minAprovados), refDe(r.antigo)) })
+  if (r.enviados.length) f.push({ icone: 'i-lucide-lock', cor: 'text-info', texto: x.continuamEnviados(r.enviados.length, duracao(r.minEnviados), refDe(r.antigo)) })
+  return f
+})
+const gravando = ref(false)
+function gravarTroca(id: number, novo: number | null) {
+  it.trocarItem(id, novo)
+  toast.add({ icon: 'i-lucide-circle-check', color: 'success', title: novo ? t.value.item.troca.trocado(refDe(novo)) : t.value.item.troca.tirado })
+}
+async function confirmarTroca() {
+  const r = troca.value
+  if (!r || !tarefa.value) return
+  gravando.value = true
+  await new Promise(res => setTimeout(res, 350))
+  gravarTroca(tarefa.value.id, r.novo)
+  gravando.value = false
+  troca.value = null
+}
 const aberto = computed({ get: () => !!tarefa.value, set: (v) => { if (!v) emit('fechar') } })
 const concluida = computed(() => tarefa.value?.status === 'completed')
 const doSpaceflow = computed(() => !!tarefa.value && tarefa.value.type !== 'generic')
@@ -38,7 +97,7 @@ const aba = ref('tarefa')
 watch(() => props.tarefaId, () => (aba.value = 'tarefa'))
 const abas = computed(() => [
   { label: t.value.painel.abas.tarefa, value: 'tarefa' },
-  ...(tarefa.value?.item ? [{ label: t.value.painel.abas.item, value: 'item' }] : []),
+  ...((comItem.value ? it.itemDaTarefa(tarefa.value?.id) : tarefa.value?.item) ? [{ label: t.value.painel.abas.item, value: 'item' }] : []),
   { label: t.value.painel.abas.comentarios, value: 'comentarios' },
   { label: t.value.painel.abas.logs, value: 'logs' },
 ])
@@ -165,6 +224,31 @@ const palavras = computed(() => {
                     <span class="truncate text-sm" :class="colaboradores.length ? '' : 'text-dimmed'">{{ colaboradores.length ? colaboradores.map(c => c!.nome.split(' ')[0]).join(', ') : t.painel.selecione }}</span>
                   </div>
                 </UFormField>
+                <!-- PROPOSTA (fase 4, RF903 a RF907): o item da tarefa, com a confirmação quando há lançamentos -->
+                <UFormField v-if="comItem" size="sm" class="animate-[entrada_.3s_ease-out]">
+                  <template #label>
+                    <span class="flex items-center gap-1.5">
+                      {{ t.item.troca.campo }}
+                      <UBadge :label="t.campo.novidade" color="primary" variant="subtle" size="xs" />
+                    </span>
+                  </template>
+                  <USelectMenu
+                    v-model="itemDaTarefa"
+                    :items="opcoesDeItem"
+                    value-key="value"
+                    :placeholder="t.painel.selecione"
+                    :search-input="{ placeholder: t.item.troca.buscar, icon: 'i-lucide-search' }"
+                    :clear="{ 'aria-label': t.item.troca.tirar }"
+                    :disabled="concluida || !ts.podeRegistrarAlgo.value"
+                    icon="i-lucide-file-text"
+                    size="sm"
+                    class="w-full"
+                  >
+                    <template #empty>
+                      <span class="text-sm text-muted">{{ t.item.troca.nenhum }}</span>
+                    </template>
+                  </USelectMenu>
+                </UFormField>
 
                 <!-- PROPOSTA: Prioridade passa de width '12' para '6' e divide a linha com o
                      campo de tempo (width '6'), na mesma grade de 12 colunas do formulário -->
@@ -200,7 +284,7 @@ const palavras = computed(() => {
 
           <div v-else-if="aba === 'item'" class="rounded-lg border border-default p-4">
             <p class="text-xs text-muted">{{ t.painel.itemVinculado }}</p>
-            <p class="mt-1 flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-file-text" class="size-4 text-muted" />{{ tarefa.itemNome }}</p>
+            <p class="mt-1 flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-file-text" class="size-4 text-muted" />{{ comItem ? it.rotuloCompleto(it.itemDaTarefa(tarefa.id)) : tarefa.itemNome }}</p>
           </div>
           <div v-else class="py-16 text-center text-sm text-muted">
             {{ abas.find(a => a.value === aba)?.label }}
@@ -217,4 +301,34 @@ const palavras = computed(() => {
       </div>
     </template>
   </USlideover>
+
+  <!-- PROPOSTA (fase 4, RF905 e RF906): a confirmação da troca de item -->
+  <UModal
+    v-model:open="confirmando"
+    :title="troca?.novo ? t.item.troca.tituloTrocar : t.item.troca.tituloTirar"
+    :description="t.item.troca.descricao"
+    :ui="{ content: 'sm:max-w-lg' }"
+  >
+    <template #body>
+      <ul class="flex flex-col gap-2.5">
+        <li v-for="(f, i) in frasesDaTroca" :key="i" class="flex animate-[entrada_.2s_ease-out_both] items-start gap-2.5 text-sm text-highlighted" :style="{ animationDelay: `${i * 60}ms` }">
+          <UIcon :name="f.icone" class="mt-0.5 size-4 shrink-0" :class="f.cor" />
+          <span>{{ f.texto }}</span>
+        </li>
+      </ul>
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton :label="t.geral.cancelar" color="neutral" variant="outline" size="sm" @click="troca = null" />
+        <UButton
+          :label="troca?.novo ? t.item.troca.confirmarTrocar : t.item.troca.confirmarTirar"
+          :icon="troca?.novo ? 'i-lucide-arrow-right-left' : 'i-lucide-unlink'"
+          :color="troca?.novo ? 'primary' : 'error'"
+          size="sm"
+          :loading="gravando"
+          @click="confirmarTroca"
+        />
+      </div>
+    </template>
+  </UModal>
 </template>

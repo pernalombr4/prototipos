@@ -41,8 +41,20 @@
  * lançamento enviado ou aprovado mostra o cadeado e perde o menu. O cabeçalho
  * de cada coluna mostra o status dos lançamentos dela. Na revisão, a grade
  * mostra só o lote do envio (prop `lote`).
+ *
+ * Rodada 12 (fase 4, RF940 a RF944 e RF949):
+ * - `agrupar="item"`: 1 linha de grupo por item ("Contratos · CT-2291
+ *   Contrato Alfa Embalagens"), com o total do item em cada dia e no período,
+ *   e as tarefas do item embaixo; "Sem item" fica no fim. A linha de grupo
+ *   recolhe e abre as tarefas; o nome abre o item. A tarefa com lançamentos em
+ *   2 itens (o travado que ficou no item anterior) aparece nos 2 grupos, cada
+ *   um com o tempo do seu item;
+ * - `filtroItem`: os filtros de categoria, campo e item. O total de cada dia,
+ *   o total do período e a barra contra a jornada somam só o que passa.
  */
 import { EU, iconeDoStatus, textoDoStatus, useTimesheet } from './estado'
+import type { Lancamento } from './mocks'
+import { useItens } from './itens'
 import FormularioDeTempo from './_FormularioDeTempo.vue'
 import NovaTarefa from './_NovaTarefa.vue'
 import type { Coluna } from './tempo'
@@ -71,12 +83,20 @@ const props = withDefaults(defineProps<{
   faturavel?: FiltroFaturavel
   ocultarConcluidas?: boolean
   ordem?: OrdemDaGrade
-}>(), { faturavel: 'todos', ocultarConcluidas: false, ordem: 'adicao' })
+  /** Rodada 12: os filtros de categoria, campo e item, sobre o item do lançamento. */
+  filtroItem?: (item: number | null) => boolean
+  /** Rodada 12: agrupar as linhas pelo item. */
+  agrupar?: 'tarefa' | 'item'
+}>(), { faturavel: 'todos', ocultarConcluidas: false, ordem: 'adicao', agrupar: 'tarefa' })
 
 const ts = useTimesheet()
 const { t } = ts
+const it = useItens()
 const toast = useToast()
 const SEM = 0
+/** Uma linha da grade: a tarefa e, agrupando por item, o item dos lançamentos dela naquele grupo. */
+interface Linha { k: string, tarefa: number, item?: number | null }
+const passaItem = (item: number | null) => !props.filtroItem || props.filtroItem(item)
 
 const emit = defineEmits<{ abrir: [coluna: Coluna], apontar: [tarefa: number], desapontar: [tarefa: number] }>()
 /* Rodada 7: o nome da tarefa abre o painel da tarefa, como no ClickUp (index.vue fornece). */
@@ -111,15 +131,16 @@ const dicaDoLancamento = (id: number) => {
 
 const daSemana = computed(() => ts.lancamentos.value.filter(l => l.quem === props.quem && l.inicio >= props.inicio && l.inicio < props.fim
   && (!props.lote || props.lote.includes(l.id))
-  && (props.faturavel === 'todos' || (props.faturavel === 'sim') === l.faturavel)))
+  && (props.faturavel === 'todos' || (props.faturavel === 'sim') === l.faturavel)
+  && passaItem(it.itemDo(l))))
 const extras = ref<number[]>([])
 watch(() => [props.inicio.getTime(), props.fim.getTime(), props.quem], () => (extras.value = []))
 
 const linhas = computed(() => {
   const ids = new Set<number>(daSemana.value.map(l => l.tarefa ?? SEM))
-  for (const e of extras.value) ids.add(e)
+  for (const e of extras.value) if (passaItem(it.itemDaTarefa(e))) ids.add(e)
   const timer = ts.timerDe(props.quem)
-  if (timer && timer.inicio < fimDaSemana.value) ids.add(timer.tarefa ?? SEM)
+  if (timer && timer.inicio < fimDaSemana.value && passaItem(it.itemDaTarefa(timer.tarefa))) ids.add(timer.tarefa ?? SEM)
   const primeira = (id: number) => Math.min(...daSemana.value.filter(l => (l.tarefa ?? SEM) === id).map(l => l.inicio.getTime()), Number.MAX_SAFE_INTEGER - extras.value.indexOf(id))
   return [...ids]
     .filter(id => !props.ocultarConcluidas || id === SEM || ts.tarefaPorId(id)?.status !== 'completed' || rodandoNa(id))
@@ -127,15 +148,40 @@ const linhas = computed(() => {
       if (a === SEM) return 1
       if (b === SEM) return -1
       if (props.ordem === 'nome') return ts.nomeDaTarefa(a).localeCompare(ts.nomeDaTarefa(b))
-      if (props.ordem === 'tempo') return totalDaLinha(b) - totalDaLinha(a)
+      if (props.ordem === 'tempo') return totalDaTarefa(b) - totalDaTarefa(a)
       return primeira(a) - primeira(b) || a - b
     })
 })
+const totalDaTarefa = (tarefa: number) => daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa).reduce((a, l) => a + ts.minutos(l), 0)
 
-const celula = (tarefa: number, c: Coluna) => daSemana.value
-  .filter(l => (l.tarefa ?? SEM) === tarefa && naColuna(l.inicio, c))
+/* Rodada 12: as linhas, por tarefa ou agrupadas pelo item */
+const daLinha = (l: Lancamento, linha: Linha) => (l.tarefa ?? SEM) === linha.tarefa && (linha.item === undefined || it.itemDo(l) === linha.item)
+const porItem = computed(() => props.agrupar === 'item')
+interface Bloco { chave: string, item: number | null | undefined, linhas: Linha[] }
+const blocos = computed<Bloco[]>(() => {
+  if (!porItem.value) return [{ chave: 'todas', item: undefined, linhas: linhas.value.map(tarefa => ({ k: String(tarefa), tarefa })) }]
+  const grupos = new Map<number | null, Linha[]>()
+  for (const tarefa of linhas.value) {
+    const doLinha = daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa)
+    const itens = doLinha.length ? [...new Set(doLinha.map(l => it.itemDo(l)))] : [it.itemDaTarefa(tarefa === SEM ? null : tarefa)]
+    for (const item of itens) grupos.set(item, [...(grupos.get(item) ?? []), { k: `${tarefa}|${item ?? 'sem'}`, tarefa, item }])
+  }
+  return [...grupos.entries()]
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : it.rotuloCompleto(a).localeCompare(it.rotuloCompleto(b))))
+    .map(([item, ls]) => ({ chave: `g-${item ?? 'sem'}`, item, linhas: ls }))
+})
+const todasAsLinhas = computed(() => blocos.value.flatMap(b => b.linhas))
+const doBloco = (b: Bloco) => daSemana.value.filter(l => it.itemDo(l) === b.item)
+const totalDoBloco = (b: Bloco, c?: Coluna) => doBloco(b).filter(l => !c || naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0)
+const blocosFechados = ref<string[]>([])
+const alternarBloco = (k: string) => (blocosFechados.value = blocosFechados.value.includes(k) ? blocosFechados.value.filter(x => x !== k) : [...blocosFechados.value, k])
+/** O índice da linha na grade inteira, para a entrada em cascata. */
+const indiceDe = (linha: Linha) => todasAsLinhas.value.findIndex(x => x.k === linha.k)
+
+const celula = (linha: Linha, c: Coluna) => daSemana.value
+  .filter(l => daLinha(l, linha) && naColuna(l.inicio, c))
   .reduce((a, l) => a + ts.minutos(l), 0)
-const totalDaLinha = (tarefa: number) => daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa).reduce((a, l) => a + ts.minutos(l), 0)
+const totalDaLinha = (linha: Linha) => daSemana.value.filter(l => daLinha(l, linha)).reduce((a, l) => a + ts.minutos(l), 0)
 const totalDoDia = (c: Coluna) => daSemana.value.filter(l => naColuna(l.inicio, c)).reduce((a, l) => a + ts.minutos(l), 0)
 const metaDaColuna = (c: Coluna) => diasEntre(c.inicio, c.fim).reduce((a, d) => a + ts.jornadaNoDia(props.quem, d), 0)
 const totalDaSemana = computed(() => daSemana.value.reduce((a, l) => a + ts.minutos(l), 0))
@@ -146,40 +192,41 @@ function rodandoNa(tarefa: number) {
 
 /* ---------- edição da célula ---------- */
 const rascunho = ref<Record<string, string>>({})
-const focada = ref<{ chave: string, tarefa: number, dia: Coluna } | null>(null)
-const chave = (tarefa: number, c: Coluna) => `${tarefa}-${c.inicio.getTime()}`
+const focada = ref<{ chave: string, linha: Linha, dia: Coluna } | null>(null)
+const chave = (linha: Linha, c: Coluna) => `${linha.k}-${c.inicio.getTime()}`
 
-function aoFocar(tarefa: number, d: Coluna) {
-  const k = chave(tarefa, d)
-  const v = celula(tarefa, d)
+function aoFocar(linha: Linha, d: Coluna) {
+  const k = chave(linha, d)
+  const v = celula(linha, d)
   rascunho.value[k] = v ? duracao(v) : ''
-  focada.value = { chave: k, tarefa, dia: d }
+  focada.value = { chave: k, linha, dia: d }
 }
 const diferencaFocada = computed(() => {
   const f = focada.value
   if (!f) return 0
   const novo = rascunho.value[f.chave]?.trim() ? lerDuracao(rascunho.value[f.chave]!) : 0
-  return novo === null ? 0 : novo - celula(f.tarefa, f.dia)
+  return novo === null ? 0 : novo - celula(f.linha, f.dia)
 })
 
-const expandidas = ref<number[]>(props.expandirTudo ? [...linhas.value] : [])
-const alternar = (tarefa: number) => (expandidas.value = expandidas.value.includes(tarefa) ? expandidas.value.filter(x => x !== tarefa) : [...expandidas.value, tarefa])
+const expandidas = ref<string[]>(props.expandirTudo ? todasAsLinhas.value.map(x => x.k) : [])
+const alternar = (k: string) => (expandidas.value = expandidas.value.includes(k) ? expandidas.value.filter(x => x !== k) : [...expandidas.value, k])
 /* Rodada 7: no envio devolvido, a pessoa vê na própria linha o ajuste que o aprovador apontou (rodada 10: de todo envio devolvido no período). */
 const notas = computed<Record<number, string>>(() => props.apontadas ?? Object.assign({}, ...ts.enviosDe(props.quem)
   .filter(([, e]) => e.status === 'alteracoes' && e.inicio < props.fim && e.fim > props.inicio)
   .map(([, e]) => e.apontamentos)))
-function aoSair(tarefa: number, c: Coluna) {
+function aoSair(linha: Linha, c: Coluna) {
+  const tarefa = linha.tarefa
   const d = c.inicio
-  const k = chave(tarefa, c)
+  const k = chave(linha, c)
   const texto = rascunho.value[k] ?? ''
   focada.value = null
   delete rascunho.value[k]
   const novo = texto.trim() ? lerDuracao(texto) : 0
   if (novo === null) return
-  const diff = novo - celula(tarefa, c)
+  const diff = novo - celula(linha, c)
   if (Math.abs(diff) < 0.5) return
   if (diff < 0) {
-    if (!expandidas.value.includes(tarefa)) expandidas.value = [...expandidas.value, tarefa]
+    if (!expandidas.value.includes(linha.k)) expandidas.value = [...expandidas.value, linha.k]
     toast.add({ icon: 'i-lucide-info', color: 'warning', title: t.value.timesheet.celulaMenor })
     return
   }
@@ -216,8 +263,8 @@ function tarefaCriada(id: number) {
 
 /* Mais um lançamento na célula: o formulário completo, com o dia e a tarefa da célula */
 const celulaAberta = ref<string | null>(null)
-const lancamentosDaCelula = (tarefa: number, c: Coluna) => daSemana.value
-  .filter(l => (l.tarefa ?? SEM) === tarefa && naColuna(l.inicio, c))
+const lancamentosDaCelula = (linha: Linha, c: Coluna) => daSemana.value
+  .filter(l => daLinha(l, linha) && naColuna(l.inicio, c))
   .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
 
 function minhasAbertas() {
@@ -231,8 +278,9 @@ function repetirSemanaPassada() {
 }
 
 /* Rodada 10: excluir a linha leva só os lançamentos que a pessoa pode alterar; os enviados ficam. */
-function excluirLinha(tarefa: number) {
-  const removidos = daSemana.value.filter(l => (l.tarefa ?? SEM) === tarefa && ts.podeEditar(l))
+function excluirLinha(linha: Linha) {
+  const tarefa = linha.tarefa
+  const removidos = daSemana.value.filter(l => daLinha(l, linha) && ts.podeEditar(l))
   const ids = new Set(removidos.map(l => l.id))
   ts.lancamentos.value = ts.lancamentos.value.filter(l => !ids.has(l.id))
   extras.value = extras.value.filter(x => x !== tarefa)
@@ -241,7 +289,8 @@ function excluirLinha(tarefa: number) {
     actions: [{ label: t.value.geral.desfazer, color: 'neutral', variant: 'outline', onClick: () => { ts.lancamentos.value = [...ts.lancamentos.value, ...removidos] } }],
   })
 }
-const acoesDaLinha = (tarefa: number) => {
+const acoesDaLinha = (linha: Linha) => {
+  const tarefa = linha.tarefa
   const abrir = tarefa !== SEM && abrirTarefa ? [{ label: t.value.revisao.abrirTarefa, icon: 'i-lucide-panel-right-open', onSelect: () => abrirTarefa(tarefa) }] : []
   if (props.apontavel) {
     return [abrir, [
@@ -250,7 +299,7 @@ const acoesDaLinha = (tarefa: number) => {
     ]].filter(g => g.length)
   }
   return [abrir, [
-    { label: t.value.timesheet.excluirLinha, icon: 'i-lucide-trash-2', color: 'error' as const, disabled: !daSemana.value.some(l => (l.tarefa ?? SEM) === tarefa && ts.podeEditar(l)), onSelect: () => excluirLinha(tarefa) },
+    { label: t.value.timesheet.excluirLinha, icon: 'i-lucide-trash-2', color: 'error' as const, disabled: !daSemana.value.some(l => daLinha(l, linha) && ts.podeEditar(l)), onSelect: () => excluirLinha(linha) },
   ]].filter(g => g.length)
 }
 
@@ -302,16 +351,19 @@ function corDaMeta(v: number, meta: number) {
   if (!meta) return v ? 'warning' as const : 'neutral' as const
   return v > meta ? 'warning' as const : v >= meta ? 'success' as const : 'primary' as const
 }
-const lancamentosDaLinha = (tarefa: number) => daSemana.value
-  .filter(x => (x.tarefa ?? SEM) === tarefa)
+const lancamentosDaLinha = (linha: Linha) => daSemana.value
+  .filter(x => daLinha(x, linha))
   .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
 const iconeDaTarefa = { pending: 'i-lucide-circle-dashed', working: 'i-lucide-circle-dot', blocked: 'i-lucide-circle-slash', completed: 'i-lucide-circle-check' } as const
 const corDaTarefa = { pending: 'text-dimmed', working: 'text-info', blocked: 'text-error', completed: 'text-success' } as const
 /** O "Localização" do ClickUp: no ENSPACE, o item ligado à tarefa ou o Spaceflow que a criou. */
 function local(tarefa: number) {
   const x = ts.tarefaPorId(tarefa)
+  if (x && ts.faseAte('fase4')) return it.itemDaTarefa(tarefa) ? it.rotuloDoItem(it.itemDaTarefa(tarefa)) : (x.node_execution ? 'Spaceflow' : t.value.grade.semItem)
   return x ? (x.itemNome ?? (x.node_execution ? 'Spaceflow' : t.value.grade.semItem)) : ''
 }
+/* Rodada 12: o nome do item na linha de grupo abre o item (RF944) */
+const formatoDoGrupo = (b: Bloco) => (b.item ? it.rotuloCompleto(b.item) : t.value.grade.semItem)
 </script>
 
 <template>
@@ -385,63 +437,97 @@ function local(tarefa: number) {
             </tr>
           </thead>
           <tbody>
-            <template v-for="(tarefa, i) in linhas" :key="tarefa">
+            <template v-for="b in blocos" :key="b.chave">
+              <!-- PROPOSTA (rodada 12, RF941 a RF944): a linha de grupo do item, com o total de cada dia e do período -->
+              <tr v-if="porItem" class="animate-[entrada_.2s_ease-out_both] border-b border-default bg-elevated/50">
+                <td class="py-2 pl-1.5 pr-3">
+                  <div class="flex w-full min-w-0 items-center gap-1">
+                    <span class="w-6 shrink-0" />
+                    <button
+                      type="button"
+                      class="grid size-5 shrink-0 place-items-center rounded text-muted transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+                      :aria-expanded="!blocosFechados.includes(b.chave)"
+                      :aria-label="t.item.filtros.recolherGrupo(formatoDoGrupo(b))"
+                      @click="alternarBloco(b.chave)"
+                    >
+                      <UIcon name="i-lucide-chevron-down" class="size-3.5 transition-transform duration-200" :class="blocosFechados.includes(b.chave) ? '-rotate-90' : ''" />
+                    </button>
+                    <UIcon :name="b.item ? 'i-lucide-file-text' : 'i-lucide-circle-off'" class="size-4 shrink-0 text-muted" />
+                    <button
+                      v-if="b.item"
+                      type="button"
+                      class="min-w-0 truncate text-left text-sm font-semibold text-highlighted transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                      :aria-label="t.item.filtros.abrirItem(formatoDoGrupo(b))"
+                      @click="it.abrirItem(b.item)"
+                    >
+                      {{ formatoDoGrupo(b) }}
+                    </button>
+                    <span v-else class="truncate text-sm font-semibold italic text-muted">{{ formatoDoGrupo(b) }}</span>
+                  </div>
+                </td>
+                <td v-for="d in dias" :key="d.inicio.getTime()" class="border-l border-default px-3 py-2 text-right tabular-nums" :class="fds(d) ? 'bg-elevated/60' : ''">
+                  <span :class="totalDoBloco(b, d) ? 'font-semibold text-highlighted' : 'text-dimmed'">{{ totalDoBloco(b, d) ? duracao(totalDoBloco(b, d)) : '-' }}</span>
+                </td>
+                <td v-if="mostrarTotal" class="whitespace-nowrap border-l border-default px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDoBloco(b)) }}</td>
+              </tr>
+              <template v-if="!blocosFechados.includes(b.chave)">
+                <template v-for="linha in b.linhas" :key="linha.k">
               <tr
                 class="group animate-[entrada_.2s_ease-out_both] border-b border-default transition-colors"
-                :class="notas[tarefa] ? 'bg-warning/5 hover:bg-warning/10' : 'hover:bg-elevated/30'"
-                :style="{ animationDelay: `${i * 25}ms` }"
+                :class="notas[linha.tarefa] ? 'bg-warning/5 hover:bg-warning/10' : 'hover:bg-elevated/30'"
+                :style="{ animationDelay: `${indiceDe(linha) * 25}ms` }"
               >
                 <td class="py-2.5 pl-1.5 pr-3">
                   <div class="flex w-full min-w-0 items-center gap-1">
                     <!-- Ações primeiro, como em toda tabela do ENSPACE (o ClickUp põe o menu no fim) -->
-                    <UDropdownMenu v-if="!travada || apontavel || (tarefa !== SEM && abrirTarefa)" :items="acoesDaLinha(tarefa)" :content="{ align: 'start' }">
+                    <UDropdownMenu v-if="!travada || apontavel || (linha.tarefa !== SEM && abrirTarefa)" :items="acoesDaLinha(linha)" :content="{ align: 'start' }">
                       <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.timesheet.linhaAcoes" class="shrink-0 opacity-60 group-hover:opacity-100" />
                     </UDropdownMenu>
                     <span v-else class="w-6 shrink-0" />
                     <button
                       type="button"
                       class="grid size-5 shrink-0 place-items-center rounded text-dimmed transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
-                      :aria-expanded="expandidas.includes(tarefa)"
+                      :aria-expanded="expandidas.includes(linha.k)"
                       :aria-label="t.revisao.verLancamentos"
-                      @click="alternar(tarefa)"
+                      @click="alternar(linha.k)"
                     >
-                      <UIcon name="i-lucide-chevron-right" class="size-3.5 transition-transform duration-200" :class="expandidas.includes(tarefa) ? 'rotate-90' : ''" />
+                      <UIcon name="i-lucide-chevron-right" class="size-3.5 transition-transform duration-200" :class="expandidas.includes(linha.k) ? 'rotate-90' : ''" />
                     </button>
                     <span class="min-w-0 flex-1">
                       <!-- PROPOSTA (rodada 7): o nome abre a tarefa, como no ClickUp; "sem tarefa" só abre os lançamentos -->
                       <button
                         type="button"
                         class="block max-w-full truncate text-left transition-colors"
-                        :class="tarefa === SEM ? 'italic text-muted' : abrirTarefa ? 'font-medium text-highlighted hover:text-primary hover:underline' : 'font-medium text-highlighted'"
-                        @click="tarefa === SEM || !abrirTarefa ? alternar(tarefa) : abrirTarefa(tarefa)"
+                        :class="linha.tarefa === SEM ? 'italic text-muted' : abrirTarefa ? 'font-medium text-highlighted hover:text-primary hover:underline' : 'font-medium text-highlighted'"
+                        @click="linha.tarefa === SEM || !abrirTarefa ? alternar(linha.k) : abrirTarefa(linha.tarefa)"
                       >
-                        {{ tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa) }}
+                        {{ linha.tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(linha.tarefa) }}
                       </button>
-                      <span v-if="tarefa !== SEM && ts.tarefaPorId(tarefa)" class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted">
-                        <UIcon :name="iconeDaTarefa[ts.tarefaPorId(tarefa)!.status as keyof typeof iconeDaTarefa]" class="size-3.5 shrink-0" :class="corDaTarefa[ts.tarefaPorId(tarefa)!.status as keyof typeof corDaTarefa]" />
-                        <span class="shrink-0">{{ t.status[ts.tarefaPorId(tarefa)!.status as keyof typeof t.status] }}</span>
-                        <span class="truncate">· {{ local(tarefa) }}</span>
+                      <span v-if="linha.tarefa !== SEM && ts.tarefaPorId(linha.tarefa)" class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted">
+                        <UIcon :name="iconeDaTarefa[ts.tarefaPorId(linha.tarefa)!.status as keyof typeof iconeDaTarefa]" class="size-3.5 shrink-0" :class="corDaTarefa[ts.tarefaPorId(linha.tarefa)!.status as keyof typeof corDaTarefa]" />
+                        <span class="shrink-0">{{ t.status[ts.tarefaPorId(linha.tarefa)!.status as keyof typeof t.status] }}</span>
+                        <span class="truncate">· {{ local(linha.tarefa) }}</span>
                       </span>
                       <!-- PROPOSTA (rodada 7): o ajuste apontado pelo aprovador, na própria linha -->
-                      <span v-if="notas[tarefa]" class="mt-1 flex animate-[entrada_.2s_ease-out] items-start gap-1.5 text-xs text-warning">
+                      <span v-if="notas[linha.tarefa]" class="mt-1 flex animate-[entrada_.2s_ease-out] items-start gap-1.5 text-xs text-warning">
                         <UIcon name="i-lucide-message-square-warning" class="mt-px size-3.5 shrink-0" :aria-label="t.revisao.apontadaPeloAprovador" />
-                        <span class="line-clamp-2 text-toned">{{ notas[tarefa] }}</span>
+                        <span class="line-clamp-2 text-toned">{{ notas[linha.tarefa] }}</span>
                       </span>
                     </span>
                     <!-- o play redondo da linha -->
-                    <UTooltip v-if="podeTimer(tarefa)" :text="rodandoNa(tarefa) ? t.form.pararTimer : t.form.iniciarTimer">
+                    <UTooltip v-if="podeTimer(linha.tarefa)" :text="rodandoNa(linha.tarefa) ? t.form.pararTimer : t.form.iniciarTimer">
                       <UButton
-                        :icon="rodandoNa(tarefa) ? 'i-lucide-square' : 'i-lucide-play'"
-                        :color="rodandoNa(tarefa) ? 'primary' : 'neutral'"
-                        :variant="rodandoNa(tarefa) ? 'solid' : 'soft'"
+                        :icon="rodandoNa(linha.tarefa) ? 'i-lucide-square' : 'i-lucide-play'"
+                        :color="rodandoNa(linha.tarefa) ? 'primary' : 'neutral'"
+                        :variant="rodandoNa(linha.tarefa) ? 'solid' : 'soft'"
                         size="xs"
                         class="shrink-0 rounded-full"
-                        :class="rodandoNa(tarefa) ? 'animate-[pulso-suave_1.6s_ease-in-out_infinite]' : ''"
-                        :aria-label="rodandoNa(tarefa) ? t.form.pararTimer : t.form.iniciarTimer"
-                        @click="alternarTimer(tarefa)"
+                        :class="rodandoNa(linha.tarefa) ? 'animate-[pulso-suave_1.6s_ease-in-out_infinite]' : ''"
+                        :aria-label="rodandoNa(linha.tarefa) ? t.form.pararTimer : t.form.iniciarTimer"
+                        @click="alternarTimer(linha.tarefa)"
                       />
                     </UTooltip>
-                    <UBadge v-else-if="rodandoNa(tarefa)" color="primary" variant="subtle" size="sm" class="shrink-0 gap-1.5">
+                    <UBadge v-else-if="rodandoNa(linha.tarefa)" color="primary" variant="subtle" size="sm" class="shrink-0 gap-1.5">
                       <span class="size-1.5 animate-[pulso-suave_1.6s_ease-in-out_infinite] rounded-full bg-primary" />
                       {{ t.timesheet.rodandoAgora }}
                     </UBadge>
@@ -453,27 +539,27 @@ function local(tarefa: number) {
                   class="group/celula relative border-l border-default p-0"
                   :class="fds(d) ? 'bg-elevated/60' : ''"
                 >
-                  <span v-if="travadaNa(d)" class="block px-3 py-3 text-right tabular-nums" :class="celula(tarefa, d) ? 'text-highlighted' : 'text-dimmed'">
-                    {{ celula(tarefa, d) ? duracao(celula(tarefa, d)) : '-' }}
+                  <span v-if="travadaNa(d)" class="block px-3 py-3 text-right tabular-nums" :class="celula(linha, d) ? 'text-highlighted' : 'text-dimmed'">
+                    {{ celula(linha, d) ? duracao(celula(linha, d)) : '-' }}
                   </span>
                   <input
                     v-else
-                    :value="rascunho[chave(tarefa, d)] ?? (celula(tarefa, d) ? duracao(celula(tarefa, d)) : '')"
+                    :value="rascunho[chave(linha, d)] ?? (celula(linha, d) ? duracao(celula(linha, d)) : '')"
                     class="block h-12 w-full bg-transparent px-3 text-right tabular-nums text-highlighted outline-none transition-shadow placeholder:text-dimmed hover:bg-elevated/50 focus:bg-default focus:shadow-[inset_0_0_0_1.5px_var(--ui-text-highlighted)] focus:placeholder:text-transparent"
                     placeholder="-"
-                    :aria-label="`${tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa)}, ${formatoDia.format(d.inicio)}`"
-                    @focus="aoFocar(tarefa, d)"
-                    @input="(e: Event) => (rascunho[chave(tarefa, d)] = (e.target as HTMLInputElement).value)"
-                    @blur="aoSair(tarefa, d)"
+                    :aria-label="`${linha.tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(linha.tarefa)}, ${formatoDia.format(d.inicio)}`"
+                    @focus="aoFocar(linha, d)"
+                    @input="(e: Event) => (rascunho[chave(linha, d)] = (e.target as HTMLInputElement).value)"
+                    @blur="aoSair(linha, d)"
                     @keydown.enter="(e: KeyboardEvent) => (e.target as HTMLInputElement).blur()"
                   >
                   <!-- PROPOSTA: mais um lançamento no dia, sem mexer no total -->
                   <UPopover
                     v-if="!travadaNa(d)"
-                    :open="celulaAberta === chave(tarefa, d)"
+                    :open="celulaAberta === chave(linha, d)"
                     :content="{ align: 'center', sideOffset: 6, collisionPadding: 8 }"
                     :ui="{ content: 'flex w-[24rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden' }"
-                    @update:open="(v: boolean) => (celulaAberta = v ? chave(tarefa, d) : null)"
+                    @update:open="(v: boolean) => (celulaAberta = v ? chave(linha, d) : null)"
                   >
                     <UTooltip :text="t.timesheet.novoLancamento">
                       <UButton
@@ -483,7 +569,7 @@ function local(tarefa: number) {
                         size="xs"
                         :aria-label="t.timesheet.adicionarLancamento(formatoDia.format(d.inicio))"
                         class="absolute left-1.5 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/celula:opacity-100"
-                        :class="celulaAberta === chave(tarefa, d) ? 'opacity-100' : ''"
+                        :class="celulaAberta === chave(linha, d) ? 'opacity-100' : ''"
                       />
                     </UTooltip>
                     <template #content>
@@ -492,12 +578,12 @@ function local(tarefa: number) {
                           <UIcon name="i-lucide-clock-plus" class="size-4 text-primary" />
                           <span class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold text-highlighted">{{ t.timesheet.novoLancamento }}</span>
-                            <span class="block truncate text-xs text-muted">{{ formatoDia.format(d.inicio) }} · {{ tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(tarefa) }}</span>
+                            <span class="block truncate text-xs text-muted">{{ formatoDia.format(d.inicio) }} · {{ linha.tarefa === SEM ? t.geral.semTarefa : ts.nomeDaTarefa(linha.tarefa) }}</span>
                           </span>
-                          <span v-if="celula(tarefa, d)" class="text-sm font-semibold tabular-nums text-highlighted">{{ duracao(celula(tarefa, d)) }}</span>
+                          <span v-if="celula(linha, d)" class="text-sm font-semibold tabular-nums text-highlighted">{{ duracao(celula(linha, d)) }}</span>
                         </div>
-                        <ul v-if="lancamentosDaCelula(tarefa, d).length" class="flex flex-col gap-0.5 border-b border-default px-4 py-2">
-                          <li v-for="l in lancamentosDaCelula(tarefa, d)" :key="l.id" class="flex items-center gap-2 text-xs">
+                        <ul v-if="lancamentosDaCelula(linha, d).length" class="flex flex-col gap-0.5 border-b border-default px-4 py-2">
+                          <li v-for="l in lancamentosDaCelula(linha, d)" :key="l.id" class="flex items-center gap-2 text-xs">
                             <UIcon :name="l.editado ? 'i-lucide-pencil-line' : l.origem === 'timer' ? 'i-lucide-timer' : 'i-lucide-keyboard'" class="size-3.5 shrink-0 text-muted" :aria-label="l.editado ? t.campo.origem.editado : t.campo.origem[l.origem]" />
                             <span class="shrink-0 tabular-nums text-toned">{{ formatoHora.format(l.inicio) }}-{{ formatoHora.format(l.fim) }}</span>
                             <span class="min-w-0 flex-1 truncate text-muted">{{ l.nota }}</span>
@@ -506,8 +592,8 @@ function local(tarefa: number) {
                         </ul>
                         <div class="p-4">
                           <FormularioDeTempo
-                            :key="chave(tarefa, d)"
-                            :tarefa="tarefa === SEM ? null : tarefa"
+                            :key="chave(linha, d)"
+                            :tarefa="linha.tarefa === SEM ? null : linha.tarefa"
                             :data-inicial="d.inicio"
                             :quem-inicial="quem"
                             @salvo="celulaAberta = null"
@@ -517,17 +603,17 @@ function local(tarefa: number) {
                     </template>
                   </UPopover>
                 </td>
-                <td v-if="mostrarTotal" class="whitespace-nowrap border-l border-default px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDaLinha(tarefa)) }}</td>
+                <td v-if="mostrarTotal" class="whitespace-nowrap border-l border-default px-4 py-2 text-right font-semibold tabular-nums text-highlighted">{{ duracao(totalDaLinha(linha)) }}</td>
               </tr>
 
               <!-- Lançamentos da linha, como no ClickUp: "n lançamentos" e um por linha, na coluna do dia -->
-              <template v-if="expandidas.includes(tarefa)">
+              <template v-if="expandidas.includes(linha.k)">
                 <tr class="border-b border-default">
                   <td :colspan="dias.length + colunasExtras" class="py-1.5 pl-14 text-xs text-muted">
-                    {{ lancamentosDaLinha(tarefa).length ? t.grade.lancamentosN(lancamentosDaLinha(tarefa).length) : t.campo.nenhum }}
+                    {{ lancamentosDaLinha(linha).length ? t.grade.lancamentosN(lancamentosDaLinha(linha).length) : t.campo.nenhum }}
                   </td>
                 </tr>
-                <tr v-for="l in lancamentosDaLinha(tarefa)" :key="l.id" class="animate-[entrada_.2s_ease-out] border-b border-default bg-elevated/40 text-xs">
+                <tr v-for="l in lancamentosDaLinha(linha)" :key="l.id" class="animate-[entrada_.2s_ease-out] border-b border-default bg-elevated/40 text-xs">
                   <td class="py-2 pl-7 pr-3">
                     <span class="flex min-w-0 items-center gap-2.5">
                       <UDropdownMenu v-if="!travada && ts.podeEditar(l)" :items="acoesDoLancamento(l.id)" :content="{ align: 'start' }">
@@ -561,6 +647,8 @@ function local(tarefa: number) {
                   </td>
                   <td v-if="mostrarTotal" class="border-l border-default" />
                 </tr>
+              </template>
+                </template>
               </template>
             </template>
 

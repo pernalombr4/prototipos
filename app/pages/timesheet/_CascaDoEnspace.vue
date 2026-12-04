@@ -19,6 +19,10 @@
  *
  * Na implementação isto é o `EnLayout` com os slots preenchidos. O timer entra
  * no `WorkspaceHeaderEnd.vue`, entre o suporte e o sino.
+ *
+ * Rodada 12 (fase 4): Categorias abre as categorias do workspace do mock
+ * (Contratos, Fornecedores, Reembolsos), como o menu do develop lista as
+ * categorias de cada workspace. É dado do mock, não proposta.
  */
 import type { Tela } from './estado'
 import type { Textos } from './textos'
@@ -31,17 +35,25 @@ const props = defineProps<{
   tela: Tela
   /** Fase 2 em diante: o subitem Timesheet aparece. */
   comTimesheet: boolean
+  /** Fase 4: as categorias do workspace, dentro de Categorias. */
+  categorias?: { id: string, nome: string, icone: string }[]
+  categoriaAtiva?: string
 }>()
 
-const emit = defineEmits<{ navegar: [tela: Tela] }>()
+const emit = defineEmits<{ navegar: [tela: Tela], categoria: [id: string] }>()
 
-interface Filho { chave: string, icone: string, tela?: Tela, novo?: boolean, proposta?: boolean }
+interface Filho { chave: string, icone: string, tela?: Tela, novo?: boolean, proposta?: boolean, rotulo?: string, categoria?: string }
 interface ItemDeMenu { chave: string, icone: string, expansivel?: boolean, filhos?: Filho[], externo?: boolean }
 
 const membro = computed<ItemDeMenu[]>(() => [
   { chave: 'inicio', icone: 'i-lucide-house' },
   { chave: 'spaceflows', icone: 'i-lucide-workflow' },
-  { chave: 'categorias', icone: 'i-lucide-layout-grid', expansivel: true },
+  {
+    chave: 'categorias',
+    icone: 'i-lucide-layout-grid',
+    expansivel: true,
+    filhos: (props.categorias ?? []).map(c => ({ chave: `categoria-${c.id}`, icone: c.icone, tela: 'categoria' as Tela, rotulo: c.nome, categoria: c.id })),
+  },
   {
     chave: 'tarefas',
     icone: 'i-lucide-file-check',
@@ -88,6 +100,12 @@ const grupos = computed(() => [
 
 /* Tarefas abre com a tela: o item ativo fica à vista. */
 const abertos = ref<string[]>(['tarefas'])
+watch(() => props.tela, (x) => { if (x === 'categoria' && !abertos.value.includes('categorias')) abertos.value = [...abertos.value, 'categorias'] }, { immediate: true })
+const ativo = (f: Filho) => !!f.tela && f.tela === props.tela && (!f.categoria || f.categoria === props.categoriaAtiva)
+function navegarPara(f: Filho) {
+  if (f.categoria) emit('categoria', f.categoria)
+  else if (f.tela) emit('navegar', f.tela)
+}
 function alternar(chave: string) {
   abertos.value = abertos.value.includes(chave) ? abertos.value.filter(x => x !== chave) : [...abertos.value, chave]
 }
@@ -155,14 +173,14 @@ const menuRecolhido = ref(false)
                 type="button"
                 class="flex w-full items-center gap-2.5 py-1.5 pl-10 pr-4 text-left transition-colors"
                 :class="[
-                  filho.tela && filho.tela === tela ? 'bg-primary/10 font-medium text-primary' : 'text-toned hover:bg-elevated',
+                  ativo(filho) ? 'bg-primary/10 font-medium text-primary' : 'text-toned hover:bg-elevated',
                   filho.proposta ? 'animate-[entrada_.3s_ease-out]' : '',
                 ]"
-                :aria-current="filho.tela && filho.tela === tela ? 'page' : undefined"
-                @click="filho.tela && emit('navegar', filho.tela)"
+                :aria-current="ativo(filho) ? 'page' : undefined"
+                @click="navegarPara(filho)"
               >
                 <UIcon :name="filho.icone" class="size-4 shrink-0" />
-                <span class="truncate text-sm">{{ t.casca.itens[filho.chave] }}</span>
+                <span class="truncate text-sm">{{ filho.rotulo ?? t.casca.itens[filho.chave] }}</span>
                 <UBadge v-if="filho.novo" :label="t.casca.novo" color="primary" variant="subtle" size="xs" class="ml-auto shrink-0" />
               </button>
             </template>

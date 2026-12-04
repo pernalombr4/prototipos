@@ -42,6 +42,13 @@
  * navegação (abas e o que vale para o módulo), barra de ferramentas (período,
  * status, ritmo com prazo, Exportar e o botão principal) e filtros (chips e o
  * seletor do que se vê). A equipe ganha o chip Pessoa.
+ * Rodada 12 (fase 4, tempo no item):
+ * - "Agrupar por" na grade (Tarefa ou Item) e na lista de lançamentos (Dia ou
+ *   Item), em Meu timesheet e na pessoa aberta na equipe (RF940 a RF945);
+ * - os filtros Categoria, campos da categoria e Item na barra das abas Meu
+ *   timesheet e Timesheet da equipe (_FiltrosDoItem.vue). Os totais, a barra
+ *   contra a jornada e a linha de cada pessoa somam só o tempo filtrado
+ *   (RF946 a RF952).
  */
 import type { Lancamento } from './mocks'
 import { grupos, iniciais, pessoas } from './mocks'
@@ -58,10 +65,14 @@ import FormularioDeTempo from './_FormularioDeTempo.vue'
 import type { OrdemDaGrade } from './_GradeDaSemana.vue'
 import GradeDaSemana from './_GradeDaSemana.vue'
 import MeusEnvios from './_MeusEnvios.vue'
+import FiltrosDoItem from './_FiltrosDoItem.vue'
+import { useItens } from './itens'
 
 const ts = useTimesheet()
 const { t } = ts
 const toast = useToast()
+const it = useItens()
+const comItem = computed(() => ts.faseAte('fase4'))
 
 /* ---------- abas ---------- */
 const ehAprovador = computed(() => ts.ehOwner.value || pessoas.some(p => p.id !== EU && aprovadorDe(p.id).aprovadores.includes(EU)))
@@ -231,7 +242,8 @@ function abrirPeriodo(inicio: Date, fim: Date) {
 const filtroFaturavel = ref<'todos' | 'sim' | 'nao'>('todos')
 const ocultarConcluidas = ref(false)
 const ordem = ref<OrdemDaGrade>('adicao')
-const passaNoFiltro = (l: Lancamento) => filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel
+const passaNoFiltro = (l: Lancamento) => (filtroFaturavel.value === 'todos' || (filtroFaturavel.value === 'sim') === l.faturavel)
+  && (!comItem.value || it.passaNoFiltroDeItem(it.itemDo(l)))
 const rotuloFaturavel = computed(() => ({ todos: t.value.timesheet.faturavel, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[filtroFaturavel.value]))
 const itensFaturavel = computed(() => [(['todos', 'sim', 'nao'] as const).map(v => ({
   label: { todos: t.value.timesheet.todos, sim: t.value.grade.faturaveis, nao: t.value.grade.naoFaturaveis }[v],
@@ -248,23 +260,41 @@ const itensModo = computed(() => [(['grade', 'lista'] as const).map(v => ({
   type: 'checkbox' as const, checked: modo.value === v,
   onUpdateChecked: () => (modo.value = v),
 }))])
+/* Rodada 12: Agrupar por (grade: Tarefa ou Item; lista: Dia ou Item) */
+const itensAgrupar = computed(() => [gradeNaTela.value
+  ? (['tarefa', 'item'] as const).map(v => ({ label: t.value.item.filtros[v], type: 'checkbox' as const, checked: it.agruparGrade.value === v, onUpdateChecked: () => (it.agruparGrade.value = v) }))
+  : (['dia', 'item'] as const).map(v => ({ label: t.value.item.filtros[v], type: 'checkbox' as const, checked: it.agruparLista.value === v, onUpdateChecked: () => (it.agruparLista.value = v) }))])
+const rotuloAgrupar = computed(() => `${t.value.item.filtros.agruparPor}: ${t.value.item.filtros[gradeNaTela.value ? it.agruparGrade.value : it.agruparLista.value]}`)
+const agrupadoFora = computed(() => (gradeNaTela.value ? it.agruparGrade.value !== 'tarefa' : it.agruparLista.value !== 'dia'))
 const itensExibir = computed(() => [[
   ...(gradeNaTela.value ? [{ label: t.value.grade.ocultarConcluidas, type: 'checkbox' as const, checked: ocultarConcluidas.value, onUpdateChecked: (v: boolean) => (ocultarConcluidas.value = v), onSelect: (e: Event) => e.preventDefault() }] : []),
   ...(tipo.value !== 'dia' && colunas.value.every(c => c.tipo === 'dia') ? [{ label: t.value.timesheet.ocultarFds, type: 'checkbox' as const, checked: ocultarFds.value, onUpdateChecked: (v: boolean) => (ocultarFds.value = v), onSelect: (e: Event) => e.preventDefault() }] : []),
 ]])
 
 /* ---------- lista de lançamentos, agrupada por dia como no ClickUp ---------- */
-const diasDaLista = computed(() => {
-  const ls = ts.lancamentos.value.filter(l => l.quem === EU && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim && passaNoFiltro(l))
+interface SecaoDaLista { chave: string, dia: Date | null, item?: number | null, lancamentos: Lancamento[], total: number, meta: number }
+const doPeriodo = computed(() => ts.lancamentos.value
+  .filter(l => l.quem === EU && l.inicio >= faixa.value.inicio && l.inicio < faixa.value.fim && passaNoFiltro(l))
+  .sort((a, b) => a.inicio.getTime() - b.inicio.getTime()))
+const diasDaLista = computed<SecaoDaLista[]>(() => {
+  const ls = doPeriodo.value
+  /* Rodada 12 (RF945): agrupada pelo item, com o total do item no cabeçalho; "Sem item" no fim */
+  if (comItem.value && it.agruparLista.value === 'item') {
+    const grupos = new Map<number | null, Lancamento[]>()
+    for (const l of ls) grupos.set(it.itemDo(l), [...(grupos.get(it.itemDo(l)) ?? []), l])
+    return [...grupos.entries()]
+      .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : it.rotuloCompleto(a).localeCompare(it.rotuloCompleto(b))))
+      .map(([item, lancamentos]) => ({ chave: `i-${item ?? 'sem'}`, dia: null, item, lancamentos, total: lancamentos.reduce((a, l) => a + ts.minutos(l), 0), meta: 0 }))
+  }
   return diasEntre(faixa.value.inicio, faixa.value.fim)
     .map((dia) => {
-      const doDia = ls.filter(l => mesmoDia(l.inicio, dia)).sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
-      return { dia, lancamentos: doDia, total: doDia.reduce((a, l) => a + ts.minutos(l), 0), meta: metaNoDia(EU, dia) }
+      const doDia = ls.filter(l => mesmoDia(l.inicio, dia))
+      return { chave: `d-${dia.getTime()}`, dia, lancamentos: doDia, total: doDia.reduce((a, l) => a + ts.minutos(l), 0), meta: metaNoDia(EU, dia) }
     })
     .filter(g => g.lancamentos.length || mesmoDia(g.dia, hojeDia.value))
 })
-const diasFechados = ref<number[]>([])
-const alternarDia = (d: Date) => (diasFechados.value = diasFechados.value.includes(d.getTime()) ? diasFechados.value.filter(x => x !== d.getTime()) : [...diasFechados.value, d.getTime()])
+const diasFechados = ref<string[]>([])
+const alternarDia = (k: string) => (diasFechados.value = diasFechados.value.includes(k) ? diasFechados.value.filter(x => x !== k) : [...diasFechados.value, k])
 const adicionandoEm = ref<number | null>(null)
 /* Rodada 10: o status do envio de cada lançamento */
 function dicaDoStatus(l: Lancamento) {
@@ -278,6 +308,7 @@ const iconeDaTarefa = { pending: 'i-lucide-circle-dashed', working: 'i-lucide-ci
 const corDaTarefa = { pending: 'text-dimmed', working: 'text-info', blocked: 'text-error', completed: 'text-success' } as const
 const localDa = (id: number | null) => {
   const x = id ? ts.tarefaPorId(id) : null
+  if (x && comItem.value) return it.itemDaTarefa(id) ? it.rotuloDoItem(it.itemDaTarefa(id)) : (x.node_execution ? 'Spaceflow' : t.value.grade.semItem)
   return x ? (x.itemNome ?? (x.node_execution ? 'Spaceflow' : t.value.grade.semItem)) : ''
 }
 const formatoDia = computed(() => new Intl.DateTimeFormat(t.value.locale, { weekday: 'short', day: '2-digit', month: '2-digit' }))
@@ -371,6 +402,10 @@ const configAberta = ref(false)
       <UDropdownMenu v-if="aba === 'meu'" :items="itensModo" :content="{ align: 'start' }">
         <UButton :label="modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos" :icon="modo === 'grade' ? 'i-lucide-sheet' : 'i-lucide-list'" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" class="text-dimmed" :aria-label="`${t.grade.modoDeVer}: ${modo === 'grade' ? t.timesheet.grade : t.timesheet.lancamentos}`" />
       </UDropdownMenu>
+      <!-- PROPOSTA (rodada 12, RF940 e RF945): Agrupar por -->
+      <UDropdownMenu v-if="comItem && (aba === 'meu' || (aba === 'equipe' && pessoaAberta && ts.podeVerEquipe.value))" :items="itensAgrupar" :content="{ align: 'start' }">
+        <UButton :label="rotuloAgrupar" icon="i-lucide-group" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="agrupadoFora ? 'text-highlighted' : 'text-dimmed'" />
+      </UDropdownMenu>
       <UDropdownMenu v-if="aba === 'equipe' && !pessoaAberta && ts.podeVerEquipe.value" :items="itensPessoaEquipe" :content="{ align: 'start' }">
         <UButton :label="rotuloPessoaEquipe" icon="i-lucide-user" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="quemNaEquipe.length ? 'text-highlighted' : 'text-dimmed'" />
       </UDropdownMenu>
@@ -383,6 +418,11 @@ const configAberta = ref(false)
       <UDropdownMenu v-if="itensExibir[0]!.length" :items="itensExibir" :content="{ align: 'start' }">
         <UButton :label="t.grade.exibir" icon="i-lucide-eye" trailing-icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="sm" :class="ocultarConcluidas ? 'text-highlighted' : 'text-dimmed'" />
       </UDropdownMenu>
+      <!-- PROPOSTA (rodada 12, RF946 a RF950): Categoria, campos da categoria e Item -->
+      <template v-if="comItem && (aba === 'meu' || ts.podeVerEquipe.value)">
+        <USeparator orientation="vertical" class="mx-0.5 h-5" />
+        <FiltrosDoItem />
+      </template>
 
       <template #direita>
         <UButton v-if="ts.faseAte('fase3')" :label="t.envios.titulo" icon="i-lucide-inbox" color="neutral" variant="ghost" size="sm" class="text-dimmed" @click="enviosAbertos = true" />
@@ -463,6 +503,8 @@ const configAberta = ref(false)
           :faturavel="filtroFaturavel"
           :ocultar-concluidas="ocultarConcluidas"
           :ordem="ordem"
+          :filtro-item="comItem ? it.passaNoFiltroDeItem : undefined"
+          :agrupar="comItem ? it.agruparGrade.value : 'tarefa'"
           class="animate-[entrada_.25s_ease-out]"
           @abrir="abrirColuna"
         />
@@ -470,16 +512,16 @@ const configAberta = ref(false)
         <!-- Lançamentos por dia, como as "entradas de tempo" do ClickUp -->
         <div v-else class="flex animate-[entrada_.25s_ease-out] flex-col gap-7">
           <UEmpty v-if="!diasDaLista.length" icon="i-lucide-list" :title="t.timesheet.vazioTitulo" :description="t.timesheet.vazioDescricao" variant="naked" class="py-12" />
-          <section v-for="g in diasDaLista" :key="g.dia.getTime()" class="flex flex-col gap-2.5">
-            <div class="flex items-end gap-3">
+          <section v-for="g in diasDaLista" :key="g.chave" class="flex flex-col gap-2.5">
+            <div v-if="g.dia" class="flex items-end gap-3">
               <button
                 type="button"
                 class="-ml-1 flex items-center gap-1.5 rounded px-1 text-sm font-semibold text-highlighted transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
-                :aria-expanded="!diasFechados.includes(g.dia.getTime())"
+                :aria-expanded="!diasFechados.includes(g.chave)"
                 :aria-label="t.grade.mostrarDia(formatoDiaLongo.format(g.dia))"
-                @click="alternarDia(g.dia)"
+                @click="alternarDia(g.chave)"
               >
-                <UIcon name="i-lucide-chevron-down" class="size-4 text-muted transition-transform duration-200" :class="diasFechados.includes(g.dia.getTime()) ? '-rotate-90' : ''" />
+                <UIcon name="i-lucide-chevron-down" class="size-4 text-muted transition-transform duration-200" :class="diasFechados.includes(g.chave) ? '-rotate-90' : ''" />
                 <span class="inline-block first-letter:uppercase">{{ formatoDiaLongo.format(g.dia) }}</span>
                 <UBadge v-if="mesmoDia(g.dia, hojeDia)" :label="t.geral.hoje" color="neutral" variant="soft" size="sm" class="ml-1" />
               </button>
@@ -489,7 +531,32 @@ const configAberta = ref(false)
                 <UProgress :model-value="Math.min(g.total, g.meta || g.total)" :max="g.meta || 1" :color="g.meta && g.total > g.meta ? 'warning' : 'primary'" size="2xs" class="w-full" />
               </span>
             </div>
-            <div v-show="!diasFechados.includes(g.dia.getTime())" class="overflow-hidden rounded-lg border border-default">
+            <!-- PROPOSTA (rodada 12, RF945): o cabeçalho do grupo do item, com o total do item -->
+            <div v-else class="flex items-center gap-2">
+              <button
+                type="button"
+                class="-ml-1 grid size-6 shrink-0 place-items-center rounded text-muted transition-colors hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+                :aria-expanded="!diasFechados.includes(g.chave)"
+                :aria-label="t.item.filtros.recolherGrupo(it.rotuloCompleto(g.item ?? null))"
+                @click="alternarDia(g.chave)"
+              >
+                <UIcon name="i-lucide-chevron-down" class="size-4 transition-transform duration-200" :class="diasFechados.includes(g.chave) ? '-rotate-90' : ''" />
+              </button>
+              <UIcon :name="g.item ? 'i-lucide-file-text' : 'i-lucide-circle-off'" class="size-4 shrink-0 text-muted" />
+              <button
+                v-if="g.item"
+                type="button"
+                class="min-w-0 truncate text-left text-sm font-semibold text-highlighted transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                :aria-label="t.item.filtros.abrirItem(it.rotuloCompleto(g.item))"
+                @click="it.abrirItem(g.item)"
+              >
+                {{ it.rotuloCompleto(g.item) }}
+              </button>
+              <span v-else class="text-sm font-semibold italic text-muted">{{ t.grade.semItem }}</span>
+              <span class="flex-1" />
+              <span class="text-sm font-semibold tabular-nums text-highlighted">{{ duracao(g.total) }}</span>
+            </div>
+            <div v-show="!diasFechados.includes(g.chave)" class="overflow-hidden rounded-lg border border-default">
               <div class="overflow-x-auto">
                 <table class="w-full table-fixed text-sm" :class="ts.faseAte('fase3') ? 'min-w-[62rem]' : 'min-w-[52rem]'">
                   <colgroup>
@@ -538,7 +605,7 @@ const configAberta = ref(false)
                             <span v-if="l.tarefa && ts.tarefaPorId(l.tarefa)" class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted">
                               <UIcon :name="iconeDaTarefa[ts.tarefaPorId(l.tarefa)!.status as keyof typeof iconeDaTarefa]" class="size-3.5 shrink-0" :class="corDaTarefa[ts.tarefaPorId(l.tarefa)!.status as keyof typeof corDaTarefa]" />
                               <span class="shrink-0">{{ t.status[ts.tarefaPorId(l.tarefa)!.status as keyof typeof t.status] }}</span>
-                              <span class="truncate">· {{ localDa(l.tarefa) }}</span>
+                              <span v-if="g.dia || !comItem" class="truncate">· {{ localDa(l.tarefa) }}</span>
                             </span>
                           </span>
                         </span>
@@ -551,7 +618,11 @@ const configAberta = ref(false)
                           </span>
                         </UTooltip>
                       </td>
-                      <td class="px-3 py-2.5 text-right tabular-nums text-toned">{{ formatoHora.format(l.inicio) }}</td>
+                      <td class="px-3 py-2.5 text-right tabular-nums text-toned">
+                        <!-- Rodada 12: agrupada pelo item, a linha diz o dia -->
+                        <span v-if="!g.dia" class="block whitespace-nowrap text-xs capitalize text-muted">{{ formatoDia.format(l.inicio) }}</span>
+                        {{ formatoHora.format(l.inicio) }}
+                      </td>
                       <td class="text-center text-dimmed">-</td>
                       <td class="px-3 py-2.5 tabular-nums text-toned">{{ formatoHora.format(l.fim) }}</td>
                       <td class="px-4 py-2.5 text-right font-medium tabular-nums text-highlighted">{{ duracao(ts.minutos(l)) }}</td>
@@ -572,12 +643,12 @@ const configAberta = ref(false)
                   </tbody>
                 </table>
               </div>
-              <div v-if="ts.podeRegistrarAlgo.value" class="border-t border-default px-3 py-2.5">
+              <div v-if="ts.podeRegistrarAlgo.value && g.dia" class="border-t border-default px-3 py-2.5">
                 <UPopover
                   :open="adicionandoEm === g.dia.getTime()"
                   :content="{ align: 'start', sideOffset: 6, collisionPadding: 8 }"
                   :ui="{ content: 'w-[24rem] max-w-[calc(100vw-1rem)]' }"
-                  @update:open="(v: boolean) => (adicionandoEm = v ? g.dia.getTime() : null)"
+                  @update:open="(v: boolean) => (adicionandoEm = v ? g.dia!.getTime() : null)"
                 >
                   <UButton :label="t.grade.adicionarLancamento" icon="i-lucide-plus" color="neutral" variant="outline" size="xs" />
                   <template #content>
@@ -620,6 +691,8 @@ const configAberta = ref(false)
             :faturavel="filtroFaturavel"
             :ocultar-concluidas="ocultarConcluidas"
             :ordem="ordem"
+            :filtro-item="comItem ? it.passaNoFiltroDeItem : undefined"
+            :agrupar="comItem ? it.agruparGrade.value : 'tarefa'"
             @abrir="abrirColuna"
           />
         </template>

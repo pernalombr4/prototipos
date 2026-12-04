@@ -173,6 +173,44 @@ export interface Textos {
     naoEnviada: string, ajustesNasLinhas: string, acoes: string, faturavel: string, diaDaBarra: (dia: string, dur: string) => string
     retirar: string, retirado: string
   }
+  /** Fase 4 (rodada 12): o tempo no item. */
+  item: {
+    lista: {
+      itens: string, visualizar: string, pesquisar: string, criadoEm: string, todoPeriodo: string, exportar: string, colunas: string
+      filtros: string, configurar: string, novoRegistro: string, acoes: string, acoesDoItem: string, referencia: string, nome: string
+      mostrando: (n: number) => string, porPagina: string, redimensionar: string, fecharItem: string, nenhum: string, colunasTitulo: string
+    }
+    tempo: { rotulo: string, ajuda: string, grupo: string }
+    filtroTempo: {
+      titulo: string, maior: string, menor: string, entre: string, horas: string, e: string, aplicar: string, limpar: string
+      chip: (op: 'maior' | 'menor' | 'entre', a: string, b: string) => string, remover: string, operador: string
+    }
+    painel: {
+      identificacao: string, origem: string, historico: string, id: string, status: string, emailSolicitante: string
+      criadoEm: string, atualizadoEm: string, ativo: string, maisAcoes: string, expandir: string, recolher: string
+    }
+    pastas: {
+      visaoGeral: string, comentarios: string, logs: string, tarefas: string, anexos: string, editar: string, ocultar: string, excluir: string
+      opcoes: string, novaPasta: string, mais: (n: number) => string, maisRotulo: (n: number) => string, pesquisar: string, foraDaBarra: string
+      aplicarOrdem: string, ordemDaCategoria: string, foraDoEscopo: (nome: string) => string, nome: string
+    }
+    tarefas: {
+      tarefasRapidas: string, visualizar: string, novaTarefa: string, pesquisar: string, filtrosPorCampo: string, nenhumResultado: string
+      semDescricao: string, mostrando: (n: number) => string, totalDoItem: string, verNoTimesheet: string, outrasTarefas: (dur: string) => string
+      tempoDaTarefa: (dur: string) => string, maisAcoes: string
+    }
+    troca: {
+      campo: string, buscar: string, nenhum: string, tituloTrocar: string, tituloTirar: string, descricao: string
+      passam: (n: number, dur: string, ref: string) => string, ficamSemItem: (n: number, dur: string) => string
+      continuamAprovados: (n: number, dur: string, ref: string) => string, continuamEnviados: (n: number, dur: string, ref: string) => string
+      confirmarTrocar: string, confirmarTirar: string, trocado: (ref: string) => string, tirado: string, tirar: string
+    }
+    filtros: {
+      agruparPor: string, tarefa: string, item: string, dia: string, categoria: string, semItem: string, buscarItem: string
+      nenhumItem: string, limpar: string, abrirItem: (rot: string) => string, recolherGrupo: (rot: string) => string, todos: string
+      lancamentoEm: (dia: string) => string
+    }
+  }
 }
 
 const pt: Textos = {
@@ -508,6 +546,57 @@ const pt: Textos = {
     vazio: 'Nenhum envio nesta lista.', registrado: 'Registrado',
     devolvidas: n => (n === 1 ? '1 envio com alterações solicitadas' : `${n} envios com alterações solicitadas`),
     devolvidasDescricao: 'Corrija os lançamentos e reenvie para aprovação.', ver: 'Ver meus envios', semanaAtual: 'Semana atual',
+  },
+  item: {
+    lista: {
+      itens: 'Itens', visualizar: 'Visualizar', pesquisar: 'Pesquisar...', criadoEm: 'Criado em', todoPeriodo: 'Todo o período',
+      exportar: 'Exportar', colunas: 'Colunas', filtros: 'Filtros', configurar: 'Configurações', novoRegistro: 'Novo registro',
+      acoes: 'Ações', acoesDoItem: 'Ações do item', referencia: 'Referência', nome: 'Nome',
+      mostrando: n => `Mostrando 1 a ${n} de ${n} resultados`, porPagina: '100 por página', redimensionar: 'Redimensionar o painel do item',
+      fecharItem: 'Fechar o item', nenhum: 'Nenhum item corresponde ao filtro.', colunasTitulo: 'Colunas da visualização',
+    },
+    tempo: { rotulo: 'Tempo registrado', ajuda: 'Soma do tempo lançado nas tarefas ligadas a este item.', grupo: 'Timesheet' },
+    filtroTempo: {
+      titulo: 'Tempo registrado', maior: 'Maior que', menor: 'Menor que', entre: 'Entre', horas: 'Horas', e: 'e', aplicar: 'Aplicar',
+      limpar: 'Limpar', operador: 'Condição',
+      chip: (op, a, b) => (op === 'entre' ? `Tempo registrado entre ${a}h e ${b}h` : `Tempo registrado ${op === 'maior' ? 'maior que' : 'menor que'} ${a}h`),
+      remover: 'Remover o filtro de tempo registrado',
+    },
+    painel: {
+      identificacao: 'Identificação', origem: 'Origem', historico: 'Histórico', id: 'ID', status: 'Status', emailSolicitante: 'E-mail do solicitante',
+      criadoEm: 'Criado em', atualizadoEm: 'Atualizado em', ativo: 'Ativo', maisAcoes: 'Mais ações', expandir: 'Expandir o painel', recolher: 'Recolher o painel',
+    },
+    pastas: {
+      visaoGeral: 'Visão Geral', comentarios: 'Comentários', logs: 'Logs de Auditoria', tarefas: 'Tarefas', anexos: 'Anexos', editar: 'Editar',
+      ocultar: 'Ocultar', excluir: 'Excluir', opcoes: 'Opções da pasta', novaPasta: 'Nova pasta', mais: n => `+${n}`,
+      maisRotulo: n => (n === 1 ? 'Mais 1 pasta' : `Mais ${n} pastas`), pesquisar: 'Pesquisar pasta...', foraDaBarra: 'Fora da barra',
+      aplicarOrdem: 'Aplicar minha ordem para todos', ordemDaCategoria: 'Usar ordem da categoria',
+      foraDoEscopo: nome => `A pasta ${nome} não faz parte desta proposta.`, nome: 'Nome',
+    },
+    tarefas: {
+      tarefasRapidas: 'Tarefas Rápidas', visualizar: 'Visualizar', novaTarefa: 'Nova tarefa', pesquisar: 'Pesquisar tarefas...',
+      filtrosPorCampo: 'Filtros por campo', nenhumResultado: 'Nenhum resultado', semDescricao: 'Sem descrição',
+      mostrando: n => `Mostrando 1 a ${n} de ${n} resultados`, totalDoItem: 'Tempo registrado no item', verNoTimesheet: 'Ver no timesheet',
+      outrasTarefas: dur => `O total inclui ${dur} de lançamentos travados de tarefas que mudaram de item.`,
+      tempoDaTarefa: dur => `Tempo registrado: ${dur}`, maisAcoes: 'Mais ações',
+    },
+    troca: {
+      campo: 'Item', buscar: 'Buscar por nome ou referência', nenhum: 'Nenhum item encontrado.',
+      tituloTrocar: 'Trocar o item da tarefa?', tituloTirar: 'Tirar o item da tarefa?',
+      descricao: 'Os lançamentos da tarefa acompanham o item. O lançamento enviado ou aprovado continua no item em que estava.',
+      passam: (n, dur, ref) => (n === 1 ? `1 lançamento (${dur}) passa para ${ref}.` : `${n} lançamentos (${dur}) passam para ${ref}.`),
+      ficamSemItem: (n, dur) => (n === 1 ? `1 lançamento (${dur}) fica sem item.` : `${n} lançamentos (${dur}) ficam sem item.`),
+      continuamAprovados: (n, dur, ref) => (n === 1 ? `1 lançamento aprovado (${dur}) continua em ${ref}.` : `${n} lançamentos aprovados (${dur}) continuam em ${ref}.`),
+      continuamEnviados: (n, dur, ref) => (n === 1 ? `1 lançamento enviado (${dur}) continua em ${ref}.` : `${n} lançamentos enviados (${dur}) continuam em ${ref}.`),
+      confirmarTrocar: 'Trocar o item', confirmarTirar: 'Tirar o item', trocado: ref => `Item da tarefa alterado para ${ref}.`,
+      tirado: 'Item retirado da tarefa.', tirar: 'Tirar o item',
+    },
+    filtros: {
+      agruparPor: 'Agrupar por', tarefa: 'Tarefa', item: 'Item', dia: 'Dia', categoria: 'Categoria', semItem: 'Sem item',
+      buscarItem: 'Buscar por nome ou referência', nenhumItem: 'Nenhum item encontrado.', limpar: 'Limpar filtros',
+      abrirItem: rot => `Abrir o item ${rot}`, recolherGrupo: rot => `Mostrar ou ocultar as linhas de ${rot}`, todos: 'Todos',
+      lancamentoEm: dia => `Lançamento de ${dia}`,
+    },
   },
 }
 
@@ -845,6 +934,57 @@ const en: Textos = {
     devolvidas: n => (n === 1 ? '1 submission with changes requested' : `${n} submissions with changes requested`),
     devolvidasDescricao: 'Fix the entries and resubmit for approval.', ver: 'View my submissions', semanaAtual: 'Current week',
   },
+  item: {
+    lista: {
+      itens: 'Items', visualizar: 'View', pesquisar: 'Search...', criadoEm: 'Created at', todoPeriodo: 'All time',
+      exportar: 'Export', colunas: 'Columns', filtros: 'Filters', configurar: 'Settings', novoRegistro: 'New record',
+      acoes: 'Actions', acoesDoItem: 'Item actions', referencia: 'Reference', nome: 'Name',
+      mostrando: n => `Showing 1 to ${n} of ${n} results`, porPagina: '100 per page', redimensionar: 'Resize the item panel',
+      fecharItem: 'Close the item', nenhum: 'No item matches the filter.', colunasTitulo: 'View columns',
+    },
+    tempo: { rotulo: 'Tracked time', ajuda: 'Sum of the time tracked in the tasks linked to this item.', grupo: 'Timesheet' },
+    filtroTempo: {
+      titulo: 'Tracked time', maior: 'Greater than', menor: 'Less than', entre: 'Between', horas: 'Hours', e: 'and', aplicar: 'Apply',
+      limpar: 'Clear', operador: 'Condition',
+      chip: (op, a, b) => (op === 'entre' ? `Tracked time between ${a}h and ${b}h` : `Tracked time ${op === 'maior' ? 'greater than' : 'less than'} ${a}h`),
+      remover: 'Remove the tracked time filter',
+    },
+    painel: {
+      identificacao: 'Identification', origem: 'Origin', historico: 'History', id: 'ID', status: 'Status', emailSolicitante: 'Requester email',
+      criadoEm: 'Created at', atualizadoEm: 'Updated at', ativo: 'Active', maisAcoes: 'More actions', expandir: 'Expand the panel', recolher: 'Collapse the panel',
+    },
+    pastas: {
+      visaoGeral: 'Overview', comentarios: 'Comments', logs: 'Audit Logs', tarefas: 'Tasks', anexos: 'Attachments', editar: 'Edit',
+      ocultar: 'Hide', excluir: 'Delete', opcoes: 'Folder options', novaPasta: 'New folder', mais: n => `+${n}`,
+      maisRotulo: n => (n === 1 ? '1 more folder' : `${n} more folders`), pesquisar: 'Search folder...', foraDaBarra: 'Outside the bar',
+      aplicarOrdem: 'Apply my order to everyone', ordemDaCategoria: 'Use the category order',
+      foraDoEscopo: nome => `The ${nome} folder is not part of this proposal.`, nome: 'Name',
+    },
+    tarefas: {
+      tarefasRapidas: 'Quick Tasks', visualizar: 'View', novaTarefa: 'New task', pesquisar: 'Search tasks...',
+      filtrosPorCampo: 'Filters by field', nenhumResultado: 'No results', semDescricao: 'No description',
+      mostrando: n => `Showing 1 to ${n} of ${n} results`, totalDoItem: 'Time tracked in the item', verNoTimesheet: 'View in timesheet',
+      outrasTarefas: dur => `The total includes ${dur} of locked entries from tasks that changed items.`,
+      tempoDaTarefa: dur => `Tracked time: ${dur}`, maisAcoes: 'More actions',
+    },
+    troca: {
+      campo: 'Item', buscar: 'Search by name or reference', nenhum: 'No item found.',
+      tituloTrocar: 'Change the task item?', tituloTirar: 'Remove the item from the task?',
+      descricao: 'The task entries follow the item. A submitted or approved entry stays in the item it was in.',
+      passam: (n, dur, ref) => (n === 1 ? `1 entry (${dur}) moves to ${ref}.` : `${n} entries (${dur}) move to ${ref}.`),
+      ficamSemItem: (n, dur) => (n === 1 ? `1 entry (${dur}) is left without an item.` : `${n} entries (${dur}) are left without an item.`),
+      continuamAprovados: (n, dur, ref) => (n === 1 ? `1 approved entry (${dur}) stays in ${ref}.` : `${n} approved entries (${dur}) stay in ${ref}.`),
+      continuamEnviados: (n, dur, ref) => (n === 1 ? `1 submitted entry (${dur}) stays in ${ref}.` : `${n} submitted entries (${dur}) stay in ${ref}.`),
+      confirmarTrocar: 'Change the item', confirmarTirar: 'Remove the item', trocado: ref => `Task item changed to ${ref}.`,
+      tirado: 'Item removed from the task.', tirar: 'Remove the item',
+    },
+    filtros: {
+      agruparPor: 'Group by', tarefa: 'Task', item: 'Item', dia: 'Day', categoria: 'Category', semItem: 'No item',
+      buscarItem: 'Search by name or reference', nenhumItem: 'No item found.', limpar: 'Clear filters',
+      abrirItem: rot => `Open the item ${rot}`, recolherGrupo: rot => `Show or hide the rows of ${rot}`, todos: 'All',
+      lancamentoEm: dia => `Entry on ${dia}`,
+    },
+  },
 }
 
 const es: Textos = {
@@ -1180,6 +1320,57 @@ const es: Textos = {
     vazio: 'Ningún envío en esta lista.', registrado: 'Registrado',
     devolvidas: n => (n === 1 ? '1 envío con cambios solicitados' : `${n} envíos con cambios solicitados`),
     devolvidasDescricao: 'Corrija los registros y reenvíe para aprobación.', ver: 'Ver mis envíos', semanaAtual: 'Semana actual',
+  },
+  item: {
+    lista: {
+      itens: 'Ítems', visualizar: 'Visualizar', pesquisar: 'Buscar...', criadoEm: 'Creado el', todoPeriodo: 'Todo el período',
+      exportar: 'Exportar', colunas: 'Columnas', filtros: 'Filtros', configurar: 'Configuración', novoRegistro: 'Nuevo registro',
+      acoes: 'Acciones', acoesDoItem: 'Acciones del ítem', referencia: 'Referencia', nome: 'Nombre',
+      mostrando: n => `Mostrando 1 a ${n} de ${n} resultados`, porPagina: '100 por página', redimensionar: 'Cambiar el tamaño del panel del ítem',
+      fecharItem: 'Cerrar el ítem', nenhum: 'Ningún ítem coincide con el filtro.', colunasTitulo: 'Columnas de la vista',
+    },
+    tempo: { rotulo: 'Tiempo registrado', ajuda: 'Suma del tiempo registrado en las tareas vinculadas a este ítem.', grupo: 'Timesheet' },
+    filtroTempo: {
+      titulo: 'Tiempo registrado', maior: 'Mayor que', menor: 'Menor que', entre: 'Entre', horas: 'Horas', e: 'y', aplicar: 'Aplicar',
+      limpar: 'Limpiar', operador: 'Condición',
+      chip: (op, a, b) => (op === 'entre' ? `Tiempo registrado entre ${a}h y ${b}h` : `Tiempo registrado ${op === 'maior' ? 'mayor que' : 'menor que'} ${a}h`),
+      remover: 'Quitar el filtro de tiempo registrado',
+    },
+    painel: {
+      identificacao: 'Identificación', origem: 'Origen', historico: 'Historial', id: 'ID', status: 'Estado', emailSolicitante: 'Correo del solicitante',
+      criadoEm: 'Creado el', atualizadoEm: 'Actualizado el', ativo: 'Activo', maisAcoes: 'Más acciones', expandir: 'Expandir el panel', recolher: 'Contraer el panel',
+    },
+    pastas: {
+      visaoGeral: 'Visión General', comentarios: 'Comentarios', logs: 'Registros de Auditoría', tarefas: 'Tareas', anexos: 'Adjuntos', editar: 'Editar',
+      ocultar: 'Ocultar', excluir: 'Eliminar', opcoes: 'Opciones de la carpeta', novaPasta: 'Nueva carpeta', mais: n => `+${n}`,
+      maisRotulo: n => (n === 1 ? '1 carpeta más' : `${n} carpetas más`), pesquisar: 'Buscar carpeta...', foraDaBarra: 'Fuera de la barra',
+      aplicarOrdem: 'Aplicar mi orden para todos', ordemDaCategoria: 'Usar el orden de la categoría',
+      foraDoEscopo: nome => `La carpeta ${nome} no forma parte de esta propuesta.`, nome: 'Nombre',
+    },
+    tarefas: {
+      tarefasRapidas: 'Tareas Rápidas', visualizar: 'Visualizar', novaTarefa: 'Nueva tarea', pesquisar: 'Buscar tareas...',
+      filtrosPorCampo: 'Filtros por campo', nenhumResultado: 'Ningún resultado', semDescricao: 'Sin descripción',
+      mostrando: n => `Mostrando 1 a ${n} de ${n} resultados`, totalDoItem: 'Tiempo registrado en el ítem', verNoTimesheet: 'Ver en el timesheet',
+      outrasTarefas: dur => `El total incluye ${dur} de registros bloqueados de tareas que cambiaron de ítem.`,
+      tempoDaTarefa: dur => `Tiempo registrado: ${dur}`, maisAcoes: 'Más acciones',
+    },
+    troca: {
+      campo: 'Ítem', buscar: 'Buscar por nombre o referencia', nenhum: 'Ningún ítem encontrado.',
+      tituloTrocar: '¿Cambiar el ítem de la tarea?', tituloTirar: '¿Quitar el ítem de la tarea?',
+      descricao: 'Los registros de la tarea acompañan al ítem. El registro enviado o aprobado permanece en el ítem en el que estaba.',
+      passam: (n, dur, ref) => (n === 1 ? `1 registro (${dur}) pasa a ${ref}.` : `${n} registros (${dur}) pasan a ${ref}.`),
+      ficamSemItem: (n, dur) => (n === 1 ? `1 registro (${dur}) queda sin ítem.` : `${n} registros (${dur}) quedan sin ítem.`),
+      continuamAprovados: (n, dur, ref) => (n === 1 ? `1 registro aprobado (${dur}) permanece en ${ref}.` : `${n} registros aprobados (${dur}) permanecen en ${ref}.`),
+      continuamEnviados: (n, dur, ref) => (n === 1 ? `1 registro enviado (${dur}) permanece en ${ref}.` : `${n} registros enviados (${dur}) permanecen en ${ref}.`),
+      confirmarTrocar: 'Cambiar el ítem', confirmarTirar: 'Quitar el ítem', trocado: ref => `Ítem de la tarea cambiado a ${ref}.`,
+      tirado: 'Ítem quitado de la tarea.', tirar: 'Quitar el ítem',
+    },
+    filtros: {
+      agruparPor: 'Agrupar por', tarefa: 'Tarea', item: 'Ítem', dia: 'Día', categoria: 'Categoría', semItem: 'Sin ítem',
+      buscarItem: 'Buscar por nombre o referencia', nenhumItem: 'Ningún ítem encontrado.', limpar: 'Limpiar filtros',
+      abrirItem: rot => `Abrir el ítem ${rot}`, recolherGrupo: rot => `Mostrar u ocultar las filas de ${rot}`, todos: 'Todos',
+      lancamentoEm: dia => `Registro del ${dia}`,
+    },
   },
 }
 

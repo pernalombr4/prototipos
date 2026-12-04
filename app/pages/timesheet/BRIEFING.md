@@ -101,3 +101,5 @@ Copiada do develop (`teste-ux`, 2026-11-30). Mora em `_CascaDoEnspace.vue`.
 | Barra do topo, esquerda | recolher menu, voltar, avançar, recarregar, início, trilha (workspace > Tarefas > Rápidas) |
 | Barra do topo, direita | CTRL B, estrela, bandeira do idioma, tema, Suporte, sino com contador, avatar |
 | Proposta na casca | o timer entre Suporte e o sino; o subitem Timesheet (selo Novo) em Tarefas, a partir da fase 2 |
+
+**Fase 4 (rodada 12, copiada em 2026-12-04):** a listagem da categoria e a gaveta do item vêm de pasta-de-apontamentos, que copiou o develop em 11 e 12/11/2026 (listagem, gaveta "Item em painel lateral", painel de informações, barra de pastas, Visão Geral e pasta Tarefas). A tabela é a EnTable, como em campos-do-item-por-formulario (25/11/2026). Moram em `_TelaCategoria.vue`, `_ListaDaCategoria.vue`, `_PainelDoItem.vue`, `_BarraDePastas.vue`, `_VisaoGeralDoItem.vue` e `_PastaTarefas.vue`. Os filhos de Categorias no menu (Contratos, Fornecedores, Reembolsos) são do mock.
