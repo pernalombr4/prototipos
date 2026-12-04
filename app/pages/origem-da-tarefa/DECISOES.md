@@ -26,6 +26,34 @@ flowchart LR
     B -->|"Logs de Auditoria"| G["O fluxo criou esta tarefa"]
 ```
 
+## Requisitos e card · 2026-12-04
+
+- **Pedido (literal):** "validado. pode criar os épicos (se for mais de um) ou o epico se for um só. crie e registre no
+  enspace card + tarefas do card e me devolva tabelado o que foi rciado com link"
+- **Validado:** o protótipo da rodada 2, como está. As decisões em aberto das rodadas 1 e 2 seguem o protótipo; ficam
+  como pergunta no card só a regra de quem pode abrir o fluxo, o efeito de apagar o fluxo e a limpeza do histórico de
+  execuções.
+- **Corte em 2 épicos** (skill `requisitos`, "Épico pelo esforço"):
+  1. **Fluxo e execução de origem na tarefa rápida**, só tela, com o back de hoje: a origem na sidebar do detalhe, o
+     filtro "Fluxo de origem", o fluxo no Logs de Auditoria e o caminho da execução para a tarefa. Base lida no código
+     em 2026-12-04: o nó executado já leva à execução e ao fluxo, a lista de tarefas já filtra pelo fluxo, e o registro
+     de auditoria já grava o nó executado.
+  2. **Origem no cartão, gravada na tarefa e com acesso ao fluxo**, back novo: o selo no cartão (a lista não devolve o
+     fluxo de cada tarefa), a origem gravada (fluxo apagado e execução fora do histórico) e o cadeado de quem não pode
+     abrir o fluxo (regra em aberto).
+- **Requisitos:** `requisitos/README.md`, 1 pasta por épico. Os IDs não se repetem entre os épicos (o épico 2 começa em
+  501), porque os prints dos 2 moram em `evidencias/requisitos/` com 1 `prints.json` só.
+- **Prints de requisito:** 28 prints para 37 requisitos; 9 sem tela (rotas e leitor de tela). RF003 e RF703 marcam o
+  alvo por script antes do contorno.
+- **Cards no ENSPACE** (desenvolvimento-enlighten2), com o link do protótipo e o critério de aceite no campo próprio:
+  - `USEA9367655F694413A8C50BDCA77133` (606057), "[TAREFAS] Origem da tarefa: fluxo e execução no detalhe, no filtro,
+    no log e na execução", tarefas 27710 a 27713;
+  - `USE792F62799F4F43189E43142288457` (606058), "[TAREFAS] Origem da tarefa: selo do fluxo no cartão, origem gravada
+    e acesso ao fluxo", tarefas 27714 a 27716;
+  - responsável, tipo, prioridade, status e branch ficaram em branco: o pedido não disse.
+- **Conferido na tela** em 2026-12-04: a aba Tarefas de cada card mostra as partes, e a tarefa aberta mostra as caixas e
+  o print.
+
 ## Rodada 2 · 2026-12-03
 
 - **Pedido (literal):** "voce deve prototipar com o front da tarefa rapida exatamente como é hoje. a sidebar nao ta
