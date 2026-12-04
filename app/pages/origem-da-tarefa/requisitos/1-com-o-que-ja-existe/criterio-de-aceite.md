@@ -1,0 +1,7 @@
+- A tarefa criada por fluxo mostra na sidebar do detalhe o Fluxo, a Execução e a Etapa do Fluxo, com link para o fluxo e para a execução, também com a sidebar recolhida.
+- A sidebar avisa quando o fluxo espera a tarefa e quando a execução parou com erro.
+- Filtros por campo filtra o quadro por fluxo de origem e pelas tarefas criadas à mão.
+- O Logs de Auditoria mostra o fluxo como autor da criação, com a execução.
+- Na execução, a trilha mostra nomes, e o nó Tarefa leva à tarefa criada.
+- A tarefa criada à mão continua como hoje.
+- Cada requisito Obrigatório das 4 tarefas está marcado.

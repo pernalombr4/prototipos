@@ -1,0 +1,4 @@
+- O cartão da tarefa criada por fluxo mostra o selo do fluxo ao lado do selo da prioridade, e o quadro carrega sem 1 chamada por cartão.
+- A tarefa guarda a origem na criação e continua dizendo de onde veio quando o fluxo é apagado ou a execução sai do histórico.
+- Quem não pode abrir o fluxo vê o nome, a execução e a etapa sem link, com o cadeado e a explicação.
+- Cada requisito Obrigatório das 3 tarefas está marcado.

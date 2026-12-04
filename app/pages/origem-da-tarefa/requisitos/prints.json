@@ -1,0 +1,550 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/origem-da-tarefa",
+  "andaime": "Protótipo · estado",
+  "cenas": {
+    "quadro": [
+      {
+        "esperar": 1800
+      }
+    ],
+    "dev": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "A do develop"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "erro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Execução com erro"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "recolhida": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Sidebar recolhida"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "manual": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Criada à mão"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "onboarding": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": "Liberar acessos de Ana Paiva",
+        "esperar": 1200
+      },
+      {
+        "clicar": "Expandir painel",
+        "esperar": 900
+      }
+    ],
+    "filtros": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": "Filtros por campo",
+        "esperar": 900
+      },
+      {
+        "clicar": "Fluxo de origem",
+        "esperar": 700
+      }
+    ],
+    "logs": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "A do develop"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 2
+        },
+        "esperar": 900
+      }
+    ],
+    "logsManual": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Criada à mão"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] [role=tab]",
+          "n": 2
+        },
+        "esperar": 900
+      }
+    ],
+    "execucao": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "A do develop"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Ver execução",
+        "esperar": 1500
+      }
+    ],
+    "apagado": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Fluxo apagado"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "fora": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Fora do histórico"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "semAcesso": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Sem acesso ao fluxo"
+      },
+      {
+        "esperar": 1200
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "dev",
+      "destacar": [
+        "Abrir o fluxo Retorno ao cliente",
+        "Ver execução",
+        "Ligar para o cliente"
+      ]
+    },
+    "RF002": {
+      "cena": "dev",
+      "destacar": "Abrir o fluxo Retorno ao cliente"
+    },
+    "RF003": {
+      "cena": "dev",
+      "passos": [
+        {
+          "js": "document.querySelectorAll('[role=dialog] span').forEach(e => { if (e.children.length === 0 && e.innerText.trim() === 'Em andamento') e.closest('[data-slot=base]') ? (e.closest('[data-slot=base]').dataset.print = 'selo') : (e.dataset.print = 'selo') })"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=selo]"
+      }
+    },
+    "RF004": {
+      "cena": "dev",
+      "destacar": "Ver execução"
+    },
+    "RF005": {
+      "cena": "dev",
+      "passos": [
+        {
+          "pairar": "Ver execução"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": "Copiar: Execução"
+    },
+    "RF006": {
+      "cena": "onboarding",
+      "destacar": {
+        "regex": "^abrir o fluxo onboarding"
+      }
+    },
+    "RF007": {
+      "cena": "manual",
+      "destacar": [
+        {
+          "texto": "Ticket",
+          "exato": true
+        },
+        {
+          "texto": "Responsável",
+          "exato": true
+        }
+      ]
+    },
+    "RF011": {
+      "cena": "recolhida",
+      "passos": [
+        {
+          "pairar": {
+            "css": "button[aria-label=\"Fluxo\"]"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "button[aria-label=\"Fluxo\"]"
+        },
+        {
+          "css": "button[aria-label=\"Execução\"]"
+        },
+        {
+          "css": "button[aria-label=\"Etapa do Fluxo\"]"
+        }
+      ]
+    },
+    "RF012": {
+      "cena": "recolhida",
+      "destacar": "Abrir o fluxo Triagem de chamados"
+    },
+    "RF021": {
+      "cena": "dev",
+      "destacar": "O fluxo espera esta tarefa. Ao concluir, ele segue para a próxima etapa."
+    },
+    "RF022": {
+      "cena": "erro",
+      "destacar": "O fluxo parou com erro numa etapa depois desta. A tarefa não muda."
+    },
+    "RI001": {
+      "sem": "leitura de dado do back, sem tela"
+    },
+    "RI002": {
+      "sem": "leitura de dado do back, sem tela"
+    },
+    "RF101": {
+      "cena": "filtros",
+      "destacar": "Fluxo de origem"
+    },
+    "RF102": {
+      "cena": "filtros",
+      "destacar": {
+        "css": "[role=dialog] fieldset"
+      }
+    },
+    "RF103": {
+      "cena": "filtros",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=checkbox]",
+            "n": 1
+          },
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Entrar em contato com o cliente"
+    },
+    "RF104": {
+      "cena": "filtros",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=checkbox]",
+            "n": 1
+          },
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=checkbox]",
+            "n": 0
+          },
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Filtros por campo"
+    },
+    "RF105": {
+      "antes": [
+        {
+          "estado": "Sem tarefas"
+        }
+      ],
+      "cena": "filtros",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=checkbox]",
+            "n": 1
+          },
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Ver todas as origens"
+    },
+    "RI101": {
+      "sem": "filtro da lista de tarefas no back, sem tela"
+    },
+    "RI102": {
+      "sem": "análise de tarefas no back, sem tela"
+    },
+    "RF201": {
+      "cena": "logs",
+      "destacar": "via Workflow"
+    },
+    "RF202": {
+      "cena": "logs",
+      "destacar": "O fluxo Retorno ao cliente criou esta tarefa"
+    },
+    "RF203": {
+      "cena": "logs",
+      "destacar": {
+        "regex": "^execução de .*disparada por"
+      }
+    },
+    "RF204": {
+      "cena": "logsManual",
+      "destacar": {
+        "regex": "criou uma tarefa$"
+      }
+    },
+    "RI201": {
+      "sem": "registro de auditoria no back, sem tela"
+    },
+    "RF301": {
+      "cena": "execucao",
+      "destacar": "Trilha"
+    },
+    "RF311": {
+      "cena": "execucao",
+      "destacar": {
+        "texto": "Tarefa criada",
+        "exato": true
+      }
+    },
+    "RF312": {
+      "cena": "execucao",
+      "destacar": "Abrir a tarefa"
+    },
+    "RF313": {
+      "cena": "execucao",
+      "destacar": {
+        "texto": "Status da tarefa",
+        "exato": true
+      }
+    },
+    "RI301": {
+      "sem": "saída do nó no back, sem tela"
+    },
+    "RF501": {
+      "cena": "quadro",
+      "destacar": {
+        "texto": "Retorno ao cliente",
+        "exato": true
+      }
+    },
+    "RF502": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^onboarding de novo colaborador"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^onboarding de novo colaborador"
+      }
+    },
+    "RF503": {
+      "sem": "texto para o leitor de tela, que não aparece no print"
+    },
+    "RF504": {
+      "cena": "quadro",
+      "destacar": {
+        "texto": "Atualizar a planilha de metas do trimestre",
+        "ancestral": "[role=button]"
+      }
+    },
+    "RF505": {
+      "cena": "quadro",
+      "destacar": {
+        "texto": "Liberar acessos de Ana Paiva",
+        "ancestral": "[role=button]"
+      }
+    },
+    "RI501": {
+      "sem": "dado da lista de tarefas no back, sem tela"
+    },
+    "RF601": {
+      "cena": "apagado",
+      "destacar": {
+        "regex": "^cobrança de contrato vencido \\(?apagado"
+      }
+    },
+    "RF602": {
+      "cena": "apagado",
+      "destacar": {
+        "regex": "^o fluxo foi apagado em"
+      }
+    },
+    "RF603": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "texto": "Cobrança de contrato vencido",
+        "exato": true
+      }
+    },
+    "RF611": {
+      "cena": "fora",
+      "destacar": {
+        "texto": "Fora do histórico",
+        "exato": true
+      }
+    },
+    "RF612": {
+      "cena": "fora",
+      "destacar": "Esta execução saiu do histórico do fluxo. A data e o código ficam aqui para consulta."
+    },
+    "RI601": {
+      "sem": "leitura da tarefa no back, sem tela"
+    },
+    "RF701": {
+      "cena": "semAcesso",
+      "destacar": [
+        {
+          "css": "[aria-label^=\"Você vê o nome\"]",
+          "n": 0
+        },
+        {
+          "css": "[aria-label^=\"Você vê o nome\"]",
+          "n": 1
+        }
+      ]
+    },
+    "RF702": {
+      "cena": "semAcesso",
+      "passos": [
+        {
+          "pairar": {
+            "css": "[aria-label^=\"Você vê o nome\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[aria-label^=\"Você vê o nome\"]"
+      }
+    },
+    "RF703": {
+      "cena": "semAcesso",
+      "passos": [
+        {
+          "js": "document.querySelectorAll('[role=dialog] [data-slot=description]').forEach(e => { if (e.innerText.trim().startsWith('Você vê')) e.closest('[data-orientation]').dataset.print = 'aviso' })"
+        },
+        {
+          "rolar": {
+            "css": "[data-print=aviso]"
+          }
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=aviso]"
+      }
+    },
+    "RF704": {
+      "antes": [
+        {
+          "estado": "Membro do Suporte (sem acesso a alguns fluxos)"
+        }
+      ],
+      "cena": "quadro",
+      "passos": [
+        {
+          "clicar": "Aprovar a compra de 12 notebooks",
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "regex": "^aprovação de compras acima",
+        "n": 1
+      }
+    },
+    "RI701": {
+      "sem": "leitura da origem no back, sem tela"
+    }
+  }
+}
