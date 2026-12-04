@@ -18,10 +18,8 @@ desenvolvimento controla os 2 por código ou pela configuração de cada ambient
 
 **Fora do escopo:**
 - o admin de ambientes;
-- as notificações do lançamento (aviso ao cliente, data obrigatória, prazo vencido para a engenharia): o tipo e as
-  datas existem para alimentá-las depois;
-- os recursos por plano (o registro de recursos que o plano do workspace libera): é outro controle, que continua
-  como está;
+- as notificações do lançamento (aviso ao cliente, data obrigatória, prazo vencido para a engenharia): o tipo e as datas existem para alimentá-las depois;
+- os recursos por plano (o registro de recursos que o plano do workspace libera): é outro controle, que continua como está;
 - ligar por cargo, por percentual de usuários ou por atributo do workspace;
 - tirar do código a flag de uma funcionalidade já lançada: é trabalho de cada funcionalidade;
 - criar a flag de cada funcionalidade (a do timesheet entra nos cards do timesheet).

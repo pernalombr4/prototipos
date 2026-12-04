@@ -23,6 +23,10 @@
   requisito não entrou.
 - **Prints:** 32 prints em `evidencias/requisitos/`, a 1.680 px de largura (a 1.280 px, a lista de flags cortava
   Níveis, Workspaces, Tipo e Prazo de remoção). Sem ponteiro, pelo detector.
+- **Gravado no ENSPACE em 2026-12-04** (pedido: "Pode enviar e gravar"): descrição e critério de aceite do card
+  USEB1DA2E0E5597430C9184FC97A62B4 reescritos; tarefas 27343, 27344, 27345, 27346 e 27347 reescritas como partes 1,
+  2, 4, 5 e 6; tarefas novas 27805 (parte 3), 27806 (parte 7) e 27807 (parte 8). Conferido na tela: 8 tarefas, com
+  as caixas de marcar e os prints.
 
 ## Rodada 11 · 2026-12-04
 
