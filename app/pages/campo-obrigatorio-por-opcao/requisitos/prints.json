@@ -1,0 +1,691 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/campo-obrigatorio-por-opcao/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "motivo": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Configurar o Motivo do cancelamento"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "bloqueio": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Configurar o Motivo do bloqueio"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "status": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Ver as opções do campo Status"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "quadro": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "menu": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const f = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4106'); const b = f.closest('.group').querySelector('button[aria-haspopup=menu]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })); b.click() })()"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "janela": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const f = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4106'); const b = f.closest('.group').querySelector('button[aria-haspopup=menu]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })); b.click() })()"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Mover para').click()"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Cancelado').click()"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "formulario": [
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const f = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4106'); const b = f.closest('.group').querySelector('button[aria-haspopup=menu]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })); b.click() })()"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Editar').click()"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 0
+        }
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "js": "(() => { const o = [...document.querySelectorAll('[role=option]')].find(e => e.innerText.trim() === 'Cancelado'); o.scrollIntoView({ block: 'center' }); const r = o.getBoundingClientRect(); const op = { bubbles: true, cancelable: true, pointerType: 'mouse', button: 0, clientX: r.x + 10, clientY: r.y + 5 }; o.dispatchEvent(new PointerEvent('pointermove', op)); o.dispatchEvent(new PointerEvent('pointerdown', op)); o.dispatchEvent(new PointerEvent('pointerup', op)); o.click() })()"
+      },
+      {
+        "esperar": 900
+      }
+    ]
+  },
+  "requisitos": {
+    "RF801": {
+      "cena": "status",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Configurar opção",
+            "n": 7
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Valor"
+      }
+    },
+    "RF802": {
+      "cena": "status",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Configurar opção",
+            "n": 7
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Rótulo"
+      }
+    },
+    "RF803": {
+      "sem": "no protótipo, toda opção já está salva; a opção nova continua como hoje"
+    },
+    "RF001": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=option]",
+        "n": 0
+      }
+    },
+    "RF002": {
+      "cena": "motivo",
+      "destacar": {
+        "css": "section[aria-label='Quando é obrigatório']"
+      }
+    },
+    "RF003": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": "Remover: Obrigatório"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "texto": "Validações Básicas"
+      }
+    },
+    "RF004": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "section[aria-label='Quando é obrigatório'] [role=radio]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "section[aria-label='Quando é obrigatório'] [role=radio]",
+        "n": 0
+      }
+    },
+    "RF005": {
+      "cena": "motivo",
+      "destacar": {
+        "regex": "^Cobrado quando um campo de opções"
+      }
+    },
+    "RF006": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": "Remover: Obrigatório"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Sem Obrigatório"
+      }
+    },
+    "RF007": {
+      "cena": "motivo",
+      "destacar": {
+        "css": "section[aria-label='Quando é obrigatório'] [role=checkbox]",
+        "n": 7
+      }
+    },
+    "RF008": {
+      "sem": "o efeito aparece ao reabrir o campo depois de salvar; a tela é a de Obrigatório desmarcado"
+    },
+    "RF009": {
+      "cena": "motivo",
+      "destacar": {
+        "css": "section[aria-label='Quando é obrigatório'] button[role=combobox]",
+        "n": 0
+      }
+    },
+    "RF010": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "section[aria-label='Quando é obrigatório'] button[role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "opções carregadas de outra fonte"
+      }
+    },
+    "RF011": {
+      "cena": "motivo",
+      "destacar": {
+        "texto": "Opções que exigem este campo"
+      }
+    },
+    "RF012": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "section[aria-label='Quando é obrigatório'] button[role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^As opções marcadas eram de outro campo"
+      }
+    },
+    "RF013": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "section[aria-label='Quando é obrigatório'] [role=checkbox]",
+            "n": 7
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^Marque ao menos 1 opção"
+      }
+    },
+    "RF021": {
+      "cena": "motivo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "section[aria-label='Quando é obrigatório'] [role=checkbox]",
+            "n": 7
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] button:disabled",
+        "n": 0
+      }
+    },
+    "RF014": {
+      "sem": "gravação; o efeito aparece ao renomear a opção e reabrir o campo"
+    },
+    "RF015": {
+      "antes": [
+        {
+          "esperar": 1500
+        },
+        {
+          "js": "[...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Remover a opção Bloqueado do Status').click()"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "cena": "bloqueio",
+      "destacar": {
+        "regex": "^Opção removida"
+      }
+    },
+    "RF016": {
+      "antes": [
+        {
+          "esperar": 1500
+        },
+        {
+          "js": "[...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Remover a opção Bloqueado do Status').click()"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "cena": "bloqueio",
+      "destacar": "Tirar da regra"
+    },
+    "RF017": {
+      "antes": [
+        {
+          "estado": "Visibilidade que esconde o campo em Cancelado"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "cena": "motivo",
+      "destacar": "Conflito com a visibilidade condicional"
+    },
+    "RF018": {
+      "cena": "status",
+      "destacar": {
+        "texto": "Exige:",
+        "n": 0
+      }
+    },
+    "RF019": {
+      "cena": "status",
+      "destacar": {
+        "css": "[role=dialog] li button",
+        "n": 0
+      }
+    },
+    "RF020": {
+      "cena": "status",
+      "destacar": {
+        "regex": "^Quem move um item para uma opção"
+      }
+    },
+    "RF101": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF102": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF103": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF104": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF107": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF105": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF106": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RI101": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF201": {
+      "cena": "formulario",
+      "destacar": {
+        "regex": "passou a ser obrigatório porque"
+      }
+    },
+    "RF202": {
+      "antes": [
+        {
+          "esperar": 1500
+        },
+        {
+          "js": "[...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Visibilidade que esconde o campo em Cancelado').click()"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "cena": "formulario",
+      "destacar": {
+        "css": "[role=dialog] textarea",
+        "n": 1
+      }
+    },
+    "RF203": {
+      "cena": "formulario",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.innerText.trim() === 'Salvar').click()"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Campo obrigatório."
+    },
+    "RF204": {
+      "sem": "gravação; o print do RF203 mostra o campo a preencher antes de salvar"
+    },
+    "RF205": {
+      "sem": "a volta para outra opção mostra o formulário como antes da escolha"
+    },
+    "RF301": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "rolar": {
+            "css": "span.iconify.cursor-help",
+            "n": 1
+          }
+        },
+        {
+          "pairar": {
+            "css": "span.iconify.cursor-help",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "span.iconify.cursor-help",
+        "n": 1
+      }
+    },
+    "RF302": {
+      "cena": "janela",
+      "destacar": {
+        "css": "[role=dialog] label",
+        "n": 0
+      }
+    },
+    "RF303": {
+      "cena": "janela",
+      "destacar": {
+        "regex": "^Para mover, preencha"
+      }
+    },
+    "RF304": {
+      "cena": "menu",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Mover para').click()"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menuitem]",
+        "n": 13
+      }
+    },
+    "RF309": {
+      "cena": "menu",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Mover para').click()"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menuitem]",
+        "n": 2
+      }
+    },
+    "RF305": {
+      "cena": "janela",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.innerText.trim() === 'Mover').click()"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Preencha para mover."
+    },
+    "RF306": {
+      "cena": "janela",
+      "passos": [
+        {
+          "focar": {
+            "css": "[role=dialog] textarea",
+            "n": 0
+          }
+        },
+        {
+          "digitar": "Cliente desistiu"
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.innerText.trim() === 'Mover').click()"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Movido para"
+      }
+    },
+    "RF307": {
+      "cena": "janela",
+      "passos": [
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Nada mudou"
+      }
+    },
+    "RF308": {
+      "cena": "menu",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Mover para').click()"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=menuitem]')].find(x => x.innerText.trim() === 'Em revisão').click()"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Movido para"
+      }
+    },
+    "RF401": {
+      "sem": "o Beni não está no protótipo"
+    },
+    "RF402": {
+      "sem": "o Beni não está no protótipo"
+    },
+    "RF403": {
+      "sem": "o Beni não está no protótipo"
+    },
+    "RF501": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF502": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF503": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RT601": {
+      "sem": "migração no back-end, sem tela no protótipo"
+    },
+    "RT602": {
+      "sem": "migração no back-end, sem tela no protótipo"
+    },
+    "RT603": {
+      "sem": "migração no back-end, sem tela no protótipo"
+    },
+    "RT604": {
+      "sem": "migração no back-end, sem tela no protótipo"
+    }
+  }
+}
