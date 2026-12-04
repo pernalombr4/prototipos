@@ -1,5 +1,29 @@
 # Feature flags no admin: decisões
 
+## Requisitos e card no ENSPACE · 2026-12-04
+
+- **Pedido (literal):** "pode criar o epico e o card (ou cards, no plural) no enpace pra essa demanda", e depois "ou
+  voce pode complementar os cards que ja existem no enspace sobre essa flag (se ja existirem), editando-os com o
+  prototipo conforme fizer sentido".
+- **Card que já existia:** "[FEATURE FLAGS] Feature flags em 3 níveis: ambiente, workspace e usuário", criado em
+  2026-12-03 pela sessão do timesheet, com 5 tarefas, e do qual dependem os cards do timesheet. A redatora escolheu
+  levar tudo para ele, sem card novo ("Tudo no card atual").
+- **Onde mora o documento:** `requisitos/` desta pasta, que passa a ser a fonte do épico. O
+  `timesheet/requisitos/0-feature-flags/` não foi editado e ficou com o modelo anterior (4 estados no ambiente).
+- **Épico pelo esforço:** 1 épico só. Tudo pede back-end novo ou tela nova no admin; nada se entrega com o que o
+  produto já tem.
+- **Partes (8):** 1, 2, 4, 5 e 6 reescrevem as 5 tarefas que já existiam (a 3, a 4 e a 5 antigas mudam de número e
+  de nome); 3. Lista de flags, 7. Aba Features do workspace e 8. Lançamento e saída do código são tarefas novas. A
+  lista de flags saiu da parte 2 pelo sinal de tamanho (27 linhas contra a mediana de 11).
+- **IDs:** os do card antigo ficam com o mesmo número onde o requisito continua (RF001 a RF010, RF101 a RF115, RF201
+  a RF204, RF301 a RF304, RF401 a RF405); o texto muda ao modelo do protótipo. Saíram, antes de o dev começar:
+  RF403 (trocar a data de virada, que passa ao admin de ambientes) e RN903.6 (a tabela RN903 tem 5 linhas). Os IDs
+  propostos na nota da sessão do timesheet não foram usados: o documento numera pelas partes.
+- **Sem ordenação na coluna Workspaces:** a nota propunha ordenar pela quantidade, e o protótipo não ordena. O
+  requisito não entrou.
+- **Prints:** 32 prints em `evidencias/requisitos/`, a 1.680 px de largura (a 1.280 px, a lista de flags cortava
+  Níveis, Workspaces, Tipo e Prazo de remoção). Sem ponteiro, pelo detector.
+
 ## Rodada 11 · 2026-12-04
 
 - **Pedido (literal):** "nesse caso do print nao seria melhor nao deixar incluir, com essa justificativa? nao sei... ainda tem esse outro caso de a lista nao vale nessa flag... nao ta confuso pro user? --- a aba historico dentro da feature flag deve ter cara de historico mesmo, timeline das açoes, do tipo: ativada no ambiente x, ativada no workspace tal... ou uma timeline por aba ali, o que fizer mais sentido. veja como os concorrentes fazem ou como quer propor". A redatora aprovou o plano: "Pode aplicar as 2".

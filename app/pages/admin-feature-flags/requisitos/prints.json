@@ -1,0 +1,658 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/admin-feature-flags/",
+  "andaime": "Ir para",
+  "largura": 1680,
+  "altura": 940,
+  "cenas": {
+    "lista": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "dados11": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 11, \"aba\": \"dados\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "dados2": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 2, \"aba\": \"dados\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "dados8": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 8, \"aba\": \"dados\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "dados12": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 12, \"aba\": \"dados\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws12": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 12, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "conf11": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 11, \"aba\": \"dados\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Muda por workspace",
+        "esperar": 500
+      },
+      {
+        "clicar": "Salvar",
+        "esperar": 1200
+      }
+    ],
+    "ws11": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 11, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws11menu": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 11, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 800
+      }
+    ],
+    "ws11incluir": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 11, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Incluir workspaces",
+        "esperar": 1000
+      }
+    ],
+    "ws5": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 5, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws2menu": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 2, \"aba\": \"workspaces\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 800
+      }
+    ],
+    "hist2": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 2, \"aba\": \"historico\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "hist8": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flag\", \"id\": 8, \"aba\": \"historico\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "feat": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"workspace\", \"id\": 2, \"aba\": \"funcionalidades\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "featIncluir": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"workspace\", \"id\": 2, \"aba\": \"funcionalidades\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Incluir features",
+        "esperar": 1000
+      }
+    ],
+    "featMenu": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"workspace\", \"id\": 2, \"aba\": \"funcionalidades\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 800
+      }
+    ],
+    "pop": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "rolar": "Ver os 8 workspaces da lista",
+        "esperar": 500
+      },
+      {
+        "clicar": "Ver os 8 workspaces da lista",
+        "esperar": 1200
+      }
+    ],
+    "filtroAmb": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Ambiente",
+        "esperar": 800
+      }
+    ],
+    "filtroNiveis": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Níveis",
+        "esperar": 800
+      }
+    ],
+    "filtroPorte": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Porte",
+        "esperar": 800
+      }
+    ],
+    "filtroTipo": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Tipo",
+        "esperar": 800
+      }
+    ],
+    "filtroPrazo": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Prazo de remoção",
+        "esperar": 800
+      }
+    ],
+    "tooltipTs": [
+      {
+        "js": "(()=>{const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$saff-marcar-novo']=false;S['$saff-lugar']={\"tela\": \"flags\"}})()"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "pairar": {
+          "css": "span[aria-label^='Desligada. Liga no ambiente']"
+        },
+        "esperar": 900
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF002": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF003": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF011": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF012": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF013": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF010": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF004": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF005": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF006": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF007": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF008": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF009": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RT001": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RT003": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RT002": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI001": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF101": {
+      "cena": "dados11",
+      "destacar": "Valor no ambiente"
+    },
+    "RF116": {
+      "cena": "dados11",
+      "destacar": "Quem pode mudar"
+    },
+    "RF119": {
+      "cena": "dados11",
+      "destacar": "Resultado"
+    },
+    "RF102": {
+      "cena": "dados2",
+      "destacar": "Valor inicial para o usuário"
+    },
+    "RF117": {
+      "cena": "dados2",
+      "destacar": "URL da Docs"
+    },
+    "RF118": {
+      "sem": "Comportamento ao gravar: o valor fica guardado e volta com a chave."
+    },
+    "RF113": {
+      "cena": "dados11",
+      "destacar": "Porte"
+    },
+    "RF103": {
+      "cena": "conf11",
+      "destacar": "Salvar as novas regras da flag?"
+    },
+    "RF120": {
+      "cena": "conf11",
+      "destacar": {
+        "regex": "A flag deixa de mudar por workspace"
+      }
+    },
+    "RF104": {
+      "cena": "ws11",
+      "destacar": {
+        "css": "table"
+      }
+    },
+    "RF105": {
+      "cena": "ws11",
+      "destacar": "Incluir workspaces"
+    },
+    "RF106": {
+      "cena": "ws11incluir",
+      "destacar": "Buscar por nome ou referência"
+    },
+    "RF121": {
+      "cena": "ws11menu",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF107": {
+      "cena": "ws11menu",
+      "destacar": {
+        "regex": "^(Ligar|Desligar) neste workspace$"
+      }
+    },
+    "RF108": {
+      "cena": "ws11menu",
+      "destacar": "Tirar da lista"
+    },
+    "RF109": {
+      "cena": "ws5",
+      "destacar": [
+        "Esta flag vale igual para todos os workspaces",
+        "Abrir a aba Dados"
+      ]
+    },
+    "RF129": {
+      "cena": "ws11",
+      "destacar": {
+        "regex": "^Valor da flag neste workspace"
+      }
+    },
+    "RF110": {
+      "cena": "lista",
+      "destacar": "Ambiente"
+    },
+    "RF111": {
+      "cena": "filtroAmb",
+      "destacar": "Ambiente"
+    },
+    "RF122": {
+      "cena": "lista",
+      "destacar": "Níveis"
+    },
+    "RF123": {
+      "cena": "filtroNiveis",
+      "destacar": "Níveis"
+    },
+    "RF124": {
+      "cena": "lista",
+      "destacar": "Ver os 8 workspaces da lista"
+    },
+    "RF125": {
+      "cena": "pop",
+      "destacar": {
+        "regex": "8 workspaces na lista"
+      }
+    },
+    "RF114": {
+      "cena": "lista",
+      "destacar": "Porte"
+    },
+    "RF115": {
+      "cena": "filtroPorte",
+      "destacar": "Porte"
+    },
+    "RF127": {
+      "cena": "lista",
+      "destacar": {
+        "regex": "^Ligada ou desligada neste ambiente"
+      }
+    },
+    "RF128": {
+      "cena": "lista",
+      "destacar": {
+        "regex": "^Workspaces na lista da flag"
+      }
+    },
+    "RF201": {
+      "sem": "A tela de funcionalidades do usuário e a troca de workspace ficam fora do protótipo, que cobre o en-admin."
+    },
+    "RF205": {
+      "sem": "A tela de funcionalidades do usuário e a troca de workspace ficam fora do protótipo, que cobre o en-admin."
+    },
+    "RF202": {
+      "sem": "A tela de funcionalidades do usuário e a troca de workspace ficam fora do protótipo, que cobre o en-admin."
+    },
+    "RF203": {
+      "sem": "A tela de funcionalidades do usuário e a troca de workspace ficam fora do protótipo, que cobre o en-admin."
+    },
+    "RF204": {
+      "sem": "A tela de funcionalidades do usuário e a troca de workspace ficam fora do protótipo, que cobre o en-admin."
+    },
+    "RF301": {
+      "sem": "Gravação no servidor; o resultado aparece na linha do tempo da aba Histórico."
+    },
+    "RF302": {
+      "sem": "Gravação no servidor; o resultado aparece na linha do tempo da aba Histórico."
+    },
+    "RF305": {
+      "sem": "Gravação no servidor; o lote aparece como 1 evento na aba Histórico."
+    },
+    "RF306": {
+      "cena": "hist8",
+      "destacar": {
+        "regex": "^Admin de ambientes"
+      }
+    },
+    "RF303": {
+      "cena": "hist2",
+      "destacar": {
+        "regex": "^\\d{2}/\\d{2}/\\d{4}$"
+      }
+    },
+    "RF307": {
+      "cena": "hist2",
+      "destacar": {
+        "regex": "desligou a flag no workspace"
+      }
+    },
+    "RF308": {
+      "cena": "hist8",
+      "destacar": {
+        "regex": "mudou o campo"
+      }
+    },
+    "RF309": {
+      "cena": "hist2",
+      "destacar": {
+        "regex": "incluiu 3 workspaces na lista"
+      }
+    },
+    "RF304": {
+      "cena": "hist2",
+      "destacar": "Workspace"
+    },
+    "RF310": {
+      "cena": "hist2",
+      "destacar": "Buscar por workspace, usuário ou autor"
+    },
+    "RF311": {
+      "cena": "ws2menu",
+      "destacar": "Ver o histórico"
+    },
+    "RF406": {
+      "sem": "Integração com o admin de ambientes, sem tela."
+    },
+    "RF401": {
+      "cena": "dados11",
+      "destacar": {
+        "regex": "^Liga no ambiente em"
+      }
+    },
+    "RF404": {
+      "cena": "tooltipTs",
+      "destacar": {
+        "regex": "^Liga no ambiente em \\d"
+      }
+    },
+    "RF407": {
+      "cena": "dados11",
+      "destacar": "Editar no admin de ambientes"
+    },
+    "RF408": {
+      "sem": "Item que sai do menu."
+    },
+    "RF402": {
+      "sem": "Virada feita pelo servidor na data, sem tela."
+    },
+    "RF405": {
+      "sem": "O evento aparece na linha do tempo da aba Histórico depois da virada."
+    },
+    "RS401": {
+      "sem": "Restrição do servidor, sem tela."
+    },
+    "RT401": {
+      "sem": "Controle do time de desenvolvimento, fora do admin."
+    },
+    "RT402": {
+      "sem": "Atalho escondido enquanto o admin de ambientes não existe."
+    },
+    "RF112": {
+      "cena": "feat",
+      "destacar": {
+        "css": "table"
+      }
+    },
+    "RF501": {
+      "cena": "feat",
+      "destacar": "Valor final"
+    },
+    "RF502": {
+      "cena": "feat",
+      "destacar": {
+        "regex": "^Valor que os membros recebem"
+      }
+    },
+    "RF503": {
+      "cena": "featIncluir",
+      "destacar": "Flags"
+    },
+    "RF504": {
+      "cena": "featIncluir",
+      "destacar": {
+        "regex": "não mudam? por workspace e não aparece"
+      }
+    },
+    "RF505": {
+      "cena": "featMenu",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF506": {
+      "sem": "A confirmação abre depois de escolher a ação no menu."
+    },
+    "RF507": {
+      "sem": "Gravação no histórico da flag."
+    },
+    "RF508": {
+      "sem": "O workspace do protótipo não tem flag fora do código na lista."
+    },
+    "RF601": {
+      "cena": "dados8",
+      "destacar": "Tipo"
+    },
+    "RF602": {
+      "cena": "dados8",
+      "destacar": [
+        "Aviso ao cliente em",
+        "Obrigatória em",
+        "Sai do código até"
+      ]
+    },
+    "RF603": {
+      "cena": "dados8",
+      "destacar": {
+        "regex": "^Ligou no ambiente em"
+      }
+    },
+    "RF604": {
+      "sem": "Erro que aparece só com a data fora da ordem."
+    },
+    "RF614": {
+      "sem": "Erro que aparece só com a data fora da ordem."
+    },
+    "RF605": {
+      "cena": "dados11",
+      "destacar": "Usar esta data"
+    },
+    "RF606": {
+      "cena": "dados8",
+      "destacar": {
+        "regex": "^Trilha:?$"
+      }
+    },
+    "RF607": {
+      "cena": "filtroTipo",
+      "destacar": "Tipo"
+    },
+    "RF608": {
+      "cena": "lista",
+      "destacar": "Prazo de remoção"
+    },
+    "RF609": {
+      "cena": "filtroPrazo",
+      "destacar": "Prazo de remoção"
+    },
+    "RF610": {
+      "sem": "Marcação feita pelo servidor no deploy."
+    },
+    "RF611": {
+      "sem": "Recusa do servidor no deploy."
+    },
+    "RF612": {
+      "cena": "dados12",
+      "destacar": [
+        "Esta flag saiu do código"
+      ]
+    },
+    "RF613": {
+      "cena": "ws12",
+      "destacar": {
+        "regex": "A flag saiu do código"
+      }
+    }
+  }
+}
