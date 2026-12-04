@@ -1,6 +1,8 @@
 # Épico: Gerar documento no Spaceflow
 
-**O que é:** o nó do grupo Documentação deixa de ser "Em Breve", passa a se chamar "Gerar documento" e gera um arquivo
+**Problema:** no Spaceflow, o nó do grupo Documentação está como "Em Breve": o fluxo não gera PDF, DOCX nem XLSX com os dados do item. Quem precisa gerar o contrato a partir do modelo da categoria continua no fluxo antigo da categoria.
+
+**Proposta:** o nó do grupo Documentação deixa de ser "Em Breve", passa a se chamar "Gerar documento" e gera um arquivo
 PDF, DOCX ou XLSX durante a execução do fluxo, sem intervenção de ninguém. O arquivo sai de um modelo de documento da
 categoria, de uma tabela de itens ou de um arquivo que já existe, pode ser salvo num campo de anexos do item e segue como
 variável para os próximos nós.
@@ -37,14 +39,8 @@ para o ganho.
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN901 | A tabela a seguir define as origens que cada formato aceita. Política: Única. | Linha 3: XLSX só sai da tabela de itens. | Obrigatório |
+| RN901 | O PDF aceita as 3 origens: o modelo de documento da categoria, a tabela de itens da categoria e o arquivo de um campo ou variável. O DOCX aceita o modelo e a tabela de itens. O XLSX aceita só a tabela de itens. | Com o Formato XLSX, a Origem mostra só a tabela de itens. | Obrigatório |
 | RN902 | A união de documentos só se aplica a arquivo em PDF. | Um DOCX não junta anexos. | Obrigatório |
-
-| Linha | Formato | Modelo de documento da categoria | Tabela de itens da categoria | Arquivo de um campo ou variável |
-|---|---|---|---|---|
-| 1 | PDF | aceita | aceita | aceita |
-| 2 | DOCX | aceita | aceita | não aceita |
-| 3 | XLSX | não aceita | aceita | não aceita |
 
 ## Padrão de qualidade
 

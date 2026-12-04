@@ -1,6 +1,8 @@
 # Épico: Revisão do documento
 
-**O que é:** o nó "Gerar documento" ganha o Modo de execução Manual: o nó gera o documento e cria uma tarefa para uma
+**Problema:** no Spaceflow, o documento gerado segue no fluxo sem que ninguém o confira. Não há tarefa para uma pessoa aprovar ou rejeitar o documento e chancelar ao aprovar, como faz a tarefa de chancela do fluxo antigo.
+
+**Proposta:** o nó "Gerar documento" ganha o Modo de execução Manual: o nó gera o documento e cria uma tarefa para uma
 pessoa revisar. A pessoa abre a tarefa na gaveta de tarefas que o produto já tem, confere o documento, escolhe Aprovado
 ou Rejeitado e conclui; o fluxo segue pela saída da decisão. Com a chancela ligada, aprovar aplica a chancela de quem
 revisa, como na tarefa de chancela do fluxo antigo.
@@ -40,13 +42,7 @@ para o ganho.
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN951 | A decisão da tarefa define a saída do nó: Aprovado segue pela saída Aprovado, e Rejeitado segue pela saída Rejeitado. | Rejeitado leva ao nó E-mail ligado na saída Rejeitado. | Obrigatório |
-| RN952 | A tabela a seguir define as saídas do nó. Política: Única. | Linha 3: Manual com "Seguir pela saída Prazo esgotado" tem 3 saídas. | Obrigatório |
-
-| Linha | Modo de execução | Quando o prazo vencer | Saídas |
-|---|---|---|---|
-| 1 | Automático | não se aplica | 1 saída |
-| 2 | Manual | Manter a tarefa aberta, ou Seguir como Rejeitado | Aprovado e Rejeitado |
-| 3 | Manual | Seguir pela saída Prazo esgotado | Aprovado, Rejeitado e Prazo esgotado |
+| RN952 | O nó tem 1 saída no modo Automático. No modo Manual, o nó tem as saídas Aprovado e Rejeitado e, com "Seguir pela saída Prazo esgotado", a 3ª saída, Prazo esgotado. | Manual com "Manter a tarefa aberta" tem 2 saídas. | Obrigatório |
 
 ## Padrão de qualidade
 

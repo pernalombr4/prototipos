@@ -1,6 +1,8 @@
 # Épico: Chancela no documento
 
-**O que é:** o nó "Gerar documento" ganha a seção Chancela, que aplica uma imagem no canto de cada página do PDF gerado:
+**Problema:** o PDF que o fluxo do Spaceflow gera não recebe chancela. Hoje, a chancela só entra no documento pela tarefa de chancela do fluxo antigo da categoria.
+
+**Proposta:** o nó "Gerar documento" ganha a seção Chancela, que aplica uma imagem no canto de cada página do PDF gerado:
 a chancela única, enviada no próprio nó, ou a chancela do usuário que disparou o fluxo, cadastrada em Gestão de Membros.
 A chancela segue as regras do nó de Assinatura eletrônica: tipo, posição, tamanho e imagem.
 

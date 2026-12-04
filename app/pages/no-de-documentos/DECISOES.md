@@ -480,3 +480,24 @@ Conferido em PT, sem erro no console.
 ### A fronteira
 
 Muda: o rótulo Rejeitado e a linha da chancela depois da rejeição. Não muda: o resto do nó e da tarefa (rodadas 1 a 7).
+
+## Requisitos e card · 2026-12-04
+
+- **Pedido (literal):** "pode criar os epicos separados em cards e tarefas do card no enspace pra esse item, e me
+  devolva a tabela de tudo o que foi criado pra eu rastrear. mas antes de criar no enspace, me diga aqui a separaçao
+  entre epicos que pretende fazer pra eu validar"
+- **Corte em 3 épicos**, validado pela redatora: Gerar documento (7 partes), Chancela no documento (2 partes) e Revisão
+  do documento (5 partes). Requisitos em `requisitos/`, 1 pasta por épico, com IDs que não se repetem entre eles.
+- **Ajustes no texto antes do card:**
+  - a RN901 (formato × origem) e a RN952 (saídas por modo) viraram frase, porque a tarefa não leva tabela de decisão;
+  - cada `epico.md` ganhou o Problema, e "O que é" passou a se chamar Proposta, como pede o card de user story.
+- **Cards no ENSPACE** (desenvolvimento-enlighten2), com o link do protótipo e o critério de aceite no campo próprio:
+  - `USE883A9CE772AF40C0B246FAAA302FF` (606118), "[SPACEFLOW] Gerar documento: o nó, o modelo, a tabela de itens, o
+    arquivo e a união de PDFs", tarefas 27721 a 27727;
+  - `USE60F71EFB04184E9787A3994773739` (606121), "[SPACEFLOW] Gerar documento: chancela única e chancela do usuário no
+    PDF", tarefas 27728 e 27729;
+  - `USEB91E69CA89C44A7392C90CD807510` (606122), "[SPACEFLOW] Gerar documento: modo Manual com a tarefa de revisão, o
+    prazo e a chancela de quem revisa", tarefas 27730 a 27734;
+  - responsável, tipo, prioridade, status e branch ficaram em branco, como a redatora pediu.
+- **Conferido na tela** em 2026-12-04: a aba Tarefas mostra 7, 2 e 5 tarefas; a tarefa "5. Chancela de quem revisa"
+  mostra as 15 caixas e os 12 prints carregados.
