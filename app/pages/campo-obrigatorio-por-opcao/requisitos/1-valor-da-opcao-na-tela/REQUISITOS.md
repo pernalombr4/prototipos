@@ -16,7 +16,7 @@ no alternador de idioma do protótipo. A barra inferior do protótipo é ferrame
 **Fora do escopo:** a trava do Valor na API de campos e na importação da lista, que é do épico "Campo obrigatório por
 opção".
 
-**Prioridade e relevância** (nas tarefas, entre parênteses no fim de cada requisito): a prioridade é Essencial,
+**Prioridade e relevância** (nas colunas das tabelas): a prioridade é Essencial,
 Importante ou Desejável. A relevância diz o que o dev pode deixar de fazer: Obrigatório, o dev faz. Desejável, o dev
 faz; se achar melhor não fazer, conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço é grande
 para o ganho.

@@ -350,3 +350,18 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
   (substituem os da rodada 5):
   - `proto-01-campo-obrigatorio-em-opcoes.jpg`: o bloco em Só em algumas opções;
   - `proto-11-obrigatorio-sempre.jpg`: o bloco em Sempre.
+
+## Cards no ENSPACE · 2026-12-04
+
+- **Pedido da redatora:** escrever o card no ENSPACE. Campos confirmados por ela ("Pode criar").
+- **Requisitos** em `requisitos/`, em 2 épicos pelo esforço:
+  - `1-valor-da-opcao-na-tela/REQUISITOS.md`: só tela, com o que o produto já tem; demanda pequena, sem tarefas;
+  - `2-campo-obrigatorio-por-opcao/`: `epico.md` e 7 partes (a regra no campo, cobrança na API e no Spaceflow,
+    formulário do item, kanban, Beni, Valor da opção travado na API, migração).
+- **Prints dos requisitos** em `evidencias/requisitos/` (23 prints, 1 por grupo), pelo `requisitos/prints.json`.
+- **Cards** (desenvolvimento-enlighten2, `user_story`, Melhoria, To Do, critério de aceite no campo próprio):
+  - `USEC793DD3FE0F24D44A6298D5B45762` (606302), "[CAMPOS] Valor da opção travado na tela", prioridade Media,
+    complexidade Simples, sem tarefas;
+  - `USEE75A1EB91151407A81C2A5C296BA0` (606307), "[CAMPOS] Campo obrigatório por opção", prioridade Alta,
+    complexidade Muito complexa, 7 tarefas (uma por parte), ligado ao primeiro em Estórias Relacionadas.
+- **Em aberto para produto:** P901, P902, P101, P102, P301, P501, P601, P001 e P201, nas tarefas e no épico.
