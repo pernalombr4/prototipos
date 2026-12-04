@@ -22,9 +22,14 @@ export function useFlags() {
   const lista = useState<WorkspaceNaFlag[]>('aff-lista', () => copia(listaInicial))
   const historico = useState<Registro[]>('aff-historico', () => copia(historicoInicial))
 
-  function registrar(flagId: number, nivel: Nivel, alvo: string, antes: string | null, depois: string | null, quem = AUTORA) {
+  /** `lote` junta os registros de uma ação só (incluir vários workspaces, a lista que sai junto com o nível). */
+  function registrar(flagId: number, nivel: Nivel, alvo: string, antes: string | null, depois: string | null, quem = AUTORA, lote?: number) {
     const id = Math.max(0, ...historico.value.map(r => r.id)) + 1
-    historico.value.unshift({ id, flagId, quando: new Date().toISOString(), quem, nivel, alvo, antes, depois })
+    historico.value.unshift({ id, flagId, quando: new Date().toISOString(), quem, nivel, alvo, antes, depois, ...(lote ? { lote } : {}) })
+  }
+
+  function novoLote() {
+    return Math.max(0, ...historico.value.map(r => r.lote ?? 0)) + 1
   }
 
   function flag(id: number) {
@@ -52,7 +57,17 @@ export function useFlags() {
     if (!f) return
     const niveisAntes = niveisDe(f)
     const niveisDepois = niveisDe({ ...f, ...patch })
-    if (niveisAntes !== niveisDepois) registrar(id, 'ambiente', 'alvo.niveis', `niveis.${niveisAntes}`, `niveis.${niveisDepois}`)
+    /*
+     * Rodada 11: a lista só existe enquanto a flag muda por workspace. Desligar a chave tira todos os
+     * workspaces da lista, e cada saída entra no histórico junto com a mudança de nível (mesmo lote).
+     */
+    const saiDaLista = f.porWorkspace && patch.porWorkspace === false ? lista.value.filter(l => l.flagId === id) : []
+    const lote = saiDaLista.length ? novoLote() : undefined
+    if (niveisAntes !== niveisDepois) registrar(id, 'ambiente', 'alvo.niveis', `niveis.${niveisAntes}`, `niveis.${niveisDepois}`, AUTORA, lote)
+    for (const l of saiDaLista) {
+      registrar(id, 'workspace', workspaces.find(w => w.id === l.workspaceId)!.reference, l.ligada ? 'ws.ligada' : 'ws.desligada', null, AUTORA, lote)
+    }
+    if (saiDaLista.length) lista.value = lista.value.filter(l => l.flagId !== id)
     /* O valor inicial só conta quando o usuário escolhe. */
     if (patch.default_value !== undefined && patch.default_value !== f.default_value && (patch.porUsuario ?? f.porUsuario)) {
       registrar(id, 'ambiente', 'alvo.padrao', f.default_value ? 'inicial.on' : 'inicial.off', patch.default_value ? 'inicial.on' : 'inicial.off')
@@ -81,10 +96,13 @@ export function useFlags() {
   }
 
   function incluir(flagId: number, ids: number[], ligada: boolean) {
+    /* Só a flag que muda por workspace tem lista (rodada 11). */
+    if (!flag(flagId)?.porWorkspace) return
+    const lote = ids.length > 1 ? novoLote() : undefined
     for (const workspaceId of ids) {
       if (lista.value.some(l => l.flagId === flagId && l.workspaceId === workspaceId)) continue // RF003
       lista.value.push({ flagId, workspaceId, ligada, incluidoEm: new Date().toISOString(), incluidoPor: AUTORA })
-      registrar(flagId, 'workspace', workspaces.find(w => w.id === workspaceId)!.reference, null, ligada ? 'ws.ligada' : 'ws.desligada')
+      registrar(flagId, 'workspace', workspaces.find(w => w.id === workspaceId)!.reference, null, ligada ? 'ws.ligada' : 'ws.desligada', AUTORA, lote)
     }
   }
 
@@ -174,12 +192,10 @@ export type ValeParaOsMembros = 'on' | 'off' | 'usuarioOn' | 'usuarioOff'
  * 2. com `porWorkspace` e o workspace na lista, a base é o valor da lista;
  * 3. com `porUsuario` e a base Ligada, cada usuário escolhe (quem não escolheu fica com o valor inicial);
  * 4. senão, vale a base.
- * `listaNaoVale` marca o workspace que está na lista de uma flag que não muda por workspace.
+ * Rodada 11: só a flag que muda por workspace tem lista, então não existe mais a lista que não vale.
  */
-export function valeParaOsMembros(f: Flag, ligadaNaLista?: boolean): { valor: ValeParaOsMembros, listaNaoVale: boolean } {
-  const naLista = ligadaNaLista !== undefined
-  const base = f.porWorkspace && naLista ? ligadaNaLista : f.ambiente
-  const listaNaoVale = naLista && !f.porWorkspace
-  if (base && f.porUsuario) return { valor: f.default_value ? 'usuarioOn' : 'usuarioOff', listaNaoVale }
-  return { valor: base ? 'on' : 'off', listaNaoVale }
+export function valeParaOsMembros(f: Flag, ligadaNaLista?: boolean): ValeParaOsMembros {
+  const base = f.porWorkspace && ligadaNaLista !== undefined ? ligadaNaLista : f.ambiente
+  if (base && f.porUsuario) return f.default_value ? 'usuarioOn' : 'usuarioOff'
+  return base ? 'on' : 'off'
 }

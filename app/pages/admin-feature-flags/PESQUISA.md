@@ -358,6 +358,29 @@ https://docs.flagsmith.com/system-administration/audit-logs
 8. **Beta escolhido pelo usuário vive numa página "Labs"** com 1 chave por funcionalidade, nome e descrição curta
    (ClickUp, monday.com, Twenty).
 
+## Rodada 11 · 2026-12-04: o histórico da flag como linha do tempo
+
+Pedido da redatora: a aba Histórico com cara de histórico, uma linha do tempo das ações. Fontes: documentação
+pública, consultada em 2026-12-04.
+
+| Produto | Como mostra o histórico de 1 flag |
+|---|---|
+| LaunchDarkly | "Change history" de 1 ambiente por vez, com a troca de ambiente no topo; cada entrada traz o recurso, o ambiente, a data, a lista do que mudou e o antes e depois; volta a flag a uma versão anterior. ([doc](https://launchdarkly.com/docs/home/releases/change-history)) |
+| Unleash | Linha do tempo de eventos com filtro por ambiente; os eventos próximos no tempo se agrupam, e o detalhe aparece ao passar o mouse. O Event log, à parte, filtra por data, tipo, projeto, flag e usuário e exporta. ([eventos](https://docs.getunleash.io/concepts/events), [event log](https://docs.getunleash.io/reference/event-log)) |
+| PostHog | Aba History dentro da flag, com quem e quando; o activity log geral fica nas configurações. ([doc](https://posthog.com/docs/settings/activity-logs)) |
+| GrowthBook | Log geral em Settings, com as mudanças de flags, experimentos e configurações; exporta. ([doc](https://docs.growthbook.io/account/audit-logs.md)) |
+| Flagsmith | Audit log filtrável, com webhook para mandar os eventos para fora. ([doc](https://docs.flagsmith.com/system-administration/audit-logs)) |
+
+O que vai para o desenho:
+1. **1 linha do tempo por flag, com filtro**, não 1 por aba: nenhum dos 5 repete o histórico em cada aba.
+2. **Ação em lote vira 1 evento**, como o agrupamento do Unleash.
+3. **O antes e depois fica embaixo da frase**, como o diff do LaunchDarkly, só nas mudanças de campo.
+4. **O recorte por workspace vem de um atalho** ("Ver o histórico" no menu do workspace), no lugar do seletor de
+   ambiente do LaunchDarkly.
+
+Fica de fora: voltar a uma versão anterior (LaunchDarkly) e exportar (Unleash, GrowthBook). Os 2 não entraram no
+pedido.
+
 ## O que nenhum deles faz
 
 1. **Porte da entrega (Grande, Média, Pequena).** Os tipos medem propósito ou prazo, nunca o tamanho do que a flag

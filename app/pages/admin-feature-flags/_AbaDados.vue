@@ -25,6 +25,7 @@
  */
 import type { Textos } from './textos'
 import type { Flag, TipoDaFlag } from './mocks'
+import { workspaces } from './mocks'
 import { data, opcoesDeAmbiente, opcoesDePorte, resumoDaRegra } from './apoio'
 import { diasEntre, ligaNoAmbienteEm, somaDias, useFlags } from './estado'
 import Confirmacao from './_Confirmacao.vue'
@@ -119,9 +120,13 @@ const consequencias = computed(() => {
   const t = props.t.confirmar
   const o = original.value
   const itens: string[] = []
-  const qtdLista = ligadosNaLista.value + desligadosNaLista.value
-  if (o.porWorkspace && !form.porWorkspace && qtdLista) itens.push(t.semWorkspace(qtdLista))
-  if (!o.porWorkspace && form.porWorkspace && qtdLista) itens.push(t.comWorkspace(props.t.regras.lista(ligadosNaLista.value, desligadosNaLista.value)))
+  /* Rodada 11: desligar "Muda por workspace" tira todos da lista; a confirmação diz quais. */
+  const naLista = lista.value.filter(l => l.flagId === props.flagId)
+  if (o.porWorkspace && !form.porWorkspace && naLista.length) {
+    const nomes = naLista.map(l => workspaces.find(w => w.id === l.workspaceId)?.name ?? '').filter(Boolean)
+    const mostrar = nomes.length > 4 ? `${nomes.slice(0, 4).join(', ')} ${props.t.historico.linha.maisN(nomes.length - 4)}` : nomes.join(', ')
+    itens.push(t.semWorkspace(naLista.length, mostrar))
+  }
   if (o.porUsuario && !form.porUsuario) itens.push(t.semUsuario)
   return itens
 })

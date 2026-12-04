@@ -1,5 +1,52 @@
 # Feature flags no admin: decisões
 
+## Rodada 11 · 2026-12-04
+
+- **Pedido (literal):** "nesse caso do print nao seria melhor nao deixar incluir, com essa justificativa? nao sei... ainda tem esse outro caso de a lista nao vale nessa flag... nao ta confuso pro user? --- a aba historico dentro da feature flag deve ter cara de historico mesmo, timeline das açoes, do tipo: ativada no ambiente x, ativada no workspace tal... ou uma timeline por aba ali, o que fizer mais sentido. veja como os concorrentes fazem ou como quer propor". A redatora aprovou o plano: "Pode aplicar as 2".
+- **Fronteira:** mudam a aba Workspaces da flag que não muda por workspace, a confirmação da aba Dados, a coluna
+  Workspaces da lista, a coluna "Valor final" da aba Features do workspace e a aba Histórico. O resto fica.
+
+### 1. A lista só existe enquanto a flag muda por workspace
+
+A lista guardada que não valia gerava 3 avisos diferentes (o aviso da aba Workspaces, os ícones apagados da coluna
+Workspaces e o "Workspace ignorado") e deixava montar uma lista que não ia valer.
+
+- Desligar "Muda por workspace" tira todos os workspaces da lista. A confirmação diz quantos saem e quais (até 4
+  nomes e "e mais N"), e cada saída entra no histórico junto com a mudança de nível.
+- Na flag que não muda por workspace, a aba Workspaces não tem tabela nem "Incluir workspaces": mostra "Esta flag
+  vale igual para todos os workspaces", a frase de como ligar e o botão "Abrir a aba Dados".
+- Saem o aviso amarelo, os ícones apagados com alerta e o "Workspace ignorado". A função de estado `incluir` recusa
+  a flag que não muda por workspace.
+- Ligar a chave de novo começa com a lista vazia; quem quiser refazer a lista consulta o histórico.
+- As escolhas dos usuários continuam guardadas quando "Muda pelo usuário" desliga: o pedido foi só sobre a lista.
+- Mocks: as flags 5 e 10 perdem a lista; a flag 5 ganha no histórico a mudança de nível com os 2 workspaces que
+  saíram. O atalho do andaime passa a se chamar "Flag que não muda por workspace".
+
+### 2. Histórico em linha do tempo
+
+1 linha do tempo por flag, com filtro, como os concorrentes (`PESQUISA.md`, rodada 11). Componente: `UTimeline` do
+Nuxt UI.
+
+- Agrupada por dia (Hoje, Ontem, a data), do mais recente ao mais antigo.
+- Cada evento é 1 frase com o autor em negrito e a hora: "Bruna Tavares desligou a flag no workspace Cliente B",
+  "Admin de ambientes marcou a ativação no ambiente para 15/01/2027, 09:00", "Sistema criou a flag, desligada no
+  ambiente". O ícone do nível (ambiente, workspace, usuário) fica no marcador, na cor do nível.
+- Mudança de campo leva o antes, riscado, e o depois numa linha menor embaixo.
+- Ação em lote vira 1 evento: "incluiu 3 workspaces na lista, ligada" com os nomes embaixo; a mudança de nível leva
+  embaixo "2 workspaces saíram da lista:" e os nomes. Mais de 3 nomes: "e mais N", que abre a lista.
+- Filtros: os botões de nível ficam e entra a busca por workspace, usuário ou autor.
+- O menu ⋮ de cada workspace da aba Workspaces ganha "Ver o histórico", que abre a aba Histórico com a busca
+  preenchida pela referência. É a visão por workspace, sem uma segunda linha do tempo.
+- O registro do histórico ganha o campo `lote`, que junta os registros de uma ação só. É campo novo para o back.
+- Mocks: a flag 2 ganha os registros das inclusões da lista dela, para o histórico bater com a lista.
+
+### Prints
+
+Novos: `proposta-flag-sem-lista`, `proposta-confirmacao-lista-sai`, `proposta-menu-ver-historico`,
+`proposta-historico-do-workspace`, `proposta-historico-escuro-es`. Refeitos: `proposta-historico`,
+`proposta-workspace-funcionalidades`, `proposta-lista-de-features`. Apagados, porque mostram o estado que saiu:
+`proposta-coluna-workspaces-nao-vale` e `proposta-flag-desligada-com-lista`.
+
 ## Rodada 10 · 2026-12-04
 
 - **Pedido (literal):** "nao ta dando pra compreender bem as labels das tabelas. coloque termos mais diretos. é um admin. para de florear. "vale para os membros" nao diz nada."

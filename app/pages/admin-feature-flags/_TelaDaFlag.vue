@@ -32,6 +32,14 @@ const aba = defineModel<string>('aba', { default: 'dados' })
 const { flag, lista } = useFlags()
 const f = computed(() => flag(props.flagId)!)
 
+/* Rodada 11: "Ver o histórico" na aba Workspaces abre a linha do tempo já buscando o workspace. */
+const buscaNoHistorico = useState('aff-historico-busca', () => '')
+watch(() => props.flagId, () => { buscaNoHistorico.value = '' })
+function verHistorico(referencia: string) {
+  buscaNoHistorico.value = referencia
+  aba.value = 'historico'
+}
+
 const selos = computed<Selo[]>(() => {
   const t = props.t
   const e = opcoesDeAmbiente(t).find(o => o.value === (f.value.ambiente ? 'on' : 'off'))!
@@ -124,7 +132,7 @@ const abas = computed<TabsItem[]>(() => {
           <AbaDados :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" />
         </template>
         <template #workspaces>
-          <AbaWorkspaces :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" @abrir-workspace="(id) => emit('abrirWorkspace', id)" @ir-para-dados="aba = 'dados'" />
+          <AbaWorkspaces :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" @abrir-workspace="(id) => emit('abrirWorkspace', id)" @ir-para-dados="aba = 'dados'" @ver-historico="verHistorico" />
         </template>
         <template #historico>
           <AbaHistorico :t="t" :flag-id="flagId" :marcar-novo="marcarNovo" />

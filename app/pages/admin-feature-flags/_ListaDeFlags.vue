@@ -152,7 +152,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     {
       accessorKey: 'qtdWs', meta: { rotulo: t.abaWs.titulo }, size: 190,
       header: ({ column }) => cabecalho(column, t.abaWs.titulo, { novo: novo.value, ajuda: t.ajudas.lista.workspaces }),
-      cell: ({ row }) => h(WorkspacesDaFlag, { t, flagId: row.original.id, vale: row.original.porWorkspace }),
+      cell: ({ row }) => h(WorkspacesDaFlag, { t, flagId: row.original.id }),
     },
     {
       accessorKey: 'tipo', meta: { rotulo: t.tipo.titulo }, size: 200,

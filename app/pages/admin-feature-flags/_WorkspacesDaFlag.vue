@@ -4,15 +4,14 @@
  * empilhados como os avatares de usuário, com "+N" depois do 4º, e o popover com a lista inteira.
  *
  * - Ligados primeiro; o ícone do desligado na lista fica mais claro, e o popover separa os 2 grupos.
- * - Flag que não muda por workspace: os ícones ficam apagados, com o alerta, e o popover diz que a
- *   lista não vale e fica guardada.
+ * - Flag que não muda por workspace: não tem lista (rodada 11), então a célula fica vazia.
  * - Sem workspace na lista: a célula fica vazia (só o texto para leitor de tela).
  * O clique abre o popover e não abre a gaveta da flag.
  */
 import type { Textos } from './textos'
 import { useFlags } from './estado'
 
-const props = defineProps<{ t: Textos, flagId: number, vale: boolean }>()
+const props = defineProps<{ t: Textos, flagId: number }>()
 
 const { workspacesDaFlag } = useFlags()
 const naLista = computed(() => [...workspacesDaFlag(props.flagId)]
@@ -39,7 +38,7 @@ const conteudo = computed(() => {
       :aria-label="t.lista.verLista(naLista.length)"
       @click.stop
     >
-      <UAvatarGroup :max="4" size="sm" :class="vale ? '' : 'opacity-40'">
+      <UAvatarGroup :max="4" size="sm">
         <UAvatar
           v-for="l in naLista"
           :key="l.workspaceId"
@@ -48,17 +47,12 @@ const conteudo = computed(() => {
           :ui="{ icon: l.ligada ? 'text-toned' : 'text-dimmed' }"
         />
       </UAvatarGroup>
-      <UIcon v-if="!vale" name="i-lucide-triangle-alert" class="size-3.5 shrink-0 text-warning" />
     </button>
 
     <template #content>
       <div class="w-80 p-1">
         <p class="px-2 pb-1 pt-1.5 text-xs font-medium uppercase tracking-wide text-muted">
           {{ t.lista.popTitulo(naLista.length) }}
-        </p>
-        <p v-if="!vale" class="mx-2 mb-1 flex gap-1.5 rounded-md bg-warning/10 p-2 text-xs text-warning">
-          <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-3.5 shrink-0" />
-          <span>{{ t.lista.popNaoVale }}</span>
         </p>
         <div class="overflow-y-auto" style="max-height: min(30rem, 70vh)">
           <section v-for="g in grupos" :key="g.chave" class="py-1">

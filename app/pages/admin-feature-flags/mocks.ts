@@ -242,14 +242,11 @@ export const listaInicial: WorkspaceNaFlag[] = [
   { flagId: 2, workspaceId: 9, ligada: false, incluidoEm: '2026-09-02T16:30:00-03:00', incluidoPor: 'Bruna Tavares' },
   /* Rodada 6: a flag 2 com 8 workspaces, para o "+N" e o popover da coluna Workspaces aparecerem. */
   { flagId: 2, workspaceId: 11, ligada: true, incluidoEm: '2026-09-10T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
-  { flagId: 2, workspaceId: 13, ligada: true, incluidoEm: '2026-09-10T10:01:00-03:00', incluidoPor: 'Rafael Nunes' },
-  { flagId: 2, workspaceId: 16, ligada: true, incluidoEm: '2026-09-10T10:02:00-03:00', incluidoPor: 'Rafael Nunes' },
+  { flagId: 2, workspaceId: 13, ligada: true, incluidoEm: '2026-09-10T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
+  { flagId: 2, workspaceId: 16, ligada: true, incluidoEm: '2026-09-10T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
   { flagId: 2, workspaceId: 24, ligada: true, incluidoEm: '2026-10-05T15:20:00-03:00', incluidoPor: 'Bruna Tavares' },
   { flagId: 2, workspaceId: 18, ligada: false, incluidoEm: '2026-10-05T15:22:00-03:00', incluidoPor: 'Bruna Tavares' },
-  { flagId: 5, workspaceId: 1, ligada: true, incluidoEm: '2026-06-03T10:00:00-03:00', incluidoPor: 'Rafael Nunes' },
-  { flagId: 5, workspaceId: 2, ligada: true, incluidoEm: '2026-10-14T11:00:00-03:00', incluidoPor: 'Bruna Tavares' },
   { flagId: 8, workspaceId: 26, ligada: false, incluidoEm: '2026-11-18T08:45:00-03:00', incluidoPor: 'Bruna Tavares' },
-  { flagId: 10, workspaceId: 1, ligada: true, incluidoEm: '2026-11-22T10:30:00-03:00', incluidoPor: 'Rafael Nunes' },
 ]
 
 /* -------------------------------------------------------------------------- *
@@ -268,6 +265,8 @@ export interface Registro {
   alvo: string
   antes: string | null // chave de texto ou valor livre; null = "fora da lista" ou "sem valor"
   depois: string | null
+  /** Rodada 11: registros de uma ação só (vários workspaces incluídos, a lista que sai com o nível). */
+  lote?: number
 }
 
 /* Os valores de antes e depois são chaves do dicionário (ambiente.on, niveis.workspace, ws.ligada...) ou texto livre. */
@@ -276,8 +275,8 @@ export const historicoInicial: Registro[] = [
   { id: 2, flagId: 11, quando: '2026-11-28T14:58:00-03:00', quem: 'Bruna Tavares', nivel: 'ambiente', alvo: 'alvo.niveis', antes: 'niveis.nenhum', depois: 'niveis.workspace' },
   { id: 3, flagId: 11, quando: '2026-11-28T15:02:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'enspace-interno', antes: null, depois: 'ws.ligada' },
   { id: 4, flagId: 11, quando: '2026-11-30T09:12:00-03:00', quem: 'Rafael Nunes', nivel: 'usuario', alvo: 'caio.mendes@exemplo.com.br', antes: null, depois: 'pref.forcadaLigada' },
-  { id: 5, flagId: 11, quando: '2026-12-01T10:40:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-piloto', antes: null, depois: 'ws.ligada' },
-  { id: 6, flagId: 11, quando: '2026-12-01T10:41:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: null, depois: 'ws.ligada' },
+  { id: 5, flagId: 11, quando: '2026-12-01T10:40:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-piloto', antes: null, depois: 'ws.ligada', lote: 2 },
+  { id: 6, flagId: 11, quando: '2026-12-01T10:40:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: null, depois: 'ws.ligada', lote: 2 },
   { id: 7, flagId: 11, quando: '2026-12-01T16:05:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: 'ws.ligada', depois: 'ws.desligada' },
   { id: 8, flagId: 11, quando: '2026-12-01T16:07:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-b', antes: 'ws.desligada', depois: null },
   { id: 9, flagId: 11, quando: '2026-12-02T09:30:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.virada', antes: null, depois: '2027-01-15T09:00' },
@@ -292,4 +291,25 @@ export const historicoInicial: Registro[] = [
   { id: 18, flagId: 12, quando: '2026-03-10T09:00:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
   { id: 19, flagId: 12, quando: '2026-10-01T09:00:00-03:00', quem: 'Admin de ambientes', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: 'ambiente.off', depois: 'ambiente.on' },
   { id: 20, flagId: 12, quando: '2026-10-28T18:20:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.foraDoCodigo', antes: null, depois: '2026-10-28' },
+  /*
+   * Rodada 11: a flag 5 deixou de mudar por workspace, e os 2 workspaces saíram da lista junto (lote 1).
+   * A flag 11 recebeu 2 workspaces de uma vez (lote 2, nos registros 5 e 6), para a linha do tempo mostrar a ação agrupada.
+   */
+  { id: 21, flagId: 5, quando: '2026-06-02T09:00:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
+  { id: 22, flagId: 5, quando: '2026-06-02T09:00:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.niveis', antes: null, depois: 'niveis.workspace' },
+  { id: 23, flagId: 5, quando: '2026-06-03T10:00:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'enspace-interno', antes: null, depois: 'ws.ligada' },
+  { id: 24, flagId: 5, quando: '2026-10-14T11:00:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-piloto', antes: null, depois: 'ws.ligada' },
+  { id: 25, flagId: 5, quando: '2026-11-26T17:40:00-03:00', quem: 'Bruna Tavares', nivel: 'ambiente', alvo: 'alvo.niveis', antes: 'niveis.workspace', depois: 'niveis.nenhum', lote: 1 },
+  { id: 26, flagId: 5, quando: '2026-11-26T17:40:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'cliente-piloto', antes: 'ws.ligada', depois: null, lote: 1 },
+  { id: 27, flagId: 5, quando: '2026-11-26T17:40:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'enspace-interno', antes: 'ws.ligada', depois: null, lote: 1 },
+  /* A flag 2: o histórico das inclusões da lista dela, com os 3 workspaces de 10/09 numa ação só (lote 3) e Serra Alta ligada e depois desligada. */
+  { id: 28, flagId: 2, quando: '2026-05-14T15:30:00-03:00', quem: 'Sistema', nivel: 'ambiente', alvo: 'alvo.ambiente', antes: null, depois: 'ambiente.off' },
+  { id: 29, flagId: 2, quando: '2026-05-20T09:00:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'enspace-interno', antes: null, depois: 'ws.ligada' },
+  { id: 30, flagId: 2, quando: '2026-08-11T14:15:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'horizonte-obras', antes: null, depois: 'ws.ligada' },
+  { id: 31, flagId: 2, quando: '2026-09-10T10:00:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'santa-clara', antes: null, depois: 'ws.ligada', lote: 3 },
+  { id: 32, flagId: 2, quando: '2026-09-10T10:00:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'farma-popular', antes: null, depois: 'ws.ligada', lote: 3 },
+  { id: 33, flagId: 2, quando: '2026-09-10T10:00:00-03:00', quem: 'Rafael Nunes', nivel: 'workspace', alvo: 'integra-banco', antes: null, depois: 'ws.ligada', lote: 3 },
+  { id: 34, flagId: 2, quando: '2026-10-05T15:20:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'aco-forte', antes: null, depois: 'ws.ligada' },
+  { id: 35, flagId: 2, quando: '2026-10-05T15:22:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'serra-alta', antes: null, depois: 'ws.ligada' },
+  { id: 36, flagId: 2, quando: '2026-10-06T09:10:00-03:00', quem: 'Bruna Tavares', nivel: 'workspace', alvo: 'serra-alta', antes: 'ws.ligada', depois: 'ws.desligada' },
 ]

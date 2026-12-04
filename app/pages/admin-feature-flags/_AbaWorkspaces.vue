@@ -8,8 +8,11 @@
  * como nas listas do admin.
  *
  * A frase do topo diz o que a lista faz pelo valor no ambiente: com o ambiente ligado, desliga; com o
- * ambiente desligado, liga. Na flag que não muda por workspace, a lista fica guardada, apagada e com
- * o aviso de que não vale, e o aviso leva à aba Dados.
+ * ambiente desligado, liga.
+ *
+ * Rodada 11: a flag que não muda por workspace não tem lista. A aba mostra só a explicação e o atalho
+ * para a aba Dados, sem tabela e sem "Incluir workspaces". O menu de cada linha ganha "Ver o
+ * histórico", que abre a aba Histórico filtrada pelo workspace.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { Textos } from './textos'
@@ -20,7 +23,7 @@ import TabelaDoAdmin from './_TabelaDoAdmin.vue'
 import Confirmacao from './_Confirmacao.vue'
 
 const props = defineProps<{ t: Textos, flagId: number, marcarNovo: boolean }>()
-const emit = defineEmits<{ abrirWorkspace: [id: number], irParaDados: [] }>()
+const emit = defineEmits<{ abrirWorkspace: [id: number], irParaDados: [], verHistorico: [referencia: string] }>()
 
 const { flag, workspacesDaFlag, incluir, trocar, tirar } = useFlags()
 const toast = useToast()
@@ -70,6 +73,7 @@ function acoes(l: Linha): DropdownMenuItem[][] {
         ? { label: props.t.abaWs.desligar, icon: 'i-lucide-toggle-left', onSelect: () => pedir('trocar', l) }
         : { label: props.t.abaWs.ligar, icon: 'i-lucide-toggle-right', onSelect: () => pedir('trocar', l) },
       { label: props.t.abaWs.abrir, icon: 'i-lucide-external-link', onSelect: () => emit('abrirWorkspace', l.workspaceId) },
+      { label: props.t.historico.linha.verHistorico, icon: 'i-lucide-history', onSelect: () => emit('verHistorico', l.ws.reference) },
     ],
     [{ label: props.t.abaWs.tirar, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => pedir('tirar', l) }],
   ]
@@ -173,23 +177,20 @@ async function confirmarInclusao() {
           </template>
         </p>
       </div>
-      <UButton v-if="!f.foraDoCodigoEm" :label="t.abaWs.incluir" icon="i-lucide-plus" color="primary" @click="abrirIncluir" />
+      <UButton v-if="!f.foraDoCodigoEm && f.porWorkspace" :label="t.abaWs.incluir" icon="i-lucide-plus" color="primary" @click="abrirIncluir" />
     </div>
 
-    <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1">
-      <UAlert
-        v-if="!f.porWorkspace && !f.foraDoCodigoEm"
-        color="warning"
-        variant="subtle"
-        icon="i-lucide-triangle-alert"
-        :title="t.abaWs.avisoTitulo"
-        :description="t.abaWs.avisoTexto"
-        :actions="[{ label: t.abaWs.avisoAcao, color: 'warning', variant: 'outline', icon: 'i-lucide-database', onClick: () => emit('irParaDados') }]"
-      />
-    </Transition>
-
     <UEmpty
-      v-if="!naLista.length"
+      v-if="!f.porWorkspace && !naLista.length"
+      icon="i-lucide-globe"
+      :title="t.abaWs.avisoTitulo"
+      :description="f.foraDoCodigoEm ? t.codigo.vazioFora : t.abaWs.avisoTexto"
+      :actions="f.foraDoCodigoEm ? [] : [{ label: t.abaWs.avisoAcao, icon: 'i-lucide-database', color: 'neutral', variant: 'outline', onClick: () => emit('irParaDados') }]"
+      variant="naked"
+      class="py-12"
+    />
+    <UEmpty
+      v-else-if="!naLista.length"
       icon="i-lucide-building-2"
       :title="t.abaWs.vazioTitulo"
       :description="f.foraDoCodigoEm ? t.codigo.vazioFora : t.abaWs.vazioTexto"
@@ -198,7 +199,7 @@ async function confirmarInclusao() {
       class="py-12"
     />
     <UContextMenu v-else :items="menuDoClique">
-      <div :class="!f.porWorkspace ? 'opacity-60 transition-opacity' : 'transition-opacity'">
+      <div>
         <TabelaDoAdmin
           v-model:busca="busca"
           v-model:ordem="ordem"

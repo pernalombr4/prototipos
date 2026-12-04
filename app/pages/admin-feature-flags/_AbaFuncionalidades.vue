@@ -146,7 +146,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
         ajudaDaColuna(t.funcionalidades.valeAjuda),
       ]),
       cell: ({ row }) => {
-        const { valor, listaNaoVale } = valeParaOsMembros(row.original.flag, row.original.ligada)
+        const valor = valeParaOsMembros(row.original.flag, row.original.ligada)
         const icone = { on: 'i-lucide-circle-check', off: 'i-lucide-circle-minus', usuarioOn: 'i-lucide-user-check', usuarioOff: 'i-lucide-user' }[valor]
         return h('div', { class: 'flex flex-col items-start gap-0.5' }, [
           h('span', { class: ['flex items-center gap-1.5 text-sm', valor === 'off' ? 'text-muted' : 'text-success'] }, [
@@ -155,12 +155,6 @@ const columns = computed<TableColumn<Linha>[]>(() => {
           ]),
           valor === 'usuarioOn' || valor === 'usuarioOff'
             ? h('span', { class: 'pl-5.5 text-xs text-muted' }, valor === 'usuarioOn' ? t.inicial.on : t.inicial.off)
-            : null,
-          listaNaoVale
-            ? h('span', { class: 'flex items-center gap-1 text-xs text-warning' }, [
-                h(UIcon, { name: 'i-lucide-triangle-alert', class: 'size-3.5 shrink-0' }),
-                t.funcionalidades.listaNaoVale,
-              ])
             : null,
         ])
       },
