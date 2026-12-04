@@ -9,11 +9,13 @@
  * O que muda:
  * - saem as colunas Habilitada e Oculta, porque os 2 campos saem da flag (RF101);
  * - entram Porte (badge de escolha e filtro de coluna, como as outras escolhas do admin), Valor no
- *   ambiente (badge e filtro, com a data de virada embaixo, RF404), Quem pode mudar (os 3 níveis em
+ *   ambiente (badge e filtro, RF404), Quem pode mudar (os 3 níveis em
  *   ícones, com o nome, e filtro) e Workspaces (rodada 6: os ícones dos workspaces da lista, com "+N"
  *   e o popover da lista inteira; apagados com alerta quando a flag não muda por workspace);
- * - rodada 5: "Sai do código" (o prazo, com o tipo embaixo; em amarelo quando venceu; "Fora do código"
- *   quando a chave já saiu), com filtro que começa escondendo as flags fora do código.
+ * - rodada 5: "Sai do código" (o prazo; em amarelo quando venceu; "Fora do código" quando a chave já
+ *   saiu), com filtro que começa escondendo as flags fora do código;
+ * - rodada 9: o Tipo sai de baixo do prazo e ganha coluna própria, com filtro; a data de virada sai de
+ *   baixo do selo do ambiente e vai para o tooltip dele, com o relógio no selo como sinal.
  */
 import type { TableColumn, ContextMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
@@ -34,6 +36,7 @@ const busca = ref('')
 const filtroPorte = ref<string[]>()
 const filtroAmbiente = ref<string>()
 const filtroNiveis = ref<string[]>()
+const filtroTipo = ref<string[]>()
 /* As flags fora do código começam escondidas: o filtro abre marcado em "No código" e "Prazo vencido". */
 const dia = hoje()
 const filtroCodigo = ref<string[] | undefined>(['noCodigo', 'vencida'])
@@ -51,6 +54,7 @@ const linhas = computed<Linha[]>(() => {
     .filter(f => !filtroPorte.value?.length || filtroPorte.value.includes(f.porte))
     .filter(f => !filtroAmbiente.value || (f.ambiente ? 'on' : 'off') === filtroAmbiente.value)
     .filter(f => !filtroNiveis.value?.length || filtroNiveis.value.includes(f.niveis))
+    .filter(f => !filtroTipo.value?.length || filtroTipo.value.includes(f.tipo))
     .filter(f => !filtroCodigo.value?.length || filtroCodigo.value.includes(grupoNoCodigo[f.codigo]))
 })
 
@@ -75,6 +79,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
     { value: 'vencida', label: t.codigo.filtro.vencida, color: 'warning' as const, icon: 'i-lucide-triangle-alert' },
     { value: 'fora', label: t.codigo.filtro.fora, color: 'neutral' as const, icon: 'i-lucide-archive' },
   ]
+  const tipos = (['lancamento', 'exigeAcao', 'beta', 'operacao'] as const).map(v => ({ value: v, label: t.tipo.opcoes[v].label, color: 'neutral' as const }))
   const dataCurta = (d: string) => data(`${d}T12:00`, t.locale)
   return [
     {
@@ -114,21 +119,22 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       cell: ({ row }) => h(UBadge, { color: ({ low: 'success', medium: 'warning', high: 'error' } as const)[row.original.risk], variant: 'subtle', size: 'sm', label: t.feature.risco[row.original.risk] }),
     },
     {
-      accessorKey: 'ambiente', meta: { rotulo: t.ambiente.titulo }, size: 210,
+      accessorKey: 'ambiente', meta: { rotulo: t.ambiente.titulo }, size: 170,
       header: ({ column }) => cabecalho(column, t.ambiente.titulo, {
         ajuda: t.ajudas.lista.ambiente,
         novo: novo.value,
         filtro: h(FiltroDeColuna, { 'opcoes': ambientes, 'todos': t.tabela.todos, 'rotulo': t.ambiente.titulo, 'modelValue': filtroAmbiente.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroAmbiente.value = v as string | undefined } }),
       }),
-      cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
-        badge(ambientes, row.original.ambiente ? 'on' : 'off'),
-        row.original.virada && !row.original.ambiente
-          ? h('span', { class: 'flex items-center gap-1 text-xs text-muted' }, [
-              h(UIcon, { name: 'i-lucide-calendar-clock', class: 'size-3.5 shrink-0' }),
-              t.virada.naLinha(data(row.original.virada, t.locale, true)),
-            ])
-          : null,
-      ]),
+      /* Rodada 9: a data de virada vai para o tooltip do selo; o relógio no selo avisa que ela existe. */
+      cell: ({ row }) => {
+        const f = row.original
+        if (!f.virada || f.ambiente) return badge(ambientes, f.ambiente ? 'on' : 'off')
+        const o = ambientes.find(x => x.value === 'off')!
+        const quando = t.virada.naLinha(data(f.virada, t.locale, true))
+        return h(UTooltip, { text: quando }, () => h('span', { 'tabindex': 0, 'class': 'inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-primary', 'aria-label': `${o.label}. ${quando}` }, [
+          h(UBadge, { color: o.color, variant: 'subtle', size: 'sm', icon: o.icon, trailingIcon: 'i-lucide-calendar-clock', label: o.label }),
+        ]))
+      },
     },
     {
       accessorKey: 'niveis', meta: { rotulo: t.niveis.titulo }, size: 260,
@@ -149,7 +155,16 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       cell: ({ row }) => h(WorkspacesDaFlag, { t, flagId: row.original.id, vale: row.original.porWorkspace }),
     },
     {
-      accessorKey: 'codigo', meta: { rotulo: t.codigo.col }, size: 220,
+      accessorKey: 'tipo', meta: { rotulo: t.tipo.titulo }, size: 200,
+      header: ({ column }) => cabecalho(column, t.tipo.titulo, {
+        ajuda: t.ajudas.lista.tipo,
+        novo: novo.value,
+        filtro: h(FiltroDeColuna, { 'opcoes': tipos, 'todos': t.tabela.todos, 'rotulo': t.tipo.titulo, 'multiplo': true, 'modelValue': filtroTipo.value, 'onUpdate:modelValue': (v: string | string[] | undefined) => { filtroTipo.value = v as string[] | undefined } }),
+      }),
+      cell: ({ row }) => h('span', { class: 'text-sm text-toned' }, t.tipo.opcoes[row.original.tipo].label),
+    },
+    {
+      accessorKey: 'codigo', meta: { rotulo: t.codigo.col }, size: 210,
       header: ({ column }) => cabecalho(column, t.codigo.col, {
         ajuda: t.ajudas.lista.codigo,
         novo: novo.value,
@@ -158,7 +173,6 @@ const columns = computed<TableColumn<Linha>[]>(() => {
       sortingFn: (a, b) => (a.original.foraDoCodigoEm ?? a.original.sairDoCodigoAte ?? '9999').localeCompare(b.original.foraDoCodigoEm ?? b.original.sairDoCodigoAte ?? '9999'),
       cell: ({ row }) => {
         const f = row.original
-        const tipo = h('span', { class: 'text-xs text-muted' }, t.tipo.opcoes[f.tipo].label)
         const linha = (icone: string, classe: string, texto: string) => h('span', { class: ['flex items-center gap-1 text-sm', classe] }, [h(UIcon, { name: icone, class: 'size-3.5 shrink-0' }), texto])
         const principal = {
           fora: () => linha('i-lucide-archive', 'text-muted', t.codigo.fora(dataCurta(f.foraDoCodigoEm!))),
@@ -167,7 +181,7 @@ const columns = computed<TableColumn<Linha>[]>(() => {
           semPrazo: () => h('span', { class: 'text-sm text-dimmed' }, t.codigo.semPrazo),
           operacao: () => h('span', { class: 'text-sm text-dimmed' }, t.codigo.operacao),
         }[f.codigo]()
-        return h('div', { class: 'flex flex-col items-start gap-0.5' }, [principal, tipo])
+        return principal
       },
     },
     {

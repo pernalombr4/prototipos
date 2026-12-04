@@ -1,5 +1,29 @@
 # Feature flags no admin: decisões
 
+## Rodada 9 · 2026-12-04
+
+- **Pedido (literal):** "te enviei prints de colunas com muita informaçao. ou poderiam ser divididas em 2 colunas, ou pelo menos ali no desligado a informaçao de quando liga deveria ser um popover com hover do mouse na badge de desligada? nao sei. sugira. / a segunda imagem acho que deveriam ser 2 colunas diferente smesmo, pq parecem informaçoes vindas de 2 cmapos diferentes do form"
+- **Fronteira:** mudam só as células de "Valor no ambiente" e "Sai do código" da lista de flags, e entra a
+  coluna Tipo. As outras colunas ficam.
+
+### Decisões
+
+- **Tipo ganha coluna própria**, antes de "Sai do código", com filtro de várias escolhas (Lançamento,
+  Mudança que exige ação, Teste com usuários, Operação), como o Porte. São 2 campos do formulário, e o
+  tipo também serve para filtrar. "Sai do código" fica só com o prazo.
+- **A data de virada vai para o tooltip do selo "Desligada"**, e não para uma coluna. Ela só existe na flag
+  desligada com virada marcada, então a coluna ficaria vazia em quase todas as linhas. O selo ganha um
+  relógio no fim, para avisar que há data; o tooltip ("Liga no ambiente em 15/01/2027, 09:00") abre com o
+  mouse e com o foco do teclado, e o selo leva a data no rótulo acessível. Tooltip, e não popover: o
+  conteúdo é 1 linha de texto, sem ação, e o popover pediria clique.
+- A ajuda do "i" das 2 colunas explica o relógio e o Tipo.
+
+### Prints (sem a barra de andaime)
+
+Novos: `proposta-selo-com-data-de-ligar` (o tooltip do Timesheet, aberto pelo teclado) e
+`proposta-filtro-tipo`. Refeitos: `proposta-lista-de-features`, `proposta-coluna-sai-do-codigo` e
+`proposta-filtro-sai-do-codigo`.
+
 ## Rodada 8 · 2026-12-03
 
 - **Pedido (literal):** "observe que seu form ta muito exagerado ali nas configs do admin. ao po nto de nem caber as coisar direito / naso precisa de tanto esforço estetico. simplifique a estetica em si, usando campos mais simples, mas mantendo as funçoes todas que ja levantou"
