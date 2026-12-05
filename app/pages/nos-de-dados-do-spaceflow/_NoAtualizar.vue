@@ -8,7 +8,9 @@
  *  - no campo de anexo, a escolha entre o mesmo arquivo (sem cópia), uma cópia (como é hoje) e esvaziar o campo;
  *  - a seção Acesso ao item, que grava os grupos de membros do item (`mgroups`), hoje fora do alcance do CRUD;
  *  - rodada 5, dos cards antigos: Esvaziar o campo em qualquer campo, sem excluir o item, e, no
- *    campo de relação múltipla, Substituir, Acrescentar ou Remover da lista (hoje o fluxo sempre substitui).
+ *    campo de relação múltipla, Substituir, Acrescentar ou Remover da lista (hoje o fluxo sempre substitui);
+ *  - rodada 6: marcar Esvaziar pede confirmação; a relação múltipla diz que o valor aceita uma lista e que a
+ *    referência que não existe vira alerta na execução (tela 8).
  */
 import type { CampoAtualizado, ConfiguracaoDoAtualizar } from './mocks'
 import type { Textos } from './textos'
@@ -36,6 +38,22 @@ function trocarCampo(c: CampoAtualizado, slug: string) {
   c.lista = tipoDo(slug) === 'relation' ? 'substituir' : undefined
   c.esvaziar = false
 }
+const nomeDoCampo = (slug: string) => props.t.crud.campos[slug] ?? slug
+
+/* Esvaziar pede confirmação ao marcar; desmarcar é direto. */
+const confirmando = ref<number | null>(null)
+function pedirEsvaziar(c: CampoAtualizado, marcar: boolean) {
+  if (marcar) confirmando.value = c.id
+  else {
+    c.esvaziar = false
+    if (confirmando.value === c.id) confirmando.value = null
+  }
+}
+function confirmarEsvaziar(c: CampoAtualizado) {
+  c.esvaziar = true
+  confirmando.value = null
+}
+
 let proximo = 50
 function adicionar() {
   config.value.campos.push({ id: proximo++, campo: 'status', valor: '' })
@@ -85,12 +103,33 @@ const nomeDoGrupo = (id: number) => grupos.find(g => g.id === id)?.name ?? ''
         <UFormField v-if="tipoDo(c.campo) === 'attachment' && c.anexo !== 'esvaziar'" :label="a.arquivoDeOrigem" size="sm">
           <UInput v-model="c.valor" icon="i-lucide-braces" size="sm" class="w-full font-mono" :ui="{ base: 'text-xs' }" />
         </UFormField>
-        <!-- PROPOSTA (rodada 5): relação múltipla escolhe o que fazer com a lista que o item já tem -->
-        <UFormField v-if="tipoDo(c.campo) === 'relation' && !c.esvaziar" :label="a.naLista" size="sm">
+        <!-- PROPOSTA (rodada 5): relação múltipla escolhe o que fazer com a lista que o item já tem;
+             rodada 6: o valor aceita uma lista, e a referência que não existe vira alerta na execução -->
+        <UFormField v-if="tipoDo(c.campo) === 'relation' && !c.esvaziar" :label="a.naLista" :help="a.listaAceita" size="sm">
           <SelecaoComAjuda v-model="c.lista" :items="opcoesDeLista" :rotulo-da-ajuda="t.modal.sobreAOpcao" />
         </UFormField>
-        <!-- PROPOSTA (rodada 5): esvaziar qualquer campo, sem excluir o item -->
-        <UCheckbox v-if="tipoDo(c.campo) !== 'attachment'" v-model="c.esvaziar" :label="a.esvaziar" :description="c.esvaziar ? a.esvaziarAjuda : undefined" size="sm" />
+        <!-- PROPOSTA (rodada 5): esvaziar qualquer campo, sem excluir o item; rodada 6: marcar pede confirmação -->
+        <UCheckbox
+          v-if="tipoDo(c.campo) !== 'attachment'"
+          :model-value="c.esvaziar || confirmando === c.id"
+          :label="a.esvaziar"
+          :description="c.esvaziar ? a.esvaziarAjuda : undefined"
+          size="sm"
+          @update:model-value="v => pedirEsvaziar(c, !!v)"
+        />
+        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+          <div v-if="confirmando === c.id" role="alertdialog" :aria-label="a.confirmarEsvaziar.titulo(nomeDoCampo(c.campo))" class="space-y-2 rounded-md border border-warning/40 bg-warning/5 p-3">
+            <p class="flex items-center gap-1.5 text-sm font-medium text-highlighted">
+              <UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 text-warning" aria-hidden="true" />
+              {{ a.confirmarEsvaziar.titulo(nomeDoCampo(c.campo)) }}
+            </p>
+            <p class="text-xs text-toned">{{ a.confirmarEsvaziar.texto }}</p>
+            <div class="flex justify-end gap-2">
+              <UButton :label="a.confirmarEsvaziar.cancelar" color="neutral" variant="ghost" size="xs" @click="confirmando = null" />
+              <UButton :label="a.confirmarEsvaziar.confirmar" color="warning" size="xs" @click="confirmarEsvaziar(c)" />
+            </div>
+          </div>
+        </Transition>
       </div>
     </TransitionGroup>
     <UButton icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :aria-label="a.adicionarCampo" @click="adicionar" />

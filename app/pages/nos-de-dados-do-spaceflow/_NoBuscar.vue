@@ -5,7 +5,7 @@
  * Os 4 primeiros campos (Nome do Nó, Modo de Execução, Categoria de Referência e Ação) são cópia do develop.
  * PROPOSTA: a ação Ler vários itens ativa e, nela,
  *  - condições em grupos, com "todas" (E) ou "qualquer uma" (OU) e data relativa a hoje;
- *  - ordenação e limite;
+ *  - ordenação, limite e os campos que cada item traz (rodada 6);
  *  - o que fazer quando o valor de uma condição vem vazio;
  *  - as saídas Encontrou e Não encontrou e as variáveis Itens, Quantidade e Primeiro item.
  */
@@ -32,7 +32,8 @@ const camposDaBusca = computed(() => (['status', 'area', 'responsavel', 'prazo',
 const operadoresPor: Record<'lista' | 'data' | 'texto', Operador[]> = {
   lista: ['em', 'fora'],
   data: ['antes', 'aPartir', 'ateh', 'igual', 'vazio', 'naoVazio'],
-  texto: ['igual', 'vazio', 'naoVazio'],
+  /* rodada 6: diferente e contém, como pede o card de finalização do CRUD */
+  texto: ['igual', 'diferente', 'contem', 'vazio', 'naoVazio'],
 }
 function operadores(c: Condicao) {
   return operadoresPor[tipoDo[c.campo]].map(o => ({ value: o, label: b.value.operadores[o]! }))
@@ -74,6 +75,7 @@ function adicionarGrupo() {
 const modos = computed(() => [{ value: 'todas', label: b.value.modos.todas }, { value: 'qualquer', label: b.value.modos.qualquer }])
 const modosDoGrupo = computed(() => [{ value: 'todas', label: b.value.doGrupo.todas }, { value: 'qualquer', label: b.value.doGrupo.qualquer }])
 const ordens = computed(() => (['prazo', 'ultimo_lembrete', 'titulo'] as const).map(c => ({ value: c, label: props.t.crud.campos[c]! })))
+const camposDaSaida = computed(() => (['titulo', 'status', 'area', 'responsavel', 'prazo', 'ultimo_lembrete', 'relacionadas'] as const).map(c => ({ value: c, label: props.t.crud.campos[c]! })))
 const direcoes = computed(() => [{ value: 'asc', label: b.value.crescente }, { value: 'desc', label: b.value.decrescente }])
 const seVazio = computed(() => (['naoEncontrou', 'ignorar', 'erro'] as const).map(k => ({ value: k, label: b.value.seVazioOpcoes[k].label, ajuda: b.value.seVazioOpcoes[k].ajuda })))
 </script>
@@ -178,6 +180,19 @@ const seVazio = computed(() => (['naoEncontrou', 'ignorar', 'erro'] as const).ma
     </UFormField>
     <UFormField :label="b.limite" :help="b.limiteAjuda">
       <UInputNumber v-model="config.limite" :min="1" :max="1000" :locale="t.locale" class="w-40" />
+    </UFormField>
+    <!-- rodada 6: campos que voltam, como pede o card de finalização do CRUD -->
+    <UFormField :label="b.camposQueVoltam" :help="b.camposQueVoltamAjuda">
+      <USelectMenu
+        v-model="config.campos"
+        :items="camposDaSaida"
+        value-key="value"
+        multiple
+        :search-input="false"
+        :placeholder="b.todosOsCampos"
+        class="w-full"
+        :aria-label="b.camposQueVoltam"
+      />
     </UFormField>
   </section>
 

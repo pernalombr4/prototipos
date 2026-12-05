@@ -13,6 +13,7 @@ import type { ChaveDoFluxo, Painel } from './mocks'
 import type { Textos } from './textos'
 import { desenhos } from './mocks'
 import AreaDeMontagem from './_AreaDeMontagem.vue'
+import ListaDeExecucoes from './_ListaDeExecucoes.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 
@@ -22,8 +23,10 @@ const props = defineProps<{
   versao: 'hoje' | 'proposta'
   destacarHttp: boolean
 }>()
-const emit = defineEmits<{ abrir: [painel: Painel] }>()
+const emit = defineEmits<{ abrir: [painel: Painel], abrirExecucao: [id: number] }>()
 
+/* Rodada 6: a aba Execuções funciona na versão proposta e abre a lista; a linha abre a execução (tela 8). */
+const aba = defineModel<'editor' | 'execucoes'>('aba', { default: 'editor' })
 const fuso = defineModel<string>('fuso', { required: true })
 const porItem = defineModel<boolean>('porItem', { required: true })
 const novoDisparo = defineModel<'esperar' | 'ignorar'>('novoDisparo', { required: true })
@@ -187,15 +190,16 @@ function visiveis(chave: string) {
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Abas do editor (cópia do develop) -->
       <div class="flex h-11 shrink-0 items-center gap-1 border-b border-default px-3">
-        <UButton icon="i-lucide-git-fork" :label="t.editor.abas.editor" color="primary" variant="ghost" size="xs" />
-        <UButton icon="i-lucide-play" :label="t.editor.abas.execucoes" color="neutral" variant="ghost" size="xs" />
+        <UButton icon="i-lucide-git-fork" :label="t.editor.abas.editor" :color="aba === 'editor' ? 'primary' : 'neutral'" variant="ghost" size="xs" @click="aba = 'editor'" />
+        <UButton icon="i-lucide-play" :label="t.editor.abas.execucoes" :color="aba === 'execucoes' ? 'primary' : 'neutral'" variant="ghost" size="xs" @click="proposta && (aba = 'execucoes')" />
         <UButton icon="i-lucide-history" :label="t.editor.abas.versoes" color="neutral" variant="ghost" size="xs" />
         <UButton icon="i-lucide-message-circle" :label="t.editor.abas.comentarios" color="neutral" variant="ghost" size="xs" />
         <UButton icon="i-lucide-scroll-text" :label="t.editor.abas.logs" color="neutral" variant="ghost" size="xs" />
         <UButton icon="i-lucide-save" color="neutral" variant="ghost" size="xs" class="ml-auto" :aria-label="t.editor.salvar" />
       </div>
 
-      <div class="relative flex min-h-0 flex-1">
+      <ListaDeExecucoes v-if="aba === 'execucoes'" :t="t" :fluxo="fluxo" @abrir="id => emit('abrirExecucao', id)" />
+      <div v-else class="relative flex min-h-0 flex-1">
         <Transition mode="out-in" enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
           <div :key="`${fluxo}-${versao}`" class="flex min-h-0 min-w-0 flex-1">
             <AreaDeMontagem

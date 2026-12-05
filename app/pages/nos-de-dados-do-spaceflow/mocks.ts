@@ -82,7 +82,7 @@ export const pendenciaEncerrada = pendencias.find(p => p.id === 142)!
  * Busca de itens (PROPOSTA): condições em grupos E/OU                 *
  * ------------------------------------------------------------------ */
 
-export type Operador = 'em' | 'fora' | 'igual' | 'antes' | 'aPartir' | 'ateh' | 'vazio' | 'naoVazio'
+export type Operador = 'em' | 'fora' | 'igual' | 'diferente' | 'contem' | 'antes' | 'aPartir' | 'ateh' | 'vazio' | 'naoVazio'
 export type ValorDeData = { tipo: 'hoje', dias: number }
 export interface Condicao {
   id: number
@@ -101,6 +101,8 @@ export interface ConfiguracaoDaBusca {
   ordenarPor: 'prazo' | 'ultimo_lembrete' | 'titulo'
   direcao: 'asc' | 'desc'
   limite: number
+  /** Rodada 6: os campos que cada item traz na saída. Vazio, traz todos. */
+  campos: string[]
   seVazio: SeValorVazio
 }
 
@@ -121,6 +123,7 @@ export function buscaDosLembretes(): ConfiguracaoDaBusca {
     ordenarPor: 'prazo',
     direcao: 'asc',
     limite: 200,
+    campos: ['titulo', 'responsavel', 'prazo'],
     seVazio: 'naoEncontrou',
   }
 }
@@ -146,7 +149,11 @@ function atende(p: Pendencia, c: Condicao): boolean {
     return lista.includes(v ?? '')
   }
   if (c.campo === 'responsavel' || c.campo === 'titulo' as string) {
-    return (v ?? '').toLowerCase() === String(c.valor).toLowerCase()
+    const a = (v ?? '').toLowerCase()
+    const b = String(c.valor).toLowerCase()
+    if (c.operador === 'diferente') return a !== b
+    if (c.operador === 'contem') return a.includes(b)
+    return a === b
   }
   if (!v || typeof c.valor !== 'object' || Array.isArray(c.valor)) return false
   const a = paraData(v).getTime()
@@ -515,4 +522,109 @@ export const desenhos: Record<ChaveDoFluxo, { hoje: DesenhoDoFluxo, proposta: De
 
 export function contagem(d: DesenhoDoFluxo) {
   return { nos: d.nos.length, http: d.nos.filter(n => n.tipo === 'http').length }
+}
+
+/* ------------------------------------------------------------------ *
+ * Execuções do fluxo proposto (rodada 6)                              *
+ * A tela é cópia do develop (dev-07, dev-08). PROPOSTA: o alerta do   *
+ * nó que terminou com referência não gravada.                         *
+ * ------------------------------------------------------------------ */
+
+/** Alerta de um nó que terminou, mas não gravou tudo (PROPOSTA). */
+export interface AlertaDoNo { campo: string, total: number, naoGravadas: string[], gravadas: string[] }
+export interface NoExecutado {
+  no: string
+  vezes: number
+  inicio: Date
+  fim: Date
+  entrada: Record<string, unknown>
+  saida: Record<string, unknown>
+  alertas?: AlertaDoNo[]
+}
+export interface Execucao {
+  id: number
+  referencia: string
+  versao: string
+  inicio: Date
+  duracaoMs: number
+  /** Nós que rodaram, na ordem. Os que não estão aqui ficam como "Não executado". */
+  nos: NoExecutado[]
+  /** Arestas percorridas, como "de>para". */
+  arestas: string[]
+}
+
+function seg(d: Date, s: number) {
+  return new Date(d.getTime() + s * 1000)
+}
+
+const T_ENC = new Date(2026, 11, 7, 9, 12, 4)
+const T_ENC_ANTES = new Date(2026, 11, 3, 16, 40, 11)
+const T_LEM = new Date(2026, 11, 7, 9, 0, 0)
+const T_LEM_ANTES = new Date(2026, 10, 30, 9, 0, 0)
+
+/** O formulário de encerramento mandou 3 pendências seguintes; 2 não existem. */
+const referenciasDoFormulario = ['PND-0155', 'PND-0199', 'PND-0207']
+
+function execucaoDoEncerramento(id: number, referencia: string, inicio: Date, comAlerta: boolean): Execucao {
+  const item = comAlerta ? 'PND-0142' : 'PND-0139'
+  const relacionadas = comAlerta ? ['PND-0131', 'PND-0155'] : ['PND-0137']
+  return {
+    id,
+    referencia,
+    versao: 'v1.4.0',
+    inicio,
+    duracaoMs: comAlerta ? 1840 : 1210,
+    arestas: ['gatilho>tarefas', 'tarefas>atualizar', 'atualizar>email', 'email>fim'],
+    nos: [
+      { no: 'gatilho', vezes: 1, inicio, fim: inicio, entrada: { item, gatilho: 'item.updated' }, saida: { item } },
+      { no: 'tarefas', vezes: 1, inicio: seg(inicio, 0.2), fim: seg(inicio, 0.6), entrada: { item, operacao: 'excluir' }, saida: { quantidade: comAlerta ? 3 : 1, recusadas: comAlerta ? ['Aprovar o parecer do gestor', 'Responder a pesquisa de clima'] : [] } },
+      {
+        no: 'atualizar', vezes: 1, inicio: seg(inicio, 0.6), fim: seg(inicio, 1.4),
+        entrada: { item, relacionadas: comAlerta ? referenciasDoFormulario : ['PND-0137'], lista: 'acrescentar' },
+        saida: { item, status: 'encerrada', ultimo_lembrete: null, relacionadas, mgroups: [12] },
+        alertas: comAlerta ? [{ campo: 'relacionadas', total: 3, naoGravadas: ['PND-0199', 'PND-0207'], gravadas: ['PND-0155'] }] : undefined,
+      },
+      { no: 'email', vezes: 1, inicio: seg(inicio, 1.4), fim: seg(inicio, 1.8), entrada: { para: ['Responsável', 'Gestor'] }, saida: { enviado: true } },
+      { no: 'fim', vezes: 1, inicio: seg(inicio, 1.8), fim: seg(inicio, 1.8), entrada: {}, saida: {} },
+    ],
+  }
+}
+
+function execucaoDosLembretes(id: number, referencia: string, inicio: Date): Execucao {
+  const achado = buscar(buscaDosLembretes())
+  const refs = achado.itens.map(p => p.reference)
+  const perto = achado.itens.filter(p => paraData(p.data.prazo) <= dataRelativa({ tipo: 'hoje', dias: 7 })).length
+  return {
+    id,
+    referencia,
+    versao: 'v1.4.0',
+    inicio,
+    duracaoMs: 6120,
+    arestas: ['gatilho>buscar', 'buscar>paraCada', 'paraCada>perto', 'perto>email', 'email>marcar', 'marcar>paraCada', 'perto>paraCada', 'paraCada>resumo', 'resumo>fim'],
+    nos: [
+      { no: 'gatilho', vezes: 1, inicio, fim: inicio, entrada: { agendado: '09:00' }, saida: {} },
+      { no: 'buscar', vezes: 1, inicio: seg(inicio, 0.1), fim: seg(inicio, 0.4), entrada: { categoria: 'pendencias', limite: 200 }, saida: { quantidade: achado.total, itens: refs, primeiro: refs[0] ?? null } },
+      { no: 'paraCada', vezes: refs.length, inicio: seg(inicio, 0.4), fim: seg(inicio, 5.6), entrada: { lista: `${refs.length} itens` }, saida: { total: refs.length, comErro: [] } },
+      { no: 'perto', vezes: refs.length, inicio: seg(inicio, 0.5), fim: seg(inicio, 5.5), entrada: {}, saida: { sim: perto, nao: refs.length - perto } },
+      { no: 'email', vezes: perto, inicio: seg(inicio, 0.6), fim: seg(inicio, 5.5), entrada: {}, saida: { enviados: perto } },
+      { no: 'marcar', vezes: perto, inicio: seg(inicio, 0.7), fim: seg(inicio, 5.6), entrada: {}, saida: { ultimo_lembrete: '2026-12-07' } },
+      { no: 'resumo', vezes: 1, inicio: seg(inicio, 5.7), fim: seg(inicio, 6.1), entrada: {}, saida: { enviado: true } },
+      { no: 'fim', vezes: 1, inicio: seg(inicio, 6.1), fim: seg(inicio, 6.1), entrada: {}, saida: {} },
+    ],
+  }
+}
+
+export const execucoes: Record<ChaveDoFluxo, Execucao[]> = {
+  encerramento: [
+    execucaoDoEncerramento(15231, 'aR7kQ2mVx9TfLc3N', T_ENC, true),
+    execucaoDoEncerramento(15198, 'Lp4Wd8sJh1KqZr6B', T_ENC_ANTES, false),
+  ],
+  lembretes: [
+    execucaoDosLembretes(15240, 'Hq9Zt3NcV7mXb2Ra', T_LEM),
+    execucaoDosLembretes(15214, 'Ve2Ks6PdQ4wYj8Tn', T_LEM_ANTES),
+  ],
+}
+
+export function alertasDa(e: Execucao) {
+  return e.nos.reduce((n, x) => n + (x.alertas?.length ?? 0), 0)
 }

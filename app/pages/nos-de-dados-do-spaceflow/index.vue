@@ -13,7 +13,8 @@
  *  4. a aba ENTRADA de qualquer nó, com Agora, Hoje e as funções;
  *  5. Operações de tarefas (rodada 4: era "Tarefas do item");
  *  6. Operações CRUD › Atualizar, com Acesso ao item e o anexo;
- *  7. a seção EXECUÇÃO no painel do fluxo.
+ *  7. a seção EXECUÇÃO no painel do fluxo;
+ *  8. a execução do fluxo (rodada 6), pela aba Execuções: o alerta do nó que não gravou tudo.
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -27,16 +28,17 @@ import NoBuscar from './_NoBuscar.vue'
 import NoIterador from './_NoIterador.vue'
 import NoTarefas from './_NoTarefas.vue'
 import NoAtualizar from './_NoAtualizar.vue'
+import ExecucaoDoFluxo from './_ExecucaoDoFluxo.vue'
 import type { ChaveDoFluxo, Painel } from './mocks'
-import { atualizarDoEncerramento, atualizarDosLembretes, buscaDosLembretes, buscar, desenhos, FUSO, iteradorDosLembretes, tarefasDoEncerramento, workspace } from './mocks'
+import { atualizarDoEncerramento, atualizarDosLembretes, buscaDosLembretes, buscar, desenhos, execucoes, FUSO, iteradorDosLembretes, tarefasDoEncerramento, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Nós de dados no Spaceflow',
-  descricao: 'Buscar vários itens, percorrer a lista, Agora e Hoje com fuso, operações de tarefas, acesso e anexo no Atualizar e uma execução por item: o fluxo de lembretes cai de 20 nós, 3 HTTP, para 8 nós sem HTTP.',
+  descricao: 'Buscar vários itens, percorrer a lista, Agora e Hoje com fuso, operações de tarefas, acesso, anexo, esvaziar e lista no Atualizar, uma execução por item e alerta na execução: o fluxo de lembretes cai de 20 nós, 3 HTTP, para 8 nós sem HTTP.',
   status: 'em-revisao',
   atualizado: '2026-12-05',
-  tela: 'Spaceflow › editor do fluxo, paleta e painéis dos nós',
+  tela: 'Spaceflow › editor do fluxo, paleta, painéis dos nós e execução',
 })
 
 const t = useTextos(textos)
@@ -62,6 +64,18 @@ const tarefas = ref(tarefasDoEncerramento())
 const atualizar = ref(atualizarDoEncerramento())
 const atualizarLembrete = ref(atualizarDosLembretes())
 
+/* Aba do editor e execução aberta (tela 8) */
+const abaDoEditor = ref<'editor' | 'execucoes'>('editor')
+const execucaoAberta = ref<number | null>(null)
+const execucao = computed(() => execucaoAberta.value === null ? null : execucoes[fluxo.value].find(e => e.id === execucaoAberta.value) ?? null)
+watch([fluxo, versao], () => {
+  execucaoAberta.value = null
+  if (versao.value === 'hoje') abaDoEditor.value = 'editor'
+})
+const trilha = computed(() => execucao.value
+  ? [t.value.trilha.spaceflows, desenhos[fluxo.value].proposta.id, t.value.trilha.execucoes, execucao.value.id]
+  : [t.value.trilha.configuracoes, t.value.trilha.dados, t.value.trilha.spaceflows, desenhos[fluxo.value].proposta.id])
+
 const resultado = computed(() => buscar(busca.value))
 const titulosDaBusca = computed(() => resultado.value.itens.map(p => p.data.titulo))
 
@@ -72,6 +86,8 @@ const painelInicial = ref<'nenhum' | 'entrada' | 'saida'>('nenhum')
 
 function abrir(p: Painel, lado: 'nenhum' | 'entrada' | 'saida' = 'nenhum') {
   aberto.value = false
+  execucaoAberta.value = null
+  abaDoEditor.value = 'editor'
   nextTick(() => {
     painel.value = p
     painelInicial.value = lado
@@ -129,14 +145,27 @@ const opcoesDeNo = computed(() => [
   { value: 'tarefas', label: '5. Operações de tarefas' },
   { value: 'atualizar', label: '6. Atualizar com acesso e anexo' },
   { value: 'atualizarLembrete', label: 'Atualizar dentro da volta' },
+  { value: 'execucao', label: '8. Execução com alerta (Encerramento)' },
+  { value: 'execucaoLembretes', label: 'Execução dos lembretes (Ler vários e Iterador)' },
 ])
 function abrirPeloAndaime(v: string) {
   if (v === 'variaveis') abrir('atualizarLembrete', 'entrada')
+  else if (v === 'execucao' || v === 'execucaoLembretes') {
+    aberto.value = false
+    fluxo.value = v === 'execucao' ? 'encerramento' : 'lembretes'
+    versao.value = 'proposta'
+    nextTick(() => {
+      abaDoEditor.value = 'execucoes'
+      execucaoAberta.value = execucoes[fluxo.value][0]!.id
+    })
+  }
   else abrir(v as Painel)
 }
 
 function reiniciar() {
   aberto.value = false
+  execucaoAberta.value = null
+  abaDoEditor.value = 'editor'
   fluxo.value = 'lembretes'
   versao.value = 'proposta'
   destacarHttp.value = true
@@ -159,10 +188,13 @@ function reiniciar() {
       :workspace="workspace.nome"
       :slug="workspace.slug"
       ativo="spaceflow"
-      :trilha="[t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, desenhos[fluxo].proposta.id]"
+      :trilha="trilha"
     >
       <div class="flex min-h-0 flex-1 flex-col pb-14">
+        <ExecucaoDoFluxo v-if="execucao" :t="t" :fluxo="fluxo" :execucao="execucao" />
         <EditorDoSpaceflow
+          v-else
+          v-model:aba="abaDoEditor"
           v-model:fuso="fuso"
           v-model:por-item="porItem"
           v-model:novo-disparo="novoDisparo"
@@ -172,6 +204,7 @@ function reiniciar() {
           :versao="versao"
           :destacar-http="destacarHttp"
           @abrir="p => abrir(p)"
+          @abrir-execucao="id => (execucaoAberta = id)"
         />
       </div>
     </CascaDoEnspace>

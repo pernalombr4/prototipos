@@ -264,9 +264,53 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
 - **Atualizar em lote direto**, sem Iterador: "atualizar todos os itens que atendem a este filtro" num nó só. Mais
   rápido para o caso simples; o Iterador cobre o caso com condição e e-mail por item.
 
+## Rodada 6 · 2026-12-05 · o que faltava dos cards antigos
+
+- **Pedido (literal):** "sim, 3 épicos. mas garanta que o que ta sendo pedido na junçao do card novo com o antigo
+  realmente é atendido no prototipo. senao tem que incrementar o prototipo e aguardar eu validar."
+- **Base:** a releitura dos 3 cards da rodada 5 e do card "[SPACEFLOW] Finalização do nó de crud"
+  (USE61F762D3C5B8439B8A7B122579BBD), que define o Ler vários itens. Esse card está "Em Produção", mas o develop
+  ainda mostra Ler vários itens desativado (print `dev-02`); ele não entra na lista de exclusão.
+- **Fronteira:** a lista e a tela da execução copiam o develop; só o alerta é proposta. O resto das telas não muda.
+
+### O que entrou
+
+| O card antigo pede | Antes desta rodada | Agora |
+|---|---|---|
+| avisar na execução quando uma referência não foi gravada (USEE11674) | requisito sem tela | **tela 8, a execução:** selo "1 alerta" na lista de Execuções e no topo; o nó fica amarelo com triângulo; o painel do nó abre a seção ALERTAS com "2 de 3 referências não foram gravadas", quais e o que entrou; o log ganha o evento "Nó Concluído com alerta" |
+| aceitar várias referências de uma vez, sem vírgula (USEE11674) | requisito sem tela | ajuda no campo de relação: "O valor aceita 1 referência ou uma lista, como {{Buscar pendências.itens}}" |
+| confirmar com aviso antes de apagar (USE138FFCBB) | o aviso aparecia ao marcar | marcar "Esvaziar o campo" abre a confirmação "Esvaziar <campo>?", com Cancelar e Esvaziar; Cancelar desmarca |
+| operadores `!=` e `contains` (USE61F762) | só "igual a" no texto | "diferente de" e "contém" no campo de texto |
+| campo de retorno opcional; vazio traz todos (USE61F762) | não tinha | "Campos que voltam" no Ler vários itens, com "Todos os campos" quando vazio |
+| limite com padrão 50 (USE61F762) | não dizia | a ajuda do limite diz "O nó novo começa com 50" |
+| dados retornados visíveis no log da execução (USE61F762) | não tinha execução | tela 8: CONEXÕES, CONFIGURAÇÃO e JSON BRUTO de entrada e saída, como no develop |
+
+A tela 8 abre pela aba Execuções do editor (na Proposta) e pelo andaime "Abrir um nó...": "Execução com alerta
+(Encerramento)" e "Execução dos lembretes".
+
+### Requisito sem tela
+
+- **API:** `add` e `remove` no PUT do campo de relação, com o formato de hoje intacto (USEE11674).
+- **Operadores de número** (`>`, `<`, `>=`, `<=`, USE61F762): a categoria do exemplo não tem campo de número; nas
+  datas, os operadores "é antes de", "é a partir de" e "é até" fazem o mesmo papel.
+- **Erros do Ler vários itens** (USE61F762): categoria que não existe, campo de filtro inválido e limite acima de
+  1.000 barram a gravação do nó.
+
+### Desvios do develop
+
+- **"JSON BRUTO: ENTRADA"** troca o travessão do develop por dois-pontos (regra 33).
+- **Detalhes e Comentários** da execução mostram o canvas: o protótipo não copiou essas abas.
+- **Status do nó:** o back-end não tem status de alerta (pending, working, completed, deleted, error e canceled); o
+  log já tem o nível `warn`. O alerta é status novo ou marca no nó concluído: decisão do dev.
+
+### Correção de passagem
+
+- A execução anterior dos lembretes caía 1 dia antes; o fluxo é semanal, e ela passou para 7 dias antes.
+
 ## Ver
 
 - `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;
+- a aba Execuções do editor abre a lista; a linha abre a execução (tela 8);
 - o andaime "Abrir um nó..." abre cada uma das telas 2 a 6; clicar num card com o selo Novo também abre;
 - a tela 7 fica no painel do fluxo, à esquerda, com a versão Proposta.
 - Capturas em `evidencias/`:
@@ -277,4 +321,8 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
   - `proposta-06` e `proposta-07`: ENTRADA com Agora, Hoje e funções;
   - `proposta-08` e `proposta-08b`: Operações de tarefas, Excluir e Atualizar;
   - `proposta-09`: Atualizar com anexo, Esvaziar o campo, Na lista do item e acesso;
-  - `proposta-10` e `proposta-11`: execução por item e a paleta com os 2 nós novos.
+  - `proposta-10` e `proposta-11`: execução por item e a paleta com os 2 nós novos;
+  - `dev-07` e `dev-08`: a execução no develop hoje (painel do nó e Logs);
+  - `proposta-12` e `proposta-13`: a execução com alerta, no painel do nó e nos Logs;
+  - `proposta-14`: a confirmação de Esvaziar o campo e a ajuda da lista;
+  - `proposta-15`: Ler vários itens com Campos que voltam, no tema escuro.
