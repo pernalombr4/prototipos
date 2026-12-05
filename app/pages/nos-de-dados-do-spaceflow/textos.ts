@@ -91,10 +91,6 @@ const pt = {
     proximoItem: 'Próximo item',
     http: 'HTTP',
   },
-  comparar: {
-    hoje: 'Como é hoje', proposta: 'Proposta',
-    resumo: (nos: number, http: number) => `${nos} nós, ${http} HTTP`,
-  },
   fluxos: {
     lembretes: {
       hoje: {
@@ -174,7 +170,7 @@ const pt = {
     areas: { financeiro: 'Financeiro', compras: 'Compras', pessoas: 'Pessoas', juridico: 'Jurídico' } as Record<string, string>,
   },
   buscar: {
-    secoes: { condicoes: 'Condições', ordem: 'Ordem e quantidade', vazio: 'Valor vazio', teste: 'Testar a busca' },
+    secoes: { condicoes: 'Condições', ordem: 'Ordem e quantidade', vazio: 'Valor vazio' },
     atender: 'Trazer os itens que atendem a',
     modos: { todas: 'todos os grupos (E)', qualquer: 'qualquer grupo (OU)' },
     grupo: (n: number) => `Grupo ${n}`,
@@ -199,11 +195,6 @@ const pt = {
       ignorar: { label: 'Buscar sem essa condição', ajuda: 'A busca roda só com as outras condições e traz mais itens.' },
       erro: { label: 'Parar o fluxo com erro', ajuda: 'A execução para, e o log mostra a condição vazia.' },
     } as Record<'naoEncontrou' | 'ignorar' | 'erro', Rotulo>,
-    testar: 'Testar a busca',
-    resultado: (n: number, total: number) => n === total ? `${n} itens encontrados` : `${total} itens encontrados, ${n} dentro do limite`,
-    hojeE: (data: string) => `Hoje é ${data} no fuso do fluxo.`,
-    nenhum: 'Nenhum item atende às condições. O fluxo segue por Não encontrou.',
-    mais: (n: number) => `e mais ${n}`,
     saidas: 'O nó segue por Encontrou quando a busca traz 1 item ou mais, e por Não encontrou quando não traz nenhum.',
     variaveis: { itens: 'Itens', quantidade: 'Quantidade', primeiro: 'Primeiro item' },
     ajudas: {
@@ -214,7 +205,6 @@ const pt = {
   iterador: {
     secoes: { lista: 'Lista', voltas: 'Voltas', erro: 'Erro em um item' },
     lista: 'Lista de itens', listaAjuda: 'A lista que o nó percorre, vinda de um nó anterior.',
-    naUltimaBusca: (n: number) => `${n} itens no teste da busca`,
     ritmo: 'Como percorrer',
     ritmos: {
       umPorVez: { label: 'Um por vez, na ordem da lista', ajuda: 'O próximo item começa quando o anterior chega ao fim da volta.' },
@@ -223,7 +213,6 @@ const pt = {
     aoMesmoTempo: 'Itens ao mesmo tempo',
     limiteDeVoltas: 'Limite de voltas',
     limiteAjuda: 'Passou do limite, o nó segue por Terminou, e os itens que faltaram vão para a variável Itens que ficaram de fora.',
-    conta: (nosPorVolta: number, voltas: string, total: string, limite: string) => `Cada volta roda ${nosPorVolta} nós. ${voltas} voltas usam ${total} de ${limite} nós por execução.`,
     estouro: (limite: string) => `Passa de ${limite} nós por execução, e a execução para no meio. Diminua o limite de voltas.`,
     seErro: 'Se um item der erro',
     seErros: {
@@ -391,10 +380,6 @@ const en: Textos = {
     proximoItem: 'Next item',
     http: 'HTTP',
   },
-  comparar: {
-    hoje: 'As it is today', proposta: 'Proposal',
-    resumo: (nos: number, http: number) => `${nos} nodes, ${http} HTTP`,
-  },
   fluxos: {
     lembretes: {
       hoje: {
@@ -474,7 +459,7 @@ const en: Textos = {
     areas: { financeiro: 'Finance', compras: 'Purchasing', pessoas: 'People', juridico: 'Legal' },
   },
   buscar: {
-    secoes: { condicoes: 'Conditions', ordem: 'Order and amount', vazio: 'Empty value', teste: 'Test the search' },
+    secoes: { condicoes: 'Conditions', ordem: 'Order and amount', vazio: 'Empty value' },
     atender: 'Bring the items that meet',
     modos: { todas: 'all groups (AND)', qualquer: 'any group (OR)' },
     grupo: (n: number) => `Group ${n}`,
@@ -499,11 +484,6 @@ const en: Textos = {
       ignorar: { label: 'Search without that condition', ajuda: 'The search runs with the other conditions only and brings more items.' },
       erro: { label: 'Stop the flow with an error', ajuda: 'The execution stops, and the log shows the empty condition.' },
     },
-    testar: 'Test the search',
-    resultado: (n: number, total: number) => n === total ? `${n} items found` : `${total} items found, ${n} within the limit`,
-    hojeE: (data: string) => `Today is ${data} in the flow time zone.`,
-    nenhum: 'No item meets the conditions. The flow goes through Not found.',
-    mais: (n: number) => `and ${n} more`,
     saidas: 'The node goes through Found when the search brings 1 item or more, and through Not found when it brings none.',
     variaveis: { itens: 'Items', quantidade: 'Count', primeiro: 'First item' },
     ajudas: {
@@ -514,7 +494,6 @@ const en: Textos = {
   iterador: {
     secoes: { lista: 'List', voltas: 'Rounds', erro: 'Error on an item' },
     lista: 'Item list', listaAjuda: 'The list the node goes through, from a previous node.',
-    naUltimaBusca: (n: number) => `${n} items in the search test`,
     ritmo: 'How to go through',
     ritmos: {
       umPorVez: { label: 'One at a time, in list order', ajuda: 'The next item starts when the previous one reaches the end of the round.' },
@@ -523,7 +502,6 @@ const en: Textos = {
     aoMesmoTempo: 'Items at the same time',
     limiteDeVoltas: 'Round limit',
     limiteAjuda: 'Past the limit, the node goes through Done, and the remaining items go to the Items left out variable.',
-    conta: (nosPorVolta: number, voltas: string, total: string, limite: string) => `Each round runs ${nosPorVolta} nodes. ${voltas} rounds use ${total} of ${limite} nodes per execution.`,
     estouro: (limite: string) => `Goes past ${limite} nodes per execution, and the execution stops midway. Lower the round limit.`,
     seErro: 'If an item fails',
     seErros: {
@@ -689,10 +667,6 @@ const es: Textos = {
     proximoItem: 'Siguiente ítem',
     http: 'HTTP',
   },
-  comparar: {
-    hoje: 'Como es hoy', proposta: 'Propuesta',
-    resumo: (nos: number, http: number) => `${nos} nodos, ${http} HTTP`,
-  },
   fluxos: {
     lembretes: {
       hoje: {
@@ -772,7 +746,7 @@ const es: Textos = {
     areas: { financeiro: 'Finanzas', compras: 'Compras', pessoas: 'Personas', juridico: 'Jurídico' },
   },
   buscar: {
-    secoes: { condicoes: 'Condiciones', ordem: 'Orden y cantidad', vazio: 'Valor vacío', teste: 'Probar la búsqueda' },
+    secoes: { condicoes: 'Condiciones', ordem: 'Orden y cantidad', vazio: 'Valor vacío' },
     atender: 'Traer los ítems que cumplen',
     modos: { todas: 'todos los grupos (Y)', qualquer: 'cualquier grupo (O)' },
     grupo: (n: number) => `Grupo ${n}`,
@@ -797,11 +771,6 @@ const es: Textos = {
       ignorar: { label: 'Buscar sin esa condición', ajuda: 'La búsqueda corre solo con las otras condiciones y trae más ítems.' },
       erro: { label: 'Detener el flujo con error', ajuda: 'La ejecución se detiene, y el log muestra la condición vacía.' },
     },
-    testar: 'Probar la búsqueda',
-    resultado: (n: number, total: number) => n === total ? `${n} ítems encontrados` : `${total} ítems encontrados, ${n} dentro del límite`,
-    hojeE: (data: string) => `Hoy es ${data} en la zona horaria del flujo.`,
-    nenhum: 'Ningún ítem cumple las condiciones. El flujo sigue por No encontró.',
-    mais: (n: number) => `y ${n} más`,
     saidas: 'El nodo sigue por Encontró cuando la búsqueda trae 1 ítem o más, y por No encontró cuando no trae ninguno.',
     variaveis: { itens: 'Ítems', quantidade: 'Cantidad', primeiro: 'Primer ítem' },
     ajudas: {
@@ -812,7 +781,6 @@ const es: Textos = {
   iterador: {
     secoes: { lista: 'Lista', voltas: 'Vueltas', erro: 'Error en un ítem' },
     lista: 'Lista de ítems', listaAjuda: 'La lista que el nodo recorre, desde un nodo anterior.',
-    naUltimaBusca: (n: number) => `${n} ítems en la prueba de la búsqueda`,
     ritmo: 'Cómo recorrer',
     ritmos: {
       umPorVez: { label: 'Uno a la vez, en el orden de la lista', ajuda: 'El siguiente ítem empieza cuando el anterior llega al fin de la vuelta.' },
@@ -821,7 +789,6 @@ const es: Textos = {
     aoMesmoTempo: 'Ítems al mismo tiempo',
     limiteDeVoltas: 'Límite de vueltas',
     limiteAjuda: 'Pasado el límite, el nodo sigue por Terminó, y los ítems que faltaron van a la variable Ítems que quedaron fuera.',
-    conta: (nosPorVolta: number, voltas: string, total: string, limite: string) => `Cada vuelta corre ${nosPorVolta} nodos. ${voltas} vueltas usan ${total} de ${limite} nodos por ejecución.`,
     estouro: (limite: string) => `Pasa de ${limite} nodos por ejecución, y la ejecución se detiene a la mitad. Baja el límite de vueltas.`,
     seErro: 'Si un ítem da error',
     seErros: {

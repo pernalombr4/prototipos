@@ -120,15 +120,37 @@ Revisão com as skills design-critique, accessibility-review e ux-copy, sobre as
 
 Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tela real.
 
+## Rodada 2 · 2026-12-05 · retorno da redatora
+
+- **Pedido (literal):** "o jeito que voce fez nao ta dando pra enxergar nada sem muito zoom. tire a chave "hoje e
+  proposta"", "exclua o que voce botou de TESTAR nos nós. nao podem ter isso hoje." e "no print 2 tem a informaçao do
+  iterator, nao precisa colocar essa info rosa.".
+
+### O que mudou
+
+1. **Sem o modo "Hoje e proposta".** O andaime alterna só entre "Como é hoje" e "Proposta", e a página abre na
+   Proposta. Cada fluxo ocupa a área de montagem inteira, com zoom inicial maior: 0,8 em "Como é hoje" e 0,68 na
+   Proposta, os cards legíveis sem aproximar.
+2. **Ler vários itens sem Testar.** Saem o botão "Testar a busca", o resultado e a lista dos itens achados. O texto das
+   saídas Encontrou e Não encontrou fica como nota no fim do modal, como no Iterador.
+3. **Iterador sem o quadro rosa.** Saem a barra e a conta dos nós por volta, e a linha "11 itens no teste da busca"
+   embaixo da Lista de itens. Quando o limite de voltas passa de 2.000 nós por execução, o aviso aparece como erro do
+   próprio campo.
+
+### Fica para decidir
+
+- A prévia de Tarefas do item e a prévia de antes e depois do Acesso ao item também calculam sobre um item de exemplo.
+  Ficaram, porque o pedido falou do Testar; se valem a mesma regra, saem na próxima rodada.
+
 ### Ver
 
-- `/nos-de-dados-do-spaceflow`, começa em "Hoje e proposta" do fluxo de lembretes;
+- `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;
 - o andaime "Abrir um nó..." abre cada uma das telas 2 a 6; clicar num card com o selo Novo também abre;
 - a tela 7 fica no painel do fluxo, à esquerda, com a versão Proposta.
 - Capturas em `evidencias/`:
   - `dev-01` a `dev-05`: o develop hoje (paleta, ações do CRUD, Ler um item, Atualizar);
-  - `proposta-01` e `proposta-02`: os 2 fluxos e a proposta sozinha;
-  - `proposta-03` e `proposta-04`: Ler vários itens, condições e teste;
+  - `proposta-01` e `proposta-02`: o fluxo de lembretes como é hoje e com a proposta;
+  - `proposta-03` e `proposta-04`: Ler vários itens, condições, ordem e valor vazio;
   - `proposta-05`: Iterador;
   - `proposta-06` e `proposta-07`: ENTRADA com Agora, Hoje e funções;
   - `proposta-08`: Tarefas do item;

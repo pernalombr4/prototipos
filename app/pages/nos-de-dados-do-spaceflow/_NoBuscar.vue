@@ -7,12 +7,11 @@
  *  - condições em grupos, com "todas" (E) ou "qualquer uma" (OU) e data relativa a hoje;
  *  - ordenação e limite;
  *  - o que fazer quando o valor de uma condição vem vazio;
- *  - o teste da busca, que roda sobre o dado do protótipo, em memória;
  *  - as saídas Encontrou e Não encontrou e as variáveis Itens, Quantidade e Primeiro item.
  */
 import type { Condicao, ConfiguracaoDaBusca, GrupoDeCondicoes, Operador } from './mocks'
 import type { Textos } from './textos'
-import { buscar, dataRelativa, HOJE } from './mocks'
+import { dataRelativa } from './mocks'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 
@@ -77,24 +76,6 @@ const modosDoGrupo = computed(() => [{ value: 'todas', label: b.value.doGrupo.to
 const ordens = computed(() => (['prazo', 'ultimo_lembrete', 'titulo'] as const).map(c => ({ value: c, label: props.t.crud.campos[c]! })))
 const direcoes = computed(() => [{ value: 'asc', label: b.value.crescente }, { value: 'desc', label: b.value.decrescente }])
 const seVazio = computed(() => (['naoEncontrou', 'ignorar', 'erro'] as const).map(k => ({ value: k, label: b.value.seVazioOpcoes[k].label, ajuda: b.value.seVazioOpcoes[k].ajuda })))
-
-/* ---------- Teste da busca ---------- */
-const testado = ref(false)
-const testando = ref(false)
-function testar() {
-  testando.value = true
-  setTimeout(() => {
-    testando.value = false
-    testado.value = true
-  }, 550)
-}
-const resultado = computed(() => buscar(config.value))
-
-function paraData(s: string | null) {
-  if (!s) return '-'
-  const [a, m, d] = s.split('-').map(Number)
-  return fmt.value.format(new Date(a!, m! - 1, d!))
-}
 </script>
 
 <template>
@@ -208,37 +189,9 @@ function paraData(s: string | null) {
     <UFormField :label="b.seVazio" :help="b.seVazioAjuda">
       <SelecaoComAjuda v-model="config.seVazio" :items="seVazio" :rotulo-da-ajuda="t.modal.sobreAOpcao" />
     </UFormField>
-  </section>
-
-  <USeparator />
-
-  <!-- Testar a busca (PROPOSTA) -->
-  <section class="space-y-3">
-    <div class="flex items-center gap-2">
-      <h3 class="flex-1 text-xs font-semibold uppercase tracking-wider text-muted">{{ b.secoes.teste }}</h3>
-      <UButton :label="b.testar" icon="i-lucide-play" size="sm" color="neutral" variant="outline" :loading="testando" @click="testar" />
-    </div>
-    <p class="text-xs text-muted">{{ b.saidas }}</p>
-    <div role="status">
-    <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 translate-y-1">
-      <div v-if="testado" class="space-y-2 rounded-lg border border-default p-3">
-        <p class="text-xs text-muted">{{ b.hojeE(fmt.format(HOJE)) }}</p>
-        <div class="flex flex-wrap items-center gap-2">
-          <UBadge :color="resultado.total ? 'success' : 'error'" variant="subtle" icon="i-lucide-git-fork">
-            {{ resultado.total ? t.nos.saidas.encontrou : t.nos.saidas.naoEncontrou }}
-          </UBadge>
-          <span class="text-sm font-medium text-highlighted">{{ resultado.total ? b.resultado(resultado.itens.length, resultado.total) : b.nenhum }}</span>
-        </div>
-        <ul v-if="resultado.itens.length" class="divide-y divide-(--ui-border) text-sm">
-          <li v-for="(p, i) in resultado.itens.slice(0, 6)" :key="p.id" class="flex items-center gap-3 py-1.5" :style="{ animation: `entrada .3s ease-out ${i * 40}ms backwards` }">
-            <span class="w-20 shrink-0 font-mono text-xs text-muted">{{ p.reference }}</span>
-            <span class="min-w-0 flex-1 truncate text-default">{{ p.data.titulo }}</span>
-            <span class="shrink-0 text-xs text-muted">{{ t.crud.campos.prazo }} {{ paraData(p.data.prazo) }}</span>
-          </li>
-        </ul>
-        <p v-if="resultado.itens.length > 6" class="text-xs text-muted">{{ b.mais(resultado.itens.length - 6) }}</p>
-      </div>
-    </Transition>
+    <div class="flex items-start gap-2 rounded-lg bg-elevated/40 p-3 text-xs text-muted">
+      <UIcon name="i-lucide-git-fork" class="mt-0.5 size-4 shrink-0 text-primary" />
+      <p>{{ b.saidas }}</p>
     </div>
   </section>
 </template>

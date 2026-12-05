@@ -7,7 +7,7 @@
  * (PESQUISA.md) mostrou como o n8n e os outros construtores fazem isso sem HTTP.
  *
  * As 7 telas validadas, todas no editor do fluxo (Configurações › Estrutura › Spaceflow › fluxo):
- *  1. a área de montagem como é hoje e com a proposta, uma sobre a outra;
+ *  1. a área de montagem como é hoje ou com a proposta (o andaime alterna);
  *  2. Operações CRUD › Ler vários itens;
  *  3. Iterador;
  *  4. a aba ENTRADA de qualquer nó, com Agora, Hoje e as funções;
@@ -44,9 +44,9 @@ const t = useTextos(textos)
 /* ------------------------------------------------------------------ *
  * ANDAIME: fluxo, versão e nó aberto. Não é proposta.                 *
  * ------------------------------------------------------------------ */
-type Versao = 'hoje' | 'proposta' | 'lado'
+type Versao = 'hoje' | 'proposta'
 const fluxo = ref<ChaveDoFluxo>('lembretes')
-const versao = ref<Versao>('lado')
+const versao = ref<Versao>('proposta')
 const destacarHttp = ref(true)
 const paleta = ref(false)
 
@@ -126,7 +126,7 @@ function abrirPeloAndaime(v: string) {
 function reiniciar() {
   aberto.value = false
   fluxo.value = 'lembretes'
-  versao.value = 'lado'
+  versao.value = 'proposta'
   destacarHttp.value = true
   paleta.value = false
   fuso.value = FUSO
@@ -181,7 +181,7 @@ function reiniciar() {
       :painel-inicial="painelInicial"
     >
       <NoBuscar v-if="painel === 'buscar'" v-model:config="busca" :t="t" />
-      <NoIterador v-else-if="painel === 'iterador'" v-model:config="iterador" :t="t" :quantidade="resultado.total" />
+      <NoIterador v-else-if="painel === 'iterador'" v-model:config="iterador" :t="t" />
       <NoTarefas v-else-if="painel === 'tarefas'" v-model:config="tarefas" :t="t" />
       <NoAtualizar v-else-if="painel === 'atualizar'" v-model:config="atualizar" :t="t" />
       <NoAtualizar v-else-if="painel === 'atualizarLembrete'" v-model:config="atualizarLembrete" :t="t" />
@@ -203,7 +203,7 @@ function reiniciar() {
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
         <UButton
-          v-for="o in ([{ v: 'hoje', r: 'Como é hoje' }, { v: 'proposta', r: 'Proposta' }, { v: 'lado', r: 'Hoje e proposta' }] as const)"
+          v-for="o in ([{ v: 'hoje', r: 'Como é hoje' }, { v: 'proposta', r: 'Proposta' }] as const)"
           :key="o.v"
           :label="o.r"
           size="xs"

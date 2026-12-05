@@ -11,7 +11,7 @@
  */
 import type { ChaveDoFluxo, Painel } from './mocks'
 import type { Textos } from './textos'
-import { contagem, desenhos } from './mocks'
+import { desenhos } from './mocks'
 import AreaDeMontagem from './_AreaDeMontagem.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
@@ -19,7 +19,7 @@ import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 const props = defineProps<{
   t: Textos
   fluxo: ChaveDoFluxo
-  versao: 'hoje' | 'proposta' | 'lado'
+  versao: 'hoje' | 'proposta'
   destacarHttp: boolean
 }>()
 const emit = defineEmits<{ abrir: [painel: Painel] }>()
@@ -197,24 +197,22 @@ function visiveis(chave: string) {
 
       <div class="relative flex min-h-0 flex-1">
         <Transition mode="out-in" enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-          <div :key="`${fluxo}-${versao}`" class="flex min-h-0 min-w-0 flex-1" :class="versao === 'lado' ? 'flex-col divide-y divide-(--ui-border)' : ''">
+          <div :key="`${fluxo}-${versao}`" class="flex min-h-0 min-w-0 flex-1">
             <AreaDeMontagem
-              v-if="versao !== 'proposta'"
+              v-if="versao === 'hoje'"
               :t="t"
               :desenho="desenho.hoje"
               :nomes="nomes.hoje"
-              :zoom-inicial="versao === 'lado' ? 0.34 : 0.55"
+              :zoom-inicial="0.8"
               :destacar-http="destacarHttp"
-              :faixa="versao === 'lado' ? { titulo: t.comparar.hoje, resumo: t.comparar.resumo(contagem(desenho.hoje).nos, contagem(desenho.hoje).http), proposta: false } : undefined"
             />
             <AreaDeMontagem
-              v-if="versao !== 'hoje'"
+              v-else
               :t="t"
               :desenho="desenho.proposta"
               :nomes="nomes.proposta"
-              :zoom-inicial="versao === 'lado' ? 0.34 : 0.62"
+              :zoom-inicial="0.68"
               :destacar-http="destacarHttp"
-              :faixa="versao === 'lado' ? { titulo: t.comparar.proposta, resumo: t.comparar.resumo(contagem(desenho.proposta).nos, contagem(desenho.proposta).http), proposta: true } : undefined"
               @abrir="p => emit('abrir', p)"
             />
           </div>

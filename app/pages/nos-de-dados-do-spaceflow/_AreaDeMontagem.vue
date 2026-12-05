@@ -5,8 +5,7 @@
  *
  * O que NÃO é do produto, e só existe para a avaliação:
  *  - o selo HTTP e a borda de aviso nos nós HTTP (chave "Destacar nós HTTP" do andaime);
- *  - o selo Novo e a borda nos nós e recursos novos da proposta;
- *  - a faixa de cima no modo "Hoje e proposta", com a contagem de nós.
+ *  - o selo Novo e a borda nos nós e recursos novos da proposta.
  *
  * Os nós com painel (Buscar, Iterador, Tarefas do item, Atualizar) abrem ao clicar.
  */
@@ -19,8 +18,6 @@ const props = defineProps<{
   nomes: Record<string, { t: string, d: string }>
   zoomInicial: number
   destacarHttp: boolean
-  /** Faixa de cima no modo "Hoje e proposta". */
-  faixa?: { titulo: string, resumo: string, proposta: boolean }
 }>()
 const emit = defineEmits<{ abrir: [painel: Painel] }>()
 
@@ -101,12 +98,6 @@ function bolinhaDaSaida(no: NoDoFluxo, i: number) {
 
 <template>
   <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
-    <!-- Faixa do modo "Hoje e proposta" (andaime de avaliação) -->
-    <div v-if="faixa" class="flex shrink-0 items-center gap-2 border-b border-default px-4 py-2" :class="faixa.proposta ? 'bg-primary/5' : 'bg-elevated/50'">
-      <span class="text-sm font-semibold" :class="faixa.proposta ? 'text-primary' : 'text-highlighted'">{{ faixa.titulo }}</span>
-      <UBadge :color="faixa.proposta ? 'primary' : 'neutral'" variant="subtle" size="sm">{{ faixa.resumo }}</UBadge>
-    </div>
-
     <div class="relative min-h-0 flex-1">
     <div class="absolute inset-0 overflow-auto bg-default bg-[linear-gradient(to_right,var(--ui-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--ui-border)_1px,transparent_1px)] bg-size-[40px_40px]">
       <div :style="{ width: `${tamanho.w * zoom}px`, height: `${tamanho.h * zoom}px` }">

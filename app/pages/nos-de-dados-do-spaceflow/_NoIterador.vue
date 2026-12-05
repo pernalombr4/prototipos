@@ -2,8 +2,8 @@
 /**
  * Tela 3. Lógica e Controle › Iterador, hoje "Em Breve" na paleta do develop (print dev-01).
  *
- * PROPOSTA inteira: lista de entrada, um por vez ou vários ao mesmo tempo, limite de voltas com a conta dos nós
- * contra o limite de 2.000 nós por execução (lido no código), o que fazer quando um item dá erro e as saídas
+ * PROPOSTA inteira: lista de entrada, um por vez ou vários ao mesmo tempo, limite de voltas (com erro no campo
+ * quando as voltas passam de 2.000 nós por execução, lido no código), o que fazer quando um item dá erro e as saídas
  * Cada item e Terminou. O nome e a descrição do nó na paleta ficam como o develop já mostra.
  */
 import type { ConfiguracaoDoIterador } from './mocks'
@@ -12,7 +12,7 @@ import { LIMITE_DE_NOS, NOS_POR_VOLTA } from './mocks'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 
-const props = defineProps<{ t: Textos, quantidade: number }>()
+const props = defineProps<{ t: Textos }>()
 const config = defineModel<ConfiguracaoDoIterador>('config', { required: true })
 
 const it = computed(() => props.t.iterador)
@@ -24,7 +24,6 @@ const erros = computed(() => (['seguir', 'terminar', 'parar'] as const).map(k =>
 /** Nós da execução no pior caso: cada volta roda os nós ligados a Cada item. */
 const nosUsados = computed(() => config.value.limiteDeVoltas * NOS_POR_VOLTA)
 const estoura = computed(() => nosUsados.value > LIMITE_DE_NOS)
-const proporcao = computed(() => Math.min(100, Math.round(nosUsados.value / LIMITE_DE_NOS * 100)))
 </script>
 
 <template>
@@ -39,7 +38,7 @@ const proporcao = computed(() => Math.min(100, Math.round(nosUsados.value / LIMI
 
   <section class="space-y-4">
     <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ it.secoes.lista }}</h3>
-    <UFormField :label="it.lista" :help="it.naUltimaBusca(quantidade)">
+    <UFormField :label="it.lista">
       <template #hint><AjudaDoCampo :texto="it.listaAjuda" /></template>
       <UInput v-model="config.lista" icon="i-lucide-braces" class="w-full font-mono" :ui="{ base: 'text-xs' }">
         <template #trailing>
@@ -61,15 +60,10 @@ const proporcao = computed(() => Math.min(100, Math.round(nosUsados.value / LIMI
 
   <section class="space-y-4">
     <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ it.secoes.voltas }}</h3>
-    <UFormField :label="it.limiteDeVoltas" :help="it.limiteAjuda">
-      <UInputNumber v-model="config.limiteDeVoltas" :min="1" :max="2000" :step="50" :step-snapping="false" :locale="t.locale" class="w-40" :color="estoura ? 'error' : undefined" :highlight="estoura" />
+    <!-- Passou do limite de nós por execução: só o erro do campo, sem quadro à parte -->
+    <UFormField :label="it.limiteDeVoltas" :help="it.limiteAjuda" :error="estoura ? it.estouro(num.format(LIMITE_DE_NOS)) : undefined">
+      <UInputNumber v-model="config.limiteDeVoltas" :min="1" :max="2000" :step="50" :step-snapping="false" :locale="t.locale" class="w-40" />
     </UFormField>
-    <div class="space-y-1.5 rounded-lg border p-3 transition-colors" :class="estoura ? 'border-error/40 bg-error/5' : 'border-default bg-elevated/30'">
-      <UProgress :model-value="proporcao" :color="estoura ? 'error' : proporcao > 75 ? 'warning' : 'primary'" size="sm" />
-      <p role="status" class="text-xs" :class="estoura ? 'text-error' : 'text-muted'">
-        {{ estoura ? it.estouro(num.format(LIMITE_DE_NOS)) : it.conta(NOS_POR_VOLTA, num.format(config.limiteDeVoltas), num.format(nosUsados), num.format(LIMITE_DE_NOS)) }}
-      </p>
-    </div>
   </section>
 
   <USeparator />
