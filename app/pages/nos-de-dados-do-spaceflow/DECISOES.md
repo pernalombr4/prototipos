@@ -142,6 +142,17 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
 - A prévia de Tarefas do item e a prévia de antes e depois do Acesso ao item também calculam sobre um item de exemplo.
   Ficaram, porque o pedido falou do Testar; se valem a mesma regra, saem na próxima rodada.
 
+## Rodada 3 · 2026-12-05 · título do modal
+
+- **Pedido (literal):** "os nomes dos nós na hora de abrir voce nao deve ter colocado um título deles. deve ser o
+  nome do nó mesmo, pra facilitar a leitura e compreensao de que tipo de nó é. exemplo: o titulo do nó iterador deve
+  ser ITERADOR mesmo. ler varios itens o nome deve ser (crud - ler vários) ou algo assim, que indique que é o nó de
+  crud".
+- **O que mudou:** o título do modal é o tipo do nó, com o nome da paleta, e não o nome dado a ele no fluxo:
+  - "Iterador" e "Tarefas do item";
+  - no CRUD, o tipo e a ação: "Operações CRUD › Ler vários itens" e "Operações CRUD › Atualizar".
+- O nome dado ao nó ("Para cada pendência", "Buscar pendências") continua no campo Nome do Nó e no card do canvas.
+
 ### Ver
 
 - `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;

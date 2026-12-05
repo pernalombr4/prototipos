@@ -82,11 +82,14 @@ function abrir(p: Painel, lado: 'nenhum' | 'entrada' | 'saida' = 'nenhum') {
   })
 }
 
+/* O título do modal é o tipo do nó (como na paleta), não o nome dado a ele: diz de cara que nó é.
+ * No CRUD, o tipo leva a ação: "Operações CRUD › Ler vários itens". */
 const molduras = computed(() => {
   const s = t.value.nos.saidas
+  const crud = (acao: 'lerVarios' | 'atualizar') => `${t.value.paleta.nos.crud!.t} › ${t.value.crud.acoes[acao]}`
   return {
     buscar: {
-      titulo: busca.value.label || t.value.paleta.nos.crud!.t, icone: 'i-lucide-database', fluxo: 'lembretes' as const,
+      titulo: crud('lerVarios'), icone: 'i-lucide-database', fluxo: 'lembretes' as const,
       saidas: [{ nome: s.encontrou, cor: 'success' as const }, { nome: s.naoEncontrou, cor: 'error' as const }],
       variaveis: [
         { nome: t.value.buscar.variaveis.itens, icone: 'i-lucide-list' },
@@ -95,17 +98,17 @@ const molduras = computed(() => {
       ],
     },
     iterador: {
-      titulo: iterador.value.label || t.value.paleta.nos.iterador!.t, icone: 'i-lucide-list', fluxo: 'lembretes' as const,
+      titulo: t.value.paleta.nos.iterador!.t, icone: 'i-lucide-list', fluxo: 'lembretes' as const,
       saidas: [{ nome: s.cadaItem, cor: 'success' as const }, { nome: s.terminou, cor: 'info' as const }],
       variaveis: (['item', 'posicao', 'total', 'comErro', 'deFora'] as const).map(k => ({ nome: t.value.iterador.variaveis[k], icone: k === 'item' ? 'i-lucide-file' : k === 'posicao' || k === 'total' ? 'i-lucide-hash' : 'i-lucide-list' })),
     },
     tarefas: {
-      titulo: tarefas.value.label || t.value.paleta.nos.tarefasDoItem!.t, icone: 'i-lucide-list-checks', fluxo: 'encerramento' as const,
+      titulo: t.value.paleta.nos.tarefasDoItem!.t, icone: 'i-lucide-list-checks', fluxo: 'encerramento' as const,
       saidas: [],
       variaveis: [{ nome: t.value.tarefas.variaveis.tarefas, icone: 'i-lucide-list' }, { nome: t.value.tarefas.variaveis.quantidade, icone: 'i-lucide-hash' }],
     },
-    atualizar: { titulo: atualizar.value.label || t.value.paleta.nos.crud!.t, icone: 'i-lucide-database', fluxo: 'encerramento' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
-    atualizarLembrete: { titulo: atualizarLembrete.value.label || t.value.paleta.nos.crud!.t, icone: 'i-lucide-database', fluxo: 'lembretes' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
+    atualizar: { titulo: crud('atualizar'), icone: 'i-lucide-database', fluxo: 'encerramento' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
+    atualizarLembrete: { titulo: crud('atualizar'), icone: 'i-lucide-database', fluxo: 'lembretes' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
   } satisfies Record<Painel, unknown>
 })
 const moldura = computed(() => painel.value ? molduras.value[painel.value] : null)
