@@ -290,6 +290,11 @@ export interface Textos {
 
   /* ------------------------------- o andaime ----------------------------- */
   andaimeTitulo: string
+  abrirCampo: string
+  reiniciar: string
+  reiniciado: string
+  porTras: string
+  foraDaProposta: string
   estado: string
   estados: Record<string, string>
   verFicha: string
@@ -612,7 +617,7 @@ const ptBR: Textos = {
   configuracoesOnde: 'no painel de criar campo',
   semConfiguracaoPropria: 'Este tipo não tem configuração própria. Só a base que todos têm: nome, referência, rótulo, formulário, largura, esquema de cores, seção, ordenação, ícone e validações.',
 
-  faceta: 'Faceta',
+  faceta: 'Formato',
   facetas: {
     tabela: 'Tabela',
     formulario: 'Formulário',
@@ -630,6 +635,11 @@ const ptBR: Textos = {
   confirmar: 'Confirmar',
   descartar: 'Descartar',
   andaimeTitulo: 'Andaime do protótipo, não é produto',
+  abrirCampo: 'Abrir um campo...',
+  reiniciar: 'Reiniciar',
+  reiniciado: 'Protótipo reiniciado',
+  porTras: 'Por trás',
+  foraDaProposta: 'Não são proposta deste card: o quadro de edição na célula, a criação pela grade, a seleção em massa e a bandeja de copiar.',
   estado: 'Estado',
   estados: {
     cheio: 'Cheio',
@@ -1211,7 +1221,7 @@ const en: Textos = {
   configuracoesOnde: 'in the field creation panel',
   semConfiguracaoPropria: 'This type has no settings of its own. Only the base every field has: name, reference, label, form, width, color scheme, section, order, icon and validations.',
 
-  faceta: 'Facet',
+  faceta: 'Format',
   facetas: {
     tabela: 'Table',
     formulario: 'Form',
@@ -1229,6 +1239,11 @@ const en: Textos = {
   confirmar: 'Confirm',
   descartar: 'Discard',
   andaimeTitulo: 'Prototype scaffolding, not product',
+  abrirCampo: 'Open a field...',
+  reiniciar: 'Reset',
+  reiniciado: 'Prototype reset',
+  porTras: 'Behind it',
+  foraDaProposta: 'Not proposed in this card: the cell editor, creating from the grid, bulk selection and the copy tray.',
   estado: 'State',
   estados: {
     cheio: 'Full',
@@ -1810,7 +1825,7 @@ const es: Textos = {
   configuracoesOnde: 'en el panel de crear campo',
   semConfiguracaoPropria: 'Este tipo no tiene configuración propia. Solo la base que todos tienen: nombre, referencia, etiqueta, formulario, ancho, esquema de colores, sección, orden, icono y validaciones.',
 
-  faceta: 'Faceta',
+  faceta: 'Formato',
   facetas: {
     tabela: 'Tabla',
     formulario: 'Formulario',
@@ -1828,6 +1843,11 @@ const es: Textos = {
   confirmar: 'Confirmar',
   descartar: 'Descartar',
   andaimeTitulo: 'Andamio del prototipo, no es producto',
+  abrirCampo: 'Abrir un campo...',
+  reiniciar: 'Reiniciar',
+  reiniciado: 'Prototipo reiniciado',
+  porTras: 'Por detrás',
+  foraDaProposta: 'No son propuesta de esta tarjeta: el editor en la celda, la creación desde la grilla, la selección múltiple y la bandeja de copiar.',
   estado: 'Estado',
   estados: {
     cheio: 'Lleno',

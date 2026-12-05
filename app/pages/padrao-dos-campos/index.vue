@@ -182,6 +182,72 @@ function devolverLargurasOriginais() {
   largurasDasColunas.value = {}
 }
 
+/* ------------------------------------------------------------------ *
+ * ANDAIME: ir direto a um tipo de campo.                              *
+ *                                                                     *
+ * São 34 colunas. Achar a de Matriz de dados arrastando a barra        *
+ * horizontal é o que mais custa a quem abre esta tela vindo de uma     *
+ * tarefa do card. O seletor acende o campo escolhido, com o mesmo      *
+ * realce que a ficha usa, e traz para o meio da tela a coluna dele no  *
+ * formato tabela, ou o rótulo do campo no formulário e no cru.         *
+ *                                                                     *
+ * A busca é pelo texto do rótulo porque a tabela é o `EnTable` do SDK: *
+ * ele monta as células por conta e não deixa marcar a coluna.          *
+ * ------------------------------------------------------------------ */
+const opcoesDeCampo = computed(() =>
+  campos.map(c => ({ label: t.value.campos[c.tipo].rotulo, value: c.tipo })),
+)
+
+async function abrirCampo(tipo: string) {
+  const campo = campoPorTipo[tipo as TipoDeCampo]
+  if (!campo) return
+  tipoNaFicha.value = campo.tipo
+  itemDaFicha.value = itens.value[0] ?? null
+  await nextTick()
+  const rotulo = t.value.campos[campo.tipo].rotulo
+  const alvo = [...document.querySelectorAll('th, button, label, p')]
+    .find(el => (el.textContent ?? '').replace(/\s+/g, ' ').trim() === rotulo)
+  const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  alvo?.scrollIntoView({ inline: 'center', block: 'center', behavior: suave ? 'smooth' : 'auto' })
+}
+
+/**
+ * ANDAIME: a altura da barra, medida.
+ *
+ * A barra flutua no rodapé, então a tela precisa reservar a altura dela, senão
+ * a paginação fica embaixo. A altura muda com a largura da janela e com o
+ * idioma (em espanhol o texto quebra mais), e por isso se mede em vez de ser
+ * um número fixo.
+ */
+const barraDoAndaime = ref<HTMLElement | null>(null)
+const alturaDoAndaime = ref(112)
+
+onMounted(() => {
+  const alvo = barraDoAndaime.value
+  if (!alvo) return
+  const observador = new ResizeObserver(() => { alturaDoAndaime.value = alvo.offsetHeight })
+  observador.observe(alvo)
+  onUnmounted(() => observador.disconnect())
+})
+
+/**
+ * ANDAIME: devolver a tela ao começo sem recarregar a página.
+ *
+ * O protótipo grava em memória, e até aqui só o F5 desfazia. O F5 zera junto
+ * o idioma e o tema escolhidos, que é justamente o que se está comparando.
+ */
+function reiniciar() {
+  itens.value = [...itensDoMock]
+  estado.value = 'cheio'
+  largurasDasColunas.value = {}
+  podeConfigurar.value = true
+  tipoNaFicha.value = null
+  itemDaFicha.value = null
+  fichaAberta.value = false
+  irPara('tabela')
+  toast.add({ title: t.value.reiniciado, icon: 'i-lucide-rotate-ccw', color: 'neutral' })
+}
+
 
 /**
  * A LIXEIRA EM MASSA, a partir da barra da seleção.
@@ -353,90 +419,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col">
-    <!-- ══════════════════════ ANDAIME (não é produto) ══════════════════════ -->
-    <div class="flex shrink-0 flex-wrap items-center gap-3 border-b border-default bg-elevated/60 px-3 py-2">
-      <span class="text-xs font-semibold uppercase tracking-wider text-muted">
-        {{ t.andaimeTitulo }}
-      </span>
-
-      <span class="flex items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-toned">{{ t.faceta }}</span>
-        <div class="flex rounded-md border border-default p-0.5">
-          <UButton
-            v-for="f in facetasPossiveis"
-            :key="f"
-            :label="t.facetas[f]"
-            :icon="f === 'tabela' ? 'i-lucide-table-2' : f === 'formulario' ? 'i-lucide-square-pen' : 'i-lucide-panel-right'"
-            size="xs"
-            :color="faceta === f ? 'primary' : 'neutral'"
-            :variant="faceta === f ? 'soft' : 'ghost'"
-            @click="irPara(f)"
-          />
-        </div>
-      </span>
-
-      <span class="flex items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-toned">{{ t.estado }}</span>
-        <div class="flex rounded-md border border-default p-0.5">
-          <UButton
-            v-for="e in estadosPossiveis"
-            :key="e"
-            :label="t.estados[e]"
-            size="xs"
-            :color="estado === e ? 'primary' : 'neutral'"
-            :variant="estado === e ? 'soft' : 'ghost'"
-            @click="estado = e"
-          />
-        </div>
-      </span>
-
-      <!--
-        O interruptor de permissão. Ele existe no andaime porque a diferença
-        entre PREENCHER o campo e CONFIGURAR o campo é uma decisão de produto,
-        e ela precisa estar visível: com ele desligado, o "⋯" das opções some
-        da célula e sobra só escolher.
-      -->
-      <USwitch
-        v-model="podeConfigurar"
-        :label="t.podeConfigurar"
-        size="sm"
-        :ui="{ label: 'text-xs uppercase tracking-wider text-toned' }"
-      />
-
-      <!--
-        O botão só aparece depois de a primeira coluna ser arrastada: antes
-        dele não haver nada para desfazer, ele seria só mais um alvo no
-        andaime.
-      -->
-      <UButton
-        v-if="temLarguraMexida"
-        icon="i-lucide-unfold-horizontal"
-        :label="t.largurasOriginais"
-        color="neutral"
-        variant="outline"
-        size="xs"
-        @click="devolverLargurasOriginais"
-      />
-
-      <UButton
-        icon="i-lucide-file-spreadsheet"
-        :label="gerando ? t.gerandoRelatorio : t.baixarRelatorio"
-        :loading="gerando"
-        color="neutral"
-        variant="outline"
-        size="xs"
-        @click="baixarRelatorio"
-      />
-
-      <ControlesDePrototipo />
-
-      <span class="ml-auto hidden items-center gap-1.5 text-xs text-muted xl:flex">
-        <UIcon name="i-lucide-mouse-pointer-click" class="size-3.5" />
-        {{ t.facetaDica[faceta] }}
-      </span>
-    </div>
-
+  <div class="flex h-dvh flex-col" :style="{ paddingBottom: `${alturaDoAndaime}px` }">
     <!-- ══════════════════════════ A TELA ══════════════════════════════════ -->
     <div class="min-h-0 flex-1">
       <CascaDeItens
@@ -590,11 +573,139 @@ onMounted(() => {
       :idioma="idioma"
     />
 
-    <PainelDeContexto
-      :briefing="briefingMd"
-      :pesquisa="pesquisaMd"
-      :decisoes="decisoesMd"
-      repositorio="https://github.com/pernalombr4/prototipos/tree/main/app/pages/padrao-dos-campos"
-    />
+    <!--
+      ══════════════════════ ANDAIME (não é produto) ══════════════════════
+
+      A barra mora no RODAPÉ, fixa, como nos outros 41 protótipos. No topo ela
+      ficava exatamente onde o produto põe a barra de ferramentas, e numa tela
+      de 35 colunas ainda roubava altura da tabela. Aqui ela flutua por cima,
+      sem entrar no fluxo, e o `pb-20` da raiz guarda o espaço dela.
+
+      A segunda linha diz o que fazer na faceta aberta e o que NÃO é proposta
+      deste card: quem clica numa célula vê o quadro de edição abrir e precisa
+      saber que aquele gesto não entrou nos requisitos.
+    -->
+    <div ref="barraDoAndaime" data-andaime class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">
+          {{ t.andaimeTitulo }}
+        </span>
+
+        <span class="flex items-center gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-toned">{{ t.faceta }}</span>
+          <UFieldGroup size="xs">
+            <UButton
+              v-for="f in facetasPossiveis"
+              :key="f"
+              :label="t.facetas[f]"
+              :icon="f === 'tabela' ? 'i-lucide-table-2' : f === 'formulario' ? 'i-lucide-square-pen' : 'i-lucide-panel-right'"
+              :color="faceta === f ? 'primary' : 'neutral'"
+              :variant="faceta === f ? 'solid' : 'subtle'"
+              @click="irPara(f)"
+            />
+          </UFieldGroup>
+        </span>
+
+        <USeparator orientation="vertical" class="mx-0.5 h-5" />
+
+        <span class="flex items-center gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-toned">{{ t.estado }}</span>
+          <UFieldGroup size="xs">
+            <UButton
+              v-for="e in estadosPossiveis"
+              :key="e"
+              :label="t.estados[e]"
+              :color="estado === e ? 'primary' : 'neutral'"
+              :variant="estado === e ? 'solid' : 'subtle'"
+              @click="estado = e"
+            />
+          </UFieldGroup>
+        </span>
+
+        <USeparator orientation="vertical" class="mx-0.5 h-5" />
+
+        <!-- O atalho que resolve as 34 colunas: escolher o tipo traz a coluna dele para o meio. -->
+        <USelect
+          :model-value="undefined"
+          :items="opcoesDeCampo"
+          :placeholder="t.abrirCampo"
+          :aria-label="t.abrirCampo"
+          icon="i-lucide-search"
+          size="xs"
+          class="w-56"
+          @update:model-value="(v: unknown) => abrirCampo(v as string)"
+        />
+
+        <!--
+          O interruptor de permissão. Ele existe no andaime porque a diferença
+          entre PREENCHER o campo e CONFIGURAR o campo é uma decisão de produto,
+          e ela precisa estar visível: com ele desligado, o "⋯" das opções some
+          da célula e sobra só escolher.
+        -->
+        <USwitch
+          v-model="podeConfigurar"
+          :label="t.podeConfigurar"
+          size="sm"
+          :ui="{ label: 'text-xs uppercase tracking-wider text-toned' }"
+        />
+
+        <!--
+          O botão só aparece depois de a primeira coluna ser arrastada: antes
+          dele não haver nada para desfazer, ele seria só mais um alvo no
+          andaime.
+        -->
+        <UButton
+          v-if="temLarguraMexida"
+          icon="i-lucide-unfold-horizontal"
+          :label="t.largurasOriginais"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          @click="devolverLargurasOriginais"
+        />
+
+        <UButton
+          icon="i-lucide-file-spreadsheet"
+          :label="gerando ? t.gerandoRelatorio : t.baixarRelatorio"
+          :loading="gerando"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          @click="baixarRelatorio"
+        />
+
+        <UButton
+          icon="i-lucide-rotate-ccw"
+          :label="t.reiniciar"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          @click="reiniciar"
+        />
+
+        <ControlesDePrototipo class="ml-auto" />
+
+        <span class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.porTras }}</span>
+          <PainelDeContexto
+            :briefing="briefingMd"
+            :pesquisa="pesquisaMd"
+            :decisoes="decisoesMd"
+            repositorio="https://github.com/pernalombr4/prototipos/tree/main/app/pages/padrao-dos-campos"
+          />
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-default/60 px-4 py-1.5 text-xs text-muted">
+        <span class="flex items-center gap-1.5">
+          <UIcon name="i-lucide-mouse-pointer-click" class="size-3.5 shrink-0" />
+          {{ t.facetaDica[faceta] }}
+        </span>
+        <span class="flex items-center gap-1.5">
+          <UIcon name="i-lucide-triangle-alert" class="size-3.5 shrink-0" />
+          {{ t.foraDaProposta }}
+        </span>
+      </div>
+    </div>
   </div>
 </template>

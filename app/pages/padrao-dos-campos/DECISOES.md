@@ -1994,3 +1994,42 @@ marcar** (medido em 22/09/2026, BRIEFING 6.3.2). Eu tinha seguido a recomendaç�
 padrão parte do que existe, e trocar por chave é proposta que ela ainda não decidiu. Agora o
 formulário usa a caixa, igual à célula, e a troca por chave continua disponível como decisão de
 produto.
+
+## Rodada 27: o andaime no rodapé, e o atalho que resolve as 34 colunas
+
+Ela perguntou se a interação com o protótipo está no melhor formato, olhando as
+regras novas e os protótipos mais recentes. Não estava: `padrao-dos-campos` era 1
+dos 2 protótipos, de 43, que ainda tinham a barra do andaime no topo e dentro do
+fluxo. Os outros 41 usam a barra fixa no rodapé, que virou o padrão da casa
+depois que esta tela foi feita.
+
+### O que mudou
+
+| # | Mudança | Por quê |
+|---|---|---|
+| 1 | A barra foi para o **rodapé fixo**, com desfoque e `data-andaime`, e a raiz ganhou `pb-20` | No topo ela ficava onde o produto põe a barra de ferramentas, e numa tela de 35 colunas roubava altura da tabela |
+| 2 | O **Por trás entrou na barra** | Os 3 botões do `PainelDeContexto` ficavam soltos no fim da página e tapavam o item Logs do menu lateral (visível no print da rodada 26) |
+| 3 | **"Abrir um campo..."**: o seletor com os 34 tipos acende o campo e traz a coluna dele para o meio da tela | Era a maior fricção: achar a coluna de Matriz de dados custava arrastar a barra horizontal por 35 colunas |
+| 4 | **"Reiniciar"** | O protótipo grava em memória, e só o F5 desfazia. O F5 zera junto o idioma e o tema, que é o que se está comparando |
+| 5 | **"Faceta" virou "Formato"** | "Faceta" é palavra nossa. "Formato" é a palavra do card e das 12 tarefas |
+| 6 | A barra ganhou uma **segunda linha**: a dica da faceta aberta e o que não é proposta deste card | Quem clica numa célula vê o quadro de edição abrir, e nada na tela dizia que aquele gesto ficou em "Fora do escopo" |
+| 7 | Formato e Estado viraram `UFieldGroup`, com separadores entre os grupos | É o desenho das 4 últimas rodadas (timesheet, feature flags, nó de documentos, nós de dados) |
+| 8 | A raiz reserva a altura da barra, medida por `ResizeObserver` | A barra flutua e muda de altura com a largura e com o idioma: em espanhol o texto quebra mais. Com altura fixa, a paginação ficava embaixo dela |
+
+### Como o atalho acha a coluna
+
+Pelo texto do rótulo, com `scrollIntoView({ inline: 'center' })`. A tabela é o
+`EnTable` do SDK: ele monta as células por conta e não aceita marcar a coluna com
+atributo, então não há alvo melhor para procurar. O mesmo seletor serve nos 3
+formatos, porque no formulário e no cru o rótulo do campo tem o mesmo texto do
+cabeçalho da coluna.
+
+O realce reaproveita o `campo-selecionado` que a ficha já usava, em vez de abrir a
+ficha por cima da coluna que se acabou de procurar.
+
+### O que não mudou
+
+A proposta dos campos, os requisitos, os IDs e o texto das 12 tarefas do card. Os
+51 prints foram refeitos porque a altura da tela mudou; os nomes dos arquivos são
+os mesmos, então as imagens das tarefas continuam válidas sem nenhuma edição no
+card.
