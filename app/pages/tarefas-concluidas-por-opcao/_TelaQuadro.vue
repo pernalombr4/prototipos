@@ -9,9 +9,8 @@
  * para" do kanban do develop.
  *
  * PROPOSTA:
- *  - a coluna de uma opção que exige as tarefas concluídas ganha o ícone de
- *    lista com marcas, com "Exige as tarefas do item concluídas" ao passar o
- *    mouse;
+ *  - a coluna de uma opção que aparece numa Regra de Tarefas ativa ganha o
+ *    ícone de lista com marcas, com o nome da regra ao passar o mouse;
  *  - soltar o cartão nela, ou "Mover para" no menu, com tarefa aberta, abre a
  *    janela das tarefas (`_JanelaTarefas.vue`); sem tarefa aberta, move direto;
  *  - Cancelar devolve o cartão; "Abrir as tarefas do item" devolve o cartão,
@@ -27,7 +26,7 @@ import JanelaTarefas from './_JanelaTarefas.vue'
 
 const props = defineProps<{ t: Textos }>()
 
-const { demandas, campo, exige, abertasPara, rotuloDaOpcao, gravarItem, abrirItem, pendente } = useTarefasPorOpcao()
+const { demandas, campo, regrasDaOpcao, seguram, rotuloDaOpcao, gravarItem, abrirItem, pendente } = useTarefasPorOpcao()
 const idioma = useIdioma()
 const toast = useToast()
 
@@ -47,12 +46,15 @@ if (contexto) {
   })
 }
 
-const colunas = computed<EnKanbanColumn[]>(() => (campo('status')?.options ?? []).map(o => ({
-  value: o.value,
-  label: o.label,
-  colorScheme: o.colorScheme,
-  ...(exige('status', o.value) ? { icon: 'i-lucide-list-checks', description: props.t.quadro.exige } : {}),
-})))
+const colunas = computed<EnKanbanColumn[]>(() => (campo('status')?.options ?? []).map((o) => {
+  const regras = regrasDaOpcao('status', o.value)
+  return {
+    value: o.value,
+    label: o.label,
+    colorScheme: o.colorScheme,
+    ...(regras.length ? { icon: 'i-lucide-list-checks', description: props.t.quadro.exige(regras.map(r => r.nome).join(' · ')) } : {}),
+  }
+}))
 
 const opcoesDe = (ref: string) => (campo(ref)?.options ?? []).map(o => ({ label: o.label, value: o.value, colorScheme: o.colorScheme }))
 
@@ -77,7 +79,7 @@ const rotulo = (v: string) => rotuloDaOpcao('status', v) ?? v
 function pedirMudanca(item: Demanda, destino: string, arrastou: boolean) {
   const atual = demandas.value.find(d => d.id === item.id)
   if (!atual || atual.status === destino) return
-  if (!abertasPara(atual.id, 'status', destino).length) {
+  if (!seguram(atual.id, { status: destino }).tarefas.length) {
     gravarItem(atual.id, { status: destino })
     toast.add({ title: props.t.quadro.movido(rotulo(destino)), icon: 'i-lucide-check', color: 'success' })
     return
@@ -120,7 +122,7 @@ function irParaTarefas() {
   const p = pedido.value
   if (!p) return
   devolver()
-  pendente.value = { item: p.item.id, campo: 'status', destino: p.destino }
+  pendente.value = { item: p.item.id, mudanca: { status: p.destino } }
   pedido.value = null
   abrirItem(p.item.id, 'tarefas')
 }
@@ -198,8 +200,8 @@ const visoes = computed(() => [
       v-model:open="janela"
       :t="t"
       :item="pedido?.item ?? null"
-      campo="status"
-      :destino="pedido?.destino ?? ''"
+      :mudanca="{ status: pedido?.destino ?? '' }"
+      modo="mover"
       :origem-rotulo="pedido ? rotulo(pedido.origem) : ''"
       :destino-rotulo="pedido ? rotulo(pedido.destino) : ''"
       @mover="confirmar"

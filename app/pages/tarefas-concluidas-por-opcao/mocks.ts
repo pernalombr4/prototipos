@@ -33,16 +33,65 @@ export type Familia = 'rapida' | 'programada'
 export type StatusRapida = Task['status']
 export type StatusProgramada = 'waiting' | 'working' | 'complete' | 'removed'
 
+/** O que libera uma Tarefa Rápida na regra: um status (fora Pendente) ou uma ação (arquivar, mandar para a lixeira). */
+export type Liberacao = Exclude<StatusRapida, 'pending'> | 'archived' | 'deleted'
+export const LIBERACOES_POR_STATUS: Liberacao[] = ['working', 'blocked', 'completed']
+export const LIBERACOES_POR_ACAO: Liberacao[] = ['archived', 'deleted']
+
+/** PROPOSTA: 1 condição = 1 campo de opções e os valores internos aceitos ("é um de"). */
+export interface Condicao {
+  id: number
+  campo: string
+  valores: string[]
+}
+
+/** PROPOSTA: as condições do grupo valem juntas (e); os grupos da regra são alternativas (ou). */
+export interface GrupoDeCondicoes {
+  id: number
+  condicoes: Condicao[]
+}
+
 /**
- * PROPOSTA (não existe no develop): a regra mora no campo de opções.
- * Grava os VALORES internos das opções que exigem as tarefas concluídas,
- * as famílias de tarefa que contam e os status que liberam o item.
+ * PROPOSTA (não existe no develop): a Regra de Tarefas mora na categoria, ao lado das Regras de
+ * Responsabilidade. Quando a gravação muda um campo das condições e deixa o item atendendo a 1 grupo, as
+ * Tarefas Rápidas do item fora de `liberam` seguram a gravação.
  */
 export interface RegraDeTarefas {
-  valores: string[]
-  familias: Familia[]
-  liberam: { rapida: StatusRapida[], programada: StatusProgramada[] }
+  id: number
+  nome: string
+  descricao: string
+  ativa: boolean
+  grupos: GrupoDeCondicoes[]
+  liberam: Liberacao[]
+  criado: string
+  criadoPor: string
 }
+
+export const REGRAS_INICIAIS: RegraDeTarefas[] = [
+  {
+    id: 1,
+    nome: 'Em produção exige as tarefas concluídas',
+    descricao: 'Nota da release, tutorial e homologação antes do deploy.',
+    ativa: true,
+    grupos: [{ id: 11, condicoes: [{ id: 111, campo: 'status', valores: ['em_producao'] }] }],
+    liberam: ['completed', 'archived', 'deleted'],
+    criado: '05/12/2026',
+    criadoPor: 'Helena Prado',
+  },
+  {
+    id: 2,
+    nome: 'Bug só fecha sem tarefa pendente',
+    descricao: 'Cancelar ou marcar como não reproduzível com a investigação em dia.',
+    ativa: true,
+    grupos: [
+      { id: 21, condicoes: [{ id: 211, campo: 'tipo', valores: ['bug'] }, { id: 212, campo: 'status', valores: ['cancelado', 'nao_reproduzivel'] }] },
+      { id: 22, condicoes: [{ id: 221, campo: 'prioridade', valores: ['critica'] }, { id: 222, campo: 'status', valores: ['cancelado'] }] },
+    ],
+    liberam: ['blocked', 'completed', 'archived', 'deleted'],
+    criado: '05/12/2026',
+    criadoPor: 'Helena Prado',
+  },
+]
 
 export interface CampoMock extends Pick<Field, 'refId' | 'name' | 'type'> {
   /** Nome do tipo como a tela do develop mostra. */
@@ -50,8 +99,6 @@ export interface CampoMock extends Pick<Field, 'refId' | 'name' | 'type'> {
   options?: Opcao[]
   /** Hoje: `validation` (Validações Básicas). */
   validation?: string[]
-  /** PROPOSTA: ver `RegraDeTarefas`. Só em campo de opções. */
-  tarefas?: RegraDeTarefas
   criado: string
 }
 
@@ -74,16 +121,10 @@ export const STATUS_PROGRAMADA: StatusProgramada[] = ['waiting', 'working', 'com
 export const COR_RAPIDA: Record<StatusRapida, Cor> = { pending: 'info', working: 'warning', blocked: 'error', completed: 'success' }
 export const COR_PROGRAMADA: Record<StatusProgramada, Cor> = { waiting: 'info', working: 'warning', complete: 'success', removed: 'neutral' }
 
-export const REGRA_INICIAL: RegraDeTarefas = {
-  valores: ['em_producao'],
-  familias: ['rapida', 'programada'],
-  liberam: { rapida: ['completed'], programada: ['complete', 'removed'] },
-}
-
 export const CAMPOS_INICIAIS: CampoMock[] = [
   { refId: 'titulo', name: 'Título', type: 'inputText', tipoNaTela: 'Texto Curto', validation: ['required'], criado: '14/03/2026' },
   { refId: 'descricao', name: 'Descrição', type: 'EnTextArea', tipoNaTela: 'Texto Longo', criado: '14/03/2026' },
-  { refId: 'status', name: 'Status', type: 'EnlDropdown', tipoNaTela: 'Lista de Seleção Única', options: STATUS, validation: ['required'], tarefas: REGRA_INICIAL, criado: '14/03/2026' },
+  { refId: 'status', name: 'Status', type: 'EnlDropdown', tipoNaTela: 'Lista de Seleção Única', options: STATUS, validation: ['required'], criado: '14/03/2026' },
   {
     refId: 'tipo',
     name: 'Tipo',
@@ -169,6 +210,8 @@ export interface TarefaRapida extends Pick<Task, 'id' | 'name' | 'status' | 'pri
   responsavel: string
   created_at: string
   archived?: boolean
+  /** Na lixeira (`deleted_at` preenchido). */
+  deleted?: boolean
 }
 
 /** Tarefa Programada do fluxo da categoria (`c-flow-item-tasks`). */
@@ -198,25 +241,30 @@ function programada(item: number, name: string, work_status: StatusProgramada, r
 }
 
 export const TAREFAS_INICIAIS: TarefaMock[] = [
-  /* DEM-4109: 2 abertas, 1 concluída e 1 programada aguardando. É o caso da demanda. */
+  /* DEM-4109: 2 Rápidas abertas, 1 concluída, 1 na lixeira e 1 Programada aguardando (não conta). É o caso da demanda. */
   rapida(4109, 'Escrever a nota da release', 'pending', 'Bianca Moura'),
   rapida(4109, 'Gravar o tutorial no Tango', 'working', 'Lívia Assunção', { priority: 'high' }),
   rapida(4109, 'Revisar o texto da tela', 'completed', 'Rafael Teles'),
+  rapida(4109, 'Traduzir o aviso para o espanhol', 'pending', 'Bianca Moura', { deleted: true }),
   programada(4109, 'Homologar em develop', 'waiting', 'Otávio Nery', 'atrasado'),
   /* DEM-4110: tudo concluído; move direto. */
   rapida(4110, 'Conferir a correção em develop', 'completed', 'Otávio Nery'),
   programada(4110, 'Homologar em develop', 'complete', 'Otávio Nery'),
   /* DEM-4111: 1 aberta só, do tipo aprovação (conclui na tela da tarefa). */
   rapida(4111, 'Aprovar o texto do e-mail de aviso', 'pending', 'Rafael Teles', { type: 'approval' }),
-  /* DEM-4106: tarefa bloqueada (conta como aberta na regra inicial). */
+  /* DEM-4106: tarefa bloqueada. Segura Em produção; não segura a regra dos bugs, que libera Bloqueada. */
   rapida(4106, 'Testar com a planilha do cliente', 'blocked', 'Otávio Nery'),
-  /* DEM-4107 não tem tarefa: move direto. */
+  /* DEM-4107 não tem tarefa: move direto em qualquer regra. */
   /* Em produção: concluídas, e 1 arquivada aberta, que não conta. */
   rapida(4114, 'Atualizar a documentação', 'completed', 'Bianca Moura'),
   rapida(4114, 'Avisar o cliente piloto', 'pending', 'Lívia Assunção', { archived: true }),
   rapida(4115, 'Escrever a nota da release', 'completed', 'Bianca Moura'),
+  /* Já em produção com tarefa pendente: é o caso das 28 tarefas concluídas à mão. Conta no aviso de impacto. */
+  rapida(4115, 'Avisar os clientes da mudança', 'pending', 'Lívia Assunção'),
   programada(4115, 'Homologar em develop', 'removed', 'Otávio Nery'),
   /* Outras etapas, para a aba Tarefas não ficar vazia. */
   rapida(4104, 'Reproduzir com 2 delegações', 'working', 'Rafael Teles', { priority: 'high' }),
   rapida(4105, 'Desenhar a visão de calendário', 'pending', 'Lívia Assunção'),
+  /* DEM-4107 e DEM-4102 (bugs): cancelar com tarefa pendente cai na regra dos bugs. */
+  rapida(4102, 'Reproduzir no formulário público', 'pending', 'Otávio Nery'),
 ]

@@ -1,73 +1,204 @@
-# Decisões: tarefas concluídas por opção
+# Decisões: tarefas concluídas por regra
 
 ## A proposta em 1 parágrafo
 
-A regra mora no campo de opções, como o Status. Na gaveta do campo, aba Regras e Condições, logo abaixo de Validações
-Básicas, o bloco **Exige as tarefas do item concluídas** pergunta 3 coisas: quais opções exigem as tarefas concluídas,
-quais tarefas contam (Tarefas Rápidas, Tarefas Programadas) e quais status de tarefa liberam o item. A regra guarda o
-valor interno da opção. As opções marcadas mostram "Exige: Tarefas concluídas" na aba Definição, e a coluna do kanban
-ganha o ícone de lista com marcas. Quando alguém leva o item a uma opção marcada com tarefa aberta, no quadro ou na
-tela do item, abre a janela **Mover para <opção>** com as tarefas que seguram o item: a Tarefa Rápida genérica se
-conclui ali; as outras pedem a tela da tarefa, e "Abrir as tarefas do item" leva à aba Tarefas, que mostra a
-**mudança pendente** com a contagem e libera "Mover para <opção>" quando nada mais segura o item. A regra vale em toda
-gravação do item: tela, kanban, API, MCP, BENI e fluxos.
+A configuração mora numa seção nova da categoria, **Regras de Tarefas**, o 12º cartão da página da categoria, depois de
+Status. Cada regra diz **quando o item recebe** certos valores (grupos de condições: 1 campo de opções e os valores
+aceitos por condição; dentro do grupo, todas valem; entre grupos, basta 1) e **quais Tarefas Rápidas liberam o item**
+(status Em andamento, Bloqueada, Concluída e as ações Arquivada e Na lixeira; Pendente sempre segura). Contam todas as
+Tarefas Rápidas do item, de qualquer origem; as Tarefas Programadas não contam; item sem Tarefa Rápida grava. A regra
+cobra a gravação que muda um campo dela e deixa o item atendendo a regra, em toda gravação do item, menos a de
+Assinaturas. No quadro, a coluna de um valor cobrado ganha o ícone; mover com Tarefa Rápida que segura o item abre a
+janela **Mover para <opção>**, com o nome da regra e as tarefas; na tela do item, a janela **Salvar o item**. "Abrir as
+tarefas do item" guarda a **mudança pendente** na aba Tarefas. No Spaceflow, o nó Atualizar ganha a seção **Regras de
+tarefas**, com o select "Quando o item não cumprir uma regra de tarefas": Falhar o nó (padrão) ou Ignorar a regra
+neste nó.
 
 ## A jornada
 
 ```mermaid
 flowchart LR
-    A["Campos de Demandas"] -->|"Editar no Status"| B["Gaveta › Regras e Condições › Exige as tarefas do item concluídas"]
-    B -->|"Salvar"| C["Status › opções com Exige: Tarefas concluídas"]
+    A["Categoria Demandas › Regras de Tarefas"] -->|"Criar ou Editar"| B["Gaveta Regra de Tarefas › Definição"]
+    B -->|"Salvar"| A
     B -->|"a regra vale no quadro"| D["Quadro de Demandas › coluna com o ícone"]
-    D -->|"soltar o cartão ou Mover para, com tarefa aberta"| E["Janela Mover para <opção>"]
-    D -->|"sem tarefa aberta"| F["Cartão na coluna nova"]
+    D -->|"Mover para, com Tarefa Rápida que segura"| E["Janela Mover para <opção> › Regra de Tarefas: <nome>"]
+    D -->|"nada segura"| F["Cartão na coluna nova"]
     E -->|"Concluir nas linhas, depois Mover"| F
     E -->|"Cancelar ou Esc"| G["Cartão volta à coluna de origem"]
     E -->|"Abrir as tarefas do item"| H["Aba Tarefas do item › Mudança pendente"]
-    H -->|"concluir as tarefas, depois Mover para <opção>"| F
+    H -->|"liberar as tarefas, depois Mover para <opção>"| F
+    B -->|"a regra vale no Spaceflow"| S["Nó Atualizar › Regras de tarefas › Falhar o nó ou Ignorar a regra"]
 ```
 
 ## Critérios de aceite (para o card)
 
 Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótipo.
 
-**Regra no campo**
-1. Num campo de opções da categoria (Lista de Seleção Única ou Botões de Seleção Única, com Lista Personalizada), a aba
-   Regras e Condições mostra o bloco "Exige as tarefas do item concluídas", logo abaixo de Validações Básicas.
-2. O bloco tem 3 escolhas: as opções que exigem (lista de marcar, 1 por linha); as tarefas que contam (Tarefas Rápidas,
-   Tarefas Programadas); os status que liberam o item, por família.
-   - Sem opção marcada, a regra não vale, e as outras 2 escolhas não aparecem.
-   - Tarefas Rápidas oferecem Em andamento, Bloqueada e Concluída; Tarefas Programadas, Em andamento, Concluída e
-     Removida. O status inicial de cada família não entra.
-   - Padrão: as 2 famílias contam; liberam a Rápida Concluída e a Programada Concluída ou Removida.
-   - Com opção marcada, Salvar só libera com 1 família e 1 status por família marcada.
-3. A regra guarda o valor interno da opção. Renomear a opção não muda a regra.
-4. A aba Definição mostra "Exige: Tarefas concluídas" ao lado de cada opção marcada, com o botão que abre Regras e
-   Condições.
+**Regras de Tarefas da categoria**
+1. A página da categoria mostra o cartão "Regras de Tarefas" depois de Status, com a descrição "Valores de campo que o
+   item só recebe com as Tarefas Rápidas concluídas." e a seta que abre a seção.
+2. A seção lista as regras da categoria numa tabela: Ações (1ª coluna, menu ⋮ com Editar, Duplicar, Ativar ou
+   Desativar e Excluir), Nome, Ativa, Quando o item recebe, Liberam o item, Criado em, Criado por e Descrição. Sem
+   regra, o estado vazio com "Adicionar".
+3. "Criar" e "Editar" abrem a gaveta "Regra de Tarefas", aba Definição:
+   - Nome (até 50 caracteres), Descrição (até 100) e Ativa;
+   - "Quando o item recebe": grupos de condições; cada condição tem 1 campo de opções da categoria, "é um de" e 1 ou
+     mais valores; "Condição (e)" soma condição ao grupo; "Grupo (ou)" soma grupo;
+   - "Tarefas Rápidas que liberam o item": Status (Em andamento, Bloqueada, Concluída) e Ações (Arquivada, Na
+     lixeira). Padrão: Concluída, Arquivada e Na lixeira. Pendente não é opção: sempre segura;
+   - Salvar só libera com Nome, 1 valor em cada condição e 1 status ou ação marcados; o tooltip diz o que falta.
+4. A gaveta avisa quantos itens já atendem à regra com Tarefa Rápida que ela não libera, e diz que a regra não muda
+   esses itens: cobra a próxima gravação que mexer nos campos da regra.
+5. A regra guarda o valor interno de cada opção. Renomear a opção não muda a regra.
+6. Regra desativada fica salva e não cobra nenhuma gravação.
 
-**Onde a regra vale**
-5. A regra vale em toda gravação que leva o campo à opção marcada: tela do item, kanban (arrasto e "Mover para"), API,
-   MCP, BENI, nó do Spaceflow, fluxo da categoria e assinatura (decisão 5).
-6. O servidor recusa a gravação com a lista das tarefas que seguram o item: nome, família, status e responsável.
-7. Contam as tarefas que a aba Tarefas do item lista: as da família marcada, fora das arquivadas e da lixeira (decisão 2).
-8. Item sem tarefa grava (decisão 3).
+**Quando a regra cobra**
+7. O item atende a regra quando atende a 1 dos grupos; dentro do grupo, todas as condições.
+8. A regra cobra a gravação que muda um campo da regra e deixa o item atendendo a regra. Gravação que não mexe nos
+   campos da regra passa.
+9. Contam todas as Tarefas Rápidas do item, de qualquer origem: tela, Spaceflow, API e tarefa externa. Arquivadas e na
+   lixeira contam, e liberam só se a regra marcar a ação. As Tarefas Programadas não contam.
+10. Item sem Tarefa Rápida grava.
+11. A regra vale em toda gravação do item: tela do item, quadro (arrasto e "Mover para"), API, MCP, BENI e Spaceflow
+    (no nó Atualizar, a opção do nó decide). A gravação feita por Assinaturas não é cobrada.
+12. O servidor recusa a gravação com o nome das regras e a lista das Tarefas Rápidas que seguram o item: nome, status e
+    responsável.
 
 **Quadro e tela do item**
-9. A coluna de uma opção marcada mostra o ícone de lista com marcas e "Exige as tarefas do item concluídas" ao passar o
-   mouse.
-10. Soltar o cartão na coluna, ou "Mover para" no menu do cartão, com tarefa aberta, abre a janela "Mover para <opção>":
-    o item, "<origem> para <destino>" e as tarefas que seguram o item.
-    - Tarefa Rápida genérica: botão "Concluir" na linha, com a permissão de hoje.
-    - Tarefa de aprovação, de formulário e Tarefa Programada: a linha diz onde concluir.
+13. A coluna de um valor que alguma regra ativa cobra mostra o ícone de lista com marcas e, ao passar o mouse, "Pode
+    exigir as Tarefas Rápidas concluídas." com o nome das regras.
+14. Soltar o cartão na coluna, ou "Mover para" no menu do cartão, com Tarefa Rápida que segura o item, abre a janela
+    "Mover para <opção>": o item, "<origem> → <destino>", "Regra de Tarefas: <nomes>" e as Tarefas Rápidas que seguram.
+    - A Tarefa Rápida genérica tem "Concluir" na linha, com a permissão de hoje; as de aprovação e de formulário dizem
+      onde concluir.
     - "Mover" só libera quando nada mais segura o item; Cancelar, Esc, o X e o clique fora devolvem o cartão.
     - "Abrir as tarefas do item" devolve o cartão, guarda a mudança e abre a aba Tarefas do item.
-11. Sem tarefa aberta, o cartão move direto, como hoje.
-12. Na tela do item, Salvar com o Status numa opção marcada e tarefa aberta abre a mesma janela.
-13. A aba Tarefas do item mostra a mudança guardada: "Mudança pendente: Status para <opção>", a contagem "N de M
-    tarefas concluídas" e "Mover para <opção>", que só libera quando nada mais segura o item; "Descartar" esquece a
-    mudança.
-14. Se a recusa vier do servidor (outra sessão criou tarefa, API), o quadro abre a mesma janela com a lista que o
+15. Quando nada segura o item, o cartão move direto, como hoje.
+16. Na tela do item, Salvar uma mudança que a regra cobra (Status, Tipo ou Prioridade, conforme as regras) abre a
+    janela "Salvar o item", com as mesmas linhas.
+17. A aba Tarefas do item mostra a mudança guardada: "Mudança pendente: <campo> para <valor>", a contagem de Tarefas
+    Rápidas liberadas e o botão da ação ("Mover para <opção>" ou "Salvar a mudança"), que só libera quando nada mais
+    segura o item; "Descartar" esquece a mudança.
+18. Se a recusa vier do servidor (outra sessão criou tarefa, API), o quadro abre a mesma janela com a lista que o
     servidor devolveu, no lugar do texto fixo de erro de hoje.
+
+**Spaceflow**
+19. O nó Operações CRUD › Atualizar ganha a seção "Regras de tarefas", abaixo de Campos da Ação, com o select "Quando o
+    item não cumprir uma regra de tarefas":
+    - "Falhar o nó" (padrão): o nó não grava o item e a execução termina com erro; o log lista as Tarefas Rápidas
+      abertas, com nome, status e responsável;
+    - "Ignorar a regra neste nó": o nó grava o item; o log da execução registra que a regra foi ignorada;
+    - cada opção tem o "?" com a explicação.
+20. Quando os Campos da Ação levam um campo a um valor que alguma regra ativa cobra, a seção mostra "Este nó pode
+    acionar a regra: <nome>" e o campo e o valor; desativar a regra tira o aviso.
+21. A seção tem o atalho "Configure as regras em Categoria › Regras de Tarefas.".
+
+## Rodada 2 · 2026-12-05
+
+- **Pedido (literal):** "sobre suas perguntas:
+  1. or enquanto pode decirid onde a config mora.
+  2. isso podem ser outros status ou açoes
+  3. só rapida, de todas as origens. item sem nenhuma task passa por cima
+  4. nao entendi.
+  5. sim, deve valer. deve ser uma config dentro do spaceflow. assinatura nao conta pra isso
+  6. varias opçoes ou campos diferentes. mas pode ser um campo por regra e possibilidade de adicionar varias regras no
+     esquema ou/e. tipo grupo de condicionais
+  7. fica fora."
+- **Como li cada resposta:**
+  1. Eu decido onde a configuração mora, por enquanto. Escolhi uma seção da categoria, porque a resposta 6 pede regra
+     com campos diferentes, e uma regra com 2 campos não cabe dentro de 1 campo.
+  2. O que libera a tarefa pode ser status ou ação: Em andamento, Bloqueada e Concluída, mais Arquivada e Na lixeira.
+  3. Só Tarefas Rápidas, de qualquer origem. Item sem Tarefa Rápida grava.
+  4. A pergunta 4 não ficou clara; reformulada abaixo.
+  5. A regra vale nas gravações de sistema; no Spaceflow, quem decide é uma opção do nó; Assinaturas não é cobrada.
+  6. Cada condição é 1 campo; a regra junta condições em grupos (e dentro, ou entre grupos), como as Condicionais.
+  7. O caminho inverso fica fora.
+- **Mudou:**
+  - saiu a regra do campo de opções: o bloco "Exige as tarefas do item concluídas" na gaveta do Status e o "Exige:
+    Tarefas concluídas" na Definição (arquivos `_TelaCampos.vue` e `_RegraDeTarefas.vue` apagados);
+  - página da categoria Demandas, copiada do develop (`develop-03`), com o 12º cartão "Regras de Tarefas";
+  - seção "Regras de Tarefas": a lista com 2 regras de exemplo e a gaveta da regra, com grupos de condições, o que
+    libera e o aviso de impacto;
+  - quadro: o ícone e o tooltip vêm das regras ativas; a janela mostra "Regra de Tarefas: <nomes>" e só Tarefas
+    Rápidas;
+  - tela do item: Salvar cobra Status, Tipo e Prioridade, conforme as regras; a janela "Salvar o item"; a mudança
+    pendente guarda qualquer campo da regra;
+  - Spaceflow: o editor do fluxo "Demanda aprovada vai para produção" e o nó Atualizar com a seção "Regras de
+    tarefas";
+  - andaime: Ir para com 6 pontos (página da categoria, Regras de Tarefas, a regra Em produção, o quadro, o DEM-4109 e
+    o nó Atualizar no Spaceflow).
+- **Fronteira:** muda a página da categoria (o 12º cartão), a seção nova Regras de Tarefas, o cabeçalho da coluna do
+  kanban, a janela ao mover ou salvar, o topo da aba Tarefas do item e a seção nova no nó Atualizar; não muda a casca,
+  os 11 cartões, o cartão e o menu do kanban, o quadro e a tabela das tarefas, o editor do Spaceflow e os outros campos
+  do nó.
+- **Por que assim:**
+  - seção da categoria, não campo: a regra cruza campos (resposta 6), e as Condicionais e as Regras de Responsabilidade
+    já moram nessa página com a mesma forma (lista e gaveta);
+  - grupos com "e" dentro e "ou" entre eles: é o desenho que a redatora descreveu ("tipo grupo de condicionais"), e o
+    exemplo dos bugs pede os 2 (Tipo Bug e Status Cancelado, ou Prioridade Crítica e Status Cancelado);
+  - Arquivada e Na lixeira como ação que libera, marcadas por padrão: a aba Tarefas esconde as 2, e quem arquiva ou
+    joga fora uma tarefa já decidiu que ela não vai ser feita;
+  - Pendente fora das opções: uma regra em que Pendente libera não segura nada;
+  - a regra cobra só quando a gravação mexe num campo dela: senão, mudar o Responsável de um item já em Em produção
+    com tarefa aberta seria recusado, e a regra travaria os itens antigos;
+  - o aviso de impacto na gaveta: o admin vê quantos itens já estão no valor com tarefa aberta antes de salvar;
+  - no Spaceflow, "Falhar o nó" por padrão: é o que a regra pede em toda gravação; "Ignorar" fica para o fluxo que
+    precisa passar (resposta 5);
+  - o select com "?" por opção, não cartões: é o padrão dos modais de configuração.
+- **Decisões em aberto para a redatora:**
+  1. **Pergunta 4, reformulada:** alguém (o administrador do workspace, por exemplo) pode gravar o item mesmo com
+     Tarefa Rápida aberta? O protótipo não tem essa exceção: a regra vale para todos. Freshservice e Jira deixam um
+     papel passar por cima.
+  2. **Concluir na janela:** a Tarefa Rápida genérica se conclui na janela, com a permissão de hoje. A janela pode
+     concluir tarefa de outra pessoa? Hoje a aba Tarefas permite a quem pode editar a tarefa.
+  3. **"Enviar para" ou "Mover para":** o menu do cartão do kanban diz "Mover para"; o de tarefa, "Enviar para". O
+     protótipo segue o produto em cada lugar.
+  4. **Regras da mesma categoria que se sobrepõem:** a janela junta as Tarefas Rápidas que qualquer regra atendida não
+     libera e mostra o nome de todas. Confirmar que é esse o comportamento esperado.
+- **Descartado:**
+  - a regra dentro do campo de opções (rodada 1). Motivo: não cabe regra com campos diferentes (resposta 6);
+  - cobrar as Tarefas Programadas. Motivo: resposta 3;
+  - cobrar a gravação de Assinaturas. Motivo: resposta 5.
+- **Não deu:**
+  - ver no develop o estado vazio de uma seção da categoria: o texto e o "Adicionar" seguem as outras listas do produto;
+  - ver o nó Atualizar no develop nesta rodada: a cópia veio do protótipo `nos-de-dados-do-spaceflow`, que o copiou
+    do develop em 2026-12-05.
+- **Maquete:**
+  - tudo grava em memória; recarregar a página volta ao começo;
+  - os 11 cartões da página da categoria e as abas do Spaceflow fora Editor mostram o aviso "Fora do protótipo";
+  - no Spaceflow, o nó não roda: a seção mostra a opção e o aviso, sem execução nem log;
+  - o tipo dos campos e os rótulos das opções nas regras vêm do `mocks.ts` em português nos 3 idiomas, como o dado do
+    workspace.
+- **Crítica e acessibilidade:**
+  - conferido no Chrome:
+    - página da categoria com o 12º cartão, em claro;
+    - lista de regras em escuro, em EN e ES; gaveta de regra nova em ES, com o Salvar desabilitado;
+    - gaveta da regra dos bugs, com os 2 grupos;
+    - quadro: DEM-4102 › Mover para › Cancelado abre a janela com "Regra de Tarefas: Bug só fecha sem tarefa pendente"
+      e 1 Tarefa Rápida;
+    - "Abrir as tarefas do item" e a mudança pendente; a tarefa enviada para Bloqueada libera o item, porque a regra
+      dos bugs marca Bloqueada;
+    - Spaceflow: o nó Atualizar com a seção, o select com "?" nas 2 opções e o aviso da regra Em produção;
+    - console sem erro;
+  - corrigido na conferência:
+    - a coluna Ações ficava no fim da tabela: passou a 1ª coluna;
+    - as condições cortavam na tabela: 1 linha por condição, com "e" e "OU";
+    - o erro vermelho aparecia no select de valores antes de a pessoa escolher: saiu;
+  - acessibilidade:
+    - o Salvar desabilitado explica o que falta no tooltip;
+    - status e ações que liberam têm texto, além da cor;
+    - contraste não medido: as cores são os tokens do tema copiado do en-docs;
+  - limites da conferência:
+    - Duplicar, Excluir e Ativar ou Desativar foram conferidos só pelo código e pelo menu aberto;
+    - o arrasto continua sem teste: o arrasto sintético não move cartão no `EnKanbanBoard`.
+- **CSS próprio:** nenhum (`<style>`, `:deep()` e `!important` não aparecem nos arquivos da pasta).
+- **Ver:** https://pernalombr4.github.io/prototipos/tarefas-concluidas-por-opcao
+  - `evidencias/develop-03-pagina-da-categoria.jpg`: a página da categoria no develop;
+  - `proto-r2-01-pagina-da-categoria.jpg`: a página com o cartão "Regras de Tarefas";
+  - `proto-r2-02-gaveta-da-regra.jpg`: a gaveta da regra dos bugs, com os 2 grupos;
+  - `proto-r2-03-janela-do-quadro.jpg`: a janela "Mover para Cancelado" com o nome da regra;
+  - `proto-r2-04-bloqueada-libera.jpg`: a mudança pendente pronta depois de a tarefa ir para Bloqueada;
+  - `proto-r2-05-no-atualizar.jpg`: o nó Atualizar com a seção "Regras de tarefas" e o aviso.
 
 ## Rodada 1 · 2026-12-05
 
@@ -98,8 +229,7 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
     outra tela; o caso das 28 tarefas abertas à mão pede concluir sem sair do quadro;
   - a mudança pendente na aba Tarefas fecha o caminho de volta: quem sai do quadro para concluir não precisa voltar
     ao quadro para mover.
-- **Decisões em aberto para a redatora** (as 7 perguntas do relatório; o protótipo escolhe um padrão para cada uma e
-  marca aqui):
+- **Decisões em aberto para a redatora** (as 7 perguntas do relatório, respondidas na rodada 2):
   1. **Onde a regra mora:** no campo de opções (o protótipo) ou numa regra da categoria? Freshservice usa a
      configuração do service desk; Jira, a transição; Pipefy, o campo de conexão.
   2. **O que conta como concluída:** o protótipo deixa o admin escolher os status. Arquivadas e lixeira ficam fora,

@@ -1,4 +1,4 @@
-# Tarefas concluídas por opção: briefing
+# Tarefas concluídas por regra: briefing
 
 ## 1. A demanda como veio
 
@@ -15,20 +15,24 @@ Pedido da redatora, 2026-12-05, pela sessão que organiza o backlog do time de P
 > o ITEM e as TAREFAS ligadas a ele."
 
 A pesquisa de mercado e a leitura do código vieram antes; a redatora leu a recomendação e respondeu "Sim, prototipe".
-As 7 perguntas do relatório continuam sem resposta e viram decisões abertas no `DECISOES.md`.
+Na rodada 1, as 7 perguntas do relatório viraram decisões abertas no `DECISOES.md`. A redatora respondeu às perguntas
+depois da rodada 1; as respostas, literais, abrem a Rodada 2 do `DECISOES.md`.
 
 **O problema:** o item chega a "Em produção" (ou a qualquer opção final) com tarefa aberta na aba Tarefas. Ninguém
 percebe na hora; as tarefas ficam abertas até alguém varrer e concluir à mão.
 
 **O objeto do protótipo:**
-1. onde o admin diz quais opções de um campo exigem as tarefas do item concluídas, e quais status de tarefa liberam;
+1. onde o admin diz quais valores de campo exigem as Tarefas Rápidas do item concluídas, e quais status e ações de
+   tarefa liberam (rodada 2: uma seção da categoria, "Regras de Tarefas");
 2. o que a pessoa vê quando tenta mover o item com tarefa aberta, no quadro e na tela do item;
 3. o caminho para concluir as tarefas e mover de novo.
 
 ## 2. Tela e jornada do develop
 
-- **Configurar:** Configurações › Estrutura › Categorias › <categoria> › Campos › gaveta "Campo" do campo de opções
-  (`/workspaces/<ws>/settings/data/types/<categoria>/fields`).
+- **Configurar:** Configurações › Estrutura › Categorias › <categoria>, a página com os cartões de configuração
+  (`/workspaces/<ws>/settings/data/types/<categoria>`). Na rodada 1, a gaveta "Campo" do campo de opções; na rodada 2,
+  um cartão novo nessa página.
+- **Spaceflow:** Configurações › Estrutura › Spaceflow › fluxo, nó Operações CRUD › Atualizar.
 - **Usar:** Categorias › <categoria> no kanban (`/workspaces/<ws>/types/<categoria>?view=<id>`) e a tela do item, aba
   Tarefas (`/workspaces/<ws>/types/<categoria>/<referência>?folder=tarefas`).
 
@@ -73,6 +77,7 @@ coluna. A tarefa programada "Encerrar triagem" já existia no item. Nenhum prepa
 |---|---|---|
 | Aba Tarefas, visão Tarefas Rápidas | `/workspaces/teste-ux/types/leve/LEV4E6DBE5D7B9D45658B102B5DACC3A?folder=tarefas` | `develop-01-aba-tarefas-rapidas.jpg` |
 | Aba Tarefas, visão Tarefas Programadas | mesma, menu da aba › Tarefas Programadas | `develop-02-aba-tarefas-programadas.jpg` |
+| Página da categoria, com os 11 cartões (rodada 2) | `/workspaces/teste-ux/settings/data/types/leve` | `develop-03-pagina-da-categoria.jpg` |
 
 Nos 2 prints, `pessoa@exemplo.com` substitui o e-mail da pessoa (repositório público).
 
@@ -125,6 +130,20 @@ Copiada do develop em 2026-12-03 (casca do protótipo `campo-obrigatorio-por-opc
   IDENTIFICAÇÃO (ID), ORIGEM (STATUS Ativo, E-MAIL SOLICITANTE) e HISTÓRICO (CRIADO EM, ATUALIZADO EM); as abas Visão
   Geral, Comentários, Logs de Auditoria, Tarefas (com o menu), Anexos, Emails Automáticos, Mail Box, Notas e Campos; a
   aba Tarefas como descrita acima.
+
+- **Página da categoria** (`_TelaCategoria.vue`, rodada 2): cabeçalho com voltar e o nome da categoria; 11 cartões em
+  4 colunas, na ordem do develop: Campos, Formulários, Fluxos, Pastas de Visualização, Relatórios, Condicionais,
+  Templates de Documentos, Notificações, Regras de Responsabilidade, Execuções Programadas e Status. Cada um com ícone,
+  título, descrição e o botão de seta. Print `develop-03`.
+- **Seção da categoria** (`_TelaRegras.vue`, rodada 2): a forma das seções "Regra de Responsável" e "Condicionais" da
+  categoria `leve`, conferidas no develop em 2026-12-05. Cartão com ícone, título e "Criar"; busca e filtro;
+  recarregar e ordenar por Nome; tabela com Ações na 1ª coluna; estado vazio com "Adicionar"; paginação; gaveta à
+  direita com a aba Definição e o Salvar verde de largura inteira.
+- **Spaceflow** (`_TelaSpaceflow.vue` e os `_Spaceflow*.vue`, rodada 2): copiado do protótipo vizinho
+  `nos-de-dados-do-spaceflow`, versão "Como é hoje" (prints dev-01 e dev-05 de lá), sem as propostas dele. Painel do
+  fluxo (nome, versão, Ativo, CONTROLE, IDENTIFICAÇÃO, DETALHES e HISTÓRICO), as abas (só Editor responde), a área de
+  montagem, a paleta "Nós Disponíveis" e o painel Operações CRUD › Atualizar (Nome do Nó, Modo de Execução, Categoria
+  de Referência, Ação, Item de referência e Campos da Ação com o botão +).
 
 **Achados da casca, deixados como estão:** o título da visão Programadas cortado ("Tarefas Program..."); "Status da
 Tarefa" cortado no cabeçalho da tabela; o placeholder "Busca" na visão Programadas e "Pesquisar tarefas..." na

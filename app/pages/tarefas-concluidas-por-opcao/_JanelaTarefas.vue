@@ -9,24 +9,26 @@
  * que falta, Cancelar e Mover. Cancelar, Esc, o X e o clique fora devolvem o
  * cartão.
  *
- * O que falta aqui são tarefas, com família, status, responsável e prioridade.
+ * Rodada 2: só Tarefas Rápidas contam, e a janela diz qual Regra de Tarefas
+ * cobrou a gravação. Na Visão Geral, a janela é "Salvar o item".
  *  - Tarefa Rápida genérica: "Concluir" na própria linha, com a permissão
  *    de hoje (quem conclui na aba Tarefas conclui aqui);
- *  - aprovação, formulário e Tarefa Programada pedem a tela da tarefa: a
- *    linha diz onde concluir, e "Abrir as tarefas do item" leva até lá
- *    (referência: o ClickUp lista o que falta com a contagem e leva até lá).
- * Mover só libera quando nada mais segura o item.
+ *  - aprovação e formulário pedem a tela da tarefa: a linha diz onde
+ *    concluir, e "Abrir as tarefas do item" leva até lá (referência: o
+ *    ClickUp lista o que falta com a contagem e leva até lá).
+ * Mover (ou Salvar) só libera quando nada mais segura o item.
  */
 import type { Textos } from './textos'
-import type { Demanda, TarefaMock } from './mocks'
-import { COR_PROGRAMADA, COR_RAPIDA } from './mocks'
-import { useTarefasPorOpcao } from './estado'
+import type { Demanda, TarefaRapida } from './mocks'
+import { COR_RAPIDA } from './mocks'
+import { type MudancaDoItem, useTarefasPorOpcao } from './estado'
 
 const props = defineProps<{
   t: Textos
   item: Demanda | null
-  campo: string
-  destino: string
+  mudanca: MudancaDoItem
+  /** 'mover' no quadro; 'salvar' na Visão Geral do item. */
+  modo: 'mover' | 'salvar'
   origemRotulo: string
   destinoRotulo: string
 }>()
@@ -34,38 +36,36 @@ const props = defineProps<{
 const emit = defineEmits<{ mover: [], cancelar: [], abrirTarefas: [] }>()
 const aberta = defineModel<boolean>('open', { required: true })
 
-const { tarefas, abertasPara, mudarRapida } = useTarefasPorOpcao()
+const { tarefas, seguram, mudarRapida } = useTarefasPorOpcao()
 
 /* A lista é a da abertura; o status de cada linha se lê ao vivo. */
 const ids = ref<number[]>([])
 watch(aberta, (v) => {
   if (v && props.item) {
-    ids.value = abertasPara(props.item.id, props.campo, props.destino).map(x => x.id)
+    ids.value = seguram(props.item.id, props.mudanca).tarefas.map(x => x.id)
     movendo.value = false
   }
 })
 
-const linhas = computed(() => ids.value.map(id => tarefas.value.find(x => x.id === id)).filter((x): x is TarefaMock => !!x))
-const faltam = computed(() => props.item ? abertasPara(props.item.id, props.campo, props.destino) : [])
-const segura = (x: TarefaMock) => faltam.value.some(f => f.id === x.id)
+const linhas = computed(() => ids.value.map(id => tarefas.value.find(x => x.id === id)).filter((x): x is TarefaRapida => x?.familia === 'rapida'))
+const bloqueio = computed(() => props.item ? seguram(props.item.id, props.mudanca) : { regras: [], tarefas: [] })
+const faltam = computed(() => bloqueio.value.tarefas)
+const segura = (x: TarefaRapida) => faltam.value.some(f => f.id === x.id)
+/* O nome das regras fica o da abertura, para a linha não sumir quando a última tarefa conclui. */
+const nomesDasRegras = ref('')
+watch(aberta, (v) => {
+  if (v && props.item) nomesDasRegras.value = seguram(props.item.id, props.mudanca).regras.map(r => r.nome).join(' · ')
+})
 
 const concluindo = ref<number | null>(null)
-async function concluir(x: TarefaMock) {
-  if (x.familia !== 'rapida') return
+async function concluir(x: TarefaRapida) {
   concluindo.value = x.id
   await new Promise(r => setTimeout(r, 450))
   mudarRapida(x.id, 'completed')
   concluindo.value = null
 }
 
-function rotuloDoStatus(x: TarefaMock) {
-  return x.familia === 'rapida' ? props.t.statusRapida[x.status] : props.t.statusProgramada[x.work_status]
-}
-function corDoStatus(x: TarefaMock) {
-  return x.familia === 'rapida' ? COR_RAPIDA[x.status] : COR_PROGRAMADA[x.work_status]
-}
-function ondeConcluir(x: TarefaMock) {
-  if (x.familia === 'programada') return props.t.janela.naTela.programada
+function ondeConcluir(x: TarefaRapida) {
   return x.type === 'generic' ? undefined : props.t.janela.naTela[x.type]
 }
 function iniciais(nome: string) {
@@ -96,8 +96,8 @@ function abrirTarefas() {
 <template>
   <UModal
     :open="aberta"
-    :title="t.janela.titulo(destinoRotulo)"
-    :description="t.janela.descricao(ids.length)"
+    :title="modo === 'mover' ? t.janela.titulo(destinoRotulo) : t.janela.tituloSalvar"
+    :description="modo === 'mover' ? t.janela.descricao(ids.length) : t.janela.descricaoSalvar(ids.length)"
     :ui="{ content: 'sm:max-w-xl' }"
     @update:open="aoFechar"
   >
@@ -111,6 +111,10 @@ function abrirTarefas() {
           </div>
         </div>
 
+        <p class="flex items-center gap-1.5 text-xs text-toned">
+          <UIcon name="i-lucide-list-checks" class="size-3.5 shrink-0" />{{ t.janela.regra(nomesDasRegras) }}
+        </p>
+
         <ul class="flex flex-col divide-y divide-default rounded-lg border border-default">
           <li
             v-for="(x, i) in linhas"
@@ -120,7 +124,7 @@ function abrirTarefas() {
             :style="{ animationDelay: `${i * 40}ms` }"
           >
             <UIcon
-              :name="segura(x) ? (x.familia === 'rapida' ? 'i-lucide-clipboard-check' : 'i-lucide-calendar-clock') : 'i-lucide-circle-check'"
+              :name="segura(x) ? 'i-lucide-clipboard-check' : 'i-lucide-circle-check'"
               class="size-4 shrink-0 transition-colors"
               :class="segura(x) ? 'text-muted' : 'text-success'"
             />
@@ -138,9 +142,9 @@ function abrirTarefas() {
                 <UIcon name="i-lucide-info" class="size-3.5 shrink-0" />{{ ondeConcluir(x) }}
               </p>
             </div>
-            <UBadge :label="rotuloDoStatus(x)" :color="corDoStatus(x)" variant="subtle" size="sm" />
+            <UBadge :label="t.statusRapida[x.status]" :color="COR_RAPIDA[x.status]" variant="subtle" size="sm" />
             <UButton
-              v-if="segura(x) && x.familia === 'rapida' && x.type === 'generic'"
+              v-if="segura(x) && x.type === 'generic'"
               :label="t.janela.concluir"
               icon="i-lucide-check"
               size="xs"
@@ -164,7 +168,7 @@ function abrirTarefas() {
         <span class="ml-auto flex gap-2">
           <UButton :label="t.janela.cancelar" color="neutral" variant="ghost" @click="aoFechar(false)" />
           <UTooltip :text="t.janela.moverAjuda" :disabled="!faltam.length">
-            <UButton :label="t.janela.mover" icon="i-lucide-move-right" :color="faltam.length ? 'neutral' : 'primary'" :variant="faltam.length ? 'subtle' : 'solid'" :loading="movendo" :disabled="!!faltam.length" @click="mover" />
+            <UButton :label="modo === 'mover' ? t.janela.mover : t.janela.salvar" :icon="modo === 'mover' ? 'i-lucide-move-right' : 'i-lucide-check'" :color="faltam.length ? 'neutral' : 'primary'" :variant="faltam.length ? 'subtle' : 'solid'" :loading="movendo" :disabled="!!faltam.length" @click="mover" />
           </UTooltip>
         </span>
       </div>

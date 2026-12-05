@@ -2,32 +2,38 @@
  * Estado do protótipo, em memória (o reload volta ao começo).
  *
  * As funções daqui são a "leitura da regra" que a proposta pede: a mesma conta
- * serve à gaveta do campo, ao resumo nas opções, ao cabeçalho da coluna, à
- * janela do quadro e à tela do item. No produto, essa conta mora no servidor
- * (o ponto único de gravação do item) e a tela só mostra o que ele devolve.
+ * serve à lista de regras, ao cabeçalho da coluna, à janela do quadro, à tela
+ * do item e ao nó do Spaceflow. No produto, essa conta mora no servidor (o
+ * ponto único de gravação do item) e a tela só mostra o que ele devolve.
  */
-import { CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock } from './mocks'
+import { CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type Liberacao, REGRAS_INICIAIS, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock, type TarefaRapida } from './mocks'
 
-export type Tela = 'campos' | 'quadro' | 'item'
-export type Aba = '0' | '1' | '2' | '3' | '4' | '5'
+export type Tela = 'categoria' | 'regras' | 'quadro' | 'item' | 'spaceflow'
 export type AbaDoItem = 'visaoGeral' | 'comentarios' | 'logs' | 'tarefas' | 'anexos' | 'emails' | 'mailbox' | 'notas' | 'campos'
 export type VisaoDeTarefas = 'rapidas' | 'programadas'
+/** Os campos do item que uma regra pode ler e a tela pode gravar. */
+export type MudancaDoItem = Partial<Pick<Demanda, 'status' | 'tipo' | 'prioridade'>>
 
 /** A mudança que a janela segurou, para a pessoa terminar depois de concluir as tarefas. */
 export interface MudancaPendente {
   item: number
-  campo: string
-  destino: string
+  mudanca: MudancaDoItem
+}
+
+/** O que segura uma gravação: as regras atendidas e as Tarefas Rápidas que nenhuma delas libera. */
+export interface Bloqueio {
+  regras: RegraDeTarefas[]
+  tarefas: TarefaRapida[]
 }
 
 export function useTarefasPorOpcao() {
-  const tela = useState<Tela>('tco-tela', () => 'campos')
+  const tela = useState<Tela>('tco-tela', () => 'regras')
   const campos = useState<CampoMock[]>('tco-campos', () => structuredClone(CAMPOS_INICIAIS))
   const demandas = useState<Demanda[]>('tco-demandas', () => structuredClone(DEMANDAS_INICIAIS))
   const tarefas = useState<TarefaMock[]>('tco-tarefas', () => structuredClone(TAREFAS_INICIAIS))
-  /** refId do campo aberto na gaveta; null = gaveta fechada. */
-  const gaveta = useState<string | null>('tco-gaveta', () => 'status')
-  const aba = useState<Aba>('tco-aba', () => '3')
+  const regras = useState<RegraDeTarefas[]>('tco-regras', () => structuredClone(REGRAS_INICIAIS))
+  /** Regra aberta na gaveta: id, 'nova' ou null (fechada). */
+  const regraAberta = useState<number | 'nova' | null>('tco-regra-aberta', () => null)
   const itemAberto = useState<number>('tco-item', () => 4109)
   const abaDoItem = useState<AbaDoItem>('tco-aba-item', () => 'tarefas')
   const visao = useState<VisaoDeTarefas>('tco-visao', () => 'rapidas')
@@ -45,37 +51,67 @@ export function useTarefasPorOpcao() {
     return campo(campoRef)?.options?.find(o => o.value === valor)?.label
   }
 
-  function regra(campoRef: string): RegraDeTarefas | undefined {
-    const r = campo(campoRef)?.tarefas
-    return r && r.valores.length ? r : undefined
+  /** Campos que a regra lê. */
+  function camposDa(r: RegraDeTarefas) {
+    return [...new Set(r.grupos.flatMap(g => g.condicoes.map(c => c.campo)))]
   }
 
-  /** A opção `valor` de `campoRef` exige as tarefas do item concluídas? */
-  function exige(campoRef: string, valor: string) {
-    return !!regra(campoRef)?.valores.includes(valor)
+  /** O item (já com a mudança) atende a 1 dos grupos? Dentro do grupo, todas as condições. */
+  function atende(r: RegraDeTarefas, item: Record<string, unknown>) {
+    return r.grupos.some(g => g.condicoes.length > 0 && g.condicoes.every(c => c.valores.includes(String(item[c.campo]))))
   }
 
-  /** Tarefas do item, como a aba Tarefas lista: sem arquivadas. */
+  /** Regras ativas que podem cobrar a opção `valor` do campo `campoRef` (para o ícone da coluna). */
+  function regrasDaOpcao(campoRef: string, valor: string) {
+    return regras.value.filter(r => r.ativa && r.grupos.some(g => g.condicoes.some(c => c.campo === campoRef && c.valores.includes(valor))))
+  }
+
+  /** Tarefas Rápidas do item, como a aba Tarefas lista: sem arquivadas nem as da lixeira. */
   function tarefasDoItem(id: number) {
-    return tarefas.value.filter(t => t.item === id && !(t.familia === 'rapida' && t.archived))
+    return tarefas.value.filter(t => t.item === id && !(t.familia === 'rapida' && (t.archived || t.deleted)))
   }
 
-  function liberada(t: TarefaMock, r: RegraDeTarefas) {
-    if (!r.familias.includes(t.familia)) return true
-    return t.familia === 'rapida'
-      ? r.liberam.rapida.includes(t.status)
-      : r.liberam.programada.includes(t.work_status)
+  /** Todas as Tarefas Rápidas do item, de qualquer origem, inclusive arquivadas e na lixeira. */
+  function rapidasDoItem(id: number) {
+    return tarefas.value.filter((t): t is TarefaRapida => t.item === id && t.familia === 'rapida')
   }
 
-  /** As tarefas que seguram o item para ir de `campoRef` para `valor`. Vazio = pode gravar. */
-  function abertasPara(id: number, campoRef: string, valor: string) {
-    const r = regra(campoRef)
-    if (!r || !r.valores.includes(valor)) return []
-    return tarefasDoItem(id).filter(t => !liberada(t, r))
+  function liberada(t: TarefaRapida, liberam: Liberacao[]) {
+    if (t.deleted) return liberam.includes('deleted')
+    if (t.archived) return liberam.includes('archived')
+    return t.status !== 'pending' && liberam.includes(t.status)
   }
 
-  function salvarCampo(ref: string, mudanca: Partial<CampoMock>) {
-    campos.value = campos.value.map(c => c.refId === ref ? { ...c, ...structuredClone(mudanca) } : c)
+  /**
+   * O que segura a gravação de `mudanca` no item `id`. A regra cobra quando a gravação muda um campo dela e
+   * deixa o item atendendo a regra. Vazio = pode gravar. Item sem Tarefa Rápida grava sempre.
+   */
+  function seguram(id: number, mudanca: MudancaDoItem): Bloqueio {
+    const atual = demanda(id)
+    if (!atual) return { regras: [], tarefas: [] }
+    const depois = { ...atual, ...mudanca } as unknown as Record<string, unknown>
+    const mudou = (Object.keys(mudanca) as (keyof MudancaDoItem)[]).filter(k => mudanca[k] !== atual[k])
+    const cobram = regras.value.filter(r => r.ativa && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
+    const lista = rapidasDoItem(id).filter(t => cobram.some(r => !liberada(t, r.liberam)))
+    return { regras: lista.length ? cobram.filter(r => lista.some(t => !liberada(t, r.liberam))) : [], tarefas: lista }
+  }
+
+  /** Itens que hoje já atendem à regra com Tarefa Rápida que ela não libera (o aviso de impacto da gaveta). */
+  function itensAfetados(r: RegraDeTarefas) {
+    return demandas.value.filter(d => atende(r, d as unknown as Record<string, unknown>) && rapidasDoItem(d.id).some(t => !liberada(t, r.liberam))).length
+  }
+
+  function salvarRegra(r: RegraDeTarefas) {
+    const existe = regras.value.some(x => x.id === r.id)
+    regras.value = existe ? regras.value.map(x => x.id === r.id ? structuredClone(r) : x) : [...regras.value, structuredClone(r)]
+  }
+
+  function excluirRegra(id: number) {
+    regras.value = regras.value.filter(r => r.id !== id)
+  }
+
+  function alternarRegra(id: number) {
+    regras.value = regras.value.map(r => r.id === id ? { ...r, ativa: !r.ativa } : r)
   }
 
   function gravarItem(id: number, mudanca: Partial<Demanda>) {
@@ -93,6 +129,7 @@ export function useTarefasPorOpcao() {
   function abrirItem(id: number, a: AbaDoItem = 'tarefas') {
     itemAberto.value = id
     abaDoItem.value = a
+    if (a === 'tarefas') visao.value = 'rapidas'
     tela.value = 'item'
   }
 
@@ -100,12 +137,15 @@ export function useTarefasPorOpcao() {
     campos.value = structuredClone(CAMPOS_INICIAIS)
     demandas.value = structuredClone(DEMANDAS_INICIAIS)
     tarefas.value = structuredClone(TAREFAS_INICIAIS)
+    regras.value = structuredClone(REGRAS_INICIAIS)
+    regraAberta.value = null
     pendente.value = null
+    visao.value = 'rapidas'
   }
 
   return {
-    tela, campos, demandas, tarefas, gaveta, aba, itemAberto, abaDoItem, visao, pendente,
-    campo, demanda, rotuloDaOpcao, regra, exige, tarefasDoItem, abertasPara,
-    salvarCampo, gravarItem, mudarRapida, mudarProgramada, abrirItem, restaurar,
+    tela, campos, demandas, tarefas, regras, regraAberta, itemAberto, abaDoItem, visao, pendente,
+    campo, demanda, rotuloDaOpcao, camposDa, regrasDaOpcao, tarefasDoItem, rapidasDoItem, liberada, seguram, itensAfetados,
+    salvarRegra, excluirRegra, alternarRegra, gravarItem, mudarRapida, mudarProgramada, abrirItem, restaurar,
   }
 }

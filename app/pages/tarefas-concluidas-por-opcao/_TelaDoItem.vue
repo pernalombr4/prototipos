@@ -17,24 +17,25 @@
  * categoria, com o rodapé "Alterações não salvas" da tela do develop.
  *
  * PROPOSTA:
- *  - Salvar com o Status numa opção que exige as tarefas concluídas, e com
- *    tarefa aberta, abre a mesma janela do quadro;
+ *  - Salvar uma mudança que uma Regra de Tarefas cobra, com Tarefa Rápida
+ *    aberta, abre a mesma janela do quadro, como "Salvar o item";
  *  - "Abrir as tarefas do item" guarda a mudança: no topo da aba Tarefas, o
- *    aviso "Mudança pendente" conta as tarefas concluídas e libera "Mover
- *    para <opção>" quando nada mais segura o item.
+ *    aviso "Mudança pendente" conta as Tarefas Rápidas liberadas e libera
+ *    "Mover para <opção>" (ou "Salvar a mudança") quando nada mais segura o
+ *    item. As Tarefas Programadas não contam (rodada 2).
  */
 import type { EnKanbanCardConfig, EnKanbanColumn, EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { StatusRapida, TarefaProgramada, TarefaRapida } from './mocks'
 import { COR_PROGRAMADA, STATUS_RAPIDA, categoria } from './mocks'
-import { type AbaDoItem, useTarefasPorOpcao } from './estado'
+import { type AbaDoItem, type MudancaDoItem, useTarefasPorOpcao } from './estado'
 import JanelaTarefas from './_JanelaTarefas.vue'
 
 const props = defineProps<{ t: Textos }>()
 
 const {
-  itemAberto, abaDoItem, visao, pendente, campo, demanda, rotuloDaOpcao, regra, tarefasDoItem, abertasPara,
+  itemAberto, abaDoItem, visao, pendente, campo, demanda, rotuloDaOpcao, tarefasDoItem, seguram,
   gravarItem, mudarRapida, mudarProgramada,
 } = useTarefasPorOpcao()
 const idioma = useIdioma()
@@ -85,15 +86,26 @@ const opcoesDe = (ref: string) => (campo(ref)?.options ?? []).map(o => ({ label:
 const janela = ref(false)
 const salvando = ref(false)
 
+const CAMPOS_DA_REGRA = ['status', 'tipo', 'prioridade'] as const
+/** Só o que o formulário mudou nos campos que uma regra pode ler. */
+const mudancaDoForm = computed<MudancaDoItem>(() => Object.fromEntries(CAMPOS_DA_REGRA.filter(k => form.value[k] !== item.value[k]).map(k => [k, form.value[k]])))
+const rotuloDe = (ref: string, v: string) => rotuloDaOpcao(ref, v) ?? v
+const deParaDoForm = computed(() => {
+  const ks = Object.keys(mudancaDoForm.value) as (keyof MudancaDoItem)[]
+  return {
+    de: ks.map(k => rotuloDe(k, item.value[k])).join(', '),
+    para: ks.map(k => rotuloDe(k, form.value[k])).join(', '),
+  }
+})
+
 async function salvar() {
-  const destino = form.value.status
-  if (destino !== item.value.status && abertasPara(item.value.id, 'status', destino).length) {
+  if (seguram(item.value.id, mudancaDoForm.value).tarefas.length) {
     janela.value = true
     return
   }
   salvando.value = true
   await new Promise(r => setTimeout(r, 400))
-  gravarItem(item.value.id, { title: form.value.title, status: destino, tipo: form.value.tipo, prioridade: form.value.prioridade })
+  gravarItem(item.value.id, { title: form.value.title, status: form.value.status, tipo: form.value.tipo, prioridade: form.value.prioridade })
   salvando.value = false
   toast.add({ title: props.t.item.salvo, icon: 'i-lucide-check', color: 'success' })
 }
@@ -104,7 +116,7 @@ function moverPelaJanela() {
 }
 
 function irParaTarefasPelaJanela() {
-  pendente.value = { item: item.value.id, campo: 'status', destino: form.value.status }
+  pendente.value = { item: item.value.id, mudanca: { ...mudancaDoForm.value } }
   form.value = { ...item.value }
   abaDoItem.value = 'tarefas'
 }
@@ -114,11 +126,21 @@ function irParaTarefasPelaJanela() {
 const pendenteAqui = computed(() => pendente.value?.item === item.value.id ? pendente.value : null)
 const contagem = computed(() => {
   const p = pendenteAqui.value
-  const r = p ? regra(p.campo) : undefined
-  if (!p || !r) return { total: 0, abertas: 0 }
-  const total = tarefasDoItem(item.value.id).filter(x => r.familias.includes(x.familia)).length
-  const abertas = abertasPara(item.value.id, p.campo, p.destino).length
-  return { total, abertas }
+  if (!p) return { total: 0, abertas: 0 }
+  const abertas = seguram(item.value.id, p.mudanca).tarefas
+  const visiveis = tarefasDoItem(item.value.id).filter(x => x.familia === 'rapida')
+  const total = new Set([...visiveis, ...abertas].map(x => x.id)).size
+  return { total, abertas: abertas.length }
+})
+const resumoPendente = computed(() => {
+  const m = pendenteAqui.value?.mudanca ?? {}
+  return (Object.keys(m) as (keyof MudancaDoItem)[]).map(k => props.t.tarefas.pendente.campoPara(campo(k)?.name ?? k, rotuloDe(k, m[k]!))).join(', ')
+})
+/* Só o Status: "Mover para <opção>", como no quadro; outra mudança: "Salvar a mudança". */
+const acaoPendente = computed(() => {
+  const m = pendenteAqui.value?.mudanca ?? {}
+  const ks = Object.keys(m)
+  return ks.length === 1 && m.status ? props.t.tarefas.pendente.mover(rotulo(m.status)) : props.t.tarefas.pendente.salvar
 })
 const movendoPendente = ref(false)
 
@@ -127,9 +149,9 @@ async function moverPendente() {
   if (!p || contagem.value.abertas) return
   movendoPendente.value = true
   await new Promise(r => setTimeout(r, 450))
-  gravarItem(item.value.id, { status: p.destino })
+  gravarItem(item.value.id, { ...p.mudanca })
   movendoPendente.value = false
-  toast.add({ title: props.t.quadro.movido(rotulo(p.destino)), icon: 'i-lucide-check', color: 'success' })
+  toast.add({ title: p.mudanca.status && Object.keys(p.mudanca).length === 1 ? props.t.quadro.movido(rotulo(p.mudanca.status)) : props.t.item.salvo, icon: 'i-lucide-check', color: 'success' })
   pendente.value = null
 }
 
@@ -228,7 +250,7 @@ const quantos = computed(() => visao.value === 'rapidas' ? rapidas.value.length 
           <p class="break-all text-sm font-semibold text-highlighted">{{ item.reference }}</p>
           <p class="font-mono text-xs text-muted">{{ categoria.reference }}</p>
         </div>
-        <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.telaCampos.colunas.acoes" @click="fora" />
+        <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.regras.colunas.acoes" @click="fora" />
       </div>
       <UBadge :label="categoria.name" icon="i-lucide-cloud" color="neutral" variant="outline" size="sm" class="self-start" />
 
@@ -329,14 +351,14 @@ const quantos = computed(() => visao.value === 'rapidas' ? rapidas.value.length 
             <div v-if="pendenteAqui" class="mx-3 mt-3 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 transition-colors duration-300" :class="contagem.abertas ? 'border-warning/40 bg-warning/5' : 'border-success/40 bg-success/5'">
               <UIcon :name="contagem.abertas ? 'i-lucide-list-checks' : 'i-lucide-circle-check'" class="size-5 shrink-0" :class="contagem.abertas ? 'text-warning' : 'text-success'" />
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium text-highlighted">{{ t.tarefas.pendente.titulo(rotulo(pendenteAqui.destino)) }}</p>
+                <p class="text-sm font-medium text-highlighted">{{ t.tarefas.pendente.titulo(resumoPendente) }}</p>
                 <p class="text-xs text-toned">
                   {{ contagem.abertas ? t.tarefas.pendente.descricao(contagem.total - contagem.abertas, contagem.total) : t.tarefas.pendente.pronta }}
                 </p>
                 <UProgress :model-value="contagem.total - contagem.abertas" :max="contagem.total || 1" size="xs" :color="contagem.abertas ? 'warning' : 'success'" class="mt-2 max-w-sm" />
               </div>
               <UTooltip :text="t.janela.moverAjuda" :disabled="!contagem.abertas">
-                <UButton :label="t.tarefas.pendente.mover(rotulo(pendenteAqui.destino))" icon="i-lucide-move-right" size="sm" :color="contagem.abertas ? 'neutral' : 'primary'" :variant="contagem.abertas ? 'subtle' : 'solid'" :disabled="!!contagem.abertas" :loading="movendoPendente" @click="moverPendente" />
+                <UButton :label="acaoPendente" icon="i-lucide-move-right" size="sm" :color="contagem.abertas ? 'neutral' : 'primary'" :variant="contagem.abertas ? 'subtle' : 'solid'" :disabled="!!contagem.abertas" :loading="movendoPendente" @click="moverPendente" />
               </UTooltip>
               <UButton :label="t.tarefas.pendente.descartar" color="neutral" variant="ghost" size="sm" @click="pendente = null" />
             </div>
@@ -394,7 +416,7 @@ const quantos = computed(() => visao.value === 'rapidas' ? rapidas.value.length 
             <EnTable v-else :columns="colunasProgramadas" :rows="linhasProgramadas" :locale="idioma">
               <template #actions="{ row }">
                 <UDropdownMenu :items="menuProgramada(row)" :content="{ align: 'start' }">
-                  <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.telaCampos.colunas.acoes" />
+                  <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.regras.colunas.acoes" />
                 </UDropdownMenu>
               </template>
               <template #cell-status="{ row }">
@@ -431,10 +453,10 @@ const quantos = computed(() => visao.value === 'rapidas' ? rapidas.value.length 
       v-model:open="janela"
       :t="t"
       :item="item"
-      campo="status"
-      :destino="form.status"
-      :origem-rotulo="rotulo(item.status)"
-      :destino-rotulo="rotulo(form.status)"
+      :mudanca="mudancaDoForm"
+      modo="salvar"
+      :origem-rotulo="deParaDoForm.de"
+      :destino-rotulo="deParaDoForm.para"
       @mover="moverPelaJanela"
       @cancelar="() => {}"
       @abrir-tarefas="irParaTarefasPelaJanela"
