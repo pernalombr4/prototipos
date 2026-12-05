@@ -66,7 +66,7 @@ const itens = computed<Record<string, ItemDaPaleta[]>>(() => ({
     { chave: 'email', icone: 'i-lucide-mail' },
     { chave: 'crud', icone: 'i-lucide-database' },
     { chave: 'comparacao', icone: 'i-lucide-git-compare' },
-    ...(proposta.value ? [{ chave: 'tarefasDoItem', icone: 'i-lucide-list-checks', novo: true, painel: 'tarefas' as Painel }] : []),
+    ...(proposta.value ? [{ chave: 'operacoesDeTarefas', icone: 'i-lucide-list-checks', novo: true, painel: 'tarefas' as Painel }] : []),
   ],
   logica: [
     { chave: 'condicionais', icone: 'i-lucide-split' },

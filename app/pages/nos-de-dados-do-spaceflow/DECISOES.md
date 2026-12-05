@@ -139,7 +139,7 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
 
 ### Fica para decidir
 
-- A prévia de Tarefas do item e a prévia de antes e depois do Acesso ao item também calculam sobre um item de exemplo.
+- A prévia de Tarefas do item (rodada 4: Operações de tarefas) e a prévia de antes e depois do Acesso ao item também calculam sobre um item de exemplo.
   Ficaram, porque o pedido falou do Testar; se valem a mesma regra, saem na próxima rodada.
 
 ## Rodada 3 · 2026-12-05 · título do modal
@@ -153,6 +153,56 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
   - no CRUD, o tipo e a ação: "Operações CRUD › Ler vários itens" e "Operações CRUD › Atualizar".
 - O nome dado ao nó ("Para cada pendência", "Buscar pendências") continua no campo Nome do Nó e no card do canvas.
 
+## Rodada 4 · 2026-12-05 · Tarefas do item vira Operações de tarefas
+
+- **Pedido (literal):** "o nó que mexe diretamente com as tarefas do item realmente é necessário? e, se sim,
+  realmente ele deve ter somente as funçoes que voce previu? ou ele deveria poder deletar tarefas tambem, bloquear,
+  EDITAR as tarefas do item (que essa é uma funçao que nao temos hoje). e aí meio que ele seria um nó de crud, mas nao
+  de item. seria um crud de tarefas. e aí poderíamos achar as tasks por vários critérios pra buscar ali pra fazer a
+  açao, e um deles seria estar vinculada ao item X." Depois da avaliação, "Sim, refaça".
+- **Base:** a leitura do código da tarefa e a pesquisa de mercado em
+  `pesquisa-de-mercado/runs/2026-12-05-crud-de-tarefas-no-fluxo/`.
+
+### O que mudou
+
+- O nó **Tarefas do item** (listar, concluir, cancelar) virou **Operações de tarefas**, no grupo Ações, com o
+  desenho do CRUD de itens: título "Operações de tarefas › <operação>" e as operações:
+  - **Ler várias tarefas:** devolve a lista, a quantidade e a primeira tarefa; saídas Encontrou e Não encontrou;
+  - **Atualizar:** muda só os campos ligados (status, responsável, prazo, prioridade);
+  - **Excluir:** manda para a lixeira, de onde dá para restaurar.
+- **Quais tarefas:** item vinculado (vazio = qualquer item), status, tipo, responsável, prazo (atrasadas, sem
+  prazo), como foi criada (por fluxo, à mão) e até quantas.
+- **Tarefa que um fluxo está esperando:** Excluir recusa (a API já recusa hoje); Atualizar só muda responsável e
+  prazo. Concluída só vale para tarefa comum: aprovação e formulário ficam com quem responde. Atualizar e Excluir
+  devolvem a lista das recusadas.
+- Status **Bloqueada** entra no filtro e no Atualizar (existe no produto, sem regra).
+- O mock trocou o tipo `FlowTask` (a tarefa do fluxo antigo da categoria) pelo `Task` do SDK, que é a tarefa do
+  Spaceflow e a tarefa rápida.
+- O fluxo de encerramento: "Cancelar tarefas abertas" virou "Excluir tarefas abertas". Na versão de hoje, o nó HTTP
+  passou a dizer DELETE, 1 tarefa por vez, como no fluxo real.
+- A prévia marca cada tarefa: entra, fica de fora, só responsável e prazo, ou recusada, com o motivo. O motivo fica
+  em texto neutro e a cor no ícone (contraste no fundo rosa).
+
+### Por que assim
+
+- **CRUD e não ações estreitas:** Salesforce, ServiceNow, Dataverse, Jira e HubSpot tratam a tarefa como registro,
+  com busca por filtro e depois atualizar ou excluir; o n8n usa recurso e operação. A API de tarefas do ENSPACE já
+  tem buscar, editar, excluir e restaurar, com as regras de permissão.
+- **Sem Cancelar:** o produto não tem status de cancelada; o fluxo real "cancela" excluindo.
+- **Bloquear não é operação:** é um valor de status, sem efeito no produto.
+- **Sem Criar:** o nó Tarefa já cria e espera; 2 portas para a mesma coisa confundem.
+- **A tarefa que um fluxo espera fica protegida:** nenhum concorrente deixa a automação editar ou excluir à vontade
+  uma aprovação em andamento, e concluir por fora faria o outro fluxo andar no lugar de uma pessoa.
+
+### Fica para decidir
+
+- **Em nome de quem o fluxo age.** Hoje só quem criou a tarefa a exclui. Como sistema, o nó pode tudo; como quem
+  disparou, falha muito.
+- **Status "cancelada".** No fluxo de encerramento, a aprovação que outro fluxo espera fica aberta e aquele fluxo
+  continua esperando. Resolver isso pede status novo, com uma saída "cancelada" no nó que espera.
+- **Criar sem esperar**, se o nó Tarefa não tiver essa opção.
+- A tarefa do fluxo antigo da categoria é outra entidade e fica fora deste nó.
+
 ### Ver
 
 - `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;
@@ -164,6 +214,6 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
   - `proposta-03` e `proposta-04`: Ler vários itens, condições, ordem e valor vazio;
   - `proposta-05`: Iterador;
   - `proposta-06` e `proposta-07`: ENTRADA com Agora, Hoje e funções;
-  - `proposta-08`: Tarefas do item;
+  - `proposta-08` e `proposta-08b`: Operações de tarefas, Excluir e Atualizar;
   - `proposta-09`: Atualizar com anexo e acesso;
   - `proposta-10` e `proposta-11`: execução por item e a paleta com os 2 nós novos.

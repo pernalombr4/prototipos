@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Nós de dados no Spaceflow: buscar vários itens, percorrer a lista, datas com fuso, tarefas do item, acesso e
+ * Nós de dados no Spaceflow: buscar vários itens, percorrer a lista, datas com fuso, operações de tarefas, acesso e
  * anexo no Atualizar e uma execução por item de cada vez.
  *
  * A demanda: os fluxos usam nós HTTP para a própria API do ENSPACE e para um serviço de data de fora. A pesquisa
@@ -11,7 +11,7 @@
  *  2. Operações CRUD › Ler vários itens;
  *  3. Iterador;
  *  4. a aba ENTRADA de qualquer nó, com Agora, Hoje e as funções;
- *  5. Tarefas do item;
+ *  5. Operações de tarefas (rodada 4: era "Tarefas do item");
  *  6. Operações CRUD › Atualizar, com Acesso ao item e o anexo;
  *  7. a seção EXECUÇÃO no painel do fluxo.
  *
@@ -33,7 +33,7 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Nós de dados no Spaceflow',
-  descricao: 'Buscar vários itens, percorrer a lista, Agora e Hoje com fuso, tarefas do item, acesso e anexo no Atualizar e uma execução por item: o fluxo de lembretes cai de 20 nós, 3 HTTP, para 8 nós sem HTTP.',
+  descricao: 'Buscar vários itens, percorrer a lista, Agora e Hoje com fuso, operações de tarefas, acesso e anexo no Atualizar e uma execução por item: o fluxo de lembretes cai de 20 nós, 3 HTTP, para 8 nós sem HTTP.',
   status: 'em-revisao',
   atualizado: '2026-12-05',
   tela: 'Spaceflow › editor do fluxo, paleta e painéis dos nós',
@@ -102,11 +102,20 @@ const molduras = computed(() => {
       saidas: [{ nome: s.cadaItem, cor: 'success' as const }, { nome: s.terminou, cor: 'info' as const }],
       variaveis: (['item', 'posicao', 'total', 'comErro', 'deFora'] as const).map(k => ({ nome: t.value.iterador.variaveis[k], icone: k === 'item' ? 'i-lucide-file' : k === 'posicao' || k === 'total' ? 'i-lucide-hash' : 'i-lucide-list' })),
     },
-    tarefas: {
-      titulo: t.value.paleta.nos.tarefasDoItem!.t, icone: 'i-lucide-list-checks', fluxo: 'encerramento' as const,
-      saidas: [],
-      variaveis: [{ nome: t.value.tarefas.variaveis.tarefas, icone: 'i-lucide-list' }, { nome: t.value.tarefas.variaveis.quantidade, icone: 'i-lucide-hash' }],
-    },
+    tarefas: (() => {
+      /* Como no CRUD de itens: o título leva a operação ("Operações de tarefas › Excluir"). */
+      const op = tarefas.value.operacao
+      const v = t.value.tarefas.variaveis
+      return {
+        titulo: `${t.value.paleta.nos.operacoesDeTarefas!.t} › ${t.value.tarefas.operacoes[op].label}`, icone: 'i-lucide-list-checks', fluxo: 'encerramento' as const,
+        saidas: op === 'lerVarias' ? [{ nome: s.encontrou, cor: 'success' as const }, { nome: s.naoEncontrou, cor: 'error' as const }] : [],
+        variaveis: [
+          { nome: v.tarefas, icone: 'i-lucide-list' },
+          { nome: v.quantidade, icone: 'i-lucide-hash' },
+          op === 'lerVarias' ? { nome: v.primeira, icone: 'i-lucide-square-check' } : { nome: v.recusadas, icone: 'i-lucide-list-x' },
+        ],
+      }
+    })(),
     atualizar: { titulo: crud('atualizar'), icone: 'i-lucide-database', fluxo: 'encerramento' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
     atualizarLembrete: { titulo: crud('atualizar'), icone: 'i-lucide-database', fluxo: 'lembretes' as const, saidas: [], variaveis: [{ nome: t.value.variaveis.item, icone: 'i-lucide-file' }] },
   } satisfies Record<Painel, unknown>
@@ -117,7 +126,7 @@ const opcoesDeNo = computed(() => [
   { value: 'buscar', label: '2. Ler vários itens (Buscar pendências)' },
   { value: 'iterador', label: '3. Iterador (Para cada pendência)' },
   { value: 'variaveis', label: '4. Variáveis: Agora, Hoje e funções' },
-  { value: 'tarefas', label: '5. Tarefas do item' },
+  { value: 'tarefas', label: '5. Operações de tarefas' },
   { value: 'atualizar', label: '6. Atualizar com acesso e anexo' },
   { value: 'atualizarLembrete', label: 'Atualizar dentro da volta' },
 ])

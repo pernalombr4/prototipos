@@ -3,13 +3,13 @@
  *
  * O que vem do produto (develop e código, 2026-12-04 e 2026-12-05):
  * - o item (`Item`) guarda os campos em `data` e os grupos com acesso em `mgroups`;
- * - a tarefa (`FlowTask`) tem `normalized_status` (pending, working, completed), `due_date` e `flow_name`;
+ * - a tarefa (`Task`) tem `type`, `status` (pending, working, blocked, completed), `item`, `assigned_to` e `due_date`;
  * - o grupo de membros (`MemberGroup`) tem `name` e `members_count`.
  *
  * Os 2 fluxos reproduzem o desenho de fluxos reais (quantos nós, quantos HTTP e o papel de cada um), com nomes,
  * campos e itens inventados: o repositório é público. As configurações dos nós novos são PROPOSTA.
  */
-import type { FlowTask, Item, MemberGroup } from '@be-enlighten/enspace-sdk-schemas'
+import type { Item, MemberGroup, Task } from '@be-enlighten/enspace-sdk-schemas'
 
 export const workspace = { nome: 'Operações Lumen', slug: 'operacoes-lumen' }
 export const categoria = 'Pendências'
@@ -197,47 +197,123 @@ export const LIMITE_DE_NOS = 2000
  * Tarefas do item (PROPOSTA)                                          *
  * ------------------------------------------------------------------ */
 
-export type AcaoDeTarefa = 'listar' | 'concluir' | 'cancelar'
-export type StatusDaTarefa = NonNullable<FlowTask['normalized_status']>
+/*
+ * Rodada 4: o nó virou CRUD de tarefas. Do código (develop, 2026-12-05):
+ * - a tarefa do Spaceflow e a tarefa rápida são a mesma entidade (`Task` do SDK), com `type` generic, approval, form
+ *   (e start e crud, internos), `status` pending, working, blocked ou completed, nenhum ou 1 `item`, 1 `assigned_to`;
+ * - não existe status "cancelada": quem "cancela" hoje exclui (vai para a lixeira, dá para restaurar);
+ * - `blocked` é só status, sem regra;
+ * - a tarefa que um fluxo espera (`node_execution` com o nó em andamento) não se exclui: a API devolve 400;
+ * - concluir uma tarefa que um fluxo espera faz aquele fluxo andar.
+ * A regra do nó para a tarefa que um fluxo espera (só responsável e prazo mudam) é PROPOSTA.
+ */
+export type OperacaoDeTarefa = 'lerVarias' | 'atualizar' | 'excluir'
+export type StatusDaTarefa = Task['status']
+export type TipoDaTarefa = 'generic' | 'approval' | 'form'
+export type PrioridadeDaTarefa = Task['priority']
+export type CampoDaTarefa = 'status' | 'responsavel' | 'prazo' | 'prioridade'
+
+/** Campos que mudam na tarefa que um fluxo espera. */
+export const CAMPOS_NA_TAREFA_ESPERADA: CampoDaTarefa[] = ['responsavel', 'prazo']
+
 export interface ConfiguracaoDeTarefas {
   label: string
+  operacao: OperacaoDeTarefa
+  /** Variável do item; vazio = tarefas de qualquer item. */
   item: string
-  acao: AcaoDeTarefa
   status: StatusDaTarefa[]
-  soAtrasadas: boolean
-  /** Vazio = todos os fluxos do item. */
-  fluxos: string[]
-  motivo: string
+  /** Vazio = qualquer tipo. */
+  tipos: TipoDaTarefa[]
+  /** '*' = qualquer responsável. */
+  responsavel: string
+  prazo: 'qualquer' | 'atrasadas' | 'semPrazo'
+  origem: 'qualquer' | 'fluxo' | 'manual'
+  limite: number
+  /** Atualizar: só os campos ligados mudam. */
+  mudar: Record<CampoDaTarefa, { ligado: boolean, valor: string }>
 }
 
 export function tarefasDoEncerramento(): ConfiguracaoDeTarefas {
   return {
-    label: 'Cancelar tarefas abertas',
+    label: 'Excluir tarefas abertas',
+    operacao: 'excluir',
     item: '{{Start.item}}',
-    acao: 'cancelar',
-    status: ['pending', 'working'],
-    soAtrasadas: false,
-    fluxos: [],
-    motivo: 'A pendência foi encerrada antes de a tarefa ser concluída.',
+    status: ['pending', 'working', 'blocked'],
+    tipos: [],
+    responsavel: '*',
+    prazo: 'qualquer',
+    origem: 'qualquer',
+    limite: 100,
+    mudar: {
+      status: { ligado: false, valor: 'completed' },
+      responsavel: { ligado: true, valor: 'Bianca Moreira' },
+      prazo: { ligado: false, valor: '{{Hoje}}' },
+      prioridade: { ligado: false, valor: 'high' },
+    },
   }
 }
 
-const tarefaBase = { status: 'active' as const, type: 'default' as const, item_reference: pendenciaEncerrada.reference, updated_at: new Date(2026, 11, 4) }
+export const responsaveis = ['Lívia Campos', 'Bianca Moreira', 'Caio Nunes', 'Helena Prado', 'Otávio Reis']
 
-export const tarefasDaPendencia: FlowTask[] = [
-  { ...tarefaBase, id: 9101, title: 'Preencher a autoavaliação', flow_name: 'Avaliação de 90 dias', normalized_status: 'completed', due_date: new Date(2026, 10, 28), completed_at: new Date(2026, 10, 27), created_at: new Date(2026, 10, 20) },
-  { ...tarefaBase, id: 9102, title: 'Avaliar a colaboradora', flow_name: 'Avaliação de 90 dias', normalized_status: 'working', due_date: new Date(2026, 11, 9), created_at: new Date(2026, 10, 28) },
-  { ...tarefaBase, id: 9103, title: 'Aprovar o parecer do gestor', flow_name: 'Avaliação de 90 dias', normalized_status: 'pending', due_date: new Date(2026, 11, 11), created_at: new Date(2026, 10, 28) },
-  { ...tarefaBase, id: 9104, title: 'Agendar a conversa de devolutiva', flow_name: 'Avaliação de 90 dias', normalized_status: 'pending', due_date: new Date(2026, 11, 3), created_at: new Date(2026, 10, 28) },
-  { ...tarefaBase, id: 9105, title: 'Responder a pesquisa de clima', flow_name: 'Pesquisa de clima', normalized_status: 'pending', due_date: new Date(2026, 11, 15), created_at: new Date(2026, 11, 1) },
+/** A tarefa do mock: `Task` do SDK mais 3 campos inventados só para exibir (nome do responsável, do fluxo que
+ * criou a tarefa e do fluxo que espera por ela). */
+export type TarefaDoMock = Task & { responsavelNome: string, fluxoDeOrigem: string | null, fluxoEsperando: string | null }
+
+let sequencia = 0
+function tarefa(id: number, name: string, type: TipoDaTarefa, status: StatusDaTarefa, responsavelNome: string, due: Date | null, origem: { de: string | null, esperando?: boolean }): TarefaDoMock {
+  return {
+    id, name, type, status, responsavelNome,
+    reference: `TSK-${(++sequencia + 880).toString().padStart(4, '0')}`,
+    workspace: workspace.slug,
+    priority: 'normal', points: 0, meta: {}, archived: false, tag_ids: [],
+    item: pendenciaEncerrada.id, assigned_to: 200 + responsaveis.indexOf(responsavelNome),
+    due_date: due,
+    node_execution: origem.de ? 7000 + id : null,
+    completed_at: status === 'completed' ? new Date(2026, 10, 27) : null,
+    created_at: new Date(2026, 10, 28), updated_at: new Date(2026, 11, 4),
+    fluxoDeOrigem: origem.de,
+    fluxoEsperando: origem.esperando ? origem.de : null,
+  }
+}
+
+export const tarefasDaPendencia: TarefaDoMock[] = [
+  tarefa(9101, 'Preencher a autoavaliação', 'form', 'completed', 'Lívia Campos', new Date(2026, 10, 28), { de: 'Avaliação de 90 dias' }),
+  tarefa(9102, 'Avaliar a colaboradora', 'generic', 'working', 'Bianca Moreira', new Date(2026, 11, 9), { de: 'Avaliação de 90 dias' }),
+  tarefa(9103, 'Aprovar o parecer do gestor', 'approval', 'pending', 'Helena Prado', new Date(2026, 11, 11), { de: 'Avaliação de 90 dias', esperando: true }),
+  tarefa(9104, 'Agendar a conversa de devolutiva', 'generic', 'pending', 'Caio Nunes', new Date(2026, 11, 3), { de: null }),
+  tarefa(9105, 'Assinar o termo de experiência', 'generic', 'blocked', 'Lívia Campos', null, { de: null }),
+  tarefa(9106, 'Responder a pesquisa de clima', 'form', 'pending', 'Lívia Campos', new Date(2026, 11, 15), { de: 'Pesquisa de clima', esperando: true }),
 ]
 
-export const fluxosComTarefas = [...new Set(tarefasDaPendencia.map(t => t.flow_name!))]
+const atrasada = (t: TarefaDoMock) => !!t.due_date && t.due_date < AGORA && t.status !== 'completed'
 
+/** As tarefas que atendem aos filtros do nó, até o limite. */
 export function tarefasQueAtendem(cfg: ConfiguracaoDeTarefas) {
-  return tarefasDaPendencia.filter(t => cfg.status.includes(t.normalized_status!)
-    && (!cfg.soAtrasadas || (t.due_date && t.due_date < AGORA))
-    && (cfg.fluxos.length === 0 || cfg.fluxos.includes(t.flow_name!)))
+  return tarefasDaPendencia.filter(t => cfg.status.includes(t.status)
+    && (cfg.tipos.length === 0 || cfg.tipos.includes(t.type as TipoDaTarefa))
+    && (cfg.responsavel === '*' || t.responsavelNome === cfg.responsavel)
+    && (cfg.prazo === 'qualquer' || (cfg.prazo === 'atrasadas' ? atrasada(t) : !t.due_date))
+    && (cfg.origem === 'qualquer' || (cfg.origem === 'fluxo' ? !!t.fluxoDeOrigem : !t.fluxoDeOrigem)))
+    .slice(0, cfg.limite)
+}
+
+export type Desfecho = 'fora' | 'entra' | 'parcial' | 'recusada'
+
+/**
+ * O que o nó faz com cada tarefa (PROPOSTA):
+ * - Excluir: a tarefa que um fluxo espera é recusada (a API já recusa hoje);
+ * - Atualizar: na tarefa que um fluxo espera, só responsável e prazo mudam; Concluída só vale para tarefa comum.
+ */
+export function desfecho(cfg: ConfiguracaoDeTarefas, t: TarefaDoMock, atende: boolean): Desfecho {
+  if (!atende) return 'fora'
+  if (cfg.operacao === 'lerVarias') return 'entra'
+  if (cfg.operacao === 'excluir') return t.fluxoEsperando ? 'recusada' : 'entra'
+  const ligados = (Object.keys(cfg.mudar) as CampoDaTarefa[]).filter(c => cfg.mudar[c].ligado)
+  const concluiNaoComum = cfg.mudar.status.ligado && cfg.mudar.status.valor === 'completed' && t.type !== 'generic'
+  const barrados = ligados.filter(c => (t.fluxoEsperando && !CAMPOS_NA_TAREFA_ESPERADA.includes(c)) || (c === 'status' && concluiNaoComum))
+  if (ligados.length === 0) return 'entra'
+  if (barrados.length === ligados.length) return 'recusada'
+  return barrados.length ? 'parcial' : 'entra'
 }
 
 /* ------------------------------------------------------------------ *
