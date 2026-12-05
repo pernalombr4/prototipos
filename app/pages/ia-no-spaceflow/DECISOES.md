@@ -1,0 +1,147 @@
+# Decisões: IA no Spaceflow
+
+## Rodada 1 · 2026-12-05 · o Beni constrói fluxos
+
+- **Pedido (literal):** "A gente precisa de uma função, um agente, um plugin, uma skill, qualquer coisa do tipo. O que
+  fizer mais sentido para IA do Nspace, para fazer construção de fluxos no Spaceflow. Basicamente um builder de fluxos
+  do Spaceflow. [...] é um chat que aparece na hora que o cara vai criar o fluxo e ele pode conversar com a IA em vez de
+  começar do zero. E a IA já lê o workspace todo dele [...] mas é também ter um botãozinho ali de IA dentro do
+  construtor de Spaceflow". A proposta foi apresentada no chat e a redatora respondeu "Validado, prototipe".
+- **Base:**
+  - `BRIEFING.md`: o Spaceflow e o Beni no develop, onde trava e o que o código já tem;
+  - `PESQUISA.md`: 10 produtos com construtor de fluxos e IA, o padrão que todos seguem e o que nenhum faz.
+
+### A fronteira
+
+| Muda (proposta) | Não muda (cópia do develop) |
+|---|---|
+| A aba "Descrever ao Beni" no modal Novo Workflow, aberta por padrão | O menu lateral, a barra do topo e a trilha |
+| O chat do Beni encaixado à direita do canvas, com o fluxo à vista | A lista de Spaceflows (colunas, busca, rodapé) |
+| Plano, montagem ao vivo, resumo e desfazer no chat | O painel do fluxo, as abas e o paginador do editor |
+| Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | O modal Novo Workflow em branco (Nome, Descrição, Ícone) |
+| Pendência no nó, Validar e Testar com 1 item | O canvas: nós, saídas, zoom, minimapa e o botão de adicionar nó |
+| O fluxo nasce Desligado, também o criado em branco | A aba Execuções e o detalhe da execução |
+| "Perguntar ao Beni sobre este nó" e "Escrever com o Beni" no modal do nó | O botão flutuante do Beni por cima do minimapa |
+| "Explicar com o Beni" no menu ⋮ do fluxo e "Pedir ao Beni" na barra das abas | |
+| "Corrigir com o Beni" no nó que falhou na execução | |
+| O ponto de "Alterações não salvas" no Salvar | |
+
+### As 5 jornadas
+
+```mermaid
+flowchart LR
+  L[Lista de Spaceflows] -->|Novo Workflow| M[Descrever ao Beni]
+  M -->|Continuar com o Beni| P[Pergunta: quem aprova?]
+  P --> PL[Plano: Aprovar, Pedir ajuste, Recusar]
+  PL -->|Aprovar e montar| B[Montagem ao vivo no canvas]
+  B --> R[Resumo: Esconder o que mudou, Voltar à versão anterior]
+  R --> V[Validar e Testar com 1 item]
+  V -->|pendência resolvida| A[Ativar, com confirmação]
+  E[Editor de um fluxo ativo] -->|Pedir ao Beni| PL
+  E -->|menu ⋮ Explicar| X[Explicação com destaque dos nós]
+  E -->|modal do nó| N[Escrever com o Beni / Perguntar sobre o nó]
+  F[Execução que falhou] -->|Corrigir com o Beni| D[Diagnóstico e correção proposta]
+  D -->|Aplicar correção| V
+```
+
+1. **Criar com o Beni.** A pessoa descreve o processo ou escolhe uma sugestão tirada do workspace. O Beni lê a
+   categoria, os campos, as opções do Status, os cargos e as caixas de e-mail, pergunta o que não dá para deduzir
+   ("Quem aprova?"), mostra o plano com o que vai usar do workspace e só monta depois do Aprovar. O fluxo nasce
+   Desligado; a caixa de envio que faltou vira pendência no nó e trava a ativação.
+2. **Editar por conversa.** Num fluxo ativo, "Inclua a Diretoria nas compras acima de R$ 50.000" passa pelo mesmo
+   plano. O resumo diz quantos nós e ligações mudaram e que as execuções seguem na versão no ar até salvar.
+3. **Beni no nó.** No modal do e-mail, "Escrever com o Beni" devolve o texto com os campos do item em destaque, e nada
+   entra no Corpo sem o Usar. "Perguntar ao Beni sobre este nó" abre o mesmo chat com o nó anexado.
+4. **Explicar.** O Beni explica o fluxo em 5 passos; passar o mouse ou o Tab em cada passo acende os nós dele no canvas.
+5. **Corrigir falha.** Na execução 1284, o nó "Status: Aprovado" gravou uma opção que o campo não tem. O Beni compara
+   com as opções do campo, mostra o antes e o depois e aplica só no Aplicar correção. O teste com o SC-0418 simula o
+   caminho sem gravar nem enviar.
+
+### Por que assim
+
+- **Um chat só, encaixado ao lado do canvas.** É o padrão do n8n, do Make, da Zapier e do Workato (`PESQUISA.md`, "O
+  padrão que todos seguem"). No develop, expandir o chat sai do fluxo (print dev-07); aqui expandir alarga o painel e
+  o canvas continua à vista. Os botões do nó, da execução e do menu ⋮ abrem esse mesmo chat com o contexto anexado:
+  nenhuma IA nova por tela.
+- **"Descrever ao Beni" como aba do Novo Workflow, aberta por padrão.** A demanda pede o chat "na hora que o cara vai
+  criar o fluxo". A aba Em branco continua com os campos de hoje, para quem já sabe montar.
+- **Plano antes de montar, no modo "Planejar primeiro".** O chat do Beni já tem o modo Planejamento (print dev-05). A
+  pessoa leiga entende o plano em frases antes de ver nós; "Montar direto" fica para quem já confia.
+- **Montagem ao vivo, nó a nó, com Parar.** A pessoa vê onde cada nó entra. Parar deixa o canvas com o que já foi
+  montado e oferece Continuar ou Voltar à versão anterior.
+- **Desfazer pelo pedido inteiro.** "Voltar à versão anterior" troca o grafo de uma vez, como o desfazer do editor já
+  faz (até 50 passos, `BRIEFING.md`).
+- **Revisão nó a nó só como alternativa, no andaime.** Nenhum produto pesquisado aceita ou recusa cada nó. Fica para
+  comparar com a revisão por mudança. Recusar um nó o tira do canvas e liga o nó anterior ao seguinte, para o fluxo
+  não ficar com saída solta.
+- **O fluxo nasce Desligado.** Twenty, HubSpot, Airtable, Make, Zapier e Notion fazem assim. No develop todo fluxo nasce
+  ativo, sem rascunho; o status inativo já existe no back.
+- **"O Beni lê" à vista.** O cabeçalho do chat diz o que o Beni lê ("Lê este fluxo (8 nós) e o workspace") e o plano
+  lista as peças do workspace que vai usar. Nenhum produto pesquisado mostra isso.
+- **Testar com 1 item sem gravar.** O mais perto no mercado é o teste por passo da Zapier, que grava. Aqui o caminho é
+  simulado, com Aprovado ou Recusado escolhido pela pessoa nos nós de aprovação.
+- **Pergunta quando não dá para deduzir.** "O gestor do solicitante" aparece desabilitado porque o workspace não tem
+  esse campo; o Beni não inventa quem aprova.
+
+### O que cada estado do Beni mostra (andaime "Estado")
+
+| Estado | Na tela |
+|---|---|
+| Beni normal | As 5 jornadas |
+| Erro na próxima resposta | "Não foi possível responder agora. Nada mudou no fluxo." com Tentar de novo, que refaz o pedido |
+| Sem crédito de IA | Aviso no lugar do campo de mensagem; no Novo Workflow, a aba Em branco abre primeiro e "Continuar com o Beni" fica desabilitado; os botões de IA do nó e da execução ficam desabilitados |
+| Sem permissão de editar | Aviso no topo do chat; o Beni explica e responde, mas recusa mudar o fluxo; o switch e o Salvar ficam desabilitados |
+
+### Descartado nesta rodada
+
+- **Ferramentas de fluxo no MCP do ENSPACE.** O MCP não lê nem cria fluxo (21 ferramentas). Cabe como demanda de back à
+  parte, sem tela.
+- **Sugestão do próximo nó no canvas**, como o "next step" do Make. Fica para a rodada 2, se a redatora quiser.
+- **Credencial pelo chat.** Nenhum nó do protótipo pede segredo; a regra de mercado (segredo nunca passa pelo chat)
+  vale quando a pesquisa chegar aos nós HTTP.
+
+### Não deu
+
+- **Ver o Beni montando no develop.** O Beni de hoje não tem ferramenta de fluxo (print dev-08): a montagem ao vivo é
+  proposta sem equivalente para comparar.
+- **O rótulo do status inativo no develop.** O protótipo escreve "Desligado". Confirmar o rótulo que a lista do develop
+  usa antes do card.
+
+### Maquete (o que o protótipo finge)
+
+- As respostas do Beni são roteiro. Texto digitado fora do roteiro recebe uma resposta genérica que aponta as sugestões
+  e o andaime; "prazo", "tempo", "explique", "diretoria" e "corrigir" seguem o roteiro.
+- Os nomes que vêm do workspace (categoria, campo, opção, cargo, caixa de e-mail, assunto do e-mail) ficam em português
+  nos 3 idiomas: são dado da pessoa, não texto da interface.
+- O andaime (barra de baixo) fica em português.
+
+### CSS próprio
+
+Nenhum. Só Tailwind e Nuxt UI; conferido com a busca por `<style`, `:deep(` e `!important` nos `.vue` da pasta.
+
+### Crítica e acessibilidade
+
+- **Usabilidade:**
+  - o cabeçalho do chat (o que o Beni lê e o Modo) ocupa cerca de 70 px fixos; em tela baixa, sobra pouco para a
+    conversa. Alternativa para a rodada 2: Modo dentro do campo de mensagem;
+  - no zoom que cabe o fluxo inteiro (60 %), o texto do nó fica pequeno. É o comportamento do canvas do develop; o zoom
+    manual resolve.
+- **Hierarquia:** a ação principal de cada passo é a única preenchida (Continuar com o Beni, Aprovar e montar, Aplicar
+  correção, Usar); as outras são contorno ou fantasma.
+- **Acessibilidade:**
+  - o chat é região viva (`aria-live`); o "Pensando" e a geração do e-mail são `status`; o erro é `alert`;
+  - todo botão só de ícone tem rótulo (fechar, expandir, histórico, anexar, enviar, abrir o nó);
+  - os passos da explicação e as linhas da revisão nó a nó acendem o nó também pelo teclado;
+  - o minimapa é `role="img"` com rótulo;
+  - os nós apagados no canvas (fora do destaque) perdem contraste de propósito; o destacado mantém o contraste normal.
+- **Console:** só o aviso de hidratação do ícone de ordenação do `EnTable`, do SDK, em modo dev; não é do protótipo.
+
+### Achados de passagem (não são proposta)
+
+- O botão flutuante do Beni cobre o minimapa do editor (já no `BRIEFING.md`).
+- A trilha da execução aberta começa em "Spaceflows" e a do editor em "Configurações". Está assim no develop.
+
+### Ver
+
+- Prints da proposta: `evidencias/proto-01` a `proto-08`.
+- Prints do develop: `evidencias/dev-01` a `dev-08`. Referências: `evidencias/ref-clickup-*` e `ref-notion-*`.
