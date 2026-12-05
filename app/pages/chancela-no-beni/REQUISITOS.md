@@ -26,7 +26,7 @@ Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN001 | A chancela aplicada pelo BENI só pode ser a que Gestão de Membros guarda para o membro que está conversando. | Rafaela Montes pede a chancela do Otávio Prado: o BENI recusa. | Obrigatório |
-| RN002 | A chancela só se aplica a arquivo em PDF. Um documento Word (DOCX, DOC, ODT ou RTF) é convertido em PDF antes, e o arquivo chancelado sai em PDF. | `contrato.docx` sai como `contrato-chancelado.pdf`. | Obrigatório |
+| RN002 | A chancela só se aplica a arquivo em PDF. Um documento Word (DOCX, DOC, ODT ou RTF) é convertido em PDF antes, e o arquivo chancelado sai em PDF. | Um contrato em DOCX sai como PDF chancelado. | Obrigatório |
 | RN003 | A chancela é aplicada no canto escolhido de cada página do arquivo. | Um PDF de 3 páginas recebe a chancela nas 3. | Obrigatório |
 | RN004 | O canto é o inferior direito, a não ser que a pessoa peça outro: inferior esquerdo, superior direito ou superior esquerdo. | "Ponha no canto superior esquerdo" aplica a chancela nesse canto. | Obrigatório |
 | RN005 | O tamanho da chancela é o que Gestão de Membros guarda para o membro: no Automático, o da imagem, até 80 por 80 pontos; no Personalizado, a largura e a altura cadastradas. A pessoa pode pedir outra largura e outra altura, cada uma de 1 a 80. | Membro com Personalizado 60 por 40 recebe a chancela em 60 por 40. | Obrigatório |
@@ -52,7 +52,7 @@ Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF007 | Quando a pessoa confirma, a ferramenta deve aplicar a chancela do membro que conversa em cada página, no canto e no tamanho confirmados (RN001, RN003). | Exemplo: Rafaela Montes confirma; o PDF de 3 páginas sai com a chancela dela nas 3, no canto inferior direito. | Essencial | Obrigatório |
-| RF008 | Quando o arquivo é um documento Word, a ferramenta deve converter o arquivo em PDF antes de aplicar a chancela (RN002). | Exemplo: `proposta.docx` sai como PDF chancelado, com o mesmo número de páginas da conversão. | Essencial | Obrigatório |
+| RF008 | Quando o arquivo é um documento Word, a ferramenta deve converter o arquivo em PDF antes de aplicar a chancela (RN002). | Exemplo: uma proposta em DOCX sai como PDF chancelado, com o mesmo número de páginas da conversão. | Essencial | Obrigatório |
 | RF009 | Depois de aplicar, o BENI deve devolver na conversa o link do PDF chancelado, com o nome do arquivo de origem seguido de "-chancelado", e a data até quando o link vale, como no documento que o BENI gera (RN008). | Exemplo: "contrato-chancelado.pdf", com "Link válido até 12/12/2026". | Importante | Obrigatório |
 
 ## Quando não dá (RF)

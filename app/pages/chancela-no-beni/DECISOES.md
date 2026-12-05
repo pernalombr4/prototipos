@@ -8,3 +8,9 @@
 - **Descartado:** o cartão de confirmação com botões antes da ferramenta. Motivo: é proposta da Central de Agentes de IA (`central-de-agentes-de-ia`) e vale para toda ferramenta que grava; aqui, a confirmação é a pergunta do BENI na conversa.
 - **Épico pelo esforço:** 1 documento só. Tudo pede back-end novo (a ferramenta); nada se entrega só com tela.
 - **Reaproveitado do `no-de-documentos`:** só PDF, com Word convertido antes; canto em cada página; os 4 cantos; tamanho Automático até 80 por 80 ou Personalizado de 1 a 80; chancela que não pode ser aplicada para com o motivo e nenhum arquivo sai sem ela.
+
+## Rodada 2 · 2026-12-05
+- **Pedido (literal):** "Aprovo, crie o card"
+- **Mudou:** card criado no `desenvolvimento-enlighten2`, na `user_story`, sem tarefas (1 documento só): "[BENI] Aplicar a chancela de quem conversa no PDF", id 607259, referência `USE1D16917034054B888751D90239095`. Responsável, tipo, prioridade, status e branch em branco.
+- **No card:** a descrição é o `REQUISITOS.md`; o campo Critério de Aceite leva os 5 pontos que o dev confere para dar por pronto.
+- **Ver:** https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE1D16917034054B888751D90239095
