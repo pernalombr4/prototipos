@@ -1,0 +1,131 @@
+# Tarefas concluídas por opção: briefing
+
+## 1. A demanda como veio
+
+Pedido da redatora, 2026-12-05, pela sessão que organiza o backlog do time de Produtos:
+
+> "Nesta sessão apareceram 28 tarefas abertas em cards e ações já concluídos, e foi preciso concluir todas à mão. Daí vem
+> a ideia de impedir que o item avance com tarefa aberta."
+
+> "Ela impede que um item tenha 1 ou mais campos atualizados para um valor específico enquanto as tarefas vinculadas a ele
+> (as tarefas da aba Tarefas do item) não estiverem todas concluídas, ou em outro status que se configure. Exemplo: o
+> card não passa para "Em Produção" com tarefa aberta."
+
+> "só prototipe se a ideia fizer sentido e for lógica no mercado. [...] Aqui são 2 entidades diferentes e relacionadas:
+> o ITEM e as TAREFAS ligadas a ele."
+
+A pesquisa de mercado e a leitura do código vieram antes; a redatora leu a recomendação e respondeu "Sim, prototipe".
+As 7 perguntas do relatório continuam sem resposta e viram decisões abertas no `DECISOES.md`.
+
+**O problema:** o item chega a "Em produção" (ou a qualquer opção final) com tarefa aberta na aba Tarefas. Ninguém
+percebe na hora; as tarefas ficam abertas até alguém varrer e concluir à mão.
+
+**O objeto do protótipo:**
+1. onde o admin diz quais opções de um campo exigem as tarefas do item concluídas, e quais status de tarefa liberam;
+2. o que a pessoa vê quando tenta mover o item com tarefa aberta, no quadro e na tela do item;
+3. o caminho para concluir as tarefas e mover de novo.
+
+## 2. Tela e jornada do develop
+
+- **Configurar:** Configurações › Estrutura › Categorias › <categoria> › Campos › gaveta "Campo" do campo de opções
+  (`/workspaces/<ws>/settings/data/types/<categoria>/fields`).
+- **Usar:** Categorias › <categoria> no kanban (`/workspaces/<ws>/types/<categoria>?view=<id>`) e a tela do item, aba
+  Tarefas (`/workspaces/<ws>/types/<categoria>/<referência>?folder=tarefas`).
+
+## 3. O que seria sucesso
+
+- O admin abre o campo Status, marca "Em produção" como opção que exige as tarefas concluídas e sai sabendo o efeito.
+- Quem arrasta um cartão com tarefa aberta para Em produção vê quais tarefas faltam, de quem são, e chega a elas com 1
+  clique. O cartão não fica na coluna errada.
+- Quem conclui as tarefas move o item sem nenhum passo a mais.
+
+## O que a pesquisa de UX já dizia
+
+Procurei no `enspace-ux-research`: `temas/README.md` (não há tema de tarefas), as 6 auditorias e o `UX_REPORT.md` por
+"tarefa aberta", "tarefas abertas", "tarefas pendentes", "aba Tarefas" e "trava". Não há fricção registrada sobre item
+que avança com tarefa aberta. A única menção próxima está na auditoria `construtor-de-telas`: a tela Tarefas abre com 3
+chips ativos, um deles "Tarefas Abertas"; é a lista de tarefas, sem relação com o item.
+
+## O que o código diz (develop, 2026-12-05)
+
+Lido pela skill `investigar-codigo`; citações em
+`pesquisa-de-mercado\runs\2026-12-05-trava-de-status-por-tarefas-abertas\evidencias\notas\enspace-codigo.md`.
+
+- **2 famílias de tarefa aparecem na aba Tarefas do item:**
+  - **Tarefa Rápida:** ligada a no máximo 1 item. Status Pendente, Em andamento, Bloqueada e Concluída; não existe
+    "Cancelada". Arquivar e lixeira são marcas à parte, e as listagens escondem as 2 por padrão. Origem manual,
+    Spaceflow, externa ou assinatura. Concluída fica só leitura.
+  - **Tarefa Programada** do fluxo da categoria (legado): andamento Aguardando, Em andamento, Concluída e Removida.
+- **1 ponto único grava o item** no servidor: tela, kanban (arrasto e "Mover para"), API, MCP, BENI, nó do Spaceflow,
+  fluxo da categoria e assinatura. Ele já recusa o item com 400 e a lista de campos.
+- **Nada barra a gravação do item por tarefa.** Não existe a consulta "tarefas abertas do item".
+- **O inverso existe:** encerrar o fluxo da categoria marca as tarefas abertas como Removida.
+- **Kanban de itens:** no erro, o cartão volta e mostra um texto fixo; a mensagem do servidor não aparece.
+- **Gravação de sistema já tem tratamento à parte:** o nó do Spaceflow pula a cobrança de obrigatórios.
+
+## Fase 2: o develop hoje (2026-12-05)
+
+Workspace de exploração `teste-ux`, categoria `leve`, item `LEV4E6DBE5D7B9D45658B102B5DACC3A`. **Preparo pela tela:** 1
+tarefa rápida "Teste trava: revisar texto", criada em "+ Nova tarefa" na aba Tarefas do item, para ver o cartão e a
+coluna. A tarefa programada "Encerrar triagem" já existia no item. Nenhum preparo por API.
+
+| Tela | URL (sem host) | Print |
+|---|---|---|
+| Aba Tarefas, visão Tarefas Rápidas | `/workspaces/teste-ux/types/leve/LEV4E6DBE5D7B9D45658B102B5DACC3A?folder=tarefas` | `develop-01-aba-tarefas-rapidas.jpg` |
+| Aba Tarefas, visão Tarefas Programadas | mesma, menu da aba › Tarefas Programadas | `develop-02-aba-tarefas-programadas.jpg` |
+
+Nos 2 prints, `pessoa@exemplo.com` substitui o e-mail da pessoa (repositório público).
+
+### O fluxo real hoje, em passos (o item vai para Em produção com tarefa aberta)
+
+1. Categorias › Demandas, no quadro.
+2. Arrastar o cartão para a coluna Em produção. O item grava na hora.
+3. Nada avisa que há tarefa aberta. A tarefa continua Pendente na aba Tarefas do item, e só aparece quando alguém abre o
+   item ou a lista de Tarefas Rápidas.
+
+### O que já existe e funciona
+
+- **A aba Tarefas do item tem 2 visões,** pelo menu da aba: Tarefas Rápidas e Tarefas Programadas. O mesmo menu tem
+  Copiar link, Minimizar (só para mim) e Ocultar (para todos).
+- **Tarefas Rápidas:** "+ Visualizar"; "Pesquisar tarefas...", Criado em, Todo o período; os ícones (exportar,
+  colunas, arquivadas, lixeira); "+ Nova tarefa"; "Filtros por campo"; o quadro com 4 colunas (Pendente, Em andamento,
+  Bloqueada, Concluída), com a contagem e o ponto de cor; rodapé "Mostrando 1 a 1 de 1 resultados" e "500 por página".
+- **O cartão da tarefa:** título, menu ⋮, "Sem descrição", chip de prioridade ("Normal") e data.
+- **Tarefas Programadas:** tabela com Ações, ID, Status da Tarefa (Aguardando), Status de SLA (Atrasado),
+  Responsáveis, Tipo, Referência do Item, Tarefa e Título; chips Filtros de campo, Sob responsabilidade, Tarefas Abertas
+  e Tarefas Internas.
+- **Nova tarefa:** Nome, Descrição (editor), Responsável, Colaboradores, Prioridade (Baixa, Normal, Alta), datas,
+  Cancelar e Criar.
+
+### Onde trava (achados)
+
+1. **O item avança com tarefa aberta, em qualquer canal.** Não há regra nem aviso.
+2. **A tarefa aberta só aparece dentro do item.** O cartão do quadro não mostra quantas tarefas o item tem abertas.
+3. **"Tarefas Abertas" é um chip só na visão Programadas.** Na visão Rápidas, o aberto se lê pelas colunas.
+4. **O kanban de itens esconde a mensagem do servidor** no erro: se a trava existir só no servidor, quem arrasta vê só
+   um erro genérico.
+
+## A casca da tela, item por item
+
+Copiada do develop em 2026-12-03 (casca do protótipo `campo-obrigatorio-por-opcao`) e conferida em 2026-12-05 nos prints
+`develop-01` e `develop-02`. Mora em `_CascaDoEnspace.vue`.
+
+- **Menu lateral:** workspace com nome e referência; Buscar... (Ctrl K); **Membro:** Início, Spaceflows, Categorias,
+  Tarefas, Agenda, Relatórios, Knowledge; **Módulos:** Assinaturas; **Configurações:** Visão Geral, Sistema,
+  Estrutura, Gestão de Membros, Interface, E-mails, Integrações, Agentes de IA, Logs; **Ajuda:** Releases,
+  Documentação.
+- **Barra do topo:** voltar, avançar, recarregar, início, a trilha, Ctrl B, estrela; à direita a bandeira do idioma, o
+  tema, Suporte, o sino com 99+ e o avatar.
+- **Campos e gaveta "Campo":** como no `campo-obrigatorio-por-opcao` (cabeçalho, cartão Campos, tabela, 6 abas,
+  Definição com a Lista Personalizada, Regras e Condições com Validações Básicas, Valor Inicial, Preservar Dados e
+  Condicionais).
+- **Quadro:** barra das visualizações com "+ Visualizar"; Pesquisar registros, Criado em, Todo o período, os ícones e
+  "+ Novo registro"; o `EnKanbanBoard` do SDK.
+- **Tela do item** (`_TelaDoItem.vue`): painel da esquerda com o ícone, a referência e ⋮, a chip da categoria,
+  IDENTIFICAÇÃO (ID), ORIGEM (STATUS Ativo, E-MAIL SOLICITANTE) e HISTÓRICO (CRIADO EM, ATUALIZADO EM); as abas Visão
+  Geral, Comentários, Logs de Auditoria, Tarefas (com o menu), Anexos, Emails Automáticos, Mail Box, Notas e Campos; a
+  aba Tarefas como descrita acima.
+
+**Achados da casca, deixados como estão:** o título da visão Programadas cortado ("Tarefas Program..."); "Status da
+Tarefa" cortado no cabeçalho da tabela; o placeholder "Busca" na visão Programadas e "Pesquisar tarefas..." na
+Rápidas.
