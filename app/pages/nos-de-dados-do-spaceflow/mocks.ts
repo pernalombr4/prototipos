@@ -1,0 +1,432 @@
+/**
+ * O dado do protótipo "Nós de dados no Spaceflow". Fictício, tipado pelo SDK quando o SDK tem o tipo, sem API.
+ *
+ * O que vem do produto (develop e código, 2026-12-04 e 2026-12-05):
+ * - o item (`Item`) guarda os campos em `data` e os grupos com acesso em `mgroups`;
+ * - a tarefa (`FlowTask`) tem `normalized_status` (pending, working, completed), `due_date` e `flow_name`;
+ * - o grupo de membros (`MemberGroup`) tem `name` e `members_count`.
+ *
+ * Os 2 fluxos reproduzem o desenho de fluxos reais (quantos nós, quantos HTTP e o papel de cada um), com nomes,
+ * campos e itens inventados: o repositório é público. As configurações dos nós novos são PROPOSTA.
+ */
+import type { FlowTask, Item, MemberGroup } from '@be-enlighten/enspace-sdk-schemas'
+
+export const workspace = { nome: 'Operações Lumen', slug: 'operacoes-lumen' }
+export const categoria = 'Pendências'
+
+/** O "agora" do protótipo, fixo: segunda, 07/12/2026, 9h no fuso do fluxo. */
+export const AGORA = new Date(2026, 11, 7, 9, 0)
+export const HOJE = new Date(2026, 11, 7)
+export const FUSO = 'America/Sao_Paulo'
+
+/* ------------------------------------------------------------------ *
+ * Categoria Pendências                                                *
+ * ------------------------------------------------------------------ */
+
+export type TipoDeCampo = 'text' | 'date' | 'list' | 'member' | 'attachment'
+export interface CampoDaCategoria { slug: string, tipo: TipoDeCampo, icone: string }
+
+export const campos: CampoDaCategoria[] = [
+  { slug: 'titulo', tipo: 'text', icone: 'i-lucide-type' },
+  { slug: 'responsavel', tipo: 'member', icone: 'i-lucide-user' },
+  { slug: 'area', tipo: 'list', icone: 'i-lucide-list' },
+  { slug: 'status', tipo: 'list', icone: 'i-lucide-list' },
+  { slug: 'prazo', tipo: 'date', icone: 'i-lucide-calendar' },
+  { slug: 'ultimo_lembrete', tipo: 'date', icone: 'i-lucide-calendar-clock' },
+  { slug: 'parecer_final', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+  { slug: 'rascunho_do_parecer', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+]
+
+export type Status = 'aberta' | 'em_andamento' | 'encerrada'
+export interface DadosDaPendencia {
+  titulo: string
+  responsavel: string
+  area: 'financeiro' | 'compras' | 'pessoas' | 'juridico'
+  status: Status
+  prazo: string
+  ultimo_lembrete: string | null
+}
+
+/** `Item` com `data` no formato da categoria. */
+export type Pendencia = Item & { data: DadosDaPendencia }
+
+const base = { created_at: new Date(2026, 9, 1), updated_at: new Date(2026, 11, 4), deleted_at: null, stage_status: null, status: 'active' as const }
+
+function pendencia(id: number, d: DadosDaPendencia, mgroups: number[] = [11, 12]): Pendencia {
+  return { ...base, id, reference: `PND-0${id}`, mgroups, data: d }
+}
+
+export const pendencias: Pendencia[] = [
+  pendencia(131, { titulo: 'Conciliação de notas de novembro', responsavel: 'Bianca Moreira', area: 'financeiro', status: 'aberta', prazo: '2026-12-09', ultimo_lembrete: '2026-11-30' }),
+  pendencia(134, { titulo: 'Cotação de cadeiras do 3º andar', responsavel: 'Caio Nunes', area: 'compras', status: 'em_andamento', prazo: '2026-12-11', ultimo_lembrete: null }),
+  pendencia(137, { titulo: 'Revisão do contrato de limpeza', responsavel: 'Helena Prado', area: 'juridico', status: 'aberta', prazo: '2026-12-18', ultimo_lembrete: '2026-11-30' }),
+  pendencia(139, { titulo: 'Plano de férias do time de suporte', responsavel: 'Otávio Reis', area: 'pessoas', status: 'em_andamento', prazo: '2026-12-08', ultimo_lembrete: '2026-12-07' }),
+  pendencia(142, { titulo: 'Avaliação de experiência de 90 dias', responsavel: 'Lívia Campos', area: 'pessoas', status: 'em_andamento', prazo: '2026-12-10', ultimo_lembrete: '2026-11-30' }),
+  pendencia(145, { titulo: 'Renovação da apólice de frota', responsavel: 'Bianca Moreira', area: 'financeiro', status: 'aberta', prazo: '2027-01-15', ultimo_lembrete: '2026-11-30' }),
+  pendencia(147, { titulo: 'Inventário de notebooks', responsavel: 'Caio Nunes', area: 'compras', status: 'aberta', prazo: '2026-12-04', ultimo_lembrete: '2026-11-30' }),
+  pendencia(150, { titulo: 'Parecer sobre multa contratual', responsavel: 'Helena Prado', area: 'juridico', status: 'em_andamento', prazo: '2026-12-14', ultimo_lembrete: '2026-11-30' }),
+  pendencia(152, { titulo: 'Reembolso de viagem a Recife', responsavel: 'Otávio Reis', area: 'financeiro', status: 'aberta', prazo: '2026-12-07', ultimo_lembrete: '2026-11-30' }),
+  pendencia(155, { titulo: 'Política de trabalho remoto', responsavel: 'Lívia Campos', area: 'pessoas', status: 'encerrada', prazo: '2026-12-12', ultimo_lembrete: '2026-11-30' }),
+  pendencia(158, { titulo: 'Troca do fornecedor de café', responsavel: 'Caio Nunes', area: 'compras', status: 'aberta', prazo: '2026-12-21', ultimo_lembrete: null }),
+  pendencia(160, { titulo: 'Fechamento do orçamento 2027', responsavel: 'Bianca Moreira', area: 'financeiro', status: 'em_andamento', prazo: '2026-12-23', ultimo_lembrete: '2026-11-30' }),
+  pendencia(163, { titulo: 'Atualização do regulamento interno', responsavel: 'Helena Prado', area: 'juridico', status: 'aberta', prazo: '2026-12-16', ultimo_lembrete: '2026-11-23' }),
+  pendencia(166, { titulo: 'Integração dos estagiários', responsavel: 'Otávio Reis', area: 'pessoas', status: 'aberta', prazo: '2026-12-13', ultimo_lembrete: '2026-11-30' }),
+]
+
+/** A pendência que dispara o fluxo de encerramento. */
+export const pendenciaEncerrada = pendencias.find(p => p.id === 142)!
+
+/* ------------------------------------------------------------------ *
+ * Busca de itens (PROPOSTA): condições em grupos E/OU                 *
+ * ------------------------------------------------------------------ */
+
+export type Operador = 'em' | 'fora' | 'igual' | 'antes' | 'aPartir' | 'ateh' | 'vazio' | 'naoVazio'
+export type ValorDeData = { tipo: 'hoje', dias: number }
+export interface Condicao {
+  id: number
+  campo: 'status' | 'prazo' | 'ultimo_lembrete' | 'area' | 'responsavel'
+  operador: Operador
+  /** Lista (status, área), texto (responsável) ou data relativa a hoje. */
+  valor: string[] | string | ValorDeData
+}
+export interface GrupoDeCondicoes { id: number, modo: 'todas' | 'qualquer', condicoes: Condicao[] }
+export type SeValorVazio = 'naoEncontrou' | 'ignorar' | 'erro'
+
+export interface ConfiguracaoDaBusca {
+  label: string
+  modo: 'todas' | 'qualquer'
+  grupos: GrupoDeCondicoes[]
+  ordenarPor: 'prazo' | 'ultimo_lembrete' | 'titulo'
+  direcao: 'asc' | 'desc'
+  limite: number
+  seVazio: SeValorVazio
+}
+
+export function buscaDosLembretes(): ConfiguracaoDaBusca {
+  return {
+    label: 'Buscar pendências',
+    modo: 'todas',
+    grupos: [
+      { id: 1, modo: 'todas', condicoes: [
+        { id: 1, campo: 'status', operador: 'em', valor: ['aberta', 'em_andamento'] },
+        { id: 2, campo: 'prazo', operador: 'aPartir', valor: { tipo: 'hoje', dias: 0 } },
+      ] },
+      { id: 2, modo: 'qualquer', condicoes: [
+        { id: 3, campo: 'ultimo_lembrete', operador: 'antes', valor: { tipo: 'hoje', dias: 0 } },
+        { id: 4, campo: 'ultimo_lembrete', operador: 'vazio', valor: '' },
+      ] },
+    ],
+    ordenarPor: 'prazo',
+    direcao: 'asc',
+    limite: 200,
+    seVazio: 'naoEncontrou',
+  }
+}
+
+export function dataRelativa(v: ValorDeData): Date {
+  const d = new Date(HOJE)
+  d.setDate(d.getDate() + v.dias)
+  return d
+}
+
+function paraData(s: string) {
+  const [a, m, d] = s.split('-').map(Number)
+  return new Date(a!, m! - 1, d!)
+}
+
+function atende(p: Pendencia, c: Condicao): boolean {
+  const v = p.data[c.campo as keyof DadosDaPendencia] as string | null
+  if (c.operador === 'vazio') return !v
+  if (c.operador === 'naoVazio') return !!v
+  if (c.campo === 'status' || c.campo === 'area') {
+    const lista = Array.isArray(c.valor) ? c.valor : [c.valor as string]
+    if (c.operador === 'fora') return !lista.includes(v ?? '')
+    return lista.includes(v ?? '')
+  }
+  if (c.campo === 'responsavel' || c.campo === 'titulo' as string) {
+    return (v ?? '').toLowerCase() === String(c.valor).toLowerCase()
+  }
+  if (!v || typeof c.valor !== 'object' || Array.isArray(c.valor)) return false
+  const a = paraData(v).getTime()
+  const b = dataRelativa(c.valor).getTime()
+  if (c.operador === 'antes') return a < b
+  if (c.operador === 'aPartir') return a >= b
+  if (c.operador === 'ateh') return a <= b
+  return a === b
+}
+
+/** Roda a busca sobre o mock, em memória. */
+export function buscar(cfg: ConfiguracaoDaBusca) {
+  const doGrupo = (p: Pendencia, g: GrupoDeCondicoes) => g.condicoes.length === 0
+    || (g.modo === 'todas' ? g.condicoes.every(c => atende(p, c)) : g.condicoes.some(c => atende(p, c)))
+  const achados = pendencias.filter(p => cfg.modo === 'todas'
+    ? cfg.grupos.every(g => doGrupo(p, g))
+    : cfg.grupos.some(g => doGrupo(p, g)))
+  const chave = cfg.ordenarPor
+  achados.sort((x, y) => {
+    const a = (x.data[chave] ?? '') as string
+    const b = (y.data[chave] ?? '') as string
+    return cfg.direcao === 'asc' ? a.localeCompare(b) : b.localeCompare(a)
+  })
+  return { total: achados.length, itens: achados.slice(0, cfg.limite) }
+}
+
+/* ------------------------------------------------------------------ *
+ * Iterador (PROPOSTA)                                                 *
+ * ------------------------------------------------------------------ */
+
+export interface ConfiguracaoDoIterador {
+  label: string
+  lista: string
+  ritmo: 'umPorVez' | 'paralelo'
+  aoMesmoTempo: number
+  limiteDeVoltas: number
+  seErro: 'seguir' | 'terminar' | 'parar'
+}
+
+export function iteradorDosLembretes(): ConfiguracaoDoIterador {
+  return { label: 'Para cada pendência', lista: '{{Buscar pendências.itens}}', ritmo: 'umPorVez', aoMesmoTempo: 5, limiteDeVoltas: 500, seErro: 'seguir' }
+}
+
+/** Nós que rodam dentro de cada volta no fluxo de lembretes: Condicionais, E-mail e Atualizar. */
+export const NOS_POR_VOLTA = 3
+/** Limite de nós por execução, lido no código (erro ERNEX44). */
+export const LIMITE_DE_NOS = 2000
+
+/* ------------------------------------------------------------------ *
+ * Tarefas do item (PROPOSTA)                                          *
+ * ------------------------------------------------------------------ */
+
+export type AcaoDeTarefa = 'listar' | 'concluir' | 'cancelar'
+export type StatusDaTarefa = NonNullable<FlowTask['normalized_status']>
+export interface ConfiguracaoDeTarefas {
+  label: string
+  item: string
+  acao: AcaoDeTarefa
+  status: StatusDaTarefa[]
+  soAtrasadas: boolean
+  /** Vazio = todos os fluxos do item. */
+  fluxos: string[]
+  motivo: string
+}
+
+export function tarefasDoEncerramento(): ConfiguracaoDeTarefas {
+  return {
+    label: 'Cancelar tarefas abertas',
+    item: '{{Start.item}}',
+    acao: 'cancelar',
+    status: ['pending', 'working'],
+    soAtrasadas: false,
+    fluxos: [],
+    motivo: 'A pendência foi encerrada antes de a tarefa ser concluída.',
+  }
+}
+
+const tarefaBase = { status: 'active' as const, type: 'default' as const, item_reference: pendenciaEncerrada.reference, updated_at: new Date(2026, 11, 4) }
+
+export const tarefasDaPendencia: FlowTask[] = [
+  { ...tarefaBase, id: 9101, title: 'Preencher a autoavaliação', flow_name: 'Avaliação de 90 dias', normalized_status: 'completed', due_date: new Date(2026, 10, 28), completed_at: new Date(2026, 10, 27), created_at: new Date(2026, 10, 20) },
+  { ...tarefaBase, id: 9102, title: 'Avaliar a colaboradora', flow_name: 'Avaliação de 90 dias', normalized_status: 'working', due_date: new Date(2026, 11, 9), created_at: new Date(2026, 10, 28) },
+  { ...tarefaBase, id: 9103, title: 'Aprovar o parecer do gestor', flow_name: 'Avaliação de 90 dias', normalized_status: 'pending', due_date: new Date(2026, 11, 11), created_at: new Date(2026, 10, 28) },
+  { ...tarefaBase, id: 9104, title: 'Agendar a conversa de devolutiva', flow_name: 'Avaliação de 90 dias', normalized_status: 'pending', due_date: new Date(2026, 11, 3), created_at: new Date(2026, 10, 28) },
+  { ...tarefaBase, id: 9105, title: 'Responder a pesquisa de clima', flow_name: 'Pesquisa de clima', normalized_status: 'pending', due_date: new Date(2026, 11, 15), created_at: new Date(2026, 11, 1) },
+]
+
+export const fluxosComTarefas = [...new Set(tarefasDaPendencia.map(t => t.flow_name!))]
+
+export function tarefasQueAtendem(cfg: ConfiguracaoDeTarefas) {
+  return tarefasDaPendencia.filter(t => cfg.status.includes(t.normalized_status!)
+    && (!cfg.soAtrasadas || (t.due_date && t.due_date < AGORA))
+    && (cfg.fluxos.length === 0 || cfg.fluxos.includes(t.flow_name!)))
+}
+
+/* ------------------------------------------------------------------ *
+ * CRUD Atualizar com Acesso e anexo (PROPOSTA)                        *
+ * ------------------------------------------------------------------ */
+
+export const grupos: MemberGroup[] = [
+  { id: 11, name: 'Avaliadores', slug: 'avaliadores', users: [], status: 'active', access_level: 1, members_count: 18, created_at: base.created_at, updated_at: base.updated_at },
+  { id: 12, name: 'Gestores', slug: 'gestores', users: [], status: 'active', access_level: 2, members_count: 7, created_at: base.created_at, updated_at: base.updated_at },
+  { id: 13, name: 'Pessoas e Cultura', slug: 'pessoas-e-cultura', users: [], status: 'active', access_level: 2, members_count: 5, created_at: base.created_at, updated_at: base.updated_at },
+  { id: 14, name: 'Diretoria', slug: 'diretoria', users: [], status: 'active', access_level: 3, members_count: 3, created_at: base.created_at, updated_at: base.updated_at },
+]
+
+export type AcaoDeAcesso = 'manter' | 'adicionar' | 'remover' | 'substituir'
+export type ValorDeAnexo = 'mesmoArquivo' | 'copia' | 'esvaziar'
+export interface CampoAtualizado {
+  id: number
+  campo: string
+  /** Texto, lista ou variável; para anexo, a variável de origem. */
+  valor: string
+  anexo?: ValorDeAnexo
+}
+export interface ConfiguracaoDoAtualizar {
+  label: string
+  item: string
+  campos: CampoAtualizado[]
+  acesso: AcaoDeAcesso
+  gruposDoAcesso: number[]
+}
+
+export function atualizarDoEncerramento(): ConfiguracaoDoAtualizar {
+  return {
+    label: 'Encerrar e tirar o acesso',
+    item: '{{Start.item}}',
+    campos: [
+      { id: 1, campo: 'status', valor: 'encerrada' },
+      { id: 2, campo: 'parecer_final', valor: '{{Start.formulario.parecer}}', anexo: 'mesmoArquivo' },
+      { id: 3, campo: 'rascunho_do_parecer', valor: '', anexo: 'esvaziar' },
+    ],
+    acesso: 'remover',
+    gruposDoAcesso: [11],
+  }
+}
+
+export function atualizarDosLembretes(): ConfiguracaoDoAtualizar {
+  return {
+    label: 'Marcar o lembrete de hoje',
+    item: '{{Para cada pendência.item atual}}',
+    campos: [{ id: 1, campo: 'ultimo_lembrete', valor: '{{hoje}}' }],
+    acesso: 'manter',
+    gruposDoAcesso: [],
+  }
+}
+
+/** Os grupos do item depois do Atualizar. */
+export function gruposDepois(atuais: number[], acao: AcaoDeAcesso, escolhidos: number[]) {
+  if (acao === 'adicionar') return [...new Set([...atuais, ...escolhidos])]
+  if (acao === 'remover') return atuais.filter(g => !escolhidos.includes(g))
+  if (acao === 'substituir') return [...escolhidos]
+  return atuais
+}
+
+/* ------------------------------------------------------------------ *
+ * Os fluxos na área de montagem                                       *
+ * ------------------------------------------------------------------ */
+
+export type TipoDeNo = 'gatilho' | 'http' | 'crud' | 'condicional' | 'email' | 'atraso' | 'mesclar' | 'iterador' | 'tarefas' | 'fim'
+export type Painel = 'buscar' | 'iterador' | 'tarefas' | 'atualizar' | 'atualizarLembrete'
+export interface NoDoFluxo {
+  id: string
+  tipo: TipoDeNo
+  x: number
+  y: number
+  /** Chaves das saídas nomeadas, de cima para baixo. */
+  saidas?: ('sim' | 'nao' | 'encontrou' | 'naoEncontrou' | 'cadaItem' | 'terminou')[]
+  painel?: Painel
+  /** Nó novo ou recurso novo da proposta: ganha o destaque. */
+  novo?: boolean
+}
+/** `volta`: aresta tracejada de volta ao Iterador. `rota`: contorna os cards por cima ou por baixo. */
+export interface Aresta { de: string, para: string, saida?: number, volta?: boolean, rota?: 'cima' | 'baixo' }
+export interface DesenhoDoFluxo { id: number, nos: NoDoFluxo[], arestas: Aresta[] }
+
+export type ChaveDoFluxo = 'lembretes' | 'encerramento'
+
+const C = 400 // distância entre colunas: o card tem 280 e o rótulo da saída cabe no vão
+const L = 190 // distância entre linhas
+
+export const desenhos: Record<ChaveDoFluxo, { hoje: DesenhoDoFluxo, proposta: DesenhoDoFluxo }> = {
+  lembretes: {
+    hoje: {
+      id: 1000,
+      nos: [
+        { id: 'gatilho', tipo: 'gatilho', x: 40, y: 40 },
+        { id: 'httpHoje', tipo: 'http', x: 40 + C, y: 40 },
+        { id: 'guardarHoje', tipo: 'crud', x: 40 + 2 * C, y: 40 },
+        { id: 'esperar', tipo: 'atraso', x: 40 + 3 * C, y: 40 },
+        { id: 'httpBuscar', tipo: 'http', x: 40 + 4 * C, y: 40 },
+        { id: 'achou', tipo: 'condicional', x: 40, y: 40 + L, saidas: ['sim', 'nao'] },
+        { id: 'ler', tipo: 'crud', x: 40 + C, y: 40 + L },
+        { id: 'perto', tipo: 'condicional', x: 40 + 2 * C, y: 40 + L, saidas: ['sim', 'nao'] },
+        { id: 'calcular', tipo: 'crud', x: 40 + 3 * C, y: 40 + L },
+        { id: 'email', tipo: 'email', x: 40 + 4 * C, y: 40 + L },
+        { id: 'marcar', tipo: 'crud', x: 40, y: 40 + 2 * L },
+        { id: 'mesclar', tipo: 'mesclar', x: 40 + C, y: 40 + 2 * L },
+        { id: 'descontar', tipo: 'crud', x: 40 + 2 * C, y: 40 + 2 * L },
+        { id: 'httpFila', tipo: 'http', x: 40 + 3 * C, y: 40 + 2 * L },
+        { id: 'saiu', tipo: 'condicional', x: 40 + 4 * C, y: 40 + 2 * L, saidas: ['sim', 'nao'] },
+        { id: 'contarVolta', tipo: 'crud', x: 40, y: 40 + 3 * L },
+        { id: 'limite', tipo: 'condicional', x: 40 + C, y: 40 + 3 * L, saidas: ['sim', 'nao'] },
+        { id: 'avisarAdmin', tipo: 'email', x: 40 + 2 * C, y: 40 + 3 * L },
+        { id: 'fimVazio', tipo: 'fim', x: 40 + 3 * C, y: 40 + 3 * L },
+        { id: 'fimLimite', tipo: 'fim', x: 40 + 4 * C, y: 40 + 3 * L },
+      ],
+      arestas: [
+        { de: 'gatilho', para: 'httpHoje' }, { de: 'httpHoje', para: 'guardarHoje' }, { de: 'guardarHoje', para: 'esperar' },
+        { de: 'esperar', para: 'httpBuscar' }, { de: 'httpBuscar', para: 'achou' },
+        { de: 'achou', para: 'ler', saida: 0 }, { de: 'achou', para: 'fimVazio', saida: 1 },
+        { de: 'ler', para: 'perto' }, { de: 'perto', para: 'calcular', saida: 0 }, { de: 'perto', para: 'mesclar', saida: 1 },
+        { de: 'calcular', para: 'email' }, { de: 'email', para: 'marcar' }, { de: 'marcar', para: 'mesclar' },
+        { de: 'mesclar', para: 'descontar' }, { de: 'descontar', para: 'httpFila' }, { de: 'httpFila', para: 'saiu' },
+        { de: 'saiu', para: 'contarVolta', saida: 0 }, { de: 'saiu', para: 'avisarAdmin', saida: 1 },
+        { de: 'contarVolta', para: 'limite' }, { de: 'limite', para: 'fimLimite', saida: 0 },
+        { de: 'limite', para: 'httpBuscar', saida: 1, volta: true }, { de: 'avisarAdmin', para: 'fimLimite' },
+      ],
+    },
+    proposta: {
+      id: 1000,
+      nos: [
+        { id: 'gatilho', tipo: 'gatilho', x: 40, y: 100 + L },
+        { id: 'buscar', tipo: 'crud', x: 40 + C, y: 100 + L, saidas: ['encontrou', 'naoEncontrou'], painel: 'buscar', novo: true },
+        { id: 'paraCada', tipo: 'iterador', x: 40 + 2 * C, y: 100 + L, saidas: ['cadaItem', 'terminou'], painel: 'iterador', novo: true },
+        { id: 'perto', tipo: 'condicional', x: 40 + 3 * C, y: 100, saidas: ['sim', 'nao'] },
+        { id: 'email', tipo: 'email', x: 40 + 4 * C, y: 100 },
+        { id: 'marcar', tipo: 'crud', x: 40 + 5 * C, y: 100, painel: 'atualizarLembrete' },
+        { id: 'resumo', tipo: 'email', x: 40 + 3 * C, y: 100 + 2 * L },
+        { id: 'fim', tipo: 'fim', x: 40 + 4 * C, y: 100 + 2 * L },
+      ],
+      arestas: [
+        { de: 'gatilho', para: 'buscar' },
+        { de: 'buscar', para: 'paraCada', saida: 0 }, { de: 'buscar', para: 'fim', saida: 1, rota: 'baixo' },
+        { de: 'paraCada', para: 'perto', saida: 0 }, { de: 'paraCada', para: 'resumo', saida: 1 },
+        { de: 'perto', para: 'email', saida: 0 }, { de: 'perto', para: 'paraCada', saida: 1, volta: true, rota: 'cima' },
+        { de: 'email', para: 'marcar' }, { de: 'marcar', para: 'paraCada', volta: true, rota: 'cima' },
+        { de: 'resumo', para: 'fim' },
+      ],
+    },
+  },
+  encerramento: {
+    hoje: {
+      id: 1004,
+      nos: [
+        { id: 'gatilho', tipo: 'gatilho', x: 40, y: 40 },
+        { id: 'httpReservar', tipo: 'http', x: 40 + C, y: 40 },
+        { id: 'esperar', tipo: 'atraso', x: 40 + 2 * C, y: 40 },
+        { id: 'lerReserva', tipo: 'crud', x: 40 + 3 * C, y: 40 },
+        { id: 'minha', tipo: 'condicional', x: 40 + 4 * C, y: 40, saidas: ['sim', 'nao'] },
+        { id: 'httpListar', tipo: 'http', x: 40, y: 40 + L },
+        { id: 'httpCancelar', tipo: 'http', x: 40 + C, y: 40 + L },
+        { id: 'encerrar', tipo: 'crud', x: 40 + 2 * C, y: 40 + L },
+        { id: 'httpAcesso', tipo: 'http', x: 40 + 3 * C, y: 40 + L },
+        { id: 'httpRascunho', tipo: 'http', x: 40 + 4 * C, y: 40 + L },
+        { id: 'email', tipo: 'email', x: 40 + C, y: 40 + 2 * L },
+        { id: 'fim', tipo: 'fim', x: 40 + 2 * C, y: 40 + 2 * L },
+        { id: 'fimOutra', tipo: 'fim', x: 40 + 4 * C, y: 40 + 2 * L },
+      ],
+      arestas: [
+        { de: 'gatilho', para: 'httpReservar' }, { de: 'httpReservar', para: 'esperar' }, { de: 'esperar', para: 'lerReserva' },
+        { de: 'lerReserva', para: 'minha' }, { de: 'minha', para: 'httpListar', saida: 0 }, { de: 'minha', para: 'fimOutra', saida: 1 },
+        { de: 'httpListar', para: 'httpCancelar' }, { de: 'httpCancelar', para: 'encerrar' }, { de: 'encerrar', para: 'httpAcesso' },
+        { de: 'httpAcesso', para: 'httpRascunho' }, { de: 'httpRascunho', para: 'email' }, { de: 'email', para: 'fim' },
+      ],
+    },
+    proposta: {
+      id: 1004,
+      nos: [
+        { id: 'gatilho', tipo: 'gatilho', x: 40, y: 40 },
+        { id: 'tarefas', tipo: 'tarefas', x: 40 + C, y: 40, painel: 'tarefas', novo: true },
+        { id: 'atualizar', tipo: 'crud', x: 40 + 2 * C, y: 40, painel: 'atualizar', novo: true },
+        { id: 'email', tipo: 'email', x: 40 + 3 * C, y: 40 },
+        { id: 'fim', tipo: 'fim', x: 40 + 4 * C, y: 40 },
+      ],
+      arestas: [
+        { de: 'gatilho', para: 'tarefas' }, { de: 'tarefas', para: 'atualizar' }, { de: 'atualizar', para: 'email' }, { de: 'email', para: 'fim' },
+      ],
+    },
+  },
+}
+
+export function contagem(d: DesenhoDoFluxo) {
+  return { nos: d.nos.length, http: d.nos.filter(n => n.tipo === 'http').length }
+}

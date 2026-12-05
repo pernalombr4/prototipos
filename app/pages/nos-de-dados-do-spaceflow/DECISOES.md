@@ -1,0 +1,136 @@
+# Decisões: Nós de dados no Spaceflow
+
+## Rodada 1 · 2026-12-05 · as 7 telas validadas
+
+- **Pedido (literal):** "com isso que voce vai pesquisar, voce deve fazer um prototipo dos nós novos com /prototipo
+  mas antes de fazer isso, deve me sugerir a ideia aqui. se eu validar voce cria o prototipo". A ideia foi sugerida
+  com as 7 telas abaixo, e a redatora respondeu "Sim, crie".
+- **Base:**
+  - `BRIEFING.md`: o fluxo de lembretes e o de encerramento, o que cada nó HTTP faz e o que o código diz;
+  - `PESQUISA.md`: n8n, Make, Power Automate, Pipefy, monday e ClickUp, por papel do nó.
+
+### O resultado em números
+
+| Fluxo | Hoje | Proposta |
+|---|---|---|
+| Lembretes semanais | 20 nós, 3 HTTP | 8 nós, nenhum HTTP |
+| Encerramento de pendência | 13 nós, 5 HTTP | 5 nós, nenhum HTTP |
+
+### O que mudou: 7 telas, todas dentro do editor do fluxo
+
+1. **Hoje e proposta na mesma tela.** "Como é hoje" em cima, com os nós HTTP marcados; "Proposta" embaixo, com os nós
+   novos marcados, os 2 na mesma escala para o tamanho se comparar. O andaime alterna entre hoje, proposta e os 2.
+   Lado a lado, cada fluxo ficava com metade da largura e os cards ilegíveis; empilhados, os 2 ocupam a largura toda.
+2. **Operações CRUD › Ler vários itens.** A ação já existe no back e está desativada na tela (print dev-02). Ganha:
+   - condições em grupos, com E e OU dentro do grupo e entre grupos;
+   - data relativa: "hoje", "hoje + N dias", "hoje - N dias", calculada no fuso do fluxo;
+   - ordenar por campo, crescente ou decrescente, e limite de 1 a 1.000;
+   - o que fazer quando o valor da condição chega vazio: seguir para Não encontrou, ignorar a condição ou parar com
+     erro. Hoje o Ler um item descarta a condição vazia e devolve o primeiro item da categoria;
+   - as saídas Encontrou e Não encontrou e as variáveis Itens, Quantidade e Primeiro item;
+   - o botão Testar, que mostra quantos itens a busca acha hoje e os primeiros.
+3. **Iterador.** Sai do "Em Breve" (print dev-01), com o nome e a descrição que a paleta já mostra. Ganha:
+   - a lista de entrada, uma variável de lista;
+   - um por vez ou vários ao mesmo tempo, de 2 a 10;
+   - o limite de voltas, com a conta dos nós da volta contra o limite de 2.000 nós por execução;
+   - o que fazer quando um item dá erro: seguir para o próximo, ir para Terminou ou parar o fluxo;
+   - as saídas Cada item e Terminou, e a volta tracejada "Próximo item" no canvas.
+4. **Variáveis com Agora e Hoje.** A aba ENTRADA de todo nó abre com o grupo "Data e hora", no fuso do fluxo, e o
+   grupo "Funções": adicionarDias, diasEntre, formatarData, inicioDaSemana, contar e juntar, cada uma com exemplo e
+   resultado. Clicar copia; arrastar solta no campo.
+5. **Tarefas do item.** Nó novo no grupo Ações: listar, concluir ou cancelar as tarefas de um item, filtradas por
+   status, pelo fluxo que as criou e por atraso. Concluir e cancelar pedem um comentário ou motivo. A prévia mostra
+   quais tarefas do item de exemplo o nó pega. Com "Todos os fluxos do item", ela marca também a tarefa da pesquisa
+   de clima, que é de outro fluxo: a prévia existe para a pessoa ver isso antes de salvar.
+6. **Operações CRUD › Atualizar.** Ganha 2 coisas:
+   - no campo de anexo, no lugar do valor, a escolha entre o mesmo arquivo, uma cópia (como é hoje) e esvaziar o
+     campo; o arquivo de origem aparece embaixo quando o campo não é esvaziado;
+   - a seção "Acesso ao item": manter, adicionar, remover ou substituir os grupos de membros do item, com a prévia de
+     antes e depois.
+7. **Execução por item.** O painel do fluxo ganha "Fuso do fluxo" e a seção EXECUÇÃO, com a chave "Uma execução por
+   item de cada vez" e o que fazer com o disparo novo do mesmo item: esperar a vez ou ignorar. O nome e o texto da
+   chave vêm do protótipo `protecoes-do-spaceflow`.
+
+### Por que assim
+
+- **Ler vários itens, não um nó "Buscar" novo.** A ação já está no menu do CRUD, desativada. Ligar o que existe custa
+  menos à pessoa que já conhece o nó. O nome segue "Ler vários itens", como o develop mostra hoje; o protótipo
+  `spaceflow` propôs "Buscar vários itens" e a escolha entre os 2 fica com a redatora.
+- **Data relativa dentro da condição.** O n8n, o Make e o Power Automate resolvem "hoje + 7 dias" numa expressão. A
+  pessoa que monta fluxo no ENSPACE não escreve expressão; a condição já oferece "hoje + N dias" e mostra a data.
+- **Iterador com limite visível.** O Power Automate põe o teto no próprio laço (Do until: 60 voltas e 1 hora). O
+  ENSPACE já tem o limite de 2.000 nós por execução; a conta na tela avisa antes de salvar.
+- **Tarefas do item como nó próprio.** Nenhum nó de hoje lista ou fecha tarefa; o fluxo de encerramento usa 2 HTTP
+  para isso. Nenhum dos 6 produtos pesquisados tem essa ação (o ClickUp só tem o gatilho "subtarefas resolvidas"):
+  é uma lacuna do mercado, e o ENSPACE tem tarefa como objeto próprio.
+- **Acesso no Atualizar, não num nó à parte.** O acesso é um dado do item; a ação que grava o item é o Atualizar.
+
+### A fronteira
+
+- **Muda:** o menu de ações do CRUD (Ler vários itens ativo), o modal do Atualizar (anexo e Acesso ao item), o Iterador
+  na paleta, o nó Tarefas do item, a aba ENTRADA dos nós e o painel do fluxo (fuso e execução).
+- **Não muda:** a casca das Configurações, o resto do editor, os outros nós, a tela de execuções e o Agregador e o Loop,
+  que seguem "Em Breve".
+
+### Descartado
+
+- **Um nó de código (JavaScript) como no n8n.** Resolve qualquer conta, mas é outro HTTP para quem não programa.
+- **Expressões livres com Agora e Hoje sem fuso.** O `format` de hoje só formata em UTC; Hoje sem fuso erra o dia
+  depois das 21h no horário de Brasília.
+- **Percorrer a lista sem nó, como o n8n e o Make**, em que cada nó roda 1 vez por item recebido. Fica mais curto,
+  mas o canvas deixa de mostrar o que roda por item, e o Spaceflow passa a ter 2 regras de execução.
+
+### Não deu
+
+- **Explorar n8n, Make e os outros por dentro.** O cadastro do n8n Cloud travou; a pesquisa ficou só na documentação.
+- **Notion e Twenty** ficaram fora da pesquisa.
+
+### Maquete (o que o protótipo simula e o produto faria de outro jeito)
+
+- O canvas é estático: não arrasta nó nem liga aresta; os itens da paleta não se arrastam.
+- O texto do cartão no canvas resume a configuração; o develop mostra a descrição do tipo do nó.
+- Trocar a Ação no modal do Ler vários itens não troca o corpo do modal.
+- O nó Condicionais e os outros nós sem mudança não abrem painel.
+- A aba ENTRADA mostra a mesma lista de variáveis em todo painel.
+- A linha "Agora" da execução por item é fixa.
+- O motivo padrão das tarefas é o mesmo texto em português nos 3 idiomas.
+- O selo HTTP, o selo Novo e as faixas "Como é hoje" e "Proposta" são anotação de avaliação, não interface.
+- As cores dos grupos da paleta são as do develop, copiadas como no protótipo `no-de-documentos`.
+- Os nomes do fluxo, da categoria e dos campos são inventados: o fluxo de origem é de cliente.
+
+### Crítica e acessibilidade
+
+Revisão com as skills design-critique, accessibility-review e ux-copy, sobre as capturas e o código: 12 achados, os
+12 corrigidos na mesma rodada.
+
+| Achado | Correção |
+|---|---|
+| A consequência de cada opção só aparecia no "?" da lista, que abre com o mouse | a ajuda da opção escolhida fica escrita embaixo do campo (Ação, Valor vazio, Como percorrer, Erro em um item, Arquivo, disparo novo) |
+| O "?" ao lado do rótulo não recebia foco | virou botão: abre pelo Tab e no toque, e o leitor de tela lê a ajuda |
+| Contraste abaixo de 4,5:1 em 3 lugares | rótulo de saída no canvas com texto neutro e a cor na borda; status das tarefas na variante subtle; "Nenhum grupo" num alerta |
+| A chave "Uma execução por item" aparecia ligada no fluxo agendado | aparece desligada, com a nota de que vale só para fluxo disparado por item |
+| Na prévia, o estado de cada linha dependia de opacidade e risco | linha que entra ganha fundo e negrito, a que fica de fora fica em cinza legível; o leitor de tela ouve "Entra no nó" ou "Fica de fora" e "removido" |
+| 3 sintaxes na aba ENTRADA | os exemplos das funções vêm entre chaves, como entram no campo; as chaves usam o nome do rótulo (`item atual`, `primeiro item`) |
+| "Quando o mesmo item dispara de novo" sem ligação com o campo | rótulo do campo |
+| O 2º campo do Acesso ao item sem rótulo | "Grupos a adicionar", "Grupos a remover" ou "Novos grupos", conforme a ação |
+| Resultado do teste, conta do Iterador e "Copiado" sem anúncio | região `role="status"` nos 3 |
+| A escolha do arquivo ficava embaixo do valor, e "Esvaziar" repetia "O campo fica vazio." | a escolha ocupa o lugar do valor; "Arquivo de origem" aparece só quando o campo não é esvaziado |
+| "4 tarefas vão ser canceladas" no futuro e na passiva | "Cancela 4 tarefas", "Conclui", "Lista" |
+| "Hoje no item", "Agora: PND-0142" e "Como é hoje" confundiam com as variáveis Hoje e Agora | "Antes deste nó", "Execuções de PND-0142" e a ajuda da cópia sem "Como é hoje" |
+
+Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tela real.
+
+### Ver
+
+- `/nos-de-dados-do-spaceflow`, começa em "Hoje e proposta" do fluxo de lembretes;
+- o andaime "Abrir um nó..." abre cada uma das telas 2 a 6; clicar num card com o selo Novo também abre;
+- a tela 7 fica no painel do fluxo, à esquerda, com a versão Proposta.
+- Capturas em `evidencias/`:
+  - `dev-01` a `dev-05`: o develop hoje (paleta, ações do CRUD, Ler um item, Atualizar);
+  - `proposta-01` e `proposta-02`: os 2 fluxos e a proposta sozinha;
+  - `proposta-03` e `proposta-04`: Ler vários itens, condições e teste;
+  - `proposta-05`: Iterador;
+  - `proposta-06` e `proposta-07`: ENTRADA com Agora, Hoje e funções;
+  - `proposta-08`: Tarefas do item;
+  - `proposta-09`: Atualizar com anexo e acesso;
+  - `proposta-10` e `proposta-11`: execução por item e a paleta com os 2 nós novos.
