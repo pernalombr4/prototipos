@@ -1,8 +1,8 @@
-# 9. Os campos compostos e o anexo no formulário
+# 8. Os campos compostos e o anexo no formulário
 
 **Objetivo:** Endereço, Matriz de dados, Grupo, Repetidor, anexo e relação se preenchem no formulário com o bloco que cada um pede.
 
-**Depende de:** 5. A moldura do formulário.
+**Depende de:** 4. A moldura do formulário.
 
 **Onde vale:** os campos de Endereço, Matriz de dados, Grupo, Repetidor, Arquivo, Imagem, Tratamento de PDF e relação, no modal "Novo registro" da tela nova de itens e na aba Visão Geral do item.
 

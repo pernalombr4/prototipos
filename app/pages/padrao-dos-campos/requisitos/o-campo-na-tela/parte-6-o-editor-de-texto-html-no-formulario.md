@@ -1,8 +1,8 @@
-# 7. O Editor de texto HTML no formulário
+# 6. O Editor de texto HTML no formulário
 
 **Objetivo:** quem escreve num campo de Editor de texto HTML vê o texto formatado, e não a marcação.
 
-**Depende de:** 5. A moldura do formulário.
+**Depende de:** 4. A moldura do formulário.
 
 **Onde vale:** o campo de Editor de texto HTML, no modal "Novo registro" da tela nova de itens e na aba Visão Geral do item.
 

@@ -6,7 +6,7 @@
 
 **Onde vale:** o componente de leitura de campo do `@be-enlighten/enspace-sdk-ui`, no formato célula, nas colunas de lista de seleção múltipla, caixas de seleção, tags, relação múltipla e campo composto da tabela da tela nova de itens.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. Arraste a borda do cabeçalho da coluna de Tags para ver o corte acontecer. Os parâmetros de cada tipo saem do botão "Baixar relatório (.xlsx)", na barra do topo da tela.
+**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. Arraste a borda do cabeçalho da coluna de Tags para ver o corte acontecer.
 
 ## Lista de valores na célula (RF)
 

@@ -1,8 +1,8 @@
-# 8. O Pessoa/Empresa no formulário
+# 7. O Pessoa/Empresa no formulário
 
 **Objetivo:** quem preenche um Pessoa/Empresa escolhe o tipo, recebe os subcampos daquele tipo e tem o documento validado e consultado.
 
-**Depende de:** 5. A moldura do formulário.
+**Depende de:** 4. A moldura do formulário.
 
 **Onde vale:** o campo de Pessoa/Empresa, no modal "Novo registro" da tela nova de itens e na aba Visão Geral do item.
 

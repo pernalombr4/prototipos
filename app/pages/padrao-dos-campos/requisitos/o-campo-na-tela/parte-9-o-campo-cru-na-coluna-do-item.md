@@ -1,4 +1,4 @@
-# 10. O campo cru na coluna do item
+# 9. O campo cru na coluna do item
 
 **Objetivo:** quem abre um registro lê os campos da categoria na coluna de resumo, no mesmo desenho das linhas de metadado que a coluna já tem, sem abrir formulário.
 

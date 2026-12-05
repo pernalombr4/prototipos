@@ -4,9 +4,9 @@
 
 **Depende de:** 1. A célula de campo: a base.
 
-**Onde vale:** o componente de leitura de campo do `@be-enlighten/enspace-sdk-ui`, no formato célula, nas colunas de texto rico, escolha, booleano, data, relação, pessoa, arquivo, composto e conversa da tabela da tela nova de itens.
+**Onde vale:** o componente de leitura de campo do `@be-enlighten/enspace-sdk-ui`, no formato célula, nas colunas de texto rico, escolha, booleano, data, relação, pessoa, arquivo, composto, conversa e valor monetário da tabela da tela nova de itens.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. Cada coluna da tabela é 1 tipo de campo, e o rótulo da coluna é o nome do tipo. Os parâmetros de cada tipo saem do botão "Baixar relatório (.xlsx)", na barra do topo da tela.
+**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. Cada coluna da tabela é 1 tipo de campo, e o rótulo da coluna é o nome do tipo.
 
 ## O desenho de cada família (RF)
 
@@ -22,3 +22,4 @@
 | RF027 | A célula de campo composto (Grupo, Repetidor e Matriz de dados) deve mostrar o primeiro par "rótulo: valor" e o contador dos demais. | Exemplo: a Matriz de dados com 3 linhas respondidas mostra `Elétrica: Não conforme` e `+2`. | Importante | Obrigatório |
 | RF028 | A célula de conversa (Anotações e Chat) deve mostrar, centralizado e sem texto, o ícone próprio daquele tipo. | Exemplo: Anotações mostra o bloco de notas e Chat mostra o balão, e os 2 ícones ficam no centro da coluna. | Importante | Obrigatório |
 | RF029 | A célula de campo que o sistema preenche (ID Personalizado) deve mostrar o valor em fonte monoespaçada com o ícone de gerado pelo sistema, inclusive no item criado com os campos em branco. | Exemplo: `VIT-2026-0001`, com o ícone à esquerda, inclusive no item criado sem nenhum campo preenchido. | Importante | Obrigatório |
+| RF030 | A célula de Valor Monetário deve mostrar o valor com o símbolo da moeda daquele valor (RN906). | Exemplo: na mesma coluna, 1 item mostra `R$ 1.234,56` e outro mostra `US$ 7.250,90`. | Essencial | Obrigatório |

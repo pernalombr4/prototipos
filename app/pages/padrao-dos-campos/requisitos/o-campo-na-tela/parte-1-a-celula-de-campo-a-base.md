@@ -4,7 +4,7 @@
 
 **Onde vale:** o componente de leitura de campo do `@be-enlighten/enspace-sdk-ui`, no formato célula, em cada coluna de campo da tabela da tela nova de itens (`/workspaces/<ws>/types/<categoria>`).
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. A tabela tem 1 coluna por tipo de campo, e o rótulo da coluna é o nome do tipo. Os parâmetros de cada tipo saem do botão "Baixar relatório (.xlsx)", na barra do topo da tela.
+**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. A tabela tem 1 coluna por tipo de campo, e o botão "Abrir um campo..." na barra do topo traz a coluna de qualquer tipo para o meio da tela.
 
 ## A célula, em qualquer tipo (RF)
 

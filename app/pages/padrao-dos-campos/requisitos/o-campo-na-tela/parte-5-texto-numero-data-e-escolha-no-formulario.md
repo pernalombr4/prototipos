@@ -1,8 +1,8 @@
-# 6. Texto, número, data e escolha no formulário
+# 5. Texto, número, data e escolha no formulário
 
 **Objetivo:** os campos de digitar e de escolher têm, no formulário, o controle que o tipo pede, com o limite e as opções que a configuração do campo define.
 
-**Depende de:** 5. A moldura do formulário.
+**Depende de:** 4. A moldura do formulário.
 
 **Onde vale:** os campos das famílias texto, número, data e escolha, no modal "Novo registro" da tela nova de itens e na aba Visão Geral do item.
 

@@ -1,8 +1,6 @@
-# 11. O relatório: a tabela extraída
+# 1. A tabela extraída
 
 **Objetivo:** quem exporta a tabela de itens recebe a mesma tabela que está na tela: as mesmas colunas, na mesma ordem, com o mesmo texto em cada célula.
-
-**Depende de:** 1. A célula de campo: a base.
 
 **Onde vale:** o Exportar da barra de ferramentas da tela nova de itens, e o arquivo `.xlsx` que ele gera.
 
@@ -25,10 +23,3 @@
 |---|---|---|---|---|
 | RS301 | A exportação deve montar o arquivo no back-end. Imposta por: Mikaela, em 09/11/2026. | O Exportar da tela devolve o arquivo pronto, e o front não monta planilha. | Essencial | Obrigatório |
 | RNF301 | A tela e a exportação devem ler a regra de texto de cada tipo de 1 fonte só. | Mudar a máscara de um tipo muda a tela e a planilha, sem 2 alterações. | Essencial | Obrigatório |
-
-## Em aberto
-
-| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
-|---|---|---|---|
-| P302 | A exportação de hoje leva as colunas visíveis da tela ou todos os campos da categoria? | Time de back | Com todos os campos, a planilha deixa de espelhar a tela e o RF301 muda |
-| P303 | A regra de texto por tipo vive hoje no front, no `cFormat` que cada tela aplica. Para a planilha dizer o mesmo que a tela, essa regra precisa existir também no back. | Time de back | Com a API devolvendo a saída formatada junto do valor cru, a exportação lê o valor já formatado |

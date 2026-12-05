@@ -1,12 +1,12 @@
-# 12. O tipo de célula por tipo de campo na planilha
+# 2. O tipo de célula por tipo de campo
 
 **Objetivo:** cada coluna da planilha chega com o tipo de célula que o Excel entende: número soma, data ordena e anexo abre.
 
-**Depende de:** 11. O relatório: a tabela extraída.
+**Depende de:** 1. A tabela extraída.
 
 **Onde vale:** o arquivo `.xlsx` que o Exportar da tela nova de itens gera.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. **Clique em "Baixar relatório (.xlsx)" na barra do topo da tela** e abra o arquivo: cada coluna sai no tipo de célula do seu tipo de campo, e a segunda aba traz os parâmetros de cada tipo.
+**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. **Clique em "Baixar relatório (.xlsx)" na barra do topo da tela** e abra o arquivo: cada coluna sai no tipo de célula do seu tipo de campo.
 
 ## O tipo de célula por tipo de campo (RF)
 
@@ -23,9 +23,3 @@
 | RF318 | O campo de Chat deve sair como célula vazia, com a coluna presente. | Exemplo: a coluna "Chat" existe na planilha e não traz histórico de conversa. | Importante | Obrigatório |
 | RF319 | O campo composto (Grupo, Repetidor e Matriz de dados) deve sair como texto, com os pares "rótulo: valor" separados por vírgula e espaço. | Exemplo: `Elétrica: Não conforme, Hidráulica: Conforme`. | Importante | Obrigatório |
 | RF320 | O texto rico deve sair sem as marcas de formatação. | Exemplo: `<p>Laudo com <strong>ressalva</strong></p>` sai como `Laudo com ressalva`. | Importante | Obrigatório |
-
-## Em aberto
-
-| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
-|---|---|---|---|
-| P301 | A exportação de hoje já entrega alguma coluna como número, data ou hyperlink, ou todas saem como texto? | Time de back | Define se a mudança é de tipo de célula ou de montagem do arquivo inteiro |

@@ -2035,3 +2035,50 @@ mais alta, o quadro do "i" aberto passou a caber inteiro num print só, então
 RF031 e RF032 saíram juntos em `RF031-RF032.jpg`. Essa foi a única tarefa a
 mudar no card (a 4, o Valor Monetário na célula), e ela foi reescrita pela REST.
 As outras 11 continuam como estavam.
+
+## Rodada 28: 3 cards, cortados pelo esforço, e o que o código do SDK mostrou
+
+Ela pediu os cards no modelo novo, com o trabalho do dev na SDK, e mandou ler o código antes:
+"veja se existe backend lá. Se a demanda for 100% de front, nem precisa descrever os pontos de
+backend."
+
+### O que o SDK tem, e o que não tem
+
+Lido no `en-sdk`, na develop, em 05/12/2026:
+
+- **não há back-end nenhum no repositório.** São 7 pacotes de TypeScript: o cliente HTTP, os
+  schemas (copiados do back), os componentes Vue e os presets. A exportação `.xlsx` não existe
+  ali: quem monta o arquivo é o servidor;
+- **não há componente de campo.** Os componentes base são a aplicação, o layout, a tabela, o
+  kanban, os gráficos e o painel. Nenhum deles sabe desenhar um valor por tipo;
+- **a tabela do SDK escreve qualquer valor como texto simples.** Objeto vira `[object Object]`
+  e campo vazio vira um travessão. É o mesmo defeito que eu tinha achado em tela na rodada 15,
+  no Campo virtual, e agora tem explicação: não é bug daquele campo, é a tabela não ter regra
+  por tipo;
+- **o enum de tipos do schema tem 37 tipos**, e ele responde 3 perguntas que estavam em aberto
+  desde a rodada 1: Matriz de dados, Duração e Campo virtual existem como tipo; Caixas de
+  Seleção tem 2 chaves que apontam para o mesmo campo; e 6 tipos legados continuam em dado
+  gravado sem poderem ser criados. As 3 viraram regra de negócio no card, e saíram do "Em
+  aberto".
+
+### Por que 3 cards, e não 1
+
+A regra nova separa por esforço: o que o dev entrega com o que o produto já tem fica num épico,
+e o que é novo (back-end, componente, decisão em aberto) fica em outro.
+
+| Card | O que é | Por que está separado |
+|---|---|---|
+| Padronização dos campos do ENSPACE: célula, formulário e cru (SDK) | 9 tarefas, o campo nos 3 formatos da tela | Não pede nada do back: o tipo, o `cFormat`, as opções e o valor já vêm na API. É desenho, no SDK |
+| Padronização dos campos do ENSPACE: a correção monetária na célula | 1 card, sem tarefa | Depende de o back dizer quais são os períodos de correção, que não deu para ler em develop |
+| Padronização dos campos do ENSPACE: a saída no relatório .xlsx | 2 tarefas | É back-end: a exportação é montada no servidor, e a regra de texto por tipo precisa existir lá |
+
+O RF030, o símbolo da moeda na célula, saiu do card da correção e foi para o card do SDK: ele
+se desenha com o valor que já existe. Ficou no card da correção só o que depende do back.
+
+Os 3 cards foram criados como **Urgente**, no `desenvolvimento-enlighten2`.
+
+### O que isso fez com os documentos
+
+A pasta `requisitos/` passou a ter 1 subpasta por épico e 1 documento solto para o card pequeno.
+Os IDs ficaram como estavam, porque a skill manda não renumerar; o que mudou foi o número das
+partes dentro de cada épico. Nenhum requisito foi reescrito, e nenhum print foi refeito.

@@ -1,10 +1,10 @@
-# 5. A moldura do formulário
+# 4. A moldura do formulário
 
 **Objetivo:** o formulário do registro mostra os campos em 2 colunas, cada um com o rótulo e o controle do seu tipo, e diz a verdade sobre o campo que não se preenche ali.
 
 **Onde vale:** o componente de escrita de campo do `@be-enlighten/enspace-sdk-ui`, no modal "Novo registro" da tela nova de itens e na aba Visão Geral da visão rápida e da tela dedicada do item.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. O botão "+ Novo registro" abre o formulário com 1 campo de cada tipo. Os parâmetros de cada tipo saem do botão "Baixar relatório (.xlsx)", na barra do topo da tela.
+**Protótipo:** https://pernalombr4.github.io/prototipos/padrao-dos-campos/. O botão "+ Novo registro" abre o formulário com 1 campo de cada tipo.
 
 ## O formulário, em qualquer tipo (RF)
 
