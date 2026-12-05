@@ -23,7 +23,7 @@ export const FUSO = 'America/Sao_Paulo'
  * Categoria Pendências                                                *
  * ------------------------------------------------------------------ */
 
-export type TipoDeCampo = 'text' | 'date' | 'list' | 'member' | 'attachment'
+export type TipoDeCampo = 'text' | 'date' | 'list' | 'member' | 'attachment' | 'relation'
 export interface CampoDaCategoria { slug: string, tipo: TipoDeCampo, icone: string }
 
 export const campos: CampoDaCategoria[] = [
@@ -35,6 +35,8 @@ export const campos: CampoDaCategoria[] = [
   { slug: 'ultimo_lembrete', tipo: 'date', icone: 'i-lucide-calendar-clock' },
   { slug: 'parecer_final', tipo: 'attachment', icone: 'i-lucide-paperclip' },
   { slug: 'rascunho_do_parecer', tipo: 'attachment', icone: 'i-lucide-paperclip' },
+  /** Relação múltipla com outras pendências (rodada 5). */
+  { slug: 'relacionadas', tipo: 'relation', icone: 'i-lucide-link' },
 ]
 
 export type Status = 'aberta' | 'em_andamento' | 'encerrada'
@@ -329,12 +331,18 @@ export const grupos: MemberGroup[] = [
 
 export type AcaoDeAcesso = 'manter' | 'adicionar' | 'remover' | 'substituir'
 export type ValorDeAnexo = 'mesmoArquivo' | 'copia' | 'esvaziar'
+/** Campo de relação múltipla (PROPOSTA, rodada 5): o que fazer com a lista que o item já tem. */
+export type ModoDeLista = 'substituir' | 'acrescentar' | 'remover'
 export interface CampoAtualizado {
   id: number
   campo: string
   /** Texto, lista ou variável; para anexo, a variável de origem. */
   valor: string
   anexo?: ValorDeAnexo
+  /** Relação múltipla: substituir (como hoje), acrescentar ou remover. */
+  lista?: ModoDeLista
+  /** Qualquer campo que não é anexo: grava vazio (PROPOSTA, rodada 5). */
+  esvaziar?: boolean
 }
 export interface ConfiguracaoDoAtualizar {
   label: string
@@ -352,6 +360,8 @@ export function atualizarDoEncerramento(): ConfiguracaoDoAtualizar {
       { id: 1, campo: 'status', valor: 'encerrada' },
       { id: 2, campo: 'parecer_final', valor: '{{Start.formulario.parecer}}', anexo: 'mesmoArquivo' },
       { id: 3, campo: 'rascunho_do_parecer', valor: '', anexo: 'esvaziar' },
+      { id: 4, campo: 'ultimo_lembrete', valor: '', esvaziar: true },
+      { id: 5, campo: 'relacionadas', valor: '{{Start.formulario.pendencia_seguinte}}', lista: 'acrescentar' },
     ],
     acesso: 'remover',
     gruposDoAcesso: [11],

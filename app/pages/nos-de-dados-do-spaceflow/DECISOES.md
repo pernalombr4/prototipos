@@ -203,7 +203,68 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
 - **Criar sem esperar**, se o nó Tarefa não tiver essa opção.
 - A tarefa do fluxo antigo da categoria é outra entidade e fica fora deste nó.
 
-### Ver
+## Rodada 5 · 2026-12-05 · o que os cards antigos pediam
+
+- **Pedido (literal):** "procure por cards de user story que ja peçam por essas melhorias no spaceflow e edite-os.
+  [...] ou edite-os ou leia a demanda deles e absorva nos novos, depois exclua os antigos (mais recomendado) mas veja
+  se seu prototipo cobre as demandas detalhadas lá nos cards antigos."
+- **Base:** busca nos cards de user story do workspace de desenvolvimento, só leitura. 3 cards pedem o que este
+  protótipo propõe; os outros do Spaceflow pedem outra coisa e ficam.
+
+### O que mudou, na tela 6 (Operações CRUD › Atualizar)
+
+- **Esvaziar o campo**, em todo campo que não é anexo (o anexo já tinha a opção). Marcado, o valor fica desligado e
+  aparece o aviso "O fluxo apaga o valor deste campo. O item continua, com os outros campos como estão."
+- **Na lista do item**, no campo de relação múltipla: Substituir a lista (padrão, como é hoje), Acrescentar à lista
+  ou Remover da lista.
+- O fluxo de encerramento ganhou 2 linhas de exemplo: "Último lembrete" esvaziado e "Pendências relacionadas"
+  acrescentando a pendência seguinte.
+
+### Os cards antigos, detalhe por detalhe
+
+**"[SPACEFLOW] Tratar dados em lista (vários itens de uma só vez)"** (USE81E19377F4D94488A2B8A97203DF3): coberto.
+
+| O card pede | No protótipo |
+|---|---|
+| nó de repetição sobre uma lista de uma busca por filtro (a opção preferida) | Ler vários itens + Iterador (telas 2 e 3) |
+| ação em lote no CRUD sobre os itens que atendem a um filtro | pelo Iterador com o Atualizar dentro; o Atualizar em lote direto fica fora (ver "Fica para decidir") |
+| o caso: fechar a janela do ciclo e marcar as avaliações sem resposta | o mesmo desenho do fluxo de lembretes: buscar, percorrer, atualizar |
+| a execução por API com uma lista inicia 1 execução só | fora: o Iterador resolve dentro do fluxo |
+
+**"[SPACEFLOW] acrescentar um item a um campo de relacionamento sem apagar o que já existe"**
+(USEE11674034BD245969090F4590CF6E): coberto na tela, com 2 requisitos sem tela.
+
+| O card pede | No protótipo |
+|---|---|
+| Substituir a lista, como padrão | "Na lista do item: Substituir a lista", padrão |
+| Acrescentar à lista | "Acrescentar à lista", sem repetir o que já está lá |
+| Remover da lista | "Remover da lista" |
+| aceitar várias referências de uma vez, sem vírgula | sem tela: o valor aceita uma variável de lista (requisito) |
+| avisar na execução quando uma referência não foi gravada ("2 de 3 referências não foram encontradas") | sem tela: o log da execução marca o nó com alerta (requisito) |
+| na API, `add` e `remove` no PUT, com o formato de hoje intacto | sem tela: back-end (requisito) |
+
+**"[v2.5] Melhoria em nó de CRUD"** (USE138FFCBB58D541AC8BBCD2154DDEE, em Block): coberto, em outro lugar.
+
+| O card pede | No protótipo |
+|---|---|
+| escolher campos para limpar, sem excluir o item | "Esvaziar o campo" no Atualizar, 1 linha por campo, quantos campos quiser |
+| a escolha mora na ação Excluir | mora no Atualizar: Excluir continua tirando o item; limpar campo é mudar o item |
+| confirmar com mensagem de aviso antes de apagar | o fluxo roda sem pessoa para confirmar; o aviso aparece na configuração, ao marcar |
+| os outros campos ficam como estão | o aviso diz isso, e é critério de aceite |
+
+### Ficam como estão (pedem outra coisa)
+
+- "[v2.5] nó de Loop": repetir nós anteriores até uma condição, um limite ou um tempo (nova tentativa, "até aprovar").
+  O Iterador percorre uma lista; não repete até uma condição. O Loop continua "Em breve" na paleta.
+- Agregador; limite contra laço e execuções simultâneas; interromper uma execução; dias úteis no Delay; Atraso até
+  uma data; o erro de fuso do Atraso; campos de relação nas ações; exclusão de chamado e tarefa no backlog.
+
+### Fica para decidir
+
+- **Atualizar em lote direto**, sem Iterador: "atualizar todos os itens que atendem a este filtro" num nó só. Mais
+  rápido para o caso simples; o Iterador cobre o caso com condição e e-mail por item.
+
+## Ver
 
 - `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;
 - o andaime "Abrir um nó..." abre cada uma das telas 2 a 6; clicar num card com o selo Novo também abre;
@@ -215,5 +276,5 @@ Não conferido: ordem de foco, foco preso no modal, zoom de 200% e leitor de tel
   - `proposta-05`: Iterador;
   - `proposta-06` e `proposta-07`: ENTRADA com Agora, Hoje e funções;
   - `proposta-08` e `proposta-08b`: Operações de tarefas, Excluir e Atualizar;
-  - `proposta-09`: Atualizar com anexo e acesso;
+  - `proposta-09`: Atualizar com anexo, Esvaziar o campo, Na lista do item e acesso;
   - `proposta-10` e `proposta-11`: execução por item e a paleta com os 2 nós novos.

@@ -165,7 +165,7 @@ const pt = {
   crud: {
     acoes: { criar: 'Criar', lerUm: 'Ler um item', lerVarios: 'Ler vários itens', atualizar: 'Atualizar', excluir: 'Excluir' },
     lerVariosAjuda: 'Devolve a lista de itens que atendem às condições e a quantidade.',
-    campos: { titulo: 'Título', responsavel: 'Responsável', area: 'Área', status: 'Status', prazo: 'Prazo', ultimo_lembrete: 'Último lembrete', parecer_final: 'Parecer final', rascunho_do_parecer: 'Rascunho do parecer' } as Record<string, string>,
+    campos: { titulo: 'Título', responsavel: 'Responsável', area: 'Área', status: 'Status', prazo: 'Prazo', ultimo_lembrete: 'Último lembrete', parecer_final: 'Parecer final', rascunho_do_parecer: 'Rascunho do parecer', relacionadas: 'Pendências relacionadas' } as Record<string, string>,
     status: { aberta: 'Aberta', em_andamento: 'Em andamento', encerrada: 'Encerrada' } as Record<string, string>,
     areas: { financeiro: 'Financeiro', compras: 'Compras', pessoas: 'Pessoas', juridico: 'Jurídico' } as Record<string, string>,
   },
@@ -302,6 +302,14 @@ const pt = {
       esvaziar: { label: 'Esvaziar o campo', ajuda: 'Tira o arquivo do campo.' },
     } as Record<'mesmoArquivo' | 'copia' | 'esvaziar', Rotulo>,
     arquivoDeOrigem: 'Arquivo de origem',
+    esvaziar: 'Esvaziar o campo',
+    esvaziarAjuda: 'O fluxo apaga o valor deste campo. O item continua, com os outros campos como estão.',
+    naLista: 'Na lista do item',
+    listas: {
+      substituir: { label: 'Substituir a lista', ajuda: 'Troca a lista do item pela do valor. É como funciona hoje.' },
+      acrescentar: { label: 'Acrescentar à lista', ajuda: 'Junta ao campo os itens do valor, sem repetir os que já estão lá.' },
+      remover: { label: 'Remover da lista', ajuda: 'Tira do campo os itens do valor. Os outros ficam.' },
+    } as Record<'substituir' | 'acrescentar' | 'remover', Rotulo>,
     acesso: 'Acesso ao item',
     acessoAjuda: 'Os grupos de membros que veem o item.',
     acoesDeAcesso: {
@@ -474,7 +482,7 @@ const en: Textos = {
   crud: {
     acoes: { criar: 'Create', lerUm: 'Read one item', lerVarios: 'Read many items', atualizar: 'Update', excluir: 'Delete' },
     lerVariosAjuda: 'Returns the list of items that meet the conditions and the count.',
-    campos: { titulo: 'Title', responsavel: 'Assignee', area: 'Area', status: 'Status', prazo: 'Due date', ultimo_lembrete: 'Last reminder', parecer_final: 'Final report', rascunho_do_parecer: 'Report draft' },
+    campos: { titulo: 'Title', responsavel: 'Assignee', area: 'Area', status: 'Status', prazo: 'Due date', ultimo_lembrete: 'Last reminder', parecer_final: 'Final report', rascunho_do_parecer: 'Report draft', relacionadas: 'Related items' },
     status: { aberta: 'Open', em_andamento: 'In progress', encerrada: 'Closed' },
     areas: { financeiro: 'Finance', compras: 'Purchasing', pessoas: 'People', juridico: 'Legal' },
   },
@@ -606,6 +614,14 @@ const en: Textos = {
       esvaziar: { label: 'Clear the field', ajuda: 'Removes the file from the field.' },
     },
     arquivoDeOrigem: 'Source file',
+    esvaziar: 'Clear the field',
+    esvaziarAjuda: 'The flow erases this field value. The item stays, with the other fields as they are.',
+    naLista: 'On the item list',
+    listas: {
+      substituir: { label: 'Replace the list', ajuda: 'Swaps the item list for the one in the value. This is how it works today.' },
+      acrescentar: { label: 'Add to the list', ajuda: 'Adds the items in the value to the field, without repeating the ones already there.' },
+      remover: { label: 'Remove from the list', ajuda: 'Takes the items in the value out of the field. The others stay.' },
+    },
     acesso: 'Item access',
     acessoAjuda: 'The member groups that see the item.',
     acoesDeAcesso: {
@@ -776,7 +792,7 @@ const es: Textos = {
   crud: {
     acoes: { criar: 'Crear', lerUm: 'Leer un ítem', lerVarios: 'Leer varios ítems', atualizar: 'Actualizar', excluir: 'Eliminar' },
     lerVariosAjuda: 'Devuelve la lista de ítems que cumplen las condiciones y la cantidad.',
-    campos: { titulo: 'Título', responsavel: 'Responsable', area: 'Área', status: 'Estado', prazo: 'Plazo', ultimo_lembrete: 'Último recordatorio', parecer_final: 'Dictamen final', rascunho_do_parecer: 'Borrador del dictamen' },
+    campos: { titulo: 'Título', responsavel: 'Responsable', area: 'Área', status: 'Estado', prazo: 'Plazo', ultimo_lembrete: 'Último recordatorio', parecer_final: 'Dictamen final', rascunho_do_parecer: 'Borrador del dictamen', relacionadas: 'Pendientes relacionados' },
     status: { aberta: 'Abierta', em_andamento: 'En curso', encerrada: 'Cerrada' },
     areas: { financeiro: 'Finanzas', compras: 'Compras', pessoas: 'Personas', juridico: 'Jurídico' },
   },
@@ -908,6 +924,14 @@ const es: Textos = {
       esvaziar: { label: 'Vaciar el campo', ajuda: 'Quita el archivo del campo.' },
     },
     arquivoDeOrigem: 'Archivo de origen',
+    esvaziar: 'Vaciar el campo',
+    esvaziarAjuda: 'El flujo borra el valor de este campo. El ítem sigue, con los otros campos como están.',
+    naLista: 'En la lista del ítem',
+    listas: {
+      substituir: { label: 'Reemplazar la lista', ajuda: 'Cambia la lista del ítem por la del valor. Es como funciona hoy.' },
+      acrescentar: { label: 'Agregar a la lista', ajuda: 'Suma al campo los ítems del valor, sin repetir los que ya están.' },
+      remover: { label: 'Quitar de la lista', ajuda: 'Saca del campo los ítems del valor. Los demás quedan.' },
+    },
     acesso: 'Acceso al ítem',
     acessoAjuda: 'Los grupos de miembros que ven el ítem.',
     acoesDeAcesso: {

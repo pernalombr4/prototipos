@@ -6,7 +6,9 @@
  * Campos da Ação com o botão +.
  * PROPOSTA:
  *  - no campo de anexo, a escolha entre o mesmo arquivo (sem cópia), uma cópia (como é hoje) e esvaziar o campo;
- *  - a seção Acesso ao item, que grava os grupos de membros do item (`mgroups`), hoje fora do alcance do CRUD.
+ *  - a seção Acesso ao item, que grava os grupos de membros do item (`mgroups`), hoje fora do alcance do CRUD;
+ *  - rodada 5, dos cards antigos: Esvaziar o campo em qualquer campo, sem excluir o item, e, no
+ *    campo de relação múltipla, Substituir, Acrescentar ou Remover da lista (hoje o fluxo sempre substitui).
  */
 import type { CampoAtualizado, ConfiguracaoDoAtualizar } from './mocks'
 import type { Textos } from './textos'
@@ -21,6 +23,7 @@ const a = computed(() => props.t.atualizar)
 const acoes = computed(() => (['criar', 'lerUm', 'lerVarios', 'atualizar', 'excluir'] as const).map(k => ({ value: k, label: props.t.crud.acoes[k] })))
 const opcoesDeCampo = computed(() => campos.filter(c => c.slug !== 'titulo').map(c => ({ value: c.slug, label: props.t.crud.campos[c.slug]!, icon: c.icone })))
 const tipoDo = (slug: string) => campos.find(c => c.slug === slug)?.tipo
+const opcoesDeLista = computed(() => (['substituir', 'acrescentar', 'remover'] as const).map(k => ({ value: k, label: a.value.listas[k].label, ajuda: a.value.listas[k].ajuda })))
 const opcoesDeAnexo = computed(() => (['mesmoArquivo', 'copia', 'esvaziar'] as const).map(k => ({ value: k, label: a.value.anexos[k].label, ajuda: a.value.anexos[k].ajuda })))
 const opcoesDeStatus = computed(() => Object.entries(props.t.crud.status).map(([value, label]) => ({ value, label })))
 const acoesDeAcesso = computed(() => (['manter', 'adicionar', 'remover', 'substituir'] as const).map(k => ({ value: k, label: a.value.acoesDeAcesso[k].label })))
@@ -30,6 +33,8 @@ function trocarCampo(c: CampoAtualizado, slug: string) {
   c.campo = slug
   c.valor = ''
   c.anexo = tipoDo(slug) === 'attachment' ? 'mesmoArquivo' : undefined
+  c.lista = tipoDo(slug) === 'relation' ? 'substituir' : undefined
+  c.esvaziar = false
 }
 let proximo = 50
 function adicionar() {
@@ -72,14 +77,20 @@ const nomeDoGrupo = (id: number) => grupos.find(g => g.id === id)?.name ?? ''
           <USelect :model-value="c.campo" :items="opcoesDeCampo" size="sm" :aria-label="t.buscar.campo" @update:model-value="v => trocarCampo(c, v as string)" />
           <!-- PROPOSTA: no campo de anexo, o lugar do valor é a escolha do que gravar -->
           <SelecaoComAjuda v-if="tipoDo(c.campo) === 'attachment'" v-model="c.anexo" :items="opcoesDeAnexo" :rotulo="a.anexo" :rotulo-da-ajuda="t.modal.sobreAOpcao" />
-          <USelect v-else-if="c.campo === 'status'" v-model="c.valor" :items="opcoesDeStatus" size="sm" class="w-full" :aria-label="t.buscar.valor" />
-          <UInput v-else v-model="c.valor" icon="i-lucide-braces" size="sm" class="w-full font-mono" :ui="{ base: 'text-xs' }" :aria-label="t.buscar.valor" />
+          <USelect v-else-if="c.campo === 'status'" v-model="c.valor" :items="opcoesDeStatus" :disabled="c.esvaziar" size="sm" class="w-full" :aria-label="t.buscar.valor" />
+          <UInput v-else v-model="c.valor" icon="i-lucide-braces" :disabled="c.esvaziar" size="sm" class="w-full font-mono" :ui="{ base: 'text-xs' }" :aria-label="t.buscar.valor" />
           <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" :aria-label="t.modal.remover" @click="config.campos = config.campos.filter(x => x.id !== c.id)" />
         </div>
         <!-- PROPOSTA: de onde vem o arquivo, só quando o campo não é esvaziado -->
         <UFormField v-if="tipoDo(c.campo) === 'attachment' && c.anexo !== 'esvaziar'" :label="a.arquivoDeOrigem" size="sm">
           <UInput v-model="c.valor" icon="i-lucide-braces" size="sm" class="w-full font-mono" :ui="{ base: 'text-xs' }" />
         </UFormField>
+        <!-- PROPOSTA (rodada 5): relação múltipla escolhe o que fazer com a lista que o item já tem -->
+        <UFormField v-if="tipoDo(c.campo) === 'relation' && !c.esvaziar" :label="a.naLista" size="sm">
+          <SelecaoComAjuda v-model="c.lista" :items="opcoesDeLista" :rotulo-da-ajuda="t.modal.sobreAOpcao" />
+        </UFormField>
+        <!-- PROPOSTA (rodada 5): esvaziar qualquer campo, sem excluir o item -->
+        <UCheckbox v-if="tipoDo(c.campo) !== 'attachment'" v-model="c.esvaziar" :label="a.esvaziar" :description="c.esvaziar ? a.esvaziarAjuda : undefined" size="sm" />
       </div>
     </TransitionGroup>
     <UButton icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :aria-label="a.adicionarCampo" @click="adicionar" />
