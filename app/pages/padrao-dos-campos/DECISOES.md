@@ -2030,6 +2030,8 @@ ficha por cima da coluna que se acabou de procurar.
 ### O que não mudou
 
 A proposta dos campos, os requisitos, os IDs e o texto das 12 tarefas do card. Os
-51 prints foram refeitos porque a altura da tela mudou; os nomes dos arquivos são
-os mesmos, então as imagens das tarefas continuam válidas sem nenhuma edição no
-card.
+prints foram refeitos porque a altura da tela mudou, e viraram 50: com a tela
+mais alta, o quadro do "i" aberto passou a caber inteiro num print só, então
+RF031 e RF032 saíram juntos em `RF031-RF032.jpg`. Essa foi a única tarefa a
+mudar no card (a 4, o Valor Monetário na célula), e ela foi reescrita pela REST.
+As outras 11 continuam como estavam.
