@@ -19,7 +19,7 @@ import JanelaDoWord from './_JanelaDoWord.vue'
 import PainelDoPlugin, { type Aba } from './_PainelDoPlugin.vue'
 import PaginaDoWord, { type Previa } from './_PaginaDoWord.vue'
 import ChancelarOuSalvar, { type Modo } from './_ChancelarOuSalvar.vue'
-import { configuracaoInicial, documento, pessoas, workspace } from './mocks'
+import { chancelaPorId, configuracaoInicial, documento, pessoas, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
@@ -59,7 +59,7 @@ const fase = ref<'formulario' | 'aplicando' | 'pronto' | 'falha'>('formulario')
 watch(camada, () => { fase.value = 'formulario' })
 
 watch([quem, carimboPersonalizado], () => {
-  config.value.tipo = carimboPersonalizado.value ? 'user' : 'unique'
+  config.value.tipo = carimboPersonalizado.value ? 'user' : 'workspace'
   fase.value = 'formulario'
 })
 
@@ -85,6 +85,12 @@ const previa = computed<Previa | null>(() => {
   if (!comPrevia && !inserida.value) return null
   const fixa = !comPrevia && inserida.value
   const limitar = (n?: number) => Math.min(80, Math.max(1, n || 1))
+  /** Somente a última página: só a última recebe a prévia; no Word, depois do último parágrafo. */
+  const pagina = {
+    inserida: fixa,
+    soNaUltima: c.paginas === 'last',
+    fimDoTexto: c.paginas === 'last' && c.ondeAplicar === 'word' && (camada.value === 'chancelar' || fixa),
+  }
   if (c.tipo === 'user' && carimboPersonalizado.value) {
     const p = pessoa.value
     if (!p.custom_seal) return null
@@ -97,19 +103,20 @@ const previa = computed<Previa | null>(() => {
       nome: p.nome,
       rotulo: `${p.nome} · ${workspace.nome}`,
       url: null,
-      inserida: fixa,
+      ...pagina,
     }
   }
   const personalizado = c.tamanho.size_type === 'personalized'
+  const escolhida = chancelaPorId(c.chancela)
   return {
     canto: c.posicao,
     largura: personalizado ? limitar(c.tamanho.width) : 80,
     altura: personalizado ? limitar(c.tamanho.height) : 80,
-    nome: workspace.nome,
-    rotulo: `${workspace.nome} · ${t.value.chancela.tipos.unique.label}`,
-    url: c.imagem?.url || null,
-    vazia: !c.imagem,
-    inserida: fixa,
+    nome: escolhida?.nome ?? workspace.nome,
+    rotulo: escolhida?.nome ?? '',
+    url: escolhida?.url ?? null,
+    vazia: !escolhida,
+    ...pagina,
   }
 })
 
@@ -145,8 +152,8 @@ function reiniciar() {
           :titulo="p.titulo"
           :paragrafos="p.paragrafos"
           :numero="i + 1"
-          :previa="previa"
-          :rotulo-da-previa="i === 0 ? t.chancela.previa : undefined"
+          :previa="previa?.soNaUltima && i < documento.paginas.length - 1 ? null : previa"
+          :rotulo-da-previa="i === (previa?.soNaUltima ? documento.paginas.length - 1 : 0) ? t.chancela.previa : undefined"
         />
       </template>
       <template #painel>

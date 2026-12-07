@@ -1,5 +1,51 @@
 # Decisões: chancela no plugin do Word
 
+## Rodada 5 · 2026-12-07
+- **Pedido:** responder P1, P3, P4 e P5 com o que o protótipo `no-de-documentos` fixou. A redatora validou a rodada 9
+  de lá (commit `e0269ec`): cadastro de chancelas do workspace em Configurações › Chancelas, Tipo de chancela pelo
+  cadastro, por variável, do usuário ou escolhida por quem revisa, e Páginas "Todas" ou "Somente a última página".
+- **Mudou:**
+  - **P1 respondida.** A Chancela única sai. Entra a **Chancela do workspace**: a pessoa escolhe uma chancela do
+    cadastro (miniatura, nome e a descrição no "?" de cada opção) e não envia imagem no painel. O plugin guarda o id,
+    como o nó. "Gerenciar chancelas" abre o cadastro no ENSPACE;
+  - o plugin oferece 2 tipos: Chancela do usuário e Chancela do workspace. "Por variável" e "Escolhida por quem
+    revisa" ficam de fora: no plugin quem escolhe é a própria pessoa, na hora;
+  - **Páginas**, como no nó: "Todas as páginas" ou "Somente a última página", nas 2 camadas;
+  - **No Word, com "Somente a última página"**, a chancela entra depois do último parágrafo, como uma assinatura. A
+    posição vira só o lado: "À direita, depois do texto" ou "À esquerda, depois do texto". O resultado diz "A chancela
+    Jurídico Aurora entrou depois do último parágrafo, à direita.";
+  - **Numa cópia em PDF, com "Somente a última página"**, a chancela vai no canto escolhido da última página, e a prévia
+    só aparece nela;
+  - com o carimbo personalizado desligado em Sistema (P2), o tipo fica travado em Chancela do workspace;
+  - a pessoa sem chancela cadastrada vê "Usar uma chancela do workspace";
+  - todos os prints da proposta voltam a 1568 por 744.
+- **O que a documentação do Word diz:** a chancela depois do último parágrafo é a mesma imagem embutida da rodada 3
+  (`insertInlinePictureFromBase64`, WordApi 1.2), inserida no fim do corpo do documento, e não no cabeçalho ou no
+  rodapé. Vale no Word para a web, Windows e Mac. O cabeçalho e o rodapé do Word repetem em todas as páginas da seção:
+  por isso a última página não usa o rodapé.
+- **Fronteira:** muda o campo Tipo de chancela, o campo novo Chancela, o campo novo Páginas, as opções de Posição no
+  Word com a última página e a prévia na página. Não muda a casca nem o fluxo das 2 camadas.
+- **Prints da rodada:**
+  - ![As 3 abas e a barra do documento](evidencias/proposta-01-abas-chancelar-e-salvar.jpg)
+  - ![Chancelar no documento do Word, com Páginas](evidencias/proposta-02-chancelar-no-word.jpg)
+  - ![Numa cópia em PDF, sem salvar](evidencias/proposta-04-pdf-sem-salvar.jpg)
+  - ![Numa cópia em PDF, com Salvar em um item](evidencias/proposta-05-pdf-e-salvar-no-item.jpg)
+  - ![Pessoa sem chancela cadastrada, com "Usar uma chancela do workspace"](evidencias/proposta-06-sem-chancela-cadastrada.jpg)
+  - ![Salvar em um item com a chancela como opção do PDF](evidencias/proposta-07-salvar-no-item-com-chancela.jpg)
+  - ![Carimbo personalizado desligado: só a Chancela do workspace](evidencias/proposta-09-carimbo-personalizado-desligado.jpg)
+  - ![Chancela do workspace só na última página, no Word](evidencias/proposta-10-chancela-do-workspace-na-ultima-pagina.jpg)
+  - ![Chancela inserida depois do último parágrafo](evidencias/proposta-11-inserida-depois-do-ultimo-paragrafo.jpg)
+  - ![Numa cópia em PDF, só na última página](evidencias/proposta-12-pdf-so-na-ultima-pagina.jpg)
+  - os prints 03 e 08 são da rodada 3 e continuam valendo.
+- **Em aberto:**
+  - **P3 continua em aberto, junto com a P102 do `no-de-documentos`:** o arquivo salvo no campo de anexos se soma aos
+    que estão lá ou substitui? O plugin segue a mesma resposta do nó;
+  - **P4 continua em aberto:** o plugin lista só os itens que a pessoa pode editar? A rodada 9 não trata de permissão;
+  - **P5 continua em aberto:** a chancela inserida no Word pode ser movida ou apagada pela pessoa. Isso serve, ou o
+    Word só deve oferecer a cópia em PDF?
+  - **Nova, P6:** a lista de chancelas do workspace aparece para todo membro que usa o plugin, ou só para quem a
+    configuração libera?
+
 ## Rodada 4 · 2026-12-07
 - **Pedido (literal):** "salvar NO item deve ser salvar EM UM item. nao é objeto direto." e, sobre a P2, "p2: sim".
 - **Mudou:**
@@ -15,7 +61,7 @@
   - a ajuda do Tipo de chancela dizia "A imagem aplicada no PDF"; com a chancela também no Word, passa a "A imagem da
     chancela".
 - **Fronteira:** muda só texto e o campo Tipo de chancela; não muda a casca nem o fluxo das 2 camadas.
-- **Prints da rodada** (a janela do Chrome ficou 46 px mais baixa; os prints 03 e 08 são da rodada 3):
+- **Prints da rodada** (trocados de novo na rodada 5; os desta rodada estão no commit `dd42b26` e `102a793`):
   - ![As 3 abas e a barra do documento com Chancelar e Salvar em um item](evidencias/proposta-01-abas-chancelar-e-salvar.jpg)
   - ![Chancelar no documento do Word](evidencias/proposta-02-chancelar-no-word.jpg)
   - ![Numa cópia em PDF, sem salvar: o PDF é baixado](evidencias/proposta-04-pdf-sem-salvar.jpg)
@@ -23,8 +69,7 @@
   - ![Pessoa sem chancela cadastrada](evidencias/proposta-06-sem-chancela-cadastrada.jpg)
   - ![Salvar em um item com a chancela como opção do PDF](evidencias/proposta-07-salvar-no-item-com-chancela.jpg)
   - ![Carimbo personalizado desligado em Sistema: só a Chancela única](evidencias/proposta-09-carimbo-personalizado-desligado.jpg)
-- **Em aberto:** P1, P3, P4 e P5 esperam os requisitos do protótipo `no-de-documentos`, que estão em revisão em outra
-  sessão.
+- **Em aberto:** P1, P3, P4 e P5 esperavam a rodada 9 do protótipo `no-de-documentos`; ver a rodada 5.
 
 ## Rodada 3 · 2026-12-07
 - **Pedido (literal):** "alem disso o user nao deve ter simplesmente a opçao de chancelar e salvar no item. ele pode

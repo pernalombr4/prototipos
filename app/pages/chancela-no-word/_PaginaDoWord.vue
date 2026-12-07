@@ -20,10 +20,14 @@ export interface Previa {
   nome: string
   rotulo: string
   url: string | null
-  /** Chancela única ainda sem imagem: a prévia mostra só a caixa. */
+  /** Nenhuma chancela do workspace escolhida: a prévia mostra só a caixa. */
   vazia?: boolean
   /** A chancela já está no documento do Word (cabeçalho ou rodapé): sem contorno e sem rótulo de prévia. */
   inserida?: boolean
+  /** "Somente a última página": quem chama passa a prévia só para a última página. */
+  soNaUltima?: boolean
+  /** No Word, com "Somente a última página": a chancela entra depois do último parágrafo, à esquerda ou à direita. */
+  fimDoTexto?: boolean
 }
 
 const props = defineProps<{
@@ -61,7 +65,7 @@ const caixa = computed(() => {
  * baixo fica fora da tela e a mudança passa despercebida. Só a página com o rótulo rola.
  */
 const caixaEl = ref<HTMLElement | null>(null)
-watch(() => props.previa && [props.previa.canto, props.previa.largura, props.previa.altura, props.previa.url, props.previa.vazia].join('|'), (agora, antes) => {
+watch(() => props.previa && [props.previa.canto, props.previa.largura, props.previa.altura, props.previa.url, props.previa.vazia, props.previa.fimDoTexto].join('|'), (agora, antes) => {
   if (!props.rotuloDaPrevia || !agora || !antes || agora === antes) return
   const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   setTimeout(() => caixaEl.value?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduzido ? 'auto' : 'smooth' }), 320)
@@ -75,6 +79,34 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
   >
     <h2 v-if="titulo" class="mb-6 text-center text-base font-bold tracking-wide">{{ titulo }}</h2>
     <p v-for="(p, i) in paragrafos" :key="i" class="mb-4 text-justify">{{ p }}</p>
+
+    <!-- PROPOSTA: no Word, a chancela só da última página entra depois do último parágrafo, como uma assinatura -->
+    <Transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 scale-90"
+      leave-active-class="transition duration-200 ease-in"
+      leave-to-class="opacity-0 scale-90"
+    >
+      <div v-if="caixa && previa?.fimDoTexto" class="flex" :class="previa.canto.endsWith('right') ? 'justify-end' : 'justify-start'">
+        <div
+          ref="caixaEl"
+          class="relative mt-2 scroll-m-10 rounded-sm transition-all duration-300 ease-out motion-reduce:transition-none"
+          :class="previa.inserida ? '' : 'outline-2 outline-offset-2 outline-dashed outline-primary/70'"
+          :style="{ width: caixa.width, height: caixa.height }"
+          aria-hidden="true"
+        >
+          <span v-if="previa.vazia" class="flex size-full items-center justify-center rounded-sm bg-primary/10">
+            <UIcon name="i-lucide-image" class="size-1/3 text-primary" />
+          </span>
+          <Chancela v-else :nome="previa.nome" :rotulo="previa.rotulo" :url="previa.url" class="opacity-90" />
+          <span
+            v-if="rotuloDaPrevia && !previa.inserida"
+            class="absolute top-full mt-2 whitespace-nowrap rounded bg-primary px-1.5 py-0.5 font-sans text-[10px] font-medium text-inverted shadow-sm"
+            :class="previa.canto.endsWith('right') ? 'right-0' : 'left-0'"
+          >{{ rotuloDaPrevia }}</span>
+        </div>
+      </div>
+    </Transition>
     <span class="absolute inset-x-0 bottom-5 text-center font-sans text-[10px] text-dimmed">{{ numero }}</span>
 
     <!-- PROPOSTA: a prévia da chancela, camada do painel por cima da página -->
@@ -85,7 +117,7 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
       leave-to-class="opacity-0 scale-90"
     >
       <div
-        v-if="caixa && previa"
+        v-if="caixa && previa && !previa.fimDoTexto"
         ref="caixaEl"
         class="absolute scroll-m-10 rounded-sm transition-all duration-300 ease-out motion-reduce:transition-none"
         :class="previa.inserida ? '' : 'outline-2 outline-offset-2 outline-dashed outline-primary/70'"

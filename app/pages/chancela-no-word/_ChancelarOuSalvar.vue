@@ -20,7 +20,7 @@
  */
 import type { Textos } from './textos'
 import type { ConfiguracaoDaChancela, Pessoa } from './mocks'
-import { AGORA, categorias, itens } from './mocks'
+import { AGORA, categorias, chancelaPorId, chancelasDoWorkspace, itens } from './mocks'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import Chancela from './_Chancela.vue'
@@ -65,8 +65,19 @@ const usandoUsuario = computed(() => props.carimboPersonalizado && config.value.
 
 const formatos = computed(() => (['pdf', 'docx'] as const).map(v => ({ value: v, label: ch.value.formatos[v].label, ajuda: ch.value.formatos[v].ajuda })))
 const ondes = computed(() => (['word', 'pdf'] as const).map(v => ({ value: v, label: ch.value.ondes[v].label, ajuda: ch.value.ondes[v].ajuda })))
-const tipos = computed(() => (props.carimboPersonalizado ? ['user', 'unique'] as const : ['unique'] as const).map(v => ({ value: v, label: ch.value.tipos[v].label, ajuda: ch.value.tipos[v].ajuda })))
-const posicoes = computed(() => (['bottom_right', 'bottom_left', 'top_right', 'top_left'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
+const tipos = computed(() => (props.carimboPersonalizado ? ['user', 'workspace'] as const : ['workspace'] as const).map(v => ({ value: v, label: ch.value.tipos[v].label, ajuda: ch.value.tipos[v].ajuda })))
+/** No Word, a chancela só da última página entra depois do último parágrafo: a posição é só o lado. */
+const fimDoTexto = computed(() => naWord.value && config.value.paginas === 'last')
+const posicoes = computed(() => fimDoTexto.value
+  ? (['bottom_right', 'bottom_left'] as const).map(v => ({ value: v, label: ch.value.posicoesFim[v] }))
+  : (['bottom_right', 'bottom_left', 'top_right', 'top_left'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
+watch(fimDoTexto, (fim) => {
+  if (fim && config.value.posicao.startsWith('top')) config.value.posicao = config.value.posicao.endsWith('left') ? 'bottom_left' : 'bottom_right'
+})
+const paginasOpcoes = computed(() => (['all', 'last'] as const).map(v => ({ value: v, label: ch.value.paginasOpcoes[v].label, ajuda: ch.value.paginasOpcoes[v].ajuda })))
+/** O cadastro de chancelas do workspace (rodada 9 do `no-de-documentos`). */
+const opcoesDeChancela = computed(() => chancelasDoWorkspace.map(c => ({ value: c.id, label: c.nome, ajuda: c.descricao })))
+const chancelaEscolhida = computed(() => chancelaPorId(config.value.chancela))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
 const nomeDaCategoria = (slug: string) => {
@@ -95,33 +106,14 @@ const tamanhoDoMembro = computed(() => {
   return `${c.width} × ${c.height}`
 })
 
-/* ---------- imagem da chancela única ---------- */
-
-const arquivoDaImagem = ref<File | null>(null)
-const recusada = ref('')
-watch(arquivoDaImagem, (f) => {
-  if (!f) return
-  arquivoDaImagem.value = null
-  if (!['image/png', 'image/jpeg'].includes(f.type) || f.size > 5 * 1024 * 1024) {
-    recusada.value = ch.value.imagemRecusada(f.name)
-    return
-  }
-  recusada.value = ''
-  config.value.imagem = { nome: f.name, url: URL.createObjectURL(f) }
-})
-function usarExemplo() {
-  recusada.value = ''
-  config.value.imagem = { nome: 'chancela-juridico-aurora.png', url: '' }
-}
-
 /* ---------- validação ---------- */
 
 const tentou = ref(false)
 const erros = computed(() => {
   const e: Record<string, string> = {}
   const c = config.value
-  if (chancelando.value && c.tipo === 'unique' && !c.imagem) e.imagem = ch.value.erros.imagem
-  if (chancelando.value && c.tipo === 'unique' && c.tamanho.size_type === 'personalized') {
+  if (chancelando.value && !usandoUsuario.value && !chancelaEscolhida.value) e.chancela = ch.value.erros.chancela
+  if (chancelando.value && !usandoUsuario.value && c.tamanho.size_type === 'personalized') {
     const fora = (n?: number) => !n || n < 1 || n > 80
     if (fora(c.tamanho.width)) e.largura = ch.value.erros.faixa
     if (fora(c.tamanho.height)) e.altura = ch.value.erros.faixa
@@ -153,7 +145,7 @@ const iconeDoBotao = computed(() => chancelando.value ? 'i-lucide-stamp' : 'i-lu
 const arquivoFinal = computed(() => `${config.value.nomeDoArquivo.trim()}.${formato.value}`)
 const nomeDoCampo = computed(() => camposDoItem.value.find(c => c.value === config.value.campo)?.label ?? '')
 const hora = computed(() => AGORA.toLocaleTimeString(props.t.locale, { hour: '2-digit', minute: '2-digit' }))
-const quem = computed(() => usandoUsuario.value ? ch.value.resultado.quemUsuario : ch.value.resultado.quemUnica)
+const quem = computed(() => usandoUsuario.value ? ch.value.resultado.quemUsuario : ch.value.resultado.quemWorkspace(chancelaEscolhida.value?.nome ?? ''))
 
 async function aplicar() {
   tentou.value = true
@@ -199,7 +191,9 @@ const tituloDoResultado = computed(() => {
             <UIcon :name="chancelando ? 'i-lucide-stamp' : 'i-lucide-file-check-2'" class="size-5 text-success" />
           </span>
           <h3 class="text-base font-semibold text-highlighted">{{ tituloDoResultado }}</h3>
-          <p v-if="naWord" class="text-sm text-default">{{ ch.resultado.inserida(ch.paginas(paginas), ch.noCanto[config.posicao], quem, config.posicao.startsWith('top') ? ch.resultado.noCabecalho : ch.resultado.noRodape) }}</p>
+          <p v-if="fimDoTexto" class="text-sm text-default">{{ ch.resultado.inseridaFim(quem, ch.resultado.lados[config.posicao]) }}</p>
+          <p v-else-if="naWord" class="text-sm text-default">{{ ch.resultado.inserida(ch.paginas(paginas), ch.noCanto[config.posicao], quem, config.posicao.startsWith('top') ? ch.resultado.noCabecalho : ch.resultado.noRodape) }}</p>
+          <p v-else-if="chancelando && config.paginas === 'last'" class="text-sm text-default">{{ ch.resultado.comChancelaUltima(ch.noCanto[config.posicao], quem) }}</p>
           <p v-else-if="chancelando" class="text-sm text-default">{{ ch.resultado.comChancela(ch.paginas(paginas), ch.noCanto[config.posicao], quem) }}</p>
           <p v-if="salvando" class="text-sm text-default">{{ ch.resultado.salvoEm(arquivoFinal, itemEscolhido?.reference ?? '', nomeDoCampo) }}</p>
           <p v-else-if="!naWord" class="text-sm text-default">{{ ch.resultado.baixado(arquivoFinal) }}</p>
@@ -259,7 +253,7 @@ const tituloDoResultado = computed(() => {
                     icon="i-lucide-triangle-alert"
                     color="warning"
                     variant="subtle"
-                    :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'unique' } }]"
+                    :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'workspace' } }]"
                   />
                 </div>
                 <div v-else-if="usandoUsuario" key="com" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
@@ -270,13 +264,26 @@ const tituloDoResultado = computed(() => {
                     <p class="text-xs text-muted">{{ ch.tamanhoDoMembro(tamanhoDoMembro) }}</p>
                   </div>
                 </div>
+                <div v-else key="ws" class="space-y-2">
+                  <UFormField :label="ch.chancelaDoWorkspace" :help="ch.chancelaInstrucao" :error="erro('chancela')" :data-erro="!!erro('chancela')" required>
+                    <div class="flex items-center gap-2">
+                      <span v-if="chancelaEscolhida" class="size-9 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="chancelaEscolhida.nome" :rotulo="chancelaEscolhida.nome" :url="chancelaEscolhida.url" /></span>
+                      <SelecaoComAjuda v-model="config.chancela" :items="opcoesDeChancela" :placeholder="ch.chancelaPlaceholder" :rotulo-da-ajuda="ch.ajudaDaOpcao" :invalido="!!erro('chancela')" :disabled="fase === 'aplicando'" />
+                    </div>
+                  </UFormField>
+                  <UButton :label="ch.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" size="xs" />
+                </div>
               </Transition>
 
-              <UFormField :label="ch.posicao" :help="naWord ? ch.posicaoAjudaWord : ch.posicaoAjuda">
+              <UFormField :label="ch.paginasDaChancela" :help="fimDoTexto ? ch.paginasAjudaWord : undefined">
+                <SelecaoComAjuda v-model="config.paginas" :items="paginasOpcoes" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+              </UFormField>
+
+              <UFormField :label="ch.posicao" :help="fimDoTexto ? ch.posicaoAjudaFim : naWord ? ch.posicaoAjudaWord : config.paginas === 'last' ? ch.posicaoAjudaUltima : ch.posicaoAjuda">
                 <USelect v-model="config.posicao" :items="posicoes" class="w-full" :disabled="fase === 'aplicando'" />
               </UFormField>
 
-              <!-- tamanho e imagem: só a chancela única; a do usuário usa o tamanho de Gestão de Membros -->
+              <!-- tamanho: só a chancela do workspace; a do usuário usa o tamanho de Gestão de Membros -->
               <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
                 <div v-if="!usandoUsuario" class="space-y-4">
                   <UFormField :label="ch.tamanho">
@@ -291,29 +298,6 @@ const tituloDoResultado = computed(() => {
                       <UInputNumber v-model="config.tamanho.height" :min="1" :max="80" class="w-full" />
                     </UFormField>
                   </div>
-
-                  <UFormField :label="ch.imagem" :error="erro('imagem')" :data-erro="!!erro('imagem')" required>
-                    <template #hint><AjudaDoCampo :texto="ch.imagemAjuda" /></template>
-                    <div v-if="config.imagem" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                      <span class="size-12 shrink-0"><Chancela :nome="workspace" :url="config.imagem.url || null" /></span>
-                      <span class="min-w-0 flex-1 truncate text-sm text-default">{{ config.imagem.nome }}</span>
-                      <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.removerImagem" @click="config.imagem = null" />
-                    </div>
-                    <div v-else class="space-y-2">
-                      <UFileUpload
-                        v-model="arquivoDaImagem"
-                        accept="image/png,image/jpeg"
-                        :label="ch.soltar"
-                        :description="ch.formatosDaImagem"
-                        icon="i-lucide-image-up"
-                        :color="erro('imagem') ? 'error' : 'primary'"
-                        :highlight="!!erro('imagem')"
-                        class="min-h-28 w-full"
-                      />
-                      <p v-if="recusada" class="text-xs text-error">{{ recusada }}</p>
-                      <UButton :label="ch.usarExemplo" icon="i-lucide-image" size="xs" color="neutral" variant="link" class="px-0" @click="usarExemplo" />
-                    </div>
-                  </UFormField>
                 </div>
               </Transition>
 
@@ -437,7 +421,7 @@ const tituloDoResultado = computed(() => {
                         icon="i-lucide-triangle-alert"
                         color="warning"
                         variant="subtle"
-                        :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'unique' } }]"
+                        :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'workspace' } }]"
                       />
                     </div>
                     <div v-else-if="usandoUsuario" key="com" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
@@ -448,13 +432,26 @@ const tituloDoResultado = computed(() => {
                         <p class="text-xs text-muted">{{ ch.tamanhoDoMembro(tamanhoDoMembro) }}</p>
                       </div>
                     </div>
+                    <div v-else key="ws" class="space-y-2">
+                      <UFormField :label="ch.chancelaDoWorkspace" :help="ch.chancelaInstrucao" :error="erro('chancela')" :data-erro="!!erro('chancela')" required>
+                        <div class="flex items-center gap-2">
+                          <span v-if="chancelaEscolhida" class="size-9 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="chancelaEscolhida.nome" :rotulo="chancelaEscolhida.nome" :url="chancelaEscolhida.url" /></span>
+                          <SelecaoComAjuda v-model="config.chancela" :items="opcoesDeChancela" :placeholder="ch.chancelaPlaceholder" :rotulo-da-ajuda="ch.ajudaDaOpcao" :invalido="!!erro('chancela')" :disabled="fase === 'aplicando'" />
+                        </div>
+                      </UFormField>
+                      <UButton :label="ch.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" size="xs" />
+                    </div>
                   </Transition>
 
-                  <UFormField :label="ch.posicao" :help="naWord ? ch.posicaoAjudaWord : ch.posicaoAjuda">
+                  <UFormField :label="ch.paginasDaChancela" :help="fimDoTexto ? ch.paginasAjudaWord : undefined">
+                    <SelecaoComAjuda v-model="config.paginas" :items="paginasOpcoes" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+                  </UFormField>
+
+                  <UFormField :label="ch.posicao" :help="fimDoTexto ? ch.posicaoAjudaFim : naWord ? ch.posicaoAjudaWord : config.paginas === 'last' ? ch.posicaoAjudaUltima : ch.posicaoAjuda">
                     <USelect v-model="config.posicao" :items="posicoes" class="w-full" :disabled="fase === 'aplicando'" />
                   </UFormField>
 
-                  <!-- tamanho e imagem: só a chancela única; a do usuário usa o tamanho de Gestão de Membros -->
+                  <!-- tamanho: só a chancela do workspace; a do usuário usa o tamanho de Gestão de Membros -->
                   <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
                     <div v-if="!usandoUsuario" class="space-y-4">
                       <UFormField :label="ch.tamanho">
@@ -469,29 +466,6 @@ const tituloDoResultado = computed(() => {
                           <UInputNumber v-model="config.tamanho.height" :min="1" :max="80" class="w-full" />
                         </UFormField>
                       </div>
-
-                      <UFormField :label="ch.imagem" :error="erro('imagem')" :data-erro="!!erro('imagem')" required>
-                        <template #hint><AjudaDoCampo :texto="ch.imagemAjuda" /></template>
-                        <div v-if="config.imagem" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                          <span class="size-12 shrink-0"><Chancela :nome="workspace" :url="config.imagem.url || null" /></span>
-                          <span class="min-w-0 flex-1 truncate text-sm text-default">{{ config.imagem.nome }}</span>
-                          <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.removerImagem" @click="config.imagem = null" />
-                        </div>
-                        <div v-else class="space-y-2">
-                          <UFileUpload
-                            v-model="arquivoDaImagem"
-                            accept="image/png,image/jpeg"
-                            :label="ch.soltar"
-                            :description="ch.formatosDaImagem"
-                            icon="i-lucide-image-up"
-                            :color="erro('imagem') ? 'error' : 'primary'"
-                            :highlight="!!erro('imagem')"
-                            class="min-h-28 w-full"
-                          />
-                          <p v-if="recusada" class="text-xs text-error">{{ recusada }}</p>
-                          <UButton :label="ch.usarExemplo" icon="i-lucide-image" size="xs" color="neutral" variant="link" class="px-0" @click="usarExemplo" />
-                        </div>
-                      </UFormField>
                     </div>
                   </Transition>
 

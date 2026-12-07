@@ -138,7 +138,33 @@ export const documento = {
  * ------------------------------------------------------------------ */
 
 /** Os mesmos valores do nó de Assinatura eletrônica e do nó Gerar documento (S931). */
-export type TipoDeChancela = 'user' | 'unique'
+export type TipoDeChancela = 'user' | 'workspace'
+/** Rodada 5: as mesmas opções de Páginas do nó Gerar documento (rodada 9 do `no-de-documentos`). */
+export type PaginasDaChancela = 'all' | 'last'
+
+/**
+ * PROPOSTA (rodada 9 do `no-de-documentos`): o cadastro de chancelas do workspace, em Configurações › Chancelas. O
+ * plugin lê a lista e guarda o `id`; trocar a imagem no cadastro muda o que o plugin aplica. Cópia dos 4 exemplos de
+ * lá, sem o número de fluxos.
+ */
+export interface ChancelaDoWorkspace {
+  id: number
+  nome: string
+  descricao: string
+  /** Imagem enviada no cadastro; nulo = o carimbo desenhado do protótipo. */
+  url: string | null
+}
+
+export const chancelasDoWorkspace: ChancelaDoWorkspace[] = [
+  { id: 1, nome: 'Jurídico Aurora', descricao: 'Chancela da matriz.', url: null },
+  { id: 2, nome: 'Filial Buenos Aires', descricao: 'Advogada responsável: Lucía Ferreyra.', url: null },
+  { id: 3, nome: 'Filial Bogotá', descricao: 'Advogado responsável: Andrés Galeano.', url: null },
+  { id: 4, nome: 'Diretoria financeira', descricao: 'Para relatórios e demonstrativos.', url: null },
+]
+
+export function chancelaPorId(id: number | undefined) {
+  return chancelasDoWorkspace.find(c => c.id === id) ?? null
+}
 export type Canto = 'bottom_right' | 'bottom_left' | 'top_right' | 'top_left'
 export type Formato = 'pdf' | 'docx'
 
@@ -151,10 +177,11 @@ export interface ConfiguracaoDaChancela {
   /** Em "Chancelar": salvar o arquivo chancelado num item é opcional. */
   salvar: boolean
   tipo: TipoDeChancela
+  /** A chancela do cadastro do workspace, quando o tipo é `workspace`. */
+  chancela: number | undefined
+  paginas: PaginasDaChancela
   posicao: Canto
   tamanho: ConfiguracaoDoTamanho
-  /** A imagem da chancela única, enviada no painel (URL local do navegador). */
-  imagem: { nome: string, url: string } | null
   /** Onde o arquivo é salvo. */
   item: number | undefined
   campo: string | undefined
@@ -168,9 +195,10 @@ export function configuracaoInicial(): ConfiguracaoDaChancela {
     ondeAplicar: 'word',
     salvar: false,
     tipo: 'user',
+    chancela: 1,
+    paginas: 'all',
     posicao: 'bottom_right',
     tamanho: { size_type: 'automatic' },
-    imagem: null,
     item: itemDoDocumento.id,
     campo: 'contrato_chancelado',
     nomeDoArquivo: documento.nome,
