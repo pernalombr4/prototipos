@@ -259,6 +259,20 @@ Conferido na tela em 2026-12-07: painel do workspace em PT, no escuro.
   pontos (P201), quem edita as regras (P951), os 2 jeitos de salvar (P501), reaproveitar a árvore de variáveis do
   Spaceflow (P502), as regras próprias do nó (P701) e a variável pela relação (P702).
 
+### Respostas da redatora · 2026-12-07
+
+| Pergunta | Resposta (literal) | O que mudou |
+|---|---|---|
+| P101, totalizador ligado por padrão | "nao, tem que ativar. defina onde o user vai ativar isso." | O totalizador começa desligado. O botão "Totalizador" da barra do quadro abre o modal "Totalizador do quadro", com a chave que liga o total nas 4 colunas, para todos que usam a visualização. A engrenagem de cada coluna continua para ajustar a coluna. RF105 a RF110. |
+| P102, quem edita o totalizador | "tem que seguir as mesmas permissoes de quem pode configurar tarefas (talvez tenha que criar uma permissao nova ...)" | Lido no código: a permissão de Tarefas Rápidas tem só criar, ver, editar e excluir, sem configurar. Concordo com a permissão nova: a ação "Configurar" nas Tarefas Rápidas (RF571, RF572). No épico 1, que não depende do 2, quem configura é o Proprietário (RN101). |
+| P201, a API ordenar por pontos | "nao precisa" | A pergunta saiu. RF202 e RF212 ficam como estavam. |
+| P951, quem edita as regras | "olhe pelas permissoes tambem" | A mesma ação "Configurar" (RN501); o Proprietário tem sempre, e o Visualizador não recebe. |
+| P501, P502, P701, P702 | "nao entendi" | Reescritas em linguagem direta. P502 e P702 são do dev; P501 e P701 seguem com a redatora. |
+
+Leitura do código (rascunho, fora do card): `en-space@develop a2d6ea0e7 src/composables/usePermissions.ts:64` (Tarefas
+Rápidas com create, read, update e delete) e `enlighten-api@develop fcf3b733a
+plugins/en-workspaces/class/modules/PermissionsManager.ts:337` (Proprietário com tudo, Visualizador só lê).
+
 ## Parte 2: Bloqueio por tarefas (antes "Retenção do item")
 ### A proposta em 1 parágrafo
 

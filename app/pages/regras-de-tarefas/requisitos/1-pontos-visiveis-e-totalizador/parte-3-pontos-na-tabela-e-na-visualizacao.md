@@ -20,8 +20,3 @@
 | RF211 | No modal "Nova Visualização", tipo Tabela, "Pontos" deve aparecer em "Campos disponíveis", como os outros campos da tarefa. | Buscar "Pon": aparece Pontos; clicar põe a coluna em "Colunas selecionadas". | Essencial | Obrigatório |
 | RF212 | No tipo Kanban, "Ordenar cartões em cada coluna por" deve oferecer Pontos. | Kanban ordenado por Pontos: em cada coluna, o cartão de mais pontos vem primeiro. | Importante | Obrigatório |
 
-## Em aberto
-
-| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
-|---|---|---|---|
-| P201 | A lista de tarefas da API já ordena por pontos? | Dev | Se não ordena, RF202 e RF212 pedem mudança no back. |

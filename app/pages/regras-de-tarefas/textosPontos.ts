@@ -124,7 +124,7 @@ const ptBR = {
   regras: {
     titulo: 'Regras de pontuação',
     descricao: 'Os pontos de cada tarefa rápida nova, calculados pelos campos da tarefa e do item ligado.',
-    somenteLeitura: 'Somente quem administra o workspace altera as regras.',
+    somenteLeitura: 'Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.',
     itemSoComItem: 'As regras sobre o item ligado só pontuam a tarefa que tem item. A tarefa criada direto no quadro recebe os pontos base e os das regras sobre a tarefa.',
     base: 'Pontos base',
     totalTitulo: 'Pontos base e limites',
@@ -178,6 +178,13 @@ const ptBR = {
     rotuloPersonalizado: 'Rótulo personalizado',
     previa: 'Prévia',
     redefinir: 'Redefinir',
+    botao: 'Totalizador',
+    doQuadro: 'Totalizador do quadro',
+    vale: 'A configuração vale para todos que usam esta visualização.',
+    mostrar: 'Mostrar o total de pontos no pé de cada coluna',
+    ajuda: 'Cada coluna começa com a soma dos pontos. A engrenagem no pé da coluna altera a operação dela.',
+    ligado: 'Totalizador ligado no quadro.',
+    desligado: 'Totalizador desligado no quadro.',
   },
 
   nova: {
@@ -373,7 +380,7 @@ const en: Textos = {
   regras: {
     titulo: 'Scoring rules',
     descricao: 'The points of each new quick task, calculated from the fields of the task and of the linked item.',
-    somenteLeitura: 'Only workspace administrators can change the rules.',
+    somenteLeitura: 'Only people with the Configure permission for Quick Tasks can change the rules.',
     itemSoComItem: 'Rules on the linked item only score tasks that have an item. A task created directly on the board gets the base points and the points of the rules on the task.',
     base: 'Base points',
     totalTitulo: 'Base points and limits',
@@ -427,6 +434,13 @@ const en: Textos = {
     rotuloPersonalizado: 'Custom label',
     previa: 'Preview',
     redefinir: 'Reset',
+    botao: 'Totalizer',
+    doQuadro: 'Board totalizer',
+    vale: 'The setting applies to everyone who uses this view.',
+    mostrar: 'Show the points total at the foot of each column',
+    ajuda: 'Each column starts with the sum of points. The gear at the foot of the column changes its operation.',
+    ligado: 'Totalizer turned on for the board.',
+    desligado: 'Totalizer turned off for the board.',
   },
 
   nova: {
@@ -620,7 +634,7 @@ const es: Textos = {
   regras: {
     titulo: 'Reglas de puntuación',
     descricao: 'Los puntos de cada tarea rápida nueva, calculados por los campos de la tarea y del ítem vinculado.',
-    somenteLeitura: 'Solo quien administra el workspace cambia las reglas.',
+    somenteLeitura: 'Solo quien tiene el permiso Configurar de las Tareas Rápidas cambia las reglas.',
     itemSoComItem: 'Las reglas sobre el ítem vinculado solo puntúan la tarea que tiene ítem. La tarea creada directamente en el tablero recibe los puntos base y los de las reglas sobre la tarea.',
     base: 'Puntos base',
     totalTitulo: 'Puntos base y límites',
@@ -674,6 +688,13 @@ const es: Textos = {
     rotuloPersonalizado: 'Etiqueta personalizada',
     previa: 'Vista previa',
     redefinir: 'Restablecer',
+    botao: 'Totalizador',
+    doQuadro: 'Totalizador del tablero',
+    vale: 'La configuración vale para todos los que usan esta visualización.',
+    mostrar: 'Mostrar el total de puntos al pie de cada columna',
+    ajuda: 'Cada columna empieza con la suma de los puntos. El engranaje al pie de la columna cambia su operación.',
+    ligado: 'Totalizador activado en el tablero.',
+    desligado: 'Totalizador desactivado en el tablero.',
   },
 
   nova: {

@@ -9,13 +9,16 @@
  * A moeda do original fica fora: pontos não são dinheiro.
  *
  * Conta o que está carregado na raia, com os filtros da tela, como o original.
+ *
+ * Começa desligado: quem tem a permissão Configurar das Tarefas Rápidas liga pelo botão "Totalizador" da
+ * barra. Só essa pessoa vê a engrenagem; quem não configura vê o total, e nada na coluna desligada.
  */
 import type { TarefaRapida } from './mocksPontos'
 import type { Textos } from './textosPontos'
 import type { ConfigDoTotalizador } from './quadro'
 import { totalizadorPadrao } from './quadro'
 
-const props = defineProps<{ t: Textos, tarefas: TarefaRapida[], raia: string, idioma: string }>()
+const props = defineProps<{ t: Textos, tarefas: TarefaRapida[], raia: string, idioma: string, podeConfigurar?: boolean }>()
 const config = defineModel<ConfigDoTotalizador>({ required: true })
 
 function valor(c: ConfigDoTotalizador): number | null {
@@ -50,7 +53,7 @@ function redefinir() {
 </script>
 
 <template>
-  <div class="border-t border-default/60 px-2 py-1.5">
+  <div v-if="config.ligado || podeConfigurar" class="border-t border-default/60 px-2 py-1.5">
     <div v-if="config.ligado" class="flex items-center gap-2">
       <span v-if="config.mostrarRotulo" class="min-w-0 flex-1 truncate text-xs text-toned">{{ rotulo(config) }}</span>
       <span
@@ -59,7 +62,7 @@ function redefinir() {
         role="status"
         :aria-label="t.totalizador.lido(raia, rotulo(config), formatar(config))"
       >{{ formatar(config) }}</span>
-      <UTooltip :text="t.totalizador.configurar">
+      <UTooltip v-if="podeConfigurar" :text="t.totalizador.configurar">
         <UButton icon="i-lucide-settings-2" color="neutral" variant="ghost" size="xs" :aria-label="t.totalizador.configurarDa(raia)" @click="aberto = true" />
       </UTooltip>
     </div>

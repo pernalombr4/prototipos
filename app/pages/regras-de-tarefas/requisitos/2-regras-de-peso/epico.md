@@ -2,13 +2,13 @@
 
 **Problema:** hoje só a tarefa criada pelo Spaceflow recebe pontos, e só por uma expressão no campo de pontos do nó, que exige conhecer `math()`. A tarefa criada direto nas Tarefas Rápidas nasce com 0 pontos, e ninguém sabe dizer de onde saiu o número de uma tarefa.
 
-**Proposta:** quem administra o workspace monta, na aba Pontuação do painel de regras das Tarefas Rápidas, os pontos base, o mínimo e o máximo e uma lista de regras (campo, condição, valor e peso), sem escrever fórmula. Toda tarefa rápida nova recebe os pontos calculados por essas regras na criação, com ou sem fluxo, e guarda a explicação do cálculo, que aparece no selo e no painel da tarefa. O nó "Criar tarefa rápida" escolhe entre as regras do workspace, regras próprias e o número ou variável de hoje.
+**Proposta:** quem tem a nova permissão Configurar das Tarefas Rápidas monta, na aba Pontuação do painel de regras das Tarefas Rápidas, os pontos base, o mínimo e o máximo e uma lista de regras (campo, condição, valor e peso), sem escrever fórmula. Toda tarefa rápida nova recebe os pontos calculados por essas regras na criação, com ou sem fluxo, e guarda a explicação do cálculo, que aparece no selo e no painel da tarefa. O nó "Criar tarefa rápida" escolhe entre as regras do workspace, regras próprias e o número ou variável de hoje.
 
 **Depende de:** o épico "Pontos nas Tarefas Rápidas e totalizador no quadro", que põe o selo de pontos no cartão e o campo Pontos no painel da tarefa e no modal "Nova tarefa".
 
 **Onde vale:** Tarefas › Rápidas (botão "Regras", aba Pontuação, modal "Nova tarefa", selo e painel da tarefa) e o nó "Criar tarefa rápida" do Spaceflow.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas/. A barra de baixo da tela é a barra do protótipo: "Ir para › Abrir as regras de pontuação" abre a aba, "Ir para › Abrir o nó Criar tarefa rápida no Spaceflow" abre o nó, e "Papel › Membro" mostra as regras sem edição.
+**Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas/. A barra de baixo da tela é a barra do protótipo: "Ir para › Abrir as regras de pontuação" abre a aba, "Ir para › Abrir o nó Criar tarefa rápida no Spaceflow" abre o nó, e "Papel › Membro" mostra as regras para quem não tem a permissão Configurar, sem edição.
 
 **Fora do escopo:** recalcular os pontos de tarefas que já existem; as Tarefas Programadas; a aba Bloqueio por tarefas do mesmo painel, que é outra demanda.
 
@@ -18,7 +18,7 @@
 
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
-| [1. Regras de pontuação do workspace](parte-1-regras-de-pontuacao-do-workspace.md) | A aba Pontuação no painel de regras: pontos base, mínimo, máximo, a lista de regras, o aviso de regra inválida e o salvar com confirmação | | É a base: as outras partes usam as regras salvas |
+| [1. Regras de pontuação do workspace](parte-1-regras-de-pontuacao-do-workspace.md) | A permissão Configurar das Tarefas Rápidas e a aba Pontuação no painel de regras: pontos base, mínimo, máximo, a lista de regras, o aviso de regra inválida e o salvar com confirmação | | É a base: as outras partes usam as regras salvas |
 | [2. Cálculo e explicação na tarefa](parte-2-calculo-e-explicacao-na-tarefa.md) | O cálculo dos pontos na criação da tarefa, a explicação gravada, o tooltip do selo, "Como a pontuação foi calculada" no painel e o cálculo no modal "Nova tarefa" | 1 | Usa as regras da parte 1 |
 | [3. Pontos no nó Criar tarefa rápida](parte-3-pontos-no-no-criar-tarefa-rapida.md) | "Como pontuar" no nó, com Regras do workspace, Regras deste nó e Número ou variável | 2 | Depende da pergunta sobre as regras próprias do nó |
 
@@ -49,8 +49,3 @@
 | Visual | Medida, cor, espaçamento, ícone e texto seguem o protótipo, no computador e no celular. Ação clicável fora de texto corrido é botão com borda ou fundo. Texto sem travessão. |
 | Documentação | A documentação de suporte cobre a funcionalidade antes do lançamento. |
 
-## Em aberto
-
-| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
-|---|---|---|---|
-| P951 | Quem altera as regras de pontuação: só quem administra o workspace? O protótipo propõe só quem administra. | Produtos | Outro papel edita: a aba deixa de ficar em leitura para ele. |

@@ -46,6 +46,8 @@ export function useTarefasPorOpcao() {
   const regrasDePontos = useState<ConfiguracaoDePontuacao>('tco-regras-pontos', () => regrasDoWorkspaceIniciais())
   /** Andaime: quem usa administra o workspace? E a pontuação mostra os 2 épicos ou só o 1? */
   const administra = useState<boolean>('tco-administra', () => true)
+  /** O totalizador no pé das colunas do quadro: começa desligado e se liga pelo botão "Totalizador" da barra. */
+  const totalizadorNoQuadro = useState<boolean>('tco-totalizador', () => false)
   /** O épico em discussão (andaime): os pontos, o bloqueio por tarefas ou os 2 juntos. */
   const epico = useState<Epico>('tco-epico', () => 'ambos')
   /** A pontuação aparece (selo, coluna, totalizador, campo, aba Pontuação, nó Criar tarefa rápida). */
@@ -172,6 +174,7 @@ export function useTarefasPorOpcao() {
     abaDasRegras.value = 'pontuacao'
     regrasDePontos.value = regrasDoWorkspaceIniciais()
     administra.value = true
+    totalizadorNoQuadro.value = false
     epico.value = 'ambos'
     estadoDaLista.value = 'normal'
     pendente.value = null
@@ -179,7 +182,7 @@ export function useTarefasPorOpcao() {
   }
 
   return {
-    tela, campos, demandas, tarefas, regras, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, epico, comPontos, comBloqueio, estadoDaLista, itemAberto, abaDoItem, visao, pendente,
+    tela, campos, demandas, tarefas, regras, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, totalizadorNoQuadro, epico, comPontos, comBloqueio, estadoDaLista, itemAberto, abaDoItem, visao, pendente,
     camposDaCategoria, campo, demanda, rotuloDaOpcao, camposDa, regrasDaOpcao, tarefasDoItem, rapidasDoItem, liberada, seguram, itensAfetados,
     salvarRegra, excluirRegra, alternarRegra, gravarItem, mudarRapida, mudarProgramada, abrirItem, restaurar,
   }

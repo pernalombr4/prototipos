@@ -32,7 +32,7 @@ const props = defineProps<{ t: Textos }>()
 const tp = useTextos(textos)
 const idioma = useIdioma()
 const toast = useToast()
-const { tarefas, demanda, abrirItem, regrasAbertas, regrasDePontos, administra, comPontos, estadoDaLista } = useTarefasPorOpcao()
+const { tarefas, demanda, abrirItem, regrasAbertas, regrasDePontos, administra, totalizadorNoQuadro, comPontos, estadoDaLista } = useTarefasPorOpcao()
 
 /* A lista que a tela mostra: as Tarefas Rápidas fora das arquivadas e da lixeira. */
 const rapidas = computed(() => tarefas.value.filter((x): x is TarefaRapida => x.familia === 'rapida' && !x.archived && !x.deleted))
@@ -94,6 +94,24 @@ function criar(x: TarefaRapida) {
 
 const visualizacaoAberta = ref(false)
 
+/* PROPOSTA (épico 1): o totalizador começa desligado. Quem tem a permissão Configurar das Tarefas Rápidas
+   liga no botão "Totalizador" da barra, que só aparece no quadro. Vale para todos que usam a visualização. */
+const totalizadorAberto = ref(false)
+const rascunhoDoTotalizador = ref(false)
+watch(totalizadorAberto, (v) => { if (v) rascunhoDoTotalizador.value = totalizadorNoQuadro.value })
+function salvarTotalizador() {
+  const mudou = rascunhoDoTotalizador.value !== totalizadorNoQuadro.value
+  totalizadorNoQuadro.value = rascunhoDoTotalizador.value
+  totalizadorAberto.value = false
+  if (mudou) {
+    toast.add({
+      title: totalizadorNoQuadro.value ? tp.value.totalizador.ligado : tp.value.totalizador.desligado,
+      icon: 'i-lucide-check',
+      color: 'success',
+    })
+  }
+}
+
 const ferramentas = computed(() => [
   { icone: 'i-lucide-download', rotulo: tp.value.barra.exportar },
   { icone: 'i-lucide-columns-3', rotulo: tp.value.barra.colunas },
@@ -131,6 +149,16 @@ const ferramentas = computed(() => [
         <UTooltip v-for="f in ferramentas" :key="f.icone" :text="f.rotulo">
           <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" />
         </UTooltip>
+        <!-- PROPOSTA: o totalizador do quadro, para quem configura as Tarefas Rápidas -->
+        <UButton
+          v-if="comPontos && administra && visao === 'rapidas'"
+          :label="tp.totalizador.botao"
+          icon="i-lucide-sigma"
+          color="neutral"
+          variant="outline"
+          class="transition-transform hover:-translate-y-0.5"
+          @click="totalizadorAberto = true"
+        />
         <!-- PROPOSTA: as regras de bloqueio e de pontuação -->
         <UButton
           :label="tp.barra.regras"
@@ -190,6 +218,8 @@ const ferramentas = computed(() => [
           v-if="visao === 'rapidas'"
           key="kanban"
           v-model:totalizadores="totalizadores"
+          :com-totalizador="totalizadorNoQuadro"
+          :pode-configurar="administra"
           :t="tp"
           :idioma="idioma"
           :tarefas="filtradas"
@@ -219,6 +249,17 @@ const ferramentas = computed(() => [
     />
     <ModalNovaTarefa v-model:open="criacaoAberta" :t="tp" :com-regras="comPontos" :sem-pontos="!comPontos" :regras="regrasDePontos" @criar="criar" />
     <NovaVisualizacao v-model:open="visualizacaoAberta" :t="tp" :sem-pontos="!comPontos" />
+    <UModal v-model:open="totalizadorAberto" :title="tp.totalizador.doQuadro" :description="tp.totalizador.vale" :ui="{ content: 'max-w-md' }">
+      <template #body>
+        <USwitch v-model="rascunhoDoTotalizador" :label="tp.totalizador.mostrar" :description="tp.totalizador.ajuda" />
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="tp.cancelar" color="neutral" variant="ghost" @click="totalizadorAberto = false" />
+          <UButton :label="tp.salvar" @click="salvarTotalizador" />
+        </div>
+      </template>
+    </UModal>
     <PainelRegras :t="t" />
   </div>
 </template>

@@ -1,6 +1,6 @@
 # 1. Regras de pontuação do workspace
 
-**Objetivo:** quem administra o workspace define como toda tarefa rápida nova é pontuada, numa lista de regras, sem escrever fórmula.
+**Objetivo:** quem tem a permissão Configurar das Tarefas Rápidas define como toda tarefa rápida nova é pontuada, numa lista de regras, sem escrever fórmula.
 
 **Onde vale:** Tarefas › Rápidas, botão "Regras" da barra, painel "Regras das Tarefas Rápidas", aba Pontuação.
 
@@ -10,7 +10,7 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN501 | Só quem administra o workspace pode alterar as regras de pontuação. | O membro abre a aba e vê as regras sem poder alterar. | Obrigatório |
+| RN501 | Só quem tem a permissão Configurar das Tarefas Rápidas pode alterar as regras de pontuação. O Proprietário do workspace tem a permissão em qualquer papel, e o Visualizador não pode recebê-la. | O membro sem a permissão abre a aba e vê as regras sem poder alterar. | Obrigatório |
 | RN502 | O máximo, quando informado com o mínimo, precisa ser igual ou maior que o mínimo. | Mínimo 5 e máximo 3: as regras não se salvam. | Obrigatório |
 
 A tabela a seguir define as condições de cada tipo de campo. Política: Única.
@@ -76,21 +76,29 @@ A tabela a seguir define as condições de cada tipo de campo. Política: Única
 | RF553 | "Salvar regras" deve abrir a confirmação "Salvar as regras de pontuação?", com o texto "As tarefas criadas a partir de agora usam as novas regras. Os pontos das tarefas que já existem não mudam." (RN959). | Salvar regras: a confirmação; Confirmar grava e mostra o toast. | Essencial | Obrigatório |
 | RF554 | O pé da aba deve mostrar "As regras valem para as tarefas criadas depois de salvar.". | O texto à esquerda dos botões. | Importante | Desejável |
 
-## Quem não administra (RF)
+## Sem a permissão Configurar (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF561 | Para quem não administra o workspace (RN501), a aba deve mostrar o aviso "Somente quem administra o workspace altera as regras.", os campos e a lixeira desabilitados, sem "Adicionar regra" e sem o pé com "Salvar regras". | "Papel › Membro": o aviso com cadeado e a lista só para leitura. | Essencial | Obrigatório |
+| RF561 | Para quem não tem a permissão Configurar das Tarefas Rápidas (RN501), a aba deve mostrar o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.", os campos e a lixeira desabilitados, sem "Adicionar regra" e sem o pé com "Salvar regras". | "Papel › Membro": o aviso com cadeado e a lista só para leitura. | Essencial | Obrigatório |
+
+## Permissão Configurar das Tarefas Rápidas (RF)
+
+| ID | Requisito | Critério de aceite | Prioridade | Relevância |
+|---|---|---|---|---|
+| RF571 | Na tela de permissões do papel, Tarefas Rápidas deve ganhar a ação "Configurar", ao lado de Criar, Ver, Editar e Excluir. | Abrir um papel: Tarefas Rápidas com as 5 ações. | Essencial | Obrigatório |
+| RF572 | A ação "Configurar" deve liberar a aba Pontuação do painel "Regras das Tarefas Rápidas" e o totalizador do quadro: o botão "Totalizador" da barra e a engrenagem do pé da coluna. | Papel com "Configurar": a barra mostra "Totalizador" e "Regras", e a aba Pontuação permite alterar. | Essencial | Obrigatório |
 
 ## Interfaces (RI)
 
 | ID | Rota ou evento | O que deve receber ou devolver | Relevância |
 |---|---|---|---|
 | RI501 | As regras de pontuação do workspace | Devem ser guardadas por workspace: pontos base, mínimo, máximo e as regras com campo, condição, valor e peso. O campo da regra guarda o caminho pela relação, e a regra com campo removido continua guardada, com o caminho antigo. | Obrigatório |
+| RI502 | A gravação das regras de pontuação e da configuração do totalizador | Deve conferir a permissão Configurar das Tarefas Rápidas (RN501) e recusar a gravação de quem não a tem. | Obrigatório |
 
 ## Em aberto
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P501 | No mesmo painel, a aba Bloqueio por tarefas salva regra por regra, e a Pontuação salva o conjunto, com confirmação. Ficam os 2 jeitos? | Produtos | Regra por regra: "Salvar regras" e a confirmação saem, e cada regra salva sozinha. |
-| P502 | O seletor de campo por relação reaproveita a árvore de variáveis do Spaceflow, que já navega por relação? O construtor de condicionais lista só os campos da categoria. | Dev | Sem reaproveitar, o seletor em camadas é componente novo. |
+| P501 | O painel "Regras das Tarefas Rápidas" tem 2 abas que salvam de jeitos diferentes. Na aba Bloqueio por tarefas, cada regra se salva sozinha, na hora. Na aba Pontuação, nada vale até o botão "Salvar regras" e a confirmação, porque base, limites e pesos formam uma conta só. A diferença entre as 2 abas fica? | Produtos | Igualar à aba Bloqueio: "Salvar regras" e a confirmação saem, e cada linha salva na hora, com a conta incompleta valendo enquanto a pessoa edita. |
+| P502 | O seletor de campo da regra navega pela relação ("Item ligado › Chamados › Cliente › Tier"). O seletor de variáveis do Spaceflow já faz essa navegação. Dá para reaproveitar o dele? | Dev | Sem reaproveitar, o seletor em camadas é componente novo, e a estimativa da parte sobe. |

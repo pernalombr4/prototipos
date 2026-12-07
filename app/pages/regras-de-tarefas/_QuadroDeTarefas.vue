@@ -26,6 +26,10 @@ const props = defineProps<{
   comRegras: boolean
   /** Sem pontos: o andaime mostra só o épico do bloqueio por tarefas. Some o selo e o totalizador. */
   semPontos?: boolean
+  /** O totalizador ligado na visualização (botão "Totalizador" da barra). */
+  comTotalizador?: boolean
+  /** Quem tem a permissão Configurar das Tarefas Rápidas vê a engrenagem do totalizador. */
+  podeConfigurar?: boolean
   /** A referência do item ligado (DEM-4109, CHA-1042), ou null para tarefa sem item. */
   referencia?: (item: number | null) => string | null
 }>()
@@ -114,8 +118,9 @@ const atrasada = (x: TarefaRapida) => x.status !== 'completed' && !!x.due_date &
       </div>
 
       <Totalizador
-        v-if="!semPontos"
+        v-if="!semPontos && comTotalizador"
         v-model="totalizadores[raia.valor]"
+        :pode-configurar="podeConfigurar"
         :t="t"
         :tarefas="porRaia[raia.valor]"
         :raia="t.situacoes[raia.valor]"

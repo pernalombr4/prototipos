@@ -78,6 +78,24 @@
         "esperar": 900
       },
       {
+        "clicar": "Totalizador"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Mostrar o total de pontos no pé de cada coluna"
+      },
+      {
+        "esperar": 300
+      },
+      {
+        "clicar": "Salvar"
+      },
+      {
+        "esperar": 1200
+      },
+      {
         "clicar": "Configurar o totalizador da coluna Pendente"
       },
       {
@@ -161,6 +179,35 @@
       },
       {
         "esperar": 1500
+      }
+    ],
+    "quadroComTotal": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Totalizador"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Mostrar o total de pontos no pé de cada coluna"
+      },
+      {
+        "esperar": 300
+      },
+      {
+        "clicar": "Salvar"
+      },
+      {
+        "esperar": 1200
       }
     ]
   },
@@ -278,7 +325,7 @@
       "sem": "Gravação da tarefa criada; o print do campo no modal está no requisito do campo Pontos."
     },
     "RF101": {
-      "cena": "quadro",
+      "cena": "quadroComTotal",
       "destacar": [
         {
           "regex": "^Soma - Pontos na coluna Pendente"
@@ -295,7 +342,7 @@
       "sem": "O quadro do protótipo não tem coluna sem tarefas."
     },
     "RF104": {
-      "cena": "quadro",
+      "cena": "quadroComTotal",
       "passos": [
         {
           "clicar": "Configurar o totalizador da coluna Concluída"
@@ -928,7 +975,7 @@
       "cena": "regrasMembro",
       "destacar": [
         {
-          "regex": "^Somente quem administra o workspace altera as regras"
+          "regex": "^Somente quem tem a permissão Configurar"
         },
         {
           "texto": "Pontos base"
@@ -1208,6 +1255,85 @@
       "destacar": {
         "regex": "^Número inteiro ou variável do fluxo"
       }
+    },
+    "RF105": {
+      "cena": "quadro",
+      "destacar": {
+        "css": "section",
+        "n": 0
+      }
+    },
+    "RF106": {
+      "cena": "quadro",
+      "destacar": {
+        "texto": "Totalizador"
+      }
+    },
+    "RF107": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "clicar": "Totalizador"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Totalizador do quadro"
+        },
+        {
+          "texto": "Mostrar o total de pontos no pé de cada coluna"
+        }
+      ]
+    },
+    "RF108": {
+      "cena": "quadroComTotal",
+      "destacar": [
+        {
+          "regex": "^Soma - Pontos na coluna Bloqueada"
+        },
+        {
+          "regex": "^Soma - Pontos na coluna Concluída"
+        }
+      ]
+    },
+    "RF109": {
+      "sem": "Desligar volta o quadro ao estado do print do totalizador desligado."
+    },
+    "RF110": {
+      "cena": "quadroComTotal",
+      "passos": [
+        {
+          "estado": "Membro"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Soma - Pontos na coluna Pendente"
+        },
+        {
+          "regex": "^Soma - Pontos na coluna Em andamento"
+        }
+      ]
+    },
+    "RF571": {
+      "sem": "A tela de permissões do papel é a do produto; o protótipo não a reproduz."
+    },
+    "RF572": {
+      "cena": "quadro",
+      "destacar": [
+        {
+          "texto": "Totalizador"
+        },
+        {
+          "texto": "Regras"
+        }
+      ]
     }
   }
 }
