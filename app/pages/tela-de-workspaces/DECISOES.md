@@ -134,6 +134,19 @@ Rodada antes de entregar, e o que ficou de fora:
 
 ## Iterações
 
+### Rodada 42 · 2026-12-07
+- **Pedido (literal):** a redatora, "Os 2 cheios", sobre "Criar workspace" e "Entrar em {nome}" com cor cheia na
+  mesma tela.
+- **Mudou (requisitos):**
+  - RF216 (parte 4): "Entrar em {nome}" tem a cor cheia do tema, como o "Criar workspace"; saiu "o principal da tela";
+  - P903 (épico): os 2 botões de cor cheia ficam decididos; a pergunta que resta é se "Aceitar convite" continua de
+    cor cheia ao lado deles;
+  - o `epico.md` troca o nome do arquivo de textos por "no repositório do protótipo": a trava do card barra nome de
+    arquivo na descrição.
+- **Mudou (ENSPACE):** a tarefa 24376 ("4. Recentes e favoritos") pelo `requisitos_para_enspace.py atualizar` e a
+  descrição do card `USEDB9945FD15ED4FA29BECA30882A4E` pelo `updateItem` do MCP; os outros campos ficaram como estavam.
+- **Não mudou:** o protótipo; o "Entrar em {nome}" já tinha cor cheia.
+
 ### Rodada 41 · 2026-12-07
 - **Pedido (literal):** a redatora, "Sim, atualize", para levar o RF004 e o RF720 às tarefas 1 e 10 do card.
 - **Mudou (repositório):** os prints `RF001-RF004.jpg` (o botão "Criar workspace" na cor do tema) e `RF720.jpg` (a lista

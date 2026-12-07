@@ -8,7 +8,7 @@ identificação.
 **Onde vale:** a tela `/workspaces` e o modal "Criar workspace", que abre sobre ela.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/tela-de-workspaces, aprovado em 14/10/2026 e revisado até
-20/10/2026. Os textos nos 3 idiomas estão no `textos.ts` de
+20/10/2026. Os textos nos 3 idiomas estão no repositório do protótipo,
 https://github.com/pernalombr4/prototipos/tree/main/app/pages/tela-de-workspaces. A barra inferior do protótipo
 (estado, tema, idioma, "Por trás") é ferramenta de revisão e não entra no produto.
 
@@ -75,5 +75,5 @@ para o ganho.
 |---|---|---|---|
 | P901 | Cada parte pode ir ao cliente quando fica pronta, ou o épico sai inteiro? Hoje cada parte deixa a tela usável. | produto | Saindo por parte, as partes 1 e 9 respondem às perguntas de lançamento parcial delas; saindo inteiro, essas perguntas caem |
 | P902 | A Central de casos de uso aparece em 3 protótipos: este (parte 10), o `menu-lateral` e a `galeria-de-casos-de-uso`. Os requisitos dela passam a morar num lugar só? | produto | A parte 10 passa a usar o documento único da Central |
-| P903 | O aviso de convite (parte 2) tem "Aceitar convite" de cor cheia, e o bloco do topo (parte 4) pede "Entrar em {nome}" como o único botão de cor cheia fora dos estados vazio e de erro. Qual vale com os 2 na tela? | redatora | Muda a variante de "Aceitar convite" ou a do botão do bloco do topo |
+| P903 | "Criar workspace" (parte 1) e "Entrar em {nome}" (parte 4) têm a cor cheia do tema. O aviso de convite (parte 2) tem "Aceitar convite", também de cor cheia, com a cor do aviso. Fica de cor cheia com os outros 2 na tela? | redatora | Muda a variante de "Aceitar convite" |
 | P904 | A cor escolhida na criação (parte 9) fica guardada e vale no card, ou o card recalcula a cor pela `reference` (RN901)? Hoje o campo `icon` guarda só o ícone ou o logo. | produto e dev | Se fica guardada, o workspace passa a guardar a cor, e o card lê a cor guardada |

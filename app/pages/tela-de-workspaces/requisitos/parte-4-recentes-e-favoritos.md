@@ -54,6 +54,6 @@
 | RF213 | Acima da lista, o bloco do topo deve mostrar o último workspace acessado que está na lista (RN903). Sem acesso registrado, ou com texto na busca, o bloco fica de fora. | Digitar na busca esconde o bloco. | Essencial | Obrigatório |
 | RF214 | O rótulo do bloco deve ser "Continue de onde você parou"; com 1 workspace só, "Seu workspace". | Com 1 workspace só, o rótulo diz "Seu workspace". | Importante | Obrigatório |
 | RF215 | O bloco deve mostrar o ícone, o nome e a descrição do workspace; sem descrição, o tempo do último acesso. | Um workspace sem descrição mostra "Acessado há…" no lugar. | Importante | Obrigatório |
-| RF216 | O botão "Entrar em {nome}" deve ser o principal da tela, de cor cheia. | Clicar no botão entra no workspace do bloco. | Essencial | Obrigatório |
+| RF216 | O botão "Entrar em {nome}" deve ter a cor cheia do tema, como o "Criar workspace" do cabeçalho. | O botão tem a cor primária cheia, e clicar nele entra no workspace do bloco. | Essencial | Obrigatório |
 | RF217 | O workspace do bloco deve continuar na lista. | Grupo Aurora aparece no bloco e na grade. | Importante | Obrigatório |
 | RF218 | Com 1 workspace só, a tela deve mostrar só o bloco do topo, sem busca, sem barra e sem lista. | O workspace aparece 1 vez. | Essencial | Obrigatório |
