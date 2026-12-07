@@ -62,6 +62,12 @@ As partes 8, 9, 10, 11 e 14 estão entregues em develop; o que faltava nelas e o
 | [31. Personalizar: o botão Painéis](parte-31-personalizar-o-botao-paineis.md) | O botão Painéis com 1 caixa por painel e "Mostrar todos" | 14 | Sobra do que develop já entregou nas partes 8 a 14 |
 | [32. O arranjo guardado por membro](parte-32-o-arranjo-guardado-por-membro.md) | O arranjo guardado no back, por membro | 14 | Sobra do que develop já entregou nas partes 8 a 14 |
 
+### Pedido de cliente (2026-12-07)
+
+| Parte | O que entrega | Depende de | Por que nesta ordem |
+|---|---|---|---|
+| [33. Tarefas por item](parte-33-tarefas-por-item.md) | O painel com a fila de cada item, a tabela de cada item, o filtro Item e a coluna Item na lista | 21 e 27 | Usa a lista do recorte e as barras de Tarefas por responsável, e pede ao back a separação por item das tarefas de Agendadas |
+
 ## Regras de negócio comuns (RN)
 
 | ID | Regra | Exemplo | Relevância |

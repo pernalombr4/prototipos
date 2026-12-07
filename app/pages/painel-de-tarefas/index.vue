@@ -39,6 +39,8 @@ import Painel from './_Painel.vue'
 import RecorteMvp from './_RecorteMvp.vue'
 import DetalheResponsaveis from './_DetalheResponsaveis.vue'
 import GraficoResponsaveis from './_GraficoResponsaveis.vue'
+import GraficoItens from './_GraficoItens.vue'
+import DetalheItens from './_DetalheItens.vue'
 import GraficoStatus from './_GraficoStatus.vue'
 import GraficoPrioridade from './_GraficoPrioridade.vue'
 import BlocoTempos from './_BlocoTempos.vue'
@@ -49,10 +51,10 @@ import {
   PRIORIDADES, aplicarFiltros, blocoSla, dentro, estaAberta, execucoesDoFiltro, faixasDePrazo, flowItemsDoFiltro,
   granularidadePadrao, intervaloDo, nomeDoResponsavel, daFilaDoGrupo, membrosDoGrupo, numerosDoTopo, parteDoResponsavel, porGrupo, porPrioridade, porResponsavel, porStatus,
   proximasAVencer, vencidasRecentes, serie, situacao, tempoDeConclusao, temposPorEtapa, temposPorFluxo, temposPorTarefa,
-  todasAsTarefas,
+  todasAsTarefas, porItem, itensDisponiveis,
 } from './metricas'
 import type {
-  Faixa, Filtros, FiltroDoResponsavel, LinhaDeResponsavel, Granularidade, ModoDoResponsavel, Prioridade, Situacao, StatusVirtual, TarefaDoPainel, TempoDaTarefa,
+  Faixa, Filtros, FiltroDoResponsavel, LinhaDeItem, LinhaDeResponsavel, Granularidade, ModoDoResponsavel, Prioridade, Situacao, StatusVirtual, TarefaDoPainel, TempoDaTarefa,
 } from './metricas'
 import type { IdDoPainel, LinhaDoResumo, ResumoDoRecorte } from './paineis'
 import { DEFINICAO, GRUPOS, LIMITES, PAINEIS, gravarLayout, layoutPadrao, lerLayout } from './paineis'
@@ -94,7 +96,7 @@ const mvp = ref(false)
 
 /* --------------------------------- filtros -------------------------------- */
 
-const FILTROS_PADRAO: Filtros = { periodo: '30d', origem: 'todas', responsaveis: [], categorias: [] }
+const FILTROS_PADRAO: Filtros = { periodo: '30d', origem: 'todas', responsaveis: [], categorias: [], item: null }
 const filtros = ref<Filtros>({ ...FILTROS_PADRAO })
 const granularidade = ref<Granularidade>(granularidadePadrao('30d'))
 const modoResponsavel = ref<ModoDoResponsavel>('designada')
@@ -105,14 +107,14 @@ watch(() => filtros.value.periodo, p => { granularidade.value = granularidadePad
 
 /** O estado "Filtro sem resultado" usa um recorte que não tem nada: tarefa manual não vai para e-mail externo. */
 watch(estado, (e) => {
-  if (e === 'semResultado') filtros.value = { periodo: '7d', origem: 'manual', responsaveis: ['externo'], categorias: [] }
+  if (e === 'semResultado') filtros.value = { periodo: '7d', origem: 'manual', responsaveis: ['externo'], categorias: [], item: null }
   else if (filtros.value.origem === 'manual' && filtros.value.responsaveis[0] === 'externo') filtros.value = { ...FILTROS_PADRAO }
 })
 
 /** No MVP, os filtros e as opções que saíram voltam ao padrão: nada escondido pode recortar o número. */
 watch(mvp, (ligado) => {
   if (!ligado) return
-  filtros.value = { ...filtros.value, origem: 'todas', categorias: [] }
+  filtros.value = { ...filtros.value, origem: 'todas', categorias: [], item: null }
   modoResponsavel.value = 'designada'
   granularidade.value = granularidadePadrao(filtros.value.periodo)
 })
@@ -140,6 +142,9 @@ const linhasPorDesignada = computed(() => porResponsavel(lista.value, intervalo.
 /** Rodada 9: o grupo tem painel próprio, com a fila da equipe; sai do de responsáveis. */
 const linhasPorGrupo = computed(() => porGrupo(lista.value, intervalo.value))
 const detalheResponsaveis = ref(false)
+/** Tarefas por item: 1 linha por item, mais "Sem item". */
+const linhasPorItem = computed(() => porItem(lista.value, intervalo.value, t.value.itens.semItem))
+const detalheItens = ref(false)
 const temposTarefa = computed(() => temposPorTarefa(lista.value, intervalo.value))
 const itensDoFluxo = computed(() => estado.value === 'vazio' ? [] : flowItemsDoFiltro(filtros.value))
 const execucoes = computed(() => estado.value === 'vazio' ? [] : execucoesDoFiltro(filtros.value))
@@ -245,6 +250,7 @@ const filtrosAtivos = computed(() => {
   if (f.origem !== 'todas') l.push(tt.filtros.origens[f.origem])
   if (f.responsaveis.length) l.push(f.responsaveis.length === 1 ? nomeDoResponsavel(f.responsaveis[0]!, tt.rotulos) : tt.filtros.responsavelSelecionados(f.responsaveis.length))
   if (f.categorias.length) l.push(f.categorias.length === 1 ? f.categorias[0]! : tt.filtros.categoriaSelecionadas(f.categorias.length))
+  if (f.item !== null) l.push(itensDisponiveis.find(i => i.id === f.item)?.titulo ?? tt.filtros.item)
   return l
 })
 
@@ -418,9 +424,29 @@ function abrirGrupo(chave: string, filtro: FiltroDoResponsavel) {
     t.value.gaveta.linhas.membrosN(membrosDoGrupo(id)))
 }
 
+/** A fila de 1 item: as tarefas daquele item, no filtro do seletor. */
+function abrirItem(chave: string, filtro: FiltroDoResponsavel = 'todos') {
+  const tt = t.value
+  const linha = linhasPorItem.value.find(l => l.chave === chave)
+  const item = chave === 'sem-item' ? null : Number(chave.slice(2))
+  const cabeca: LinhaDoResumo[] = linha
+    ? [
+        ...(linha.categoria ? [{ icone: 'i-lucide-layout-grid', rotulo: tt.itens.categoria, valor: linha.categoria }] : []),
+        ...(linha.referencia ? [{ icone: 'i-lucide-hash', rotulo: tt.itens.referencia, valor: `${linha.referencia.slice(0, 10)}...` }] : []),
+      ]
+    : []
+  abrirFila('itens', linha, chave, x => x.item === item, filtro, tt.itens.item, cabeca)
+}
+
+/** "Filtrar o painel por este item": o item vai para o filtro Item da barra, e cada painel recalcula. */
+function filtrarPorItem(item: number) {
+  detalheItens.value = false
+  filtros.value = { ...filtros.value, item }
+}
+
 function abrirFila(
-  painel: 'responsaveis' | 'grupos', linha: LinhaDeResponsavel | undefined, chave: string,
-  bate: (x: TarefaDoPainel) => boolean, filtro: FiltroDoResponsavel, selo: string,
+  painel: 'responsaveis' | 'grupos' | 'itens', linha: LinhaDeResponsavel | LinhaDeItem | undefined, chave: string,
+  bate: (x: TarefaDoPainel) => boolean, filtro: FiltroDoResponsavel, selo: string, cabeca?: LinhaDoResumo[],
 ) {
   const tt = t.value
   const nome = linha?.nome ?? chave
@@ -444,7 +470,7 @@ function abrirFila(
     selos: doPeriodo ? [selo, tt.filtros.periodos[filtros.value.periodo]] : [selo, tt.agora],
     linhas: linha
       ? [
-          { icone: linha.tipo === 'grupo' ? 'i-lucide-users' : 'i-lucide-user', rotulo: tt.gaveta.linhas.tipo, valor: tt.resp.tipo[linha.tipo] },
+          ...(cabeca ?? ('tipo' in linha ? [{ icone: linha.tipo === 'grupo' ? 'i-lucide-users' : 'i-lucide-user', rotulo: tt.gaveta.linhas.tipo, valor: tt.resp.tipo[linha.tipo] }] : [])),
           linhaDa('vencidas', 'i-lucide-alarm-clock-off', tt.situacao.vencida),
           linhaDa('pendentes', ICONE_DO_STATUS.nao_iniciada, tt.status.nao_iniciada),
           linhaDa('emAndamento', ICONE_DO_STATUS.em_andamento, tt.status.em_andamento),
@@ -512,6 +538,10 @@ function abrirTempoDaTarefa(l: TempoDaTarefa) {
           : []),
       ],
     }))
+}
+
+function abrirTarefaDoItem() {
+  toast.add({ title: t.value.gaveta.maqueteItem, icon: 'i-lucide-construction', color: 'neutral' })
 }
 
 function abrirTarefa() {
@@ -789,7 +819,17 @@ const carregando = computed(() => estado.value === 'carregando' || atualizando.v
                 @ocultar="ocultar(item.id as IdDoPainel)"
                 @tamanho-padrao="tamanhoPadrao(item.id as IdDoPainel)"
               >
-                <template v-if="item.id === 'responsaveis'" #acoes>
+                <template v-if="item.id === 'itens'" #acoes>
+                  <UButton
+                    :label="t.itens.verTodos"
+                    icon="i-lucide-table"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    @click="detalheItens = true"
+                  />
+                </template>
+                <template v-else-if="item.id === 'responsaveis'" #acoes>
                   <UButton
                     :label="t.resp.verTabela"
                     icon="i-lucide-table"
@@ -812,6 +852,7 @@ const carregando = computed(() => estado.value === 'carregando' || atualizando.v
                 <GraficoSerie v-else-if="item.id === 'serie'" v-model:granularidade="granularidade" :t="t" :baldes="baldes" :sem-granularidade="mvp" />
                 <GraficoResponsaveis v-else-if="item.id === 'responsaveis'" :t="t" :linhas="linhasPorDesignada" @abrir="abrirResponsavelDoGrafico" />
                 <GraficoResponsaveis v-else-if="item.id === 'grupos'" :t="t" :linhas="linhasPorGrupo" :top="50" @abrir="abrirGrupo" />
+                <GraficoItens v-else-if="item.id === 'itens'" :t="t" :linhas="linhasPorItem" @abrir="abrirItem" />
                 <GraficoStatus v-else-if="item.id === 'contagemStatus'" :t="t" :linhas="linhasDeStatus" @abrir="abrirStatus" />
                 <GraficoPrioridade v-else-if="item.id === 'prioridade'" :t="t" :bloco="prioridades" @abrir="abrirPrioridade" />
                 <BlocoTempos
@@ -837,6 +878,14 @@ const carregando = computed(() => estado.value === 'carregando' || atualizando.v
       :t="t"
       :linhas="linhasDeResponsavel.filter(l => l.tipo !== 'grupo')"
       @abrir="(chave: string) => { detalheResponsaveis = false; abrirResponsavel(chave) }"
+    />
+    <DetalheItens
+      v-model:open="detalheItens"
+      :t="t"
+      :linhas="linhasPorItem"
+      @abrir="(chave: string) => { detalheItens = false; abrirItem(chave) }"
+      @filtrar="filtrarPorItem"
+      @abrir-item="abrirTarefaDoItem"
     />
     <GavetaDeTarefas
       v-model:open="gaveta.aberta"

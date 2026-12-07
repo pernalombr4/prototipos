@@ -27,6 +27,8 @@
 | RF065 | O campo "Buscar tarefa" deve filtrar a tabela pelo nome da tarefa, pelo ID e pelo nome do fluxo. | Exemplo: "contrato" deixa só as tarefas com "contrato" no nome ou no fluxo, e o rodapé conta só essas. | Importante | Obrigatório |
 | RF066 | O rodapé deve mostrar "Mostrando <de> a <até> de <total>", a escolha de 10, 20 ou 50 por página e a paginação com a primeira e a última página. | Exemplo: 113 tarefas, 20 por página: "Mostrando 1 a 20 de 113" e 6 páginas. | Essencial | Obrigatório |
 | RF067 | A tabela deve abrir com 20 tarefas por página. | O rodapé mostra "20 por página". | Importante | Obrigatório |
+| RF071 | A tabela deve ter a coluna Item, depois de Tarefa, com o título e a categoria do item da tarefa e o botão "Abrir o item", que abre o item na tela dedicada do item. | Exemplo: a tarefa da etapa Análise mostra "Impressora parada no TI" e "Chamados de TI"; a tarefa criada fora de um item mostra "Sem item". | Importante | Obrigatório |
+| RF072 | O campo de busca da tabela deve filtrar também pelo título e pela referência do item da tarefa. | Exemplo: "toner" deixa só as tarefas dos itens com "toner" no título. | Importante | Obrigatório |
 
 ## Abrir na tela de origem (RF)
 

@@ -15,9 +15,10 @@ export type IdDoPainel =
   | 'sla' | 'listaVencidas' | 'proximas'
   | 'serie' | 'contagemStatus' | 'prioridade'
   | 'responsaveis' | 'grupos'
+  | 'itens'
   | 'tempos'
 
-export type GrupoDoPainel = 'numeros' | 'prazo' | 'volume' | 'pessoas' | 'tempos'
+export type GrupoDoPainel = 'numeros' | 'prazo' | 'volume' | 'pessoas' | 'itens' | 'tempos'
 
 export interface DefinicaoDoPainel {
   id: IdDoPainel
@@ -47,12 +48,14 @@ export const PAINEIS: DefinicaoDoPainel[] = [
   // Rodada 9: responsável e grupo lado a lado; prioridade e tempos dividem a última linha.
   { id: 'responsaveis', grupo: 'pessoas', icone: 'i-lucide-chart-bar', padrao: { w: 6, h: 7 }, limites: { minW: 4, maxW: 12, minH: 4, maxH: 16 } },
   { id: 'grupos', grupo: 'pessoas', icone: 'i-lucide-users', padrao: { w: 6, h: 7 }, limites: { minW: 4, maxW: 12, minH: 4, maxH: 16 } },
+  // Tarefas por item: a fila de cada item (pedido de cliente, 2026-12-07), na largura toda, para caber o título do item.
+  { id: 'itens', grupo: 'itens', icone: 'i-lucide-file-stack', padrao: { w: 12, h: 8 }, limites: { minW: 4, maxW: 12, minH: 5, maxH: 16 } },
   { id: 'prioridade', grupo: 'volume', icone: 'i-lucide-flag', padrao: { w: 4, h: 8 }, limites: { minW: 3, maxW: 12, minH: 5, maxH: 12 } },
   // Rodada 3: tarefa, etapa e fluxo voltam a ser um painel só, com seletor de nível.
   { id: 'tempos', grupo: 'tempos', icone: 'i-lucide-chart-gantt', padrao: { w: 8, h: 8 }, limites: { minW: 5, maxW: 12, minH: 5, maxH: 16 } },
 ]
 
-export const GRUPOS: GrupoDoPainel[] = ['numeros', 'prazo', 'volume', 'pessoas', 'tempos']
+export const GRUPOS: GrupoDoPainel[] = ['numeros', 'prazo', 'volume', 'pessoas', 'itens', 'tempos']
 
 export const DEFINICAO = Object.fromEntries(PAINEIS.map(p => [p.id, p])) as Record<IdDoPainel, DefinicaoDoPainel>
 
@@ -66,7 +69,7 @@ export function layoutPadrao(): ItemDaGrade[] {
  * O arranjo de cada pessoa. No protótipo fica no `localStorage` do navegador
  * (declarado no DECISOES.md); no produto, numa preferência por membro.
  */
-const CHAVE = 'enspace-prototipos:painel-de-tarefas:layout:v7'
+const CHAVE = 'enspace-prototipos:painel-de-tarefas:layout:v8'
 
 export function lerLayout(): ItemDaGrade[] | null {
   try {

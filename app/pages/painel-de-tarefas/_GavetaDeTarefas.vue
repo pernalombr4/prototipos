@@ -82,7 +82,7 @@ const pagina = ref(1)
 const porPagina = ref(20)
 const busca = ref('')
 const ordem = ref<EnTableSort | null>(null)
-const larguras = ref<Record<string, number>>({ nome: 300, prazo: 180, onde: 240 })
+const larguras = ref<Record<string, number>>({ nome: 300, itemTitulo: 260, prazo: 180, onde: 240 })
 const visiveis = ref<Record<string, boolean>>({ criadaEm: false })
 
 watch(() => props.tarefas, () => { pagina.value = 1; ordem.value = null; busca.value = '' })
@@ -90,6 +90,8 @@ watch([busca, porPagina], () => { pagina.value = 1 })
 
 const colunas = computed<EnTableColumn[]>(() => [
   { key: 'nome', label: props.t.gaveta.tarefa, sortable: true },
+  // Pedido de cliente (2026-12-07): de qual item é cada tarefa.
+  { key: 'itemTitulo', label: props.t.gaveta.item, sortable: true },
   { key: 'status', label: props.t.gaveta.status },
   { key: 'prazo', label: props.t.gaveta.prazo, sortable: true },
   { key: 'responsavel', label: props.t.gaveta.responsavel },
@@ -117,7 +119,9 @@ const filtradas = computed(() => {
   return props.tarefas.filter(x =>
     x.nome.toLocaleLowerCase(props.t.locale).includes(q)
     || String(x.id).includes(q)
-    || (x.fluxo ?? '').toLocaleLowerCase(props.t.locale).includes(q),
+    || (x.fluxo ?? '').toLocaleLowerCase(props.t.locale).includes(q)
+    || (x.itemTitulo ?? '').toLocaleLowerCase(props.t.locale).includes(q)
+    || (x.itemReferencia ?? '').toLocaleLowerCase(props.t.locale).includes(q),
   )
 })
 
@@ -135,6 +139,7 @@ const ordenadas = computed(() => {
   })
 })
 
+/** A busca procura também pelo título e pela referência do item. */
 const linhas = computed(() =>
   ordenadas.value
     .slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value)
@@ -267,6 +272,26 @@ function maquete(titulo: string) {
                       <span class="font-mono">#{{ (row as TarefaDoPainel).id }}</span>
                     </span>
                   </span>
+                </template>
+                <template #cell-itemTitulo="{ row }">
+                  <span v-if="(row as TarefaDoPainel).item !== null" class="flex min-w-0 items-center gap-2">
+                    <span class="min-w-0">
+                      <span class="block max-w-56 truncate text-sm text-toned">{{ (row as TarefaDoPainel).itemTitulo }}</span>
+                      <span class="block max-w-56 truncate text-xs text-muted">{{ (row as TarefaDoPainel).categoria }}</span>
+                    </span>
+                    <UTooltip :text="t.gaveta.abrirItem">
+                      <UButton
+                        icon="i-lucide-external-link"
+                        color="neutral"
+                        variant="outline"
+                        size="xs"
+                        class="shrink-0"
+                        :aria-label="`${t.gaveta.abrirItem}: ${(row as TarefaDoPainel).itemTitulo}`"
+                        @click.stop="maquete(t.gaveta.maqueteItem)"
+                      />
+                    </UTooltip>
+                  </span>
+                  <span v-else class="text-sm text-dimmed">{{ t.itens.semItem }}</span>
                 </template>
                 <template #cell-status="{ row }">
                   <span class="flex flex-col items-start gap-1">

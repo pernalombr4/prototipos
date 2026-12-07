@@ -513,3 +513,17 @@ O painel usa só dado que o ENSPACE já grava. Falta uma coisa: **agregar no ser
   - ficaram de fora, sem conferir na tela: RF002 (selo "Novo"), RF109 e RF110 (lista ao clicar nos números do MVP), RF151 e RF152 (o agrupamento do gráfico; o develop agrupa por dia até 45 dias, e a tarefa 12 trata do "Agrupar por"), RF154 e RF155 (a dica do gráfico).
 - **Documentos:** as partes 16 a 32 estão em `requisitos/`, ligadas no `epico.md`. Os documentos do MVP (partes 1 a 7) ficaram como estavam, então os IDs que foram para as partes 16 a 32 aparecem nos 2 lugares; a conferência acusa esses IDs repetidos.
 - **Em aberto:** P456, na tarefa 19: o painel Prioridade na fonte Agendadas depende de a tarefa agendada ter prioridade.
+
+## Tarefas por item · 2026-12-07
+
+- **Pedido (literal):** "eles querem trbaalhar com item_tasks no dash de tarefas. ou seja, querem poder entender status das tarefas por item dentro do dash, e ver informativos de dados dessas tarefas de item." Aprovação: "pode aplicar, com protótipo, parte 33 e tarefa no card".
+- **Já previsto?** Em parte. O código da develop (enlighten-api e en-sdk, lidos em 2026-12-07) agrupa e filtra por item só as tarefas de Rápidas, e o SDK tem a aba "Por item" no painel de quebra. Nenhum requisito do épico pedia a fila de cada item, nem com as tarefas de Agendadas.
+- **O que muda:**
+  - painel novo "Tarefas por item", no desenho de Tarefas por responsável: barra por item com as 5 partes, seletor de status, os 10 primeiros, "Ver todos" com a tabela de cada item e o menu ⋮ (Ver as tarefas, Filtrar o painel por este item, Abrir o item);
+  - a tarefa sem item fica fora das barras e aparece no rodapé ("N tarefas sem item"): como barra, o número dela achatava as barras dos itens;
+  - filtro Item na barra de filtros, com busca pelo título e pela referência, limitado pelas categorias escolhidas;
+  - coluna Item na lista do recorte e busca pelo item.
+- **O que não muda:** os outros painéis, a casca e a lista do recorte fora da coluna nova.
+- **Escolhas minhas, sem resposta da redatora:** o status mostrado é o das tarefas, não o do item; com muitos itens, os 10 primeiros e o resto em "Ver todos"; o filtro Item aceita 1 item (P703). A etapa do item no fluxo (P701) e o item sem permissão de leitura (P702) ficaram em aberto.
+- **Maquete:** "Abrir o item" mostra um aviso, porque o protótipo não tem a tela do item. O item de cada tarefa vem do `mocks.ts`: as tarefas de Agendadas e do Spaceflow pelo item do fluxo, e 1 em cada 3 tarefas manuais ligada a um item, sempre o mesmo a cada recarga.
+- **Requisitos:** parte 33 (RN701 a RN703, RF701 a RF727, RI701, P701 a P703) e, na parte 21, RF071 e RF072. A parte 33 passa do sinal de corte (32 linhas); ficou inteira porque painel, tabela e filtro são a mesma funcionalidade e dependem da mesma leitura no back (RI701).

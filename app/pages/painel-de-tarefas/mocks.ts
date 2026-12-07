@@ -327,6 +327,33 @@ export interface TarefaProgramada {
 export const flowItems: FlowItem[] = []
 export const tarefasProgramadas: TarefaProgramada[] = []
 
+/**
+ * O item de cada tarefa: id, referência, categoria e título. A tarefa de
+ * Rápidas traz `item` (id); com `__relations=item` vem o item legado inteiro,
+ * e dele saem a categoria e o título. A tarefa de Agendadas traz
+ * `item_reference` e `item_type_name`, e o id do item vem do flow item.
+ * O título é o campo principal do item; aqui, inventado a partir do id.
+ */
+export interface ItemDaTarefa { reference: string, categoria: string, titulo: string }
+export const itensDasTarefas = new Map<number, ItemDaTarefa>()
+
+const EMPRESAS = ['Horizonte Logística', 'Serra Alta', 'Vila Nova Engenharia', 'Aurora Têxtil', 'Porto Claro', 'Grupo Ipê', 'Rio Branco Alimentos', 'Delta Seguros', 'Mar Azul Transportes', 'Pedra Lisa Mineração', 'Campo Verde', 'Nova Era Saúde']
+const TIPOS_DE_CONTRATO = ['prestação de serviços', 'manutenção', 'locação', 'fornecimento', 'confidencialidade']
+const MATERIAIS = ['papel A4', 'notebooks', 'cadeiras', 'toner', 'monitores', 'material de limpeza', 'licenças de software', 'uniformes', 'café', 'cabos de rede']
+const SETORES = ['Financeiro', 'Jurídico', 'Comercial', 'RH', 'Operações', 'TI', 'Marketing', 'Compras']
+const PROBLEMAS = ['Sem acesso ao e-mail', 'Impressora parada', 'VPN não conecta', 'Notebook lento', 'Senha bloqueada', 'Sistema fora do ar', 'Troca de periférico', 'Instalação de programa']
+
+/** Título fictício do item, sem sorteio: o gerador não muda a sequência das outras tarefas. */
+export function tituloDoItem(categoria: string, id: number) {
+  if (categoria === 'Contratos')
+    return `Contrato de ${TIPOS_DE_CONTRATO[id % TIPOS_DE_CONTRATO.length]} com ${EMPRESAS[(id * 7) % EMPRESAS.length]}`
+  if (categoria === 'Solicitações de compra')
+    return `Compra de ${MATERIAIS[id % MATERIAIS.length]} para ${SETORES[(id * 3) % SETORES.length]}`
+  if (categoria === 'Chamados de TI')
+    return `${PROBLEMAS[id % PROBLEMAS.length]} no ${SETORES[(id * 5) % SETORES.length]}`
+  return `Item ${id}`
+}
+
 /** Referência de item no formato do produto: prefixo da categoria e 29 hex. */
 function referencia(prefixo: string) {
   let s = prefixo
@@ -494,6 +521,7 @@ function gerarItemNoFluxo(fluxo: Fluxo, flowItemId: number, itemId: number, prox
     ? 'removed'
     : concluido ? 'complete' : 'running'
 
+  itensDasTarefas.set(itemId, { reference: ref, categoria: fluxo.categoria, titulo: tituloDoItem(fluxo.categoria, itemId) })
   flowItems.push({
     id: flowItemId,
     item: itemId,
@@ -544,11 +572,6 @@ export const spaceflows = new Map<number, string>([
  */
 export const execucoes: WorkflowExecution[] = []
 
-/**
- * A categoria do item também não vem: a tarefa traz `item` (id). Com
- * `__relations=item` vem o item legado inteiro, e dele sai a categoria.
- */
-export const itensDasTarefas = new Map<number, { reference: string, categoria: string }>()
 
 /** Tarefas criadas já concluídas pelo `POST`: ficam sem `completed_at` (medido em 25/09). */
 export const idsSemDataDeConclusao = new Set<number>()
@@ -657,7 +680,7 @@ function tarefaBase(parcial: Partial<Task> & Pick<Task, 'id' | 'name' | 'status'
       let item: number | null = null
       if (fluxo.categoria) {
         item = itemSolto++
-        itensDasTarefas.set(item, { reference: referencia('SOL'), categoria: fluxo.categoria })
+        itensDasTarefas.set(item, { reference: referencia('SOL'), categoria: fluxo.categoria, titulo: tituloDoItem(fluxo.categoria, item) })
       }
 
       for (let n = 0; n < fluxo.nos.length; n++) {
@@ -743,6 +766,8 @@ function tarefaBase(parcial: Partial<Task> & Pick<Task, 'id' | 'name' | 'status'
       creator: escolher(pessoas).id,
       completed_at: feita && !semData ? new Date(Math.min(concluida, criada + inteiro(20, 60) * DIA)) : null,
       completed_by: feita && !semData ? (pessoa ?? 4101) : null,
+      // Criada à mão dentro de um item (aba Tarefas do item): 1 em cada 3.
+      item: i % 3 === 1 ? flowItems[(i * 37) % flowItems.length]!.item : null,
     }))
   }
 }
@@ -768,6 +793,9 @@ function tarefaBase(parcial: Partial<Task> & Pick<Task, 'id' | 'name' | 'status'
       creator: escolher(pessoas).id,
       completed_at: feita ? new Date(concluida) : null,
       completed_by: feita ? (pessoa ?? 4101) : null,
+      // Metade nasce dentro de um item que ainda anda no fluxo: o item junta
+      // tarefa manual e tarefa do fluxo da categoria.
+      item: i % 2 === 0 ? flowItems[flowItems.length - 1 - ((i * 5) % 60)]!.item : null,
     }))
   }
 }

@@ -106,6 +106,16 @@ export interface TarefaDoPainel {
   etapa: string | null
   /** Programada: `item_reference`. Rápida: `reference`. */
   referencia: string
+  /**
+   * O item da tarefa. Rápida: a relação `item` (a tarefa criada na aba
+   * Tarefas do item ou pelo Spaceflow com item). Programada: o `item` do flow
+   * item (`flow_item`). `null`: a tarefa criada solta em Rápidas.
+   */
+  item: number | null
+  /** O campo principal do item, pela relação `item`. */
+  itemTitulo: string | null
+  /** A referência do item (`item_reference` na programada). */
+  itemReferencia: string | null
   /** Rápida criada já concluída pelo `POST`: sem `completed_at`. */
   semDataDeConclusao: boolean
   prioridade: Task['priority'] | null
@@ -165,6 +175,9 @@ function daRapida(t: Task): TarefaDoPainel {
     designados: t.assigned_to ? [{ tipo: 'pessoa', id: t.assigned_to, chave: `p:${t.assigned_to}` }] : [{ tipo: 'sem', chave: 'sem' }],
     executadaPor: t.assigned_to ?? t.completed_by ?? null,
     categoria: t.item ? itensDasTarefas.get(t.item)?.categoria ?? null : null,
+    item: t.item ?? null,
+    itemTitulo: t.item ? itensDasTarefas.get(t.item)?.titulo ?? null : null,
+    itemReferencia: t.item ? itensDasTarefas.get(t.item)?.reference ?? null : null,
     fluxo: execucao?.workflow ? spaceflows.get(execucao.workflow) ?? null : null,
     etapa: null,
     referencia: t.reference,
@@ -173,8 +186,11 @@ function daRapida(t: Task): TarefaDoPainel {
   }
 }
 
+const itemDoFlowItem = new Map(flowItems.map(fi => [fi.id, fi.item]))
+
 function daProgramada(t: TarefaProgramada): TarefaDoPainel {
   const assumida = t.task_log.find(l => l.work_status === 'working')
+  const item = itemDoFlowItem.get(t.flow_item) ?? null
   return {
     chave: `c:${t.id}`,
     id: t.id,
@@ -194,6 +210,9 @@ function daProgramada(t: TarefaProgramada): TarefaDoPainel {
     fluxo: t.flow_name,
     etapa: t.stage_name,
     referencia: t.item_reference,
+    item,
+    itemTitulo: item ? itensDasTarefas.get(item)?.titulo ?? null : null,
+    itemReferencia: t.item_reference,
     semDataDeConclusao: false,
     prioridade: null,
   }
@@ -246,6 +265,8 @@ export interface Filtros {
   responsaveis: string[]
   /** Nomes de categoria. Vazio = todas. */
   categorias: string[]
+  /** O id de 1 item, ou `null` para todos. */
+  item: number | null
 }
 
 export interface Intervalo { inicio: number, fim: number }
@@ -297,6 +318,7 @@ export function dentro(t: number | null, i: Intervalo) {
 export function aplicarFiltros(lista: TarefaDoPainel[], f: Filtros) {
   return lista.filter((t) => {
     if (f.origem !== 'todas' && t.origem !== f.origem) return false
+    if (f.item !== null && t.item !== f.item) return false
     if (f.categorias.length && (!t.categoria || !f.categorias.includes(t.categoria))) return false
     if (f.responsaveis.length) {
       const chaves = t.designados.map(d => d.chave)
@@ -701,6 +723,41 @@ export function porGrupo(lista: TarefaDoPainel[], i: Intervalo): LinhaDeResponsa
 }
 
 /* ------------------------------------------------------------------ *
+ * Tarefas por item                                                     *
+ * ------------------------------------------------------------------ */
+
+/** Uma linha por item: as partes da barra, o % no prazo e o tempo médio, como a fila do responsável. */
+export interface LinhaDeItem extends Omit<LinhaDeResponsavel, 'tipo'> {
+  /** `null`: a linha "Sem item", das tarefas criadas soltas em Rápidas. */
+  item: number | null
+  categoria: string | null
+  referencia: string | null
+}
+
+/**
+ * Agrupa as tarefas pelo item, nas 2 fontes: a tarefa de Rápidas pela relação
+ * `item`, a de Agendadas pelo item do flow item. A tarefa sem item vai para a
+ * linha "Sem item". Entra o item com tarefa aberta agora ou concluída no período.
+ */
+export function porItem(lista: TarefaDoPainel[], i: Intervalo, semItem: string): LinhaDeItem[] {
+  const baldes = new Map<number | null, TarefaDoPainel[]>()
+  for (const t of lista) {
+    if (!baldes.has(t.item)) baldes.set(t.item, [])
+    baldes.get(t.item)!.push(t)
+  }
+  return [...baldes.entries()].map(([item, ts]) => {
+    const dado = item === null ? null : itensDasTarefas.get(item)
+    const { tipo: _, ...linha } = linhaDaFila(item === null ? 'sem-item' : `i:${item}`, 'sem', dado?.titulo ?? semItem, ts, i)
+    return { ...linha, item, categoria: dado?.categoria ?? null, referencia: dado?.reference ?? null }
+  }).filter(l => l.abertas + l.concluidas > 0)
+}
+
+/** Os itens que têm tarefa, para o filtro Item: título, categoria e referência. */
+export const itensDisponiveis = [...new Set(todasAsTarefas.map(t => t.item).filter((x): x is number => x !== null))]
+  .map(id => ({ id, ...itensDasTarefas.get(id)! }))
+  .sort((a, b) => a.titulo.localeCompare(b.titulo) || a.id - b.id)
+
+/* ------------------------------------------------------------------ *
  * Tempos: tarefa, etapa e fluxo                                        *
  * ------------------------------------------------------------------ */
 
@@ -762,6 +819,7 @@ export function temposPorTarefa(lista: TarefaDoPainel[], i: Intervalo, agora = A
 export function flowItemsDoFiltro(f: Filtros): FlowItem[] {
   if (f.origem === 'manual') return []
   return flowItems.filter((fi) => {
+    if (f.item !== null && fi.item !== f.item) return false
     const categoria = fluxos.find(x => x.id === fi.flow)!.categoria
     return !f.categorias.length || f.categorias.includes(categoria)
   })
@@ -834,6 +892,7 @@ export interface TempoDoFluxo {
 export function execucoesDoFiltro(f: Filtros): WorkflowExecution[] {
   if (f.origem === 'manual') return []
   return execucoes.filter((e) => {
+    if (f.item !== null && e.item !== f.item) return false
     if (!f.categorias.length) return true
     const categoria = e.item ? itensDasTarefas.get(e.item)?.categoria : undefined
     return !!categoria && f.categorias.includes(categoria)

@@ -14,10 +14,14 @@
  *
  * Origem: "Criadas manualmente" e "Criadas por fluxo" (rodada 2). Spaceflow e
  * fluxo da categoria ficam juntos em "por fluxo".
+ *
+ * Item (pedido de cliente, 2026-12-07): 1 item por vez, com busca pelo título
+ * ou pela referência e lista virtualizada, porque o workspace tem centenas de
+ * itens com tarefa (regra 34). Mostra só os itens da categoria escolhida.
  */
 import type { SelectMenuItem } from '@nuxt/ui'
 import type { ChaveDoPeriodo, Filtros } from './metricas'
-import { categoriasDisponiveis, intervaloDo, responsaveisDisponiveis } from './metricas'
+import { categoriasDisponiveis, intervaloDo, itensDisponiveis, responsaveisDisponiveis } from './metricas'
 import type { Textos } from './textos'
 import { dataCurta } from './formatar'
 
@@ -61,12 +65,22 @@ const opcoesDeResponsavel = computed<SelectMenuItem[]>(() => [
 
 const opcoesDeCategoria = computed(() => categoriasDisponiveis.map(c => ({ label: c, value: c })))
 
+const opcoesDeItem = computed(() => itensDisponiveis
+  .filter(i => !filtros.value.categorias.length || filtros.value.categorias.includes(i.categoria))
+  .map(i => ({ label: i.titulo, value: i.id, description: i.categoria, referencia: i.reference })))
+
+/** A categoria muda e o item escolhido sai dela: o filtro Item volta a "Todos os itens". */
+watch(() => filtros.value.categorias, (cats) => {
+  const escolhido = itensDisponiveis.find(i => i.id === filtros.value.item)
+  if (escolhido && cats.length && !cats.includes(escolhido.categoria)) filtros.value.item = null
+})
+
 const algumFiltro = computed(() =>
-  filtros.value.origem !== 'todas' || filtros.value.responsaveis.length > 0 || filtros.value.categorias.length > 0,
+  filtros.value.origem !== 'todas' || filtros.value.responsaveis.length > 0 || filtros.value.categorias.length > 0 || filtros.value.item !== null,
 )
 
 function limpar() {
-  filtros.value = { ...filtros.value, origem: 'todas', responsaveis: [], categorias: [] }
+  filtros.value = { ...filtros.value, origem: 'todas', responsaveis: [], categorias: [], item: null }
 }
 
 const girar = 'group-data-[state=open]:rotate-180 transition-transform duration-200'
@@ -156,6 +170,24 @@ const girar = 'group-data-[state=open]:rotate-180 transition-transform duration-
         <span class="truncate">{{ t.filtros.categoriaSelecionadas(filtros.categorias.length) }}</span>
       </template>
     </USelectMenu>
+
+    <USelectMenu
+      v-if="!simples"
+      v-model="filtros.item"
+      :items="opcoesDeItem"
+      value-key="value"
+      variant="ghost"
+      icon="i-lucide-file-text"
+      :placeholder="t.filtros.itemVazio"
+      :search-input="{ placeholder: t.filtros.buscarItem }"
+      :filter-fields="['label', 'referencia']"
+      virtualize
+      :clear="{ 'aria-label': t.filtros.itemVazio }"
+      class="min-w-40 max-w-56 data-[state=open]:bg-elevated"
+      :content="{ align: 'start' }"
+      :ui="{ trailingIcon: girar, placeholder: 'text-default', content: 'min-w-80' }"
+      :aria-label="t.filtros.item"
+    />
 
     <Transition enter-active-class="transition duration-150" enter-from-class="opacity-0 -translate-x-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
       <UButton

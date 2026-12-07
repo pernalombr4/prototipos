@@ -84,6 +84,9 @@ export interface Textos {
     categoria: string
     categoriaVazio: string
     categoriaSelecionadas: Plural
+    item: string
+    itemVazio: string
+    buscarItem: string
     limpar: string
     buscar: string
   }
@@ -156,6 +159,25 @@ export interface Textos {
     tarefas: string
   }
 
+  /** Tarefas por item: o painel, a tabela do "Ver todos" e o filtro. */
+  itens: {
+    verTodos: string
+    detalhe: string
+    item: string
+    categoria: string
+    referencia: string
+    semItem: string
+    semItemN: Plural
+    acoes: string
+    verTarefas: string
+    filtrarPainel: string
+    abrirItem: string
+    buscar: string
+    vazio: string
+    contagem: Plural
+    aviso: string
+  }
+
   resp: {
     /** O seletor do gráfico: Todos, Pendente, Em andamento, Vencida, Concluída. */
     filtro: string
@@ -218,6 +240,9 @@ export interface Textos {
     prazo: string
     responsavel: string
     onde: string
+    item: string
+    abrirItem: string
+    maqueteItem: string
     criada: string
     concluida: string
     buscar: string
@@ -356,6 +381,7 @@ export const textos: Record<Idioma, Textos> = {
       contagemStatus: { titulo: 'Tarefas por status', descricao: 'Quantas estão pendentes, em andamento, bloqueadas e concluídas.' },
       responsaveis: { titulo: 'Tarefas por responsável', descricao: 'Pendentes, em andamento, vencidas ou concluídas de cada pessoa.' },
       grupos: { titulo: 'Tarefas por grupo', descricao: 'A fila de cada grupo: a tarefa feita para o grupo e a de cada membro.' },
+      itens: { titulo: 'Tarefas por item', descricao: 'Pendentes, em andamento, vencidas ou concluídas de cada item.' },
       prioridade: { titulo: 'Tarefas por prioridade', descricao: 'Abertas agora, da urgente à baixa.' },
       tempos: { titulo: 'Tempo médio de duração', descricao: 'Quanto leva cada fluxo, cada etapa e cada tarefa, do começo ao fim.' },
     },
@@ -367,7 +393,7 @@ export const textos: Record<Idioma, Textos> = {
       mostrarTodos: 'Mostrar todos',
       restaurarPadrao: 'Restaurar padrão',
       desfazer: 'Desfazer',
-      grupos: { numeros: 'Números', prazo: 'Prazo e SLA', volume: 'Volume, status e prioridade', pessoas: 'Responsáveis', tempos: 'Tempos' },
+      grupos: { numeros: 'Números', prazo: 'Prazo e SLA', volume: 'Volume, status e prioridade', pessoas: 'Responsáveis', itens: 'Itens', tempos: 'Tempos' },
       arrasteParaMover: 'Arraste o painel para mover',
       maisAcoes: n => `Mais ações: ${n}`,
       tamanhoPadrao: 'Tamanho padrão',
@@ -400,6 +426,9 @@ export const textos: Record<Idioma, Textos> = {
       categoria: 'Categoria',
       categoriaVazio: 'Todas as categorias',
       categoriaSelecionadas: n => n === 1 ? '1 categoria' : `${n} categorias`,
+      item: 'Item',
+      itemVazio: 'Todos os itens',
+      buscarItem: 'Buscar pelo título ou pela referência',
       limpar: 'Limpar filtros',
       buscar: 'Buscar',
     },
@@ -437,6 +466,7 @@ export const textos: Record<Idioma, Textos> = {
       serie: 'Criadas pela data de criação e concluídas pela data de conclusão, em semanas de segunda a domingo, no horário de Brasília. Quando a linha das criadas fica acima da das concluídas, a fila cresce.',
       contagemStatus: 'Pendente, Em andamento e Bloqueada: as abertas agora (Pendente e Aguardando contam como Pendente; Trabalhando, como Em andamento). Concluída: as concluídas no período, pela data de conclusão. Clique numa coluna para ver a lista; o resumo ao lado divide pela situação do prazo.',
       grupos: 'A fila de cada grupo de membros: a tarefa feita para o grupo (tipo de responsável Grupo, na tarefa de etapa) e a tarefa de cada membro. A tarefa conta uma vez por grupo; a de quem está em 2 grupos conta nos 2. A tarefa para Todo mundo não entra em grupo. As partes da barra e os filtros seguem as regras de Tarefas por responsável.',
+      itens: 'As tarefas de cada item: a tarefa criada na aba Tarefas do item, a criada pelo Spaceflow para o item e a tarefa da etapa do fluxo da categoria. A tarefa criada fora de um item fica em "Sem item". As partes da barra e o seletor seguem as regras de Tarefas por responsável. Em "Todos", o item com mais vencidas vem primeiro.',
       responsaveis: 'Conta pela pessoa para quem a tarefa foi feita (responsável da rápida, tipo de responsável da tarefa de etapa). A tarefa feita para um grupo está em Tarefas por grupo. Todos: a barra dividida em vencida, pendente, em andamento, bloqueada e concluída, sem repetir tarefa. Vencida é a aberta com prazo passado, em qualquer status; pendente, em andamento e bloqueada são as outras abertas agora; concluída é do período. Os outros filtros mostram uma parte só. Mostra as 10 maiores filas; "Ver tabela" mostra todas. Cada membro que abre o painel vê esses números, contados com as tarefas que ele vê.',
       prioridade: 'Abertas agora, pela prioridade da tarefa rápida e da tarefa do Spaceflow. A tarefa de etapa não tem prioridade e fica de fora: a quickview mostra quantas.',
       tempos: 'Tempo em dias corridos, em 3 níveis ligados: o fluxo, a etapa (só no fluxo da categoria) e a tarefa. O seletor do painel troca o nível e a regra de cada um.',
@@ -505,6 +535,24 @@ export const textos: Record<Idioma, Textos> = {
       tarefas: 'Tarefas',
     },
 
+    itens: {
+      verTodos: 'Ver todos',
+      detalhe: 'Pendentes, em andamento, vencidas, concluídas, % no prazo e tempo médio de cada item.',
+      item: 'Item',
+      categoria: 'Categoria',
+      referencia: 'Referência',
+      semItem: 'Sem item',
+      semItemN: n => n === 1 ? '1 tarefa sem item' : `${n} tarefas sem item`,
+      acoes: 'Ações',
+      verTarefas: 'Ver as tarefas',
+      filtrarPainel: 'Filtrar o painel por este item',
+      abrirItem: 'Abrir o item',
+      buscar: 'Buscar item',
+      vazio: 'Nenhum item com tarefa nesses filtros.',
+      contagem: n => n === 1 ? '1 item' : `${n} itens`,
+      aviso: 'A tarefa criada fora de um item aparece em "Sem item".',
+    },
+
     resp: {
       filtro: 'Contar as tarefas',
       todos: 'Todos',
@@ -569,9 +617,12 @@ export const textos: Record<Idioma, Textos> = {
       prazo: 'Prazo',
       responsavel: 'Responsável',
       onde: 'Fluxo e etapa',
+      item: 'Item',
+      abrirItem: 'Abrir o item',
+      maqueteItem: 'No produto, o item abre na tela dedicada.',
       criada: 'Criada em',
       concluida: 'Concluída em',
-      buscar: 'Buscar tarefa',
+      buscar: 'Buscar tarefa ou item',
       colunas: 'Colunas',
       exportar: 'Exportar',
       abrirAgendadas: 'Abrir em Agendadas',
@@ -657,6 +708,7 @@ export const textos: Record<Idioma, Textos> = {
       contagemStatus: { titulo: 'Tasks by status', descricao: 'How many are pending, in progress, blocked and done.' },
       responsaveis: { titulo: 'Tasks by assignee', descricao: 'Pending, in progress, overdue or done for each person.' },
       grupos: { titulo: 'Tasks by group', descricao: 'Each group queue: tasks made for the group and tasks of each member.' },
+      itens: { titulo: 'Tasks by item', descricao: 'Pending, in progress, overdue or completed tasks of each item.' },
       prioridade: { titulo: 'Tasks by priority', descricao: 'Open now, from urgent to low.' },
       tempos: { titulo: 'Average duration', descricao: 'How long each flow, each stage and each task takes, from start to finish.' },
     },
@@ -668,7 +720,7 @@ export const textos: Record<Idioma, Textos> = {
       mostrarTodos: 'Show all',
       restaurarPadrao: 'Restore default',
       desfazer: 'Undo',
-      grupos: { numeros: 'Numbers', prazo: 'Due dates and SLA', volume: 'Volume, status and priority', pessoas: 'Assignees', tempos: 'Durations' },
+      grupos: { numeros: 'Numbers', prazo: 'Due dates and SLA', volume: 'Volume, status and priority', pessoas: 'Assignees', itens: 'Items', tempos: 'Durations' },
       arrasteParaMover: 'Drag the panel to move it',
       maisAcoes: n => `More actions: ${n}`,
       tamanhoPadrao: 'Default size',
@@ -701,6 +753,9 @@ export const textos: Record<Idioma, Textos> = {
       categoria: 'Category',
       categoriaVazio: 'All categories',
       categoriaSelecionadas: n => n === 1 ? '1 category' : `${n} categories`,
+      item: 'Item',
+      itemVazio: 'All items',
+      buscarItem: 'Search by title or reference',
       limpar: 'Clear filters',
       buscar: 'Search',
     },
@@ -738,6 +793,7 @@ export const textos: Record<Idioma, Textos> = {
       serie: 'Created by creation date and done by completion date, in Monday to Sunday weeks, Brasília time. When the created line sits above the done line, the queue grows.',
       contagemStatus: 'Pending, In progress and Blocked: open tasks right now (Pending and Waiting count as Pending; Working, as In progress). Done: tasks completed in the period, by completion date. Click a column to see the list; the summary next to it splits by due date situation.',
       grupos: 'Each member group queue: tasks made for the group (Group responsibility type, on stage tasks) and tasks of each member. A task counts once per group; a task of someone in 2 groups counts in both. Tasks for Everybody stay out of groups. Bar parts and filters follow the Tasks by assignee rules.',
+      itens: 'The tasks of each item: tasks created in the item Tasks tab, tasks Spaceflow created for the item and stage tasks of the category flow. Tasks created outside an item stay in "No item". Bar parts and the selector follow the Tasks by assignee rules. In "All", the item with the most overdue tasks comes first.',
       responsaveis: 'Counts by the person the task was made for (quick task assignee, stage task responsibility type). Tasks made for a group are in Tasks by group. All: the bar split into overdue, pending, in progress, blocked and done, with no task counted twice. Overdue is an open task past its due date, in any status; pending, in progress and blocked are the other open tasks now; done is for the period. The other filters show one part only. Shows the 10 longest queues; "See table" shows them all. Each member who opens the dashboard sees these numbers, counted with the tasks they can see.',
       prioridade: 'Open now, by the priority of quick tasks and Spaceflow tasks. Stage tasks have no priority and stay out: the quickview shows how many.',
       tempos: 'Time in calendar days, on 3 linked levels: the flow, the stage (category flows only) and the task. The panel selector switches the level and each one has its own rule.',
@@ -806,6 +862,24 @@ export const textos: Record<Idioma, Textos> = {
       tarefas: 'Tasks',
     },
 
+    itens: {
+      verTodos: 'View all',
+      detalhe: 'Pending, in progress, overdue, completed, % on time and average time of each item.',
+      item: 'Item',
+      categoria: 'Category',
+      referencia: 'Reference',
+      semItem: 'No item',
+      semItemN: n => n === 1 ? '1 task with no item' : `${n} tasks with no item`,
+      acoes: 'Actions',
+      verTarefas: 'View tasks',
+      filtrarPainel: 'Filter the dashboard by this item',
+      abrirItem: 'Open item',
+      buscar: 'Search item',
+      vazio: 'No item with tasks for these filters.',
+      contagem: n => n === 1 ? '1 item' : `${n} items`,
+      aviso: 'Tasks created outside an item appear in "No item".',
+    },
+
     resp: {
       filtro: 'Count tasks',
       todos: 'All',
@@ -870,9 +944,12 @@ export const textos: Record<Idioma, Textos> = {
       prazo: 'Due date',
       responsavel: 'Assignee',
       onde: 'Flow and stage',
+      item: 'Item',
+      abrirItem: 'Open item',
+      maqueteItem: 'In the product, the item opens on its own page.',
       criada: 'Created',
       concluida: 'Completed',
-      buscar: 'Search tasks',
+      buscar: 'Search tasks or items',
       colunas: 'Columns',
       exportar: 'Export',
       abrirAgendadas: 'Open in Scheduled',
@@ -958,6 +1035,7 @@ export const textos: Record<Idioma, Textos> = {
       contagemStatus: { titulo: 'Tareas por estado', descricao: 'Cuántas están pendientes, en curso, bloqueadas y concluidas.' },
       responsaveis: { titulo: 'Tareas por responsable', descricao: 'Pendientes, en curso, vencidas o concluidas de cada persona.' },
       grupos: { titulo: 'Tareas por grupo', descricao: 'La fila de cada grupo: la tarea hecha para el grupo y la de cada miembro.' },
+      itens: { titulo: 'Tareas por ítem', descricao: 'Pendientes, en curso, vencidas o concluidas de cada ítem.' },
       prioridade: { titulo: 'Tareas por prioridad', descricao: 'Abiertas ahora, de la urgente a la baja.' },
       tempos: { titulo: 'Tiempo medio de duración', descricao: 'Cuánto tarda cada flujo, cada etapa y cada tarea, de principio a fin.' },
     },
@@ -969,7 +1047,7 @@ export const textos: Record<Idioma, Textos> = {
       mostrarTodos: 'Mostrar todos',
       restaurarPadrao: 'Restaurar estándar',
       desfazer: 'Deshacer',
-      grupos: { numeros: 'Números', prazo: 'Plazo y SLA', volume: 'Volumen, estado y prioridad', pessoas: 'Responsables', tempos: 'Tiempos' },
+      grupos: { numeros: 'Números', prazo: 'Plazo y SLA', volume: 'Volumen, estado y prioridad', pessoas: 'Responsables', itens: 'Ítems', tempos: 'Tiempos' },
       arrasteParaMover: 'Arrastre el panel para moverlo',
       maisAcoes: n => `Más acciones: ${n}`,
       tamanhoPadrao: 'Tamaño estándar',
@@ -1002,6 +1080,9 @@ export const textos: Record<Idioma, Textos> = {
       categoria: 'Categoría',
       categoriaVazio: 'Todas las categorías',
       categoriaSelecionadas: n => n === 1 ? '1 categoría' : `${n} categorías`,
+      item: 'Ítem',
+      itemVazio: 'Todos los ítems',
+      buscarItem: 'Buscar por título o referencia',
       limpar: 'Limpiar filtros',
       buscar: 'Buscar',
     },
@@ -1039,6 +1120,7 @@ export const textos: Record<Idioma, Textos> = {
       serie: 'Creadas por fecha de creación y concluidas por fecha de conclusión, en semanas de lunes a domingo, hora de Brasilia. Cuando la línea de creadas queda por encima de la de concluidas, la fila crece.',
       contagemStatus: 'Pendiente, En curso y Bloqueada: las abiertas ahora (Pendiente y Esperando cuentan como Pendiente; Trabajando, como En curso). Concluida: las concluidas en el período, por fecha de conclusión. Haga clic en una columna para ver la lista; el resumen al lado divide por la situación del plazo.',
       grupos: 'La fila de cada grupo de miembros: la tarea hecha para el grupo (tipo de responsable Grupo, en la tarea de etapa) y la tarea de cada miembro. La tarea cuenta una vez por grupo; la de quien está en 2 grupos cuenta en los 2. La tarea para Todo el mundo no entra en grupo. Las partes de la barra y los filtros siguen las reglas de Tareas por responsable.',
+      itens: 'Las tareas de cada ítem: la tarea creada en la pestaña Tareas del ítem, la creada por Spaceflow para el ítem y la tarea de la etapa del flujo de la categoría. La tarea creada fuera de un ítem queda en "Sin ítem". Las partes de la barra y el selector siguen las reglas de Tareas por responsable. En "Todos", el ítem con más vencidas va primero.',
       responsaveis: 'Cuenta por la persona para quien se hizo la tarea (responsable de la rápida, tipo de responsable de la tarea de etapa). La tarea hecha para un grupo está en Tareas por grupo. Todos: la barra dividida en vencida, pendiente, en curso, bloqueada y concluida, sin repetir tarea. Vencida es la abierta con plazo pasado, en cualquier estado; pendiente, en curso y bloqueada son las otras abiertas ahora; concluida es del período. Los otros filtros muestran una parte sola. Muestra las 10 filas más largas; "Ver tabla" muestra todas. Cada miembro que abre el panel ve estos números, contados con las tareas que ve.',
       prioridade: 'Abiertas ahora, por la prioridad de la tarea rápida y de la tarea de Spaceflow. La tarea de etapa no tiene prioridad y queda fuera: la quickview muestra cuántas.',
       tempos: 'Tiempo en días corridos, en 3 niveles ligados: el flujo, la etapa (solo en el flujo de la categoría) y la tarea. El selector del panel cambia el nivel y cada uno tiene su regla.',
@@ -1107,6 +1189,24 @@ export const textos: Record<Idioma, Textos> = {
       tarefas: 'Tareas',
     },
 
+    itens: {
+      verTodos: 'Ver todos',
+      detalhe: 'Pendientes, en curso, vencidas, concluidas, % en plazo y tiempo medio de cada ítem.',
+      item: 'Ítem',
+      categoria: 'Categoría',
+      referencia: 'Referencia',
+      semItem: 'Sin ítem',
+      semItemN: n => n === 1 ? '1 tarea sin ítem' : `${n} tareas sin ítem`,
+      acoes: 'Acciones',
+      verTarefas: 'Ver las tareas',
+      filtrarPainel: 'Filtrar el panel por este ítem',
+      abrirItem: 'Abrir el ítem',
+      buscar: 'Buscar ítem',
+      vazio: 'Ningún ítem con tareas con estos filtros.',
+      contagem: n => n === 1 ? '1 ítem' : `${n} ítems`,
+      aviso: 'La tarea creada fuera de un ítem aparece en "Sin ítem".',
+    },
+
     resp: {
       filtro: 'Contar las tareas',
       todos: 'Todos',
@@ -1171,9 +1271,12 @@ export const textos: Record<Idioma, Textos> = {
       prazo: 'Plazo',
       responsavel: 'Responsable',
       onde: 'Flujo y etapa',
+      item: 'Ítem',
+      abrirItem: 'Abrir el ítem',
+      maqueteItem: 'En el producto, el ítem se abre en su pantalla.',
       criada: 'Creada el',
       concluida: 'Concluida el',
-      buscar: 'Buscar tarea',
+      buscar: 'Buscar tarea o ítem',
       colunas: 'Columnas',
       exportar: 'Exportar',
       abrirAgendadas: 'Abrir en Programadas',

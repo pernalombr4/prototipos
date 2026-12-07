@@ -134,6 +134,82 @@
         },
         "esperar": 600
       }
+    ],
+    "painelItens": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 700
+      }
+    ],
+    "itensVencida": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "css": "[data-painel=itens] [role=tab]",
+          "n": 3
+        },
+        "esperar": 800
+      }
+    ],
+    "barraItem": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "css": "[data-painel=itens] [data-rolagem] button",
+          "n": 0
+        },
+        "esperar": 1000
+      }
+    ],
+    "tabelaItens": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 500
+      },
+      {
+        "js": "[...document.querySelectorAll('[data-painel=itens] button')].find(b => b.textContent.trim() === 'Ver todos').click()",
+        "esperar": 1000
+      }
+    ],
+    "menuItem": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 500
+      },
+      {
+        "js": "[...document.querySelectorAll('[data-painel=itens] button')].find(b => b.textContent.trim() === 'Ver todos').click()",
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "regex": "^ações: "
+        },
+        "esperar": 700
+      }
+    ],
+    "filtroItem": [
+      {
+        "clicar": {
+          "regex": "^item$"
+        },
+        "esperar": 800
+      }
     ]
   },
   "requisitos": {
@@ -711,6 +787,229 @@
       "sem": "guardar o arranjo de cada membro entre navegadores e computadores depende da preferência no back-end; no protótipo, o arranjo volta ao padrão quando a página recarrega"
     },
     "RI651": {
+      "sem": "rota do back-end, sem tela"
+    },
+    "RF071": {
+      "cena": "abertas",
+      "destacar": {
+        "css": "[role=dialog] th",
+        "n": 1
+      }
+    },
+    "RF072": {
+      "cena": "abertas",
+      "destacar": {
+        "texto": "Buscar tarefa ou item"
+      }
+    },
+    "RF701": {
+      "cena": "painelItens",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem] button",
+        "n": 0
+      }
+    },
+    "RF702": {
+      "cena": "painelItens",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem]"
+      }
+    },
+    "RF703": {
+      "cena": "painelItens",
+      "destacar": {
+        "css": "[data-painel=itens] [role=tablist]"
+      }
+    },
+    "RF704": {
+      "cena": "painelItens",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem] button",
+        "n": 1
+      }
+    },
+    "RF705": {
+      "cena": "itensVencida",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem] button",
+        "n": 0
+      }
+    },
+    "RF706": {
+      "cena": "itensVencida",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem]"
+      }
+    },
+    "RF707": {
+      "cena": "painelItens",
+      "destacar": {
+        "regex": "^\\d+ tarefas? sem item$"
+      }
+    },
+    "RF708": {
+      "cena": "painelItens",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^\\d+ tarefas? sem item$"
+          },
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] table"
+      }
+    },
+    "RF709": {
+      "cena": "barraItem",
+      "destacar": {
+        "css": "[role=dialog] table"
+      }
+    },
+    "RF710": {
+      "cena": "barraItem",
+      "destacar": [
+        {
+          "texto": "Categoria"
+        },
+        {
+          "texto": "Referência"
+        }
+      ]
+    },
+    "RF711": {
+      "sem": "a mensagem aparece só com um recorte sem item com tarefa; no protótipo, os dados de exemplo sempre têm item com tarefa"
+    },
+    "RF712": {
+      "cena": "painelItens",
+      "destacar": {
+        "texto": "Ver todos",
+        "exato": true
+      }
+    },
+    "RF713": {
+      "cena": "tabelaItens",
+      "destacar": {
+        "css": "[role=dialog] thead"
+      }
+    },
+    "RF714": {
+      "cena": "tabelaItens",
+      "destacar": {
+        "css": "[role=dialog] th",
+        "n": 5
+      }
+    },
+    "RF715": {
+      "cena": "tabelaItens",
+      "destacar": {
+        "css": "[role=dialog] th",
+        "n": 8
+      }
+    },
+    "RF716": {
+      "cena": "tabelaItens",
+      "destacar": {
+        "texto": "Buscar pelo título ou pela referência"
+      }
+    },
+    "RF717": {
+      "sem": "a carga de 30 em 30 acontece ao rolar a tabela; o print não mostra"
+    },
+    "RF718": {
+      "cena": "menuItem",
+      "destacar": {
+        "texto": "Ver as tarefas"
+      }
+    },
+    "RF719": {
+      "cena": "menuItem",
+      "destacar": {
+        "texto": "Ver as tarefas"
+      }
+    },
+    "RF720": {
+      "cena": "menuItem",
+      "destacar": {
+        "texto": "Filtrar o painel por este item"
+      }
+    },
+    "RF721": {
+      "cena": "menuItem",
+      "destacar": {
+        "texto": "Abrir o item"
+      }
+    },
+    "RF722": {
+      "cena": "tabelaItens",
+      "destacar": {
+        "texto": "A tarefa criada fora de um item aparece em \"Sem item\"."
+      }
+    },
+    "RF723": {
+      "destacar": {
+        "regex": "^item$"
+      }
+    },
+    "RF724": {
+      "cena": "filtroItem",
+      "destacar": {
+        "texto": "Buscar pelo título ou pela referência"
+      }
+    },
+    "RF725": {
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^categoria$"
+          }
+        },
+        {
+          "clicar": {
+            "texto": "Chamados de TI"
+          },
+          "esperar": 600
+        },
+        {
+          "tecla": "Escape",
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "regex": "^item$"
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF726": {
+      "sem": "a volta a \"Todos os itens\" é uma mudança de estado ao trocar a categoria; o print não mostra"
+    },
+    "RF727": {
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^item$"
+          },
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^item$"
+      }
+    },
+    "RI701": {
       "sem": "rota do back-end, sem tela"
     }
   }
