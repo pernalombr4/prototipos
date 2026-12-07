@@ -57,7 +57,7 @@ function escolheu(e: Event) {
       <span class="mx-1.5 h-5 w-px bg-accented" aria-hidden="true" />
       <span class="flex-1 sm:hidden" aria-hidden="true" />
 
-      <UTooltip :text="props.t.exportarTexto" :content="{ side: 'bottom' }" :ui="{ content: 'max-w-72 h-auto whitespace-normal py-1.5' }">
+      <UTooltip :text="props.t.exportarTexto" :content="{ side: 'bottom' }" :ui="{ content: 'max-w-72 h-auto py-1.5', text: 'whitespace-normal' }">
         <UButton :label="props.t.exportarTitulo" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" :loading="props.exportando" @click="emit('exportar')" />
       </UTooltip>
 
