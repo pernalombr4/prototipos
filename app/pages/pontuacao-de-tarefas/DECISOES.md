@@ -10,7 +10,7 @@
 | Épico | O que entra | Por quê separado |
 |---|---|---|
 | 1. Pontos visíveis e totalizador | Pontos no cartão, na tabela, no painel (ver e editar) e na criação; totalizador no pé da raia; Pontos na lista de campos e na ordenação da visualização | usa o que o produto já tem: o campo `points` existe, o totalizador existe no kanban de itens |
-| 2. Regras de peso | Regras do workspace (base, lista, limites, teste), cálculo na criação, explicação na tarefa, 3 modos no nó do Spaceflow | novo no back; precisa de seletor de valor por opção e de seletor de campo por relação fora do Spaceflow |
+| 2. Regras de peso | Regras do workspace (base, lista, limites), cálculo na criação, explicação na tarefa, 3 modos no nó do Spaceflow | novo no back; precisa de seletor de valor por opção e de seletor de campo por relação fora do Spaceflow |
 
 O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
 
@@ -27,7 +27,6 @@ O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
 | Pontos na criação | "Nova tarefa": campo "Pontos" depois de Prioridade, com o cálculo das regras ao vivo |
 | Regras do workspace | botão "Regras de pontuação" na barra |
 | Campo removido | regra 9 da lista: "Canal" riscado e o aviso |
-| Teste das regras | painel das regras, "Testar as regras": escolher chamado e prioridade |
 | Nó do Spaceflow | andaime "Spaceflow": seção Classificação, "Pontos da tarefa" |
 
 ### Decisões
@@ -47,7 +46,6 @@ O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
 | Pontos base no topo, limites no fim, ambos opcionais e com ajuda | base e limites valem para o total; as regras ficam no meio |
 | O total nunca fica abaixo de 0, mesmo sem piso | o campo `points` aceita só a partir de 0 |
 | Regra incompleta ou com campo removido fica fora da conta, com aviso na linha | o card pede aviso na configuração e que a execução não pare |
-| Teste ao vivo com um chamado de exemplo no painel das regras | ver o efeito antes de salvar; ninguém na pesquisa explica o total |
 | Salvar pede confirmação: "as tarefas que já existem não mudam" | o card proíbe recalcular; a pesquisa mostra que mudar regra pede decisão sobre o passado |
 | A explicação se grava na criação, com o total | a regra pode mudar depois; a tarefa precisa explicar o número que tem |
 | Tarefa sem explicação gravada (criada antes) diz isso no tooltip | 0 pontos sem motivo parece erro |
@@ -66,6 +64,7 @@ O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
 |---|---|
 | Fórmula com `math()` no lugar da lista | é o que o card quer tirar |
 | Recalcular os pontos ao mudar a regra | o card proíbe |
+| Testar as regras com um chamado de exemplo, no painel das regras e no nó | tirado na rodada 2, a pedido da redatora |
 | Total no topo da raia, ao lado do nome (Notion, Twenty) | o ENSPACE já põe o totalizador no pé da coluna no kanban de itens |
 
 ### Não deu
@@ -104,7 +103,21 @@ Conferido na tela em 2026-12-05, em PT, EN e ES, claro e escuro, com os papéis 
 | "Prioridade" (da tarefa) e "Chamados › Prioridade validada" (do item) confundiam na lista de regras | campo da tarefa mostra "Tarefa › Prioridade" |
 | Aviso de limite e de regra incompleta em amarelo, texto pequeno sobre fundo claro, abaixo do contraste AA | texto em cinza escuro com o ícone de alerta em amarelo |
 | "Pelas regras de pontuação: 1 ponto: base 1." com 2 dois-pontos | "Calculado pelas regras de pontuação. 1 ponto: base 1." |
-| Regra com campo removido contava como "incompleta" no teste | o aviso diz "incompleta ou com campo removido" |
 | No painel do nó, o caminho do campo ficava cortado | painel do nó mais largo |
 | Selo de pontos, totalizador e botões só de ícone | todos com nome acessível; o total da raia é lido como "Soma - Pontos na coluna Pendente: 17" |
 | Regras em leitura para o Membro: campos desabilitados, com o aviso de cadeado no topo | mantido; o aviso explica por que não dá para editar |
+
+## Rodada 2 · 2026-12-07
+
+- **Pedido (literal):** "pode tirar o testar as regras. nao da pra ter isso. alem disso, o form ta bom, o schema dele. mas perceba que esteticamente tem uns campos grandes, outros na metade do tamanho ou mesmo 1/3 e ta dando sensçaao de \"quebrado\". deixe mais fluida a aparencia"
+- **Fronteira:** muda só a aparência do editor de regras (painel do workspace e nó do Spaceflow) e tira o teste; a ordem e o conteúdo do formulário ficam como estavam.
+
+| O que | Por quê |
+|---|---|
+| Sai "Testar as regras" do painel das regras e "Testar com o chamado" do nó | pedido da redatora: não dá para ter no produto |
+| As 3 seções (Pontos base, Regras, Limites) com o mesmo cabeçalho: título, ajuda em cinza e linha divisória entre elas | antes, "Pontos base" era rótulo de campo e as outras eram título de seção, cada uma com um tamanho |
+| Pontos base, Mínimo e Máximo na mesma grade de 3 colunas, com a mesma largura; o campo base fica na largura da coluna Campo das regras | antes, base com 192 px, limites com 160 px e as regras na largura toda davam a sensação de tela quebrada |
+| Colunas da regra proporcionais (Campo, Condição, Valor, Peso), sem largura fixa no Peso | o Peso de largura fixa ficava apertado ao lado das outras colunas |
+| A ajuda do peso ("Peso positivo soma...") sobe para a ajuda da seção Regras | uma ajuda por seção, no mesmo lugar |
+
+Conferido na tela em 2026-12-07: painel do workspace em PT no escuro, nó do Spaceflow em ES no escuro.

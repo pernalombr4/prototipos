@@ -35,7 +35,7 @@ definePageMeta({
   titulo: 'Pontuação de tarefas',
   descricao: 'Pontos nas Tarefas Rápidas em 2 épicos: o campo visível no cartão, na tabela, no painel e na criação, com totalizador por raia; e as regras de peso do workspace e do nó do Spaceflow, com a explicação do cálculo em cada tarefa.',
   status: 'em-revisao',
-  atualizado: '2026-12-05',
+  atualizado: '2026-12-07',
   tela: 'Tarefas › Rápidas e Spaceflow',
 })
 

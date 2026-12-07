@@ -16,9 +16,7 @@
  */
 import type { ConfiguracaoDePontuacao } from './mocks'
 import type { Textos } from './textos'
-import { camposDoFluxo, chamados, regrasDoNoIniciais, valoresDoFluxo } from './mocks'
-import { calcular } from './pontuacao'
-import { comSinal, rotuloDaParcela } from './rotulos'
+import { camposDoFluxo, regrasDoNoIniciais } from './mocks'
 import EditorDeRegras from './_EditorDeRegras.vue'
 
 const props = defineProps<{ t: Textos, regrasDoWorkspace: ConfiguracaoDePontuacao, comRegrasDoWorkspace: boolean }>()
@@ -36,9 +34,6 @@ const modos = computed(() => (['workspace', 'no', 'numero'] as const)
   .map(m => ({ value: m, label: props.t.no.modos[m], description: props.t.no.modosAjuda[m] })))
 watch(() => props.comRegrasDoWorkspace, (v) => { if (!v && modo.value === 'workspace') modo.value = 'no' })
 
-const chamadoDoTeste = ref(chamados[0]!.id)
-const opcoesDeChamado = chamados.map(c => ({ label: `${c.referencia} · ${c.titulo}`, value: c.id }))
-const teste = computed(() => calcular(regrasDoNo.value, valoresDoFluxo(chamados.find(c => c.id === chamadoDoTeste.value)!)))
 const prioridades = computed(() => (['low', 'normal', 'high', 'urgent'] as const).map(p => ({ label: props.t.prioridades[p], value: p })))
 
 const salvando = ref(false)
@@ -115,15 +110,6 @@ function salvar() {
                   <div v-else-if="modo === 'no'" key="n" class="space-y-4">
                     <p class="text-xs text-muted">{{ t.no.camposDoFluxoAjuda }}</p>
                     <EditorDeRegras v-model="regrasDoNo" :t="t" :campos="camposDoFluxo" />
-                    <div class="rounded-lg border border-default bg-default p-3">
-                      <UFormField :label="t.no.testarCom">
-                        <USelect v-model="chamadoDoTeste" :items="opcoesDeChamado" size="sm" class="w-full" />
-                      </UFormField>
-                      <p class="mt-2 text-sm" aria-live="polite">
-                        <span class="font-semibold text-highlighted">{{ t.pontos(teste.total) }}</span>
-                        <span class="text-muted">: {{ t.explica.base }} {{ teste.memoria.base }}<template v-for="(p, i) in teste.memoria.parcelas" :key="i">, {{ rotuloDaParcela(p, t) }} {{ comSinal(p.peso) }}</template><template v-if="teste.memoria.ajuste">. {{ t.no.limitado(teste.memoria.ajuste.de) }}</template></span>
-                      </p>
-                    </div>
                   </div>
 
                   <UFormField v-else key="x" :label="t.no.numeroRotulo" :help="t.no.numeroAjuda">

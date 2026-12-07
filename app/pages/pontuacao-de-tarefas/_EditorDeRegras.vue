@@ -5,6 +5,10 @@
  *
  * O mesmo editor serve à configuração do workspace e ao nó do Spaceflow; muda
  * só a lista de campos (da tarefa e do item ligado, ou as variáveis do fluxo).
+ *
+ * Forma: as 3 seções têm o mesmo cabeçalho (título e ajuda) e os campos de
+ * número (base, mínimo, máximo) seguem a mesma grade de 3 colunas, com a mesma
+ * largura. A linha de regra usa colunas proporcionais, sem largura fixa.
  */
 import type { CampoDaRegra, ConfiguracaoDePontuacao, Operador, Regra } from './mocks'
 import type { Textos } from './textos'
@@ -50,28 +54,35 @@ function remover(id: number) {
 }
 const tetoInvalido = computed(() => config.value.piso !== null && config.value.teto !== null && config.value.teto < config.value.piso)
 defineExpose({ tetoInvalido })
+const uid = useId()
 </script>
 
 <template>
   <div class="space-y-5">
-    <UFormField :label="t.regras.base" :help="t.regras.baseAjuda" class="max-w-48">
-      <UInputNumber
-        :model-value="config.base"
-        :min="0"
-        :step="1"
-        :disabled="somenteLeitura"
-        size="sm"
-        @update:model-value="v => config = { ...config, base: Math.trunc(v ?? 0) }"
-      />
-    </UFormField>
-
-    <section :aria-label="t.regras.lista">
-      <div class="mb-2 flex items-baseline justify-between gap-2">
-        <h3 class="text-sm font-semibold text-highlighted">{{ t.regras.lista }} <span class="font-normal text-muted">({{ config.regras.length }})</span></h3>
-        <span class="text-xs text-muted">{{ t.regras.ordemNaoImporta }}</span>
+    <section :aria-labelledby="`${uid}-base`">
+      <h3 :id="`${uid}-base`" class="text-sm font-semibold text-highlighted">{{ t.regras.base }}</h3>
+      <p class="mb-3 text-xs text-muted">{{ t.regras.baseAjuda }}</p>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <UInputNumber
+          :model-value="config.base"
+          :min="0"
+          :step="1"
+          :disabled="somenteLeitura"
+          size="sm"
+          class="w-full"
+          :aria-labelledby="`${uid}-base`"
+          @update:model-value="v => config = { ...config, base: Math.trunc(v ?? 0) }"
+        />
       </div>
+    </section>
 
-      <div class="hidden grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_6.5rem_2rem] gap-2 px-1 pb-1 text-xs font-medium text-muted md:grid">
+    <USeparator />
+
+    <section :aria-labelledby="`${uid}-lista`">
+      <h3 :id="`${uid}-lista`" class="text-sm font-semibold text-highlighted">{{ t.regras.lista }} <span class="font-normal text-muted">({{ config.regras.length }})</span></h3>
+      <p class="mb-3 text-xs text-muted">{{ t.regras.ordemNaoImporta }} {{ t.regras.pesoAjuda }}</p>
+
+      <div class="hidden grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)_2rem] gap-2 px-1 pb-1 text-xs font-medium text-muted md:grid">
         <span>{{ t.regras.campo }}</span><span>{{ t.regras.condicao }}</span><span>{{ t.regras.valor }}</span><span>{{ t.regras.peso }}</span><span class="sr-only">{{ t.regras.acoes }}</span>
       </div>
 
@@ -98,7 +109,7 @@ defineExpose({ tetoInvalido })
           class="rounded-lg border p-2 transition-colors md:border-transparent md:p-1 md:hover:bg-elevated/50"
           :class="!campoDe(r) && r.caminhoSalvo ? 'border-error/40 bg-error/5 md:border-error/30' : 'border-default'"
         >
-          <div class="grid grid-cols-2 items-start gap-2 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_6.5rem_2rem]">
+          <div class="grid grid-cols-2 items-start gap-2 md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)_2rem]">
             <div class="col-span-2 md:col-span-1">
               <SeletorDeCampo
                 :t="t"
@@ -113,6 +124,7 @@ defineExpose({ tetoInvalido })
               :model-value="r.operador"
               :items="operadores(r)"
               size="sm"
+              class="w-full"
               :disabled="somenteLeitura || !campoDe(r)"
               :aria-label="t.regras.condicaoDaRegra(i + 1)"
               @update:model-value="(op: Operador) => trocarOperador(r, op)"
@@ -123,6 +135,7 @@ defineExpose({ tetoInvalido })
                 v-else-if="campoDe(r)?.tipo === 'numero'"
                 :model-value="typeof r.valor === 'number' ? r.valor : undefined"
                 size="sm"
+                class="w-full"
                 :disabled="somenteLeitura"
                 :placeholder="t.regras.digiteNumero"
                 :aria-label="t.regras.valorDaRegra(i + 1)"
@@ -158,6 +171,7 @@ defineExpose({ tetoInvalido })
               :model-value="r.peso"
               :step="1"
               size="sm"
+              class="w-full"
               :disabled="somenteLeitura"
               :format-options="{ signDisplay: 'exceptZero' }"
               :aria-label="t.regras.pesoDaRegra(i + 1)"
@@ -195,29 +209,32 @@ defineExpose({ tetoInvalido })
         class="mt-3"
         @click="adicionar"
       />
-      <p class="mt-2 text-xs text-muted">{{ t.regras.pesoAjuda }}</p>
     </section>
 
-    <section :aria-label="t.regras.limites">
-      <h3 class="text-sm font-semibold text-highlighted">{{ t.regras.limites }}</h3>
-      <p class="mb-2 text-xs text-muted">{{ t.regras.limitesAjuda }}</p>
-      <div class="flex flex-wrap gap-4">
-        <UFormField :label="t.regras.piso" class="w-40">
+    <USeparator />
+
+    <section :aria-labelledby="`${uid}-limites`">
+      <h3 :id="`${uid}-limites`" class="text-sm font-semibold text-highlighted">{{ t.regras.limites }}</h3>
+      <p class="mb-3 text-xs text-muted">{{ t.regras.limitesAjuda }}</p>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <UFormField :label="t.regras.piso">
           <UInputNumber
             v-model.optional="config.piso"
             :min="0"
             :step="1"
             size="sm"
+            class="w-full"
             :disabled="somenteLeitura"
             :placeholder="t.regras.semLimite"
           />
         </UFormField>
-        <UFormField :label="t.regras.teto" class="w-40" :error="tetoInvalido ? t.regras.tetoMenor : undefined">
+        <UFormField :label="t.regras.teto" :error="tetoInvalido ? t.regras.tetoMenor : undefined">
           <UInputNumber
             v-model.optional="config.teto"
             :min="0"
             :step="1"
             size="sm"
+            class="w-full"
             :disabled="somenteLeitura"
             :placeholder="t.regras.semLimite"
           />
