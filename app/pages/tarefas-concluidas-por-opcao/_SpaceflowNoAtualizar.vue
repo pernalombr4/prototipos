@@ -7,8 +7,8 @@
  * referência e Campos da Ação com o botão +. Ficou de fora o que era proposta do vizinho: anexo sem cópia, Esvaziar o
  * campo, modo da lista na relação múltipla e Acesso ao item.
  *
- * PROPOSTA (rodada 2): a seção "Regras de tarefas", abaixo de Campos da Ação. Diz o que o nó faz quando a gravação
- * esbarra numa regra de tarefas da categoria: Falhar o nó (padrão) ou Ignorar a regra neste nó.
+ * PROPOSTA (rodada 2, renomeada na 3): a seção "Retenção do item", abaixo de Campos da Ação. Diz o que o nó faz quando
+ * a gravação esbarra numa regra de retenção das Tarefas Rápidas: Falhar o nó (padrão) ou Ignorar a regra neste nó.
  */
 import type { CampoAtualizado, ConfiguracaoDoAtualizar } from './mocksSpaceflow'
 import type { Textos } from './textosSpaceflow'
@@ -41,10 +41,10 @@ function remover(id: number) {
 /* ---------- PROPOSTA: Regras de tarefas ---------- */
 const r = computed(() => props.t.regras)
 const opcoesDaRegra = computed(() => (['falhar', 'ignorar'] as const).map(k => ({ value: k, label: r.value.opcoes[k].label, ajuda: r.value.opcoes[k].ajuda })))
-/* As Regras de Tarefas ativas da categoria (estado do protótipo) que algum Campo da Ação pode acionar. */
+/* As regras de retenção ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
 const { regras } = useTarefasPorOpcao()
 const gatilho = computed(() => {
-  for (const regra of regras.value.filter(x => x.ativa)) {
+  for (const regra of regras.value.filter(x => x.ativa && x.categoria === 'demandas')) {
     for (const g of regra.grupos) {
       const c = g.condicoes.find(c => config.value.campos.some(f => f.campo === c.campo && c.valores.includes(String(f.valor))))
       if (c) return { regra, campo: c.campo, valor: config.value.campos.find(f => f.campo === c.campo)!.valor }

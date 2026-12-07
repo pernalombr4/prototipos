@@ -6,9 +6,9 @@
  * do item e ao nó do Spaceflow. No produto, essa conta mora no servidor (o
  * ponto único de gravação do item) e a tela só mostra o que ele devolve.
  */
-import { CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type Liberacao, REGRAS_INICIAIS, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock, type TarefaRapida } from './mocks'
+import { CAMPOS_CHAMADOS, CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type Liberacao, REGRAS_INICIAIS, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock, type TarefaRapida } from './mocks'
 
-export type Tela = 'categoria' | 'regras' | 'quadro' | 'item' | 'spaceflow'
+export type Tela = 'tarefas' | 'quadro' | 'item' | 'spaceflow'
 export type AbaDoItem = 'visaoGeral' | 'comentarios' | 'logs' | 'tarefas' | 'anexos' | 'emails' | 'mailbox' | 'notas' | 'campos'
 export type VisaoDeTarefas = 'rapidas' | 'programadas'
 /** Os campos do item que uma regra pode ler e a tela pode gravar. */
@@ -27,29 +27,39 @@ export interface Bloqueio {
 }
 
 export function useTarefasPorOpcao() {
-  const tela = useState<Tela>('tco-tela', () => 'regras')
+  const tela = useState<Tela>('tco-tela', () => 'tarefas')
   const campos = useState<CampoMock[]>('tco-campos', () => structuredClone(CAMPOS_INICIAIS))
   const demandas = useState<Demanda[]>('tco-demandas', () => structuredClone(DEMANDAS_INICIAIS))
   const tarefas = useState<TarefaMock[]>('tco-tarefas', () => structuredClone(TAREFAS_INICIAIS))
   const regras = useState<RegraDeTarefas[]>('tco-regras', () => structuredClone(REGRAS_INICIAIS))
-  /** Regra aberta na gaveta: id, 'nova' ou null (fechada). */
+  /** O painel "Regras das Tarefas Rápidas", aberto pela barra das Tarefas Rápidas. */
+  const regrasAbertas = useState<boolean>('tco-regras-abertas', () => false)
+  /** Regra aberta no painel: id, 'nova' ou null (a lista). */
   const regraAberta = useState<number | 'nova' | null>('tco-regra-aberta', () => null)
   const itemAberto = useState<number>('tco-item', () => 4109)
   const abaDoItem = useState<AbaDoItem>('tco-aba-item', () => 'tarefas')
   const visao = useState<VisaoDeTarefas>('tco-visao', () => 'rapidas')
   const pendente = useState<MudancaPendente | null>('tco-pendente', () => null)
 
-  function campo(ref: string | null | undefined) {
-    return campos.value.find(c => c.refId === ref)
+  /** Os campos da categoria; só Demandas tem a lista completa e itens no protótipo. */
+  function camposDaCategoria(cat: string) {
+    return cat === 'chamados' ? CAMPOS_CHAMADOS : campos.value
+  }
+
+  function campo(ref: string | null | undefined, cat = 'demandas') {
+    return camposDaCategoria(cat).find(c => c.refId === ref)
   }
 
   function demanda(id: number) {
     return demandas.value.find(d => d.id === id)
   }
 
-  function rotuloDaOpcao(campoRef: string, valor: string) {
-    return campo(campoRef)?.options?.find(o => o.value === valor)?.label
+  function rotuloDaOpcao(campoRef: string, valor: string, cat = 'demandas') {
+    return campo(campoRef, cat)?.options?.find(o => o.value === valor)?.label
   }
+
+  /** As regras que tratam dos itens de Demandas, a única categoria com itens no protótipo. */
+  const deDemandas = (r: RegraDeTarefas) => r.categoria === 'demandas'
 
   /** Campos que a regra lê. */
   function camposDa(r: RegraDeTarefas) {
@@ -63,7 +73,7 @@ export function useTarefasPorOpcao() {
 
   /** Regras ativas que podem cobrar a opção `valor` do campo `campoRef` (para o ícone da coluna). */
   function regrasDaOpcao(campoRef: string, valor: string) {
-    return regras.value.filter(r => r.ativa && r.grupos.some(g => g.condicoes.some(c => c.campo === campoRef && c.valores.includes(valor))))
+    return regras.value.filter(r => r.ativa && deDemandas(r) && r.grupos.some(g => g.condicoes.some(c => c.campo === campoRef && c.valores.includes(valor))))
   }
 
   /** Tarefas Rápidas do item, como a aba Tarefas lista: sem arquivadas nem as da lixeira. */
@@ -91,13 +101,14 @@ export function useTarefasPorOpcao() {
     if (!atual) return { regras: [], tarefas: [] }
     const depois = { ...atual, ...mudanca } as unknown as Record<string, unknown>
     const mudou = (Object.keys(mudanca) as (keyof MudancaDoItem)[]).filter(k => mudanca[k] !== atual[k])
-    const cobram = regras.value.filter(r => r.ativa && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
+    const cobram = regras.value.filter(r => r.ativa && deDemandas(r) && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
     const lista = rapidasDoItem(id).filter(t => cobram.some(r => !liberada(t, r.liberam)))
     return { regras: lista.length ? cobram.filter(r => lista.some(t => !liberada(t, r.liberam))) : [], tarefas: lista }
   }
 
   /** Itens que hoje já atendem à regra com Tarefa Rápida que ela não libera (o aviso de impacto da gaveta). */
   function itensAfetados(r: RegraDeTarefas) {
+    if (!deDemandas(r)) return 0
     return demandas.value.filter(d => atende(r, d as unknown as Record<string, unknown>) && rapidasDoItem(d.id).some(t => !liberada(t, r.liberam))).length
   }
 
@@ -138,14 +149,15 @@ export function useTarefasPorOpcao() {
     demandas.value = structuredClone(DEMANDAS_INICIAIS)
     tarefas.value = structuredClone(TAREFAS_INICIAIS)
     regras.value = structuredClone(REGRAS_INICIAIS)
+    regrasAbertas.value = false
     regraAberta.value = null
     pendente.value = null
     visao.value = 'rapidas'
   }
 
   return {
-    tela, campos, demandas, tarefas, regras, regraAberta, itemAberto, abaDoItem, visao, pendente,
-    campo, demanda, rotuloDaOpcao, camposDa, regrasDaOpcao, tarefasDoItem, rapidasDoItem, liberada, seguram, itensAfetados,
+    tela, campos, demandas, tarefas, regras, regrasAbertas, regraAberta, itemAberto, abaDoItem, visao, pendente,
+    camposDaCategoria, campo, demanda, rotuloDaOpcao, camposDa, regrasDaOpcao, tarefasDoItem, rapidasDoItem, liberada, seguram, itensAfetados,
     salvarRegra, excluirRegra, alternarRegra, gravarItem, mudarRapida, mudarProgramada, abrirItem, restaurar,
   }
 }

@@ -4,7 +4,7 @@
  * - `editor`, `fluxo`, `paleta`, `nos`, `modal`, `crud` e `atualizar`: cópia do develop via protótipo
  *   `nos-de-dados-do-spaceflow` (2026-12-05), com a caixa como está lá. Nada aqui é proposta;
  * - `fluxoExemplo`: o nome e o resumo de cada nó do fluxo de exemplo (dado do protótipo, inventado);
- * - `regras`: PROPOSTA, a seção "Regras de tarefas" do nó Atualizar.
+ * - `regras`: PROPOSTA, a seção "Retenção do item" do nó Atualizar.
  *
  * Sem travessão em nada que aparece na tela (regra 33). Texto formal.
  */
@@ -80,8 +80,8 @@ const pt = {
   },
   /* PROPOSTA */
   regras: {
-    titulo: 'Regras de tarefas',
-    quando: 'Quando o item não cumprir uma regra de tarefas',
+    titulo: 'Retenção do item',
+    quando: 'Quando uma regra de retenção segurar o item',
     opcoes: {
       falhar: {
         label: 'Falhar o nó',
@@ -92,7 +92,7 @@ const pt = {
         ajuda: 'O nó grava o item mesmo com tarefa aberta. O log da execução registra que a regra foi ignorada.',
       },
     } as Record<'falhar' | 'ignorar', Rotulo>,
-    ondeConfigurar: 'Configure as regras em Categoria › Regras de Tarefas.',
+    ondeConfigurar: 'Configure as regras em Tarefas Rápidas › Regras.',
     acionada: 'Este nó pode acionar a regra',
     porque: (campo: string, opcao: string) => `Os Campos da Ação levam ${campo} para ${opcao}.`,
   },
@@ -166,8 +166,8 @@ const en: Textos = {
     adicionarCampo: 'Add field',
   },
   regras: {
-    titulo: 'Task rules',
-    quando: 'When the item does not meet a task rule',
+    titulo: 'Item hold',
+    quando: 'When an item hold rule holds the item',
     opcoes: {
       falhar: {
         label: 'Fail the node',
@@ -178,7 +178,7 @@ const en: Textos = {
         ajuda: 'The node saves the item even with an open task. The execution log records that the rule was ignored.',
       },
     },
-    ondeConfigurar: 'Configure the rules in Type › Task Rules.',
+    ondeConfigurar: 'Configure the rules in Quick Tasks › Rules.',
     acionada: 'This node can trigger the rule',
     porque: (campo: string, opcao: string) => `The Action Fields set ${campo} to ${opcao}.`,
   },
@@ -250,8 +250,8 @@ const es: Textos = {
     adicionarCampo: 'Agregar campo',
   },
   regras: {
-    titulo: 'Reglas de tareas',
-    quando: 'Cuando el ítem no cumpla una regla de tareas',
+    titulo: 'Retención del ítem',
+    quando: 'Cuando una regla de retención retenga el ítem',
     opcoes: {
       falhar: {
         label: 'Hacer fallar el nodo',
@@ -262,7 +262,7 @@ const es: Textos = {
         ajuda: 'El nodo guarda el ítem aunque haya una tarea abierta. El log de la ejecución registra que la regla fue ignorada.',
       },
     },
-    ondeConfigurar: 'Configure las reglas en Categoría › Reglas de Tareas.',
+    ondeConfigurar: 'Configure las reglas en Tareas Rápidas › Reglas.',
     acionada: 'Este nodo puede activar la regla',
     porque: (campo: string, opcao: string) => `Los Campos de la Acción llevan ${campo} a ${opcao}.`,
   },

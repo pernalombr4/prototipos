@@ -19,6 +19,8 @@ import type { Field, Task } from '@be-enlighten/enspace-sdk-schemas'
 
 export const workspace = { name: 'Produto Aurora', reference: 'produto-aurora' }
 export const categoria = { name: 'Demandas', reference: 'demandas' }
+/** As categorias que a regra de retenção pode escolher. Só Demandas tem itens no protótipo. */
+export const CATEGORIAS = [categoria, { name: 'Chamados', reference: 'chamados' }]
 export const EU = { nome: 'Helena Prado', iniciais: 'HP' }
 
 export type Cor = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info'
@@ -52,15 +54,19 @@ export interface GrupoDeCondicoes {
 }
 
 /**
- * PROPOSTA (não existe no develop): a Regra de Tarefas mora na categoria, ao lado das Regras de
- * Responsabilidade. Quando a gravação muda um campo das condições e deixa o item atendendo a 1 grupo, as
- * Tarefas Rápidas do item fora de `liberam` seguram a gravação.
+ * PROPOSTA (não existe no develop): a regra de retenção mora nas Tarefas Rápidas (rodada 3), no nível do
+ * workspace, porque a Tarefa Rápida é do workspace e só aponta para o item (`tasks.item` → `c-items`).
+ * `categoria` diz de que itens a regra trata, porque os campos das condições são os dessa categoria.
+ * Quando a gravação muda um campo das condições e deixa o item atendendo a 1 grupo, as Tarefas Rápidas do
+ * item fora de `liberam` seguram a gravação.
  */
 export interface RegraDeTarefas {
   id: number
   nome: string
   descricao: string
   ativa: boolean
+  /** `reference` da categoria dos itens. */
+  categoria: string
   grupos: GrupoDeCondicoes[]
   liberam: Liberacao[]
   criado: string
@@ -73,6 +79,7 @@ export const REGRAS_INICIAIS: RegraDeTarefas[] = [
     nome: 'Em produção exige as tarefas concluídas',
     descricao: 'Nota da release, tutorial e homologação antes do deploy.',
     ativa: true,
+    categoria: 'demandas',
     grupos: [{ id: 11, condicoes: [{ id: 111, campo: 'status', valores: ['em_producao'] }] }],
     liberam: ['completed', 'archived', 'deleted'],
     criado: '05/12/2026',
@@ -83,6 +90,7 @@ export const REGRAS_INICIAIS: RegraDeTarefas[] = [
     nome: 'Bug só fecha sem tarefa pendente',
     descricao: 'Cancelar ou marcar como não reproduzível com a investigação em dia.',
     ativa: true,
+    categoria: 'demandas',
     grupos: [
       { id: 21, condicoes: [{ id: 211, campo: 'tipo', valores: ['bug'] }, { id: 212, campo: 'status', valores: ['cancelado', 'nao_reproduzivel'] }] },
       { id: 22, condicoes: [{ id: 221, campo: 'prioridade', valores: ['critica'] }, { id: 222, campo: 'status', valores: ['cancelado'] }] },
@@ -90,6 +98,17 @@ export const REGRAS_INICIAIS: RegraDeTarefas[] = [
     liberam: ['blocked', 'completed', 'archived', 'deleted'],
     criado: '05/12/2026',
     criadoPor: 'Helena Prado',
+  },
+  {
+    id: 3,
+    nome: 'Chamado só encerra com o retorno ao cliente',
+    descricao: 'A resposta ao cliente e a pesquisa de satisfação antes de encerrar.',
+    ativa: true,
+    categoria: 'chamados',
+    grupos: [{ id: 31, condicoes: [{ id: 311, campo: 'status', valores: ['encerrado'] }] }],
+    liberam: ['completed', 'archived', 'deleted'],
+    criado: '06/12/2026',
+    criadoPor: 'Rafael Teles',
   },
 ]
 
@@ -267,4 +286,33 @@ export const TAREFAS_INICIAIS: TarefaMock[] = [
   rapida(4105, 'Desenhar a visão de calendário', 'pending', 'Lívia Assunção'),
   /* DEM-4107 e DEM-4102 (bugs): cancelar com tarefa pendente cai na regra dos bugs. */
   rapida(4102, 'Reproduzir no formulário público', 'pending', 'Otávio Nery'),
+]
+
+/** Os campos de opções de Chamados, para a regra de retenção dessa categoria. Valores inventados. */
+export const CAMPOS_CHAMADOS: CampoMock[] = [
+  {
+    refId: 'status',
+    name: 'Status',
+    type: 'EnlDropdown',
+    tipoNaTela: 'Lista de Seleção Única',
+    options: [
+      { label: 'Novo', value: 'novo', colorScheme: 'info' },
+      { label: 'Em atendimento', value: 'em_atendimento', colorScheme: 'primary' },
+      { label: 'Aguardando cliente', value: 'aguardando_cliente', colorScheme: 'warning' },
+      { label: 'Encerrado', value: 'encerrado', colorScheme: 'success' },
+    ],
+    criado: '10/02/2026',
+  },
+  {
+    refId: 'severidade',
+    name: 'Severidade',
+    type: 'EnlDropdown',
+    tipoNaTela: 'Lista de Seleção Única',
+    options: [
+      { label: 'Baixa', value: 'baixa', colorScheme: 'neutral' },
+      { label: 'Média', value: 'media', colorScheme: 'info' },
+      { label: 'Alta', value: 'alta', colorScheme: 'error' },
+    ],
+    criado: '10/02/2026',
+  },
 ]

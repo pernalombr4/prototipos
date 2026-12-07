@@ -12,8 +12,8 @@
  * e conferida de novo no develop nesse dia, na tela do item
  * (prints develop-01 e develop-02 desta pasta). Mudou só a ligação com as
  * telas do protótipo: a tela do item também acende Categorias › Demandas.
- * Rodada 2: Estrutura › Categorias abre a página da categoria (as Regras de
- * Tarefas também acendem Categorias) e Estrutura › Spaceflow abre o fluxo.
+ * Rodada 2: Estrutura › Spaceflow abre o fluxo. Rodada 3: Tarefas › Rápidas
+ * abre as Tarefas Rápidas; Estrutura › Categorias fica fora do protótipo.
  */
 import type { Textos } from './textos'
 import { EU, categoria, workspace } from './mocks'
@@ -54,7 +54,7 @@ const membro: Entrada[] = [
     icone: 'i-lucide-file-text',
     filhos: [
       { chave: 'agendadas', icone: 'i-lucide-calendar-clock' },
-      { chave: 'rapidas', icone: 'i-lucide-clipboard-check' },
+      { chave: 'rapidas', icone: 'i-lucide-clipboard-check', tela: 'tarefas' },
     ],
   },
   { chave: 'agenda', icone: 'i-lucide-calendar-days' },
@@ -73,7 +73,7 @@ const configuracoes: Entrada[] = [
     chave: 'estrutura',
     icone: 'i-lucide-database',
     filhos: [
-      { chave: 'estruturaCategorias', icone: 'i-lucide-layout-grid', tela: 'categoria' },
+      { chave: 'estruturaCategorias', icone: 'i-lucide-layout-grid' },
       { chave: 'listas', icone: 'i-lucide-list-checks' },
       { chave: 'spaceflow', icone: 'i-lucide-git-fork', tela: 'spaceflow' },
     ],
@@ -95,13 +95,12 @@ const ajuda: Entrada[] = [
 const abertos = ref<string[]>([])
 
 watch(tela, (t) => {
-  const secao = t === 'quadro' || t === 'item' ? 'categorias' : t === 'categoria' || t === 'regras' || t === 'spaceflow' ? 'estrutura' : null
+  const secao = t === 'quadro' || t === 'item' ? 'categorias' : t === 'tarefas' ? 'tarefas' : t === 'spaceflow' ? 'estrutura' : null
   if (secao && !abertos.value.includes(secao)) abertos.value = [...abertos.value, secao]
 }, { immediate: true })
 
 function ativo(e: Entrada) {
   if (e.tela === 'quadro' && tela.value === 'item') return true
-  if (e.tela === 'categoria' && tela.value === 'regras') return true
   return !!e.tela && tela.value === e.tela
 }
 

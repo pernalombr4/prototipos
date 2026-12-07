@@ -23,7 +23,8 @@ percebe na hora; as tarefas ficam abertas até alguém varrer e concluir à mão
 
 **O objeto do protótipo:**
 1. onde o admin diz quais valores de campo exigem as Tarefas Rápidas do item concluídas, e quais status e ações de
-   tarefa liberam (rodada 2: uma seção da categoria, "Regras de Tarefas");
+   tarefa liberam (rodada 2: uma seção da categoria, "Regras de Tarefas"; rodada 3: o painel "Regras das Tarefas
+   Rápidas", aberto pelo botão "Regras" da tela Tarefas › Rápidas, com a categoria do item como escopo da regra);
 2. o que a pessoa vê quando tenta mover o item com tarefa aberta, no quadro e na tela do item;
 3. o caminho para concluir as tarefas e mover de novo.
 
@@ -31,14 +32,16 @@ percebe na hora; as tarefas ficam abertas até alguém varrer e concluir à mão
 
 - **Configurar:** Configurações › Estrutura › Categorias › <categoria>, a página com os cartões de configuração
   (`/workspaces/<ws>/settings/data/types/<categoria>`). Na rodada 1, a gaveta "Campo" do campo de opções; na rodada 2,
-  um cartão novo nessa página.
+  um cartão novo nessa página. **Na rodada 3, Tarefas › Rápidas** (`/workspaces/<ws>/tasks/quick`): a regra é da
+  Tarefa Rápida, e a tela de configuração das tarefas não existe hoje no front (ver `DECISOES.md`, Rodada 3).
 - **Spaceflow:** Configurações › Estrutura › Spaceflow › fluxo, nó Operações CRUD › Atualizar.
 - **Usar:** Categorias › <categoria> no kanban (`/workspaces/<ws>/types/<categoria>?view=<id>`) e a tela do item, aba
   Tarefas (`/workspaces/<ws>/types/<categoria>/<referência>?folder=tarefas`).
 
 ## 3. O que seria sucesso
 
-- O admin abre o campo Status, marca "Em produção" como opção que exige as tarefas concluídas e sai sabendo o efeito.
+- O admin abre as Regras das Tarefas Rápidas, cria a regra de retenção para a categoria Demandas com "Status é Em
+  produção" e sai sabendo o efeito.
 - Quem arrasta um cartão com tarefa aberta para Em produção vê quais tarefas faltam, de quem são, e chega a elas com 1
   clique. O cartão não fica na coluna errada.
 - Quem conclui as tarefas move o item sem nenhum passo a mais.
@@ -55,6 +58,9 @@ chips ativos, um deles "Tarefas Abertas"; é a lista de tarefas, sem relação c
 Lido pela skill `investigar-codigo`; citações em
 `pesquisa-de-mercado\runs\2026-12-05-trava-de-status-por-tarefas-abertas\evidencias\notas\enspace-codigo.md`.
 
+- **Onde a regra mora (rodada 3, `enlighten-api@develop fcf3b733a`):** a categoria guarda campos e itens; a Tarefa Rápida
+  aponta para 1 item, num vínculo de um lado só; o plugin de tarefas não tem configuração. Por isso a regra é das
+  Tarefas Rápidas, com a categoria só como escopo. Citações no `DECISOES.md`, Rodada 3.
 - **2 famílias de tarefa aparecem na aba Tarefas do item:**
   - **Tarefa Rápida:** ligada a no máximo 1 item. Status Pendente, Em andamento, Bloqueada e Concluída; não existe
     "Cancelada". Arquivar e lixeira são marcas à parte, e as listagens escondem as 2 por padrão. Origem manual,
@@ -131,11 +137,20 @@ Copiada do develop em 2026-12-03 (casca do protótipo `campo-obrigatorio-por-opc
   Geral, Comentários, Logs de Auditoria, Tarefas (com o menu), Anexos, Emails Automáticos, Mail Box, Notas e Campos; a
   aba Tarefas como descrita acima.
 
-- **Página da categoria** (`_TelaCategoria.vue`, rodada 2): cabeçalho com voltar e o nome da categoria; 11 cartões em
+- **Tarefas › Rápidas** (`_TelaTarefasRapidas.vue`, rodada 3): copiada da casca do protótipo vizinho
+  `pontuacao-de-tarefas`, que a tirou do develop em 2026-12-05 (`/workspaces/<ws>/tasks/quick`). Abas Rápidas e
+  "+ Visualizar"; "Pesquisar tarefas...", Criado em, Todo o período; os ícones (exportar, colunas, arquivadas,
+  lixeira); "+ Nova tarefa" e o ⋮; "Filtros por campo"; o quadro com 4 colunas (Pendente, Em andamento, Bloqueada,
+  Concluída), com a contagem e o ponto de cor; o cartão com título, ⋮, avatar, prioridade e data; rodapé "Mostrando…" e
+  "500 por página". Nesta rodada o develop pediu login e não foi reaberto; a cópia vem do vizinho.
+  **O que muda:** o botão "Regras" na barra, que abre o painel "Regras das Tarefas Rápidas", e a referência do item no
+  cartão, que abre o item.
+- **Página da categoria** (`_TelaCategoria.vue`, rodada 2; apagada na rodada 3): cabeçalho com voltar e o nome da categoria; 11 cartões em
   4 colunas, na ordem do develop: Campos, Formulários, Fluxos, Pastas de Visualização, Relatórios, Condicionais,
   Templates de Documentos, Notificações, Regras de Responsabilidade, Execuções Programadas e Status. Cada um com ícone,
   título, descrição e o botão de seta. Print `develop-03`.
-- **Seção da categoria** (`_TelaRegras.vue`, rodada 2): a forma das seções "Regra de Responsável" e "Condicionais" da
+- **Seção da categoria** (`_TelaRegras.vue`, rodada 2; apagada na rodada 3, a forma da tabela e da gaveta passou ao
+  `_PainelRegras.vue`): a forma das seções "Regra de Responsável" e "Condicionais" da
   categoria `leve`, conferidas no develop em 2026-12-05. Cartão com ícone, título e "Criar"; busca e filtro;
   recarregar e ordenar por Nome; tabela com Ações na 1ª coluna; estado vazio com "Adicionar"; paginação; gaveta à
   direita com a aba Definição e o Salvar verde de largura inteira.

@@ -3,16 +3,17 @@
  * Tarefas concluídas por regra: o item só recebe certos valores de campo (como
  * Status "Em produção") com as Tarefas Rápidas concluídas.
  *
- * Uma porta, 5 telas que se navegam por dentro (menu lateral, cartões, quadro
+ * Uma porta, 4 telas que se navegam por dentro (menu lateral, cartões, quadro
  * e andaime "Ir para"):
- *   1. a página da categoria Demandas, com o cartão novo "Regras de Tarefas";
- *   2. as Regras de Tarefas: a lista e a gaveta da regra, com os grupos de
- *      condições (e, ou) e o que libera o item;
- *   3. o quadro de Demandas: o sinal na coluna e a janela das Tarefas Rápidas
+ *   1. Tarefas › Rápidas, com o botão Regras, que abre o painel "Regras das
+ *      Tarefas Rápidas": a lista e a regra de retenção, com a categoria, os
+ *      grupos de condições (e, ou) e o que libera o item (rodada 3: a regra
+ *      saiu da categoria, que não tem ligação com tarefa);
+ *   2. o quadro de Demandas: o sinal na coluna e a janela das Tarefas Rápidas
  *      abertas ao soltar o cartão ou no "Mover para";
- *   4. a tela da demanda: a aba Tarefas, com a mudança pendente no topo, e a
+ *   3. a tela da demanda: a aba Tarefas, com a mudança pendente no topo, e a
  *      Visão Geral, onde Salvar abre a mesma janela;
- *   5. o Spaceflow: a opção da regra no nó Atualizar.
+ *   4. o Spaceflow: a opção da regra no nó Atualizar.
  */
 import type { Component } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -21,8 +22,7 @@ import { categoria, workspace } from './mocks'
 import { ID_DO_FLUXO } from './mocksSpaceflow'
 import { type Tela, useTarefasPorOpcao } from './estado'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
-import TelaCategoria from './_TelaCategoria.vue'
-import TelaRegras from './_TelaRegras.vue'
+import TelaTarefasRapidas from './_TelaTarefasRapidas.vue'
 import TelaQuadro from './_TelaQuadro.vue'
 import TelaDoItem from './_TelaDoItem.vue'
 import TelaSpaceflow from './_TelaSpaceflow.vue'
@@ -33,23 +33,21 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Tarefas concluídas por regra',
-  descricao: 'A categoria ganha Regras de Tarefas: grupos de condições de campo (e, ou) que o item só recebe com as Tarefas Rápidas liberadas. No quadro e na tela do item, gravar com tarefa aberta abre a janela com as tarefas que faltam; no Spaceflow, o nó Atualizar escolhe falhar ou ignorar a regra.',
+  descricao: 'As Tarefas Rápidas ganham regras de retenção: grupos de condições de campo (e, ou) que o item de uma categoria só recebe com as Tarefas Rápidas dele liberadas. No quadro e na tela do item, gravar com tarefa aberta abre a janela com as tarefas que faltam; no Spaceflow, o nó Atualizar escolhe falhar ou ignorar a regra.',
   status: 'em-revisao',
-  atualizado: '2026-12-05',
-  tela: 'Página da categoria, Regras de Tarefas (lista e gaveta), quadro kanban de itens, tela do item (aba Tarefas) e nó Atualizar do Spaceflow',
+  atualizado: '2026-12-07',
+  tela: 'Tarefas Rápidas com o painel Regras, quadro kanban de itens, tela do item (aba Tarefas) e nó Atualizar do Spaceflow',
 })
 
 const t = useTextos(textos)
 useHead({ title: () => t.value.andaime.titulo })
-const { tela, regraAberta, demanda, itemAberto, abrirItem, restaurar } = useTarefasPorOpcao()
+const { tela, regrasAbertas, regraAberta, demanda, itemAberto, abrirItem, restaurar } = useTarefasPorOpcao()
 
-const telas: Record<Exclude<Tela, 'spaceflow'>, Component> = { categoria: TelaCategoria, regras: TelaRegras, quadro: TelaQuadro, item: TelaDoItem }
+const telas: Record<Exclude<Tela, 'spaceflow'>, Component> = { tarefas: TelaTarefasRapidas, quadro: TelaQuadro, item: TelaDoItem }
 
 const trilha = computed(() => {
   const c = t.value.casca
-  const config = [workspace.name, c.configuracoes, c.dados, c.itens.estruturaCategorias, categoria.reference]
-  if (tela.value === 'categoria') return config.map(String)
-  if (tela.value === 'regras') return [...config, t.value.regras.titulo].map(String)
+  if (tela.value === 'tarefas') return [workspace.name, c.itens.tarefas, c.itens.rapidas].map(String)
   if (tela.value === 'item') return [workspace.name, c.itens.categorias, categoria.reference, demanda(itemAberto.value)?.reference ?? ''].map(String)
   if (tela.value === 'spaceflow') return [workspace.name, c.configuracoes, c.dados, c.itens.spaceflows, ID_DO_FLUXO].map(String)
   return [workspace.name, c.itens.categorias, categoria.reference].map(String)
@@ -62,18 +60,22 @@ function voltarAoComeco() {
   restaurar()
   spaceflow.value?.reiniciar?.()
 }
+function irPara_(destino: Tela, regras = false, regra: number | null = null) {
+  regrasAbertas.value = regras
+  regraAberta.value = regra
+  tela.value = destino
+}
 function irParaSpaceflow() {
-  regraAberta.value = null
-  tela.value = 'spaceflow'
+  irPara_('spaceflow')
   nextTick(() => setTimeout(() => spaceflow.value?.abrirAtualizar?.(), 250))
 }
 
 const irPara = computed<DropdownMenuItem[][]>(() => [[
-  { label: t.value.andaime.telas.categoria, icon: 'i-lucide-layout-grid', onSelect: () => { regraAberta.value = null; tela.value = 'categoria' } },
-  { label: t.value.andaime.telas.regras, icon: 'i-lucide-list-checks', onSelect: () => { regraAberta.value = null; tela.value = 'regras' } },
-  { label: t.value.andaime.telas.regra, icon: 'i-lucide-pencil', onSelect: () => { tela.value = 'regras'; regraAberta.value = 1 } },
-  { label: t.value.andaime.telas.quadro, icon: 'i-lucide-columns-3', onSelect: () => { regraAberta.value = null; tela.value = 'quadro' } },
-  { label: t.value.andaime.telas.item, icon: 'i-lucide-clipboard-check', onSelect: () => { regraAberta.value = null; abrirItem(4109, 'tarefas') } },
+  { label: t.value.andaime.telas.tarefas, icon: 'i-lucide-clipboard-check', onSelect: () => irPara_('tarefas') },
+  { label: t.value.andaime.telas.regras, icon: 'i-lucide-list-checks', onSelect: () => irPara_('tarefas', true) },
+  { label: t.value.andaime.telas.regra, icon: 'i-lucide-pencil', onSelect: () => irPara_('tarefas', true, 1) },
+  { label: t.value.andaime.telas.quadro, icon: 'i-lucide-columns-3', onSelect: () => irPara_('quadro') },
+  { label: t.value.andaime.telas.item, icon: 'i-lucide-file', onSelect: () => { irPara_('item'); abrirItem(4109, 'tarefas') } },
   { label: t.value.andaime.telas.spaceflow, icon: 'i-lucide-workflow', onSelect: irParaSpaceflow },
 ]])
 </script>

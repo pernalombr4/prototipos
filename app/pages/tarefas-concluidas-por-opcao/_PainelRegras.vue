@@ -1,30 +1,47 @@
 <script setup lang="ts">
 /**
- * PROPOSTA: Configurações › Dados › Categorias › Demandas › Regras de Tarefas.
+ * PROPOSTA (rodada 3): o painel "Regras das Tarefas Rápidas", aberto pelo botão Regras da barra das
+ * Tarefas Rápidas.
  *
- * A seção é nova, mas a forma é a das seções da categoria no develop (conferidas em 2026-12-05 nas
- * seções "Regra de Responsável" e "Condicionais" da categoria "leve"): cabeçalho com voltar, o
- * cartão com ícone, título e "Criar", busca e filtro, recarregar e ordenar por Nome, a tabela com Ações
- * na 1ª coluna, o estado vazio com "Adicionar", a paginação e a gaveta à direita com a aba Definição e
- * o Salvar verde de largura inteira.
+ * Por que aqui: a Tarefa Rápida é do workspace e só aponta para o item (`tasks.item` → `c-items`); a
+ * categoria não tem ligação com tarefa. A regra é das Tarefas Rápidas e diz o que elas fazem com o item
+ * ligado. A categoria entra como o escopo da regra, porque os campos das condições são os dela. A cobrança
+ * mora na validação única que o back faz antes de gravar qualquer item, em qualquer tela, no Spaceflow e
+ * na API.
+ *
+ * O mesmo painel é o que o protótipo Pontuação de tarefas propõe para as regras de pontuação; aqui, a aba
+ * Pontuação só aponta para lá. A forma da lista e da regra vem da rodada 2 (seções da categoria no develop,
+ * conferidas em 2026-12-05): Ações na 1ª coluna, a aba Definição e o Salvar verde de largura inteira.
  *
  * O que é da regra:
- *  - "Quando o item recebe": grupos de condições. Cada condição é 1 campo de opções e os valores
- *    aceitos ("é um de"); dentro do grupo, todas valem (e); entre grupos, basta 1 (ou);
+ *  - "Categoria do item": de que itens a regra trata;
+ *  - "Quando o item recebe": grupos de condições. Cada condição é 1 campo de opções da categoria e os
+ *    valores aceitos ("é um de"); dentro do grupo, todas valem (e); entre grupos, basta 1 (ou);
  *  - "Tarefas Rápidas que liberam o item": status (fora Pendente) e ações (Arquivada, Na lixeira);
  *  - o aviso de impacto: quantos itens já atendem à regra com Tarefa Rápida aberta.
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
-import { type Condicao, type GrupoDeCondicoes, LIBERACOES_POR_ACAO, LIBERACOES_POR_STATUS, type Liberacao, type RegraDeTarefas, EU } from './mocks'
+import { CATEGORIAS, type Condicao, type GrupoDeCondicoes, LIBERACOES_POR_ACAO, LIBERACOES_POR_STATUS, type Liberacao, type RegraDeTarefas, EU } from './mocks'
 import { useTarefasPorOpcao } from './estado'
 
 const props = defineProps<{ t: Textos }>()
 
-const { regras, regraAberta, campos, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados, tela } = useTarefasPorOpcao()
+const { regras, regrasAbertas, regraAberta, camposDaCategoria, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados } = useTarefasPorOpcao()
 const idioma = useIdioma()
 const toast = useToast()
+
+/* A aba Pontuação só avisa onde está; a aba ativa fica Retenção. O foco e o clique ativam a aba 2 vezes. */
+let avisando = false
+function trocarAba(v: string | number) {
+  if (v !== 'pontuacao' || avisando) return
+  avisando = true
+  setTimeout(() => { avisando = false }, 800)
+  toast.add({ title: props.t.regras.pontuacaoFora, icon: 'i-lucide-info', color: 'neutral' })
+}
+
+const nomeDaCategoria = (ref: string) => CATEGORIAS.find(c => c.reference === ref)?.name ?? ref
 
 /* ---------- lista ---------- */
 
@@ -32,35 +49,30 @@ interface Linha extends Record<string, unknown> {
   id: number
   nome: string
   ativa: boolean
-  criado: string
-  criadoPor: string
-  descricao: string
+  categoria: string
 }
 
 const linhas = computed<Linha[]>(() => [...regras.value]
   .sort((a, b) => a.nome.localeCompare(b.nome))
-  .map(r => ({ id: r.id, nome: r.nome, ativa: r.ativa, criado: r.criado, criadoPor: r.criadoPor, descricao: r.descricao || '-' })))
+  .map(r => ({ id: r.id, nome: r.nome, ativa: r.ativa, categoria: nomeDaCategoria(r.categoria) })))
 
 const colunas = computed<EnTableColumn[]>(() => {
   const c = props.t.regras.colunas
-  /* Ações na 1ª coluna, como no develop (o slot `#actions` do EnTable desenha a coluna no fim). */
   return [
     { key: 'acoes', label: c.acoes },
     { key: 'nome', label: c.nome },
     { key: 'ativa', label: c.ativa },
+    { key: 'categoria', label: c.categoria },
     { key: 'quando', label: c.quando },
     { key: 'liberam', label: c.liberam },
-    { key: 'criado', label: c.criado },
-    { key: 'criadoPor', label: c.criadoPor },
-    { key: 'descricao', label: c.descricao },
   ]
 })
 
 const regraDe = (id: number) => regras.value.find(r => r.id === id)!
 
 /* Na tabela, a forma curta: "Status: Em produção". */
-function resumoCurto(c: Condicao) {
-  return `${campo(c.campo)?.name ?? c.campo}: ${c.valores.map(v => rotuloDaOpcao(c.campo, v) ?? v).join(', ')}`
+function resumoCurto(r: RegraDeTarefas, c: Condicao) {
+  return `${campo(c.campo, r.categoria)?.name ?? c.campo}: ${c.valores.map(v => rotuloDaOpcao(c.campo, v, r.categoria) ?? v).join(', ')}`
 }
 
 function menuDaLinha(l: Linha): DropdownMenuItem[][] {
@@ -92,11 +104,7 @@ function excluir(l: Linha) {
   toast.add({ title: props.t.regras.excluida(l.nome), icon: 'i-lucide-trash', color: 'neutral' })
 }
 
-function fora() {
-  toast.add({ title: props.t.casca.foraDoPrototipo, icon: 'i-lucide-info', color: 'neutral' })
-}
-
-/* ---------- gaveta ---------- */
+/* ---------- a regra ---------- */
 
 let proximo = 1000
 const novaCondicao = (): Condicao => ({ id: proximo++, campo: 'status', valores: [] })
@@ -106,6 +114,7 @@ const VAZIA = (): RegraDeTarefas => ({
   nome: '',
   descricao: '',
   ativa: true,
+  categoria: 'demandas',
   grupos: [novoGrupo()],
   liberam: ['completed', 'archived', 'deleted'],
   criado: new Date().toLocaleDateString('pt-BR'),
@@ -118,14 +127,21 @@ watch(regraAberta, (v) => {
   rascunho.value = v === 'nova' ? VAZIA() : structuredClone(toRaw(regraDe(v)))
 }, { immediate: true })
 
-const aberta = computed({
-  get: () => regraAberta.value !== null,
-  set: (v) => { if (!v) regraAberta.value = null },
+const editando = computed(() => regraAberta.value !== null)
+const titulo = computed(() => {
+  if (!editando.value) return props.t.regras.titulo
+  return regraAberta.value === 'nova' ? props.t.gavetaRegra.nova : (rascunho.value.nome || props.t.gavetaRegra.titulo)
 })
 
-const itensCampo = computed(() => campos.value.filter(c => c.options).map(c => ({ label: c.name, value: c.refId })))
-const itensValor = (ref: string) => (campo(ref)?.options ?? []).map(o => ({ label: o.label, value: o.value }))
+const itensCategoria = CATEGORIAS.map(c => ({ label: c.name, value: c.reference }))
+const itensCampo = computed(() => camposDaCategoria(rascunho.value.categoria).filter(c => c.options).map(c => ({ label: c.name, value: c.refId })))
+const itensValor = (ref: string) => (campo(ref, rascunho.value.categoria)?.options ?? []).map(o => ({ label: o.label, value: o.value }))
 
+function trocarCategoria(cat: string) {
+  if (cat === rascunho.value.categoria) return
+  rascunho.value.categoria = cat
+  rascunho.value.grupos = [novoGrupo()]
+}
 function trocarCampo(c: Condicao, ref: string) {
   c.campo = ref
   c.valores = []
@@ -152,6 +168,7 @@ const liberamAcao = computed({
 const completa = computed(() => {
   const r = rascunho.value
   return !!r.nome.trim()
+    && !!r.categoria
     && r.grupos.every(g => g.condicoes.length && g.condicoes.every(c => c.campo && c.valores.length))
     && r.liberam.length > 0
 })
@@ -168,93 +185,115 @@ async function salvar() {
   regraAberta.value = null
   toast.add({ title: props.t.gavetaRegra.salva, icon: 'i-lucide-check', color: 'success' })
 }
+
+/* Fechar o painel volta à lista na próxima abertura. */
+watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
 </script>
 
 <template>
-  <div class="px-6 py-5">
-    <!-- Cabeçalho (como nas seções da categoria) -->
-    <div class="mb-5 flex items-center gap-3">
-      <UButton icon="i-lucide-arrow-left" color="primary" variant="ghost" :aria-label="t.casca.voltar" @click="tela = 'categoria'" />
-      <h1 class="text-2xl font-bold text-highlighted">{{ t.categoria.titulo }}</h1>
-    </div>
+  <USlideover
+    v-model:open="regrasAbertas"
+    side="right"
+    :ui="{ content: 'w-full sm:max-w-none sm:w-[max(50vw,46rem)]', body: 'p-0 sm:p-0' }"
+  >
+    <template #title>
+      <span class="flex items-center gap-1">
+        <UButton
+          v-if="editando"
+          icon="i-lucide-arrow-left"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          class="-ml-2"
+          :aria-label="t.regras.voltar"
+          @click="regraAberta = null"
+        />
+        <span class="truncate">{{ titulo }}</span>
+      </span>
+    </template>
 
-    <!-- Cartão da seção -->
-    <div class="mb-4 flex flex-col gap-3 rounded-xl border border-default bg-default p-3">
-      <div class="flex items-center gap-2">
-        <span class="flex size-8 items-center justify-center rounded-md bg-primary/80 text-white">
-          <UIcon name="i-lucide-list-checks" class="size-4" />
-        </span>
-        <span class="text-sm font-semibold text-highlighted">{{ t.regras.titulo }}</span>
-        <UButton :label="t.regras.criar" trailing-icon="i-lucide-plus" size="xs" color="success" variant="soft" @click="regraAberta = 'nova'" />
-        <span class="ml-auto flex gap-1">
-          <UButton icon="i-lucide-settings-2" color="neutral" variant="ghost" size="xs" :aria-label="t.casca.foraDoPrototipo" @click="fora" />
-        </span>
-      </div>
-      <div class="flex items-center gap-1 border-t border-default pt-2">
-        <UButton icon="i-lucide-search" color="neutral" variant="soft" size="xs" :aria-label="t.regras.buscar" @click="fora" />
-        <UButton icon="i-lucide-filter" color="neutral" variant="soft" size="xs" :aria-label="t.regras.filtrar" @click="fora" />
-        <span class="ml-auto flex gap-1">
-          <UButton icon="i-lucide-refresh-cw" color="neutral" variant="soft" size="xs" :aria-label="t.regras.recarregar" />
-          <UButton :label="t.regras.ordenarNome" trailing-icon="i-lucide-arrow-down" color="neutral" variant="soft" size="xs" />
-        </span>
-      </div>
-    </div>
-
-    <EnTable v-if="linhas.length" :columns="colunas" :rows="linhas" :locale="idioma">
-      <template #cell-acoes="{ row }">
-        <UDropdownMenu :items="menuDaLinha(row as Linha)" :content="{ align: 'start' }">
-          <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.regras.colunas.acoes" />
-        </UDropdownMenu>
-      </template>
-      <template #cell-nome="{ row }">
-        <button type="button" class="text-left text-sm font-medium text-highlighted hover:text-primary hover:underline" @click="regraAberta = (row as Linha).id">
-          {{ (row as Linha).nome }}
-        </button>
-      </template>
-      <template #cell-ativa="{ row }">
-        <UBadge :label="(row as Linha).ativa ? t.regras.sim : t.regras.nao" :color="(row as Linha).ativa ? 'success' : 'neutral'" variant="subtle" size="sm" />
-      </template>
-      <template #cell-quando="{ row }">
-        <div class="flex flex-col gap-0.5 py-1 text-xs whitespace-normal text-default">
-          <template v-for="(g, gi) in regraDe((row as Linha).id).grupos" :key="g.id">
-            <span v-if="gi > 0" class="font-semibold uppercase tracking-wider text-muted">{{ t.regras.ou }}</span>
-            <span v-for="(c, ci) in g.condicoes" :key="c.id">
-              <span v-if="ci > 0" class="text-muted">{{ `${t.regras.e} ` }}</span>{{ resumoCurto(c) }}
-            </span>
-          </template>
-        </div>
-      </template>
-      <template #cell-liberam="{ row }">
-        <span class="flex flex-wrap gap-1">
-          <UBadge
-            v-for="v in regraDe((row as Linha).id).liberam"
-            :key="v"
-            :label="t.gavetaRegra.liberacao[v]"
-            :color="v === 'completed' ? 'success' : 'neutral'"
-            variant="subtle"
+    <template #body>
+      <Transition
+        mode="out-in"
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 translate-x-2"
+        leave-active-class="transition duration-100 ease-in"
+        leave-to-class="opacity-0"
+      >
+        <!-- Lista -->
+        <div v-if="!editando" key="lista" class="flex flex-col">
+          <UTabs
+            model-value="retencao"
+            :items="[
+              { label: t.regras.abas.retencao, value: 'retencao', icon: 'i-lucide-lock' },
+              { label: t.regras.abas.pontuacao, value: 'pontuacao', icon: 'i-lucide-gauge' },
+            ]"
+            :content="false"
+            variant="link"
             size="sm"
+            class="sticky top-0 z-10 border-b border-default bg-default px-4"
+            @update:model-value="trocarAba"
           />
-        </span>
-      </template>
-    </EnTable>
 
-    <!-- Estado vazio (como no develop) -->
-    <div v-else class="flex flex-col items-center gap-3 rounded-xl border border-default py-12">
-      <UIcon name="i-lucide-inbox" class="size-8 text-primary" />
-      <p class="text-sm text-highlighted">{{ t.regras.vazio }}</p>
-      <UButton :label="t.regras.adicionar" trailing-icon="i-lucide-plus" size="xs" color="primary" variant="soft" @click="regraAberta = 'nova'" />
-    </div>
-    <p class="mt-3 text-center text-xs text-muted">{{ t.regras.mostrando(linhas.length) }}</p>
+          <div class="flex flex-col gap-4 p-4">
+            <div class="flex items-start gap-3">
+              <p class="flex-1 text-sm text-muted">{{ t.regras.retencaoDescricao }}</p>
+              <UButton :label="t.regras.criar" icon="i-lucide-plus" size="sm" color="primary" @click="regraAberta = 'nova'" />
+            </div>
 
-    <!-- A gaveta "Regra de Tarefas" -->
-    <USlideover
-      v-model:open="aberta"
-      :title="t.gavetaRegra.titulo"
-      side="right"
-      :ui="{ content: 'w-full sm:max-w-none sm:w-[max(50vw,46rem)]', body: 'p-0 sm:p-0' }"
-    >
-      <template #body>
-        <div class="flex flex-col">
+            <EnTable v-if="linhas.length" :columns="colunas" :rows="linhas" :locale="idioma">
+              <template #cell-acoes="{ row }">
+                <UDropdownMenu :items="menuDaLinha(row as Linha)" :content="{ align: 'start' }">
+                  <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.regras.colunas.acoes" />
+                </UDropdownMenu>
+              </template>
+              <template #cell-nome="{ row }">
+                <button type="button" class="text-left text-sm font-medium whitespace-normal text-highlighted hover:text-primary hover:underline" @click="regraAberta = (row as Linha).id">
+                  {{ (row as Linha).nome }}
+                </button>
+              </template>
+              <template #cell-ativa="{ row }">
+                <UBadge :label="(row as Linha).ativa ? t.regras.sim : t.regras.nao" :color="(row as Linha).ativa ? 'success' : 'neutral'" variant="subtle" size="sm" />
+              </template>
+              <template #cell-categoria="{ row }">
+                <UBadge :label="(row as Linha).categoria" icon="i-lucide-layout-grid" color="neutral" variant="outline" size="sm" />
+              </template>
+              <template #cell-quando="{ row }">
+                <div class="flex flex-col gap-0.5 py-1 text-xs whitespace-normal text-default">
+                  <template v-for="(g, gi) in regraDe((row as Linha).id).grupos" :key="g.id">
+                    <span v-if="gi > 0" class="font-semibold uppercase tracking-wider text-muted">{{ t.regras.ou }}</span>
+                    <span v-for="(c, ci) in g.condicoes" :key="c.id">
+                      <span v-if="ci > 0" class="text-muted">{{ `${t.regras.e} ` }}</span>{{ resumoCurto(regraDe((row as Linha).id), c) }}
+                    </span>
+                  </template>
+                </div>
+              </template>
+              <template #cell-liberam="{ row }">
+                <span class="flex flex-wrap gap-1">
+                  <UBadge
+                    v-for="v in regraDe((row as Linha).id).liberam"
+                    :key="v"
+                    :label="t.gavetaRegra.liberacao[v]"
+                    :color="v === 'completed' ? 'success' : 'neutral'"
+                    variant="subtle"
+                    size="sm"
+                  />
+                </span>
+              </template>
+            </EnTable>
+
+            <UEmpty
+              v-else
+              icon="i-lucide-inbox"
+              :title="t.regras.vazio"
+              :actions="[{ label: t.regras.criar, icon: 'i-lucide-plus', color: 'primary', variant: 'soft', onClick: () => { regraAberta = 'nova' } }]"
+            />
+            <p class="text-center text-xs text-muted">{{ t.regras.mostrando(linhas.length) }}</p>
+          </div>
+        </div>
+
+        <!-- A regra -->
+        <div v-else :key="`regra-${regraAberta}`" class="flex flex-col">
           <UTabs
             :items="[{ label: t.gavetaRegra.aba, value: 'definicao' }]"
             model-value="definicao"
@@ -283,6 +322,16 @@ async function salvar() {
 
             <UFormField :label="t.gavetaRegra.ativa" :help="t.gavetaRegra.ativaAjuda" size="sm">
               <USwitch v-model="rascunho.ativa" />
+            </UFormField>
+
+            <UFormField :label="t.gavetaRegra.categoria" :help="t.gavetaRegra.categoriaAjuda" required size="sm">
+              <USelect
+                :model-value="rascunho.categoria"
+                :items="itensCategoria"
+                icon="i-lucide-layout-grid"
+                class="w-full sm:w-72"
+                @update:model-value="(v) => trocarCategoria(String(v))"
+              />
             </UFormField>
 
             <USeparator />
@@ -336,18 +385,16 @@ async function salvar() {
                           @update:model-value="(v) => trocarCampo(c, String(v))"
                         />
                         <span class="pt-1.5 text-xs text-muted">{{ t.gavetaRegra.operador }}</span>
-                        <div class="flex flex-col gap-1">
-                          <USelectMenu
-                            v-model="c.valores"
-                            :items="itensValor(c.campo)"
-                            value-key="value"
-                            multiple
-                            :placeholder="t.gavetaRegra.porFavorSelecione"
-                            :aria-label="t.gavetaRegra.valores"
-                            size="sm"
-                            class="w-full"
-                          />
-                        </div>
+                        <USelectMenu
+                          v-model="c.valores"
+                          :items="itensValor(c.campo)"
+                          value-key="value"
+                          multiple
+                          :placeholder="t.gavetaRegra.porFavorSelecione"
+                          :aria-label="t.gavetaRegra.valores"
+                          size="sm"
+                          class="w-full"
+                        />
                         <UButton
                           icon="i-lucide-x"
                           color="neutral"
@@ -421,7 +468,7 @@ async function salvar() {
             </UTooltip>
           </div>
         </div>
-      </template>
-    </USlideover>
-  </div>
+      </Transition>
+    </template>
+  </USlideover>
 </template>
