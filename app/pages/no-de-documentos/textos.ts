@@ -85,8 +85,8 @@ const pt = {
       single: { label: 'Chancela única', ajuda: 'A mesma imagem em todas as páginas.' },
       user: {
         label: 'Chancela do usuário',
-        ajudaAutomatico: 'A chancela cadastrada em Gestão de Membros para quem disparou o fluxo.',
-        ajudaRevisao: 'A chancela cadastrada em Gestão de Membros para quem aprovar o documento na revisão.',
+        ajudaAutomatico: 'A chancela de quem disparou o fluxo, cadastrada em Configurações › Chancelas.',
+        ajudaRevisao: 'A chancela de quem aprovar o documento na revisão, cadastrada em Configurações › Chancelas.',
       },
     },
     posicao: 'Posição da chancela',
@@ -245,7 +245,7 @@ const pt = {
     chancela: {
       soPdf: 'A chancela só se aplica em PDF. Escolha PDF no formato para inserir a chancela.',
       avisoAutomatico: 'Fluxo disparado por webhook ou agendamento não tem quem disparou. Nesse caso, a execução para com erro e diz o motivo.',
-      avisoSemChancela: (nome: string) => `${nome} não tem chancela cadastrada. A tarefa avisa e só deixa aprovar depois do cadastro em Gestão de Membros.`,
+      avisoSemChancela: (nome: string) => `${nome} não tem chancela cadastrada. A tarefa avisa e só deixa aprovar depois do cadastro em Configurações › Chancelas.`,
       avisoVariavel: 'Com quem revisa vindo de uma variável, a chancela é conferida na execução. Se a pessoa não tiver chancela cadastrada, a tarefa avisa e só deixa aprovar depois do cadastro.',
     },
     revisao: {
@@ -360,7 +360,7 @@ const pt = {
     chancelaUnica: (canto: string): string => `A chancela única entra no canto ${canto}.`,
     aplicada: 'Chancela aplicada em todas as páginas.',
     semChancelaTitulo: 'Você não tem chancela cadastrada.',
-    semChancelaDescricao: 'Peça a quem administra o workspace para cadastrar a sua chancela em Gestão de Membros. Até lá, a opção Aprovado fica desligada.',
+    semChancelaDescricao: 'Peça a quem administra o workspace para cadastrar a sua chancela em Configurações › Chancelas. Até lá, a opção Aprovado fica desligada.',
     aChancelaEntraAqui: 'A chancela entra aqui',
     aprovacao: 'Aprovação',
     aprovacaoAjuda: 'Avalie o documento e selecione a opção desejada.',
@@ -468,8 +468,8 @@ const en: Textos = {
       single: { label: 'Single seal', ajuda: 'The same image on every page.' },
       user: {
         label: 'User seal',
-        ajudaAutomatico: 'The seal registered in Member management for whoever triggered the flow.',
-        ajudaRevisao: 'The seal registered in Member management for whoever approves the document in the review.',
+        ajudaAutomatico: 'The seal of whoever triggered the flow, registered in Settings › Seals.',
+        ajudaRevisao: 'The seal of whoever approves the document in the review, registered in Settings › Seals.',
       },
     },
     posicao: 'Seal position',
@@ -628,7 +628,7 @@ const en: Textos = {
     chancela: {
       soPdf: 'The seal only applies to PDF. Choose PDF as the format to insert the seal.',
       avisoAutomatico: 'A flow triggered by webhook or schedule has no one who triggered it. In that case, the execution stops with an error and states the reason.',
-      avisoSemChancela: (nome: string) => `${nome} has no registered seal. The task warns and only allows approving after the seal is registered in Member management.`,
+      avisoSemChancela: (nome: string) => `${nome} has no registered seal. The task warns and only allows approving after the seal is registered in Settings › Seals.`,
       avisoVariavel: 'With the reviewer coming from a variable, the seal is checked at execution. If the person has no registered seal, the task warns and only allows approving after the seal is registered.',
     },
     revisao: {
@@ -743,7 +743,7 @@ const en: Textos = {
     chancelaUnica: (canto: string): string => `The company seal goes in the ${canto} corner.`,
     aplicada: 'Seal applied to every page.',
     semChancelaTitulo: 'You do not have a seal on file.',
-    semChancelaDescricao: 'Ask a workspace administrator to add your seal in Member management. Until then, the Approved option is turned off.',
+    semChancelaDescricao: 'Ask a workspace administrator to add your seal in Settings › Seals. Until then, the Approved option is turned off.',
     aChancelaEntraAqui: 'The seal goes here',
     aprovacao: 'Approval',
     aprovacaoAjuda: 'Evaluate the document and select the desired option.',
@@ -849,8 +849,8 @@ const es: Textos = {
       single: { label: 'Sello único', ajuda: 'La misma imagen en todas las páginas.' },
       user: {
         label: 'Sello del usuario',
-        ajudaAutomatico: 'El sello registrado en Gestión de Miembros para quien disparó el flujo.',
-        ajudaRevisao: 'El sello registrado en Gestión de Miembros para quien apruebe el documento en la revisión.',
+        ajudaAutomatico: 'El sello de quien disparó el flujo, registrado en Configuraciones › Sellos.',
+        ajudaRevisao: 'El sello de quien apruebe el documento en la revisión, registrado en Configuraciones › Sellos.',
       },
     },
     posicao: 'Posición del sello',
@@ -1009,7 +1009,7 @@ const es: Textos = {
     chancela: {
       soPdf: 'El sello solo se aplica en PDF. Elija PDF en el formato para insertar el sello.',
       avisoAutomatico: 'Un flujo disparado por webhook o programación no tiene quien lo disparó. En ese caso, la ejecución se detiene con error e indica el motivo.',
-      avisoSemChancela: (nome: string) => `${nome} no tiene sello registrado. La tarea avisa y solo permite aprobar después del registro en Gestión de Miembros.`,
+      avisoSemChancela: (nome: string) => `${nome} no tiene sello registrado. La tarea avisa y solo permite aprobar después del registro en Configuraciones › Sellos.`,
       avisoVariavel: 'Con quien revisa viniendo de una variable, el sello se verifica en la ejecución. Si la persona no tiene sello registrado, la tarea avisa y solo permite aprobar después del registro.',
     },
     revisao: {
@@ -1124,7 +1124,7 @@ const es: Textos = {
     chancelaUnica: (canto: string): string => `El sello único entra en la esquina ${canto}.`,
     aplicada: 'Sello aplicado en todas las páginas.',
     semChancelaTitulo: 'Usted no tiene un sello registrado.',
-    semChancelaDescricao: 'Pida a quien administra el workspace que registre su sello en Gestión de Miembros. Mientras tanto, la opción Aprobado queda desactivada.',
+    semChancelaDescricao: 'Pida a quien administra el workspace que registre su sello en Configuraciones › Sellos. Mientras tanto, la opción Aprobado queda desactivada.',
     aChancelaEntraAqui: 'El sello entra aquí',
     aprovacao: 'Aprobación',
     aprovacaoAjuda: 'Evalúe el documento y seleccione la opción deseada.',

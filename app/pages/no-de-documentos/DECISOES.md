@@ -621,3 +621,45 @@ do nó e da tarefa (rodadas 1 a 8).
     escolhe o modelo e a chancela) no épico 3, 28358 (8. Modelo por variável) no épico 1.
 - **Conferido na tela** em 2026-12-07: a aba Tarefas do épico 2 mostra as 4 partes, e a tarefa 4 mostra as regras, as
   caixas e os prints carregados.
+
+## Rodada 10 · 2026-12-07 · o cadastro reúne as chancelas do workspace e as dos membros
+
+> "Sim, levar a A"
+
+Origem: a pergunta da redatora sobre o lugar do cadastro (item próprio, aba de Gestão de Membros ou só com a chancela
+por membro ligada) e a leitura do código. A opção A ficou: item próprio em Configurações, com as chancelas dos membros
+na mesma lista.
+
+### O que o código do develop diz (lido em 2026-12-07)
+
+- A chancela do membro é um campo do próprio membro, com a nota do back de trocá-la por uma tabela própria, sem vínculo
+  direto com o membro.
+- A opção "chancela por membro" (`enable_stamp_custom`) fica nas configurações do workspace e só mostra o botão
+  Chancela no modal do membro. A chancela única do nó não depende dela.
+- As abas de Gestão de Membros são Membros, Perfis e Grupos: todas de acesso, cada uma com a própria permissão.
+
+### O que mudou
+
+1. **O cadastro lista todas as chancelas:** as do workspace e as dos membros, com a coluna "Pertence a" (Workspace ou o
+   membro) e o filtro Todas, Do workspace e Dos membros, com a contagem.
+2. **"Usada em" da chancela de membro** mostra "Chancela do usuário": ela entra nos fluxos que usam esse tipo, e não
+   num fluxo escolhido.
+3. **Nova chancela pede "Pertence a"**: Workspace ou um membro. Ao escolher o membro, o nome dele preenche o Nome.
+   - Cada membro tem 1 chancela: o 2º cadastro mostra "<nome> já tem uma chancela. Edite a chancela existente.";
+   - na edição, "Pertence a" fica travado.
+4. **Trocar a imagem da chancela de um membro** avisa que vale para as próximas tarefas que ele aprovar.
+5. **Excluir a chancela de um membro** é livre e avisa que, nas tarefas com a Chancela do usuário, ele só aprova depois
+   de cadastrar outra.
+6. **A opção "chancela por membro" desligada** esconde as chancelas dos membros, a coluna, o filtro e o campo "Pertence
+   a". O item Chancelas do menu aparece sempre. O andaime tem a chave para ver os 2 estados.
+7. **O nó continua oferecendo só as chancelas do workspace** (fixa, por variável e escolhida por quem revisa).
+8. **Os textos que mandavam cadastrar a chancela em Gestão de Membros** passam a dizer Configurações › Chancelas.
+
+![O cadastro com as chancelas do workspace e as dos membros](evidencias/proposta-49-cadastro-com-membros.jpg)
+
+### O que não muda
+
+- O botão Chancela do modal do membro continua, e o modal não muda na tela: o que muda é onde a imagem fica gravada, no
+  mesmo cadastro. Por isso o protótipo não copia a tela de Gestão de Membros.
+- Em aberto para o dev: em que plugin a tabela de chancelas mora (o de membros ou o de assinatura).
+- Os requisitos e os cards ficam como estão até a validação desta rodada.

@@ -25,7 +25,7 @@ import ModalDoDocumento from './_ModalDoDocumento.vue'
 import TarefaDeRevisao from './_TarefaDeRevisao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
 import type { ConfiguracaoDoDocumento } from './mocks'
-import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoEscolhaNaRevisao, configuracaoNova, configuracaoPorVariavel, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
+import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoEscolhaNaRevisao, configuracaoNova, configuracaoPorVariavel, configuracaoSemChancela, chancelaPorMembro, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
 import { errosDe, resumoDe } from './documento'
 import { textos } from './textos'
 
@@ -244,6 +244,10 @@ function reiniciar() {
             @click="quemRevisa = r.v"
           />
           <UButton label="Reabrir a tarefa" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="outline" @click="tarefa?.reiniciar()" />
+        </template>
+        <template v-else-if="tela === 'chancelas'">
+          <!-- Espelha enable_stamp_custom (Configurações gerais): ligada, o cadastro mostra as chancelas dos membros. -->
+          <USwitch v-model="chancelaPorMembro" size="xs" label="Chancela por membro ligada no workspace" />
         </template>
         <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
         <ControlesDePrototipo class="ml-auto" />

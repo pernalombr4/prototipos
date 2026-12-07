@@ -15,7 +15,7 @@
  * hoje (develop, lido em 2026-12-07) o workspace não guarda chancela nenhuma: a "chancela única" é um upload dentro de
  * cada tarefa ou nó, e o membro tem 1 só (`custom_seal`).
  */
-import { ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import type { Member, UploadFile } from '@be-enlighten/enspace-sdk-schemas'
 
 export const workspace = { nome: 'Jurídico Aurora', slug: 'juridico-aurora' }
@@ -126,15 +126,36 @@ export interface ChancelaDoWorkspace {
   /** Quantos fluxos usam a chancela. */
   fluxos: number
   atualizadaEm: string
+  /**
+   * Rodada 10: a quem a chancela pertence. `null` = do workspace (os nós escolhem); o id do membro = a chancela daquele
+   * membro, a que entra quando o nó usa a Chancela do usuário. Segue a nota do back (`members.ts:27`): a chancela sai do
+   * membro para uma tabela própria, e o membro aponta para 1 linha dela.
+   */
+  membro: number | null
 }
 
-/** Em memória: o cadastro e o nó leem a mesma lista; recarregar volta ao começo. */
-export const chancelasDoWorkspace = ref<ChancelaDoWorkspace[]>([
-  { id: 1, nome: 'Jurídico Aurora', descricao: 'Chancela da matriz.', arquivo: 'chancela-juridico-aurora.png', url: null, fluxos: 3, atualizadaEm: '2026-11-18' },
-  { id: 2, nome: 'Filial Buenos Aires', descricao: 'Advogada responsável: Lucía Ferreyra.', arquivo: 'chancela-filial-buenos-aires.png', url: null, fluxos: 1, atualizadaEm: '2026-11-25' },
-  { id: 3, nome: 'Filial Bogotá', descricao: 'Advogado responsável: Andrés Galeano.', arquivo: 'chancela-filial-bogota.png', url: null, fluxos: 1, atualizadaEm: '2026-11-25' },
-  { id: 4, nome: 'Diretoria financeira', descricao: 'Para relatórios e demonstrativos.', arquivo: 'chancela-diretoria-financeira.png', url: null, fluxos: 0, atualizadaEm: '2026-10-02' },
+/**
+ * Em memória: todas as chancelas do workspace, as do workspace e as dos membros (rodada 10). O cadastro edita esta
+ * lista; o nó lê só as do workspace. Recarregar volta ao começo.
+ */
+export const chancelas = ref<ChancelaDoWorkspace[]>([
+  { id: 1, nome: 'Jurídico Aurora', descricao: 'Chancela da matriz.', arquivo: 'chancela-juridico-aurora.png', url: null, fluxos: 3, atualizadaEm: '2026-11-18', membro: null },
+  { id: 2, nome: 'Filial Buenos Aires', descricao: 'Advogada responsável: Lucía Ferreyra.', arquivo: 'chancela-filial-buenos-aires.png', url: null, fluxos: 1, atualizadaEm: '2026-11-25', membro: null },
+  { id: 3, nome: 'Filial Bogotá', descricao: 'Advogado responsável: Andrés Galeano.', arquivo: 'chancela-filial-bogota.png', url: null, fluxos: 1, atualizadaEm: '2026-11-25', membro: null },
+  { id: 4, nome: 'Diretoria financeira', descricao: 'Para relatórios e demonstrativos.', arquivo: 'chancela-diretoria-financeira.png', url: null, fluxos: 0, atualizadaEm: '2026-10-02', membro: null },
+  { id: 901, nome: 'Rafaela Montes', descricao: 'Gerente jurídica.', arquivo: 'chancela-rafaela-montes.png', url: null, fluxos: 0, atualizadaEm: '2026-08-12', membro: 7 },
+  { id: 905, nome: 'Camila Duarte', descricao: '', arquivo: 'chancela-camila-duarte.png', url: null, fluxos: 0, atualizadaEm: '2026-09-30', membro: 12 },
 ])
+
+/** As chancelas do workspace: as que o nó oferece em Chancela do workspace, por variável e escolhida por quem revisa. */
+export const chancelasDoWorkspace = computed(() => chancelas.value.filter(c => c.membro === null))
+
+/**
+ * Rodada 10: espelha `enable_stamp_custom` das configurações do workspace (Configurações gerais), que hoje mostra o
+ * botão Chancela no modal do membro. Ligada, o cadastro mostra também as chancelas dos membros. O item Chancelas do
+ * menu aparece sempre, porque a chancela do workspace não depende dela.
+ */
+export const chancelaPorMembro = ref(true)
 
 export function chancelaPorId(id: number | null | undefined) {
   return chancelasDoWorkspace.value.find(c => c.id === id) ?? null
@@ -190,11 +211,12 @@ export const itens: ItemDeContrato[] = [
 /** O membro, com a chancela da Gestão de Membros. `custom_seal` nulo = sem chancela cadastrada. */
 export type Pessoa = Pick<Member, 'id' | 'custom_seal'> & { nome: string, iniciais: string }
 
-export const pessoas: Pessoa[] = [
+/** Reativo desde a rodada 10: cadastrar ou excluir a chancela de um membro no cadastro muda o `custom_seal` dele. */
+export const pessoas = reactive<Pessoa[]>([
   { id: 7, nome: 'Rafaela Montes', iniciais: 'RM', custom_seal: 901 },
   { id: 9, nome: 'Otávio Prado', iniciais: 'OP', custom_seal: null },
   { id: 12, nome: 'Camila Duarte', iniciais: 'CD', custom_seal: 905 },
-]
+])
 
 /** O arquivo que o nó entrega ao próximo: um upload, como no nó de Assinatura. */
 export type ArquivoGerado = Pick<UploadFile, 'id' | 'name' | 'url' | 'mime' | 'size'>
