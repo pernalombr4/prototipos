@@ -1,5 +1,48 @@
 # Decisões: IA no Spaceflow
 
+## Rodada 3 · 2026-12-07 · o chat do Beni com as peças do SDK
+
+- **Pedido (literal):** "voce fez o chat do beni dentro do spaceflow, mas nao usou o chat do beni construido na sdk. tem
+  que manter o padrao. nao vamos recriar só pq ta ali dentro. a interaçao com o chat pode ser diferente, mas o modo por
+  exemplo... é dfinido na base, nao no topo. veja isso com /investigar-codigo , como é o beni hoje. veja na sdk e no
+  enspace. o botao no nó também ta ruim. pode ser só "perguntar ao beni" ou simplesmente "beni" e o botao ali no topo com
+  alguma animação simples pra chamar atençao, nem que seja animaçao só com hover."
+- **Como é o Beni hoje, no código** (lido em `en-sdk@develop f6a3006` e `en-space@develop 7c94044f9`):
+  - o front não desenha chat próprio: o flutuante é o `EnAiChatsSharedFloat` do SDK, embrulhado em
+    `src/components/ai/AiChatFloat.vue:29`;
+  - o campo de mensagem é o `EnAiChatsFormsPrompt`: anexo à esquerda e o slot `footer-right` para os controles
+    (`packages/ui/src/components/ai/chats/AiChatsFormsPrompt.vue:5` e `:99`);
+  - o modo fica nesse slot, na base: `EnAiChatsControlsModePill`, que alterna Padrão e Planejamento
+    (`AiChatsFormsCreate.vue:321`, `AiChatsViewOneSession.vue:711`, `packages/ui/README.md:169`);
+  - o topo é o `EnAiChatsSharedDockHeader` (histórico, nova conversa, tela cheia, fechar) e o `EnAiChatsSharedHeader`
+    (avatar do Beni, seletor de agente e o slot `header-right`);
+  - o schema já tem lugar para o contexto do fluxo: `Chat.metadata.workflow_context`
+    (`packages/schemas/src/en-ai.ts:101`). O front ainda não manda esse campo.
+- **O que mudou:**
+  - o painel do Beni no editor usa 4 peças do SDK, as mesmas do chat flutuante: `EnAiChatsSharedDockHeader`,
+    `EnAiChatsSharedHeader`, `EnAiChatsFormsPrompt` e `EnAiChatsControlsModePill`. Os rótulos, os ícones e as traduções
+    vêm delas;
+  - o modo saiu do topo e foi para a base do campo, como no SDK. Os nomes passam a ser os do SDK: Padrão e
+    Planejamento (antes "Montar direto" e "Planejar primeiro");
+  - o seletor de agente mostra "Construtor de fluxos", aberto por padrão no editor, e "Beni", o geral;
+  - "O que o Beni lê" virou um botão de ícone no `header-right`, com a lista num balão;
+  - o nó anexado ("Nó: Avisar o solicitante") entra como selo dentro do campo, no slot `files-preview`;
+  - o que é diferente do chat flutuante é só a interação do Spaceflow: o painel fica encaixado à direita do canvas, o
+    plano, a montagem ao vivo, o resumo e o teste com 1 item continuam nas mensagens;
+  - o botão do modal do nó virou "Perguntar ao Beni", em tom suave;
+  - "Pedir ao Beni", no topo, ganhou uma animação só no hover: o ícone gira e cresce, e um brilho atravessa o botão.
+    Com `prefers-reduced-motion`, nada se move;
+  - o Beni flutuante ficou como o do SDK: o avatar sozinho, com sombra e um leve aumento no hover.
+- **Por que o painel não usa a peça inteira do SDK (`EnAiChatsViewOneSession`):** ela busca a conversa no back
+  (`@ai-sdk/vue`, `@pinia/colada`) e o protótipo não tem back-end. As 4 peças usadas são visuais, sem busca de dado.
+- **Ponto para o dev:** o painel do editor deve ser o mesmo chat do Beni, com o agente Construtor de fluxos e o
+  `workflow_context` preenchido com o fluxo aberto. Nenhum componente de chat novo.
+- **Maquete:** as 4 peças entram por caminho de arquivo, não pelo registro automático do SDK. O registro automático
+  carrega também o `EnAiChatsViewOneSession`, que pede pacotes que o protótipo não instala (`ai`, `@ai-sdk/vue`,
+  `@pinia/colada`).
+- **CSS próprio:** nenhum. A animação do botão é Tailwind (`group-hover`, `motion-safe`, `translate-x`).
+- **Ver:** `evidencias/proto-02` a `proto-08` (refeitos nesta rodada).
+
 ## Rodada 2 · 2026-12-07 · o modal Novo Workflow numa tela só
 
 - **Pedido (literal):** "esse modal de criaçao ta feio. nao sei explicar. olhe como os concorrentes fazem. nao acho que
@@ -47,13 +90,13 @@
 | Muda (proposta) | Não muda (cópia do develop) |
 |---|---|
 | O campo "O que este fluxo deve fazer?" no modal Novo Workflow, com as sugestões do workspace (rodada 2: sem abas) | O menu lateral, a barra do topo e a trilha |
-| O chat do Beni encaixado à direita do canvas, com o fluxo à vista | A lista de Spaceflows (colunas, busca, rodapé) |
+| O chat do Beni encaixado à direita do canvas, com o fluxo à vista (rodada 3: montado com as peças de chat do SDK, modo na base) | A lista de Spaceflows (colunas, busca, rodapé) |
 | Plano, montagem ao vivo, resumo e desfazer no chat | O painel do fluxo, as abas e o paginador do editor |
 | Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | Os campos Nome e Ícone do modal Novo Workflow |
 | Pendência no nó, Validar e Testar com 1 item | O canvas: nós, saídas, zoom, minimapa e o botão de adicionar nó |
 | O fluxo nasce Desligado, também o criado em branco | A aba Execuções e o detalhe da execução |
-| "Perguntar ao Beni sobre este nó" e "Escrever com o Beni" no modal do nó | O botão flutuante do Beni por cima do minimapa |
-| "Explicar com o Beni" no menu ⋮ do fluxo e "Pedir ao Beni" na barra das abas | |
+| "Perguntar ao Beni" e "Escrever com o Beni" no modal do nó | O botão flutuante do Beni por cima do minimapa |
+| "Explicar com o Beni" no menu ⋮ do fluxo e "Pedir ao Beni" na barra das abas, com animação no hover (rodada 3) | |
 | "Corrigir com o Beni" no nó que falhou na execução | |
 | O ponto de "Alterações não salvas" no Salvar | |
 
@@ -96,8 +139,8 @@ flowchart LR
   nenhuma IA nova por tela.
 - **"Descrever ao Beni" como aba do Novo Workflow, aberta por padrão** (trocado na rodada 2 por uma tela só). A demanda pede o chat "na hora que o cara vai
   criar o fluxo". A aba Em branco continua com os campos de hoje, para quem já sabe montar.
-- **Plano antes de montar, no modo "Planejar primeiro".** O chat do Beni já tem o modo Planejamento (print dev-05). A
-  pessoa leiga entende o plano em frases antes de ver nós; "Montar direto" fica para quem já confia.
+- **Plano antes de montar, no modo Planejamento** (rodada 3: nome do SDK; antes "Planejar primeiro"). O chat do Beni já tem o modo Planejamento (print dev-05). A
+  pessoa leiga entende o plano em frases antes de ver nós; o modo Padrão monta direto, para quem já confia.
 - **Montagem ao vivo, nó a nó, com Parar.** A pessoa vê onde cada nó entra. Parar deixa o canvas com o que já foi
   montado e oferece Continuar ou Voltar à versão anterior.
 - **Desfazer pelo pedido inteiro.** "Voltar à versão anterior" troca o grafo de uma vez, como o desfazer do editor já
@@ -153,8 +196,8 @@ Nenhum. Só Tailwind e Nuxt UI; conferido com a busca por `<style`, `:deep(` e `
 ### Crítica e acessibilidade
 
 - **Usabilidade:**
-  - o cabeçalho do chat (o que o Beni lê e o Modo) ocupa cerca de 70 px fixos; em tela baixa, sobra pouco para a
-    conversa. Alternativa para a rodada 2: Modo dentro do campo de mensagem;
+  - o cabeçalho do chat (o que o Beni lê e o Modo) ocupava cerca de 70 px fixos. Resolvido na rodada 3: o Modo foi para
+    a base do campo e o que o Beni lê virou botão de ícone;
   - no zoom que cabe o fluxo inteiro (60 %), o texto do nó fica pequeno. É o comportamento do canvas do develop; o zoom
     manual resolve.
 - **Hierarquia:** a ação principal de cada passo é a única preenchida (Continuar com o Beni, Aprovar e montar, Aplicar

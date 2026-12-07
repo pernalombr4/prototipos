@@ -7,7 +7,7 @@
  * PROPOSTA, e só isto:
  *  - o selo Desligado no fluxo novo, e "Criado com o Beni" quando foi o Beni que montou;
  *  - "Explicar com o Beni" no menu ⋮ do painel do fluxo;
- *  - "Pedir ao Beni" na barra das abas;
+ *  - "Pedir ao Beni" na barra das abas, com brilho e faísca no hover;
  *  - o ponto de "Alterações não salvas" no Salvar;
  *  - o chat do Beni encaixado à direita, com o canvas à vista (slot `beni`).
  */
@@ -145,16 +145,19 @@ const trilho = computed(() => [
         <UButton icon="i-lucide-message-circle" :label="t.editor.abas.comentarios" color="neutral" variant="ghost" size="xs" class="hidden lg:inline-flex" />
         <UButton icon="i-lucide-scroll-text" :label="t.editor.abas.logs" color="neutral" variant="ghost" size="xs" class="hidden lg:inline-flex" />
 
+        <!-- PROPOSTA: no hover, um brilho atravessa o botão e a faísca gira (parado com movimento reduzido) -->
         <UButton
-          :label="t.editor.pedirAoBeni"
-          icon="i-lucide-sparkles"
           color="primary"
           :variant="beniAberto ? 'soft' : 'outline'"
           size="xs"
-          class="ml-auto transition-transform hover:-translate-y-0.5"
+          class="group relative ml-auto overflow-hidden"
           :aria-pressed="beniAberto"
           @click="emit('abrirBeni')"
-        />
+        >
+          <UIcon name="i-lucide-sparkles" class="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-[20deg] motion-safe:group-hover:scale-125" />
+          <span>{{ t.editor.pedirAoBeni }}</span>
+          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-primary/25 to-transparent opacity-0 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:translate-x-[300%]" />
+        </UButton>
         <USeparator orientation="vertical" class="mx-1 h-5" />
         <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="xs" :aria-label="t.editor.anterior" />
         <span class="text-xs text-muted">1/5</span>
@@ -175,17 +178,19 @@ const trilho = computed(() => [
             <UTooltip :text="t.editor.adicionarNo">
               <UButton icon="i-lucide-blocks" size="lg" class="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full" :aria-label="t.editor.adicionarNo" @click="emit('paleta')" />
             </UTooltip>
-            <!-- Botão flutuante do Beni (cópia do develop, por cima do minimapa) -->
+            <!-- Botão flutuante do Beni (cópia do develop, por cima do minimapa): o do EnAiChatsSharedFloat, o Beni de
+                 64 px com sombra e sem contorno, que cresce no hover. Aqui ele abre o chat encaixado. -->
             <Transition enter-active-class="transition duration-200" enter-from-class="scale-75 opacity-0" leave-active-class="transition duration-100" leave-to-class="scale-75 opacity-0">
-              <button
-                v-if="!beniAberto"
-                type="button"
-                class="absolute bottom-8 right-12 z-20 flex size-11 items-center justify-center rounded-xl bg-primary shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                :aria-label="t.editor.abrirBeni"
-                @click="emit('abrirBeni')"
-              >
-                <AvatarDoBeni tamanho="md" />
-              </button>
+              <UTooltip v-if="!beniAberto" :text="t.editor.abrirBeni">
+                <button
+                  type="button"
+                  class="absolute bottom-10 right-10 z-20 block cursor-pointer drop-shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  :aria-label="t.editor.abrirBeni"
+                  @click="emit('abrirBeni')"
+                >
+                  <AvatarDoBeni tamanho="lg" />
+                </button>
+              </UTooltip>
             </Transition>
           </template>
         </div>

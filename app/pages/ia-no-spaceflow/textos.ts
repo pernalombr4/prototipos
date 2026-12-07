@@ -133,12 +133,9 @@ const pt = {
   beni: {
     nome: 'Beni',
     agente: 'Construtor de fluxos',
-    modo: 'Modo',
-    sobreOModo: 'Sobre o modo',
-    modos: {
-      planejar: { label: 'Planejar primeiro', ajuda: 'O Beni mostra o plano e só monta depois que você aprova. Recomendado para começar.' },
-      direto: { label: 'Montar direto', ajuda: 'O Beni monta no canvas na hora. Depois, você revê o que mudou e pode voltar à versão anterior.' },
-    },
+    agenteDescricao: 'Monta e edita fluxos do Spaceflow a partir do que você descreve.',
+    agenteGeral: 'Beni',
+    agenteGeralDescricao: 'Responde sobre o workspace, os itens e as tarefas.',
     historico: 'Conversas deste fluxo',
     conversas: [
       { t: 'Criação do fluxo', d: '05/12/2026' },
@@ -332,7 +329,7 @@ const pt = {
       assunto: 'Assunto', corpo: 'Corpo',
     } as Record<string, string>,
     escolhaCaixa: 'Escolha a caixa de envio',
-    perguntar: 'Perguntar ao Beni sobre este nó',
+    perguntar: 'Perguntar ao Beni',
     escrever: 'Escrever com o Beni',
     pedidoRotulo: 'O que o e-mail deve dizer?',
     pedidoPadrao: 'Avise que a compra foi aprovada e cite o título, o valor e o fornecedor.',
@@ -510,12 +507,9 @@ const en: Textos = {
   beni: {
     nome: 'Beni',
     agente: 'Flow builder',
-    modo: 'Mode',
-    sobreOModo: 'About the mode',
-    modos: {
-      planejar: { label: 'Plan first', ajuda: 'Beni shows the plan and builds only after you approve it. Recommended to start.' },
-      direto: { label: 'Build directly', ajuda: 'Beni builds on the canvas right away. Then you review what changed and can go back to the previous version.' },
-    },
+    agenteDescricao: 'Builds and edits Spaceflow flows from what you describe.',
+    agenteGeral: 'Beni',
+    agenteGeralDescricao: 'Answers about the workspace, items and tasks.',
     historico: 'Conversations in this flow',
     conversas: [
       { t: 'Flow creation', d: '12/05/2026' },
@@ -709,7 +703,7 @@ const en: Textos = {
       assunto: 'Subject', corpo: 'Body',
     },
     escolhaCaixa: 'Choose the sender inbox',
-    perguntar: 'Ask Beni about this node',
+    perguntar: 'Ask Beni',
     escrever: 'Write with Beni',
     pedidoRotulo: 'What should the email say?',
     pedidoPadrao: 'Say the purchase was approved and mention the title, the amount and the supplier.',
@@ -884,12 +878,9 @@ const es: Textos = {
   beni: {
     nome: 'Beni',
     agente: 'Constructor de flujos',
-    modo: 'Modo',
-    sobreOModo: 'Sobre el modo',
-    modos: {
-      planejar: { label: 'Planificar primero', ajuda: 'Beni muestra el plan y solo construye después de que usted lo apruebe. Recomendado para empezar.' },
-      direto: { label: 'Construir directo', ajuda: 'Beni construye en el canvas en el momento. Después, usted revisa lo que cambió y puede volver a la versión anterior.' },
-    },
+    agenteDescricao: 'Crea y edita flujos de Spaceflow a partir de lo que usted describe.',
+    agenteGeral: 'Beni',
+    agenteGeralDescricao: 'Responde sobre el workspace, los ítems y las tareas.',
     historico: 'Conversaciones de este flujo',
     conversas: [
       { t: 'Creación del flujo', d: '05/12/2026' },
@@ -1083,7 +1074,7 @@ const es: Textos = {
       assunto: 'Asunto', corpo: 'Cuerpo',
     },
     escolhaCaixa: 'Elija el buzón de envío',
-    perguntar: 'Preguntar a Beni sobre este nodo',
+    perguntar: 'Preguntar a Beni',
     escrever: 'Escribir con Beni',
     pedidoRotulo: '¿Qué debe decir el correo?',
     pedidoPadrao: 'Avise que la compra fue aprobada y cite el título, el valor y el proveedor.',

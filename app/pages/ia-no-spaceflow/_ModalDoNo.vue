@@ -4,7 +4,7 @@
  * mock guarda, sem reproduzir o modal de cada tipo (fora do escopo).
  *
  * PROPOSTA:
- *  - "Perguntar ao Beni sobre este nó": fecha o modal e abre o chat com o nó anexado (o mesmo chat, não outro);
+ *  - "Perguntar ao Beni" (rodada 3: rótulo curto): fecha o modal e abre o chat com o nó anexado (o mesmo chat, não outro);
  *  - no Corpo do e-mail, "Escrever com o Beni": a pessoa diz o que o e-mail deve dizer, o Beni devolve o texto com
  *    os campos do item em destaque, e a pessoa escolhe Usar, Gerar outro ou Descartar. Nada entra sem o Usar;
  *  - a pendência (caixa de envio vazia) aparece como erro no campo.
@@ -75,7 +75,7 @@ function salvar() {
             icon="i-lucide-sparkles"
             size="xs"
             color="primary"
-            variant="outline"
+            variant="soft"
             :disabled="semCredito"
             @click="emit('perguntar', no.id); aberto = false"
           />
