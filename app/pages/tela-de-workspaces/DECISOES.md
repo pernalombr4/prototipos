@@ -134,6 +134,17 @@ Rodada antes de entregar, e o que ficou de fora:
 
 ## Iterações
 
+### Rodada 41 · 2026-12-07
+- **Pedido (literal):** a redatora, "Sim, atualize", para levar o RF004 e o RF720 às tarefas 1 e 10 do card.
+- **Mudou (repositório):** os prints `RF001-RF004.jpg` (o botão "Criar workspace" na cor do tema) e `RF720.jpg` (a lista
+  rolada, com a faixa "Prefere começar do zero?" no topo), feitos pelo `prints-de-requisito.mjs`; o `prints.json`
+  ganhou a entrada do RF720.
+- **Mudou (ENSPACE):** as tarefas 24373 ("1. Escolher e entrar") e 24389 ("10. Criar com caso de uso") do card
+  `USEDB9945FD15ED4FA29BECA30882A4E` foram reescritas pelo `requisitos_para_enspace.py atualizar`; a leitura pelo MCP
+  confere o RF720 e o print dele na tarefa 10.
+- **Em aberto:** com "Criar workspace" na cor do tema, a tela tem 2 botões de cor cheia, e o RF216 da parte 4 ainda
+  diz que "Entrar em {nome}" é o principal. A P903 do épico trata dessa escolha e não cita o "Criar workspace".
+
 ### Rodada 40 · 2026-12-07
 - **Pedido (literal):** a redatora, "melhore tambem a largura dos elementos da home pra ocupar melhor a tela, e de forma responsiva, claro. na minha tela ta com muito espaço sobrando".
 - **Leitura:** "home" é a tela de workspaces, a primeira depois do login.
