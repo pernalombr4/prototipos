@@ -134,6 +134,14 @@ Rodada antes de entregar, e o que ficou de fora:
 
 ## Iterações
 
+### Rodada 43 · 2026-12-07
+- **Pedido (literal):** a redatora, "Continua cheio", em resposta à P903: "Aceitar convite" fica de cor cheia ao lado de
+  "Criar workspace" e "Entrar em {nome}".
+- **Mudou (requisitos):** a P903 sai do "Em aberto" do `epico.md`; o ID fica com o buraco (P902, P904).
+- **Mudou (ENSPACE):** a descrição do card `USEDB9945FD15ED4FA29BECA30882A4E` pelo `updateItem` do MCP, sem a P903; os
+  outros campos ficaram como estavam.
+- **Não mudou:** o protótipo e as tarefas; o "Aceitar convite" já tinha cor cheia, e o RF016 (parte 2) segue como está.
+
 ### Rodada 42 · 2026-12-07
 - **Pedido (literal):** a redatora, "Os 2 cheios", sobre "Criar workspace" e "Entrar em {nome}" com cor cheia na
   mesma tela.
