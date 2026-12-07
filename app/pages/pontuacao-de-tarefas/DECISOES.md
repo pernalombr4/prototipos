@@ -43,7 +43,7 @@ O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
 | "Está entre uma lista" vira "é um destes", com escolha de várias opções | é o que a condição faz; "entre" sugere intervalo numérico |
 | Operadores por tipo: opção (igual, diferente, um destes, vazio, preenchido), número (igual, maior, menor, vazio, preenchido) | não se oferece "maior que" para Tier |
 | Peso aceita negativo e mostra o sinal (+3, -2) | o card pede desconto para chamado interno |
-| Pontos base no topo, limites no fim, ambos opcionais e com ajuda | base e limites valem para o total; as regras ficam no meio |
+| Pontos base, mínimo e máximo juntos numa seção no topo; as regras vêm depois | base e limites valem para o total (rodada 3, a pedido da redatora) |
 | O total nunca fica abaixo de 0, mesmo sem piso | o campo `points` aceita só a partir de 0 |
 | Regra incompleta ou com campo removido fica fora da conta, com aviso na linha | o card pede aviso na configuração e que a execução não pare |
 | Salvar pede confirmação: "as tarefas que já existem não mudam" | o card proíbe recalcular; a pesquisa mostra que mudar regra pede decisão sobre o passado |
@@ -115,9 +115,22 @@ Conferido na tela em 2026-12-05, em PT, EN e ES, claro e escuro, com os papéis 
 | O que | Por quê |
 |---|---|
 | Sai "Testar as regras" do painel das regras e "Testar com o chamado" do nó | pedido da redatora: não dá para ter no produto |
-| As 3 seções (Pontos base, Regras, Limites) com o mesmo cabeçalho: título, ajuda em cinza e linha divisória entre elas | antes, "Pontos base" era rótulo de campo e as outras eram título de seção, cada uma com um tamanho |
+| As seções com o mesmo cabeçalho: título, ajuda em cinza e linha divisória entre elas | antes, "Pontos base" era rótulo de campo e as outras eram título de seção, cada uma com um tamanho |
 | Pontos base, Mínimo e Máximo na mesma grade de 3 colunas, com a mesma largura; o campo base fica na largura da coluna Campo das regras | antes, base com 192 px, limites com 160 px e as regras na largura toda davam a sensação de tela quebrada |
 | Colunas da regra proporcionais (Campo, Condição, Valor, Peso), sem largura fixa no Peso | o Peso de largura fixa ficava apertado ao lado das outras colunas |
 | A ajuda do peso ("Peso positivo soma...") sobe para a ajuda da seção Regras | uma ajuda por seção, no mesmo lugar |
 
 Conferido na tela em 2026-12-07: painel do workspace em PT no escuro, nó do Spaceflow em ES no escuro.
+
+## Rodada 3 · 2026-12-07
+
+- **Pedido (literal):** "pontos base e limites devem estar juntos, no topo do form. os 3 campos devem aparecer juntos numa seçao unica."
+- **Fronteira:** muda só a ordem das seções do editor de regras (painel do workspace e nó do Spaceflow).
+
+| O que | Por quê |
+|---|---|
+| Uma seção "Pontos base e limites" no topo, com Pontos base, Mínimo e Máximo lado a lado, na mesma largura | pedido da redatora; os 3 valem para o total, não para uma regra |
+| Uma ajuda só para a seção: o que são os pontos base e que mínimo e máximo são opcionais | as 2 ajudas de antes viraram uma, no lugar do cabeçalho |
+| A lista de regras vem depois, sem mudança | o pedido não toca nela |
+
+Conferido na tela em 2026-12-07: painel do workspace em PT, no escuro.

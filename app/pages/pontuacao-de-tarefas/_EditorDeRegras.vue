@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A lista de regras de peso: pontos base, uma linha por regra
- * (campo, condição, valor e peso) e os limites opcionais do total.
+ * PROPOSTA. A lista de regras de peso: pontos base e limites opcionais do
+ * total, e uma linha por regra (campo, condição, valor e peso).
  *
  * O mesmo editor serve à configuração do workspace e ao nó do Spaceflow; muda
  * só a lista de campos (da tarefa e do item ligado, ou as variáveis do fluxo).
  *
- * Forma: as 3 seções têm o mesmo cabeçalho (título e ajuda) e os campos de
- * número (base, mínimo, máximo) seguem a mesma grade de 3 colunas, com a mesma
- * largura. A linha de regra usa colunas proporcionais, sem largura fixa.
+ * Forma: pontos base, mínimo e máximo ficam juntos numa seção no topo, na
+ * mesma grade de 3 colunas e com a mesma largura; a lista de regras vem
+ * depois. A linha de regra usa colunas proporcionais, sem largura fixa.
  */
 import type { CampoDaRegra, ConfiguracaoDePontuacao, Operador, Regra } from './mocks'
 import type { Textos } from './textos'
@@ -59,20 +59,43 @@ const uid = useId()
 
 <template>
   <div class="space-y-5">
-    <section :aria-labelledby="`${uid}-base`">
-      <h3 :id="`${uid}-base`" class="text-sm font-semibold text-highlighted">{{ t.regras.base }}</h3>
-      <p class="mb-3 text-xs text-muted">{{ t.regras.baseAjuda }}</p>
+    <section :aria-labelledby="`${uid}-total`">
+      <h3 :id="`${uid}-total`" class="text-sm font-semibold text-highlighted">{{ t.regras.totalTitulo }}</h3>
+      <p class="mb-3 text-xs text-muted">{{ t.regras.totalAjuda }}</p>
       <div class="grid gap-4 sm:grid-cols-3">
-        <UInputNumber
-          :model-value="config.base"
-          :min="0"
-          :step="1"
-          :disabled="somenteLeitura"
-          size="sm"
-          class="w-full"
-          :aria-labelledby="`${uid}-base`"
-          @update:model-value="v => config = { ...config, base: Math.trunc(v ?? 0) }"
-        />
+        <UFormField :label="t.regras.base">
+          <UInputNumber
+            :model-value="config.base"
+            :min="0"
+            :step="1"
+            :disabled="somenteLeitura"
+            size="sm"
+            class="w-full"
+            @update:model-value="v => config = { ...config, base: Math.trunc(v ?? 0) }"
+          />
+        </UFormField>
+        <UFormField :label="t.regras.piso">
+          <UInputNumber
+            v-model.optional="config.piso"
+            :min="0"
+            :step="1"
+            size="sm"
+            class="w-full"
+            :disabled="somenteLeitura"
+            :placeholder="t.regras.semLimite"
+          />
+        </UFormField>
+        <UFormField :label="t.regras.teto" :error="tetoInvalido ? t.regras.tetoMenor : undefined">
+          <UInputNumber
+            v-model.optional="config.teto"
+            :min="0"
+            :step="1"
+            size="sm"
+            class="w-full"
+            :disabled="somenteLeitura"
+            :placeholder="t.regras.semLimite"
+          />
+        </UFormField>
       </div>
     </section>
 
@@ -209,37 +232,6 @@ const uid = useId()
         class="mt-3"
         @click="adicionar"
       />
-    </section>
-
-    <USeparator />
-
-    <section :aria-labelledby="`${uid}-limites`">
-      <h3 :id="`${uid}-limites`" class="text-sm font-semibold text-highlighted">{{ t.regras.limites }}</h3>
-      <p class="mb-3 text-xs text-muted">{{ t.regras.limitesAjuda }}</p>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <UFormField :label="t.regras.piso">
-          <UInputNumber
-            v-model.optional="config.piso"
-            :min="0"
-            :step="1"
-            size="sm"
-            class="w-full"
-            :disabled="somenteLeitura"
-            :placeholder="t.regras.semLimite"
-          />
-        </UFormField>
-        <UFormField :label="t.regras.teto" :error="tetoInvalido ? t.regras.tetoMenor : undefined">
-          <UInputNumber
-            v-model.optional="config.teto"
-            :min="0"
-            :step="1"
-            size="sm"
-            class="w-full"
-            :disabled="somenteLeitura"
-            :placeholder="t.regras.semLimite"
-          />
-        </UFormField>
-      </div>
     </section>
   </div>
 </template>
