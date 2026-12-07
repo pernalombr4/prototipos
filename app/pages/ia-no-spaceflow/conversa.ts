@@ -22,7 +22,7 @@ export type Mensagem = Base & (
   | { tipo: 'sobreNo', no: string }
   | { tipo: 'pensando', passos: ChaveDePasso[], feitos: number }
   | { tipo: 'pergunta', escolhida?: 'financeiro' | 'gestor' }
-  | { tipo: 'plano', pedido: Pedido, estado: 'aberto' | 'aprovado' | 'recusado' }
+  | { tipo: 'plano', pedido: Pedido, estado: 'aberto' | 'aprovado' | 'recusado', /** nome editado no plano (rodada 4) */ nome?: string }
   | { tipo: 'montagem', pedido: Pedido, passos: string[], feitos: number, estado: 'montando' | 'parado' | 'pronto' }
   | { tipo: 'resumo', pedido: Pedido, nos: number, ligacoes: number, versao?: string, desfeito: boolean }
   | { tipo: 'revisao', pedido: Pedido, nos: string[], decisoes: Record<string, 'aceito' | 'recusado'>, concluida: boolean }

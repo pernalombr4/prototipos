@@ -1,5 +1,42 @@
 # Decisões: IA no Spaceflow
 
+## Rodada 4 · 2026-12-07 · o modal Novo Workflow em 2 passos
+
+- **Pedido (literal):** "perceba que o fluxo de ux dentro desse formulario ta quebrado. o chat de ia vir primeiro, ok. mas
+  talvez ele nao tenha que ser um campo html, e sim algo recolhivel, talvez? uma experincia mais fluida. e o nome do
+  fluxo estar só no final nao é ruim? e os 2 botoes grandes na base junto com o cancelar ta deixando tudo muito
+  confuso. sugira alteraçao pra melhorar. nao tenda a concordar comigo so porque questionei. seja frio na opiniao".
+  A proposta foi apresentada no chat e a redatora respondeu "Sim, siga".
+- **O problema de fundo (erro da rodada 2):** o modal juntava 2 caminhos num formulário só, e o mesmo texto era o pedido
+  ao Beni e a Descrição do fluxo em branco. Daí o pedido com limite de 300, o Nome que mudava de regra conforme o botão
+  (com a frase "Com o Beni, o nome é opcional") e os 3 botões no rodapé.
+- **O que mudou:**
+  - o modal abre no passo do Beni: o Beni, a pergunta "O que este fluxo deve fazer?", o que ele lê do workspace e o
+    campo de mensagem do SDK (`EnAiChatsFormsPrompt`), com o modo e o enviar na base, como no chat. Enter envia;
+  - o pedido não tem mais limite de 300, e o passo do Beni não pede Nome nem Ícone;
+  - as sugestões do workspace ficam como estavam e preenchem o campo;
+  - rodapé do passo do Beni: "Criar em branco" (contorno, com ícone) à esquerda e Cancelar à direita. A ação principal
+    é o enviar do campo;
+  - "Criar em branco" leva ao formulário de hoje do develop (Nome obrigatório, Descrição com 300, Ícone), com Voltar,
+    Cancelar e Criar. O texto já escrito para o Beni entra como Descrição, cortado em 300;
+  - o nome vem no plano: o Beni sugere ("Aprovação de compras acima de R$ 10.000") e a pessoa edita até aprovar. No
+    modo Padrão, sem plano, o fluxo fica com o nome sugerido, que se muda no painel do fluxo;
+  - "O fluxo nasce desligado" saiu do modal e foi para o plano: "O fluxo nasce desligado. Você o ativa depois de
+    testar.";
+  - sem crédito de IA, o modal abre direto no formulário do develop, com o aviso e sem Voltar.
+- **Descartado:** o campo do Beni recolhível. Esconde o caminho principal atrás de 1 clique; é a aba da rodada 1 com
+  outra cara. n8n e Zapier deixam a caixa de pedido aberta.
+- **Não deu:** usar o formulário de nova conversa inteiro do SDK (`EnAiChatsFormsCreate`). Ele cria a conversa no back
+  (`useAiCreateChat`); o protótipo usa só o campo dele e copia o cabeçalho compacto (Beni de 40 px, título e linha de
+  apoio).
+- **Ponto para o dev:** o pedido ao Beni e a Descrição do fluxo são 2 dados. O pedido abre a conversa com o agente
+  Construtor de fluxos; a Descrição continua com 300 caracteres e só existe no caminho em branco.
+- **Limpeza:** saiu o `_SelecaoComAjuda.vue` desta pasta, sem uso desde a rodada 3, e os textos do modal antigo.
+- **CSS próprio:** nenhum.
+- **Ver:** `evidencias/proto-01-novo-workflow-com-o-beni.jpg` (passo do Beni), `proto-09-novo-workflow-em-branco.jpg`
+  (passo em branco, com o texto levado para a Descrição) e `proto-02-plano-antes-de-montar.jpg` (nome e desligado no
+  plano).
+
 ## Rodada 3 · 2026-12-07 · o chat do Beni com as peças do SDK
 
 - **Pedido (literal):** "voce fez o chat do beni dentro do spaceflow, mas nao usou o chat do beni construido na sdk. tem
@@ -89,10 +126,10 @@
 
 | Muda (proposta) | Não muda (cópia do develop) |
 |---|---|
-| O campo "O que este fluxo deve fazer?" no modal Novo Workflow, com as sugestões do workspace (rodada 2: sem abas) | O menu lateral, a barra do topo e a trilha |
+| O modal Novo Workflow abre no pedido ao Beni, com as sugestões do workspace; "Criar em branco" leva ao formulário de hoje (rodada 4) | O menu lateral, a barra do topo e a trilha |
 | O chat do Beni encaixado à direita do canvas, com o fluxo à vista (rodada 3: montado com as peças de chat do SDK, modo na base) | A lista de Spaceflows (colunas, busca, rodapé) |
 | Plano, montagem ao vivo, resumo e desfazer no chat | O painel do fluxo, as abas e o paginador do editor |
-| Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | Os campos Nome e Ícone do modal Novo Workflow |
+| Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | O formulário do modal Novo Workflow (Nome, Descrição, Ícone), no passo "Criar em branco" |
 | Pendência no nó, Validar e Testar com 1 item | O canvas: nós, saídas, zoom, minimapa e o botão de adicionar nó |
 | O fluxo nasce Desligado, também o criado em branco | A aba Execuções e o detalhe da execução |
 | "Perguntar ao Beni" e "Escrever com o Beni" no modal do nó | O botão flutuante do Beni por cima do minimapa |
@@ -163,7 +200,7 @@ flowchart LR
 |---|---|
 | Beni normal | As 5 jornadas |
 | Erro na próxima resposta | "Não foi possível responder agora. Nada mudou no fluxo." com Tentar de novo, que refaz o pedido |
-| Sem crédito de IA | Aviso no lugar do campo de mensagem; no Novo Workflow, o campo volta a ser a Descrição, as sugestões somem e só "Criar em branco" aparece (rodada 2); os botões de IA do nó e da execução ficam desabilitados |
+| Sem crédito de IA | Aviso no lugar do campo de mensagem; o Novo Workflow abre direto no formulário de hoje, com o aviso (rodada 4); os botões de IA do nó e da execução ficam desabilitados |
 | Sem permissão de editar | Aviso no topo do chat; o Beni explica e responde, mas recusa mudar o fluxo; o switch e o Salvar ficam desabilitados |
 
 ### Descartado nesta rodada
@@ -217,5 +254,5 @@ Nenhum. Só Tailwind e Nuxt UI; conferido com a busca por `<style`, `:deep(` e `
 
 ### Ver
 
-- Prints da proposta: `evidencias/proto-01` a `proto-08`.
+- Prints da proposta: `evidencias/proto-01` a `proto-09`.
 - Prints do develop: `evidencias/dev-01` a `dev-08`. Referências: `evidencias/ref-clickup-*` e `ref-notion-*`.

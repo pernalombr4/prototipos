@@ -161,9 +161,10 @@ function limparCanvas() {
 }
 
 /* ---------- 1. Criar com o Beni ---------- */
-function abrirComDescricao(texto: string, nome: string) {
-  fluxos.value.unshift({ id: 2032, nome: nome || t.value.fluxo.novoNome, descricao: texto.slice(0, 60), status: 'inactive', versao: 'v0.0.1', gatilho: 'manual', criado: '05/12/2026' })
-  Object.assign(fluxo, { numero: 2032, nome, versao: 'v0.0.1', ativo: false, criadoComBeni: true, novo: true, naoSalvo: false, testadoCom: null, gatilho: 'start' })
+function abrirComDescricao(texto: string) {
+  // Rodada 4: o modal não pede nome; o Beni sugere o nome no plano (t.fluxo.novoNome) e a pessoa edita lá.
+  fluxos.value.unshift({ id: 2032, nome: t.value.fluxo.novoNome, descricao: texto.slice(0, 60), status: 'inactive', versao: 'v0.0.1', gatilho: 'manual', criado: '05/12/2026' })
+  Object.assign(fluxo, { numero: 2032, nome: '', versao: 'v0.0.1', ativo: false, criadoComBeni: true, novo: true, naoSalvo: false, testadoCom: null, gatilho: 'start' })
   grafo.value = grafoVazio()
   pilha.value = []
   limparCanvas()
@@ -465,7 +466,20 @@ function acao(id: number, nome: string, valor?: unknown) {
   if (nome === 'responder') return escolher(id, valor as 'financeiro' | 'gestor')
   if (nome === 'aprovarPlano') {
     const p = achar(id, 'plano')
-    if (p) { p.estado = 'aprovado'; montar(p.pedido as Exclude<Pedido, 'correcao'>) }
+    if (p) {
+      p.estado = 'aprovado'
+      if (p.pedido === 'criar' && p.nome?.trim()) {
+        fluxo.nome = p.nome.trim()
+        const item = fluxos.value.find(f => f.id === 2032)
+        if (item) item.nome = fluxo.nome
+      }
+      montar(p.pedido as Exclude<Pedido, 'correcao'>)
+    }
+    return
+  }
+  if (nome === 'nomear') {
+    const p = achar(id, 'plano')
+    if (p) p.nome = valor as string
     return
   }
   if (nome === 'ajustarPlano') return painelBeni.value?.focar(t.value.beni.plano.ajustePrefixo)
@@ -715,7 +729,7 @@ const estados = [
       </div>
     </CascaDoEnspace>
 
-    <NovoFluxo v-model:open="modalNovo" :t="t" :estado="estado" @continuar="abrirComDescricao" @em-branco="emBranco" />
+    <NovoFluxo v-model:open="modalNovo" v-model:modo="modo" :t="t" :estado="estado" @continuar="abrirComDescricao" @em-branco="emBranco" />
     <ModalDoNo v-model:open="modalNo" :t="t" :no="noDoModal" :estado="estado" @perguntar="perguntarSobreNo" @salvar="atualizarNo" />
 
     <!-- PROPOSTA: confirmar antes de ativar; com pendência, a ativação fica presa -->

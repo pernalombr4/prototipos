@@ -131,6 +131,19 @@ const caixaEscolhida = ref<string | undefined>(undefined)
       <UBadge v-else-if="msg.estado === 'recusado'" color="neutral" variant="subtle" size="sm" icon="i-lucide-x">{{ b.plano.recusado }}</UBadge>
     </div>
     <div class="space-y-3 px-3 py-3">
+      <!-- PROPOSTA (rodada 4): o nome do fluxo novo vem no plano, sugerido pelo Beni e editável até aprovar -->
+      <div v-if="msg.pedido === 'criar'">
+        <label :for="`nome-do-plano-${msg.id}`" class="mb-1 block text-xs font-medium text-muted">{{ b.plano.nome }}</label>
+        <UInput
+          v-if="msg.estado === 'aberto' && !soLeitura"
+          :id="`nome-do-plano-${msg.id}`"
+          :model-value="msg.nome ?? t.fluxo.novoNome"
+          size="sm"
+          class="w-full"
+          @update:model-value="v => emit('acao', 'nomear', String(v))"
+        />
+        <p v-else class="text-sm font-medium text-highlighted">{{ msg.nome?.trim() || t.fluxo.novoNome }}</p>
+      </div>
       <p class="text-xs text-muted">{{ b.plano.intro }}</p>
       <ol class="space-y-1.5">
         <li v-for="(p, i) in (msg.pedido === 'diretoria' ? b.plano.diretoria : b.plano.criar)" :key="i" class="flex gap-2 text-sm text-default">
@@ -144,6 +157,9 @@ const caixaEscolhida = ref<string | undefined>(undefined)
           <UBadge v-for="u in usaDoPlano" :key="u" color="neutral" variant="subtle" size="sm">{{ u }}</UBadge>
         </div>
       </div>
+      <p v-if="msg.pedido === 'criar'" class="flex items-center gap-1.5 text-xs text-muted">
+        <UIcon name="i-lucide-power-off" class="size-3.5 shrink-0" />{{ b.plano.desligado }}
+      </p>
       <div v-if="msg.estado === 'aberto' && !soLeitura" class="flex flex-wrap gap-2 pt-1">
         <UButton :label="b.plano.aprovar" icon="i-lucide-hammer" size="sm" @click="emit('acao', 'aprovarPlano')" />
         <UButton :label="b.plano.ajustar" icon="i-lucide-message-square-diff" size="sm" color="neutral" variant="outline" @click="emit('acao', 'ajustarPlano')" />
