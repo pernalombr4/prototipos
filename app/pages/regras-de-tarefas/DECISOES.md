@@ -51,7 +51,7 @@ As rodadas abaixo citam os nomes de antes.
    Atualizar, antes do card?
 4. **Cards:** o protótipo serve a 2 demandas. Cada uma segue com o próprio card e o link para este endereço.
    Na pontuação, o combinado com a redatora já fecha os cards: o épico 1 (pontos visíveis e totalizador) vira um card
-   novo, e o épico 2 (regras de peso) fica no card USE611954B4C4C84F538858A1234C9F3. Falta decidir o card da retenção.
+   novo, e o épico 2 (regras de peso) fica no card USE611954B4C4C84F538858A1234C9F3. O bloqueio virou 2 cards: o épico 3 (referência no cartão) e o épico 4 (bloqueio por tarefas), na seção "Requisitos do bloqueio por tarefas".
 
 A pergunta 6 da Parte 2 ("1 botão para as 2 regras") fica respondida: 1 botão "Regras", 2 abas.
 
@@ -107,6 +107,19 @@ antigo.
     uma regra ativa (RN851); a P851 saiu.
 - **Em aberto para a redatora:** lote na API (P351), concluir tarefa de
   outra pessoa na janela (P401) e onde a mudança pendente se guarda (P451).
+- **Cards (07/12/2026), com o sim da redatora ("Criar os 2 cards"):** no `desenvolvimento-enlighten2`, com os
+  campos do card de pontos (prioridade Baixa, branch da próxima minor, To Do, teste do PO):
+  - épico 3: [USE587D2E57C95148E8894A29E7D033C](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE587D2E57C95148E8894A29E7D033C)
+    (id 607576), tipo Melhoria, 1 documento só: as caixas e os 3 prints ficam na descrição, sem tarefas;
+  - épico 4: [USED19C4D5C25BC4A4494AD45FC7AAD8](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USED19C4D5C25BC4A4494AD45FC7AAD8)
+    (id 607578), tipo Inovação, com as tarefas 28384 a 28388 (as 5 partes).
+- **Prints de requisito:** 37 prints em `evidencias/requisitos/` (commit 5d093d2), com as cenas `bq*` no
+  `requisitos/prints.json`. Sem print, com o motivo no `prints.json`: a parte 2 inteira (regra do servidor), RF321
+  (tela de permissões fora do protótipo), RF407 e RF457 (recusa vinda de outra sessão), RF860 e RF856 a RF859 (nós
+  salvos antes da entrega, execução e log).
+- **RF312 mudou para o que o protótipo faz:** trocar a categoria volta a regra a 1 grupo com 1 condição sem valor.
+- **Diferença que fica:** o RF855 pede o atalho "Configure as regras em Tarefas Rápidas › Regras." que abre o painel;
+  no nó do protótipo, a frase é só texto.
 
 ### Não deu
 
