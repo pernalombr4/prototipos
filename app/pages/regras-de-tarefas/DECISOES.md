@@ -240,6 +240,19 @@ Conferido na tela em 2026-12-07: painel do workspace em PT no escuro, nó do Spa
 
 Conferido na tela em 2026-12-07: painel do workspace em PT, no escuro.
 
+### Requisitos da pontuação · 2026-12-07
+
+- **Pedido (literal):** "escreva os requisitos e o card a partir do regras-de-tarefas atualizado. finalizou agora".
+- **Onde estão:** `requisitos/1-pontos-visiveis-e-totalizador/` (com o que já existe: a tarefa já tem o campo de pontos)
+  e `requisitos/2-regras-de-peso/` (as novidades: regras por workspace e cálculo na criação), cada um com 3 partes. O
+  índice dos 4 épicos da pasta está em `requisitos/README.md`.
+- **Cards:** o épico 1 vira card novo; o épico 2 reescreve o card de pontuação que já existia, com o pedido da redatora.
+- **Prints:** `requisitos/prints.json`, com as cenas da pontuação; os requisitos do servidor saem com o motivo no lugar
+  do print.
+- **Em aberto para a redatora:** totalizador ligado por padrão (P101), quem edita o totalizador (P102), a API ordenar por
+  pontos (P201), quem edita as regras (P951), os 2 jeitos de salvar (P501), reaproveitar a árvore de variáveis do
+  Spaceflow (P502), as regras próprias do nó (P701) e a variável pela relação (P702).
+
 ## Parte 2: Bloqueio por tarefas (antes "Retenção do item")
 ### A proposta em 1 parágrafo
 

@@ -49,7 +49,7 @@ function salvar() {
 <template>
   <div class="flex min-h-0 flex-1">
     <!-- Canvas resumido (maquete) -->
-    <div class="relative hidden min-w-0 flex-1 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:16px_16px] md:flex">
+    <div class="relative hidden min-w-0 flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:16px_16px] md:flex">
       <div class="flex items-center gap-6">
         <div class="w-44 rounded-lg border border-default bg-default p-3 text-xs shadow-sm">
           <p class="flex items-center gap-1.5 font-semibold text-highlighted"><UIcon name="i-lucide-zap" class="size-4 text-warning" />{{ t.no.gatilho }}</p>

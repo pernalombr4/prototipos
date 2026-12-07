@@ -1,0 +1,1254 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/regras-de-tarefas/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "quadro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "painel": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Abrir a tarefa Corrigir o acesso negado ao painel financeiro"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "painelMembro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "estado": "Membro"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Abrir a tarefa Corrigir o acesso negado ao painel financeiro"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "nova": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Nova tarefa"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "totalizador": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Configurar o totalizador da coluna Pendente"
+      },
+      {
+        "esperar": 900
+      }
+    ],
+    "porPontos": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Por pontos"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "visualizacao": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "clicar": "Visualizar"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "regras": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "regrasMembro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Membro"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "no": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Abrir o nó Criar tarefa rápida no Spaceflow"
+      },
+      {
+        "esperar": 1500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "quadro",
+      "destacar": {
+        "regex": "^10 pontos"
+      }
+    },
+    "RF002": {
+      "cena": "quadro",
+      "destacar": {
+        "texto": "Abrir a tarefa Conferir o cadastro de fornecedores antigos",
+        "ancestral": "article"
+      }
+    },
+    "RF003": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^10 pontos"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^10 pontos"
+      }
+    },
+    "RF011": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('dt')].find(e => e.textContent.trim() === 'Pontos')?.parentElement; if (el) el.dataset.print = 'det' })()"
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=det]"
+        },
+        {
+          "css": "[data-print=form]"
+        }
+      ]
+    },
+    "RF012": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Pontos')?.htmlFor); if (el) el.dataset.print = 'inp' })()"
+        },
+        {
+          "js": "document.querySelector('[data-print=inp]').select()"
+        },
+        {
+          "digitar": "12"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^Pontos alterados para"
+      }
+    },
+    "RF013": {
+      "cena": "painelMembro",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=form]"
+      }
+    },
+    "RF014": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=form]"
+        },
+        {
+          "texto": "Decrementar"
+        }
+      ]
+    },
+    "RF021": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "clicar": "Regras"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "js": "(async () => { for (let i = 0; i < 20; i++) { const b = document.querySelector('[aria-label^=\"Remover a regra\"]'); if (!b) break; b.click(); await new Promise(r => setTimeout(r, 120)) } })()"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "clicar": {
+            "texto": "Salvar regras"
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": {
+            "texto": "Salvar regras",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 2000
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": "Nova tarefa"
+        },
+        {
+          "esperar": 1000
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=form]"
+      }
+    },
+    "RF022": {
+      "sem": "Gravação da tarefa criada; o print do campo no modal está no requisito do campo Pontos."
+    },
+    "RF101": {
+      "cena": "quadro",
+      "destacar": [
+        {
+          "regex": "^Soma - Pontos na coluna Pendente"
+        },
+        {
+          "regex": "^Soma - Pontos na coluna Em andamento"
+        }
+      ]
+    },
+    "RF102": {
+      "sem": "O valor muda ao mover, criar ou filtrar; o print do total da coluna mostra o valor."
+    },
+    "RF103": {
+      "sem": "O quadro do protótipo não tem coluna sem tarefas."
+    },
+    "RF104": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "clicar": "Configurar o totalizador da coluna Concluída"
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "clicar": "Habilitar totalizador"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Salvar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Configurar totalizador"
+    },
+    "RF111": {
+      "cena": "totalizador",
+      "destacar": [
+        {
+          "texto": "Habilitar totalizador"
+        },
+        {
+          "texto": "Operação"
+        },
+        {
+          "texto": "Prévia"
+        },
+        {
+          "texto": "Redefinir"
+        }
+      ]
+    },
+    "RF112": {
+      "cena": "totalizador",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Operação'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'op' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=op]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF113": {
+      "cena": "totalizador",
+      "passos": [
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Rótulo personalizado')?.htmlFor); if (el) el.dataset.print = 'rot' })()"
+        },
+        {
+          "focar": {
+            "css": "[data-print=rot]"
+          }
+        },
+        {
+          "digitar": "Carga"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=rot]"
+        },
+        {
+          "texto": "Prévia"
+        }
+      ]
+    },
+    "RF114": {
+      "junto": "RF111",
+      "destacar": {
+        "texto": "Configurações do totalizador"
+      }
+    },
+    "RF115": {
+      "junto": "RF111",
+      "destacar": {
+        "texto": "Redefinir",
+        "exato": true
+      }
+    },
+    "RF116": {
+      "sem": "Persistência da configuração na visualização; o protótipo zera no recarregar."
+    },
+    "RF201": {
+      "cena": "porPontos",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelectorAll('th')].find(e => e.textContent.trim().startsWith('Pontos')); if (el) el.dataset.print = 'th' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=th]"
+      }
+    },
+    "RF202": {
+      "cena": "porPontos",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelectorAll('th')].find(e => e.textContent.trim().startsWith('Pontos')); if (el) el.dataset.print = 'th' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=th] button"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=th]"
+      }
+    },
+    "RF211": {
+      "cena": "visualizacao",
+      "passos": [
+        {
+          "focar": "Buscar campos"
+        },
+        {
+          "digitar": "Pon"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Buscar campos"
+        },
+        {
+          "texto": "Pontos",
+          "n": 0
+        }
+      ]
+    },
+    "RF212": {
+      "cena": "visualizacao",
+      "passos": [
+        {
+          "clicar": "Kanban"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Ordenar cartões em cada coluna por'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'ord' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=ord] button"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=ord]"
+        },
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF501": {
+      "cena": "regras",
+      "destacar": [
+        {
+          "texto": "Regras das Tarefas Rápidas"
+        },
+        {
+          "regex": "^Pontuação$"
+        }
+      ]
+    },
+    "RF502": {
+      "cena": "regras",
+      "destacar": [
+        {
+          "regex": "^Pontuação$"
+        },
+        {
+          "regex": "^Bloqueio por tarefas$"
+        }
+      ]
+    },
+    "RF503": {
+      "cena": "regras",
+      "passos": [
+        {
+          "pairar": "Sobre a aba Pontuação"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Sobre a aba Pontuação"
+    },
+    "RF504": {
+      "cena": "regras",
+      "destacar": {
+        "regex": "^As regras sobre o item ligado"
+      }
+    },
+    "RF511": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(() => { const el = document.querySelector('[role=dialog] section[aria-labelledby$=\"-total\"]'); if (el) el.dataset.print = 'total' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=total]"
+      }
+    },
+    "RF512": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos base'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'base' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=base]"
+      }
+    },
+    "RF513": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Mínimo'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'min' })()"
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Máximo'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'max' })()"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=min]"
+        },
+        {
+          "css": "[data-print=max]"
+        }
+      ]
+    },
+    "RF514": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Mínimo')?.htmlFor); if (el) el.dataset.print = 'imin' })()"
+        },
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Máximo')?.htmlFor); if (el) el.dataset.print = 'imax' })()"
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Máximo'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'max' })()"
+        },
+        {
+          "focar": {
+            "css": "[data-print=imin]"
+          }
+        },
+        {
+          "digitar": "5"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "js": "document.querySelector('[data-print=imax]').select()"
+        },
+        {
+          "digitar": "3"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=max]"
+      }
+    },
+    "RF515": {
+      "junto": "RF514",
+      "destacar": {
+        "texto": "Salvar regras"
+      }
+    },
+    "RF521": {
+      "cena": "regras",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "^Regras \\(\\d+\\)$"
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^Regras \\(\\d+\\)$"
+      }
+    },
+    "RF522": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label^='Campo:']",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Item ligado"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Chamados"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Cliente"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "texto": "Tier",
+        "n": 0
+      }
+    },
+    "RF523": {
+      "cena": "regras",
+      "destacar": {
+        "css": "[aria-label^='Campo:']",
+        "n": 0
+      }
+    },
+    "RF524": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Condição da regra 1"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF525": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Valor da regra 1"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF526": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Condição da regra 4"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "é um destes"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Valor da regra 4"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Valor da regra 4"
+        },
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF527": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Condição da regra 8"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "está vazio"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "texto": "Sem valor"
+      }
+    },
+    "RF528": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label^='Campo:']",
+            "n": 6
+          }
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Item ligado"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Chamados"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Horas estimadas"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Campo: Chamados › Horas estimadas"
+        },
+        {
+          "texto": "Valor da regra 7"
+        }
+      ]
+    },
+    "RF529": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelectorAll('[aria-label^=\"Peso da regra\"]')].find(e => (e.value || '').startsWith('-')); if (el) el.dataset.print = 'neg' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=neg]"
+      }
+    },
+    "RF530": {
+      "sem": "Comportamento ao trocar o campo; o print do campo de número mostra o Valor limpo depois da troca."
+    },
+    "RF531": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Adicionar regra"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "rolar": "Remover a regra 10"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Condição da regra 10"
+        },
+        {
+          "texto": "Peso da regra 10"
+        }
+      ]
+    },
+    "RF532": {
+      "cena": "regras",
+      "destacar": "Remover a regra 1"
+    },
+    "RF533": {
+      "cena": "regras",
+      "passos": [
+        {
+          "js": "(async () => { for (let i = 0; i < 20; i++) { const b = document.querySelector('[aria-label^=\"Remover a regra\"]'); if (!b) break; b.click(); await new Promise(r => setTimeout(r, 120)) } })()"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": "Nenhuma regra"
+    },
+    "RF541": {
+      "cena": "regras",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "foi removido da categoria"
+          }
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[aria-label^='Campo:']",
+          "n": 8
+        },
+        {
+          "regex": "foi removido da categoria"
+        }
+      ]
+    },
+    "RF542": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Adicionar regra"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "rolar": "Regra incompleta. Ela fica fora da conta até ter campo, condição e valor."
+        }
+      ],
+      "destacar": {
+        "regex": "^Regra incompleta"
+      }
+    },
+    "RF551": {
+      "sem": "Comportamento de salvar; os prints de Cancelar e da confirmação mostram o rascunho."
+    },
+    "RF555": {
+      "cena": "regras",
+      "destacar": [
+        {
+          "texto": "Salvar regras"
+        },
+        {
+          "texto": "Cancelar"
+        }
+      ]
+    },
+    "RF552": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Adicionar regra"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Cancelar"
+      }
+    },
+    "RF553": {
+      "cena": "regras",
+      "passos": [
+        {
+          "clicar": "Adicionar regra"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Salvar regras"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Salvar as regras de pontuação?"
+      }
+    },
+    "RF554": {
+      "cena": "regras",
+      "destacar": {
+        "regex": "^As regras valem para as tarefas criadas depois de salvar"
+      }
+    },
+    "RF561": {
+      "cena": "regrasMembro",
+      "destacar": [
+        {
+          "regex": "^Somente quem administra o workspace altera as regras"
+        },
+        {
+          "texto": "Pontos base"
+        }
+      ]
+    },
+    "RI501": {
+      "sem": "Guarda das regras no servidor, sem tela própria."
+    },
+    "RF601": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF602": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF603": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF604": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF605": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF611": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^11 pontos"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^11 pontos"
+      }
+    },
+    "RF612": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^10 pontos"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^10 pontos"
+      }
+    },
+    "RF613": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('p')].find(e => e.textContent.trim() === 'Como a pontuação foi calculada')?.parentElement; if (el) el.dataset.print = 'como' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=como]"
+      }
+    },
+    "RF614": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('p')].find(e => e.textContent.trim() === 'Como a pontuação foi calculada')?.nextElementSibling; if (el) el.dataset.print = 'origem' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=origem]"
+      }
+    },
+    "RF615": {
+      "cena": "painel",
+      "passos": [
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Pontos')?.htmlFor); if (el) el.dataset.print = 'inp' })()"
+        },
+        {
+          "js": "document.querySelector('[data-print=inp]').select()"
+        },
+        {
+          "digitar": "8"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "texto": "Definido à mão."
+      }
+    },
+    "RF616": {
+      "cena": "painel",
+      "destacar": {
+        "regex": "^Alterar o número substitui o cálculo"
+      }
+    },
+    "RF621": {
+      "cena": "nova",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=form]"
+      }
+    },
+    "RF622": {
+      "cena": "nova",
+      "passos": [
+        {
+          "clicar": "Urgente"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Urgente"
+        },
+        {
+          "css": "[data-print=form]"
+        }
+      ]
+    },
+    "RF623": {
+      "cena": "nova",
+      "passos": [
+        {
+          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Pontos')?.htmlFor); if (el) el.dataset.print = 'inp' })()"
+        },
+        {
+          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
+        },
+        {
+          "js": "document.querySelector('[data-print=inp]').select()"
+        },
+        {
+          "digitar": "7"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=form]"
+      }
+    },
+    "RF624": {
+      "junto": "RF623",
+      "destacar": {
+        "regex": "^Usar o cálculo das regras"
+      }
+    },
+    "RF701": {
+      "cena": "no",
+      "passos": [
+        {
+          "js": "(() => { const el = [...document.querySelectorAll('aside legend')].find(e => e.textContent.trim() === 'Como pontuar')?.closest('fieldset'); if (el) el.dataset.print = 'como' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=como]"
+      }
+    },
+    "RF702": {
+      "sem": "O protótipo abre o nó em Regras deste nó, para mostrar o editor."
+    },
+    "RF703": {
+      "sem": "Nó já salvo com número ou variável; o protótipo abre um nó só."
+    },
+    "RF704": {
+      "sem": "O protótipo tem regras salvas no workspace."
+    },
+    "RF711": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": "Regras do workspace"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "Valem para toda tarefa rápida nova do workspace"
+        },
+        {
+          "texto": "Ver as regras"
+        }
+      ]
+    },
+    "RF712": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": "Regras do workspace"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Ver as regras"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "regex": "^Pontuação$"
+      }
+    },
+    "RF713": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF721": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Pontos base e limites"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Pontos base e limites"
+        },
+        {
+          "regex": "^Regras \\(\\d+\\)$"
+        }
+      ]
+    },
+    "RF722": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": {
+            "regex": "^Os campos vêm do gatilho do fluxo"
+          }
+        }
+      ],
+      "destacar": {
+        "regex": "^Os campos vêm do gatilho do fluxo"
+      }
+    },
+    "RF723": {
+      "sem": "Regra do servidor, sem tela própria."
+    },
+    "RF731": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": "Número ou variável"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^Número inteiro ou variável do fluxo"
+      }
+    }
+  }
+}
