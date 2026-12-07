@@ -16,7 +16,7 @@ https://github.com/pernalombr4/prototipos/tree/main/app/pages/galeria-de-casos-d
 (cenário, tema, idioma, "Por trás") é ferramenta de revisão e não entra no produto.
 
 **Convenção:** "deve" é obrigatório. Cada requisito tem um critério de aceite que se confere na tela. Os textos
-entre aspas são os da interface em português; os de inglês e espanhol estão no `textos.ts` da pasta do protótipo.
+entre aspas são os da interface em português; os de inglês e espanhol aparecem no protótipo, no seletor de idioma da barra inferior.
 {chaves} são valores variáveis.
 
 **Fora do escopo:** o menu lateral e a barra do topo. A lógica de Exportar e Importar não muda: o mesmo arquivo, a
@@ -189,9 +189,9 @@ acontece depois de escolher o arquivo é o protótipo `migracao-de-workspace`.
 | RNF001 | Os textos da galeria, do detalhe e da janela devem atender à WCAG 2.2 AA, critério 1.4.3 (contraste mínimo de 4,5:1), nos temas claro e escuro. | Conferência de contraste no selo de complexidade, no total de resultados e no motivo sem permissão, nos 2 temas. | Importante |
 | RNF002 | Cada controle sem texto visível (setas, pontos da galeria de imagens, fechar) deve ter nome para o leitor de tela. | O leitor de tela lê "Imagem 2 de 4" no 2º ponto. | Importante |
 | RS001 | Cada texto da galeria deve existir em português, inglês e espanhol. Imposta por: spec dos protótipos, regra 35. | Trocar o idioma troca todos os textos da galeria. | Essencial |
-| RS002 | O menu de Áreas deve ser o `USelectMenu` do Nuxt UI em modo múltiplo, com "Selecionar tudo" e "Limpar" no slot `content-bottom`. Imposta por: Mikaela, rodada 2 de 20/10/2026. | A lista de Áreas é o componente do Nuxt UI, sem botão solto entre a busca e as opções. | Importante |
+| RS002 | O menu de Áreas deve ser o `USelectMenu` do Nuxt UI em modo múltiplo, com "Selecionar tudo" e "Limpar" no slot `content-bottom`. Imposta por: produtos, em 20/10/2026. | A lista de Áreas é o componente do Nuxt UI, sem botão solto entre a busca e as opções. | Importante |
 | RS003 | O detalhe e os cartões devem usar as imagens cadastradas com cada caso, e não as miniaturas desenhadas do protótipo. Imposta por: protótipo `tela-de-workspaces`, requisito RF710 (antes R107a). | Nenhum cartão mostra o desenho do protótipo. | Essencial |
-| RS004 | Exportar e Importar devem manter a lógica de hoje: o mesmo arquivo, a mesma rota e a importação pela tabela de Backup/Migração. Muda só onde os botões e os textos aparecem. Imposta por: Mikaela, rodada 6 de 21/10/2026. | Um arquivo exportado antes da mudança é importado depois dela, e o contrário. | Essencial |
+| RS004 | Exportar e Importar devem manter a lógica de hoje: o mesmo arquivo, a mesma rota e a importação pela tabela de Backup/Migração. Muda só onde os botões e os textos aparecem. Imposta por: produtos, em 21/10/2026. | Um arquivo exportado antes da mudança é importado depois dela, e o contrário. | Essencial |
 
 ## Em aberto
 
