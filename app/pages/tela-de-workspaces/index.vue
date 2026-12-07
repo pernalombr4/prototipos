@@ -655,7 +655,7 @@ function workspaceCriado(nome: string) {
 <template>
   <div class="min-h-screen bg-default pb-28">
     <header class="border-b border-default bg-elevated/50 backdrop-blur">
-      <UContainer class="flex h-14 items-center justify-between">
+      <UContainer class="flex h-14 max-w-[96rem] items-center justify-between">
         <span class="text-sm font-medium text-toned">ENSPACE</span>
         <div class="flex items-center gap-3">
           <UButton icon="i-lucide-life-buoy" :label="t.suporte" color="neutral" variant="ghost" size="sm" />
@@ -664,7 +664,10 @@ function workspaceCriado(nome: string) {
       </UContainer>
     </header>
 
-    <UContainer class="max-w-5xl py-10 sm:py-14">
+    <!-- Rodada 40: sem o max-w-5xl, o conteúdo usa a largura do container do
+         cabeçalho e da barra do protótipo (até 96rem), e os cards vão a 4 colunas
+         em xl e a 5 em 2xl. -->
+    <UContainer class="max-w-[96rem] py-10 sm:py-14">
       <!-- 1. A tela diz o que é, a busca fica à mão, e o atalho de criar continua no topo -->
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0 flex-1 animate-[entrada_0.4s_ease-out_both]">
@@ -748,8 +751,8 @@ function workspaceCriado(nome: string) {
       <!-- Carregando -->
       <div v-else-if="estado === 'carregando'" class="space-y-4">
         <USkeleton class="h-28 w-full rounded-xl" />
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <USkeleton v-for="i in 6" :key="i" class="h-36 rounded-xl" />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <USkeleton v-for="i in 10" :key="i" class="h-36 rounded-xl" />
         </div>
       </div>
 
@@ -1058,7 +1061,7 @@ function workspaceCriado(nome: string) {
               <TransitionGroup
                 v-if="visual === 'cards' && !recolhidos.includes(grupo.id)"
                 tag="div"
-                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
                 enter-active-class="transition duration-300 ease-out"
                 enter-from-class="opacity-0 translate-y-3"
                 leave-active-class="transition duration-150 ease-in absolute"
@@ -1496,7 +1499,7 @@ function workspaceCriado(nome: string) {
 
     <!-- ANDAIME DE PROTÓTIPO — não faz parte da proposta -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
-      <UContainer class="flex flex-wrap items-center gap-2 py-3">
+      <UContainer class="flex max-w-[96rem] flex-wrap items-center gap-2 py-3">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-toned">
           Protótipo · estado
         </span>

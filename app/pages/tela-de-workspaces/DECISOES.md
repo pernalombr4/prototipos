@@ -134,6 +134,26 @@ Rodada antes de entregar, e o que ficou de fora:
 
 ## Iterações
 
+### Rodada 40 · 2026-12-07
+- **Pedido (literal):** a redatora, "melhore tambem a largura dos elementos da home pra ocupar melhor a tela, e de forma responsiva, claro. na minha tela ta com muito espaço sobrando".
+- **Leitura:** "home" é a tela de workspaces, a primeira depois do login.
+- **Mudou (protótipo):**
+  - o conteúdo sai do `max-w-5xl` (1.024 px) e vai a 96rem (1.536 px), a mesma largura do cabeçalho e da barra do protótipo;
+  - os cards ganham a 4ª coluna em `xl` (1.280 px) e a 5ª em `2xl` (1.536 px); o esqueleto do carregamento acompanha.
+- **Medido no Chrome** (página em iframe de cada largura, sem rolagem horizontal em nenhuma):
+
+  | Janela | Colunas | Grade | Margem |
+  |---|---|---|---|
+  | 390 px | 1 | 341 px | 16 px |
+  | 820 px | 2 | 755 px | 24 px |
+  | 1.100 px | 3 | 1.019 px | 32 px |
+  | 1.366 px | 4 | 1.285 px | 32 px |
+  | 1.742 px (a tela da redatora) | 5 | 1.472 px | 127 px |
+  | 2.200 px | 5 | 1.472 px | 356 px |
+
+- **Não mudou:** os requisitos (largura e colunas são detalhe visual, que fica no protótipo) e o card no ENSPACE.
+- **Ver:** `evidencias/rodada40-largura-da-tela.jpg`
+
 ### Rodada 39 · 2026-12-07
 - **Pedido (literal):** a redatora, "na hora de criar novo workspace o user cai na tela de casos de uso. la tem uma opçao de começar do zero. qundo ele rola a tela pra baixo essa opçao some. ela deve ficar "congelada", sempre visivel no topo mesmo que o user scrolle"; e "além disso, o botão de criar novo workspace no topo deve ter destaque de cor, com a cor do tema."
 - **Mudou (protótipo):**
