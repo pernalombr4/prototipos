@@ -101,8 +101,10 @@ antigo.
     item só se cada regra a libera (RN972, sem "em revisão"); a P962 saiu. O protótipo já fazia assim;
   - "quem tiver permissao pra configurar tarefas": RN303 na parte 1. O nome da permissão e o que vê quem não a tem
     vêm da atualização do protótipo feita pela sessão dos pontos (P301);
-  - "nao entendi como fluxos ja salvos seriam afetados": a P851 foi reescrita com os 2 caminhos.
-- **Em aberto para a redatora:** o padrão dos nós Atualizar já salvos (P851), lote na API (P351), concluir tarefa de
+  - "falha o nó mas só se tiver regra. no caso, já fica valendo pra nós antigos. mas se nao tiver regra cadastrada nao
+    tem pq falhar nada": os nós já salvos abrem com "Falhar o nó" (RF860), e o nó só falha quando a gravação aciona
+    uma regra ativa (RN851); a P851 saiu.
+- **Em aberto para a redatora:** lote na API (P351), concluir tarefa de
   outra pessoa na janela (P401) e onde a mudança pendente se guarda (P451).
 
 ### Não deu

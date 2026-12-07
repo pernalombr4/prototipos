@@ -10,11 +10,18 @@ ignora a regra. A execução registra no log o que aconteceu.
 **Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas, Épico › Bloqueio por tarefas, "Ir para" ›
 "Abrir o nó Atualizar no Spaceflow".
 
+## Regras de negócio (RN)
+
+| ID | Regra | Exemplo | Relevância |
+|---|---|---|---|
+| RN851 | O nó Atualizar só falha pela regra de bloqueio quando a gravação dele aciona uma regra ativa da categoria. Sem regra ativa acionada, o nó grava o item como hoje, com "Falhar o nó" ou "Ignorar a regra neste nó". | Num workspace sem regra de bloqueio, o fluxo que leva a DEM-4109 a Em produção grava o item, com 2 Tarefas Rápidas abertas. | Obrigatório |
+
 ## A seção do nó (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF851 | O nó Atualizar deve ter a seção "Bloqueio por tarefas", abaixo de Campos da Ação, com o campo "Quando uma regra de bloqueio segurar o item" e as opções "Falhar o nó" e "Ignorar a regra neste nó". | Exemplo: o nó novo abre com "Falhar o nó" escolhido. | Essencial | Obrigatório |
+| RF860 | Os nós Atualizar salvos antes da entrega devem abrir com "Falhar o nó" escolhido. | Exemplo: um fluxo criado antes da entrega leva a DEM-4109 a Em produção. Depois que alguém cria a regra "Em produção exige as tarefas concluídas", a execução termina com erro conforme RN851. | Essencial | Obrigatório |
 | RF852 | Cada opção deve ter o "?" com a explicação que está no protótipo. | Exemplo: o "?" de "Ignorar a regra neste nó" diz que o nó grava o item e o log registra a regra ignorada. | Importante | Desejável |
 | RF853 | Quando os Campos da Ação levam um campo a um valor que alguma regra ativa da categoria do nó cobra, a seção deve mostrar "Este nó pode acionar a regra: <nome>" e "Os Campos da Ação levam <campo> para <opção>." | Exemplo: o nó que leva o Status para Em produção mostra a regra "Em produção exige as tarefas concluídas". | Importante | Desejável |
 | RF854 | Quando a regra é desativada ou os Campos da Ação deixam de levar o campo a um valor cobrado, o aviso deve sumir. | Exemplo: desativar a regra Em produção tira o aviso do nó. | Importante | Desejável |
@@ -33,6 +40,5 @@ ignora a regra. A execução registra no log o que aconteceu.
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P851 | Os nós Atualizar salvos antes da entrega abrem com "Falhar o nó" ou com "Ignorar a regra neste nó"? Na entrega, nenhum fluxo muda, porque nenhuma regra existe. Depois que alguém cria uma regra: com "Falhar o nó", o fluxo salvo que leva o item ao valor da regra passa a terminar com erro quando há Tarefa Rápida que segura; com "Ignorar a regra neste nó", o fluxo continua gravando, e a regra não vale para ele. | produto | O valor dos nós já salvos. |
 | P852 | Os outros nós que gravam o item também ganham a opção, ou seguem a cobrança sem escolha? | produto e time técnico | Novos requisitos para cada nó. |
 | P853 | Depois da falha do nó, o fluxo para ou segue pelo caminho de erro do nó? | produto e time técnico | O RF856. |
