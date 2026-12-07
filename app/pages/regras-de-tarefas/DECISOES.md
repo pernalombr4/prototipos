@@ -416,6 +416,10 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
   pelo salvamento automático e pelo pé; entram RF325 (salvar depois de parar de digitar), RF326 (gravar ao sair),
   RF327 (aviso da regra incompleta) e RF328 ("Incompleta" na lista); RF324 troca "Salvar" por "o pé do salvamento".
 - **Fronteira:** muda só a gravação da regra e o que ela mostra; campos, ordem, lista e janelas ficam como estavam.
+- **Card e acompanhamento:** a tarefa 1 do card USED19C4D5 (bloqueio por tarefas) foi regravada com os requisitos e os
+  prints novos (RF315, RF316 a RF327 e RF328). No workspace produtos, a ação "Garantir que os desenvolvimentos de que o
+  time de Produtos precisa cheguem a produção" ganhou o grupo "Bloqueio por tarefas e referência no cartão", as tarefas
+  28391 e 28392 (1 por card) e o Thiago Arruda em Colaboradores, a pedido da redatora.
 
 ### Rodada 3, ajuste · 2026-12-07
 
