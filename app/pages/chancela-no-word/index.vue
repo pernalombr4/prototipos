@@ -222,7 +222,7 @@ function reiniciar() {
             @click="quem = q.v; fase = 'formulario'"
           />
           <USwitch v-model="falharAoAplicar" size="sm" label="A chancela some ao aplicar" :ui="{ label: 'text-xs text-toned' }" />
-          <USwitch v-model="carimboPersonalizado" size="sm" label="Carimbo personalizado ligado em Sistema" :ui="{ label: 'text-xs text-toned' }" />
+          <USwitch v-model="carimboPersonalizado" size="sm" label="Chancela por membro ligada no workspace" :ui="{ label: 'text-xs text-toned' }" />
         </template>
         <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
         <ControlesDePrototipo class="ml-auto" />

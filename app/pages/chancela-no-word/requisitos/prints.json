@@ -1,0 +1,983 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/chancela-no-word/",
+  "andaime": "Protótipo",
+  "largura": 1568,
+  "altura": 1000,
+  "cenas": {
+    "chancelar": [
+      {
+        "esperar": 3000
+      }
+    ],
+    "barra": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Voltar"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "ultima": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Todas as páginas"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Somente a última página"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "inserida": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Inserir chancela no documento"
+      },
+      {
+        "esperar": 2600
+      }
+    ],
+    "ultimaInserida": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Todas as páginas"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Somente a última página"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Inserir chancela no documento"
+      },
+      {
+        "esperar": 2600
+      }
+    ],
+    "salvarLigado": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Salvar em um item"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "camadaSalvar": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Voltar"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Salvar em um item"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "salvarDocx": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Voltar"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Salvar em um item"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "PDF"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "DOCX (Word)"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "ws": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "Chancela do usuário"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Chancela do workspace"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "pdf": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "No documento do Word"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Numa cópia em PDF"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "pdfSalvar": [
+      {
+        "esperar": 3000
+      },
+      {
+        "clicar": "No documento do Word"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Numa cópia em PDF"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Salvar em um item"
+      },
+      {
+        "esperar": 1200
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "barra",
+      "destacar": [
+        "Chancelar",
+        "Contrato de prestação de serviços.docx"
+      ]
+    },
+    "RF003": {
+      "cena": "chancelar",
+      "destacar": [
+        "Voltar",
+        "Chancelar documento"
+      ]
+    },
+    "RF004": {
+      "cena": "chancelar",
+      "destacar": [
+        "Sua chancela · Rafaela Montes",
+        "Cadastrada em Configurações › Chancelas"
+      ]
+    },
+    "RF005": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "Otávio, sem chancela cadastrada"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "chancelar",
+      "destacar": [
+        "Você não tem chancela cadastrada.",
+        "Inserir chancela no documento"
+      ]
+    },
+    "RF006": {
+      "cena": "chancelar",
+      "passos": [
+        {
+          "clicar": "Todas as páginas"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Somente a última página"
+      ]
+    },
+    "RF007": {
+      "cena": "ultima",
+      "destacar": [
+        "No Word, a chancela da última página entra depois do último parágrafo, como uma assinatura."
+      ]
+    },
+    "RF008": {
+      "cena": "chancelar",
+      "destacar": [
+        "Inferior direito",
+        "No Word, os cantos de cima ficam no cabeçalho e os de baixo no rodapé, alinhados à esquerda ou à direita."
+      ]
+    },
+    "RF009": {
+      "cena": "ultima",
+      "destacar": [
+        "À direita, depois do texto",
+        "O lado da chancela, logo abaixo do último parágrafo."
+      ]
+    },
+    "RF010": {
+      "cena": "ultima",
+      "destacar": [
+        "À direita, depois do texto"
+      ]
+    },
+    "RF011": {
+      "cena": "chancelar",
+      "destacar": [
+        "Prévia da chancela"
+      ]
+    },
+    "RF012": {
+      "cena": "ultima",
+      "destacar": [
+        "Prévia da chancela"
+      ]
+    },
+    "RF013": {
+      "sem": "A rolagem até a prévia é movimento e não aparece num print."
+    },
+    "RF014": {
+      "cena": "chancelar",
+      "destacar": [
+        "Mostra a chancela nas páginas do documento. A prévia não altera o documento."
+      ]
+    },
+    "RF015": {
+      "cena": "inserida",
+      "destacar": [
+        "Chancela inserida no documento"
+      ]
+    },
+    "RF016": {
+      "cena": "chancelar",
+      "destacar": [
+        "A chancela é uma imagem no documento. Ela não substitui a assinatura eletrônica."
+      ]
+    },
+    "RF017": {
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+    },
+    "RF018": {
+      "cena": "inserida",
+      "destacar": [
+        "Chancela inserida no documento",
+        {
+          "regex": "^3 páginas com a sua chancela"
+        }
+      ]
+    },
+    "RF019": {
+      "cena": "ultimaInserida",
+      "destacar": [
+        {
+          "regex": "^A sua chancela entrou depois do último parágrafo"
+        }
+      ]
+    },
+    "RF020": {
+      "cena": "inserida",
+      "destacar": [
+        "Para retirar a chancela, use Desfazer (Ctrl+Z) no Word.",
+        "Voltar ao documento"
+      ]
+    },
+    "RF021": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "A chancela some ao aplicar"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "inserida",
+      "destacar": [
+        "A chancela não foi aplicada.",
+        "Tentar de novo"
+      ]
+    },
+    "RF022": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "Chancela por membro ligada no workspace"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "chancelar",
+      "destacar": [
+        "A chancela do usuário está desligada nas configurações do workspace, em Sistema."
+      ]
+    },
+    "RF101": {
+      "cena": "barra",
+      "destacar": [
+        "Salvar em um item"
+      ]
+    },
+    "RF102": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Uma cópia do documento vai para um item do workspace. O documento aberto não muda."
+      ]
+    },
+    "RF103": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        {
+          "regex": "^CTR-0201 · "
+        }
+      ]
+    },
+    "RF104": {
+      "cena": "camadaSalvar",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^CTR-0201 · "
+          }
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "digitar": "XYZ-9999"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Nenhum item encontrado."
+      ]
+    },
+    "RF105": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Campo do item"
+      ]
+    },
+    "RF106": {
+      "cena": "salvarDocx",
+      "destacar": [
+        "Nome do arquivo",
+        ".docx"
+      ]
+    },
+    "RF107": {
+      "cena": "salvarDocx",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Salvar em um item$",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Documento salvo",
+        {
+          "regex": "foi salvo em CTR-0201"
+        }
+      ]
+    },
+    "RF108": {
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+    },
+    "RF109": {
+      "cena": "salvarDocx",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Salvar em um item$",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Documento salvo",
+        {
+          "regex": "foi salvo em CTR-0201"
+        },
+        "Ver o item no ENSPACE"
+      ]
+    },
+    "RF110": {
+      "cena": "salvarDocx",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Salvar em um item$",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Ver o item no ENSPACE"
+      ]
+    },
+    "RF111": {
+      "cena": "chancelar",
+      "destacar": [
+        "Depois de chancelar",
+        "Salvar em um item"
+      ]
+    },
+    "RF112": {
+      "cena": "chancelar",
+      "destacar": [
+        "A chancela fica só no documento aberto."
+      ]
+    },
+    "RF113": {
+      "cena": "salvarLigado",
+      "destacar": [
+        "O item recebe uma cópia do documento em DOCX, já com a chancela."
+      ]
+    },
+    "RF114": {
+      "cena": "salvarLigado",
+      "destacar": [
+        "Inserir chancela e salvar em um item"
+      ]
+    },
+    "RF115": {
+      "cena": "salvarLigado",
+      "passos": [
+        {
+          "clicar": "Inserir chancela e salvar em um item"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "foi salvo em CTR-0201"
+        }
+      ]
+    },
+    "RF116": {
+      "cena": "salvarDocx",
+      "passos": [
+        {
+          "js": "const i=[...document.querySelectorAll('input')].find(x=>x.value==='Contrato de prestação de serviços'); i.value=''; i.dispatchEvent(new Event('input',{bubbles:true}))"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar em um item$",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Informe o nome do arquivo.",
+        "Corrija os campos marcados para continuar."
+      ]
+    },
+    "RF501": {
+      "cena": "chancelar",
+      "destacar": [
+        "Tipo de chancela"
+      ]
+    },
+    "RF502": {
+      "cena": "chancelar",
+      "passos": [
+        {
+          "clicar": "Chancela do usuário"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Chancela do workspace"
+      ]
+    },
+    "RF503": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "Chancela por membro ligada no workspace"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "chancelar",
+      "destacar": [
+        "Chancela do workspace",
+        "A chancela do usuário está desligada nas configurações do workspace, em Sistema."
+      ]
+    },
+    "RF504": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "Otávio, sem chancela cadastrada"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "chancelar",
+      "destacar": [
+        "Usar uma chancela do workspace"
+      ]
+    },
+    "RF505": {
+      "cena": "ws",
+      "destacar": [
+        "Jurídico Aurora",
+        "As chancelas ficam no ENSPACE, em Configurações › Chancelas."
+      ]
+    },
+    "RF506": {
+      "cena": "ws",
+      "passos": [
+        {
+          "clicar": "Jurídico Aurora"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Filial Bogotá"
+      ]
+    },
+    "RF507": {
+      "cena": "ws",
+      "destacar": [
+        "Jurídico Aurora"
+      ]
+    },
+    "RF508": {
+      "cena": "ws",
+      "destacar": [
+        "Gerenciar chancelas"
+      ]
+    },
+    "RF509": {
+      "cena": "ws",
+      "destacar": [
+        "Tamanho da chancela"
+      ]
+    },
+    "RF510": {
+      "cena": "ws",
+      "passos": [
+        {
+          "clicar": "Automático (tamanho da imagem, até 80×80)"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": "Personalizado"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Largura",
+        "Altura"
+      ]
+    },
+    "RF511": {
+      "sem": "O protótipo não deixa digitar fora de 1 a 80 no campo de número; o texto do erro está no protótipo."
+    },
+    "RF512": {
+      "sem": "O protótipo abre com uma chancela escolhida, e o campo não fica vazio de novo."
+    },
+    "RF513": {
+      "cena": "ws",
+      "passos": [
+        {
+          "clicar": "Inserir chancela no documento"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "com a chancela Jurídico Aurora"
+        }
+      ]
+    },
+    "RF514": {
+      "cena": "ws",
+      "passos": [
+        {
+          "clicar": "Inserir chancela no documento"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "com a chancela Jurídico Aurora"
+        }
+      ]
+    },
+    "RF515": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "A chancela some ao aplicar"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "ws",
+      "passos": [
+        {
+          "clicar": "Inserir chancela no documento"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "A chancela não foi aplicada.",
+        {
+          "regex": "^A chancela Jurídico Aurora não existe mais"
+        }
+      ]
+    },
+    "RF601": {
+      "cena": "barra",
+      "passos": [
+        {
+          "pairar": "Chancelar"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Insere a chancela no documento do Word ou numa cópia em PDF. Salvar em um item é opcional."
+      ]
+    },
+    "RF602": {
+      "cena": "chancelar",
+      "destacar": [
+        "A chancela entra no documento aberto ou numa cópia em PDF. Salvar em um item é opcional."
+      ]
+    },
+    "RF603": {
+      "cena": "chancelar",
+      "passos": [
+        {
+          "clicar": "No documento do Word"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Numa cópia em PDF"
+      ]
+    },
+    "RF604": {
+      "cena": "pdf",
+      "destacar": [
+        "Canto de cada página onde a chancela é aplicada."
+      ]
+    },
+    "RF605": {
+      "cena": "pdf",
+      "passos": [
+        {
+          "clicar": "Todas as páginas"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": "Somente a última página"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Prévia da chancela"
+      ]
+    },
+    "RF606": {
+      "cena": "pdf",
+      "destacar": [
+        "Sem salvar em um item, o PDF chancelado é baixado no computador.",
+        "O nome do PDF baixado. A extensão entra sozinha."
+      ]
+    },
+    "RF607": {
+      "cena": "pdf",
+      "destacar": [
+        "Gerar PDF chancelado"
+      ]
+    },
+    "RF608": {
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+    },
+    "RF609": {
+      "cena": "pdf",
+      "passos": [
+        {
+          "clicar": "Gerar PDF chancelado"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "PDF chancelado gerado",
+        {
+          "regex": "foi baixado no computador"
+        },
+        "Abrir o PDF"
+      ]
+    },
+    "RF610": {
+      "cena": "pdfSalvar",
+      "destacar": [
+        "Chancelar e salvar em um item"
+      ]
+    },
+    "RF611": {
+      "cena": "pdfSalvar",
+      "passos": [
+        {
+          "clicar": "Chancelar e salvar em um item"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Documento chancelado",
+        {
+          "regex": "foi salvo em CTR-0201"
+        }
+      ]
+    },
+    "RF612": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "A chancela some ao aplicar"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "pdf",
+      "passos": [
+        {
+          "clicar": "Gerar PDF chancelado"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "A chancela não foi aplicada.",
+        {
+          "regex": "O PDF não foi gerado\\.$"
+        }
+      ]
+    },
+    "RF701": {
+      "cena": "barra",
+      "passos": [
+        {
+          "pairar": "Salvar em um item"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Salva uma cópia do documento num item do workspace, em PDF ou DOCX, com ou sem chancela."
+      ]
+    },
+    "RF702": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Formato do arquivo"
+      ]
+    },
+    "RF703": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Aplicar chancela"
+      ]
+    },
+    "RF704": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Tipo de chancela",
+        "Páginas",
+        "Posição da chancela"
+      ]
+    },
+    "RF705": {
+      "cena": "salvarDocx",
+      "destacar": [
+        "A chancela só se aplica em PDF. Escolha PDF no formato para inserir a chancela."
+      ]
+    },
+    "RF706": {
+      "cena": "camadaSalvar",
+      "destacar": [
+        "Chancelar e salvar em um item"
+      ]
+    },
+    "RF707": {
+      "cena": "camadaSalvar",
+      "passos": [
+        {
+          "clicar": "Aplicar chancela"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar em um item$",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Documento salvo"
+      ]
+    },
+    "RF708": {
+      "antes": [
+        {
+          "esperar": 3000
+        },
+        {
+          "estado": "A chancela some ao aplicar"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "cena": "camadaSalvar",
+      "passos": [
+        {
+          "clicar": "Chancelar e salvar em um item"
+        },
+        {
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "A chancela não foi aplicada.",
+        {
+          "regex": "O PDF não foi salvo no item\\.$"
+        }
+      ]
+    },
+    "RF801": {
+      "cena": "chancelar",
+      "destacar": [
+        {
+          "regex": "^Tamanho: "
+        }
+      ]
+    },
+    "RF802": {
+      "sem": "O tamanho do membro é Automático no protótipo; a chancela inserida tem o tamanho da imagem."
+    },
+    "RF803": {
+      "sem": "Requisito de ausência: com a chancela do usuário, o campo Tamanho da chancela não aparece."
+    }
+  }
+}

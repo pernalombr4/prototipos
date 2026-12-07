@@ -1,5 +1,44 @@
 # Decisões: chancela no plugin do Word
 
+## Rodada 6 e requisitos · 2026-12-07
+- **Pedido (literal):** "antes de fazer commit, aguarde 15 min pro chat pai seu já ter terminado os novos requisitos e
+  voce pega o que precisar como parte das suas regras/requisitos pra botar nos epicos/cards do enspace".
+- **O que veio do `no-de-documentos`** (rodadas 10 e 11 e os requisitos delas, commit `c5797f7`):
+  - a chancela do membro passa a morar no cadastro de chancelas, em Configurações › Chancelas, junto das chancelas do
+    workspace. O botão Chancela do modal do membro não muda na tela e grava no mesmo cadastro;
+  - o nó escolhe só entre as chancelas do workspace (RN939 de lá): o plugin já fazia assim;
+  - a opção "chancela por membro" (`enable_stamp_custom`) é a mesma que a P2 tratava. O andaime passou a chamar a
+    chave de "Chancela por membro ligada no workspace", como lá.
+- **Mudou:**
+  - os textos que mandavam à Gestão de Membros passam a dizer Configurações › Chancelas, nos 3 idiomas: a ajuda da
+    Chancela do usuário, "Cadastrada em", o aviso de quem não tem chancela e o erro. O tamanho continua "Definido em
+    Gestão de Membros", porque o modal do membro não muda;
+  - o erro de quando a chancela some diz qual chancela ("A chancela Jurídico Aurora não existe mais...") e o que não
+    aconteceu: nada inserido no Word, o PDF não salvo no item ou o PDF não gerado. Antes, dizia "sua chancela" também
+    na chancela do workspace e "não foi salvo no item" no PDF baixado;
+  - a nota "A chancela é uma imagem no PDF" vira "no documento", porque aparece também no Word;
+  - a ajuda de "Numa cópia em PDF" deixa de dizer "em todas as páginas" e passa a "nas páginas escolhidas".
+- **Requisitos** (`requisitos/`), em 2 épicos pelo esforço:
+  - **1. Chancela do usuário no Word**, com o que o produto já tem (a chancela do membro na API de membros, a opção
+    `enable_stamp_custom` e o envio de arquivo ao campo): 1. Chancelar no documento do Word; 2. Salvar em um item, em
+    DOCX;
+  - **2. Chancela do workspace e PDF no Word**, o que é novo: 1. Chancela do workspace (depende do cadastro do épico
+    "Chancela no documento" do Spaceflow); 2. Cópia em PDF (rota nova que converte e chancela); 3. PDF em Salvar em um
+    item; 4. Tamanho da chancela do usuário (a API de membros devolve só a imagem, sem o tamanho);
+  - lido no código (`enlighten-api@develop fcf3b733a`): `custom_seal` está no schema de membros
+    (`plugins/en-workspaces/schemas/members.ts:27`) e `seal_configuration` não; `enable_stamp_custom` está no schema
+    do workspace (`plugins/en-workspaces/schemas/workspace.ts:15`);
+  - a parte "Cópia em PDF" passou do sinal de corte (23 linhas contra a mediana de 15) e se dividiu: o formato PDF em
+    Salvar em um item virou a parte 3;
+  - os IDs do épico 2 ficam nas faixas 5xx a 8xx e RN95x, para não repetir os do épico 1 nos prints e no ENSPACE.
+- **Em aberto** (nos documentos dos épicos):
+  - P901: a chancela inserida no Word pode ser movida ou apagada (era a P5);
+  - P101: o arquivo se soma aos do campo ou substitui (era a P3, junto da P102 do `no-de-documentos`);
+  - P102: o campo Item lista só os itens que a pessoa pode editar (era a P4);
+  - P951: quem vê a lista de chancelas do workspace (era a P6, junto da P932 do `no-de-documentos`);
+  - P001: com a opção de chancela por membro desligada e sem o épico 2, o botão Chancelar some ou fica desligado;
+  - P801: o tamanho da chancela do usuário segue a resposta da P652 do `no-de-documentos`.
+
 ## Rodada 5 · 2026-12-07
 - **Pedido:** responder P1, P3, P4 e P5 com o que o protótipo `no-de-documentos` fixou. A redatora validou a rodada 9
   de lá (commit `e0269ec`): cadastro de chancelas do workspace em Configurações › Chancelas, Tipo de chancela pelo

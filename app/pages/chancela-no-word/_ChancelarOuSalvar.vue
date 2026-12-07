@@ -124,6 +124,13 @@ const erros = computed(() => {
   return e
 })
 const erro = (k: string) => tentou.value ? erros.value[k] : undefined
+/** RN904: o motivo e o que não aconteceu, pela chancela e pelo destino. */
+const motivoDaFalha = computed(() => {
+  const f = ch.value.falha
+  const motivo = usandoUsuario.value ? f.naoExiste.usuario : f.naoExiste.workspace(chancelaEscolhida.value?.nome ?? '')
+  const efeito = naWord.value ? f.nadaInserido : salvando.value ? f.pdfNaoSalvo : f.pdfNaoGerado
+  return `${motivo} ${efeito}`
+})
 const bloqueado = computed(() => chancelando.value && usandoUsuario.value && semChancela.value)
 
 /* ---------- botão ---------- */
@@ -214,7 +221,7 @@ const tituloDoResultado = computed(() => {
 
       <!-- ============ FALHA (RN934) ============ -->
       <div v-else-if="fase === 'falha'" key="falha" class="space-y-4">
-        <UAlert :title="ch.falha.titulo" :description="naWord ? ch.falha.semChancelaWord : ch.falha.semChancela" icon="i-lucide-circle-x" color="error" variant="subtle" />
+        <UAlert :title="ch.falha.titulo" :description="motivoDaFalha" icon="i-lucide-circle-x" color="error" variant="subtle" />
         <UButton :label="ch.falha.tentar" icon="i-lucide-rotate-ccw" block @click="recomecar" />
       </div>
 

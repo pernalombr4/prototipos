@@ -8,6 +8,10 @@
  *   Configurações › Sistema (`enable_stamp_custom`);
  * - o item tem `reference` e `data` (os campos da categoria); o campo de anexos recebe uploads.
  *
+ * PROPOSTA do no-de-documentos (rodada 10, 2026-12-07): a imagem da chancela do membro passa a morar no cadastro de
+ * chancelas, em Configurações › Chancelas, junto das chancelas do workspace. O botão Chancela do modal do membro não
+ * muda na tela e grava no mesmo cadastro; o tamanho continua definido nele.
+ *
  * O que é PROPOSTA (não existe no schema): `ConfiguracaoDaChancela`, o vínculo do documento do Word com o item e o
  * resultado do salvamento. Empresas, pessoas e números são inventados.
  */
