@@ -421,8 +421,7 @@
       "passos": [
         {
           "clicar": {
-            "regex": "^Salvar em um item$",
-            "n": 1
+            "css": "section[aria-label] button:has([class*=\"lucide:upload\"])"
           }
         },
         {
@@ -444,8 +443,7 @@
       "passos": [
         {
           "clicar": {
-            "regex": "^Salvar em um item$",
-            "n": 1
+            "css": "section[aria-label] button:has([class*=\"lucide:upload\"])"
           }
         },
         {
@@ -465,8 +463,7 @@
       "passos": [
         {
           "clicar": {
-            "regex": "^Salvar em um item$",
-            "n": 1
+            "css": "section[aria-label] button:has([class*=\"lucide:upload\"])"
           }
         },
         {
@@ -529,8 +526,7 @@
         },
         {
           "clicar": {
-            "regex": "^Salvar em um item$",
-            "n": 1
+            "css": "section[aria-label] button:has([class*=\"lucide:upload\"])"
           }
         },
         {
@@ -608,7 +604,10 @@
       "cena": "ws",
       "passos": [
         {
-          "clicar": "Jurídico Aurora"
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 2
+          }
         },
         {
           "esperar": 1200
@@ -925,8 +924,7 @@
         },
         {
           "clicar": {
-            "regex": "^Salvar em um item$",
-            "n": 1
+            "css": "section[aria-label] button:has([class*=\"lucide:upload\"])"
           }
         },
         {

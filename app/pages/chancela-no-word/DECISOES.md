@@ -38,6 +38,16 @@
   - P951: quem vê a lista de chancelas do workspace (era a P6, junto da P932 do `no-de-documentos`);
   - P001: com a opção de chancela por membro desligada e sem o épico 2, o botão Chancelar some ou fica desligado;
   - P801: o tamanho da chancela do usuário segue a resposta da P652 do `no-de-documentos`.
+- **Corrigido depois da rodada:** a falha ao aplicar (chave "A chancela some ao aplicar") só acontecia com a chancela
+  do usuário. Passa a valer também para a chancela do workspace, como a RF515 pede; o texto do erro já existia.
+- **Cards no ENSPACE** (`desenvolvimento-enlighten2`, `user_story`, 2026-12-07), sem responsável, prioridade nem
+  status, como os do `no-de-documentos`:
+  - `USE9E3F96D6ED894157B1F6CB860373A`: "[WORD PLUGIN] Chancela do usuário no Word: inserir no documento e salvar em
+    um item", com 2 tarefas;
+  - `USE1B26D1306D9A4A78B81813802A7E2`: "[WORD PLUGIN] Chancela do workspace e PDF no Word: cadastro, cópia em PDF e
+    tamanho do membro", com 4 tarefas;
+  - no `produtos`, o item `PROBB388237943A4D4490B1C379F0818` (eficiência operacional) ganhou o grupo "Chancela no
+    Word Plugin", com os 2 cards, e 1 tarefa por card, que se conclui quando ele chega a Em Produção.
 
 ## Rodada 5 · 2026-12-07
 - **Pedido:** responder P1, P3, P4 e P5 com o que o protótipo `no-de-documentos` fixou. A redatora validou a rodada 9

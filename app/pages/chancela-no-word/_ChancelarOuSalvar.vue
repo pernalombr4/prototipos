@@ -162,7 +162,7 @@ async function aplicar() {
   }
   fase.value = 'aplicando'
   await new Promise(r => setTimeout(r, 1800))
-  if (chancelando.value && usandoUsuario.value && props.falharAoAplicar) {
+  if (chancelando.value && props.falharAoAplicar) {
     fase.value = 'falha'
     return
   }
