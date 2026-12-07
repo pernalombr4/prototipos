@@ -130,8 +130,9 @@
   - o grupo Migração de Workspace fica centrado na altura do título e da descrição (antes descia 10 px do topo do título), com botões pequenos e 38 px de altura
   - o título, a lateral da galeria e o detalhe do caso começam na mesma linha à esquerda (a lateral estava 8 px para dentro); o grupo, a busca, o total e os cartões terminam na mesma linha à direita (o grupo passava 20 px dos cartões)
   - do 1º protótipo: rótulo "Migração de Workspace" em cinza e sem o ícone de pasta; Importar com contorno na cor principal, sem fundo; cartão com a descrição em até 2 linhas e as localidades
+  - corrigido: o tooltip do Exportar cortava o texto de hoje numa linha; agora quebra em até 4 linhas
   - `REQUISITOS.md`: o topo entra no escopo (RF071 a RF078), RF001, RF069 e RF070 reescritos, RF079 (descrição e localidade no cartão), RS004 (a lógica de Exportar e Importar não muda) e P17 (grupo sem permissão)
 - **Por que a mudança total e não a simples:** ela troca a disposição do topo e mantém a lógica de exportar, importar, usar, criar e dos filtros; não é muito mais complexa
 - **Fronteira:** muda o topo, a moldura da galeria, o cartão e as bordas; não muda a lógica de exportar, importar, usar, criar nem os filtros
 - **Descartado do 1º protótipo:** a faixa "Comece por aqui" (a seção "Em destaque" faz o papel), o botão "Adicionar" no cartão (regra 25: o cartão com 1 ação principal é 1 alvo só) e as Áreas em botões lado a lado (não aguentam o catálogo crescer)
-- **Ver:** http://localhost:3000/galeria-de-casos-de-uso · `evidencias/proposta-22-topo-e-cartoes.jpg`
+- **Ver:** http://localhost:3000/galeria-de-casos-de-uso · `evidencias/proposta-22-topo-e-cartoes.jpg` · prints dos requisitos em `evidencias/requisitos/`

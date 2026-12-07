@@ -1,0 +1,140 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/galeria-de-casos-de-uso/",
+  "andaime": "Protótipo · cenário",
+  "requisitos": {
+    "RF071": {
+      "passos": [
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "header:has(h1) > div"
+      }
+    },
+    "RF072": {
+      "passos": [
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "[role=group]"
+      }
+    },
+    "RF073": {
+      "passos": [
+        {
+          "esperar": 1500
+        },
+        {
+          "focar": {
+            "css": "[role=group] [tabindex='0']"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=group] [tabindex='0']"
+      }
+    },
+    "RF074": {
+      "passos": [
+        {
+          "esperar": 1500
+        },
+        {
+          "pairar": "Exportar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Exportar"
+    },
+    "RF075": {
+      "passos": [
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Importar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF076": {
+      "junto": "RF075",
+      "destacar": "Escolher arquivo"
+    },
+    "RF077": {
+      "junto": "RF075",
+      "destacar": "Cancelar"
+    },
+    "RF078": {
+      "passos": [
+        {
+          "largura": 390
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "[role=group]"
+      }
+    },
+    "RF001": {
+      "passos": [
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "section[aria-label] aside nav"
+      }
+    },
+    "RF069": {
+      "passos": [
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "header:has(h1) > div"
+        },
+        {
+          "css": "[role=group]"
+        },
+        {
+          "css": "section[aria-label] aside nav"
+        },
+        {
+          "css": "section[aria-label] div.border-b:has(input)"
+        }
+      ]
+    },
+    "RF070": {
+      "sem": "a galeria sem moldura e sem cabeçalho próprio aparece no print de RF001"
+    },
+    "RF079": {
+      "passos": [
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "[aria-label^='Ver o caso'] .line-clamp-2",
+        "n": 1
+      }
+    }
+  }
+}
