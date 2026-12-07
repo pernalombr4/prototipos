@@ -1259,8 +1259,8 @@
     "RF105": {
       "cena": "quadro",
       "destacar": {
-        "css": "section",
-        "n": 0
+        "texto": "Reproduzir no formulário",
+        "ancestral": "article"
       }
     },
     "RF106": {
