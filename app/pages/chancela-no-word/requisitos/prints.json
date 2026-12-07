@@ -301,7 +301,7 @@
       ]
     },
     "RF013": {
-      "sem": "A rolagem até a prévia é movimento e não aparece num print."
+      "sem": "A rolagem até a prévia é movimento e não aparece num print"
     },
     "RF014": {
       "cena": "chancelar",
@@ -333,7 +333,7 @@
       ]
     },
     "RF017": {
-      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print"
     },
     "RF018": {
       "cena": "inserida",
@@ -469,7 +469,7 @@
       ]
     },
     "RF108": {
-      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print"
     },
     "RF109": {
       "cena": "salvarDocx",
@@ -706,10 +706,10 @@
       ]
     },
     "RF511": {
-      "sem": "O protótipo não deixa digitar fora de 1 a 80 no campo de número; o texto do erro está no protótipo."
+      "sem": "O protótipo não deixa digitar fora de 1 a 80 no campo de número; o texto do erro está no protótipo"
     },
     "RF512": {
-      "sem": "O protótipo abre com uma chancela escolhida, e o campo não fica vazio de novo."
+      "sem": "O protótipo abre com uma chancela escolhida, e o campo não fica vazio de novo"
     },
     "RF513": {
       "cena": "ws",
@@ -845,7 +845,7 @@
       ]
     },
     "RF608": {
-      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print."
+      "sem": "O carregamento dura menos de 2 segundos no protótipo e não fica parado para o print"
     },
     "RF609": {
       "cena": "pdf",
@@ -1042,10 +1042,22 @@
       ]
     },
     "RF802": {
-      "sem": "O tamanho do membro é Automático no protótipo; a chancela inserida tem o tamanho da imagem."
+      "sem": "O tamanho do membro é Automático no protótipo; a chancela inserida tem o tamanho da imagem"
     },
     "RF803": {
-      "sem": "Requisito de ausência: com a chancela do usuário, o campo Tamanho da chancela não aparece."
+      "sem": "Requisito de ausência: com a chancela do usuário, o campo Tamanho da chancela não aparece"
+    },
+    "RS001": {
+      "sem": "O protótipo roda no navegador e não mostra o Word no Windows nem no Mac"
+    },
+    "RT001": {
+      "sem": "O protótipo mostra o texto final, com Configurações › Chancelas"
+    },
+    "RI601": {
+      "sem": "Rota do servidor, sem tela"
+    },
+    "RI801": {
+      "sem": "Dado da API de membros, sem tela"
     }
   }
 }
