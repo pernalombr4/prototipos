@@ -889,15 +889,9 @@
     },
     "RF710": {
       "cena": "barraItem",
-      "destacar": [
-        {
-          "texto": "Referência"
-        },
-        {
-          "texto": "Contratos",
-          "n": 0
-        }
-      ]
+      "destacar": {
+        "texto": "Referência"
+      }
     },
     "RF711": {
       "sem": "a mensagem aparece só com um recorte sem item com tarefa; no protótipo, os dados de exemplo sempre têm item com tarefa"
@@ -1021,11 +1015,17 @@
           "esperar": 800
         },
         {
+          "digitar": "Impressora parada"
+        },
+        {
+          "esperar": 600
+        },
+        {
           "clicar": {
             "css": "[role=option]",
             "n": 0
           },
-          "esperar": 900
+          "esperar": 1000
         }
       ],
       "destacar": {
