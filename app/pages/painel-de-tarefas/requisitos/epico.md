@@ -66,7 +66,8 @@ As partes 8, 9, 10, 11 e 14 estão entregues em develop; o que faltava nelas e o
 
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
-| [33. Tarefas por item](parte-33-tarefas-por-item.md) | O painel com a fila de cada item, a tabela de cada item, o filtro Item e a coluna Item na lista | 21 e 27 | Usa a lista do recorte e as barras de Tarefas por responsável, e pede ao back a separação por item das tarefas de Agendadas |
+| [33. Tarefas por item](parte-33-tarefas-por-item.md) | O painel com a fila de cada item, a tabela de cada item, o filtro Item e a coluna Item na lista | 21, 27 e 34 | Usa a lista do recorte e as barras de Tarefas por responsável; o título do item, as tarefas de Agendadas e a contagem sem item vêm da 34 |
+| [34. Tarefas por item: o que o back devolve](parte-34-tarefas-por-item-o-que-o-back-devolve.md) | A separação e o filtro por item com as tarefas de Agendadas, o título de cada item e a contagem das tarefas sem item | | É obra só do back: fica separada para a tela da 33 andar com o que a agregação já devolve das tarefas de Rápidas |
 
 ## Regras de negócio comuns (RN)
 

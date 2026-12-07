@@ -4,7 +4,7 @@
 
 **Onde vale:** um painel novo, o Filtro e a lista do recorte de Tarefas › Painel, nas fontes "Todas as tarefas", "Tarefas agendadas" e "Tarefas rápidas".
 
-**Já existe:** a agregação do painel separa por item e filtra por item só as tarefas de Rápidas. Nenhum painel mostra a fila de cada item com as tarefas de Agendadas, e o Filtro não tem Item.
+**Já existe:** a agregação do painel separa por item e filtra por item só as tarefas de Rápidas. Nenhum painel mostra a fila de cada item, e o Filtro não tem Item.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/painel-de-tarefas, com o botão MVP desligado.
 
@@ -59,12 +59,6 @@
 | RF725 | Com categorias escolhidas no filtro "Categoria", o filtro "Item" deve mostrar só os itens dessas categorias. | Exemplo: com "Chamados de TI" escolhida, a lista do filtro "Item" não mostra item de Contratos. | Importante | Obrigatório |
 | RF726 | Se a categoria escolhida deixa de fora o item escolhido, o filtro "Item" deve voltar a "Todos os itens". | Exemplo: com o item "Compra de toner para Compras", escolher só "Chamados de TI" limpa o filtro "Item". | Importante | Obrigatório |
 | RF727 | Com um item escolhido, o filtro "Item" deve mostrar o título do item e o "x" que volta a "Todos os itens". | Exemplo: o filtro mostra "Impressora parada no TI", e "Limpar filtros" também volta a "Todos os itens". | Importante | Obrigatório |
-
-## Interfaces (RI)
-
-| ID | Rota ou evento | O que deve receber ou devolver | Relevância |
-|---|---|---|---|
-| RI701 | `POST /ws/tasks/analytics` | Deve separar por item e filtrar por item também as tarefas de Agendadas, lendo o item no fluxo da categoria de cada tarefa de `/c-flow-item-tasks` (RN701). Hoje a separação e o filtro por item valem só para as tarefas de Rápidas. | Obrigatório |
 
 ## Em aberto
 

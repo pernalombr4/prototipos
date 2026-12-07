@@ -1040,6 +1040,59 @@
       "destacar": {
         "texto": "Ver as tarefas"
       }
+    },
+    "RF751": {
+      "cena": "painelItens",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^impressora parada no ti:"
+          },
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] table"
+      }
+    },
+    "RF752": {
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^item$"
+          },
+          "esperar": 800
+        },
+        {
+          "digitar": "Impressora parada"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          },
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "css": "[data-painel=listaVencidas]"
+      }
+    },
+    "RF753": {
+      "cena": "painelItens",
+      "destacar": {
+        "css": "[data-painel=itens] [data-rolagem] button",
+        "n": 0
+      }
+    },
+    "RF754": {
+      "cena": "painelItens",
+      "destacar": {
+        "regex": "^\\d+ tarefas? sem item$"
+      }
     }
   }
 }
