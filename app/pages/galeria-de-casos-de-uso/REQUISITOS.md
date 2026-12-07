@@ -1,14 +1,17 @@
 # Requisitos: galeria de casos de uso
 
-**Objetivo:** quem configura o workspace acha o caso de uso que serve ao processo, vê o que ele traz antes de usar e
-usa sem abrir caso por caso. Quem configura também cria um caso de uso com a estrutura do workspace e escolhe se ele
+**Objetivo:** a tela de Casos de Uso passa a ser uma galeria na página inteira. Quem configura o workspace acha o
+caso de uso que serve ao processo, vê o que ele traz antes de usar e usa sem abrir caso por caso. Exportar e Importar
+continuam no topo, num grupo compacto ao lado do título. Quem configura também cria um caso de uso com a estrutura do workspace e escolhe se ele
 fica só no workspace ou na galeria do ENSPACE.
 
-**Onde vale:** Configurações › Interface › Casos de Uso (`/workspaces/{ws}/settings/interface/usecases`), no bloco
-abaixo do aviso "Atenção", onde hoje fica o bloco "General" com os cartões e o "Saiba Mais".
+**Onde vale:** Configurações › Interface › Casos de Uso (`/workspaces/{ws}/settings/interface/usecases`), a página
+inteira: o cabeçalho com o logo EN, o cartão "Migração de Workspace", o aviso "Atenção" e o bloco "General" com os
+cartões e o "Saiba Mais".
 
 **Referência visual:** protótipo navegável em https://pernalombr4.github.io/prototipos/galeria-de-casos-de-uso,
-rodadas 1 a 5 de 20 e 21/10/2026, em revisão. Código, textos nos 3 idiomas, prints e decisões em
+na versão que abre por padrão. O botão "Alternativa: topo como hoje", na barra inferior, mostra a versão anterior,
+que não vale. Código, textos nos 3 idiomas, prints e decisões em
 https://github.com/pernalombr4/prototipos/tree/main/app/pages/galeria-de-casos-de-uso. A barra inferior do protótipo
 (cenário, tema, idioma, "Por trás") é ferramenta de revisão e não entra no produto.
 
@@ -16,16 +19,16 @@ https://github.com/pernalombr4/prototipos/tree/main/app/pages/galeria-de-casos-d
 entre aspas são os da interface em português; os de inglês e espanhol estão no `textos.ts` da pasta do protótipo.
 {chaves} são valores variáveis.
 
-**Fora do escopo:** o menu lateral, a barra do topo, o cabeçalho da tela ("Casos de Uso" e a descrição), o cartão
-"Migração de Workspace" (Exportar e Importar) e o aviso "Atenção" continuam com o mesmo conteúdo; muda só a largura
-da coluna onde eles ficam (RF069). A importação por arquivo é o
-protótipo `migracao-de-workspace`.
+**Fora do escopo:** o menu lateral e a barra do topo. A lógica de Exportar e Importar não muda: o mesmo arquivo, a
+mesma rota e a importação pela tabela de Backup/Migração (RS004); muda só onde os botões e os textos aparecem. O que
+acontece depois de escolher o arquivo é o protótipo `migracao-de-workspace`.
 
 ## Resumo
 
 | Grupo | O que muda em relação ao develop de 20/10/2026 | Requisitos |
 |---|---|---|
-| Galeria | O bloco "General" vira uma vitrine com lateral de filtros, busca, Áreas, destaques e cartões com miniatura agrupados por área, na mesma coluna da parte de cima | RF001 a RF021, RF069 e RF070 |
+| Cabeçalho e Migração de Workspace | O logo EN, o cartão grande "Migração de Workspace" e o aviso "Atenção" no meio da página saem. O título fica à esquerda, e Exportar e Importar ficam num grupo compacto à direita; o aviso "Atenção" passa para o Importar | RF071 a RF078 |
+| Galeria | O bloco "General" vira uma vitrine na página inteira, sem moldura, com lateral de filtros, busca, Áreas, destaques e cartões com miniatura, descrição e localidade, agrupados por área | RF001 a RF021, RF069, RF070 e RF079 |
 | Estados da galeria | Hoje não há carregando nem erro na galeria | RF022 e RF023 |
 | Detalhe do caso | A janela do "Saiba Mais" (imagem e descrição) vira o detalhe na própria página, com galeria de imagens, o que vem junto e quem fez | RF024 a RF032 |
 | Usar caso de uso | "Migrar Caso de Uso" vira "Usar caso de uso"; a confirmação passa a mostrar o que entra e os 2 avisos que o produto já dá | RF033 a RF040 |
@@ -57,13 +60,26 @@ protótipo `migracao-de-workspace`.
 | RN008 | Um caso de uso publicado na galeria do ENSPACE é visto e usado por cada empresa que usa o ENSPACE. | O caso publicado pelo Grupo Aurora aparece em "Todos do ENSPACE" de outra empresa. |
 | RN009 | Um caso de uso só pode ser publicado na galeria do ENSPACE depois que quem cria confirma que o caso fica público. | Sem a confirmação marcada, o caso não é publicado. |
 
+## Cabeçalho e Migração de Workspace (RF)
+
+| ID | Requisito | Critério de aceite | Prioridade |
+|---|---|---|---|
+| RF071 | O topo da tela deve ter, à esquerda, o título "Casos de Uso" e, embaixo, a descrição "Estruturas prontas do ENSPACE e as criadas neste workspace, para começar um processo sem montar tudo do zero.", sem o logo EN. | O topo não mostra o logo; o título e a descrição começam na mesma linha vertical da lateral da galeria. | Essencial |
+| RF072 | À direita do título, o grupo "Migração de Workspace" deve ficar centrado na altura do título com a descrição, numa moldura com: o rótulo "Migração de Workspace" em cinza, o ícone "?", uma divisória, o botão "Exportar" sem cor e sem contorno e o botão "Importar" com contorno na cor principal. | A borda direita do grupo fica na mesma linha vertical da borda direita da busca e dos cartões. | Essencial |
+| RF073 | O ícone "?" do grupo deve mostrar "Exporte ou importe a estrutura deste workspace." no passar do mouse e no foco do teclado. | Tab até o "?" mostra o texto. | Importante |
+| RF074 | "Exportar" deve fazer, num clique, a mesma exportação de "Exportar Workspace" de hoje, com o botão em carregando enquanto o arquivo é preparado, e mostrar no passar do mouse o texto de hoje: "O sistema fará o download de um arquivo com todas as categorias e suas respectivas informações. Esse arquivo pode ser utilizado para a importação em outro workspace." | Clicar em "Exportar" baixa o mesmo arquivo de hoje, sem abrir janela. | Essencial |
+| RF075 | "Importar" deve abrir uma camada logo abaixo do botão com o título "Importar Workspace", o texto de hoje ("A importação deve ser realizada utilizando o arquivo gerado na exportação. O sistema importará todas as categorias e seus respectivos componentes."), o aviso "Atenção" de hoje ("O sistema não identifica categorias pré-existentes no workspace. Se o arquivo contiver categorias já cadastradas, elas serão duplicadas.") e os botões "Cancelar" e "Escolher arquivo". | O aviso "Atenção" não aparece no meio da página, só nesta camada. | Essencial |
+| RF076 | "Escolher arquivo" deve abrir o seletor de arquivos do sistema; com o arquivo escolhido, a camada fecha, a importação começa como hoje e aparece o aviso "Importação iniciada" com "{arquivo}: os registros estão sendo carregados na tabela de Backup/Migração." | Escolher o arquivo exportado cria a importação na tabela de Backup/Migração, como hoje. | Essencial |
+| RF077 | "Cancelar", Esc e o clique fora da camada devem fechar a camada sem importar. | Esc fecha a camada; a tabela de Backup/Migração não ganha linha. | Importante |
+| RF078 | Em tela com menos de 640 px de largura, o grupo deve ocupar a largura inteira, abaixo do título, sem o rótulo "Migração de Workspace": ficam o ícone de pasta, o "?", "Exportar" e "Importar". | Em 390 px, o grupo cabe numa linha, com os 2 botões. | Importante |
+
 ## Galeria (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade |
 |---|---|---|---|
-| RF001 | O bloco da galeria deve ocupar o lugar do bloco "General", abaixo do aviso "Atenção", com o título "Galeria de casos de uso" e a descrição "Estruturas prontas do ENSPACE para começar um processo sem montar tudo do zero." | A tela mostra, de cima para baixo: cabeçalho, Migração de Workspace, Atenção e a galeria. | Essencial |
-| RF069 | O cabeçalho da tela, o cartão "Migração de Workspace", o aviso "Atenção" e a galeria devem ocupar uma coluna só, centralizada, com as bordas esquerda e direita alinhadas e largura máxima de <proposta: 1.152 px, sem medição>. | Numa tela de 1.915 px, a borda esquerda do cartão de migração e a da galeria ficam na mesma linha vertical. | Importante |
-| RF070 | O cabeçalho da galeria deve seguir o molde do cabeçalho do cartão "Migração de Workspace": ícone em quadrado cinza, título no mesmo tamanho e peso e descrição embaixo. | Os 2 cabeçalhos têm o ícone, o título e a descrição com o mesmo tamanho e a mesma cor. | Desejável |
+| RF001 | A galeria deve vir logo abaixo do topo (RF071 e RF072), no lugar do cartão "Migração de Workspace", do aviso "Atenção" e do bloco "General". | A tela mostra, de cima para baixo: o topo e a galeria. | Essencial |
+| RF069 | O topo e a galeria devem ocupar uma coluna só, centralizada, com largura máxima de <proposta: 1.280 px>: o título, a lateral da galeria e o detalhe do caso começam na mesma linha vertical à esquerda, e o grupo "Migração de Workspace", a busca, o total de casos e os cartões terminam na mesma linha vertical à direita. | Numa tela de 2.133 px, o título e "Destaques" começam no mesmo x, e o grupo e o último cartão da linha terminam no mesmo x. | Importante |
+| RF070 | A galeria não deve ter moldura nem cabeçalho próprio: o título da página faz esse papel, e uma linha separa o topo da galeria. | A galeria não mostra o título "Galeria de casos de uso" nem a borda arredondada em volta. | Importante |
 | RF002 | A lateral da galeria deve ter 2 vistas, "Destaques" e "Todos do ENSPACE", cada uma com o número de casos ao lado, e a vista ativa em destaque. | Exemplo: 18 casos, 6 destaques: "Destaques 6" e "Todos do ENSPACE 18". | Importante |
 | RF003 | A lateral deve ter o filtro "Localidade", com caixas de marcar para Brasil (pt-br), Estados Unidos (en-us) e Global, e mais de 1 marcada ao mesmo tempo (RN005). | Marcar Brasil e Global mostra os casos de uma ou de outra. | Essencial |
 | RF004 | Quando a galeria abre, o filtro "Localidade" deve vir marcado conforme a RN004. | Exemplo: idioma inglês; a galeria abre com Estados Unidos (en-us) marcado. | Essencial |
@@ -80,6 +96,7 @@ protótipo `migracao-de-workspace`.
 | RF015 | Na vista "Destaques", sem busca, sem complexidade e sem área marcadas, a galeria deve abrir com a seção "Em destaque", com os casos marcados como destaque e uma estrela em cada cartão. | Com qualquer filtro além da localidade, "Em destaque" some. | Importante |
 | RF016 | A galeria deve agrupar os cartões por área, com o nome da área, o número de casos dela, os 3 primeiros cartões e o botão "Ver mais {n}" quando a área tem mais de 3; aberto, o botão vira "Ver menos". | Exemplo: Jurídico com 4 casos mostra 3 cartões e "Ver mais 1". | Importante |
 | RF017 | Cada cartão deve mostrar a miniatura do caso (a 1ª imagem do caso), o ícone, o nome e a complexidade em selo (Iniciante verde, Intermediário amarelo, Avançado vermelho). | Exemplo: "Contencioso" mostra o selo vermelho "Avançado". | Essencial |
+| RF079 | Abaixo do nome, cada cartão deve mostrar a descrição do caso em até 2 linhas, cortada com reticências, e as localidades do caso separadas por vírgula, com o ícone de globo; os cartões da mesma linha têm a mesma altura. | Exemplo: "Gestão de contratos" mostra 2 linhas da descrição e "Brasil (pt-br), Global". | Importante |
 | RF018 | Se o nome não cabe no cartão, o cartão deve cortar o nome com reticências e mostrar o nome inteiro ao passar o mouse. | "Procurações, poderes e representação societária" aparece cortado no cartão e inteiro no título do detalhe. | Importante |
 | RF019 | O cartão inteiro deve abrir o detalhe do caso (RF024), pelo clique e pelo Enter, com o nome "Ver o caso de uso {nome}" para o leitor de tela, sem o botão "Saiba Mais". | Tab até o cartão e Enter abre o detalhe. | Essencial |
 | RF020 | Se a busca e os filtros deixam 0 casos, a galeria deve mostrar "Nenhum caso de uso encontrado", "Tente outra palavra ou remova um filtro." e o botão "Limpar filtros", que limpa a busca, a localidade, a complexidade e as áreas. | Exemplo: busca "xyz" mostra a mensagem; "Limpar filtros" volta os 18 casos. | Essencial |
@@ -174,6 +191,7 @@ protótipo `migracao-de-workspace`.
 | RS001 | Cada texto da galeria deve existir em português, inglês e espanhol. Imposta por: spec dos protótipos, regra 35. | Trocar o idioma troca todos os textos da galeria. | Essencial |
 | RS002 | O menu de Áreas deve ser o `USelectMenu` do Nuxt UI em modo múltiplo, com "Selecionar tudo" e "Limpar" no slot `content-bottom`. Imposta por: Mikaela, rodada 2 de 20/10/2026. | A lista de Áreas é o componente do Nuxt UI, sem botão solto entre a busca e as opções. | Importante |
 | RS003 | O detalhe e os cartões devem usar as imagens cadastradas com cada caso, e não as miniaturas desenhadas do protótipo. Imposta por: protótipo `tela-de-workspaces`, requisito RF710 (antes R107a). | Nenhum cartão mostra o desenho do protótipo. | Essencial |
+| RS004 | Exportar e Importar devem manter a lógica de hoje: o mesmo arquivo, a mesma rota e a importação pela tabela de Backup/Migração. Muda só onde os botões e os textos aparecem. Imposta por: Mikaela, rodada 6 de 21/10/2026. | Um arquivo exportado antes da mudança é importado depois dela, e o contrário. | Essencial |
 
 ## Em aberto
 
@@ -196,3 +214,4 @@ protótipo `migracao-de-workspace`.
 | P14 | Quando a pessoa desmarca uma entidade que outra usa (a categoria de um fluxo, de um formulário ou de uma tela), o seletor marca junto, avisa ou impede? O protótipo deixa desmarcar sem aviso. | produto e back-end | Um RF de dependência no seletor de "O que entra". |
 | P15 | A exportação de estrutura de hoje leva os Spaceflows? As chaves vistas no arquivo de exportação não têm Spaceflow. | back-end | RF063 inclui ou não o grupo "Spaceflows". |
 | P16 | Os modelos de e-mail e de documento entram com o texto inteiro, que pode ter nome de cliente? | produto e jurídico | O aviso de RF053 ganha a conferência do texto, ou os modelos entram sem o corpo. |
+| P17 | Quem não tem permissão de exportar ou de importar vê o grupo "Migração de Workspace"? O protótipo mostra o grupo sempre. | produto e back-end | Um RF para o grupo sem permissão: botões desligados com o motivo, ou o grupo some. |

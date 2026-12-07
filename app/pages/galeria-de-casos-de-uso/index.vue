@@ -14,9 +14,9 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Galeria de casos de uso',
-  descricao: 'Os casos de uso de Configurações > Interface > Casos de Uso numa vitrine com destaques, filtros, áreas, busca e detalhe, abaixo da Migração de Workspace, que não muda. Criar um caso a partir do workspace e escolher se ele fica só no workspace ou na galeria do ENSPACE.',
+  descricao: 'Configurações > Interface > Casos de Uso vira uma galeria na página inteira: título à esquerda, Exportar e Importar num grupo compacto à direita, e a vitrine com destaques, filtros, áreas, busca e detalhe. Criar um caso a partir do workspace e escolher se ele fica só no workspace ou na galeria do ENSPACE.',
   status: 'em-revisao',
-  atualizado: '2026-10-20',
+  atualizado: '2026-12-07',
   tela: 'Configurações › Interface › Casos de Uso',
 })
 
@@ -87,8 +87,11 @@ const largura = ref<'unificada' | 'separada'>('unificada')
  * Rodada 6: "proponha uma melhoria, mas num outro modo do protótipo". A
  * mudança total troca só a parte de cima (TopoMudancaTotal) e solta a galeria
  * da moldura. A lógica de exportar, importar e da galeria é a mesma.
+ *
+ * Rodada 8: "tem que ser justamente o pedido principal". A mudança total é a
+ * proposta; o topo como hoje (rodadas 1 a 5) fica como alternativa no andaime.
  */
-const mudancaTotal = ref(false)
+const mudancaTotal = ref(true)
 const importando = ref(false)
 async function importar(arquivo: string) {
   importando.value = true
@@ -246,8 +249,8 @@ async function tentarDeNovo() {
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
         <UButton
-          :label="mudancaTotal ? 'Voltar à proposta atual' : 'Opção de mudança total'"
-          :icon="mudancaTotal ? 'i-lucide-undo-2' : 'i-lucide-sparkles'"
+          :label="mudancaTotal ? 'Alternativa: topo como hoje' : 'Voltar à proposta'"
+          :icon="mudancaTotal ? 'i-lucide-history' : 'i-lucide-undo-2'"
           size="xs"
           :color="mudancaTotal ? 'neutral' : 'primary'"
           :variant="mudancaTotal ? 'outline' : 'soft'"
@@ -269,6 +272,7 @@ async function tentarDeNovo() {
           @click="cenario = c.valor"
         />
 
+        <template v-if="!mudancaTotal">
         <span class="mx-1 h-5 w-px bg-accented" aria-hidden="true" />
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">Largura</span>
         <UButton
@@ -281,6 +285,7 @@ async function tentarDeNovo() {
           :variant="largura === l.valor ? 'solid' : 'subtle'"
           @click="largura = l.valor"
         />
+        </template>
 
         <ControlesDePrototipo class="ml-auto" />
 

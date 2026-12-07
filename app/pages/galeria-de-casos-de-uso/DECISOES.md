@@ -121,3 +121,17 @@
 - **Fronteira:** muda a largura e o espaçamento da mudança total; a proposta atual (rodada 5) fica igual
 - **Ver:** `evidencias/proposta-18-mudanca-total.jpg` · `proposta-21-mudanca-total-celular.jpg`
 
+
+## Rodada 8 · 2026-12-07
+- **Pedido (literal):** "e os cards dos epicos disso no enspace estao pedindo a opçao de mudança total como pedido principal? tem que ser justamente o pedido principal. fazer a proposta mais simples somente se for MUITO mais complexo mudar tudo."
+- **Pedido (literal), na mesma rodada:** "me incomoda especialmente o alinhamento dos elementos do toppo da pagina hoje" e, sobre o 1º protótipo (artefato "Casos de Uso — Migração"), "se algo nele era melhor que o nosso atual, indique o que é e se eu validar voce aplica". Validou os 3 itens indicados.
+- **Mudou:**
+  - a mudança total vira a proposta padrão; o topo como hoje (rodadas 1 a 5) fica no andaime, em "Alternativa: topo como hoje"
+  - o grupo Migração de Workspace fica centrado na altura do título e da descrição (antes descia 10 px do topo do título), com botões pequenos e 38 px de altura
+  - o título, a lateral da galeria e o detalhe do caso começam na mesma linha à esquerda (a lateral estava 8 px para dentro); o grupo, a busca, o total e os cartões terminam na mesma linha à direita (o grupo passava 20 px dos cartões)
+  - do 1º protótipo: rótulo "Migração de Workspace" em cinza e sem o ícone de pasta; Importar com contorno na cor principal, sem fundo; cartão com a descrição em até 2 linhas e as localidades
+  - `REQUISITOS.md`: o topo entra no escopo (RF071 a RF078), RF001, RF069 e RF070 reescritos, RF079 (descrição e localidade no cartão), RS004 (a lógica de Exportar e Importar não muda) e P17 (grupo sem permissão)
+- **Por que a mudança total e não a simples:** ela troca a disposição do topo e mantém a lógica de exportar, importar, usar, criar e dos filtros; não é muito mais complexa
+- **Fronteira:** muda o topo, a moldura da galeria, o cartão e as bordas; não muda a lógica de exportar, importar, usar, criar nem os filtros
+- **Descartado do 1º protótipo:** a faixa "Comece por aqui" (a seção "Em destaque" faz o papel), o botão "Adicionar" no cartão (regra 25: o cartão com 1 ação principal é 1 alvo só) e as Áreas em botões lado a lado (não aguentam o catálogo crescer)
+- **Ver:** http://localhost:3000/galeria-de-casos-de-uso · `evidencias/proposta-22-topo-e-cartoes.jpg`

@@ -208,7 +208,8 @@ watch(() => props.casos, () => { aberto.value = null })
     <div v-else-if="!aberto" class="flex">
       <!-- lateral: fonte e filtros. Gruda no topo enquanto a lista rola. -->
       <aside class="sticky top-0 hidden w-56 shrink-0 self-start border-r border-default md:block">
-        <nav class="space-y-0.5 px-2 pt-3" :aria-label="props.t.galeriaTitulo">
+        <!-- Rodada 8: solta na página, a lateral encosta na borda esquerda do título. -->
+        <nav class="space-y-0.5 pt-3" :class="props.solta ? 'pr-2' : 'px-2'" :aria-label="props.t.galeriaTitulo">
           <button
             v-for="f in vistas"
             :key="f.id"
@@ -226,7 +227,7 @@ watch(() => props.casos, () => { aberto.value = null })
 
         <USeparator class="my-3" />
 
-        <div class="space-y-4 px-4 pb-4">
+        <div class="space-y-4 pb-4" :class="props.solta ? 'pl-2.5 pr-4' : 'px-4'">
           <fieldset>
             <legend class="mb-2 text-xs font-semibold text-toned">{{ props.t.localidade }}</legend>
             <div class="space-y-2">
@@ -255,7 +256,8 @@ watch(() => props.casos, () => { aberto.value = null })
       </aside>
 
       <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2 border-b border-default px-5 py-3">
+        <!-- Rodada 8: solta na página, a busca e os cartões encostam na borda direita do grupo Migração. -->
+        <div class="flex flex-wrap items-center gap-2 border-b border-default py-3" :class="props.solta ? 'pl-5' : 'px-5'">
           <UInput v-model="busca" icon="i-lucide-search" :placeholder="props.t.buscarCasos" class="min-w-48 flex-1" :aria-label="props.t.buscarCasos">
             <template v-if="busca" #trailing>
               <UButton icon="i-lucide-x" size="xs" color="neutral" variant="link" :aria-label="props.t.limparBusca" @click="busca = ''" />
@@ -333,7 +335,7 @@ watch(() => props.casos, () => { aberto.value = null })
           <span class="shrink-0 text-xs text-muted" aria-live="polite">{{ props.t.resultados(filtrados.length) }}</span>
         </div>
 
-        <div class="px-5 py-5">
+        <div class="py-5" :class="props.solta ? 'pl-5' : 'px-5'">
           <!-- Deste workspace: a porta para criar (rodada 3). -->
           <div v-if="fonte === 'workspace' && desteWorkspace.length" class="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
             <UIcon name="i-lucide-package-plus" class="size-5 shrink-0 text-primary" />
@@ -374,11 +376,19 @@ watch(() => props.casos, () => { aberto.value = null })
                   <img v-if="c.imagens?.length" :src="c.imagens[0]!.url" alt="" class="size-full rounded-md object-cover">
                   <PreviaDoCaso v-else :caso="c" quadro="menu" />
                 </div>
-                <div class="flex items-center gap-2 border-t border-default px-3 py-2.5">
+                <div class="flex items-center gap-2 border-t border-default px-3 pb-1.5 pt-2.5">
                   <UIcon :name="c.icone" class="size-4 shrink-0 text-primary" />
                   <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">{{ c.nome }}</span>
                   <UIcon name="i-lucide-star" class="size-3.5 shrink-0 fill-current text-warning-600 dark:text-warning-400" />
                 </div>
+                <!-- Rodada 8: descrição curta e localidade no cartão, para decidir sem abrir o detalhe. -->
+                <span class="block px-3 pb-3">
+                  <span class="line-clamp-2 min-h-10 text-sm text-muted" :title="c.descricao">{{ c.descricao }}</span>
+                  <span class="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                    <UIcon name="i-lucide-globe" class="size-3.5 shrink-0" />
+                    <span class="truncate">{{ c.localidades.map(l => props.t.localidades[l]).join(', ') }}</span>
+                  </span>
+                </span>
               </button>
             </div>
           </template>
@@ -421,7 +431,7 @@ watch(() => props.casos, () => { aberto.value = null })
                   <img v-if="c.imagens?.length" :src="c.imagens[0]!.url" alt="" class="size-full rounded-md object-cover">
                   <PreviaDoCaso v-else :caso="c" quadro="menu" />
                 </div>
-                <div class="flex items-center gap-2 border-t border-default px-3 py-2.5">
+                <div class="flex items-center gap-2 border-t border-default px-3 pb-1.5 pt-2.5">
                   <UIcon :name="c.icone" class="size-4 shrink-0 text-primary" />
                   <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted" :title="c.nome">{{ c.nome }}</span>
                   <UTooltip v-if="c.origem === 'workspace'" :text="c.publicado ? props.t.publicadoNaGaleria : props.t.soNoWorkspace">
@@ -429,6 +439,14 @@ watch(() => props.casos, () => { aberto.value = null })
                   </UTooltip>
                   <UBadge :label="props.t.complexidades[c.complexidade]" size="sm" :color="corDaComplexidade[c.complexidade]" variant="subtle" class="shrink-0" />
                 </div>
+                <!-- Rodada 8: descrição curta e localidade no cartão, para decidir sem abrir o detalhe. -->
+                <span class="block px-3 pb-3">
+                  <span class="line-clamp-2 min-h-10 text-sm text-muted" :title="c.descricao">{{ c.descricao }}</span>
+                  <span class="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                    <UIcon name="i-lucide-globe" class="size-3.5 shrink-0" />
+                    <span class="truncate">{{ c.localidades.map(l => props.t.localidades[l]).join(', ') }}</span>
+                  </span>
+                </span>
               </button>
             </div>
           </section>
@@ -438,12 +456,12 @@ watch(() => props.casos, () => { aberto.value = null })
 
     <!-- ==================== o detalhe (era o "Saiba Mais") ==================== -->
     <div v-else class="animate-[entrada_0.2s_ease-out_both]">
-      <div class="flex items-center border-b border-default px-3 py-2.5">
+      <div class="flex items-center border-b border-default py-2.5" :class="props.solta ? '' : 'px-3'">
         <UButton :label="props.t.voltarParaGaleria" icon="i-lucide-arrow-left" color="neutral" variant="ghost" @click="abrir(null)" />
       </div>
 
       <div class="flex">
-        <div class="min-w-0 flex-1 px-6 py-6">
+        <div class="min-w-0 flex-1 py-6" :class="props.solta ? 'pr-6' : 'px-6'">
           <!-- cabeçalho do caso -->
           <div class="mb-6 flex flex-wrap items-start gap-4">
             <span class="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/5">
@@ -547,7 +565,7 @@ watch(() => props.casos, () => { aberto.value = null })
         </div>
 
         <!-- quem fez, quando, quantas vezes, onde vale -->
-        <aside class="hidden w-60 shrink-0 space-y-5 border-l border-default px-5 py-6 lg:block">
+        <aside class="hidden w-60 shrink-0 space-y-5 border-l border-default py-6 lg:block" :class="props.solta ? 'pl-5' : 'px-5'">
           <div class="rounded-xl border border-default p-4 shadow-sm">
             <div class="mb-2 flex items-start justify-between">
               <span class="flex size-9 items-center justify-center rounded-lg border border-default">
