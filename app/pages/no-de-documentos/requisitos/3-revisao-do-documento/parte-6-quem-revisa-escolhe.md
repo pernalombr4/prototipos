@@ -29,7 +29,7 @@
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF966 | O campo "Tipo de chancela" deve oferecer também "Escolhida por quem revisa", com a ajuda "Quem revisa escolhe entre as chancelas liberadas aqui. Disponível no modo Manual.", desligada no modo Automático com "(Disponível no modo Manual.)" no rótulo (RN961). | No modo Manual, a opção marca; no Automático, não. | Essencial | Obrigatório |
-| RF967 | Com "Escolhida por quem revisa", o formulário deve mostrar o campo "Chancelas que quem revisa pode escolher", de escolha múltipla, com as chancelas do cadastro do workspace, o placeholder "Selecione as chancelas", a instrução "A tarefa pede a escolha da chancela antes de aprovar." e o botão "Gerenciar chancelas". | Exemplo: liberar Jurídico Aurora, Filial Buenos Aires e Filial Bogotá mostra as 3 no campo. | Essencial | Obrigatório |
+| RF967 | Com "Escolhida por quem revisa", o formulário deve mostrar o campo "Chancelas que quem revisa pode escolher", de escolha múltipla, com as chancelas do workspace do cadastro, sem as dos membros, o placeholder "Selecione as chancelas", a instrução "A tarefa pede a escolha da chancela antes de aprovar." e o botão "Gerenciar chancelas". | Exemplo: liberar Jurídico Aurora, Filial Buenos Aires e Filial Bogotá mostra as 3 no campo. | Essencial | Obrigatório |
 | RF968 | Com o campo "Chancelas que quem revisa pode escolher" vazio, "Salvar e fechar" deve mostrar "Selecione ao menos 1 chancela." e não salvar. | O modal continua aberto com a mensagem no campo. | Essencial | Obrigatório |
 
 ## Na tarefa (RF)

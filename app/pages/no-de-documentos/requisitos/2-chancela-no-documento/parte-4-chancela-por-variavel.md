@@ -10,7 +10,7 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN938 | Na chancela por variável, o valor da variável é comparado com o nome das chancelas do cadastro, sem diferenciar maiúscula de minúscula. | O valor "filial bogotá" aplica a chancela Filial Bogotá. | Obrigatório |
+| RN938 | Na chancela por variável, o valor da variável é comparado com o nome das chancelas do workspace do cadastro, sem as dos membros (RN939), sem diferenciar maiúscula de minúscula. | O valor "filial bogotá" aplica a chancela Filial Bogotá. | Obrigatório |
 
 ## A variável (RF)
 

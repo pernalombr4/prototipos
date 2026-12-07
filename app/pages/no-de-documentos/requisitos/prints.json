@@ -2257,7 +2257,7 @@
       "cena": "cadastro",
       "destacar": [
         {
-          "regex": "^As imagens que os fluxos aplicam"
+          "regex": "^As chancelas do workspace e as dos membros"
         },
         "Nova chancela"
       ]
@@ -2270,15 +2270,20 @@
     },
     "RF624": {
       "cena": "cadastro",
-      "destacar": {
-        "regex": "^Nenhum fluxo$"
-      }
+      "destacar": [
+        {
+          "regex": "^Nenhum fluxo$"
+        },
+        {
+          "regex": "^Chancela do usuário$"
+        }
+      ]
     },
     "RF625": {
       "cena": "cadastro",
       "passos": [
         {
-          "focar": "Pesquisar chancelas..."
+          "focar": "Busca"
         },
         {
           "digitar": "bogo"
@@ -2288,7 +2293,7 @@
         }
       ],
       "destacar": [
-        "Pesquisar chancelas...",
+        "Busca",
         {
           "regex": "^Filial Bogotá$"
         }
@@ -3242,6 +3247,425 @@
         }
       ],
       "destacar": "Selecione a chancela para aprovar."
+    },
+    "RF639": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label='Período']"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "regex": "^Últimos 30 dias$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[aria-label='Período']"
+        },
+        {
+          "css": "table"
+        }
+      ]
+    },
+    "RF640": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label='Período']"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "regex": "^Últimos 30 dias$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Limpar filtros"
+    },
+    "RF641": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Colunas"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF642": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Dos membros$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Do workspace$"
+        },
+        {
+          "regex": "^Dos membros$"
+        },
+        {
+          "regex": "^Sem uso em fluxos$"
+        },
+        {
+          "css": "table"
+        }
+      ]
+    },
+    "RF643": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Sem uso em fluxos$"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Recolher filtros"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Expandir filtros"
+    },
+    "RF644": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "focar": "Busca"
+        },
+        {
+          "digitar": "zzz"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Nenhuma chancela atende aos filtros\\.$"
+        },
+        {
+          "regex": "^Limpar filtros$"
+        }
+      ]
+    },
+    "RF645": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ordenar por Atualizada em"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        "Ordenar por Chancela",
+        "Ordenar por Pertence a",
+        "Ordenar por Descrição",
+        "Ordenar por Usada em",
+        "Ordenar por Atualizada em"
+      ]
+    },
+    "RF646": {
+      "cena": "cadastro",
+      "destacar": [
+        "Filtrar Chancela",
+        "Filtrar Pertence a",
+        "Filtrar Descrição",
+        "Filtrar Usada em",
+        "Filtrar Atualizada em"
+      ]
+    },
+    "RF647": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Filtrar Chancela"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "digitar": "filial"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog]"
+        },
+        {
+          "css": "table"
+        }
+      ]
+    },
+    "RF648": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Filtrar Pertence a"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF649": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Filtrar Atualizada em"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF650": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] [role=combobox]",
+          "n": 0
+        },
+        {
+          "regex": "^A chancela de um membro entra quando"
+        }
+      ]
+    },
+    "RF657": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] [role=combobox]",
+          "n": 0
+        },
+        {
+          "css": "[role=dialog] input",
+          "n": 0
+        }
+      ]
+    },
+    "RF658": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=combobox]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "já tem uma chancela\\. Edite a chancela existente\\.$"
+      }
+    },
+    "RF659": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Rafaela Montes"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] [role=combobox]",
+          "n": 0
+        },
+        {
+          "regex": "^A quem a chancela pertence não muda"
+        }
+      ]
+    },
+    "RF660": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Camila Duarte"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Trocar a imagem"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^A imagem nova vale para as próximas tarefas"
+      }
+    },
+    "RF661": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Camila Duarte"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Excluir$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "fica sem chancela\\."
+        },
+        {
+          "regex": "^Excluir$"
+        }
+      ]
+    },
+    "RF662": {
+      "sem": "o protótipo não copia o modal do membro em Gestão de Membros, que não muda na tela"
+    },
+    "RF663": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Filial Bogotá$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
     }
   }
 }

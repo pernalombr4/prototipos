@@ -384,6 +384,7 @@ function excluir() {
         :columns="colunas"
         :acoes="(l: Linha) => menuDe(l.x)"
         :rotulo-acoes="c.colunas.acoes"
+        :rotulo-da-linha="(l: Linha) => c.acoesDe(l.x.nome)"
         :get-row-id="(l: Linha) => String(l.id)"
         @select="(l: Linha) => abrir(l.x)"
       >

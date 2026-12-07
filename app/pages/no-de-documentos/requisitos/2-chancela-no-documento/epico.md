@@ -2,15 +2,15 @@
 
 **Problema:** o PDF que o fluxo do Spaceflow gera não recebe chancela. Hoje, a chancela só entra no documento pela tarefa de chancela do fluxo antigo da categoria, com 1 chancela única por workspace, enviada como arquivo dentro de cada tarefa. Trocar a imagem pede editar cada fluxo, e o workspace que tem 1 chancela por filial, idioma ou área não tem onde guardar as outras.
 
-**Proposta:** o workspace ganha o cadastro de chancelas, em Configurações › Chancelas, com nome, descrição e imagem. O nó "Gerar documento" ganha a seção Chancela, que aplica uma chancela no PDF gerado: uma chancela do cadastro, escolhida no nó; a chancela do cadastro cujo nome vem de uma variável do item; ou a chancela do usuário que disparou o fluxo, cadastrada em Gestão de Membros. A chancela entra no canto escolhido de todas as páginas ou somente da última, como uma assinatura. O nó guarda a chancela do cadastro, e não o arquivo: trocar a imagem no cadastro vale para todos os fluxos que a usam.
+**Proposta:** o workspace ganha o cadastro de chancelas, em Configurações › Chancelas, com nome, descrição e imagem. O nó "Gerar documento" ganha a seção Chancela, que aplica uma chancela no PDF gerado: uma chancela do cadastro, escolhida no nó; a chancela do cadastro cujo nome vem de uma variável do item; ou a chancela do membro que disparou o fluxo. O cadastro reúne as chancelas do workspace e as dos membros, e o botão Chancela do modal do membro, em Gestão de Membros, grava no mesmo cadastro. A chancela entra no canto escolhido de todas as páginas ou somente da última, como uma assinatura. O nó guarda a chancela do cadastro, e não o arquivo: trocar a imagem no cadastro vale para todos os fluxos que a usam.
 
-**Onde vale:** Configurações › Chancelas, item novo no menu, abaixo de Gestão de Membros; seção Chancela do modal "Gerar documento" (Configurações › Estrutura › Spaceflow › um fluxo); a execução do fluxo.
+**Onde vale:** Configurações › Chancelas, item novo no menu, abaixo de Gestão de Membros; o botão Chancela do modal do membro, em Gestão de Membros; seção Chancela do modal "Gerar documento" (Configurações › Estrutura › Spaceflow › um fluxo); a execução do fluxo.
 
 **Depende de:** o épico "Gerar documento no Spaceflow": o nó, o formulário e o PDF gerado.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com o cadastro de chancelas, a chancela por variável e as páginas, em 07/12/2026. Na barra inferior: o botão "Cadastro de chancelas" e os cenários "Automático, com chancela" e "Automático, modelo e chancela por variável". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com o cadastro de chancelas, a chancela por variável e as páginas, e com as chancelas dos membros no cadastro e os filtros da lista, em 07/12/2026. Na barra inferior: o botão "Cadastro de chancelas" e os cenários "Automático, com chancela" e "Automático, modelo e chancela por variável" e a chave "Chancela por membro ligada no workspace". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
 
-**Fora do escopo:** a chancela de quem revisa e a chancela escolhida por quem revisa, que são do épico "Revisão do documento"; a seção de chancela no modal do nó de Assinatura eletrônica; o cadastro da chancela do membro em Gestão de Membros, que já existe e continua com 1 chancela por membro; uma assinatura interna, com assinantes e prova de autoria.
+**Fora do escopo:** a chancela de quem revisa e a chancela escolhida por quem revisa, que são do épico "Revisão do documento"; a seção de chancela no modal do nó de Assinatura eletrônica; a tela do modal do membro em Gestão de Membros, que não muda; uma assinatura interna, com assinantes e prova de autoria.
 
 **Prioridade e relevância** (nas tarefas, entre parênteses no fim de cada requisito): a prioridade é Essencial, Importante ou Desejável. A relevância diz o que o dev pode deixar de fazer: Obrigatório, o dev faz. Desejável, o dev faz; se achar melhor não fazer, conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
 
@@ -18,10 +18,11 @@
 
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
-| [1. Cadastro de chancelas](parte-1-cadastro-de-chancelas.md) | A tela Configurações › Chancelas: a lista, criar, editar, trocar a imagem e excluir | | É a base: o nó escolhe a chancela daqui |
+| [1. Cadastro de chancelas](parte-1-cadastro-de-chancelas.md) | A tela Configurações › Chancelas, com as chancelas do workspace e as dos membros: a lista, criar, editar, trocar a imagem e excluir; e o botão Chancela do modal do membro gravando no cadastro | | É a base: o nó escolhe a chancela daqui |
 | [2. Chancela do workspace no nó](parte-2-chancela-do-workspace.md) | A seção Chancela, com a chancela do cadastro, a posição, o tamanho e as páginas, aplicada no PDF | 1 | É a seção que as partes 3 e 4 completam |
-| [3. Chancela do usuário](parte-3-chancela-do-usuario.md) | A chancela cadastrada em Gestão de Membros para quem disparou o fluxo, e o erro quando ela não existe | 2 | Usa a seção e a aplicação da parte 2 |
+| [3. Chancela do usuário](parte-3-chancela-do-usuario.md) | A chancela do membro que disparou o fluxo, e o erro quando ela não existe | 2 | Usa a seção e a aplicação da parte 2 |
 | [4. Chancela por variável](parte-4-chancela-por-variavel.md) | A chancela do cadastro cujo nome vem de uma variável do item, com o exemplo dos itens e o erro quando o nome não existe | 1 e 2 | Usa o cadastro e a seção |
+| [5. Busca, filtros e ordem da lista](parte-5-busca-filtros-e-ordem.md) | A busca, o período, os filtros rápidos e o filtro e a ordem de cada coluna da lista do cadastro, como nas tabelas novas do produto | 1 | Melhora a lista da parte 1 e pode sair depois dela |
 
 ## Regras de negócio comuns (RN)
 
@@ -33,6 +34,7 @@
 | RN934 | Uma chancela que não pode ser aplicada interrompe a execução do nó com o motivo, e o arquivo não sai sem a chancela. | Chancela excluída do cadastro: a execução para e diz que a chancela não existe. | Obrigatório |
 | RN935 | O nó guarda a chancela do cadastro, e não a imagem. A imagem que entra no PDF é a que o cadastro tem na hora da execução; os documentos já gerados não mudam. | Trocar a imagem da chancela Filial Bogotá muda o PDF das próximas execuções dos fluxos que a usam. | Obrigatório |
 | RN936 | O nome da chancela é único no workspace, sem diferenciar maiúscula de minúscula. | "filial bogotá" é recusado quando "Filial Bogotá" já existe. | Obrigatório |
+| RN939 | O nó escolhe só entre as chancelas do workspace: na chancela do workspace, na chancela por variável e na escolhida por quem revisa. A chancela de um membro entra no documento só pela Chancela do usuário. | O campo "Chancela" do nó não oferece Rafaela Montes, e o valor "Rafaela Montes" na chancela por variável não acha chancela. | Obrigatório |
 
 ## Padrão de qualidade
 

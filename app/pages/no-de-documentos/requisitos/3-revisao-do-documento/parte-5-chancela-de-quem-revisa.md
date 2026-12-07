@@ -13,7 +13,7 @@ os botões "Revisora com chancela cadastrada" e "Revisor sem chancela cadastrada
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN881 | No modo Manual, a chancela do usuário é a que Gestão de Membros guarda para quem conclui a tarefa com Aprovado. | Rafaela Montes aprova; o PDF sai com a chancela dela. | Obrigatório |
+| RN881 | No modo Manual, a chancela do usuário é a do membro que conclui a tarefa com Aprovado, do cadastro de chancelas. | Rafaela Montes aprova; o PDF sai com a chancela dela. | Obrigatório |
 | RN882 | No modo Manual com a chancela do usuário, uma tarefa de revisão só pode ser aprovada por quem tem chancela cadastrada. | Otávio Prado, sem chancela, pode rejeitar e não pode aprovar. | Obrigatório |
 | RN883 | No modo Manual, a chancela só é aplicada quando a decisão é Aprovado. | Rejeitado entrega o documento sem chancela. | Obrigatório |
 
@@ -21,9 +21,9 @@ os botões "Revisora com chancela cadastrada" e "Revisor sem chancela cadastrada
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF881 | Com o modo Manual, a ajuda de "Chancela do usuário" deve ser "A chancela cadastrada em Gestão de Membros para quem aprovar o documento na revisão." (RN881). | O "?" da opção mostra esse texto no modo Manual. | Importante | Obrigatório |
+| RF881 | Com o modo Manual, a ajuda de "Chancela do usuário" deve ser "A chancela de quem aprovar o documento na revisão, cadastrada em Configurações › Chancelas." (RN881). | O "?" da opção mostra esse texto no modo Manual. | Importante | Obrigatório |
 | RF882 | Com a chancela do usuário ligada, a lista de "Quem revisa" deve mostrar "(sem chancela)" ao lado de cada membro sem chancela cadastrada. | Exemplo: "Otávio Prado (sem chancela)". | Importante | Desejável |
-| RF883 | Quando o membro escolhido em "Quem revisa" não tem chancela cadastrada, o formulário deve mostrar o aviso "<nome> não tem chancela cadastrada. A tarefa avisa e só deixa aprovar depois do cadastro em Gestão de Membros.". | Exemplo: escolher Otávio Prado mostra o aviso com o nome dele. | Importante | Obrigatório |
+| RF883 | Quando o membro escolhido em "Quem revisa" não tem chancela cadastrada, o formulário deve mostrar o aviso "<nome> não tem chancela cadastrada. A tarefa avisa e só deixa aprovar depois do cadastro em Configurações › Chancelas.". | Exemplo: escolher Otávio Prado mostra o aviso com o nome dele. | Importante | Obrigatório |
 | RF884 | Quando "Quem revisa" é uma variável e a chancela do usuário está ligada, o formulário deve mostrar o aviso "Com quem revisa vindo de uma variável, a chancela é conferida na execução. Se a pessoa não tiver chancela cadastrada, a tarefa avisa e só deixa aprovar depois do cadastro.". | O aviso aparece com a variável no campo. | Importante | Desejável |
 | RF885 | Com a chancela ligada no modo Manual, o resumo do card deve terminar com "<quem revisa> revisa e chancela.". | Exemplo: "Rafaela Montes revisa e chancela.". | Desejável | Desejável |
 | RF895 | Com a chancela ligada no modo Manual, o painel Variáveis de Saída deve listar também "Chancelado em" (Data). | A variável aparece só com a chancela ligada. | Importante | Obrigatório |
@@ -35,7 +35,7 @@ os botões "Revisora com chancela cadastrada" e "Revisor sem chancela cadastrada
 | RF886 | Com a chancela ligada, o aviso "Revise o documento" deve dizer "Confira o documento gerado. Ao concluir com Aprovado, a chancela entra <onde> e o fluxo segue pela saída Aprovado.", com <onde> "no canto <canto> de todas as páginas" ou "no canto <canto> da última página", conforme as páginas do nó. | Exemplo: "no canto inferior direito da última página". | Importante | Obrigatório |
 | RF887 | Abaixo do documento, a seção deve mostrar a chancela que entra e onde: "A sua chancela entra <onde>." na chancela do usuário, e "A chancela <nome> entra <onde>." na chancela do workspace e na chancela por variável. | A linha mostra a imagem da chancela e o texto. | Importante | Obrigatório |
 | RF888 | No modal do Visualizar, cada página que recebe a chancela deve mostrar o lugar onde a chancela vai entrar, com "A chancela entra aqui". | Exemplo: com "Somente a última página", só a última página do documento gerado mostra a marca. | Desejável | Desejável |
-| RF889 | Se quem revisa não tem chancela cadastrada e o nó usa a chancela do usuário, a seção deve mostrar o aviso "Você não tem chancela cadastrada." com "Peça a quem administra o workspace para cadastrar a sua chancela em Gestão de Membros. Até lá, a opção Aprovado fica desligada." e desligar a opção Aprovado (RN882). | Exemplo: Otávio Prado vê o aviso, e Aprovado não marca. | Essencial | Obrigatório |
+| RF889 | Se quem revisa não tem chancela cadastrada e o nó usa a chancela do usuário, a seção deve mostrar o aviso "Você não tem chancela cadastrada." com "Peça a quem administra o workspace para cadastrar a sua chancela em Configurações › Chancelas. Até lá, a opção Aprovado fica desligada." e desligar a opção Aprovado (RN882). | Exemplo: Otávio Prado vê o aviso, e Aprovado não marca. | Essencial | Obrigatório |
 
 ## Na tarefa, ao concluir (RF)
 

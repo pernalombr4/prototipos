@@ -22,7 +22,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF614 | Com "Chancela do workspace", o formulário deve mostrar o campo "Chancela", com as chancelas do cadastro do workspace, o placeholder "Selecione uma chancela" e a instrução "As chancelas ficam em Configurações › Chancelas.". | Exemplo: a lista mostra Jurídico Aurora, Filial Buenos Aires, Filial Bogotá e Diretoria financeira. | Essencial | Obrigatório |
+| RF614 | Com "Chancela do workspace", o formulário deve mostrar o campo "Chancela", com as chancelas do workspace do cadastro, sem as dos membros (RN939), o placeholder "Selecione uma chancela" e a instrução "As chancelas ficam em Configurações › Chancelas.". | Exemplo: a lista mostra Jurídico Aurora, Filial Buenos Aires, Filial Bogotá e Diretoria financeira. | Essencial | Obrigatório |
 | RF615 | Cada opção do campo "Chancela" deve ter o "?" com a descrição da chancela. | Exemplo: o "?" de Filial Bogotá mostra "Advogado responsável: Andrés Galeano.". | Importante | Desejável |
 | RF619 | A chancela escolhida deve aparecer em miniatura ao lado do campo "Chancela", com fundo claro também no tema escuro. | Exemplo: escolher Filial Bogotá mostra a miniatura dela ao lado do campo. | Importante | Desejável |
 | RF616 | Ao lado do campo "Chancela", o botão "Gerenciar chancelas" deve abrir Configurações › Chancelas. | O botão abre a tela do cadastro. | Importante | Desejável |

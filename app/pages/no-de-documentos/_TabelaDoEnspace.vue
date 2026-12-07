@@ -21,6 +21,8 @@ const props = defineProps<{
   /** O menu ⋮ de cada linha. Sem ele, a tabela não tem a coluna Ações. */
   acoes?: (linha: T) => DropdownMenuItem[][]
   rotuloAcoes: string
+  /** O nome acessível do botão ⋮ de cada linha. Sem ele, o botão leva o rótulo da coluna. */
+  rotuloDaLinha?: (linha: T) => string
   getRowId?: (linha: T) => string
 }>()
 const emit = defineEmits<{ select: [linha: T] }>()
@@ -86,7 +88,7 @@ const slotsDeFora = computed(() => Object.keys(slots).filter(n => n !== 'empty')
       <template #acoes-cell="{ row }">
         <div class="flex items-center justify-center" @click.stop>
           <UDropdownMenu :items="acoes!(row.original)" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="rotuloAcoes" />
+            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="rotuloDaLinha ? rotuloDaLinha(row.original) : rotuloAcoes" />
           </UDropdownMenu>
         </div>
       </template>
