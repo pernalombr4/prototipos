@@ -209,6 +209,368 @@
       {
         "esperar": 1200
       }
+    ],
+    "bqQuadro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "bqJanela": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4109'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[data-print=menu]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": {
+          "texto": "Mover para"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Em produção'); if (m) m.dataset.print = 'dest' })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=dest]"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "bqPendente": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4109'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[data-print=menu]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": {
+          "texto": "Mover para"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Em produção'); if (m) m.dataset.print = 'dest' })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=dest]"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "clicar": "Abrir as tarefas do item"
+      },
+      {
+        "esperar": 1800
+      }
+    ],
+    "bqItem4102": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Usar no quadro de Demandas"
+      },
+      {
+        "esperar": 1500
+      },
+      {
+        "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4102'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[data-print=menu]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Acessar Página'); if (m) m.dataset.print = 'dest' })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=dest]"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "js": "(() => { const l = [...document.querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Status')); const b = l && l.closest('[data-slot=root]').querySelector('button'); if (b) b.dataset.print = 'sel' })()"
+      },
+      {
+        "clicar": {
+          "css": "[data-print=sel]"
+        }
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "js": "(() => { const m = [...document.querySelectorAll('[role=option]')].find(e => e.textContent.trim() === 'Cancelado'); if (m) m.dataset.print = 'dest' })()"
+      },
+      {
+        "js": "document.querySelector('[data-print=dest]').scrollIntoView({ block: 'center' })"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "css": "[data-print=dest]"
+        }
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Salvar"
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "bqRegras": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1300
+      }
+    ],
+    "bqRegrasMembro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "estado": "Membro"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1300
+      }
+    ],
+    "bqRegra": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Editar a regra Em produção"
+      },
+      {
+        "esperar": 1300
+      }
+    ],
+    "bqRegraMembro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "estado": "Membro"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Editar a regra Em produção"
+      },
+      {
+        "esperar": 1300
+      }
+    ],
+    "bqRegraBugs": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1300
+      },
+      {
+        "clicar": "Bug só fecha sem tarefa pendente"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "bqRegraNova": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "clicar": "Regras"
+      },
+      {
+        "esperar": 1300
+      },
+      {
+        "clicar": "Criar regra"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "bqNo": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "clicar": "Abrir o nó Atualizar no Spaceflow"
+      },
+      {
+        "esperar": 2200
+      }
+    ],
+    "bqRapidas": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Bloqueio por tarefas"
+      },
+      {
+        "esperar": 900
+      }
     ]
   },
   "requisitos": {
@@ -1309,6 +1671,950 @@
     },
     "RF557": {
       "sem": "Comportamento da gravação: a pausa antes de salvar não aparece numa imagem parada."
+    },
+    "RF801": {
+      "cena": "bqRapidas",
+      "destacar": {
+        "texto": "Abrir o item DEM-4109"
+      }
+    },
+    "RF802": {
+      "cena": "bqRapidas",
+      "destacar": {
+        "texto": "Abrir a tarefa Preparar a pauta da reunião de produto",
+        "ancestral": "article"
+      }
+    },
+    "RF803": {
+      "cena": "bqRapidas",
+      "passos": [
+        {
+          "clicar": "Abrir o item DEM-4106"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^DEM-4106$"
+        },
+        {
+          "css": "[role=tab][aria-selected=true]"
+        }
+      ]
+    },
+    "RF301": {
+      "cena": "bqRegras",
+      "destacar": "Regras das Tarefas Rápidas"
+    },
+    "RF302": {
+      "cena": "bqRegras",
+      "destacar": {
+        "css": "[role=dialog] [role=tab]"
+      }
+    },
+    "RF318": {
+      "cena": "regras",
+      "destacar": [
+        {
+          "css": "[role=dialog] [role=tab]",
+          "n": 0
+        },
+        {
+          "css": "[role=dialog] [role=tab]",
+          "n": 1
+        }
+      ]
+    },
+    "RF303": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "pairar": "Sobre a aba Bloqueio por tarefas"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "regex": "^Valores de campo que o item"
+      }
+    },
+    "RF304": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "js": "0"
+        }
+      ],
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF305": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "js": "document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr'"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF306": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "js": "document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr'"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Duplicar"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "regex": "\\(cópia\\)$"
+      }
+    },
+    "RF307": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "js": "document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr'"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Excluir"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "regex": "^Regra excluída"
+      }
+    },
+    "RF308": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "js": "(() => { document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print); document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Excluir"
+          }
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "js": "(() => { document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print); document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Excluir"
+          }
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "js": "(() => { document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print); document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Excluir"
+          }
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "esperar": 5000
+        }
+      ],
+      "destacar": [
+        "Nenhuma regra de bloqueio encontrada.",
+        "Criar regra"
+      ]
+    },
+    "RF309": {
+      "cena": "bqRegra",
+      "destacar": [
+        "Definição",
+        "Voltar às regras"
+      ]
+    },
+    "RF310": {
+      "cena": "bqRegra",
+      "passos": [
+        {
+          "js": "(() => { for (const [t, k] of [['Nome', 'f1'], ['Descrição', 'f2'], ['Ativa', 'f3']]) { const l = [...document.querySelectorAll('[role=dialog] label')].find(e => e.textContent.trim().startsWith(t)); const r = l && l.closest('[data-slot=root]'); if (r) r.dataset.print = k } })()"
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=f1]"
+        },
+        {
+          "css": "[data-print=f2]"
+        },
+        {
+          "css": "[role=dialog] [role=switch]"
+        }
+      ]
+    },
+    "RF311": {
+      "cena": "bqRegra",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Categoria do item')); const b = l && l.closest('[data-slot=root]').querySelector('button'); if (b) b.dataset.print = 'sel' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=sel]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF312": {
+      "cena": "bqRegraBugs",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Categoria do item')); const b = l && l.closest('[data-slot=root]').querySelector('button'); if (b) b.dataset.print = 'sel' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=sel]"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=option]')].find(e => e.textContent.trim() === 'Chamados'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=sel]"
+        },
+        {
+          "css": "[aria-label=Campo]"
+        }
+      ]
+    },
+    "RF313": {
+      "cena": "bqRegra",
+      "destacar": [
+        {
+          "css": "[aria-label=Campo]"
+        },
+        "é um de",
+        {
+          "css": "[aria-label=Valores]"
+        }
+      ]
+    },
+    "RF314": {
+      "cena": "bqRegraBugs",
+      "passos": [
+        {
+          "rolar": "Grupo (ou)"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Condição (e)",
+          "n": 1
+        },
+        "Grupo (ou)"
+      ]
+    },
+    "RF319": {
+      "cena": "bqRegraBugs",
+      "passos": [
+        {
+          "js": "1"
+        },
+        {
+          "rolar": {
+            "css": "[aria-label='Remover grupo']"
+          }
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[aria-label='Remover condição']"
+        },
+        {
+          "css": "[aria-label='Remover grupo']"
+        }
+      ]
+    },
+    "RF315": {
+      "cena": "bqRegraNova",
+      "destacar": "Tarefas Rápidas que liberam o item"
+    },
+    "RF316": {
+      "cena": "bqRegraNova",
+      "passos": [
+        {
+          "pairar": "Salvar"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        "Salvar",
+        {
+          "regex": "^Preencha o Nome"
+        }
+      ]
+    },
+    "RF320": {
+      "junto": "RF316",
+      "destacar": {
+        "regex": "^Preencha o Nome"
+      }
+    },
+    "RF317": {
+      "cena": "bqRegra",
+      "destacar": {
+        "regex": "^1 item já atende"
+      }
+    },
+    "RF321": {
+      "sem": "A tela de permissões do papel não está no protótipo; o papel Membro do andaime faz o papel de quem não tem a ação Configurar."
+    },
+    "RF322": {
+      "cena": "bqRegrasMembro",
+      "destacar": {
+        "regex": "^Somente quem tem a permissão"
+      }
+    },
+    "RF323": {
+      "cena": "bqRegrasMembro",
+      "passos": [
+        {
+          "js": "document.querySelector('tbody tr button[aria-label=\"Ações\"]').dataset.print = 'mr'"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=mr]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF324": {
+      "cena": "bqRegraMembro",
+      "destacar": [
+        {
+          "regex": "^Somente quem tem a permissão"
+        },
+        {
+          "css": "fieldset"
+        }
+      ]
+    },
+    "RI301": {
+      "sem": "Conferência da permissão no servidor, sem tela."
+    },
+    "RF351": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF352": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF353": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF354": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF355": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF356": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RI351": {
+      "sem": "Regra do servidor na gravação do item, sem tela própria."
+    },
+    "RF401": {
+      "cena": "bqQuadro",
+      "passos": [
+        {
+          "js": "(() => { const s = [...document.querySelectorAll('span')].find(e => e.children.length === 0 && /Em produção$/.test(e.textContent.trim())); const i = s.parentElement.parentElement.querySelector('.cursor-help'); i.scrollIntoView({ block: 'center', inline: 'center' }); i.dataset.print = 'ic' })()"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": {
+            "css": "[data-print=ic]"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=ic]"
+        },
+        {
+          "regex": "^Pode exigir as Tarefas Rápidas"
+        }
+      ]
+    },
+    "RF402": {
+      "cena": "bqJanela",
+      "destacar": {
+        "regex": "^Mover para Em produção$"
+      }
+    },
+    "RF403": {
+      "cena": "bqJanela",
+      "destacar": [
+        {
+          "regex": "Aprovada para deploy → Em produção"
+        },
+        {
+          "regex": "^Regra de bloqueio:"
+        },
+        {
+          "texto": "Escrever a nota da release"
+        },
+        {
+          "texto": "Gravar o tutorial no Tango"
+        }
+      ]
+    },
+    "RF404": {
+      "cena": "bqJanela",
+      "passos": [
+        {
+          "pairar": "Mover"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        "Mover",
+        "Conclua as tarefas abertas para mover."
+      ]
+    },
+    "RF405": {
+      "cena": "bqJanela",
+      "passos": [
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Nada mudou"
+      }
+    },
+    "RF406": {
+      "cena": "bqQuadro",
+      "passos": [
+        {
+          "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4107'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=menu]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Mover para"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Em produção'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 1400
+        }
+      ],
+      "destacar": {
+        "regex": "^Movido para Em produção"
+      }
+    },
+    "RF407": {
+      "sem": "Recusa do servidor quando outra sessão cria uma tarefa; o protótipo não simula a outra sessão."
+    },
+    "RF408": {
+      "cena": "bqJanela",
+      "destacar": {
+        "texto": "Concluir",
+        "n": 0
+      }
+    },
+    "RF409": {
+      "cena": "bqQuadro",
+      "passos": [
+        {
+          "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'DEM-4111'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=menu]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Mover para"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Em produção'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 1400
+        }
+      ],
+      "destacar": "Tarefa de aprovação. Conclua na tela da tarefa."
+    },
+    "RF410": {
+      "cena": "bqJanela",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Concluir",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Concluir",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Nenhuma Tarefa Rápida segura"
+        },
+        "Mover"
+      ]
+    },
+    "RF411": {
+      "cena": "bqItem4102",
+      "destacar": {
+        "regex": "^Salvar o item$"
+      }
+    },
+    "RF412": {
+      "cena": "bqItem4102",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Concluir",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.trim() === 'Salvar').dataset.print = 'sv'"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=sv]"
+      }
+    },
+    "RF413": {
+      "cena": "bqItem4102",
+      "passos": [
+        {
+          "clicar": "Cancelar"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[data-print=sel]"
+        },
+        "Alterações não salvas"
+      ]
+    },
+    "RF451": {
+      "cena": "bqJanela",
+      "destacar": "Abrir as tarefas do item"
+    },
+    "RF452": {
+      "cena": "bqPendente",
+      "destacar": [
+        {
+          "regex": "^Mudança pendente"
+        },
+        {
+          "regex": "Tarefas Rápidas liberadas"
+        }
+      ]
+    },
+    "RF453": {
+      "cena": "bqPendente",
+      "passos": [
+        {
+          "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Escrever a nota da release'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=menu]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Enviar para"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Concluída'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 1300
+        },
+        {
+          "js": "document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print)"
+        }
+      ],
+      "destacar": {
+        "regex": "Tarefas Rápidas liberadas"
+      }
+    },
+    "RF454": {
+      "cena": "bqPendente",
+      "destacar": {
+        "regex": "^Mover para Em produção$"
+      }
+    },
+    "RF455": {
+      "cena": "bqPendente",
+      "passos": [
+        {
+          "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Escrever a nota da release'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=menu]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Enviar para"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Concluída'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 1300
+        },
+        {
+          "js": "document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print)"
+        },
+        {
+          "js": "(() => { const c = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Gravar o tutorial no Tango'); const b = c.closest('.rounded-lg'); b.scrollIntoView({ block: 'center', inline: 'center' }); b.querySelector('button').dataset.print = 'menu' })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=menu]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "texto": "Enviar para"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find(e => e.textContent.trim() === 'Concluída'); if (m) m.dataset.print = 'dest' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=dest]"
+          }
+        },
+        {
+          "esperar": 1300
+        },
+        {
+          "js": "document.querySelectorAll('[data-print]').forEach(e => delete e.dataset.print)"
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Nenhuma Tarefa Rápida segura"
+        },
+        {
+          "regex": "^Mover para Em produção$"
+        }
+      ]
+    },
+    "RF456": {
+      "cena": "bqPendente",
+      "destacar": "Descartar"
+    },
+    "RF457": {
+      "sem": "Recusa do servidor quando outra sessão cria uma tarefa; o protótipo não simula a outra sessão."
+    },
+    "RF851": {
+      "cena": "bqNo",
+      "passos": [
+        {
+          "rolar": "Quando uma regra de bloqueio segurar o item"
+        }
+      ],
+      "destacar": [
+        "Quando uma regra de bloqueio segurar o item",
+        {
+          "regex": "^O nó não grava o item"
+        }
+      ]
+    },
+    "RF860": {
+      "sem": "Valor dos nós salvos antes da entrega; o nó do protótipo já abre com Falhar o nó."
+    },
+    "RF852": {
+      "cena": "bqNo",
+      "passos": [
+        {
+          "rolar": "Quando uma regra de bloqueio segurar o item"
+        },
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Quando uma regra de bloqueio')); const b = l && l.closest('[data-slot=root]').querySelector('button'); if (b) b.dataset.print = 'sel' })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=sel]"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "pairar": {
+            "css": "[aria-label='Sobre esta opção']",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "regex": "^O nó grava o item mesmo"
+      }
+    },
+    "RF853": {
+      "cena": "bqNo",
+      "passos": [
+        {
+          "rolar": "Quando uma regra de bloqueio segurar o item"
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Este nó pode acionar a regra"
+        },
+        {
+          "regex": "^Os Campos da Ação levam"
+        }
+      ]
+    },
+    "RF854": {
+      "cena": "bqNo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label=Remover]"
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "rolar": "Quando uma regra de bloqueio segurar o item"
+        }
+      ],
+      "destacar": "Quando uma regra de bloqueio segurar o item"
+    },
+    "RF855": {
+      "cena": "bqNo",
+      "passos": [
+        {
+          "rolar": "Quando uma regra de bloqueio segurar o item"
+        }
+      ],
+      "destacar": {
+        "regex": "^Configure as regras em Tarefas"
+      }
+    },
+    "RF856": {
+      "sem": "Execução do fluxo e log, sem tela no protótipo."
+    },
+    "RF857": {
+      "sem": "Execução do fluxo e log, sem tela no protótipo."
+    },
+    "RF858": {
+      "sem": "Execução do fluxo e log, sem tela no protótipo."
+    },
+    "RF859": {
+      "sem": "Execução do fluxo e log, sem tela no protótipo."
     }
   }
 }
