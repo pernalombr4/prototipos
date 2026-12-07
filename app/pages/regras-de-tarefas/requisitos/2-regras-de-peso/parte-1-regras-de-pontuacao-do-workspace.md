@@ -10,7 +10,7 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN501 | Só quem tem a permissão Configurar das Tarefas Rápidas pode alterar as regras de pontuação. O Proprietário do workspace tem a permissão em qualquer papel, e o Visualizador não pode recebê-la. | O membro sem a permissão abre a aba e vê as regras sem poder alterar. | Obrigatório |
+| RN501 | Só quem tem a permissão Configurar das Tarefas Rápidas pode alterar as regras de pontuação. O Proprietário do workspace tem a permissão, sem depender de papel, e o Visualizador não pode recebê-la. | O membro sem a permissão abre a aba e vê as regras sem poder alterar. | Obrigatório |
 | RN502 | O máximo, quando informado com o mínimo, precisa ser igual ou maior que o mínimo. | Mínimo 5 e máximo 3: as regras não se salvam. | Obrigatório |
 
 A tabela a seguir define as condições de cada tipo de campo. Política: Única.
@@ -87,7 +87,7 @@ A tabela a seguir define as condições de cada tipo de campo. Política: Única
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF571 | Na tela de permissões do papel, Tarefas Rápidas deve ganhar a ação "Configurar", ao lado de Criar, Ver, Editar e Excluir. | Abrir um papel: Tarefas Rápidas com as 5 ações. | Essencial | Obrigatório |
-| RF572 | A ação "Configurar" deve liberar a aba Pontuação do painel "Regras das Tarefas Rápidas" e o totalizador do quadro: o botão "Totalizador" da barra e a engrenagem do pé da coluna. | Papel com "Configurar": a barra mostra "Totalizador" e "Regras", e a aba Pontuação permite alterar. | Essencial | Obrigatório |
+| RF572 | A ação "Configurar" deve liberar a aba Pontuação do painel "Regras das Tarefas Rápidas", o totalizador do quadro (o botão "Totalizador" da barra e a engrenagem do pé da coluna) e a aba Bloqueio por tarefas do mesmo painel. A entrega que chegar primeiro cria a ação. | Papel com "Configurar": a barra mostra "Totalizador" e "Regras", e a aba Pontuação permite alterar. | Essencial | Obrigatório |
 
 ## Interfaces (RI)
 
