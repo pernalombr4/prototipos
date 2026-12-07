@@ -2650,7 +2650,7 @@
         }
       ],
       "destacar": {
-        "regex": "^Configure as regras em Tarefas"
+        "texto": "Tarefas Rápidas › Regras"
       }
     },
     "RF856": {
