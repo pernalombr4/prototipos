@@ -372,7 +372,12 @@ ao gerar as tarefas.
   abaixo.
 - Correções no caminho: a lista da Proposta do `2-listas-no-fluxo/epico.md` tinha uma linha de continuação que o
   conversor quebrava em 2; e o "Depende de" passou a citar o card pelo título.
-- Os 3 cards antigos (USE81E19377, USEE11674 e USE138FFCBB) continuam no ENSPACE até o sim da redatora para excluir.
+- Os 3 cards antigos saíram em 2026-12-07, com o "Sim, exclua" da redatora, pela REST (`DELETE` lógico: o card vai
+  para a lixeira, e o `GET` devolve 404): USE81E19377 ("[SPACEFLOW] Tratar dados em lista"), USEE11674 ("acrescentar um
+  item a um campo de relacionamento") e USE138FFCBB ("[v2.5] Melhoria em nó de CRUD"). O USE61F762 fica.
+- No workspace produtos, o card PRO48601CAE94D14654BD6CEE9D00BF1 ("Garantir que os desenvolvimentos de que o time de
+  Produtos precisa cheguem a produção") ganhou o grupo "Nós do Spaceflow no lugar do nó HTTP", com os 4 cards, e 1
+  tarefa por card, a pedido da redatora.
 
 ## Ver
 
