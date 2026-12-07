@@ -1,5 +1,36 @@
 # Decisões: IA no Spaceflow
 
+## Rodada 2 · 2026-12-07 · o modal Novo Workflow numa tela só
+
+- **Pedido (literal):** "esse modal de criaçao ta feio. nao sei explicar. olhe como os concorrentes fazem. nao acho que
+  deveria ser 2 abas. deveria ser algo mais chamativo e numa unica aba. se a pessoa ta difitando ali ela pode decidir
+  fazer por ia a qualquer momento... algo assim. tambem ta feia a lista de sugestoes a partir do workspace... pouco
+  chamativo visualmente. mas nao exagere."
+- **O que os concorrentes fazem:**
+  - n8n: o canvas vazio mostra "Add first step" e o "Build with AI" na mesma tela, sem escolha prévia
+    ([docs](https://docs.n8n.io/advanced-ai/ai-workflow-builder/));
+  - Zapier: a caixa de descrição fica no topo do editor de um Zap novo, e os passos em branco logo abaixo
+    ([ajuda](https://help.zapier.com/hc/en-us/articles/15703650952077));
+  - ClickUp: as automações sugeridas pela IA são linhas com ícone, título e a origem ("Sugerida pela IA para esta
+    Lista") e um botão de adicionar (print `ref-clickup-01`).
+- **O que mudou:**
+  - as abas "Descrever ao Beni" e "Em branco" saíram; o modal é uma tela só;
+  - a Descrição de hoje virou o campo de destaque "O que este fluxo deve fazer?", com o Beni ao lado, borda e fundo
+    na cor primária e o rodapé "O Beni lê este workspace. O fluxo nasce desligado." com o contador de 300;
+  - o mesmo texto serve às 2 saídas do rodapé: "Continuar com o Beni" (primária) manda o pedido ao Beni; "Criar em
+    branco" (contorno) cria o fluxo vazio e guarda o texto como descrição. A pessoa escreve primeiro e decide depois;
+  - as sugestões viraram linhas numa caixa: ícone da categoria em fundo primário claro, o texto da sugestão e, embaixo,
+    de onde o Beni tirou a ideia (categoria, campo ou cargo). A escolhida ganha o ícone de marcado e o fundo claro;
+  - Nome e Ícone ficam na mesma linha, embaixo. O Nome é opcional com o Beni e obrigatório em branco: o erro "Dê um
+    nome ao fluxo para criar em branco." só aparece quando a pessoa clica em "Criar em branco" sem nome;
+  - sem crédito de IA, o aviso fica no topo, o campo volta a se chamar Descrição, as sugestões somem e "Criar em
+    branco" vira o botão primário.
+- **Ponto para o dev:** a Descrição do develop tem limite de 300 caracteres e o protótipo mantém o limite. Se o pedido
+  ao Beni precisar de mais, o limite muda só no pedido, e a descrição grava os 300 primeiros.
+- **CSS próprio:** nenhum. A caixa do campo é `border`, `bg-linear-to-b from-primary/5` e `focus-within:ring` do
+  Tailwind, com o `UTextarea` em `variant="none"` dentro; as linhas de sugestão são `button` com utilitários.
+- **Ver:** `evidencias/proto-01-novo-workflow-com-o-beni.jpg` (refeito nesta rodada).
+
 ## Rodada 1 · 2026-12-05 · o Beni constrói fluxos
 
 - **Pedido (literal):** "A gente precisa de uma função, um agente, um plugin, uma skill, qualquer coisa do tipo. O que
@@ -15,10 +46,10 @@
 
 | Muda (proposta) | Não muda (cópia do develop) |
 |---|---|
-| A aba "Descrever ao Beni" no modal Novo Workflow, aberta por padrão | O menu lateral, a barra do topo e a trilha |
+| O campo "O que este fluxo deve fazer?" no modal Novo Workflow, com as sugestões do workspace (rodada 2: sem abas) | O menu lateral, a barra do topo e a trilha |
 | O chat do Beni encaixado à direita do canvas, com o fluxo à vista | A lista de Spaceflows (colunas, busca, rodapé) |
 | Plano, montagem ao vivo, resumo e desfazer no chat | O painel do fluxo, as abas e o paginador do editor |
-| Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | O modal Novo Workflow em branco (Nome, Descrição, Ícone) |
+| Os selos Novo e Alterado nos nós, e as ligações novas tracejadas | Os campos Nome e Ícone do modal Novo Workflow |
 | Pendência no nó, Validar e Testar com 1 item | O canvas: nós, saídas, zoom, minimapa e o botão de adicionar nó |
 | O fluxo nasce Desligado, também o criado em branco | A aba Execuções e o detalhe da execução |
 | "Perguntar ao Beni sobre este nó" e "Escrever com o Beni" no modal do nó | O botão flutuante do Beni por cima do minimapa |
@@ -63,7 +94,7 @@ flowchart LR
   padrão que todos seguem"). No develop, expandir o chat sai do fluxo (print dev-07); aqui expandir alarga o painel e
   o canvas continua à vista. Os botões do nó, da execução e do menu ⋮ abrem esse mesmo chat com o contexto anexado:
   nenhuma IA nova por tela.
-- **"Descrever ao Beni" como aba do Novo Workflow, aberta por padrão.** A demanda pede o chat "na hora que o cara vai
+- **"Descrever ao Beni" como aba do Novo Workflow, aberta por padrão** (trocado na rodada 2 por uma tela só). A demanda pede o chat "na hora que o cara vai
   criar o fluxo". A aba Em branco continua com os campos de hoje, para quem já sabe montar.
 - **Plano antes de montar, no modo "Planejar primeiro".** O chat do Beni já tem o modo Planejamento (print dev-05). A
   pessoa leiga entende o plano em frases antes de ver nós; "Montar direto" fica para quem já confia.
@@ -89,7 +120,7 @@ flowchart LR
 |---|---|
 | Beni normal | As 5 jornadas |
 | Erro na próxima resposta | "Não foi possível responder agora. Nada mudou no fluxo." com Tentar de novo, que refaz o pedido |
-| Sem crédito de IA | Aviso no lugar do campo de mensagem; no Novo Workflow, a aba Em branco abre primeiro e "Continuar com o Beni" fica desabilitado; os botões de IA do nó e da execução ficam desabilitados |
+| Sem crédito de IA | Aviso no lugar do campo de mensagem; no Novo Workflow, o campo volta a ser a Descrição, as sugestões somem e só "Criar em branco" aparece (rodada 2); os botões de IA do nó e da execução ficam desabilitados |
 | Sem permissão de editar | Aviso no topo do chat; o Beni explica e responde, mas recusa mudar o fluxo; o switch e o Salvar ficam desabilitados |
 
 ### Descartado nesta rodada

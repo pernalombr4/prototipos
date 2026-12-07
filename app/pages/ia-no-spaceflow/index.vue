@@ -176,8 +176,8 @@ function abrirComDescricao(texto: string, nome: string) {
   add({ tipo: 'usuario', ...(ehSugestao ? { chave: 'compras' as const } : { texto }) })
   criar()
 }
-function emBranco(nome: string) {
-  fluxos.value.unshift({ id: 2032, nome, descricao: '', status: 'inactive', versao: 'v0.0.1', gatilho: 'manual', criado: '05/12/2026' })
+function emBranco(nome: string, descricao = '') {
+  fluxos.value.unshift({ id: 2032, nome, descricao: descricao.slice(0, 60), status: 'inactive', versao: 'v0.0.1', gatilho: 'manual', criado: '05/12/2026' })
   Object.assign(fluxo, { numero: 2032, nome, versao: 'v0.0.1', ativo: false, criadoComBeni: false, novo: true, naoSalvo: false, testadoCom: null, gatilho: 'start' })
   grafo.value = grafoVazio()
   pilha.value = []
