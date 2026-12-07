@@ -102,6 +102,18 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
     "Este nó pode acionar a regra: <nome>" e o campo e o valor; desativar a regra tira o aviso.
 21. A seção tem o atalho "Configure as regras em Tarefas Rápidas › Regras.".
 
+## Rodada 3, ajuste · 2026-12-07
+
+- **Pedido (literal):** "o form ta bom, o schema dele. mas perceba que esteticamente tem uns campos grandes, outros na
+  metade do tamanho ou mesmo 1/3 e ta dando sensçaao de "quebrado". deixe mais fluida a aparencia"
+- **Mudou só a aparência do formulário da regra; campos e ordem ficam iguais:**
+  - "Categoria do item" ocupa a largura inteira, como Nome e Descrição;
+  - "Ativa" vira uma linha inteira em caixa, com o rótulo e a ajuda à esquerda e a chave à direita;
+  - na condição, o campo e os valores dividem a linha em 1/3 e 2/3, em vez de campo fixo e valores no resto;
+  - Status e Ações que liberam ficam cada um numa caixa igual à do Grupo 1, lado a lado.
+- **Por que assim:** toda peça do formulário ocupa a largura inteira ou uma fração fixa da linha, e as caixas repetem a
+  mesma borda e o mesmo fundo. Nenhum CSS próprio: só utilitários do Tailwind sobre componentes do Nuxt UI.
+
 ## Rodada 3 · 2026-12-07
 
 - **Pedido (literal):** "nao tem como as regras de tarefa estarem dentro da categoria de demandas. olhe o nosso codigo

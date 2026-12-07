@@ -320,16 +320,21 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               </UInput>
             </UFormField>
 
-            <UFormField :label="t.gavetaRegra.ativa" :help="t.gavetaRegra.ativaAjuda" size="sm">
-              <USwitch v-model="rascunho.ativa" />
-            </UFormField>
+            <!-- Ativa: linha inteira, rótulo à esquerda e chave à direita, para não sobrar um controle solto -->
+            <label class="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-default bg-elevated/40 px-3 py-2.5">
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium text-default">{{ t.gavetaRegra.ativa }}</span>
+                <span class="text-xs text-muted">{{ t.gavetaRegra.ativaAjuda }}</span>
+              </span>
+              <USwitch v-model="rascunho.ativa" :aria-label="t.gavetaRegra.ativa" />
+            </label>
 
             <UFormField :label="t.gavetaRegra.categoria" :help="t.gavetaRegra.categoriaAjuda" required size="sm">
               <USelect
                 :model-value="rascunho.categoria"
                 :items="itensCategoria"
                 icon="i-lucide-layout-grid"
-                class="w-full sm:w-72"
+                class="w-full"
                 @update:model-value="(v) => trocarCategoria(String(v))"
               />
             </UFormField>
@@ -375,7 +380,7 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
 
                     <div v-for="(c, ci) in g.condicoes" :key="c.id" class="flex flex-col gap-1">
                       <span v-if="ci > 0" class="pl-1 text-xs font-medium text-muted">{{ t.regras.e }}</span>
-                      <div class="grid grid-cols-[minmax(0,11rem)_auto_minmax(0,1fr)_auto] items-start gap-2">
+                      <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)_auto] items-start gap-2">
                         <USelect
                           :model-value="c.campo"
                           :items="itensCampo"
@@ -441,12 +446,14 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
                 <p class="mt-0.5 text-xs text-muted">{{ t.gavetaRegra.liberamAjuda }}</p>
               </div>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <fieldset class="flex flex-col gap-2">
-                  <legend class="mb-1 text-xs font-medium text-toned">{{ t.gavetaRegra.porStatus }}</legend>
+                <fieldset class="flex flex-col gap-2 rounded-lg border border-default bg-elevated/40 p-3">
+                  <legend class="sr-only">{{ t.gavetaRegra.porStatus }}</legend>
+                  <span aria-hidden="true" class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.gavetaRegra.porStatus }}</span>
                   <UCheckboxGroup v-model="liberamStatus" :items="itensLiberacao(LIBERACOES_POR_STATUS)" size="sm" />
                 </fieldset>
-                <fieldset class="flex flex-col gap-2">
-                  <legend class="mb-1 text-xs font-medium text-toned">{{ t.gavetaRegra.porAcao }}</legend>
+                <fieldset class="flex flex-col gap-2 rounded-lg border border-default bg-elevated/40 p-3">
+                  <legend class="sr-only">{{ t.gavetaRegra.porAcao }}</legend>
+                  <span aria-hidden="true" class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.gavetaRegra.porAcao }}</span>
                   <UCheckboxGroup v-model="liberamAcao" :items="itensLiberacao(LIBERACOES_POR_ACAO)" size="sm" />
                 </fieldset>
               </div>
