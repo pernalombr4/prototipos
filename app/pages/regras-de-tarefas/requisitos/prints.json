@@ -1334,6 +1334,9 @@
           "texto": "Regras"
         }
       ]
+    },
+    "RI502": {
+      "sem": "Conferência da permissão na gravação, no servidor; o print do botão e da aba está no requisito da ação Configurar."
     }
   }
 }
