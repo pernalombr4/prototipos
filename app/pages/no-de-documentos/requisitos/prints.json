@@ -3386,6 +3386,12 @@
       "cena": "cadastro",
       "passos": [
         {
+          "js": "document.querySelector('table').parentElement.style.zoom='0.8'"
+        },
+        {
+          "esperar": 400
+        },
+        {
           "clicar": "Ordenar por Atualizada em"
         },
         {
@@ -3408,6 +3414,14 @@
         "Filtrar Descrição",
         "Filtrar Usada em",
         "Filtrar Atualizada em"
+      ],
+      "passos": [
+        {
+          "js": "document.querySelector('table').parentElement.style.zoom='0.8'"
+        },
+        {
+          "esperar": 400
+        }
       ]
     },
     "RF647": {
@@ -3456,14 +3470,20 @@
       "cena": "cadastro",
       "passos": [
         {
+          "js": "document.querySelector('[aria-label=\"Filtrar Atualizada em\"]').scrollIntoView({inline:'end',block:'nearest'})"
+        },
+        {
+          "esperar": 400
+        },
+        {
           "clicar": "Filtrar Atualizada em"
         },
         {
-          "esperar": 600
+          "esperar": 800
         }
       ],
       "destacar": {
-        "css": "[role=dialog]"
+        "css": "[role=radiogroup]"
       }
     },
     "RF650": {

@@ -8,7 +8,7 @@
 
 **Depende de:** o épico "Gerar documento no Spaceflow": o nó, o formulário e o PDF gerado.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com o cadastro de chancelas, a chancela por variável e as páginas, e com as chancelas dos membros no cadastro e os filtros da lista, em 07/12/2026. Na barra inferior: o botão "Cadastro de chancelas" e os cenários "Automático, com chancela" e "Automático, modelo e chancela por variável" e a chave "Chancela por membro ligada no workspace". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com o cadastro de chancelas, a chancela por variável e as páginas, e com as chancelas dos membros no cadastro e os filtros da lista, em 07/12/2026. Na barra inferior: o botão "Cadastro de chancelas", os cenários "Automático, com chancela" e "Automático, modelo e chancela por variável", e a chave "Chancela por membro ligada no workspace". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
 
 **Fora do escopo:** a chancela de quem revisa e a chancela escolhida por quem revisa, que são do épico "Revisão do documento"; a seção de chancela no modal do nó de Assinatura eletrônica; a tela do modal do membro em Gestão de Membros, que não muda; uma assinatura interna, com assinantes e prova de autoria.
 
