@@ -51,6 +51,8 @@ As rodadas abaixo citam os nomes de antes.
 3. **Nó Criar tarefa rápida:** segue maquete, com o canvas resumido. Entra no editor do Spaceflow completo, como o nó
    Atualizar, antes do card?
 4. **Cards:** o protótipo serve a 2 demandas. Cada uma segue com o próprio card e o link para este endereço.
+   Na pontuação, o combinado com a redatora já fecha os cards: o épico 1 (pontos visíveis e totalizador) vira um card
+   novo, e o épico 2 (regras de peso) fica no card USE611954B4C4C84F538858A1234C9F3. Falta decidir o card da retenção.
 
 A pergunta 6 da Parte 2 ("1 botão para as 2 regras") fica respondida: 1 botão "Regras", 2 abas.
 
