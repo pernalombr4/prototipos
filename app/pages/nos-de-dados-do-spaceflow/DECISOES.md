@@ -307,6 +307,53 @@ A tela 8 abre pela aba Execuções do editor (na Proposta) e pelo andaime "Abrir
 
 - A execução anterior dos lembretes caía 1 dia antes; o fluxo é semanal, e ela passou para 7 dias antes.
 
+## Requisitos · 2026-12-07 · protótipo aprovado
+
+- **Pedido (literal):** "Validated, go ahead", em resposta a "O protótipo está validado, ou você tem ajustes?".
+- **Base:** as 8 telas, as rodadas 1 a 6 e a leitura do código do develop (enlighten-api@develop fcf3b733a): o CRUD
+  já executa `read_many`, com condições em E (`campo` + operador `_eq`, `_ne`, `_contains`, `_gt` e os outros) e
+  saída `items` e `count`, sem limite e sem ordem, e ignora a condição vazia. O front oferece a opção com `disabled:
+  true` (en-space@develop daefc10b5).
+
+### 4 cards, não 3
+
+A redatora aprovou 3 épicos. A regra "Épico pelo esforço" da skill `requisitos` (decisão da redatora em 2026-11-24)
+separa, sem pedir confirmação, o que já dá para fazer com o que o produto tem. Ligar o Ler vários itens na tela é isso:
+o back já faz. Virou um card pequeno, sem tarefas, e o épico Listas no fluxo depende dele.
+
+| Card | Documento | Partes | Absorve |
+|---|---|---|---|
+| Ler vários itens no CRUD (o que já existe) | `requisitos/1-ler-varios-itens.md` | 1 | parte do card de finalização do CRUD (USE61F762), que fica |
+| Listas no fluxo | `requisitos/2-listas-no-fluxo/` | 5 | USE81E19377 e o resto do USE61F762 |
+| Mais opções no Atualizar do CRUD | `requisitos/3-atualizar/` | 5 | USEE11674 e USE138FFCBB |
+| Operações de tarefas no Spaceflow | `requisitos/4-operacoes-de-tarefas/` | 4 | nenhum card antigo |
+
+### Corte das partes
+
+- **Listas no fluxo:** a parte de condições tinha 20 linhas (1,9 vez a mediana). Ordem, limite e campos que voltam
+  saíram para a parte 2, que se entrega sozinha. Ficaram acima da mediana a parte 1 (condições em grupos e saídas) e a
+  parte 3 (Iterador): cada uma é 1 funcionalidade.
+- **Operações de tarefas:** a parte 1 (o nó, os critérios e Ler várias tarefas) tem 15 linhas; é a base, e as outras 3
+  partes agem sobre o que ela busca.
+- **Uma execução por item de cada vez** ficou como parte 5 de Listas no fluxo. É um objetivo que se lança sozinho; se
+  a redatora preferir, vira um card à parte (ou se junta ao protótipo `protecoes-do-spaceflow`, que propõe a mesma
+  chave).
+
+### Relevância proposta pelo agente (para a redatora confirmar)
+
+- **Desejável:** RF002 (ajuda da ação), RF104 (grupo sai com a última condição), RF112 (campos que voltam), RF207
+  (vários ao mesmo tempo), RF211 (ligação tracejada), RF305 e RF307 (copiar e arrastar função), RF404 (execução
+  Ignorada na lista), RF705 (aviso de nenhum grupo), RF753 (título com a operação), RF759 (filtro Criada).
+- **Opcional:** RF704 (prévia do acesso) e RF881 a RF883 (prévia das tarefas). As 2 prévias calculam sobre um item de
+  exemplo; a rodada 2 deixou a pergunta "valem a regra do Testar?" em aberto.
+
+### Prints dos requisitos
+
+`node ferramentas/prints-de-requisito.mjs app/pages/nos-de-dados-do-spaceflow`: 54 prints para 79 requisitos em
+`evidencias/requisitos/`, o detector de seta deu ok em todos. Sem print, com o motivo no `requisitos/prints.json`: o
+que só acontece na execução e o que o exemplo do protótipo não mostra (RF002, RF008, RF009, RF111, RF116, RF306,
+RF404, RF505, RF506, RF554, RF604, RF703, RF705, RF763, RF804, RF852).
+
 ## Ver
 
 - `/nos-de-dados-do-spaceflow`, começa na Proposta do fluxo de lembretes;

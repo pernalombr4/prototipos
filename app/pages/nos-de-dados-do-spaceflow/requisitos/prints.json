@@ -1,0 +1,1161 @@
+{
+    "url":  "https://pernalombr4.github.io/prototipos/nos-de-dados-do-spaceflow/",
+    "andaime":  "Protótipo · fluxo",
+    "cenas":  {
+                  "lembretes":  [
+                                    {
+                                        "esperar":  1800
+                                    }
+                                ],
+                  "encerramento":  [
+                                       {
+                                           "esperar":  1500
+                                       },
+                                       {
+                                           "estado":  "Encerramento"
+                                       },
+                                       {
+                                           "esperar":  1200
+                                       }
+                                   ],
+                  "paleta":  [
+                                 {
+                                     "esperar":  1500
+                                 },
+                                 {
+                                     "clicar":  "Adicionar Nó",
+                                     "esperar":  900
+                                 }
+                             ],
+                  "paletaEncerramento":  [
+                                             {
+                                                 "esperar":  1500
+                                             },
+                                             {
+                                                 "estado":  "Encerramento"
+                                             },
+                                             {
+                                                 "esperar":  1000
+                                             },
+                                             {
+                                                 "clicar":  "Adicionar Nó",
+                                                 "esperar":  900
+                                             }
+                                         ],
+                  "buscar":  [
+                                 {
+                                     "esperar":  1500
+                                 },
+                                 {
+                                     "estado":  "Abrir um nó..."
+                                 },
+                                 {
+                                     "esperar":  500
+                                 },
+                                 {
+                                     "clicar":  "2. Ler vários itens (Buscar pendências)",
+                                     "esperar":  1200
+                                 }
+                             ],
+                  "buscarSaida":  [
+                                      {
+                                          "esperar":  1500
+                                      },
+                                      {
+                                          "estado":  "Abrir um nó..."
+                                      },
+                                      {
+                                          "esperar":  500
+                                      },
+                                      {
+                                          "clicar":  "2. Ler vários itens (Buscar pendências)",
+                                          "esperar":  1200
+                                      },
+                                      {
+                                          "clicar":  "Variáveis de Saída",
+                                          "esperar":  700
+                                      }
+                                  ],
+                  "iterador":  [
+                                   {
+                                       "esperar":  1500
+                                   },
+                                   {
+                                       "estado":  "Abrir um nó..."
+                                   },
+                                   {
+                                       "esperar":  500
+                                   },
+                                   {
+                                       "clicar":  "3. Iterador (Para cada pendência)",
+                                       "esperar":  1200
+                                   }
+                               ],
+                  "iteradorSaida":  [
+                                        {
+                                            "esperar":  1500
+                                        },
+                                        {
+                                            "estado":  "Abrir um nó..."
+                                        },
+                                        {
+                                            "esperar":  500
+                                        },
+                                        {
+                                            "clicar":  "3. Iterador (Para cada pendência)",
+                                            "esperar":  1200
+                                        },
+                                        {
+                                            "clicar":  "Variáveis de Saída",
+                                            "esperar":  700
+                                        }
+                                    ],
+                  "variaveis":  [
+                                    {
+                                        "esperar":  1500
+                                    },
+                                    {
+                                        "estado":  "Abrir um nó..."
+                                    },
+                                    {
+                                        "esperar":  500
+                                    },
+                                    {
+                                        "clicar":  "4. Variáveis: Agora, Hoje e funções",
+                                        "esperar":  1400
+                                    }
+                                ],
+                  "tarefas":  [
+                                  {
+                                      "esperar":  1500
+                                  },
+                                  {
+                                      "estado":  "Abrir um nó..."
+                                  },
+                                  {
+                                      "esperar":  500
+                                  },
+                                  {
+                                      "clicar":  "5. Operações de tarefas",
+                                      "esperar":  1200
+                                  }
+                              ],
+                  "tarefasSaida":  [
+                                       {
+                                           "esperar":  1500
+                                       },
+                                       {
+                                           "estado":  "Abrir um nó..."
+                                       },
+                                       {
+                                           "esperar":  500
+                                       },
+                                       {
+                                           "clicar":  "5. Operações de tarefas",
+                                           "esperar":  1200
+                                       },
+                                       {
+                                           "clicar":  "Variáveis de Saída",
+                                           "esperar":  700
+                                       }
+                                   ],
+                  "tarefasLer":  [
+                                     {
+                                         "esperar":  1500
+                                     },
+                                     {
+                                         "estado":  "Abrir um nó..."
+                                     },
+                                     {
+                                         "esperar":  500
+                                     },
+                                     {
+                                         "clicar":  "5. Operações de tarefas",
+                                         "esperar":  1200
+                                     },
+                                     {
+                                         "clicar":  "Excluir",
+                                         "esperar":  600
+                                     },
+                                     {
+                                         "clicar":  {
+                                                        "css":  "[role=option]",
+                                                        "n":  0
+                                                    },
+                                         "esperar":  700
+                                     },
+                                     {
+                                         "clicar":  "Variáveis de Saída",
+                                         "esperar":  700
+                                     }
+                                 ],
+                  "tarefasAtualizar":  [
+                                           {
+                                               "esperar":  1500
+                                           },
+                                           {
+                                               "estado":  "Abrir um nó..."
+                                           },
+                                           {
+                                               "esperar":  500
+                                           },
+                                           {
+                                               "clicar":  "5. Operações de tarefas",
+                                               "esperar":  1200
+                                           },
+                                           {
+                                               "clicar":  "Excluir",
+                                               "esperar":  600
+                                           },
+                                           {
+                                               "clicar":  {
+                                                              "css":  "[role=option]",
+                                                              "n":  1
+                                                          },
+                                               "esperar":  900
+                                           }
+                                       ],
+                  "atualizar":  [
+                                    {
+                                        "esperar":  1500
+                                    },
+                                    {
+                                        "estado":  "Abrir um nó..."
+                                    },
+                                    {
+                                        "esperar":  500
+                                    },
+                                    {
+                                        "clicar":  "6. Atualizar com acesso e anexo",
+                                        "esperar":  1200
+                                    }
+                                ],
+                  "listaDeExecucoes":  [
+                                           {
+                                               "esperar":  1500
+                                           },
+                                           {
+                                               "estado":  "Encerramento"
+                                           },
+                                           {
+                                               "esperar":  1000
+                                           },
+                                           {
+                                               "clicar":  "Execuções",
+                                               "esperar":  1200
+                                           }
+                                       ],
+                  "execucao":  [
+                                   {
+                                       "esperar":  1500
+                                   },
+                                   {
+                                       "estado":  "Abrir um nó..."
+                                   },
+                                   {
+                                       "esperar":  500
+                                   },
+                                   {
+                                       "clicar":  "8. Execução com alerta (Encerramento)",
+                                       "esperar":  1800
+                                   }
+                               ],
+                  "execucaoLembretes":  [
+                                            {
+                                                "esperar":  1500
+                                            },
+                                            {
+                                                "estado":  "Abrir um nó..."
+                                            },
+                                            {
+                                                "esperar":  500
+                                            },
+                                            {
+                                                "clicar":  "Execução dos lembretes (Ler vários e Iterador)",
+                                                "esperar":  1800
+                                            }
+                                        ]
+              },
+    "requisitos":  {
+                       "RF001":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Ação",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF002":  {
+                                     "sem":  "a ajuda abre no \"?\" da opção, com a lista do campo Ação aberta"
+                                 },
+                       "RF003":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "css":  "[aria-label=\u0027Operação\u0027]",
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "css":  "[aria-label=\u0027Operação\u0027]",
+                                                          "n":  1
+                                                      }
+                                                  ]
+                                 },
+                       "RF004":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "css":  "[aria-label=\u0027Valor\u0027]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF005":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Adicionar condição",
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "texto":  "Remover a condição",
+                                                          "n":  0
+                                                      }
+                                                  ]
+                                 },
+                       "RF006":  {
+                                     "cena":  "buscarSaida",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Itens",
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "texto":  "Quantidade",
+                                                          "exato":  true
+                                                      }
+                                                  ]
+                                 },
+                       "RF007":  {
+                                     "cena":  "execucaoLembretes",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  "Buscar pendências",
+                                                        "esperar":  900
+                                                    }
+                                                ],
+                                     "destacar":  "JSON BRUTO: SAÍDA"
+                                 },
+                       "RF008":  {
+                                     "sem":  "acontece na execução; a execução do protótipo traz itens"
+                                 },
+                       "RF009":  {
+                                     "sem":  "acontece na execução, com a categoria apagada"
+                                 },
+                       "RF101":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Trazer os itens que atendem a",
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "css":  "[aria-label=\u0027Trazer os itens que atendem a\u0027]"
+                                                      }
+                                                  ]
+                                 },
+                       "RF102":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "css":  "[aria-label=\u0027Grupo 2\u0027]"
+                                                      },
+                                                      {
+                                                          "texto":  "Remover o grupo",
+                                                          "n":  1
+                                                      }
+                                                  ]
+                                 },
+                       "RF103":  {
+                                     "cena":  "buscar",
+                                     "destacar":  "Adicionar grupo"
+                                 },
+                       "RF104":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Remover a condição",
+                                                      "n":  3
+                                                  }
+                                 },
+                       "RF105":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "css":  "[aria-label=\u0027Operação\u0027]",
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "css":  "[aria-label=\u0027Operação\u0027]",
+                                                          "n":  1
+                                                      },
+                                                      {
+                                                          "css":  "[aria-label=\u0027Operação\u0027]",
+                                                          "n":  2
+                                                      }
+                                                  ]
+                                 },
+                       "RF106":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "css":  "[aria-label=\u0027Valor\u0027]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF107":  {
+                                     "cena":  "buscar",
+                                     "destacar":  [
+                                                      {
+                                                          "n":  0,
+                                                          "css":  "[aria-label=\u0027dias a partir de hoje\u0027]"
+                                                      },
+                                                      {
+                                                          "n":  0,
+                                                          "regex":  "^Hoje.*\\d{2}/\\d{2}/\\d{4}$"
+                                                      }
+                                                  ]
+                                 },
+                       "RF108":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "css":  "[aria-label=\u0027Operação\u0027]",
+                                                      "n":  3
+                                                  }
+                                 },
+                       "RF116":  {
+                                     "sem":  "o exemplo não tem campo apagado da categoria"
+                                 },
+                       "RF113":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Se o valor de uma condição vier vazio",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF114":  {
+                                     "cena":  "lembretes",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Encontrou",
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "texto":  "Não encontrou",
+                                                          "n":  0
+                                                      }
+                                                  ]
+                                 },
+                       "RF115":  {
+                                     "cena":  "buscarSaida",
+                                     "destacar":  {
+                                                      "texto":  "Primeiro item",
+                                                      "exato":  true
+                                                  }
+                                 },
+                       "RF109":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Ordenar por",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF110":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Limite de itens",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF111":  {
+                                     "sem":  "o campo do protótipo só aceita de 1 a 1.000 e não chega ao erro"
+                                 },
+                       "RF112":  {
+                                     "cena":  "buscar",
+                                     "destacar":  {
+                                                      "texto":  "Campos que voltam",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF201":  {
+                                     "cena":  "paleta",
+                                     "destacar":  {
+                                                      "ancestral":  "button",
+                                                      "texto":  "Percorre itens e executa ações para cada um."
+                                                  },
+                                     "passos":  [
+                                                    {
+                                                        "js":  "(() =\u003e { const el = [...document.querySelectorAll(\u0027button, [draggable], li, div\u0027)].reverse().find(e =\u003e e.childElementCount \u003c 6 \u0026\u0026 e.textContent.trim().startsWith(\u0027Iterador\u0027) \u0026\u0026 e.offsetParent); if (!el) return false; el.scrollIntoView({ block: \u0027center\u0027 }); return el.tagName + \u0027:\u0027 + el.textContent.trim().slice(0, 60) })()",
+                                                        "esperar":  600
+                                                    }
+                                                ]
+                                 },
+                       "RF202":  {
+                                     "cena":  "lembretes",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Cada item",
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "texto":  "Terminou",
+                                                          "n":  0
+                                                      }
+                                                  ]
+                                 },
+                       "RF211":  {
+                                     "cena":  "lembretes",
+                                     "destacar":  {
+                                                      "texto":  "Próximo item",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF203":  {
+                                     "cena":  "execucaoLembretes",
+                                     "destacar":  {
+                                                      "regex":  "^\\d+/\\d+ nós executados$"
+                                                  }
+                                 },
+                       "RF204":  {
+                                     "cena":  "iteradorSaida",
+                                     "destacar":  [
+                                                      "Item atual",
+                                                      "Posição",
+                                                      "Total",
+                                                      "Itens com erro",
+                                                      "Itens que ficaram de fora"
+                                                  ]
+                                 },
+                       "RF205":  {
+                                     "cena":  "iterador",
+                                     "destacar":  {
+                                                      "texto":  "Lista de itens",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF206":  {
+                                     "cena":  "iterador",
+                                     "destacar":  {
+                                                      "texto":  "Como percorrer",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF207":  {
+                                     "cena":  "iterador",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  "Um por vez, na ordem da lista",
+                                                        "esperar":  500
+                                                    },
+                                                    {
+                                                        "clicar":  "Vários ao mesmo tempo",
+                                                        "esperar":  700
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "texto":  "Itens ao mesmo tempo",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF208":  {
+                                     "cena":  "iterador",
+                                     "destacar":  {
+                                                      "texto":  "Limite de voltas",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF209":  {
+                                     "cena":  "iterador",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  {
+                                                                       "css":  "[role=dialog] [data-slot=increment]",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  300
+                                                    },
+                                                    {
+                                                        "clicar":  {
+                                                                       "css":  "[role=dialog] [data-slot=increment]",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  300
+                                                    },
+                                                    {
+                                                        "clicar":  {
+                                                                       "css":  "[role=dialog] [data-slot=increment]",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  300
+                                                    },
+                                                    {
+                                                        "clicar":  {
+                                                                       "css":  "[role=dialog] [data-slot=increment]",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  300
+                                                    },
+                                                    {
+                                                        "esperar":  800
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "regex":  "^Passa de 2\\.000 nós por execução"
+                                                  }
+                                 },
+                       "RF210":  {
+                                     "cena":  "iterador",
+                                     "destacar":  {
+                                                      "texto":  "Se um item der erro",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF301":  {
+                                     "cena":  "lembretes",
+                                     "destacar":  {
+                                                      "texto":  "FUSO DO FLUXO",
+                                                      "ancestral":  "div"
+                                                  }
+                                 },
+                       "RF302":  {
+                                     "cena":  "variaveis",
+                                     "destacar":  [
+                                                      "Data e hora",
+                                                      {
+                                                          "regex":  "^No fuso do fluxo:"
+                                                      },
+                                                      {
+                                                          "texto":  "Agora",
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "texto":  "Hoje",
+                                                          "exato":  true
+                                                      }
+                                                  ]
+                                 },
+                       "RF303":  {
+                                     "cena":  "variaveis",
+                                     "destacar":  {
+                                                      "css":  "[aria-label=\u0027Valor\u0027]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF304":  {
+                                     "cena":  "variaveis",
+                                     "destacar":  [
+                                                      "Funções",
+                                                      {
+                                                          "texto":  "adicionarDias(data; dias)"
+                                                      }
+                                                  ],
+                                     "passos":  [
+                                                    {
+                                                        "rolar":  "Funções"
+                                                    }
+                                                ]
+                                 },
+                       "RF305":  {
+                                     "cena":  "variaveis",
+                                     "destacar":  "Arraste para um campo ou clique para copiar."
+                                 },
+                       "RF307":  {
+                                     "junto":  "RF305",
+                                     "cena":  "variaveis",
+                                     "destacar":  {
+                                                      "texto":  "juntar(lista; campo; separador)"
+                                                  }
+                                 },
+                       "RF306":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF401":  {
+                                     "cena":  "encerramento",
+                                     "destacar":  {
+                                                      "texto":  "Uma execução por item de cada vez",
+                                                      "ancestral":  "div"
+                                                  }
+                                 },
+                       "RF402":  {
+                                     "cena":  "encerramento",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Quando o mesmo item dispara de novo"
+                                                      },
+                                                      {
+                                                          "texto":  "Espera a vez",
+                                                          "n":  0
+                                                      }
+                                                  ]
+                                 },
+                       "RF403":  {
+                                     "cena":  "lembretes",
+                                     "destacar":  "Vale para fluxo disparado por item. Este fluxo é agendado."
+                                 },
+                       "RF404":  {
+                                     "sem":  "a lista de execuções do protótipo não tem execução ignorada"
+                                 },
+                       "RF501":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "n":  0,
+                                                      "texto":  "Esvaziar o campo"
+                                                  }
+                                 },
+                       "RF502":  {
+                                     "cena":  "atualizar",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  {
+                                                                       "texto":  "Esvaziar o campo",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  700
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "css":  "[role=alertdialog]"
+                                                  }
+                                 },
+                       "RF503":  {
+                                     "junto":  "RF502",
+                                     "cena":  "atualizar",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  {
+                                                                       "texto":  "Esvaziar o campo",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  700
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "css":  "[role=alertdialog] button",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF504":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  "O fluxo apaga o valor deste campo. O item continua, com os outros campos como estão."
+                                 },
+                       "RF505":  {
+                                     "sem":  "desmarcar só devolve o valor ao estado normal"
+                                 },
+                       "RF506":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF551":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "O mesmo arquivo, sem cópia",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF552":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "Arquivo de origem",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF553":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "Tira o arquivo do campo."
+                                                  }
+                                 },
+                       "RF554":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF601":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "Na lista do item",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF602":  {
+                                     "junto":  "RF601",
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "Acrescentar à lista",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF603":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "regex":  "^O valor aceita 1 referência ou uma lista"
+                                                  }
+                                 },
+                       "RF604":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF651":  {
+                                     "cena":  "listaDeExecucoes",
+                                     "destacar":  {
+                                                      "texto":  "1 alerta",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF652":  {
+                                     "cena":  "execucao",
+                                     "destacar":  {
+                                                      "texto":  "1 alerta",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF653":  {
+                                     "cena":  "execucao",
+                                     "destacar":  {
+                                                      "texto":  "Encerrar e tirar o acesso",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF654":  {
+                                     "cena":  "execucao",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  {
+                                                                       "texto":  "Encerrar e tirar o acesso",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  900
+                                                    }
+                                                ],
+                                     "destacar":  "ALERTAS"
+                                 },
+                       "RF655":  {
+                                     "cena":  "execucao",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  "Próxima",
+                                                        "esperar":  400
+                                                    },
+                                                    {
+                                                        "clicar":  "Próxima",
+                                                        "esperar":  400
+                                                    },
+                                                    {
+                                                        "clicar":  "Próxima",
+                                                        "esperar":  1000
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "texto":  "Nó Concluído com alerta",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF701":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Acesso ao item",
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "texto":  "Grupos de membros",
+                                                          "ancestral":  "[data-slot=root]"
+                                                      }
+                                                  ]
+                                 },
+                       "RF702":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  {
+                                                      "texto":  "Grupos a remover",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF703":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF704":  {
+                                     "cena":  "atualizar",
+                                     "destacar":  [
+                                                      {
+                                                          "regex":  "^Antes deste nó"
+                                                      },
+                                                      {
+                                                          "texto":  "Depois deste nó",
+                                                          "exato":  true
+                                                      }
+                                                  ]
+                                 },
+                       "RF705":  {
+                                     "sem":  "o exemplo deixa o grupo Gestores no item"
+                                 },
+                       "RF751":  {
+                                     "cena":  "paletaEncerramento",
+                                     "destacar":  {
+                                                      "ancestral":  "button",
+                                                      "texto":  "Lê, atualiza ou exclui tarefas, de um item ou de qualquer item."
+                                                  },
+                                     "passos":  [
+                                                    {
+                                                        "js":  "(() =\u003e { const el = [...document.querySelectorAll(\u0027button, [draggable], li, div\u0027)].reverse().find(e =\u003e e.childElementCount \u003c 6 \u0026\u0026 e.textContent.trim().startsWith(\u0027Operações de tarefas\u0027) \u0026\u0026 e.offsetParent); if (!el) return false; el.scrollIntoView({ block: \u0027center\u0027 }); return el.tagName + \u0027:\u0027 + el.textContent.trim().slice(0, 60) })()",
+                                                        "esperar":  600
+                                                    }
+                                                ]
+                                 },
+                       "RF752":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Operação",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF753":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "regex":  "^Operações de tarefas › "
+                                                  }
+                                 },
+                       "RF754":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Item vinculado",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF755":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Status",
+                                                      "ancestral":  "[data-slot=root]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF756":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Tipo",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF757":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Responsável",
+                                                      "ancestral":  "[data-slot=root]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF758":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Prazo",
+                                                      "ancestral":  "[data-slot=root]",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF759":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Criada",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF760":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "texto":  "Até quantas tarefas",
+                                                      "ancestral":  "[data-slot=root]"
+                                                  }
+                                 },
+                       "RF761":  {
+                                     "cena":  "tarefasLer",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Encontrou",
+                                                          "exato":  true,
+                                                          "n":  0
+                                                      },
+                                                      {
+                                                          "texto":  "Não encontrou",
+                                                          "exato":  true,
+                                                          "n":  0
+                                                      }
+                                                  ]
+                                 },
+                       "RF762":  {
+                                     "cena":  "tarefasLer",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Tarefas",
+                                                          "n":  1,
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Quantidade"
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Primeira tarefa"
+                                                      }
+                                                  ]
+                                 },
+                       "RF763":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF801":  {
+                                     "cena":  "tarefasAtualizar",
+                                     "destacar":  [
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "O que muda"
+                                                      },
+                                                      "Só os campos ligados mudam."
+                                                  ],
+                                     "passos":  [
+                                                    {
+                                                        "rolar":  {
+                                                                      "exato":  true,
+                                                                      "texto":  "O que muda"
+                                                                  }
+                                                    }
+                                                ]
+                                 },
+                       "RF802":  {
+                                     "cena":  "tarefasAtualizar",
+                                     "destacar":  [
+                                                      {
+                                                          "n":  0,
+                                                          "css":  "[role=dialog] [role=switch]"
+                                                      },
+                                                      {
+                                                          "n":  1,
+                                                          "css":  "[role=dialog] [role=switch]"
+                                                      },
+                                                      {
+                                                          "n":  2,
+                                                          "css":  "[role=dialog] [role=switch]"
+                                                      },
+                                                      {
+                                                          "n":  3,
+                                                          "css":  "[role=dialog] [role=switch]"
+                                                      }
+                                                  ],
+                                     "passos":  [
+                                                    {
+                                                        "rolar":  {
+                                                                      "exato":  true,
+                                                                      "texto":  "O que muda"
+                                                                  }
+                                                    }
+                                                ]
+                                 },
+                       "RF803":  {
+                                     "cena":  "tarefasAtualizar",
+                                     "passos":  [
+                                                    {
+                                                        "clicar":  {
+                                                                       "css":  "[role=dialog] [role=switch]",
+                                                                       "n":  0
+                                                                   },
+                                                        "esperar":  600
+                                                    }
+                                                ],
+                                     "destacar":  {
+                                                      "regex":  "^Concluída só vale para tarefa comum"
+                                                  }
+                                 },
+                       "RF804":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF805":  {
+                                     "cena":  "tarefasAtualizar",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Tarefas",
+                                                          "n":  1,
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Quantidade"
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Recusadas"
+                                                      }
+                                                  ],
+                                     "passos":  [
+                                                    {
+                                                        "esperar":  700,
+                                                        "clicar":  "Variáveis de Saída"
+                                                    }
+                                                ]
+                                 },
+                       "RF851":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "regex":  "^Manda as tarefas para a lixeira"
+                                                  }
+                                 },
+                       "RF852":  {
+                                     "sem":  "acontece na execução"
+                                 },
+                       "RF853":  {
+                                     "cena":  "tarefasSaida",
+                                     "destacar":  [
+                                                      {
+                                                          "texto":  "Tarefas",
+                                                          "n":  1,
+                                                          "exato":  true
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Quantidade"
+                                                      },
+                                                      {
+                                                          "exato":  true,
+                                                          "texto":  "Recusadas"
+                                                      }
+                                                  ]
+                                 },
+                       "RF881":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "regex":  "^Tarefas do item PND-0142 agora$"
+                                                  },
+                                     "passos":  [
+                                                    {
+                                                        "rolar":  {
+                                                                      "regex":  "^Tarefas do item PND-0142 agora$"
+                                                                  }
+                                                    }
+                                                ]
+                                 },
+                       "RF882":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  {
+                                                      "regex":  "espera esta tarefa\\.$",
+                                                      "n":  0
+                                                  }
+                                 },
+                       "RF883":  {
+                                     "cena":  "tarefas",
+                                     "destacar":  [
+                                                      {
+                                                          "regex":  "^Exclui \\d+ tarefas$"
+                                                      },
+                                                      {
+                                                          "regex":  "^\\d+ recusadas$"
+                                                      }
+                                                  ],
+                                     "passos":  [
+                                                    {
+                                                        "rolar":  {
+                                                                      "regex":  "^Tarefas do item PND-0142 agora$"
+                                                                  }
+                                                    }
+                                                ]
+                                 }
+                   }
+}
