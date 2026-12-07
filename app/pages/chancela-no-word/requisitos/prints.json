@@ -248,6 +248,17 @@
     },
     "RF008": {
       "cena": "chancelar",
+      "passos": [
+        {
+          "js": "const t=\"Inferior direito\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "Inferior direito"
+        }
+      ],
       "destacar": [
         "Inferior direito",
         "No Word, os cantos de cima ficam no cabeçalho e os de baixo no rodapé, alinhados à esquerda ou à direita."
@@ -255,6 +266,17 @@
     },
     "RF009": {
       "cena": "ultima",
+      "passos": [
+        {
+          "js": "const t=\"O lado da chancela, logo abaixo do último parágrafo.\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "O lado da chancela, logo abaixo do último parágrafo."
+        }
+      ],
       "destacar": [
         "À direita, depois do texto",
         "O lado da chancela, logo abaixo do último parágrafo."
@@ -283,6 +305,17 @@
     },
     "RF014": {
       "cena": "chancelar",
+      "passos": [
+        {
+          "js": "const t=\"Mostra a chancela nas páginas do documento. A prévia não altera o documento.\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "Mostra a chancela nas páginas do documento. A prévia não altera o documento."
+        }
+      ],
       "destacar": [
         "Mostra a chancela nas páginas do documento. A prévia não altera o documento."
       ]
@@ -489,6 +522,11 @@
     },
     "RF113": {
       "cena": "salvarLigado",
+      "passos": [
+        {
+          "rolar": "O item recebe uma cópia do documento em DOCX, já com a chancela."
+        }
+      ],
       "destacar": [
         "O item recebe uma cópia do documento em DOCX, já com a chancela."
       ]
@@ -631,6 +669,17 @@
     },
     "RF509": {
       "cena": "ws",
+      "passos": [
+        {
+          "js": "const t=\"Tamanho da chancela\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "Tamanho da chancela"
+        }
+      ],
       "destacar": [
         "Tamanho da chancela"
       ]
@@ -889,12 +938,28 @@
     },
     "RF703": {
       "cena": "camadaSalvar",
+      "passos": [
+        {
+          "js": "const t=\"Aplicar chancela\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "pairar": "Aplicar chancela"
+        }
+      ],
       "destacar": [
         "Aplicar chancela"
       ]
     },
     "RF704": {
       "cena": "camadaSalvar",
+      "passos": [
+        {
+          "rolar": "Páginas"
+        }
+      ],
       "destacar": [
         "Tipo de chancela",
         "Páginas",
@@ -903,6 +968,11 @@
     },
     "RF705": {
       "cena": "salvarDocx",
+      "passos": [
+        {
+          "rolar": "A chancela só se aplica em PDF. Escolha PDF no formato para inserir a chancela."
+        }
+      ],
       "destacar": [
         "A chancela só se aplica em PDF. Escolha PDF no formato para inserir a chancela."
       ]
