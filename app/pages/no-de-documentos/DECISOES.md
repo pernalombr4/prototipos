@@ -735,3 +735,7 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   - card 606122 (épico 3): tarefas 5 e 6 (27734, 28357) reescritas; a descrição não muda.
 - **Conferido:** a aba Tarefas do 606121 mostra as 5 partes; a tarefa 5 aberta mostra 12 caixas de marcar e 11
   prints carregados.
+- **Acompanhamento no workspace produtos:** o card PROBB388237943A4D4490B1C379F0818 ("Garantir que os desenvolvimentos
+  do projeto de eficiência operacional cheguem a produção") ganhou o grupo "Nó Gerar documento do Spaceflow", com os
+  títulos atuais dos 3 épicos, o que cada um entrega, a ordem de entrega e o link do protótipo; o card do BENI ficou num
+  grupo próprio. As tarefas 28255, 28256 e 28257 do card passaram aos títulos atuais, a pedido da redatora.
