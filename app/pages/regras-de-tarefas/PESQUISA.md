@@ -74,7 +74,7 @@ Legenda: **lida** = página oficial lida; **trecho** = a página bloqueou a leit
 - A ajuda do ClickUp e do monday bloqueou a leitura (403), e a página de estimativas do Linear deu 404.
 - Esta pesquisa mora só aqui: o agente de protótipos não escreve fora deste repositório, então ela não foi gravada no `pesquisa-de-mercado`.
 
-## Parte 2: Retenção do item
+## Parte 2: Bloqueio por tarefas (antes "Retenção do item")
 A Fase 3 usa a pesquisa de mercado feita para esta demanda em 2026-12-05, no repositório `pesquisa-de-mercado`:
 
 - `pesquisa-de-mercado\runs\2026-12-05-trava-de-status-por-tarefas-abertas\RELATORIO.md`: 30 produtos, com fonte e data

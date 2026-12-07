@@ -8,7 +8,7 @@
  *
  * PROPOSTA: o selo de pontos ao lado da prioridade (só quando a tarefa tem
  * pontos) e o totalizador no pé de cada raia; a referência do item ligado,
- * que abre o item (regra de retenção, rodada 3).
+ * que abre o item (regra de bloqueio, rodada 3).
  */
 import type { Idioma } from '~/composables/useIdioma'
 import type { Situacao, TarefaRapida } from './mocksPontos'

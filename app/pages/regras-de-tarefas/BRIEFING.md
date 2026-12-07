@@ -88,7 +88,7 @@ Copiada do develop em 05/12/2026, em `_CascaDasTarefas.vue`. Nada aqui é propos
 
 Nenhum. A exploração foi só de leitura da tela.
 
-## Parte 2: Retenção do item
+## Parte 2: Bloqueio por tarefas (antes "Retenção do item")
 ### 1. A demanda como veio
 
 Pedido da redatora, 2026-12-05, pela sessão que organiza o backlog do time de Produtos:

@@ -4,7 +4,7 @@
  * - `editor`, `fluxo`, `paleta`, `nos`, `modal`, `crud` e `atualizar`: cópia do develop via protótipo
  *   `nos-de-dados-do-spaceflow` (2026-12-05), com a caixa como está lá. Nada aqui é proposta;
  * - `fluxoExemplo`: o nome e o resumo de cada nó do fluxo de exemplo (dado do protótipo, inventado);
- * - `regras`: PROPOSTA, a seção "Retenção do item" do nó Atualizar.
+ * - `regras`: PROPOSTA, a seção "Bloqueio por tarefas" do nó Atualizar.
  *
  * Sem travessão em nada que aparece na tela (regra 33). Texto formal.
  */
@@ -80,8 +80,8 @@ const pt = {
   },
   /* PROPOSTA */
   regras: {
-    titulo: 'Retenção do item',
-    quando: 'Quando uma regra de retenção segurar o item',
+    titulo: 'Bloqueio por tarefas',
+    quando: 'Quando uma regra de bloqueio segurar o item',
     opcoes: {
       falhar: {
         label: 'Falhar o nó',
@@ -166,8 +166,8 @@ const en: Textos = {
     adicionarCampo: 'Add field',
   },
   regras: {
-    titulo: 'Item hold',
-    quando: 'When an item hold rule holds the item',
+    titulo: 'Task lock',
+    quando: 'When a task lock rule holds the item',
     opcoes: {
       falhar: {
         label: 'Fail the node',
@@ -250,8 +250,8 @@ const es: Textos = {
     adicionarCampo: 'Agregar campo',
   },
   regras: {
-    titulo: 'Retención del ítem',
-    quando: 'Cuando una regla de retención retenga el ítem',
+    titulo: 'Bloqueo por tareas',
+    quando: 'Cuando una regla de bloqueo retenga el ítem',
     opcoes: {
       falhar: {
         label: 'Hacer fallar el nodo',

@@ -77,7 +77,7 @@ const ptBR = {
 
   regras: {
     titulo: 'Regras das Tarefas Rápidas',
-    abas: { retencao: 'Retenção do item', pontuacao: 'Pontuação' },
+    abas: { retencao: 'Bloqueio por tarefas', pontuacao: 'Pontuação' },
     retencaoDescricao: 'Valores de campo que o item só recebe com as Tarefas Rápidas dele liberadas. Cada regra vale para os itens de 1 categoria, em toda gravação do item.',
     criar: 'Criar regra',
     voltar: 'Voltar às regras',
@@ -93,9 +93,9 @@ const ptBR = {
     desativar: 'Desativar',
     sim: 'Sim',
     nao: 'Não',
-    vazio: 'Nenhuma regra de retenção encontrada.',
+    vazio: 'Nenhuma regra de bloqueio encontrada.',
     adicionar: 'Adicionar',
-    mostrando: (n: number) => n ? `Mostrando 1 até ${n} de ${n} regras de retenção` : 'Nenhum resultado encontrado',
+    mostrando: (n: number) => n ? `Mostrando 1 até ${n} de ${n} regras de bloqueio` : 'Nenhum resultado encontrado',
     ou: 'ou',
     e: 'e',
     excluida: (nome: string) => `Regra excluída: ${nome}`,
@@ -105,8 +105,8 @@ const ptBR = {
   },
 
   gavetaRegra: {
-    titulo: 'Regra de retenção',
-    nova: 'Nova regra de retenção',
+    titulo: 'Regra de bloqueio',
+    nova: 'Nova regra de bloqueio',
     aba: 'Definição',
     categoria: 'Categoria do item',
     categoriaAjuda: 'As condições usam os campos desta categoria. Trocar a categoria limpa as condições.',
@@ -163,7 +163,7 @@ const ptBR = {
     titulo: (opcao: string) => `Mover para ${opcao}`,
     tituloSalvar: 'Salvar o item',
     descricaoSalvar: (n: number) => n === 1 ? 'Para salvar, conclua a Tarefa Rápida aberta abaixo.' : `Para salvar, conclua as ${n} Tarefas Rápidas abertas abaixo.`,
-    regra: (nomes: string) => `Regra de retenção: ${nomes}`,
+    regra: (nomes: string) => `Regra de bloqueio: ${nomes}`,
     salvar: 'Salvar',
     descricao: (n: number) => n === 1 ? 'Para mover, conclua a Tarefa Rápida aberta abaixo.' : `Para mover, conclua as ${n} Tarefas Rápidas abertas abaixo.`,
     de: (origem: string, destino: string) => `${origem} → ${destino}`,
@@ -357,7 +357,7 @@ const en: Textos = {
 
   regras: {
     titulo: 'Quick Task Rules',
-    abas: { retencao: 'Item hold', pontuacao: 'Scoring' },
+    abas: { retencao: 'Task lock', pontuacao: 'Scoring' },
     retencaoDescricao: 'Field values the item only receives with its Quick Tasks released. Each rule applies to the items of 1 type, in every save of the item.',
     criar: 'Create rule',
     voltar: 'Back to the rules',
@@ -373,9 +373,9 @@ const en: Textos = {
     desativar: 'Deactivate',
     sim: 'Yes',
     nao: 'No',
-    vazio: 'No item hold rule found.',
+    vazio: 'No task lock rule found.',
     adicionar: 'Add',
-    mostrando: (n: number) => n ? `Showing 1 to ${n} of ${n} item hold rules` : 'No results found',
+    mostrando: (n: number) => n ? `Showing 1 to ${n} of ${n} task lock rules` : 'No results found',
     ou: 'or',
     e: 'and',
     excluida: (nome: string) => `Rule deleted: ${nome}`,
@@ -385,8 +385,8 @@ const en: Textos = {
   },
 
   gavetaRegra: {
-    titulo: 'Item hold rule',
-    nova: 'New item hold rule',
+    titulo: 'Task lock rule',
+    nova: 'New task lock rule',
     aba: 'Definition',
     categoria: 'Item type',
     categoriaAjuda: 'The conditions use the fields of this type. Changing the type clears the conditions.',
@@ -441,7 +441,7 @@ const en: Textos = {
     titulo: (opcao: string) => `Move to ${opcao}`,
     tituloSalvar: 'Save the item',
     descricaoSalvar: (n: number) => n === 1 ? 'To save, complete the open Quick Task below.' : `To save, complete the ${n} open Quick Tasks below.`,
-    regra: (nomes: string) => `Item hold rule: ${nomes}`,
+    regra: (nomes: string) => `Task lock rule: ${nomes}`,
     salvar: 'Save',
     descricao: (n: number) => n === 1 ? 'To move, complete the open Quick Task below.' : `To move, complete the ${n} open Quick Tasks below.`,
     de: (origem: string, destino: string) => `${origem} → ${destino}`,
@@ -630,7 +630,7 @@ const es: Textos = {
 
   regras: {
     titulo: 'Reglas de las Tareas Rápidas',
-    abas: { retencao: 'Retención del ítem', pontuacao: 'Puntuación' },
+    abas: { retencao: 'Bloqueo por tareas', pontuacao: 'Puntuación' },
     retencaoDescricao: 'Valores de campo que el ítem solo recibe con sus Tareas Rápidas liberadas. Cada regla vale para los ítems de 1 categoría, en todo guardado del ítem.',
     criar: 'Crear regla',
     voltar: 'Volver a las reglas',
@@ -646,9 +646,9 @@ const es: Textos = {
     desativar: 'Desactivar',
     sim: 'Sí',
     nao: 'No',
-    vazio: 'No se encontró ninguna regla de retención.',
+    vazio: 'No se encontró ninguna regla de bloqueo.',
     adicionar: 'Agregar',
-    mostrando: (n: number) => n ? `Mostrando 1 a ${n} de ${n} reglas de retención` : 'No se encontraron resultados',
+    mostrando: (n: number) => n ? `Mostrando 1 a ${n} de ${n} reglas de bloqueo` : 'No se encontraron resultados',
     ou: 'o',
     e: 'y',
     excluida: (nome: string) => `Regla eliminada: ${nome}`,
@@ -658,8 +658,8 @@ const es: Textos = {
   },
 
   gavetaRegra: {
-    titulo: 'Regla de retención',
-    nova: 'Nueva regla de retención',
+    titulo: 'Regla de bloqueo',
+    nova: 'Nueva regla de bloqueo',
     aba: 'Definición',
     categoria: 'Categoría del ítem',
     categoriaAjuda: 'Las condiciones usan los campos de esta categoría. Cambiar la categoría limpia las condiciones.',
@@ -714,7 +714,7 @@ const es: Textos = {
     titulo: (opcao: string) => `Mover a ${opcao}`,
     tituloSalvar: 'Guardar el ítem',
     descricaoSalvar: (n: number) => n === 1 ? 'Para guardar, concluya la Tarea Rápida abierta de abajo.' : `Para guardar, concluya las ${n} Tareas Rápidas abiertas de abajo.`,
-    regra: (nomes: string) => `Regla de retención: ${nomes}`,
+    regra: (nomes: string) => `Regla de bloqueo: ${nomes}`,
     salvar: 'Guardar',
     descricao: (n: number) => n === 1 ? 'Para mover, concluya la Tarea Rápida abierta de abajo.' : `Para mover, concluya las ${n} Tareas Rápidas abiertas de abajo.`,
     de: (origem: string, destino: string) => `${origem} → ${destino}`,

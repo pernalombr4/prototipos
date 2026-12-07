@@ -23,7 +23,7 @@
 | Lista de Tarefas Rápidas | 1 só: as 11 dos chamados (pontuação) e as 14 das demandas (retenção). Concluir uma tarefa nas Tarefas Rápidas libera o item no quadro. |
 | Pontos nas tarefas das demandas | **novo na retenção:** as tarefas das demandas ganharam pontos pelas regras do workspace: 1 ponto cada, os pontos base, porque nenhuma é Urgente nem tem chamado ligado. |
 | Membros | as 2 equipes juntas, 8 pessoas. |
-| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Retenção do item: a lista e a regra de retenção, como estavam. A aba Pontuação some com "Só o épico 1", e o painel abre na Retenção. Ordem a pedido da redatora, em 2026-12-07. |
+| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. A aba Pontuação some com "Só o épico 1", e o painel abre em Bloqueio por tarefas. Ordem e nome a pedido da redatora, em 2026-12-07. |
 | Spaceflow | 2 telas: o nó Atualizar no editor do fluxo "Demanda aprovada vai para produção" (retenção) e o nó Criar tarefa rápida do fluxo "Triagem de chamados" (pontuação, ainda maquete). "Ver regras", no nó da pontuação, abre o painel na aba Pontuação. |
 | Andaime | "Ir para" com as telas das 2 partes; Pontos (épicos 1 e 2 ou só o 1), Papel e Lista, nos 3 idiomas. |
 | Documentos | `BRIEFING.md`, `PESQUISA.md` e este arquivo em 2 partes; as prints da pontuação levam o prefixo `pontos-`. |
@@ -56,11 +56,17 @@ As rodadas abaixo citam os nomes de antes.
 
 A pergunta 6 da Parte 2 ("1 botão para as 2 regras") fica respondida: 1 botão "Regras", 2 abas.
 
+**Nome da regra (2026-12-07):** "Retenção do item" virou "Bloqueio por tarefas" (EN "Task lock", ES "Bloqueo por
+tareas"), a pedido da redatora, porque "retenção" não dizia o que a regra faz. O nome vale para a aba, a regra ("regra
+de bloqueio"), a seção do nó Atualizar e a janela do quadro. As rodadas da Parte 2 e as prints `proto-*` citam o nome
+antigo.
+
 ### Conferido na tela (2026-12-07, PT, tema claro)
 
 - Tarefas › Rápidas com as tarefas dos chamados e das demandas e a referência do item no cartão:
   `evidencias/unificado-01-tarefas-rapidas.jpg`.
-- O botão Regras abre o painel nas 2 abas: `unificado-02-aba-pontuacao.jpg` e `unificado-03-aba-retencao.jpg`.
+- O botão Regras abre o painel na aba Pontuação; a 2ª aba é Bloqueio por tarefas: `unificado-02-aba-pontuacao.jpg` e
+  `unificado-03-aba-bloqueio-por-tarefas.jpg` (refeitas em 2026-12-07, com a ordem e o nome novos; ES conferido).
 - A referência DEM-4106 abre a demanda na aba Tarefas.
 - O nó Criar tarefa rápida, com o menu em Estrutura › Spaceflow: `unificado-04-no-criar-tarefa.jpg`.
 - Mover DEM-4109 para Em produção no quadro abre a janela com as 2 tarefas abertas e os responsáveis pelo nome:
@@ -208,7 +214,7 @@ Conferido na tela em 2026-12-07: painel do workspace em PT no escuro, nó do Spa
 
 Conferido na tela em 2026-12-07: painel do workspace em PT, no escuro.
 
-## Parte 2: Retenção do item
+## Parte 2: Bloqueio por tarefas (antes "Retenção do item")
 ### A proposta em 1 parágrafo
 
 A configuração mora nas **Tarefas Rápidas**, no nível do workspace: o botão **Regras** da barra das Tarefas Rápidas

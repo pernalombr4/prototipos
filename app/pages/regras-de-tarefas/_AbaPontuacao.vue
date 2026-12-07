@@ -3,7 +3,7 @@
  * PROPOSTA (pontuação, épico 2): a aba Pontuação do painel "Regras das Tarefas Rápidas".
  *
  * Era o painel próprio "Regras de pontuação" do protótipo Pontuação de tarefas (rodada 3, 2026-12-07); na
- * unificação, virou a 2ª aba do mesmo painel da regra de retenção. O conteúdo não mudou: as regras de
+ * unificação, virou a 2ª aba do mesmo painel da regra de bloqueio. O conteúdo não mudou: as regras de
  * pontuação do workspace, que valem para toda Tarefa Rápida criada depois de salvas, com ou sem fluxo, salvo
  * o nó do Spaceflow que tiver regra própria ou número.
  *

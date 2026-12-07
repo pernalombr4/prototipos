@@ -26,7 +26,7 @@ export const membros: Membro[] = [
   { id: 2, nome: 'Bruno Tavares', iniciais: 'BT' },
   { id: 3, nome: 'Carla Nunes', iniciais: 'CN' },
   { id: 4, nome: 'Diego Martins', iniciais: 'DM' },
-  /* O time das demandas, que a regra de retenção usa (vinha do protótipo de retenção). */
+  /* O time das demandas, que a regra de bloqueio usa (vinha do protótipo de retenção). */
   { id: 5, nome: 'Bianca Moura', iniciais: 'BM' },
   { id: 6, nome: 'Lívia Assunção', iniciais: 'LA' },
   { id: 7, nome: 'Rafael Teles', iniciais: 'RT' },
@@ -236,7 +236,7 @@ export interface MemoriaDaPontuacao {
 }
 
 /**
- * A Tarefa Rápida do protótipo inteiro: a pontuação e a regra de retenção leem a mesma lista.
+ * A Tarefa Rápida do protótipo inteiro: a pontuação e a regra de bloqueio leem a mesma lista.
  * `familia` separa da Tarefa Programada na aba Tarefas do item; `archived` e `deleted` são as marcas de
  * arquivar e de lixeira (`deleted_at`) do `Task`.
  */

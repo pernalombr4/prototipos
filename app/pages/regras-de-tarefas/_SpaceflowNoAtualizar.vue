@@ -7,8 +7,8 @@
  * referência e Campos da Ação com o botão +. Ficou de fora o que era proposta do vizinho: anexo sem cópia, Esvaziar o
  * campo, modo da lista na relação múltipla e Acesso ao item.
  *
- * PROPOSTA (rodada 2, renomeada na 3): a seção "Retenção do item", abaixo de Campos da Ação. Diz o que o nó faz quando
- * a gravação esbarra numa regra de retenção das Tarefas Rápidas: Falhar o nó (padrão) ou Ignorar a regra neste nó.
+ * PROPOSTA (rodada 2, renomeada na 3): a seção "Bloqueio por tarefas", abaixo de Campos da Ação. Diz o que o nó faz quando
+ * a gravação esbarra numa regra de bloqueio das Tarefas Rápidas: Falhar o nó (padrão) ou Ignorar a regra neste nó.
  */
 import type { CampoAtualizado, ConfiguracaoDoAtualizar } from './mocksSpaceflow'
 import type { Textos } from './textosSpaceflow'
@@ -41,7 +41,7 @@ function remover(id: number) {
 /* ---------- PROPOSTA: Regras de tarefas ---------- */
 const r = computed(() => props.t.regras)
 const opcoesDaRegra = computed(() => (['falhar', 'ignorar'] as const).map(k => ({ value: k, label: r.value.opcoes[k].label, ajuda: r.value.opcoes[k].ajuda })))
-/* As regras de retenção ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
+/* As regras de bloqueio ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
 const { regras } = useTarefasPorOpcao()
 const gatilho = computed(() => {
   for (const regra of regras.value.filter(x => x.ativa && x.categoria === 'demandas')) {

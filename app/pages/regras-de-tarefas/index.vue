@@ -5,18 +5,18 @@
  *  - Pontuação de tarefas: pontos nas Tarefas Rápidas (épico 1: selo no cartão, coluna na tabela, campo na
  *    criação e no painel, totalizador por raia, visualização Por pontos; épico 2: regras de pontuação do
  *    workspace e os 3 modos de pontuar do nó Criar tarefa rápida no Spaceflow);
- *  - Retenção do item: o item só recebe certos valores de campo (como Status "Em produção") com as Tarefas
+ *  - Bloqueio por tarefas: o item só recebe certos valores de campo (como Status "Em produção") com as Tarefas
  *    Rápidas dele liberadas; janela no quadro e na tela do item; opção da regra no nó Atualizar do Spaceflow.
  *
  * Os 2 protótipos nasceram separados (pontuacao-de-tarefas e tarefas-concluidas-por-opcao) e viraram 1 em
  * 2026-12-07, a pedido da redatora. As regras das 2 demandas ficam no mesmo painel, aberto pelo botão Regras
- * da barra das Tarefas Rápidas, com as abas Retenção do item e Pontuação. A lista de Tarefas Rápidas é 1 só.
+ * da barra das Tarefas Rápidas, com as abas Pontuação e Bloqueio por tarefas. A lista de Tarefas Rápidas é 1 só.
  *
  * Uma porta, 5 telas que se navegam por dentro (menu lateral, cartões, quadro e andaime "Ir para"):
  *   1. Tarefas › Rápidas, com o botão Regras;
  *   2. o quadro de Demandas, com a janela das Tarefas Rápidas que seguram o item;
  *   3. a tela da demanda, aba Tarefas e Visão Geral;
- *   4. o Spaceflow, nó Atualizar (retenção);
+ *   4. o Spaceflow, nó Atualizar (bloqueio por tarefas);
  *   5. o Spaceflow, nó Criar tarefa rápida (pontuação).
  */
 import type { Component } from 'vue'
@@ -39,10 +39,10 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Regras de tarefas',
-  descricao: '2 demandas nas Tarefas Rápidas, com as regras no mesmo painel. Pontuação: pontos no cartão, na tabela, no painel e na criação, totalizador por raia e regras de peso do workspace e do nó Criar tarefa rápida. Retenção do item: o item de uma categoria só recebe certos valores de campo com as Tarefas Rápidas dele liberadas; o quadro, a tela do item e o nó Atualizar seguram a gravação.',
+  descricao: '2 demandas nas Tarefas Rápidas, com as regras no mesmo painel. Pontuação: pontos no cartão, na tabela, no painel e na criação, totalizador por raia e regras de peso do workspace e do nó Criar tarefa rápida. Bloqueio por tarefas: o item de uma categoria só recebe certos valores de campo com as Tarefas Rápidas dele liberadas; o quadro, a tela do item e o nó Atualizar seguram a gravação.',
   status: 'em-revisao',
   atualizado: '2026-12-07',
-  tela: 'Tarefas Rápidas com o painel Regras (retenção e pontuação), quadro de Demandas, tela do item e 2 nós do Spaceflow',
+  tela: 'Tarefas Rápidas com o painel Regras (pontuação e bloqueio por tarefas), quadro de Demandas, tela do item e 2 nós do Spaceflow',
 })
 
 const t = useTextos(textos)

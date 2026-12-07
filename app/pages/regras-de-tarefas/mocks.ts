@@ -23,7 +23,7 @@ export type { TarefaRapida }
 
 export const workspace = { name: 'Produto Aurora', reference: 'produto-aurora' }
 export const categoria = { name: 'Demandas', reference: 'demandas' }
-/** As categorias que a regra de retenção pode escolher. Só Demandas tem itens no protótipo. */
+/** As categorias que a regra de bloqueio pode escolher. Só Demandas tem itens no protótipo. */
 export const CATEGORIAS = [categoria, { name: 'Chamados', reference: 'chamados' }]
 export const EU = { nome: 'Helena Prado', iniciais: 'HP' }
 
@@ -58,7 +58,7 @@ export interface GrupoDeCondicoes {
 }
 
 /**
- * PROPOSTA (não existe no develop): a regra de retenção mora nas Tarefas Rápidas (rodada 3), no nível do
+ * PROPOSTA (não existe no develop): a regra de bloqueio mora nas Tarefas Rápidas (rodada 3), no nível do
  * workspace, porque a Tarefa Rápida é do workspace e só aponta para o item (`tasks.item` → `c-items`).
  * `categoria` diz de que itens a regra trata, porque os campos das condições são os dessa categoria.
  * Quando a gravação muda um campo das condições e deixa o item atendendo a 1 grupo, as Tarefas Rápidas do
@@ -299,7 +299,7 @@ export const TAREFAS_INICIAIS: TarefaMock[] = [
   rapida(4102, 'Reproduzir no formulário público', 'pending', 'Otávio Nery'),
 ]
 
-/** Os campos de opções de Chamados, para a regra de retenção dessa categoria. Valores inventados. */
+/** Os campos de opções de Chamados, para a regra de bloqueio dessa categoria. Valores inventados. */
 export const CAMPOS_CHAMADOS: CampoMock[] = [
   {
     refId: 'status',

@@ -4,13 +4,13 @@
  *
  * CÓPIA do develop (05/12/2026), vinda do protótipo Pontuação de tarefas: as abas de visualização, a barra
  * (busca, Criado em, Todo o período, os ícones, Nova tarefa), Filtros por campo, o quadro por status e o
- * rodapé com a paginação. A lista é a mesma que a regra de retenção lê: concluir uma tarefa aqui libera o item
+ * rodapé com a paginação. A lista é a mesma que a regra de bloqueio lê: concluir uma tarefa aqui libera o item
  * no quadro de Demandas.
  *
  * PROPOSTA:
  *  - pontuação (épico 1): o selo de pontos no cartão, a coluna Pontos na tabela, o totalizador no pé de cada
  *    raia, o campo na criação e no painel da tarefa, a visualização "Por pontos";
- *  - o botão "Regras" da barra, que abre o painel "Regras das Tarefas Rápidas" com as abas Retenção do item
+ *  - o botão "Regras" da barra, que abre o painel "Regras das Tarefas Rápidas" com as abas Bloqueio por tarefas
  *    e Pontuação (épico 2);
  *  - a referência do item no cartão, que abre o item.
  */
@@ -128,7 +128,7 @@ const ferramentas = computed(() => [
         <UTooltip v-for="f in ferramentas" :key="f.icone" :text="f.rotulo">
           <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" />
         </UTooltip>
-        <!-- PROPOSTA: as regras de retenção e de pontuação -->
+        <!-- PROPOSTA: as regras de bloqueio e de pontuação -->
         <UButton
           :label="tp.barra.regras"
           icon="i-lucide-list-checks"
