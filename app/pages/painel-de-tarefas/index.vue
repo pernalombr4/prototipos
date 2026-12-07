@@ -731,8 +731,10 @@ const carregando = computed(() => estado.value === 'carregando' || atualizando.v
       <template v-if="estado !== 'semPermissao' && estado !== 'erro'">
         <!-- A barra de filtros e de arranjo, como o UDashboardToolbar do template -->
         <div class="sticky top-0 z-30 border-y border-default bg-default/90 backdrop-blur">
-          <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-6 py-1.5">
-            <BarraDeFiltros v-model="filtros" :t="t" :simples="mvp" />
+          <!-- Pedido de cliente (2026-12-07): com o filtro Item, os filtros quebram a linha dentro da
+               área deles, e o botão Painéis continua na 1ª linha, à direita. -->
+          <div class="mx-auto flex max-w-[1440px] items-start justify-between gap-2 px-6 py-1.5">
+            <BarraDeFiltros v-model="filtros" :t="t" :simples="mvp" class="min-w-0 flex-1" />
 
             <!-- O editor de visibilidade, como o "Colunas" das tabelas do admin -->
             <UDropdownMenu v-if="!mvp" :items="menuDePaineis" :content="{ align: 'end' }">
@@ -742,7 +744,7 @@ const carregando = computed(() => estado.value === 'carregando' || atualizando.v
                 color="neutral"
                 variant="ghost"
                 trailing-icon="i-lucide-chevron-down"
-                class="data-[state=open]:bg-elevated"
+                class="shrink-0 data-[state=open]:bg-elevated"
                 :disabled="estado === 'vazio'"
               />
             </UDropdownMenu>

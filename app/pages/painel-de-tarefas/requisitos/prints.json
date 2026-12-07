@@ -198,7 +198,8 @@
       },
       {
         "clicar": {
-          "regex": "^ações: "
+          "css": "[role=dialog] tbody tr:nth-child(2) button",
+          "n": 0
         },
         "esperar": 700
       }
@@ -209,6 +210,25 @@
           "regex": "^item$"
         },
         "esperar": 800
+      }
+    ],
+    "menuSemItem": [
+      {
+        "rolar": {
+          "css": "[data-painel=itens]"
+        },
+        "esperar": 500
+      },
+      {
+        "js": "[...document.querySelectorAll('[data-painel=itens] button')].find(b => b.textContent.trim() === 'Ver todos').click()",
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] tbody tr:nth-child(1) button",
+          "n": 0
+        },
+        "esperar": 700
       }
     ]
   },
@@ -1011,6 +1031,12 @@
     },
     "RI701": {
       "sem": "rota do back-end, sem tela"
+    },
+    "RF728": {
+      "cena": "menuSemItem",
+      "destacar": {
+        "texto": "Ver as tarefas"
+      }
     }
   }
 }

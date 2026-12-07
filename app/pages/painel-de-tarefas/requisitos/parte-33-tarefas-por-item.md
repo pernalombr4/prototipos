@@ -37,13 +37,14 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF712 | O cabeçalho do painel deve ter "Ver todos", que abre ao lado a tabela com cada item com tarefa na fila. | Exemplo: com 182 itens com tarefa, a tabela conta "182 itens". | Essencial | Obrigatório |
+| RF712 | O cabeçalho do painel deve ter "Ver todos", que abre ao lado a tabela com cada item com tarefa na fila e a linha "Sem item", com as tarefas sem item (RN702). | Exemplo: com 182 itens com tarefa, a tabela mostra os 182 e a linha "Sem item". | Essencial | Obrigatório |
 | RF713 | A tabela deve ter as colunas Ações, Item, Categoria, Pendentes, Em andamento, Vencidas, Concluídas, No prazo e Tempo médio. | A coluna Item mostra o título e, abaixo, a referência do item. | Essencial | Obrigatório |
 | RF714 | A tabela deve abrir ordenada por Vencidas, da maior para a menor. | A 1ª linha é o item com mais vencidas. | Importante | Obrigatório |
 | RF715 | O clique no título de cada coluna da tabela, menos Ações, deve ordenar a tabela por aquela coluna. | Exemplo: o clique em Tempo médio põe o maior tempo no topo. | Importante | Obrigatório |
 | RF716 | O campo "Buscar item" deve filtrar a tabela pelo título e pela referência do item. | Exemplo: o trecho "CHAE41C" deixa só os itens com esse trecho na referência, e a contagem conta só esses. | Importante | Obrigatório |
 | RF717 | A tabela deve carregar as linhas de 30 em 30, conforme o membro rola a tabela. | Exemplo: com 182 itens, a tabela abre com 30 e mostra os 182 depois de 6 rolagens. | Importante | Desejável |
 | RF718 | O menu "⋮" da coluna Ações deve ter "Ver as tarefas", "Filtrar o painel por este item" e "Abrir o item". | O menu abre no clique em "⋮" de cada linha. | Essencial | Obrigatório |
+| RF728 | Na linha "Sem item", o menu "⋮" deve ter só "Ver as tarefas". | O menu da linha "Sem item" não mostra "Filtrar o painel por este item" nem "Abrir o item". | Importante | Obrigatório |
 | RF719 | "Ver as tarefas" deve abrir a lista da fila do item, com as abertas agora e as concluídas no período. | Exemplo: "Ver as tarefas" do item com 6 tarefas abre a lista com as 6. | Essencial | Obrigatório |
 | RF720 | "Filtrar o painel por este item" deve fechar a tabela e pôr o item no filtro "Item" (RF723). | Exemplo: depois do clique, cada painel conta só as tarefas do item. | Importante | Obrigatório |
 | RF721 | "Abrir o item" deve abrir o item na tela dedicada do item. | Exemplo: "Abrir o item" na linha "Impressora parada no TI" abre a tela desse item. | Importante | Obrigatório |

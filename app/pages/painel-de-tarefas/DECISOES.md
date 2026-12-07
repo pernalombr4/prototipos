@@ -524,6 +524,7 @@ O painel usa só dado que o ENSPACE já grava. Falta uma coisa: **agregar no ser
   - filtro Item na barra de filtros, com busca pelo título e pela referência, limitado pelas categorias escolhidas;
   - coluna Item na lista do recorte e busca pelo item.
 - **O que não muda:** os outros painéis, a casca e a lista do recorte fora da coluna nova.
+- **Barra de filtros:** com o filtro Item, os filtros passam de 1 linha em telas de 1.280 px; eles quebram dentro da área deles, e o botão Painéis fica na 1ª linha, à direita.
 - **Escolhas minhas, sem resposta da redatora:** o status mostrado é o das tarefas, não o do item; com muitos itens, os 10 primeiros e o resto em "Ver todos"; o filtro Item aceita 1 item (P703). A etapa do item no fluxo (P701) e o item sem permissão de leitura (P702) ficaram em aberto.
 - **Maquete:** "Abrir o item" mostra um aviso, porque o protótipo não tem a tela do item. O item de cada tarefa vem do `mocks.ts`: as tarefas de Agendadas e do Spaceflow pelo item do fluxo, e 1 em cada 3 tarefas manuais ligada a um item, sempre o mesmo a cada recarga.
-- **Requisitos:** parte 33 (RN701 a RN703, RF701 a RF727, RI701, P701 a P703) e, na parte 21, RF071 e RF072. A parte 33 passa do sinal de corte (32 linhas); ficou inteira porque painel, tabela e filtro são a mesma funcionalidade e dependem da mesma leitura no back (RI701).
+- **Requisitos:** parte 33 (RN701 a RN703, RF701 a RF728, RI701, P701 a P703) e, na parte 21, RF071 e RF072. A parte 33 passa do sinal de corte (33 linhas); ficou inteira porque painel, tabela e filtro são a mesma funcionalidade e dependem da mesma leitura no back (RI701).
