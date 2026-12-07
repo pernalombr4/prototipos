@@ -649,10 +649,7 @@
       }
     },
     "RF515": {
-      "junto": "RF514",
-      "destacar": {
-        "texto": "Salvar regras"
-      }
+      "sem": "Comportamento da gravação: os limites inválidos não se salvam. O print do RF514 mostra o erro."
     },
     "RF521": {
       "cena": "regras",
@@ -918,57 +915,23 @@
       }
     },
     "RF551": {
-      "sem": "Comportamento de salvar; os prints de Cancelar e da confirmação mostram o rascunho."
-    },
-    "RF555": {
-      "cena": "regras",
-      "destacar": [
-        {
-          "texto": "Salvar regras"
-        },
-        {
-          "texto": "Cancelar"
-        }
-      ]
-    },
-    "RF552": {
       "cena": "regras",
       "passos": [
         {
           "clicar": "Adicionar regra"
         },
         {
-          "esperar": 600
+          "esperar": 2200
         }
       ],
       "destacar": {
-        "texto": "Cancelar"
-      }
-    },
-    "RF553": {
-      "cena": "regras",
-      "passos": [
-        {
-          "clicar": "Adicionar regra"
-        },
-        {
-          "esperar": 600
-        },
-        {
-          "clicar": "Salvar regras"
-        },
-        {
-          "esperar": 900
-        }
-      ],
-      "destacar": {
-        "texto": "Salvar as regras de pontuação?"
+        "css": "[data-print=estado-salvo]"
       }
     },
     "RF554": {
       "cena": "regras",
       "destacar": {
-        "regex": "^As regras valem para as tarefas criadas depois de salvar"
+        "regex": "^Cada alteração se salva sozinha"
       }
     },
     "RF561": {
@@ -1337,6 +1300,15 @@
     },
     "RI502": {
       "sem": "Conferência da permissão na gravação, no servidor; o print do botão e da aba está no requisito da ação Configurar."
+    },
+    "RF556": {
+      "junto": "RF551",
+      "destacar": {
+        "css": "[data-print=estado-salvo]"
+      }
+    },
+    "RF557": {
+      "sem": "Comportamento da gravação: a pausa antes de salvar não aparece numa imagem parada."
     }
   }
 }

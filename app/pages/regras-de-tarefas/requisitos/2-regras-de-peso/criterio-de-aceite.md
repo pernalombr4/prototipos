@@ -1,5 +1,5 @@
 - A tela de permissões do papel oferece a ação Configurar nas Tarefas Rápidas.
-- Quem tem a permissão Configurar salva, na aba Pontuação do painel de regras das Tarefas Rápidas, os pontos base, o mínimo, o máximo e as regras de campo, condição, valor e peso, com confirmação. Quem não tem vê as regras sem alterar.
+- Quem tem a permissão Configurar salva, na aba Pontuação do painel de regras das Tarefas Rápidas, os pontos base, o mínimo, o máximo e as regras de campo, condição, valor e peso. Cada alteração se salva sozinha, sem botão de salvar. Quem não tem vê as regras sem alterar.
 - Toda tarefa rápida nova, criada no quadro, pela API ou pelo Spaceflow, recebe os pontos das regras na criação. As tarefas que já existem não mudam.
 - Base 1, cliente VIP 3 +3, prioridade validada Urgente +2 e tipo validado Bug +5 dão 11 pontos; com máximo 10, a tarefa fica com 10.
 - A regra com campo removido aparece com aviso na aba e não interrompe a criação da tarefa.

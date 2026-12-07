@@ -7,7 +7,9 @@
  * pontuação do workspace, que valem para toda Tarefa Rápida criada depois de salvas, com ou sem fluxo, salvo
  * o nó do Spaceflow que tiver regra própria ou número.
  *
- * Rascunho local: nada muda até "Salvar regras" e a confirmação.
+ * Salvamento automático (decisão da redatora em 2026-12-07, P501): cada alteração se salva sozinha, sem
+ * "Salvar regras" nem confirmação. O pé mostra "Salvando..." e depois "Alterações salvas". Com o máximo
+ * menor que o mínimo, os limites não se salvam, e os salvos continuam valendo; o resto da aba se salva.
  */
 import type { ConfiguracaoDePontuacao } from './mocksPontos'
 import { camposDaTarefa, camposDoItem } from './mocksPontos'
@@ -16,28 +18,45 @@ import { useTarefasPorOpcao } from './estado'
 import EditorDeRegras from './_EditorDeRegras.vue'
 
 const t = useTextos(textos)
-const toast = useToast()
 const { regrasDePontos, administra } = useTarefasPorOpcao()
 
 const copiar = (c: ConfiguracaoDePontuacao) => JSON.parse(JSON.stringify(c)) as ConfiguracaoDePontuacao
 const rascunho = ref<ConfiguracaoDePontuacao>(copiar(regrasDePontos.value))
-watch(regrasDePontos, (v) => { rascunho.value = copiar(v) })
-
-const alterado = computed(() => JSON.stringify(rascunho.value) !== JSON.stringify(regrasDePontos.value))
 const editor = ref<{ tetoInvalido: boolean } | null>(null)
 const campos = [...camposDaTarefa, ...camposDoItem]
 
-const confirmando = ref(false)
-const salvando = ref(false)
-function salvar() {
-  salvando.value = true
-  setTimeout(() => {
-    salvando.value = false
-    confirmando.value = false
-    regrasDePontos.value = copiar(rascunho.value)
-    toast.add({ title: t.value.regrasSalvas, color: 'success', icon: 'i-lucide-check' })
-  }, 600)
+const estado = ref<'parado' | 'salvando' | 'salvo'>('parado')
+let espera: ReturnType<typeof setTimeout> | undefined
+let gravacao: ReturnType<typeof setTimeout> | undefined
+
+/* Rascunho igual ao salvo (abriu a aba, ou o salvo mudou por fora): nada a gravar. */
+watch(regrasDePontos, (v) => {
+  if (JSON.stringify(v) !== JSON.stringify(rascunho.value)) rascunho.value = copiar(v)
+})
+
+watch(rascunho, () => {
+  if (!administra.value) return
+  clearTimeout(espera)
+  espera = setTimeout(gravar, 700)
+}, { deep: true })
+
+function gravar() {
+  const salvo = regrasDePontos.value
+  const novo = copiar(rascunho.value)
+  if (editor.value?.tetoInvalido) {
+    novo.piso = salvo.piso
+    novo.teto = salvo.teto
+  }
+  if (JSON.stringify(novo) === JSON.stringify(salvo)) return
+  estado.value = 'salvando'
+  clearTimeout(gravacao)
+  gravacao = setTimeout(() => {
+    regrasDePontos.value = novo
+    estado.value = 'salvo'
+  }, 500)
 }
+
+onBeforeUnmount(() => { clearTimeout(espera); clearTimeout(gravacao) })
 </script>
 
 <template>
@@ -48,24 +67,36 @@ function salvar() {
       <EditorDeRegras ref="editor" v-model="rascunho" :t="t" :campos="campos" :somente-leitura="!administra" />
     </div>
 
-    <div v-if="administra" class="sticky bottom-0 flex items-center gap-2 border-t border-default bg-default px-4 py-3">
+    <div v-if="administra" class="sticky bottom-0 flex items-center gap-3 border-t border-default bg-default px-4 py-3">
       <p class="mr-auto text-xs text-muted">{{ t.regras.soParaNovas }}</p>
-      <UButton :label="t.cancelar" color="neutral" variant="ghost" :disabled="!alterado" @click="rascunho = copiar(regrasDePontos)" />
-      <UButton
-        :label="t.regras.salvar"
-        icon="i-lucide-save"
-        :disabled="!alterado || !!editor?.tetoInvalido"
-        @click="confirmando = true"
-      />
+      <Transition
+        mode="out-in"
+        enter-active-class="transition-opacity duration-200"
+        leave-active-class="transition-opacity duration-150"
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+      >
+        <span
+          v-if="estado === 'salvando'"
+          key="salvando"
+          data-print="estado-salvo"
+          class="flex shrink-0 items-center gap-1.5 text-xs text-muted"
+          role="status"
+        >
+          <UIcon name="i-lucide-loader-circle" class="size-3.5 animate-spin" />
+          {{ t.regras.salvando }}
+        </span>
+        <span
+          v-else-if="estado === 'salvo'"
+          key="salvo"
+          data-print="estado-salvo"
+          class="flex shrink-0 items-center gap-1.5 text-xs text-success"
+          role="status"
+        >
+          <UIcon name="i-lucide-check" class="size-3.5" />
+          {{ t.regras.salvo }}
+        </span>
+      </Transition>
     </div>
-
-    <UModal v-model:open="confirmando" :title="t.regras.confirmarTitulo" :description="t.regras.confirmarTexto">
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="t.cancelar" color="neutral" variant="ghost" @click="confirmando = false" />
-          <UButton :label="t.regras.confirmar" :loading="salvando" @click="salvar" />
-        </div>
-      </template>
-    </UModal>
   </div>
 </template>

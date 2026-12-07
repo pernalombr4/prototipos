@@ -23,7 +23,7 @@
 | Lista de Tarefas Rápidas | 1 só: as 11 dos chamados (pontuação) e as 14 das demandas (retenção). Concluir uma tarefa nas Tarefas Rápidas libera o item no quadro. |
 | Pontos nas tarefas das demandas | **novo na retenção:** as tarefas das demandas ganharam pontos pelas regras do workspace: 1 ponto cada, os pontos base, porque nenhuma é Urgente nem tem chamado ligado. |
 | Membros | as 2 equipes juntas, 8 pessoas. |
-| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. Cada aba tem um "?" ao lado do nome: no hover, um popover explica a aba (o texto que antes ficava solto no topo dela). Com o épico escolhido no andaime, fica só a aba dele. Ordem, nome e "?" a pedido da redatora, em 2026-12-07. |
+| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação"; desde a resposta da redatora ao P501, em 2026-12-07, cada alteração se salva sozinha, sem "Salvar regras" nem confirmação. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. Cada aba tem um "?" ao lado do nome: no hover, um popover explica a aba (o texto que antes ficava solto no topo dela). Com o épico escolhido no andaime, fica só a aba dele. Ordem, nome e "?" a pedido da redatora, em 2026-12-07. |
 | Spaceflow | 2 telas: o nó Atualizar no editor do fluxo "Demanda aprovada vai para produção" (retenção) e o nó Criar tarefa rápida do fluxo "Triagem de chamados" (pontuação, ainda maquete). "Ver regras", no nó da pontuação, abre o painel na aba Pontuação. |
 | Andaime | "Ir para" com as telas das 2 partes; Épico, Papel e Lista, nos 3 idiomas. Épico tem 3 botões (a pedido da redatora, em 2026-12-07): **Pontos** (sem a aba Bloqueio por tarefas; o quadro e a tela do item gravam sem a janela; as telas da retenção ficam desligadas no "Ir para"), **Bloqueio por tarefas** (sem selo, coluna, totalizador, campo de pontos, visualização "Por pontos" e aba Pontuação; o nó Criar tarefa rápida fica desligado) e **Ambos**. Substitui "Épicos 1 e 2 / Só o épico 1": o épico de pontos mostra os 2 épicos da pontuação juntos. |
 | Documentos | `BRIEFING.md`, `PESQUISA.md` e este arquivo em 2 partes; as prints da pontuação levam o prefixo `pontos-`. |
@@ -44,10 +44,9 @@ As rodadas abaixo citam os nomes de antes.
 
 ### Decisões em aberto para a redatora
 
-1. **2 jeitos de salvar no mesmo painel:** a retenção salva regra por regra, na gaveta; a pontuação salva o conjunto,
-   com "Salvar regras" e confirmação. Ficam assim, ou a pontuação também vira regra por regra?
-2. **Quem edita:** o andaime "Papel" só trava a aba Pontuação (só quem administra altera). Na retenção, todos editam,
-   como na rodada 3 (pergunta 5 da Parte 2). Vale a mesma trava nas 2 abas?
+1. **2 jeitos de salvar no mesmo painel:** respondida em 2026-12-07 (P501): as 2 abas salvam sozinhas. A aba
+   Pontuação já mudou; a aba Bloqueio por tarefas ficou com a sessão do bloqueio.
+2. **Quem edita:** respondida em 2026-12-07 (P102 e P951): as 2 abas seguem a ação "Configurar" das Tarefas Rápidas.
 3. **Nó Criar tarefa rápida:** segue maquete, com o canvas resumido. Entra no editor do Spaceflow completo, como o nó
    Atualizar, antes do card?
 4. **Cards:** o protótipo serve a 2 demandas. Cada uma segue com o próprio card e o link para este endereço.
@@ -272,6 +271,9 @@ Conferido na tela em 2026-12-07: painel do workspace em PT, no escuro.
 | P201, a API ordenar por pontos | "nao precisa" | A pergunta saiu. RF202 e RF212 ficam como estavam. |
 | P951, quem edita as regras | "olhe pelas permissoes tambem" | A mesma ação "Configurar" (RN501); o Proprietário tem sempre, e o Visualizador não recebe. |
 | P501, P502, P701, P702 | "nao entendi" | Reescritas em linguagem direta. P502 e P702 são do dev; P501 e P701 seguem com a redatora. |
+| P501, os 2 jeitos de salvar | "nao matenha diferença. tem que salvar automatico nos 2" | A aba Pontuação salva cada alteração sozinha, 700 ms depois da última mexida, sem "Salvar regras", "Cancelar" nem confirmação. O pé mostra "Salvando..." e "Alterações salvas", no lugar do toast de cada alteração. Máximo menor que o mínimo não se salva, e os limites salvos continuam valendo. RF515, RF551, RF554, RF556 e RF557; saíram RF552, RF553 e RF555. A aba Bloqueio por tarefas (gaveta com Salvar) foi repassada à sessão do bloqueio, com as palavras da redatora. |
+| P701, as regras só do nó | "as regras do nó pode botar agora mesmo." | "Regras deste nó" fica no nó Criar tarefa rápida (RF721 a RF723), e a pergunta saiu. O P702 (a variável pela relação) segue com o dev. |
+| P502, P702 e o resto | "de resto aceito as sugestoes" | P502 e P702 ficam no card como perguntas ao dev. |
 
 Leitura do código (rascunho, fora do card): `en-space@develop a2d6ea0e7 src/composables/usePermissions.ts:64` (Tarefas
 Rápidas com create, read, update e delete) e `enlighten-api@develop fcf3b733a

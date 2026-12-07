@@ -38,8 +38,8 @@ A tabela a seguir define as condições de cada tipo de campo. Política: Única
 | RF511 | A seção "Pontos base e limites" deve ficar no topo da aba, com Pontos base, Mínimo e Máximo lado a lado. | Abrir a aba: os 3 campos numa linha, antes da lista de regras. | Essencial | Obrigatório |
 | RF512 | Pontos base deve aceitar número inteiro a partir de 0. | O botão "−" para em 0. | Essencial | Obrigatório |
 | RF513 | Mínimo e Máximo devem aceitar número inteiro a partir de 0 ou ficar vazios, com o texto "Sem limite". | Apagar o Mínimo: o campo mostra "Sem limite". | Importante | Obrigatório |
-| RF514 | Se o máximo é menor que o mínimo (RN502), o campo Máximo deve mostrar o erro "O máximo precisa ser igual ou maior que o mínimo.". | Mínimo 5 e Máximo 3: o erro sob Máximo. | Essencial | Obrigatório |
-| RF515 | Enquanto o máximo é menor que o mínimo (RN502), "Salvar regras" deve ficar desabilitado. | Mínimo 5 e Máximo 3: "Salvar regras" desabilitado. | Essencial | Obrigatório |
+| RF514 | Se o máximo é menor que o mínimo (RN502), o campo Máximo deve mostrar o erro "O máximo precisa ser igual ou maior que o mínimo. Os limites salvos continuam valendo até a correção.". | Mínimo 5 e Máximo 3: o erro sob Máximo. | Essencial | Obrigatório |
+| RF515 | Enquanto o máximo é menor que o mínimo (RN502), o Mínimo e o Máximo não devem se salvar. | Mínimo 5 e Máximo 3, fechar e reabrir o painel: os limites salvos antes. | Essencial | Obrigatório |
 
 ## Lista de regras (RF)
 
@@ -70,17 +70,16 @@ A tabela a seguir define as condições de cada tipo de campo. Política: Única
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF551 | As alterações da aba devem valer só depois de "Salvar regras" e da confirmação. | Mudar um peso e fechar o painel sem salvar: o peso salvo continua. | Essencial | Obrigatório |
-| RF555 | Sem alteração na aba, "Salvar regras" e "Cancelar" devem ficar desabilitados. | Abrir a aba sem mexer: os 2 botões desabilitados. | Essencial | Obrigatório |
-| RF552 | "Cancelar" deve descartar o rascunho e voltar às regras salvas. | Mudar o peso e Cancelar: o peso volta. | Importante | Obrigatório |
-| RF553 | "Salvar regras" deve abrir a confirmação "Salvar as regras de pontuação?", com o texto "As tarefas criadas a partir de agora usam as novas regras. Os pontos das tarefas que já existem não mudam." (RN959). | Salvar regras: a confirmação; Confirmar grava e mostra o toast. | Essencial | Obrigatório |
-| RF554 | O pé da aba deve mostrar "As regras valem para as tarefas criadas depois de salvar.". | O texto à esquerda dos botões. | Importante | Desejável |
+| RF551 | Cada alteração da aba deve se salvar sozinha, sem botão de salvar e sem confirmação. | Mudar um peso, fechar e reabrir o painel: o peso novo. | Essencial | Obrigatório |
+| RF556 | Enquanto grava, o pé da aba deve mostrar "Salvando..."; depois da gravação, "Alterações salvas", no lugar do toast de cada alteração. | Mudar um peso: "Salvando..." e, em seguida, "Alterações salvas". | Importante | Obrigatório |
+| RF557 | A alteração digitada deve se salvar depois que a pessoa para de digitar, e não a cada tecla. | Digitar 12 em Pontos base: 1 gravação, com 12. | Importante | Desejável |
+| RF554 | O pé da aba deve mostrar "Cada alteração se salva sozinha e vale para as tarefas criadas depois dela. Os pontos das tarefas que já existem não mudam." (RN959). | O texto à esquerda do aviso de gravação. | Importante | Obrigatório |
 
 ## Sem a permissão Configurar (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF561 | Para quem não tem a permissão Configurar das Tarefas Rápidas (RN501), a aba deve mostrar o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.", os campos e a lixeira desabilitados, sem "Adicionar regra" e sem o pé com "Salvar regras". | "Papel › Membro": o aviso com cadeado e a lista só para leitura. | Essencial | Obrigatório |
+| RF561 | Para quem não tem a permissão Configurar das Tarefas Rápidas (RN501), a aba deve mostrar o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.", os campos e a lixeira desabilitados, sem "Adicionar regra" e sem o pé da aba. | "Papel › Membro": o aviso com cadeado e a lista só para leitura. | Essencial | Obrigatório |
 
 ## Permissão Configurar das Tarefas Rápidas (RF)
 
@@ -100,5 +99,4 @@ A tabela a seguir define as condições de cada tipo de campo. Política: Única
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P501 | O painel "Regras das Tarefas Rápidas" tem 2 abas que salvam de jeitos diferentes. Na aba Bloqueio por tarefas, cada regra se salva sozinha, na hora. Na aba Pontuação, nada vale até o botão "Salvar regras" e a confirmação, porque base, limites e pesos formam uma conta só. A diferença entre as 2 abas fica? | Produtos | Igualar à aba Bloqueio: "Salvar regras" e a confirmação saem, e cada linha salva na hora, com a conta incompleta valendo enquanto a pessoa edita. |
 | P502 | O seletor de campo da regra navega pela relação ("Item ligado › Chamados › Cliente › Tier"). O seletor de variáveis do Spaceflow já faz essa navegação. Dá para reaproveitar o dele? | Dev | Sem reaproveitar, o seletor em camadas é componente novo, e a estimativa da parte sobe. |

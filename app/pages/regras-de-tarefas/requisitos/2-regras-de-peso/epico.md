@@ -18,9 +18,9 @@
 
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
-| [1. Regras de pontuação do workspace](parte-1-regras-de-pontuacao-do-workspace.md) | A permissão Configurar das Tarefas Rápidas e a aba Pontuação no painel de regras: pontos base, mínimo, máximo, a lista de regras, o aviso de regra inválida e o salvar com confirmação | | É a base: as outras partes usam as regras salvas |
+| [1. Regras de pontuação do workspace](parte-1-regras-de-pontuacao-do-workspace.md) | A permissão Configurar das Tarefas Rápidas e a aba Pontuação no painel de regras: pontos base, mínimo, máximo, a lista de regras, o aviso de regra inválida e o salvamento automático de cada alteração | | É a base: as outras partes usam as regras salvas |
 | [2. Cálculo e explicação na tarefa](parte-2-calculo-e-explicacao-na-tarefa.md) | O cálculo dos pontos na criação da tarefa, a explicação gravada, o tooltip do selo, "Como a pontuação foi calculada" no painel e o cálculo no modal "Nova tarefa" | 1 | Usa as regras da parte 1 |
-| [3. Pontos no nó Criar tarefa rápida](parte-3-pontos-no-no-criar-tarefa-rapida.md) | "Como pontuar" no nó, com Regras do workspace, Regras deste nó e Número ou variável | 2 | Depende da pergunta sobre as regras próprias do nó |
+| [3. Pontos no nó Criar tarefa rápida](parte-3-pontos-no-no-criar-tarefa-rapida.md) | "Como pontuar" no nó, com Regras do workspace, Regras deste nó e Número ou variável | 2 | Usa o cálculo e a explicação da parte 2 |
 
 ## Regras de negócio comuns (RN)
 

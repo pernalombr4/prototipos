@@ -43,5 +43,4 @@
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P701 | O nó oferece 3 jeitos de pontuar: as regras do workspace, regras montadas só para aquele nó, e o número ou variável de hoje. As regras só do nó servem ao fluxo que precisa de uma conta diferente da do workspace. Esse 3º jeito entra agora? | Produtos, com Dev | Não entra: saem RF721 a RF723, o nó fica com "Regras do workspace" e "Número ou variável", e a parte encolhe. |
-| P702 | Só vale se "Regras deste nó" entrar (P701). A regra do nó lê o campo de outro item pela relação (Chamado › Cliente › Tier). Hoje, o campo de pontos do nó já lê uma variável assim? | Dev | Não lê: o cálculo do nó precisa aprender a seguir a relação, e a estimativa sobe. |
+| P702 | A regra do nó lê o campo de outro item pela relação (Chamado › Cliente › Tier). Hoje, o campo de pontos do nó já lê uma variável assim? | Dev | Não lê: o cálculo do nó precisa aprender a seguir a relação, e a estimativa sobe. |
