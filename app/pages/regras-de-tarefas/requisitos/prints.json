@@ -264,49 +264,8 @@
       ]
     },
     "RF021": {
-      "cena": "quadro",
+      "cena": "nova",
       "passos": [
-        {
-          "clicar": "Regras"
-        },
-        {
-          "esperar": 1200
-        },
-        {
-          "js": "(async () => { for (let i = 0; i < 20; i++) { const b = document.querySelector('[aria-label^=\"Remover a regra\"]'); if (!b) break; b.click(); await new Promise(r => setTimeout(r, 120)) } })()"
-        },
-        {
-          "esperar": 1000
-        },
-        {
-          "clicar": {
-            "texto": "Salvar regras"
-          }
-        },
-        {
-          "esperar": 900
-        },
-        {
-          "clicar": {
-            "texto": "Salvar regras",
-            "n": 1
-          }
-        },
-        {
-          "esperar": 2000
-        },
-        {
-          "tecla": "Escape"
-        },
-        {
-          "esperar": 900
-        },
-        {
-          "clicar": "Nova tarefa"
-        },
-        {
-          "esperar": 1000
-        },
         {
           "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Pontos'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'form' })()"
         }

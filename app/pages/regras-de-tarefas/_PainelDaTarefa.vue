@@ -27,7 +27,7 @@ watch(() => props.tarefa?.points, (v) => { rascunho.value = v ?? 0 }, { immediat
 
 function salvar() {
   const x = props.tarefa
-  if (!x || rascunho.value === x.points) return
+  if (!x || salvando.value || rascunho.value === x.points) return
   salvando.value = true
   setTimeout(() => {
     salvando.value = false
