@@ -14,7 +14,7 @@ pela lista. Usa só o que a API já tem.
 | RF001 | O cabeçalho deve saudar a pessoa pelo primeiro nome: "Olá, {primeiro nome}". | Com o usuário "Mariana Duarte", aparece "Olá, Mariana". | Importante | Obrigatório |
 | RF002 | A tela deve ter o título `h1` "Escolha um workspace para entrar". | O leitor de tela anuncia o título como cabeçalho de nível 1. | Essencial | Obrigatório |
 | RF003 | Abaixo do título, a tela deve mostrar "Workspace é o espaço da sua empresa no ENSPACE. É **dentro** de um deles que o seu trabalho acontece." | Só "dentro" fica em negrito. | Essencial | Obrigatório |
-| RF004 | O botão "Criar workspace" deve ficar no canto superior direito, como hoje, com borda e sem cor cheia. | O botão não tem cor cheia. | Essencial | Obrigatório |
+| RF004 | O botão "Criar workspace" deve ficar no canto superior direito, como hoje, preenchido com a cor do tema. | O botão tem a cor primária do tema, cheia, nos temas claro e escuro. | Essencial | Obrigatório |
 | RF005 | O botão "Criar workspace" deve ter o tooltip "Cria um workspace vazio, só com você dentro." | Passar o mouse no botão mostra o tooltip. | Desejável | Desejável |
 
 ## Barra da lista (RF)

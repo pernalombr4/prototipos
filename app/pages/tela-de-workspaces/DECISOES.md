@@ -134,6 +134,15 @@ Rodada antes de entregar, e o que ficou de fora:
 
 ## Iterações
 
+### Rodada 39 · 2026-12-07
+- **Pedido (literal):** a redatora, "na hora de criar novo workspace o user cai na tela de casos de uso. la tem uma opçao de começar do zero. qundo ele rola a tela pra baixo essa opçao some. ela deve ficar "congelada", sempre visivel no topo mesmo que o user scrolle"; e "além disso, o botão de criar novo workspace no topo deve ter destaque de cor, com a cor do tema."
+- **Mudou (protótipo):**
+  - a faixa "Prefere começar do zero?" saiu da área que rola da Central de casos de uso e fica fixa entre a busca e os cartões (`_CentralDeCasos.vue`);
+  - o botão "Criar workspace" do topo passa de contorno neutro para preenchido com a cor do tema (`color="primary"`, `variant="solid"`). Revoga o peso de secundário dado na rodada 2; o endereço continua o mesmo.
+- **Mudou (requisitos):** RF004 diz o botão na cor do tema; RF720, novo na parte 10, fixa a faixa no topo da lista.
+- **Não mudou:** o card no ENSPACE (tarefas 1 e 10 ainda com o RF004 antigo e sem o RF720) e os prints de requisito.
+- **Ver:** `evidencias/rodada39-comecar-do-zero-fixo.jpg` e `evidencias/rodada39-criar-workspace-na-cor-do-tema.jpg`
+
 ### Rodada 38 · 2026-10-30
 - **Pedido (literal):** a redatora, "nao é um print por requisito. isso vai ser insano. é um print por grupo de
   requisito. se, por exemplo, os 5 primeiros requisitos puderem aparecer no mesmo print, ótimo. basta colocar as

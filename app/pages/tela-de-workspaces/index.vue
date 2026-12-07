@@ -718,14 +718,14 @@ function workspaceCriado(nome: string) {
           </div>
         </div>
 
-        <!-- Atalho no topo, como sempre esteve. Secundário no peso, não no
-             endereço: quem precisa, encontra onde já procurava. -->
+        <!-- Atalho no topo, como sempre esteve. Rodada 39: ganha a cor do tema
+             (primary, sólido), pedido da Mikaela; antes era contorno neutro. -->
         <UTooltip :text="t.criarTooltip">
           <UButton
             :label="t.criarWorkspace"
             icon="i-lucide-plus"
-            color="neutral"
-            variant="outline"
+            color="primary"
+            variant="solid"
             class="shrink-0 animate-[entrada_0.4s_ease-out_both] transition-transform hover:-translate-y-0.5"
             @click="abrirCriacao"
           />

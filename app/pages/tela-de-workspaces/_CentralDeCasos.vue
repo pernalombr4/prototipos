@@ -239,9 +239,13 @@ function data(iso: string) {
           </USelectMenu>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <!-- Começar do zero: a faixa do ClickUp, aqui para o caminho mais comum. -->
-          <div class="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
+        <!--
+          Começar do zero: a faixa do ClickUp, aqui para o caminho mais comum.
+          Rodada 39: fica fora da área que rola, congelada no topo da lista, sempre
+          visível enquanto a pessoa desce pelos casos (pedido da Mikaela).
+        -->
+        <div class="shrink-0 px-5 pb-2 pt-4">
+          <div data-print="zero" class="flex flex-wrap items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
             <UIcon name="i-lucide-sparkles" class="size-5 shrink-0 text-primary" />
             <div class="min-w-48 flex-1">
               <p class="text-sm font-semibold text-highlighted">{{ props.t.bannerZeroTitulo }}</p>
@@ -256,7 +260,9 @@ function data(iso: string) {
               @click="emit('escolher', null)"
             />
           </div>
+        </div>
 
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-4">
           <!-- Em destaque -->
           <template v-if="emDestaque.length">
             <h3 class="mb-3 text-base font-semibold text-highlighted">{{ props.t.emDestaque }}</h3>
