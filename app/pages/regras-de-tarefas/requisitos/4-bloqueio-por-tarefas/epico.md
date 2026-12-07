@@ -39,18 +39,18 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN901 | Cada regra de bloqueio trata dos itens de 1 categoria do workspace. | A regra "Em produção exige as tarefas concluídas" trata só das Demandas. | Obrigatório |
-| RN902 | Um item atende a regra quando atende a 1 dos grupos de condições da regra; dentro do grupo, o item atende a todas as condições. | Regra com o grupo 1 (Tipo Bug e Status Cancelado) e o grupo 2 (Prioridade Crítica e Status Cancelado): uma demanda Crítica em Cancelado atende pelo grupo 2. | Obrigatório |
-| RN903 | Uma condição é atendida quando o campo de opções da condição tem 1 dos valores aceitos. | Condição "Status é um de Em produção": a demanda em Em produção atende. | Obrigatório |
-| RN904 | Contam para a regra todas as Tarefas Rápidas ligadas ao item, de qualquer origem: tela, Spaceflow, API e tarefa externa. As Tarefas Programadas não contam. | A DEM-4109 tem 2 Tarefas Rápidas criadas pelo Spaceflow e 1 Tarefa Programada: contam as 2 Rápidas. | Obrigatório |
-| RN905 | Uma Tarefa Rápida libera o item quando está num status marcado na regra (Em andamento, Bloqueada ou Concluída) ou com uma ação marcada (Arquivada ou Na lixeira). Uma Tarefa Rápida Pendente nunca libera o item. | Regra com Concluída e Arquivada marcadas: a tarefa Concluída libera; a Bloqueada segura. | Obrigatório |
-| RN906 | Uma gravação de item é recusada quando muda um campo de uma regra ativa, deixa o item atendendo a essa regra e o item tem ao menos 1 Tarefa Rápida que a regra não libera. | Mudar a DEM-4109 para Em produção com 2 Tarefas Rápidas abertas é recusado. | Obrigatório |
-| RN907 | Uma gravação que não muda nenhum campo de uma regra ativa é aceita, mesmo com o item atendendo à regra e com Tarefa Rápida aberta. | A DEM-4115 já está em Em produção com tarefa Pendente; mudar o Responsável dela é aceito. | Obrigatório |
-| RN908 | Um item sem Tarefa Rápida ligada é gravado sem cobrança da regra. | Mudar para Em produção a DEM-4107, sem Tarefa Rápida, é aceito. | Obrigatório |
-| RN909 | Uma regra desativada fica salva e não cobra nenhuma gravação. | Com "Em produção exige as tarefas concluídas" desativada, a DEM-4109 vai para Em produção com tarefa aberta. | Obrigatório |
-| RN910 | A regra guarda o valor interno de cada opção. Renomear o rótulo da opção não muda a regra. | Em produção renomeada para Publicada continua cobrada pela regra. | Obrigatório |
-| RN911 | A regra não cobra a gravação de item feita por Assinaturas. | O retorno do assinador grava o Status da demanda mesmo com Tarefa Rápida aberta. | Obrigatório |
-| RN912 (em revisão) | Uma Tarefa Rápida segura o item quando 1 das regras ativas atendidas na gravação não a libera, mesmo que outra regra atendida a libere. | Regra A libera Bloqueada, regra B não: a tarefa Bloqueada segura o item pela regra B. | Obrigatório |
+| RN961 | Cada regra de bloqueio trata dos itens de 1 categoria do workspace. | A regra "Em produção exige as tarefas concluídas" trata só das Demandas. | Obrigatório |
+| RN962 | Um item atende a regra quando atende a 1 dos grupos de condições da regra; dentro do grupo, o item atende a todas as condições. | Regra com o grupo 1 (Tipo Bug e Status Cancelado) e o grupo 2 (Prioridade Crítica e Status Cancelado): uma demanda Crítica em Cancelado atende pelo grupo 2. | Obrigatório |
+| RN963 | Uma condição é atendida quando o campo de opções da condição tem 1 dos valores aceitos. | Condição "Status é um de Em produção": a demanda em Em produção atende. | Obrigatório |
+| RN964 | Contam para a regra todas as Tarefas Rápidas ligadas ao item, de qualquer origem: tela, Spaceflow, API e tarefa externa. As Tarefas Programadas não contam. | A DEM-4109 tem 2 Tarefas Rápidas criadas pelo Spaceflow e 1 Tarefa Programada: contam as 2 Rápidas. | Obrigatório |
+| RN965 | Uma Tarefa Rápida libera o item quando está num status marcado na regra (Em andamento, Bloqueada ou Concluída) ou com uma ação marcada (Arquivada ou Na lixeira). Uma Tarefa Rápida Pendente nunca libera o item. | Regra com Concluída e Arquivada marcadas: a tarefa Concluída libera; a Bloqueada segura. | Obrigatório |
+| RN966 | Uma gravação de item é recusada quando muda um campo de uma regra ativa, deixa o item atendendo a essa regra e o item tem ao menos 1 Tarefa Rápida que a regra não libera. | Mudar a DEM-4109 para Em produção com 2 Tarefas Rápidas abertas é recusado. | Obrigatório |
+| RN967 | Uma gravação que não muda nenhum campo de uma regra ativa é aceita, mesmo com o item atendendo à regra e com Tarefa Rápida aberta. | A DEM-4115 já está em Em produção com tarefa Pendente; mudar o Responsável dela é aceito. | Obrigatório |
+| RN968 | Um item sem Tarefa Rápida ligada é gravado sem cobrança da regra. | Mudar para Em produção a DEM-4107, sem Tarefa Rápida, é aceito. | Obrigatório |
+| RN969 | Uma regra desativada fica salva e não cobra nenhuma gravação. | Com "Em produção exige as tarefas concluídas" desativada, a DEM-4109 vai para Em produção com tarefa aberta. | Obrigatório |
+| RN970 | A regra guarda o valor interno de cada opção. Renomear o rótulo da opção não muda a regra. | Em produção renomeada para Publicada continua cobrada pela regra. | Obrigatório |
+| RN971 | A regra não cobra a gravação de item feita por Assinaturas. | O retorno do assinador grava o Status da demanda mesmo com Tarefa Rápida aberta. | Obrigatório |
+| RN972 (em revisão) | Uma Tarefa Rápida segura o item quando 1 das regras ativas atendidas na gravação não a libera, mesmo que outra regra atendida a libere. | Regra A libera Bloqueada, regra B não: a tarefa Bloqueada segura o item pela regra B. | Obrigatório |
 
 ## Padrão de qualidade
 
@@ -70,14 +70,14 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | Termo | O que é | Nome na tela |
 |---|---|---|
 | Regra de bloqueio | Regra do workspace que impede o item de receber certos valores de campo enquanto as Tarefas Rápidas dele não estão liberadas. | "Regra de bloqueio" |
-| Segurar o item | Uma Tarefa Rápida segura o item quando a regra atendida não a libera (RN905). | "Tarefas Rápidas que liberam o item" |
+| Segurar o item | Uma Tarefa Rápida segura o item quando a regra atendida não a libera (RN965). | "Tarefas Rápidas que liberam o item" |
 | Mudança pendente | A mudança que a janela guardou para gravar depois, na aba Tarefas do item. | "Mudança pendente" |
 
 ## Em aberto
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P901 | Alguém (o administrador do workspace, por exemplo) pode gravar o item mesmo com Tarefa Rápida que segura? O protótipo não tem essa exceção: a regra vale para todos. | produto | Uma RN nova e as partes 2 e 3. |
-| P902 | A RN912 junta as tarefas que qualquer regra atendida não libera. Confirmar esse comportamento. | produto | A RN912. |
-| P903 | Uma opção marcada na regra e depois removida do campo de opções continua cobrando? | produto | Uma RN nova e a parte 1. |
-| S901 | Suposição: as partes 1 e 2 vão ao cliente na mesma entrega; a parte 1 sozinha mostraria uma regra que o servidor não cobra. | produto | A ordem de entrega. |
+| P961 | Alguém (o administrador do workspace, por exemplo) pode gravar o item mesmo com Tarefa Rápida que segura? O protótipo não tem essa exceção: a regra vale para todos. | produto | Uma RN nova e as partes 2 e 3. |
+| P962 | A RN972 junta as tarefas que qualquer regra atendida não libera. Confirmar esse comportamento. | produto | A RN972. |
+| P963 | Uma opção marcada na regra e depois removida do campo de opções continua cobrando? | produto | Uma RN nova e a parte 1. |
+| S961 | Suposição: as partes 1 e 2 vão ao cliente na mesma entrega; a parte 1 sozinha mostraria uma regra que o servidor não cobra. | produto | A ordem de entrega. |

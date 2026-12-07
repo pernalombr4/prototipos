@@ -79,20 +79,25 @@ antigo.
 ### Requisitos do bloqueio por tarefas · 2026-12-07
 
 - **Pedido (literal):** "agora escreva os requisitos do epico de bloqueio de tarefas relacionadas a itens".
-- **Onde estão:** `requisitos/bloqueio-por-tarefas/`, em 2 épicos, pela regra do esforço (skill `requisitos`):
-  - `1-referencia-do-item-no-cartao/REQUISITOS.md`: com o que já existe. O quadro das Tarefas Rápidas já carrega o item
+- **Onde estão:** em `requisitos/`, ao lado dos 2 épicos dos pontos, em 2 épicos pela regra do esforço (skill
+  `requisitos`):
+  - `3-referencia-do-item-no-cartao/REQUISITOS.md`: com o que já existe. O quadro das Tarefas Rápidas já carrega o item
     ligado de cada tarefa (`en-space@develop daefc10b5 src/components/entity/tasks/view/many/EntityTasksViewManyKanban.vue:164`);
     falta mostrar a referência no cartão;
-  - `2-bloqueio-por-tarefas/`: as novidades, em 5 partes (as regras, a cobrança no servidor, a janela no quadro e na
+  - `4-bloqueio-por-tarefas/`: as novidades, em 5 partes (as regras, a cobrança no servidor, a janela no quadro e na
     tela do item, a mudança pendente e o nó Atualizar). A validação de hoje não consulta tarefa, e o plugin de tarefas
     não guarda configuração (rodada 3 da Parte 2).
+- **IDs:** os 2 épicos dos pontos já ocupam as faixas 001 a 299, 501 a 799 e 901 a 959. Os do bloqueio ficam em faixas
+  livres, para os prints de `evidencias/requisitos/` não se sobreporem: parte 1 em 301, parte 2 em 351, parte 3 em 401,
+  parte 4 em 451, parte 5 em 851, o épico em 961 e a referência no cartão em 801. Ficam com 3 dígitos porque o
+  `conferir_requisitos.py` e o `prints-de-requisito.mjs` só leem ID de 3 dígitos.
 - **Corte:** a parte 1 passa de 1,5 vez a mediana (22 linhas): fica inteira, porque a lista sem a regra não deixa criar
   nada, e o QA só confere as 2 juntas.
 - **Conferência:** o `conferir_requisitos.py` só acusa "Rápida" (nome da Tarefa Rápida, lido como termo vago) e os
   absolutos que são a regra ("Pendente nunca libera", "nenhuma Tarefa Rápida segura").
-- **Em aberto para a redatora:** exceção de papel (P901), regras sobrepostas (P902, RN912 em revisão), quem edita as
-  regras (P001), lote na API (P101), concluir tarefa de outra pessoa na janela (P201), onde a mudança pendente se
-  guarda (P301) e o padrão dos nós Atualizar já salvos (P401).
+- **Em aberto para a redatora:** exceção de papel (P961), regras sobrepostas (P962, RN972 em revisão), quem edita as
+  regras (P301), lote na API (P351), concluir tarefa de outra pessoa na janela (P401), onde a mudança pendente se
+  guarda (P451) e o padrão dos nós Atualizar já salvos (P851).
 
 ### Não deu
 
