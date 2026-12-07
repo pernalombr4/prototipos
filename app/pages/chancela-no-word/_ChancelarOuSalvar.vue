@@ -2,13 +2,13 @@
 /**
  * PROPOSTA: a camada que a barra do documento abre por cima das abas do painel, em 2 modos.
  *
- * - **Chancelar** (`modo: 'chancelar'`): a chancela é o objetivo e salvar no item é opcional. Ela entra:
+ * - **Chancelar** (`modo: 'chancelar'`): a chancela é o objetivo e salvar em um item é opcional. Ela entra:
  *   - no documento do Word, no cabeçalho ou no rodapé (Office.js, `Section.getHeader/getFooter` e
  *     `insertInlinePictureFromBase64`, WordApi 1.1 e 1.2, no Word para a web, Windows e Mac). O plugin lê a chancela do
  *     membro pela API de membros (`custom_seal`, exposto no external desde o changelog do `en-workspaces`);
- *   - ou numa cópia em PDF, convertida e chancelada no ENSPACE. Sem salvar no item, o PDF é baixado: isso pede uma rota
+ *   - ou numa cópia em PDF, convertida e chancelada no ENSPACE. Sem salvar em um item, o PDF é baixado: isso pede uma rota
  *     nova no back, que hoje só chancela PDF dentro da tarefa Gerar documento, do envelope e do upload no campo.
- * - **Salvar no item** (`modo: 'salvar'`): salvar é o objetivo e a chancela é opção do PDF, com o mesmo liga e
+ * - **Salvar em um item** (`modo: 'salvar'`): salvar é o objetivo e a chancela é opção do PDF, com o mesmo liga e
  *   desliga `has_seal` do back.
  *
  * Os rótulos, as opções e as regras de tipo, posição e tamanho são os do nó Gerar documento do Spaceflow (protótipo
@@ -36,6 +36,8 @@ const props = defineProps<{
   workspace: string
   /** Andaime: a chancela do membro some entre a escolha e a aplicação (RN934). */
   falharAoAplicar: boolean
+  /** "Habilitar carimbo personalizado em documentos", em Sistema. Desligado, a Chancela do usuário não aparece. */
+  carimboPersonalizado: boolean
 }>()
 
 const emit = defineEmits<{ voltar: [], inserida: [] }>()
@@ -57,13 +59,13 @@ const ehPdf = computed(() => formato.value === 'pdf')
 const chancelando = computed(() => modoChancelar.value || (ehPdf.value && config.value.comChancela))
 const salvando = computed(() => !modoChancelar.value || config.value.salvar)
 const semChancela = computed(() => !props.pessoa.custom_seal)
-const usandoUsuario = computed(() => config.value.tipo === 'user')
+const usandoUsuario = computed(() => props.carimboPersonalizado && config.value.tipo === 'user')
 
 /* ---------- opções ---------- */
 
 const formatos = computed(() => (['pdf', 'docx'] as const).map(v => ({ value: v, label: ch.value.formatos[v].label, ajuda: ch.value.formatos[v].ajuda })))
 const ondes = computed(() => (['word', 'pdf'] as const).map(v => ({ value: v, label: ch.value.ondes[v].label, ajuda: ch.value.ondes[v].ajuda })))
-const tipos = computed(() => (['user', 'unique'] as const).map(v => ({ value: v, label: ch.value.tipos[v].label, ajuda: ch.value.tipos[v].ajuda })))
+const tipos = computed(() => (props.carimboPersonalizado ? ['user', 'unique'] as const : ['unique'] as const).map(v => ({ value: v, label: ch.value.tipos[v].label, ajuda: ch.value.tipos[v].ajuda })))
 const posicoes = computed(() => (['bottom_right', 'bottom_left', 'top_right', 'top_left'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
@@ -244,9 +246,9 @@ const tituloDoResultado = computed(() => {
               <SelecaoComAjuda v-model="config.ondeAplicar" :items="ondes" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
             </UFormField>
             <div class="space-y-4">
-              <UFormField :label="ch.tipo">
+              <UFormField :label="ch.tipo" :help="carimboPersonalizado ? undefined : ch.soUnica">
                 <template #hint><AjudaDoCampo :texto="ch.tipoAjuda" /></template>
-                <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+                <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando' || !carimboPersonalizado" />
               </UFormField>
               <!-- a chancela do usuário -->
               <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
@@ -422,9 +424,9 @@ const tituloDoResultado = computed(() => {
               <USwitch v-model="config.comChancela" :label="ch.aplicar" :description="ch.aplicarAjuda" :disabled="fase === 'aplicando'" />
               <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
                 <div v-if="config.comChancela" class="space-y-4 border-l-2 border-primary/40 pl-3">
-                  <UFormField :label="ch.tipo">
+                  <UFormField :label="ch.tipo" :help="carimboPersonalizado ? undefined : ch.soUnica">
                     <template #hint><AjudaDoCampo :texto="ch.tipoAjuda" /></template>
-                    <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+                    <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando' || !carimboPersonalizado" />
                   </UFormField>
                   <!-- a chancela do usuário -->
                   <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">

@@ -2,7 +2,7 @@
 /**
  * Uma página do documento aberto no Word, com a prévia da chancela no canto.
  *
- * A página é da casca (o documento do Word). A PROPOSTA é a camada da prévia: enquanto "Salvar no item" está aberto com a chancela ligada,
+ * A página é da casca (o documento do Word). A PROPOSTA é a camada da prévia: enquanto "Salvar em um item" está aberto com a chancela ligada,
  * cada página mostra a chancela no canto escolhido, no tamanho que ela vai ter no PDF, com contorno tracejado. A
  * prévia é só uma camada do painel por cima da página: ela não entra no documento (o .docx não muda).
  *

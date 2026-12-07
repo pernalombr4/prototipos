@@ -6,8 +6,8 @@
  * chancela única, para chancelar o documento aberto.
  *
  * A tela: a janela do Word (casca, não vai ao produto) com o painel do plugin (casca, 3 abas) e, como proposta, a
- * barra do documento no pé do painel com "Chancelar" e "Salvar no item". Chancelar põe a chancela no documento do
- * Word ou numa cópia em PDF, e salvar no item é opcional. Salvar no item tem a chancela como opção do PDF, como o
+ * barra do documento no pé do painel com "Chancelar" e "Salvar em um item". Chancelar põe a chancela no documento do
+ * Word ou numa cópia em PDF, e salvar em um item é opcional. Salvar em um item tem a chancela como opção do PDF, como o
  * `has_seal` do back. Com a chancela em jogo, as páginas mostram a prévia no canto escolhido.
  *
  * Tudo em memória. Recarregar volta ao começo.
@@ -24,10 +24,10 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Chancela no plugin do Word',
-  descricao: 'O painel do plugin do Word ganha "Chancelar", no documento do Word ou numa cópia em PDF, com salvar no item opcional, e "Salvar no item", com a chancela como opção do PDF.',
+  descricao: 'O painel do plugin do Word ganha "Chancelar", no documento do Word ou numa cópia em PDF, com salvar em um item opcional, e "Salvar em um item", com a chancela como opção do PDF.',
   status: 'em-revisao',
   atualizado: '2026-12-07',
-  tela: 'Word › painel do ENSPACE › Chancelar e Salvar no item',
+  tela: 'Word › painel do ENSPACE › Chancelar e Salvar em um item',
 })
 
 const t = useTextos(textos)
@@ -39,6 +39,8 @@ type Versao = 'hoje' | 'proposta'
 const versao = ref<Versao>('proposta')
 const quem = ref<'com' | 'sem'>('com')
 const falharAoAplicar = ref(false)
+/** "Habilitar carimbo personalizado em documentos", em Sistema. */
+const carimboPersonalizado = ref(true)
 
 const pessoa = computed(() => quem.value === 'com' ? pessoas[0]! : pessoas[1]!)
 
@@ -56,8 +58,8 @@ const fase = ref<'formulario' | 'aplicando' | 'pronto' | 'falha'>('formulario')
 /** Trocar de pessoa no andaime abre a aba como ela abre para essa pessoa: Chancela do usuário, no formulário. */
 watch(camada, () => { fase.value = 'formulario' })
 
-watch(quem, () => {
-  config.value.tipo = 'user'
+watch([quem, carimboPersonalizado], () => {
+  config.value.tipo = carimboPersonalizado.value ? 'user' : 'unique'
   fase.value = 'formulario'
 })
 
@@ -72,7 +74,7 @@ watch(versao, (v) => {
 const palavras = computed(() => documento.paginas.flatMap(p => [p.titulo, ...p.paragrafos]).join(' ').split(/\s+/).filter(Boolean).length)
 
 /**
- * A prévia aparece com a camada aberta e a chancela em jogo (Chancelar, ou Salvar no item com o PDF e a chancela
+ * A prévia aparece com a camada aberta e a chancela em jogo (Chancelar, ou Salvar em um item com o PDF e a chancela
  * ligada). Depois de inserida no Word, a chancela fica nas páginas, sem o contorno da prévia.
  */
 const previa = computed<Previa | null>(() => {
@@ -83,7 +85,7 @@ const previa = computed<Previa | null>(() => {
   if (!comPrevia && !inserida.value) return null
   const fixa = !comPrevia && inserida.value
   const limitar = (n?: number) => Math.min(80, Math.max(1, n || 1))
-  if (c.tipo === 'user') {
+  if (c.tipo === 'user' && carimboPersonalizado.value) {
     const p = pessoa.value
     if (!p.custom_seal) return null
     const tam = p.seal_configuration
@@ -115,6 +117,7 @@ function reiniciar() {
   versao.value = 'proposta'
   quem.value = 'com'
   falharAoAplicar.value = false
+  carimboPersonalizado.value = true
   painelAberto.value = true
   aba.value = 'assistentes'
   camada.value = 'chancelar'
@@ -175,6 +178,7 @@ function reiniciar() {
                 :paginas="documento.paginas.length"
                 :workspace="workspace.nome"
                 :falhar-ao-aplicar="falharAoAplicar"
+                :carimbo-personalizado="carimboPersonalizado"
                 @inserida="inserida = true"
                 @voltar="camada = null"
               />
@@ -211,6 +215,7 @@ function reiniciar() {
             @click="quem = q.v; fase = 'formulario'"
           />
           <USwitch v-model="falharAoAplicar" size="sm" label="A chancela some ao aplicar" :ui="{ label: 'text-xs text-toned' }" />
+          <USwitch v-model="carimboPersonalizado" size="sm" label="Carimbo personalizado ligado em Sistema" :ui="{ label: 'text-xs text-toned' }" />
         </template>
         <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
         <ControlesDePrototipo class="ml-auto" />

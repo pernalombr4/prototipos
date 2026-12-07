@@ -1,5 +1,31 @@
 # Decisões: chancela no plugin do Word
 
+## Rodada 4 · 2026-12-07
+- **Pedido (literal):** "salvar NO item deve ser salvar EM UM item. nao é objeto direto." e, sobre a P2, "p2: sim".
+- **Mudou:**
+  - a ação passa a se chamar **Salvar em um item** (EN "Save to an item", ES "Guardar en un ítem"): o botão da barra
+    do documento, o título da camada, a chave em "Depois de chancelar", os botões "Chancelar e salvar em um item" e
+    "Inserir chancela e salvar em um item" e as descrições que dizem que salvar é opcional;
+  - continuam com o artigo definido ("no item") só as frases sobre o item já escolhido: o progresso ("Salvando no
+    item..."), o aviso de sucesso, a ajuda do nome do arquivo e a falha ("O PDF não foi salvo no item");
+  - **P2 respondida:** com "Habilitar carimbo personalizado em documentos" desligado em Sistema, o painel não oferece
+    a Chancela do usuário. O Tipo de chancela fica em Chancela única, travado, com a frase "A chancela do usuário está
+    desligada nas configurações do workspace, em Sistema." Vale nas 2 camadas, Chancelar e Salvar em um item;
+  - o andaime ganha a chave "Carimbo personalizado ligado em Sistema", ligada no começo;
+  - a ajuda do Tipo de chancela dizia "A imagem aplicada no PDF"; com a chancela também no Word, passa a "A imagem da
+    chancela".
+- **Fronteira:** muda só texto e o campo Tipo de chancela; não muda a casca nem o fluxo das 2 camadas.
+- **Prints da rodada** (a janela do Chrome ficou 46 px mais baixa; os prints 03 e 08 são da rodada 3):
+  - ![As 3 abas e a barra do documento com Chancelar e Salvar em um item](evidencias/proposta-01-abas-chancelar-e-salvar.jpg)
+  - ![Chancelar no documento do Word](evidencias/proposta-02-chancelar-no-word.jpg)
+  - ![Numa cópia em PDF, sem salvar: o PDF é baixado](evidencias/proposta-04-pdf-sem-salvar.jpg)
+  - ![Numa cópia em PDF, com Salvar em um item ligado](evidencias/proposta-05-pdf-e-salvar-no-item.jpg)
+  - ![Pessoa sem chancela cadastrada](evidencias/proposta-06-sem-chancela-cadastrada.jpg)
+  - ![Salvar em um item com a chancela como opção do PDF](evidencias/proposta-07-salvar-no-item-com-chancela.jpg)
+  - ![Carimbo personalizado desligado em Sistema: só a Chancela única](evidencias/proposta-09-carimbo-personalizado-desligado.jpg)
+- **Em aberto:** P1, P3, P4 e P5 esperam os requisitos do protótipo `no-de-documentos`, que estão em revisão em outra
+  sessão.
+
 ## Rodada 3 · 2026-12-07
 - **Pedido (literal):** "alem disso o user nao deve ter simplesmente a opçao de chancelar e salvar no item. ele pode
   querer simplesmente chancelar o documento e nao salvar em item nenhum, nem gerar pdf imediatamente. pode querer
@@ -44,7 +70,7 @@
   - Imagem flutuante no canto exato da página, a 10 pt da borda. Motivo: só funciona no Word para Windows e Mac; no
     Word para a web, não.
   - Chancela como marca d'água do Word. Motivo: fica no centro, atrás do texto.
-- **Prints da rodada:**
+- **Prints da rodada** (01, 02, 04, 05, 06 e 07 trocados na rodada 4; os da rodada 3 estão no commit `f4ade3a`):
   - ![As 3 abas e a barra do documento com Chancelar e Salvar no item](evidencias/proposta-01-abas-chancelar-e-salvar.jpg)
   - ![Chancelar no documento do Word, com a prévia](evidencias/proposta-02-chancelar-no-word.jpg)
   - ![Chancela inserida no documento, sem salvar no item](evidencias/proposta-03-chancela-inserida-no-word.jpg)

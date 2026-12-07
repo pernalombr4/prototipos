@@ -2,7 +2,7 @@
 /**
  * O painel do plugin do ENSPACE dentro do Word.
  *
- * ⚠️ NADA AQUI É PROPOSTA, salvo a barra do documento no pé ("Chancelar" e "Salvar no item") e a camada que ela
+ * ⚠️ NADA AQUI É PROPOSTA, salvo a barra do documento no pé ("Chancelar" e "Salvar em um item") e a camada que ela
  * abre. O resto é
  * a casca do painel como ele é
  * hoje, copiada dos prints do tutorial do Word Plugin na doc (`en-docs`, Word › Assistentes de IA e playbooks e
@@ -37,7 +37,7 @@ const props = defineProps<{
 defineEmits<{ fechar: [] }>()
 
 const aba = defineModel<Aba>('aba', { required: true })
-/** A camada aberta por cima das abas: Chancelar ou Salvar no item. */
+/** A camada aberta por cima das abas: Chancelar ou Salvar em um item. */
 const camada = defineModel<Modo | null>('camada', { required: true })
 const idioma = useIdioma()
 
@@ -86,7 +86,7 @@ const emCards = ref(true)
     </div>
 
     <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-x-3" leave-active-class="transition duration-150 ease-in" leave-to-class="opacity-0 -translate-x-3">
-    <!-- PROPOSTA: a camada Chancelar ou Salvar no item, por cima das abas -->
+    <!-- PROPOSTA: a camada Chancelar ou Salvar em um item, por cima das abas -->
     <section v-if="comSalvar && camada" key="camada" class="flex min-h-0 flex-1 flex-col" :aria-label="t.painel.titulos[camada]">
       <div class="flex h-11 shrink-0 items-center gap-1 border-b border-default px-2">
         <UButton icon="i-lucide-arrow-left" :label="t.painel.voltar" size="xs" color="neutral" variant="ghost" @click="camada = null" />
