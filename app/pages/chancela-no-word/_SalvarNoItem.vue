@@ -1,11 +1,16 @@
 <script setup lang="ts">
 /**
- * PROPOSTA: a aba Chancela do painel do plugin do Word.
+ * PROPOSTA: a camada "Salvar no item" do painel do plugin do Word, com a chancela dentro dela.
  *
- * A pessoa escolhe a chancela (a dela, de Gestão de Membros, ou a chancela única, enviada aqui), o canto e o
- * tamanho, vê a prévia nas páginas do documento e clica em "Chancelar e salvar no item". O ENSPACE converte uma cópia
- * do documento em PDF, aplica a chancela em todas as páginas e salva o PDF no campo de anexos do item. O documento
- * aberto no Word não muda.
+ * O aninhamento segue o back: lá a chancela nunca é uma ação solta, é uma opção de quem produz o arquivo (a tarefa
+ * Gerar documento do fluxo antigo, o envelope e o nó de Assinatura eletrônica, o upload no campo de arquivo), com o
+ * liga e desliga `has_seal` e, dentro dele, tipo, posição e tamanho. Aqui também: Salvar no item › Arquivo (PDF) ›
+ * Aplicar chancela › tipo, posição, tamanho e imagem.
+ *
+ * A pessoa escolhe o item, o campo, o formato e, no PDF, liga a chancela (a dela, de Gestão de Membros, ou a chancela
+ * única, enviada aqui), vê a prévia nas páginas e clica em "Chancelar e salvar no item". O ENSPACE converte uma cópia
+ * do documento em PDF, aplica a chancela em todas as páginas e salva o PDF no campo do item. O documento aberto no
+ * Word não muda.
  *
  * Os rótulos, as opções e as regras são os do nó Gerar documento do Spaceflow (protótipo `no-de-documentos`):
  * RN931 (só PDF), RN932 (canto de cada página), RN933 (tamanho), RN934 (chancela que não se aplica não deixa o
@@ -38,6 +43,8 @@ const ch = computed(() => props.t.chancela)
 const ehPdf = computed(() => config.value.formato === 'pdf')
 const semChancela = computed(() => !props.pessoa.custom_seal)
 const usandoUsuario = computed(() => config.value.tipo === 'user')
+/** O PDF com a chancela ligada (`has_seal`). */
+const chancelando = computed(() => ehPdf.value && config.value.comChancela)
 
 /* ---------- opções ---------- */
 
@@ -97,8 +104,8 @@ const tentou = ref(false)
 const erros = computed(() => {
   const e: Record<string, string> = {}
   const c = config.value
-  if (ehPdf.value && c.tipo === 'unique' && !c.imagem) e.imagem = ch.value.erros.imagem
-  if (ehPdf.value && c.tipo === 'unique' && c.tamanho.size_type === 'personalized') {
+  if (chancelando.value && c.tipo === 'unique' && !c.imagem) e.imagem = ch.value.erros.imagem
+  if (chancelando.value && c.tipo === 'unique' && c.tamanho.size_type === 'personalized') {
     const fora = (n?: number) => !n || n < 1 || n > 80
     if (fora(c.tamanho.width)) e.largura = ch.value.erros.faixa
     if (fora(c.tamanho.height)) e.altura = ch.value.erros.faixa
@@ -109,7 +116,7 @@ const erros = computed(() => {
   return e
 })
 const erro = (k: string) => tentou.value ? erros.value[k] : undefined
-const bloqueado = computed(() => ehPdf.value && usandoUsuario.value && semChancela.value)
+const bloqueado = computed(() => chancelando.value && usandoUsuario.value && semChancela.value)
 
 /* ---------- aplicar ---------- */
 
@@ -125,12 +132,12 @@ async function aplicar() {
   }
   fase.value = 'aplicando'
   await new Promise(r => setTimeout(r, 1800))
-  if (ehPdf.value && usandoUsuario.value && props.falharAoAplicar) {
+  if (chancelando.value && usandoUsuario.value && props.falharAoAplicar) {
     fase.value = 'falha'
     return
   }
   fase.value = 'pronto'
-  toast.add({ title: ehPdf.value ? ch.value.resultado.toast : ch.value.resultado.toastDocx, icon: 'i-lucide-file-check-2', color: 'success' })
+  toast.add({ title: chancelando.value ? ch.value.resultado.toast : ch.value.resultado.toastDocx, icon: 'i-lucide-file-check-2', color: 'success' })
 }
 
 function recomecar() {
@@ -146,11 +153,11 @@ function recomecar() {
       <div v-if="fase === 'pronto'" key="pronto" class="space-y-4">
         <div class="flex flex-col items-center gap-2 rounded-lg border border-default bg-elevated/50 p-4 text-center">
           <span class="flex size-10 items-center justify-center rounded-full bg-success/10">
-            <UIcon :name="ehPdf ? 'i-lucide-stamp' : 'i-lucide-file-check-2'" class="size-5 text-success" />
+            <UIcon :name="chancelando ? 'i-lucide-stamp' : 'i-lucide-file-check-2'" class="size-5 text-success" />
           </span>
-          <h3 class="text-base font-semibold text-highlighted">{{ ehPdf ? ch.resultado.titulo : ch.resultado.tituloSemChancela }}</h3>
+          <h3 class="text-base font-semibold text-highlighted">{{ chancelando ? ch.resultado.titulo : ch.resultado.tituloSemChancela }}</h3>
           <p class="text-sm text-default">{{ ch.resultado.salvoEm(arquivoFinal, itemEscolhido?.reference ?? '', nomeDoCampo) }}</p>
-          <p v-if="ehPdf" class="text-xs text-muted">
+          <p v-if="chancelando" class="text-xs text-muted">
             {{ ch.resultado.comChancela(ch.paginas(paginas), ch.noCanto[config.posicao], usandoUsuario ? ch.resultado.quemUsuario : ch.resultado.quemUnica) }}
           </p>
           <p class="text-xs text-muted">{{ ch.resultado.quando(hora) }}</p>
@@ -163,7 +170,7 @@ function recomecar() {
           </div>
         </div>
         <UButton :label="ch.resultado.verItem" icon="i-lucide-external-link" color="neutral" variant="outline" block />
-        <UButton :label="ehPdf ? ch.resultado.denovo : ch.resultado.novoArquivo" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" block @click="recomecar" />
+        <UButton :label="chancelando ? ch.resultado.denovo : ch.resultado.novoArquivo" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" block @click="recomecar" />
       </div>
 
       <!-- ============ FALHA (RN934) ============ -->
@@ -174,10 +181,7 @@ function recomecar() {
 
       <!-- ============ FORMULÁRIO ============ -->
       <div v-else key="formulario" class="space-y-5">
-        <header class="space-y-1">
-          <h3 class="text-base font-bold text-highlighted">{{ ch.titulo }}</h3>
-          <p class="text-xs text-muted">{{ ch.descricao }}</p>
-        </header>
+        <p class="text-xs text-muted">{{ ch.descricao }}</p>
 
         <!-- o documento -->
         <div class="flex items-center gap-2.5 rounded-lg bg-elevated px-3 py-2">
@@ -187,101 +191,6 @@ function recomecar() {
             <p class="text-xs text-toned">{{ ch.paginas(paginas) }}</p>
           </div>
         </div>
-
-        <UFormField :label="ch.formato">
-          <template #hint><AjudaDoCampo :texto="ch.formatoAjuda" /></template>
-          <SelecaoComAjuda v-model="config.formato" :items="formatos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
-        </UFormField>
-
-        <USeparator />
-
-        <!-- ---------- Chancela ---------- -->
-        <section class="space-y-4">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ ch.secaoChancela }}</h4>
-
-          <UAlert v-if="!ehPdf" :description="ch.soPdf" icon="i-lucide-info" color="info" variant="subtle" />
-
-          <template v-else>
-            <UFormField :label="ch.tipo">
-              <template #hint><AjudaDoCampo :texto="ch.tipoAjuda" /></template>
-              <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
-            </UFormField>
-
-            <!-- a chancela do usuário -->
-            <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-              <div v-if="usandoUsuario && semChancela" key="sem" data-erro="true">
-                <UAlert
-                  :title="ch.semChancelaTitulo"
-                  :description="ch.semChancelaDescricao"
-                  icon="i-lucide-triangle-alert"
-                  color="warning"
-                  variant="subtle"
-                  :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'unique' } }]"
-                />
-              </div>
-              <div v-else-if="usandoUsuario" key="com" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                <span class="size-12 shrink-0"><Chancela :nome="pessoa.nome" :rotulo="`${pessoa.nome} · ${workspace}`" /></span>
-                <div class="min-w-0">
-                  <p class="text-sm font-medium text-highlighted">{{ ch.suaChancela }} · {{ pessoa.nome }}</p>
-                  <p class="text-xs text-muted">{{ ch.cadastradaEm }}</p>
-                  <p class="text-xs text-muted">{{ ch.tamanhoDoMembro(tamanhoDoMembro) }}</p>
-                </div>
-              </div>
-            </Transition>
-
-            <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
-              <USelect v-model="config.posicao" :items="posicoes" class="w-full" :disabled="fase === 'aplicando'" />
-            </UFormField>
-
-            <!-- tamanho e imagem: só a chancela única; a do usuário usa o tamanho de Gestão de Membros -->
-            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-              <div v-if="!usandoUsuario" class="space-y-4">
-                <UFormField :label="ch.tamanho">
-                  <template #hint><AjudaDoCampo :texto="ch.tamanhoAjuda" /></template>
-                  <USelect v-model="config.tamanho.size_type" :items="tamanhos" class="w-full" :disabled="fase === 'aplicando'" />
-                </UFormField>
-                <div v-if="config.tamanho.size_type === 'personalized'" class="grid grid-cols-2 gap-3">
-                  <UFormField :label="ch.largura" :help="ch.faixa" :error="erro('largura')" :data-erro="!!erro('largura')">
-                    <UInputNumber v-model="config.tamanho.width" :min="1" :max="80" class="w-full" />
-                  </UFormField>
-                  <UFormField :label="ch.altura" :help="ch.faixa" :error="erro('altura')" :data-erro="!!erro('altura')">
-                    <UInputNumber v-model="config.tamanho.height" :min="1" :max="80" class="w-full" />
-                  </UFormField>
-                </div>
-
-                <UFormField :label="ch.imagem" :error="erro('imagem')" :data-erro="!!erro('imagem')" required>
-                  <template #hint><AjudaDoCampo :texto="ch.imagemAjuda" /></template>
-                  <div v-if="config.imagem" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                    <span class="size-12 shrink-0"><Chancela :nome="workspace" :url="config.imagem.url || null" /></span>
-                    <span class="min-w-0 flex-1 truncate text-sm text-default">{{ config.imagem.nome }}</span>
-                    <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.removerImagem" @click="config.imagem = null" />
-                  </div>
-                  <div v-else class="space-y-2">
-                    <UFileUpload
-                      v-model="arquivoDaImagem"
-                      accept="image/png,image/jpeg"
-                      :label="ch.soltar"
-                      :description="ch.formatosDaImagem"
-                      icon="i-lucide-image-up"
-                      :color="erro('imagem') ? 'error' : 'primary'"
-                      :highlight="!!erro('imagem')"
-                      class="min-h-28 w-full"
-                    />
-                    <p v-if="recusada" class="text-xs text-error">{{ recusada }}</p>
-                    <UButton :label="ch.usarExemplo" icon="i-lucide-image" size="xs" color="neutral" variant="link" class="px-0" @click="usarExemplo" />
-                  </div>
-                </UFormField>
-              </div>
-            </Transition>
-
-            <p class="flex items-start gap-1.5 text-xs text-muted">
-              <UIcon name="i-lucide-eye" class="mt-0.5 size-3.5 shrink-0 text-primary" />
-              <span>{{ ch.previaAjuda }}</span>
-            </p>
-          </template>
-        </section>
-
-        <USeparator />
 
         <!-- ---------- Onde salvar ---------- -->
         <section class="space-y-4">
@@ -307,6 +216,17 @@ function recomecar() {
             <template #hint><AjudaDoCampo :texto="ch.campoAjuda" /></template>
             <USelect v-model="config.campo" :items="camposDoItem" :disabled="!config.item || fase === 'aplicando'" class="w-full" />
           </UFormField>
+        </section>
+
+        <USeparator />
+
+        <!-- ---------- Arquivo ---------- -->
+        <section class="space-y-4">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ ch.secaoArquivo }}</h4>
+          <UFormField :label="ch.formato">
+            <template #hint><AjudaDoCampo :texto="ch.formatoAjuda" /></template>
+            <SelecaoComAjuda v-model="config.formato" :items="formatos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+          </UFormField>
           <UFormField :label="ch.nomeDoArquivo" :help="ch.nomeAjuda" :error="erro('nome')" :data-erro="!!erro('nome')" required>
             <UInput v-model="config.nomeDoArquivo" class="w-full" :disabled="fase === 'aplicando'">
               <template #trailing><span class="text-xs text-muted">.{{ config.formato }}</span></template>
@@ -314,19 +234,118 @@ function recomecar() {
           </UFormField>
         </section>
 
+        <USeparator />
+
+        <!-- ---------- Chancela: opção do arquivo PDF ---------- -->
+        <section class="space-y-4">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ ch.secaoChancela }}</h4>
+
+          <UAlert v-if="!ehPdf" :description="ch.soPdf" icon="i-lucide-info" color="info" variant="subtle" />
+
+          <template v-else>
+            <USwitch
+              v-model="config.comChancela"
+              :label="ch.aplicar"
+              :description="ch.aplicarAjuda"
+              :disabled="fase === 'aplicando'"
+            />
+
+            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+              <div v-if="config.comChancela" class="space-y-4 border-l-2 border-primary/40 pl-3">
+                <UFormField :label="ch.tipo">
+                  <template #hint><AjudaDoCampo :texto="ch.tipoAjuda" /></template>
+                  <SelecaoComAjuda v-model="config.tipo" :items="tipos" :rotulo-da-ajuda="ch.ajudaDaOpcao" :disabled="fase === 'aplicando'" />
+                </UFormField>
+
+                <!-- a chancela do usuário -->
+                <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                  <div v-if="usandoUsuario && semChancela" key="sem" data-erro="true">
+                    <UAlert
+                      :title="ch.semChancelaTitulo"
+                      :description="ch.semChancelaDescricao"
+                      icon="i-lucide-triangle-alert"
+                      color="warning"
+                      variant="subtle"
+                      :actions="[{ label: ch.usarUnica, color: 'warning', variant: 'outline', size: 'xs', onClick: () => { config.tipo = 'unique' } }]"
+                    />
+                  </div>
+                  <div v-else-if="usandoUsuario" key="com" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
+                    <span class="size-12 shrink-0"><Chancela :nome="pessoa.nome" :rotulo="`${pessoa.nome} · ${workspace}`" /></span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium text-highlighted">{{ ch.suaChancela }} · {{ pessoa.nome }}</p>
+                      <p class="text-xs text-muted">{{ ch.cadastradaEm }}</p>
+                      <p class="text-xs text-muted">{{ ch.tamanhoDoMembro(tamanhoDoMembro) }}</p>
+                    </div>
+                  </div>
+                </Transition>
+
+                <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
+                  <USelect v-model="config.posicao" :items="posicoes" class="w-full" :disabled="fase === 'aplicando'" />
+                </UFormField>
+
+                <!-- tamanho e imagem: só a chancela única; a do usuário usa o tamanho de Gestão de Membros -->
+                <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
+                  <div v-if="!usandoUsuario" class="space-y-4">
+                    <UFormField :label="ch.tamanho">
+                      <template #hint><AjudaDoCampo :texto="ch.tamanhoAjuda" /></template>
+                      <USelect v-model="config.tamanho.size_type" :items="tamanhos" class="w-full" :disabled="fase === 'aplicando'" />
+                    </UFormField>
+                    <div v-if="config.tamanho.size_type === 'personalized'" class="grid grid-cols-2 gap-3">
+                      <UFormField :label="ch.largura" :help="ch.faixa" :error="erro('largura')" :data-erro="!!erro('largura')">
+                        <UInputNumber v-model="config.tamanho.width" :min="1" :max="80" class="w-full" />
+                      </UFormField>
+                      <UFormField :label="ch.altura" :help="ch.faixa" :error="erro('altura')" :data-erro="!!erro('altura')">
+                        <UInputNumber v-model="config.tamanho.height" :min="1" :max="80" class="w-full" />
+                      </UFormField>
+                    </div>
+
+                    <UFormField :label="ch.imagem" :error="erro('imagem')" :data-erro="!!erro('imagem')" required>
+                      <template #hint><AjudaDoCampo :texto="ch.imagemAjuda" /></template>
+                      <div v-if="config.imagem" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
+                        <span class="size-12 shrink-0"><Chancela :nome="workspace" :url="config.imagem.url || null" /></span>
+                        <span class="min-w-0 flex-1 truncate text-sm text-default">{{ config.imagem.nome }}</span>
+                        <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.removerImagem" @click="config.imagem = null" />
+                      </div>
+                      <div v-else class="space-y-2">
+                        <UFileUpload
+                          v-model="arquivoDaImagem"
+                          accept="image/png,image/jpeg"
+                          :label="ch.soltar"
+                          :description="ch.formatosDaImagem"
+                          icon="i-lucide-image-up"
+                          :color="erro('imagem') ? 'error' : 'primary'"
+                          :highlight="!!erro('imagem')"
+                          class="min-h-28 w-full"
+                        />
+                        <p v-if="recusada" class="text-xs text-error">{{ recusada }}</p>
+                        <UButton :label="ch.usarExemplo" icon="i-lucide-image" size="xs" color="neutral" variant="link" class="px-0" @click="usarExemplo" />
+                      </div>
+                    </UFormField>
+                  </div>
+                </Transition>
+
+                <p class="flex items-start gap-1.5 text-xs text-muted">
+                  <UIcon name="i-lucide-eye" class="mt-0.5 size-3.5 shrink-0 text-primary" />
+                  <span>{{ ch.previaAjuda }}</span>
+                </p>
+              </div>
+            </Transition>
+          </template>
+        </section>
+
         <div class="sticky bottom-0 -mx-3 space-y-2 border-t border-default bg-default/95 px-3 py-3 backdrop-blur">
           <p v-if="tentou && Object.keys(erros).length" class="flex items-center gap-1.5 text-xs text-error">
             <UIcon name="i-lucide-circle-alert" class="size-3.5" />{{ ch.corrija }}
           </p>
           <UButton
-            :label="fase === 'aplicando' ? (ehPdf ? ch.aplicando : ch.salvando) : (ehPdf ? ch.botaoChancelar : ch.botaoSalvar)"
-            :icon="ehPdf ? 'i-lucide-stamp' : 'i-lucide-upload'"
+            :label="fase === 'aplicando' ? (chancelando ? ch.aplicando : ehPdf ? ch.convertendo : ch.salvando) : (chancelando ? ch.botaoChancelar : ch.botaoSalvar)"
+            :icon="chancelando ? 'i-lucide-stamp' : 'i-lucide-upload'"
             :loading="fase === 'aplicando'"
             :disabled="bloqueado"
             block
             @click="aplicar"
           />
-          <p v-if="ehPdf" class="text-center text-xs text-toned">{{ ch.juridico }}</p>
+          <p v-if="chancelando" class="text-center text-xs text-toned">{{ ch.juridico }}</p>
         </div>
       </div>
     </Transition>

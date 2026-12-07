@@ -2,12 +2,14 @@
 /**
  * O painel do plugin do ENSPACE dentro do Word.
  *
- * ⚠️ NADA AQUI É PROPOSTA, salvo a 3ª aba (Chancela). O resto é a casca do painel como ele é
+ * ⚠️ NADA AQUI É PROPOSTA, salvo a barra do documento no pé ("Salvar no item") e a camada que ela abre. O resto é
+ * a casca do painel como ele é
  * hoje, copiada dos prints do tutorial do Word Plugin na doc (`en-docs`, Word › Assistentes de IA e playbooks e
  * Templates e blocos inteligentes, prints do Tango vistos em 05/12/2026; prints `hoje-01` a `hoje-03`):
  * - barra do painel do Office: "Enspace", "..." e fechar;
  * - linha do workspace: voltar (troca de workspace), ícone e nome do workspace, bandeira do idioma e menu;
- * - abas "Assistentes (IA)" e "Templates", cada uma com o "?";
+ * - abas "Assistentes (IA)", "Templates" e "Tarefas", cada uma com o "?" (a aba Tarefas foi informada pela redatora em
+ *   07/12/2026; não há print nem doc dela, então o conteúdo não foi copiado);
  * - Assistentes: "Conversa com IA" com o total, busca, cards ou lista, "Gerenciar Agentes" com "Abrir",
  *   "AGENTES ENSPACE" e o card do agente;
  * - Templates: total, busca, filtro de categoria "Todas", "Criar Template do Documento", o aviso "Atenção ao
@@ -18,18 +20,23 @@
  */
 import type { Textos } from './textos'
 
-export type Aba = 'assistentes' | 'templates' | 'chancela'
+export type Aba = 'assistentes' | 'templates' | 'tarefas'
 
 const props = defineProps<{
   t: Textos
   workspace: string
-  /** Sem a aba Chancela: como é hoje. */
-  comChancela: boolean
+  /** Nome do documento aberto no Word e total de páginas, na barra do pé. */
+  documento: string
+  paginas: string
+  /** Sem a barra "Salvar no item": como é hoje. */
+  comSalvar: boolean
 }>()
 
 defineEmits<{ fechar: [] }>()
 
 const aba = defineModel<Aba>('aba', { required: true })
+/** A camada "Salvar no item", por cima das abas. */
+const salvarAberto = defineModel<boolean>('salvarAberto', { required: true })
 const idioma = useIdioma()
 
 const bandeiras = { 'pt-BR': 'i-circle-flags-br', 'en': 'i-circle-flags-us', 'es': 'i-circle-flags-es' } as const
@@ -41,7 +48,7 @@ function trocarIdioma() {
 const abas = computed(() => [
   { value: 'assistentes', label: props.t.painel.abas.assistentes, slot: 'assistentes' as const },
   { value: 'templates', label: props.t.painel.abas.templates, slot: 'templates' as const },
-  ...(props.comChancela ? [{ value: 'chancela', label: props.t.painel.abas.chancela, slot: 'chancela' as const }] : []),
+  { value: 'tarefas', label: props.t.painel.abas.tarefas, slot: 'tarefas' as const },
 ])
 
 const emCards = ref(true)
@@ -76,7 +83,22 @@ const emCards = ref(true)
       <UButton icon="i-lucide-ellipsis-vertical" size="xs" color="neutral" variant="ghost" :aria-label="t.painel.menu" />
     </div>
 
+    <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-x-3" leave-active-class="transition duration-150 ease-in" leave-to-class="opacity-0 -translate-x-3">
+    <!-- PROPOSTA: a camada "Salvar no item", por cima das abas -->
+    <section v-if="comSalvar && salvarAberto" key="salvar" class="flex min-h-0 flex-1 flex-col" :aria-label="t.painel.salvarNoItem">
+      <div class="flex h-11 shrink-0 items-center gap-1 border-b border-default px-2">
+        <UButton icon="i-lucide-arrow-left" :label="t.painel.voltar" size="xs" color="neutral" variant="ghost" @click="salvarAberto = false" />
+        <span class="mx-1 h-4 w-px bg-(--ui-border)" />
+        <h3 class="truncate text-sm font-semibold text-highlighted">{{ t.painel.salvarNoItem }}</h3>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <slot name="salvar" />
+      </div>
+    </section>
+
     <UTabs
+      v-else
+      key="abas"
       v-model="aba"
       :items="abas"
       variant="link"
@@ -163,10 +185,23 @@ const emCards = ref(true)
         </div>
       </template>
 
-      <!-- PROPOSTA: Chancela -->
-      <template #chancela>
-        <slot name="chancela" />
+      <!-- CASCA: Tarefas (sem print: só o lugar) -->
+      <template #tarefas>
+        <p class="m-3 rounded-lg border border-dashed border-default p-4 text-center text-xs text-muted">{{ t.painel.tarefasFora }}</p>
       </template>
     </UTabs>
+    </Transition>
+
+    <!-- PROPOSTA: a barra do documento, no pé do painel, em todas as abas -->
+    <div v-if="comSalvar && !salvarAberto" class="flex shrink-0 items-center gap-2.5 border-t border-default bg-elevated/60 px-3 py-2.5">
+      <UIcon name="i-lucide-file-text" class="size-5 shrink-0 text-info" />
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-xs font-medium text-highlighted">{{ documento }}</p>
+        <p class="text-[11px] text-toned">{{ paginas }}</p>
+      </div>
+      <UTooltip :text="t.painel.salvarAjuda">
+        <UButton :label="t.painel.salvarNoItem" icon="i-lucide-upload" size="sm" color="primary" variant="outline" @click="salvarAberto = true" />
+      </UTooltip>
+    </div>
   </aside>
 </template>

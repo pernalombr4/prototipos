@@ -40,7 +40,8 @@ O fluxo de hoje:
 3. Login com a conta do ENSPACE, sem sair do Word.
 4. **Selecione o workspace**: busca, cards ou lista, só os workspaces a que a pessoa tem acesso.
 5. 2 abas: **Assistentes (IA)** (agentes revisores, BENI, playbooks, chat sobre o documento) e **Templates** (usar um
-   template, criar template do documento, variáveis e blocos inteligentes).
+   template, criar template do documento, variáveis e blocos inteligentes). A redatora informou em 2026-12-07 a 3ª
+   aba, **Tarefas**, que a doc ainda não cita.
 6. A IA devolve as mudanças como marcas de revisão do Word.
 
 O que o plugin não faz hoje:
@@ -53,7 +54,7 @@ O que o plugin não faz hoje:
 |---|---|
 | Barra do painel do Office | "Enspace", "..." e fechar |
 | Linha do workspace | voltar (troca de workspace), ícone do workspace em quadrado da cor primária, nome cortado com reticências, bandeira do idioma do painel em círculo, menu "⋮" |
-| Abas | "Assistentes (IA)" e "Templates", cada uma com "?", a ativa sublinhada na cor primária |
+| Abas | "Assistentes (IA)", "Templates" e "Tarefas", cada uma com "?", a ativa sublinhada na cor primária. A aba Tarefas foi informada pela redatora em 2026-12-07; sem print nem doc, o conteúdo dela não foi copiado |
 | Assistentes | "Conversa com IA" com "?" e o total; busca "Pesquisar agentes..."; alternador cards e lista; card "Gerenciar Agentes" com "Abrir"; grupo "AGENTES ENSPACE"; card do agente com ícone, nome e descrição |
 | Templates | "Templates" com o total; busca e filtro de categoria "Todas"; card tracejado "Criar Template do Documento"; aviso vermelho "Atenção ao conteúdo"; cards de template com categoria, descrição, variáveis e data |
 

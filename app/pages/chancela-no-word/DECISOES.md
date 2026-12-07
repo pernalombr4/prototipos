@@ -1,5 +1,71 @@
 # Decisões: chancela no plugin do Word
 
+## Rodada 2 · 2026-12-07
+- **Pedido (literal):** "saiba que já tem uma terceira aba no plugin do word, que é de tarefas. se a chancela for mais
+  uma aba ali pode ficar demais, nao? ou voce realmente deixaria 4 abas ali e possibilidade de scroll? chancela nao
+  encaixa em outro aninhamento? veja a topografia da arquitetura de onde ta localizada a chancela no codigo do enspace
+  com /investigar-codigo pra decidir melhor. o front tem que comunicar o aninhamento logico do back tambem"
+- **O que o código diz** (`enlighten-api@develop fcf3b733a`, só leitura):
+  - a chancela nunca é uma ação solta. Ela é opção de quem produz ou envia um arquivo, sempre com o mesmo liga e
+    desliga (`has_seal`) e, dentro dele, tipo, posição, tamanho e imagem:
+    - tarefa Gerar documento do fluxo antigo (`config/functions/c-actions/c_generate_document_pdf.js:28`) e Mesclar
+      documento (`c_merge_document_pdf.js:72`, só a chancela única), com os campos em
+      `api/c-stage-tasks/models/c-stage-tasks.settings.json:206-237`;
+    - envelope de assinatura, avulso ou do nó Assinatura eletrônica: "Chancela aplicada no PDF antes do envio"
+      (`plugins/en-signature/schemas/envelopes.ts:128`; `plugins/en-workflows/schemas/models/nodes/integrations/signature.ts:101-105`);
+    - upload em campo de arquivo com chancela configurada no campo (`api/c-uploads/controllers/c-uploads.js:109`);
+  - a chancela do usuário é dado do membro no workspace: `custom_seal` e `seal_configuration` em
+    `api/group-members/models/group-members.settings.json:54-64`, lidos na hora de aplicar
+    (`config/functions/c-actions/put_seal_on_pdf.js:19-23`);
+  - a chancela única é uma imagem guardada em quem produz o arquivo (a tarefa, o envelope, o nó), não no workspace
+    (`plugins/en-signature/docs/pt-BR/arquitetura.md:214`). Isso responde parte da P1: hoje não existe "chancela
+    geral" do workspace;
+  - o código do Word Plugin não está nos repositórios que a máquina lê (front, back, SDK, admin e os outros 6 da
+    organização). A aba Tarefas veio da redatora; a doc do plugin ainda diz que tarefas estão fora do escopo.
+- **Mudou:**
+  - **sai a aba Chancela.** O painel fica com as 3 abas de hoje: Assistentes (IA), Templates e Tarefas. 4 abas com o "?"
+    não cabem nos 340 px do painel sem rolagem lateral;
+  - **entra a barra do documento no pé do painel**, em todas as abas: o nome do documento, as páginas e "Salvar no
+    item". Ela é do documento, não de uma aba, por isso fica fora das abas;
+  - "Salvar no item" abre uma **camada por cima das abas**, com "Voltar": Onde salvar (item e campo) › Arquivo
+    (formato e nome) › Chancela;
+  - na seção Chancela, **"Aplicar chancela" liga e desliga** a chancela, como o `has_seal` do back. Ligada, as opções
+    aparecem recuadas, com a barra lateral na cor primária, para mostrar que pertencem à chave: tipo, chancela do
+    usuário ou imagem, posição e tamanho;
+  - com DOCX, a seção mostra só o aviso de que a chancela é do PDF;
+  - desligada, o botão vira "Salvar no item", a prévia some e o resultado diz "Documento salvo";
+  - a prévia nas páginas aparece só com a camada aberta, o PDF e a chancela ligada.
+- **Fronteira:** muda a barra do documento, a camada "Salvar no item" e a prévia; não muda a janela do Word, a barra
+  do painel, a linha do workspace nem as 3 abas.
+- **Decidido:**
+  - **A chancela mora dentro de "Salvar no item"**, porque no back ela é opção do arquivo que sai, nunca recurso
+    próprio. O caminho na tela repete o caminho no back: documento › arquivo PDF › chancela ligada › configuração.
+  - **"Salvar no item" fica no pé, não na linha do workspace.** A linha do workspace não tem espaço para um botão com
+    texto sem cortar o nome do workspace, e botão só com ícone esconde a ação.
+  - **Onde salvar vem primeiro.** É o que a pessoa decide antes: para onde vai o arquivo. Formato e chancela vêm
+    depois.
+- **Descartado:**
+  - 4ª aba Chancela. Motivo: rolagem nas abas e uma aba para algo que no back é opção de outra ação.
+  - Chancela dentro da aba Tarefas. Motivo: a chancela vale para o documento aberto, com ou sem tarefa, e não se
+    sabe o que a aba Tarefas mostra.
+  - Chancela dentro de Templates. Motivo: Templates põe conteúdo no documento; a chancela vai no arquivo que sai.
+  - Chancela no menu "⋮". Motivo: esconde a ação principal da demanda.
+- **Não deu:**
+  - Copiar a aba Tarefas. Por quê: sem print, sem doc e sem o código do plugin. No protótipo ela só ocupa o lugar,
+    com o aviso de que o conteúdo fica como é hoje.
+- **Andaime:** o protótipo abre com a camada aberta e a chancela ligada, para mostrar a proposta. No produto, a chave
+  começa desligada, como o `has_seal` do back.
+- **Prints da rodada:**
+  - ![As 3 abas e a barra do documento com Salvar no item](evidencias/proposta-01-abas-e-salvar-no-item.jpg)
+  - ![Salvar no item com a chancela do usuário ligada e a prévia](evidencias/proposta-02-chancela-do-usuario.jpg)
+  - ![Chancela única no canto superior esquerdo](evidencias/proposta-03-chancela-unica-no-canto.jpg)
+  - ![Pessoa sem chancela cadastrada](evidencias/proposta-04-sem-chancela-cadastrada.jpg)
+  - ![Formato DOCX: a seção Chancela mostra só o aviso](evidencias/proposta-05-formato-docx.jpg)
+  - ![Documento chancelado e salvo no item](evidencias/proposta-06-documento-chancelado.jpg)
+  - ![A chancela não foi aplicada](evidencias/proposta-07-chancela-nao-aplicada.jpg)
+- **Em aberto:** P1 a P4 da rodada 1 continuam. A P1 ganhou o dado do código: hoje a chancela única é guardada em
+  cada tarefa, envelope ou nó, nunca no workspace.
+
 ## Rodada 1 · 2026-12-05
 - **Pedido (literal):** "fazer com que, no plugin do word, seja possível ter conexao com a funcionalidade de chancelas de usuario e geral pra poder chancelar documentos."
 - **Mudou:**
@@ -71,11 +137,6 @@
   - a prévia sobre a página é `aria-hidden`: quem usa leitor de tela tem o canto e o tamanho escritos nos campos.
 - **Andaime:** trocar de pessoa abre a aba em Chancela do usuário; trocar "Como é hoje" e "Proposta" volta ao
   formulário.
-- **Prints da rodada:**
-  - ![Chancela do usuário com a prévia no canto](evidencias/proposta-01-chancela-do-usuario.jpg)
-  - ![Chancela única no canto superior esquerdo](evidencias/proposta-02-chancela-unica-no-canto.jpg)
-  - ![Pessoa sem chancela cadastrada](evidencias/proposta-03-sem-chancela-cadastrada.jpg)
-  - ![Formato DOCX](evidencias/proposta-04-formato-docx.jpg)
-  - ![Documento chancelado e salvo no item](evidencias/proposta-05-documento-chancelado.jpg)
-  - ![A chancela não foi aplicada](evidencias/proposta-06-chancela-nao-aplicada.jpg)
+- **Prints da rodada:** os da rodada 1 mostravam a aba Chancela e foram trocados na rodada 2; estão no commit
+  `c240025`.
 - **Ver:** https://pernalombr4.github.io/prototipos/chancela-no-word/

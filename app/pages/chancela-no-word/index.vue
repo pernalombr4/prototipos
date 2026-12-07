@@ -5,8 +5,9 @@
  * A demanda: o plugin do ENSPACE para o Word ganha conexão com a chancela do usuário (Gestão de Membros) e com a
  * chancela única, para chancelar o documento aberto.
  *
- * A tela: a janela do Word (casca, não vai ao produto) com o painel do plugin (casca) e a 3ª aba, Chancela
- * (proposta). Enquanto a aba está aberta, as páginas mostram a prévia da chancela no canto escolhido.
+ * A tela: a janela do Word (casca, não vai ao produto) com o painel do plugin (casca, 3 abas) e, como proposta, a
+ * barra do documento no pé do painel com "Salvar no item". A chancela é uma opção do PDF dentro de "Salvar no item",
+ * como no back (o `has_seal` de quem produz o arquivo). Com ela ligada, as páginas mostram a prévia no canto escolhido.
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -16,16 +17,16 @@ import decisoesMd from './DECISOES.md?raw'
 import JanelaDoWord from './_JanelaDoWord.vue'
 import PainelDoPlugin, { type Aba } from './_PainelDoPlugin.vue'
 import PaginaDoWord, { type Previa } from './_PaginaDoWord.vue'
-import AbaChancela from './_AbaChancela.vue'
+import SalvarNoItem from './_SalvarNoItem.vue'
 import { configuracaoInicial, documento, pessoas, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Chancela no plugin do Word',
-  descricao: 'O painel do plugin do Word ganha a aba Chancela: a chancela do usuário ou a chancela única, no canto e no tamanho escolhidos, com prévia nas páginas e o PDF chancelado salvo no item.',
+  descricao: 'O painel do plugin do Word ganha "Salvar no item", com a chancela do usuário ou a chancela única como opção do PDF, no canto e no tamanho escolhidos, com prévia nas páginas.',
   status: 'em-revisao',
-  atualizado: '2026-12-05',
-  tela: 'Word › painel do ENSPACE › aba Chancela',
+  atualizado: '2026-12-07',
+  tela: 'Word › painel do ENSPACE › Salvar no item › Chancela',
 })
 
 const t = useTextos(textos)
@@ -44,7 +45,8 @@ const pessoa = computed(() => quem.value === 'com' ? pessoas[0]! : pessoas[1]!)
  * Estado da tela                                                      *
  * ------------------------------------------------------------------ */
 const painelAberto = ref(true)
-const aba = ref<Aba>('chancela')
+const aba = ref<Aba>('assistentes')
+const salvarAberto = ref(true)
 const config = ref(configuracaoInicial())
 const fase = ref<'formulario' | 'aplicando' | 'pronto' | 'falha'>('formulario')
 
@@ -55,19 +57,20 @@ watch(quem, () => {
 })
 
 watch(versao, (v) => {
-  aba.value = v === 'hoje' ? 'assistentes' : 'chancela'
+  aba.value = 'assistentes'
+  salvarAberto.value = v === 'proposta'
   painelAberto.value = true
   fase.value = 'formulario'
 })
 
 const palavras = computed(() => documento.paginas.flatMap(p => [p.titulo, ...p.paragrafos]).join(' ').split(/\s+/).filter(Boolean).length)
 
-/** A prévia aparece com a aba Chancela aberta, o formato PDF e uma chancela que dá para mostrar. */
+/** A prévia aparece com "Salvar no item" aberto, o PDF com a chancela ligada e uma chancela que dá para mostrar. */
 const previa = computed<Previa | null>(() => {
-  if (versao.value !== 'proposta' || !painelAberto.value || aba.value !== 'chancela') return null
+  if (versao.value !== 'proposta' || !painelAberto.value || !salvarAberto.value) return null
   if (!['formulario', 'aplicando'].includes(fase.value)) return null
   const c = config.value
-  if (c.formato !== 'pdf') return null
+  if (c.formato !== 'pdf' || !c.comChancela) return null
   const limitar = (n?: number) => Math.min(80, Math.max(1, n || 1))
   if (c.tipo === 'user') {
     const p = pessoa.value
@@ -100,7 +103,8 @@ function reiniciar() {
   quem.value = 'com'
   falharAoAplicar.value = false
   painelAberto.value = true
-  aba.value = 'chancela'
+  aba.value = 'assistentes'
+  salvarAberto.value = true
   config.value = configuracaoInicial()
   fase.value = 'formulario'
 }
@@ -138,13 +142,16 @@ function reiniciar() {
           <PainelDoPlugin
             v-if="painelAberto"
             v-model:aba="aba"
+            v-model:salvar-aberto="salvarAberto"
             :t="t"
             :workspace="workspace.nome"
-            :com-chancela="versao === 'proposta'"
+            :documento="`${documento.nome}.docx`"
+            :paginas="t.chancela.paginas(documento.paginas.length)"
+            :com-salvar="versao === 'proposta'"
             @fechar="painelAberto = false"
           >
-            <template #chancela>
-              <AbaChancela
+            <template #salvar>
+              <SalvarNoItem
                 :key="quem"
                 v-model:config="config"
                 v-model:fase="fase"

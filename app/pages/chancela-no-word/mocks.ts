@@ -144,6 +144,8 @@ export type Formato = 'pdf' | 'docx'
 
 export interface ConfiguracaoDaChancela {
   formato: Formato
+  /** Liga a chancela no PDF. O mesmo `has_seal` da tarefa Gerar documento e do nó de Assinatura eletrônica. */
+  comChancela: boolean
   tipo: TipoDeChancela
   posicao: Canto
   tamanho: ConfiguracaoDoTamanho
@@ -158,6 +160,7 @@ export interface ConfiguracaoDaChancela {
 export function configuracaoInicial(): ConfiguracaoDaChancela {
   return {
     formato: 'pdf',
+    comChancela: true,
     tipo: 'user',
     posicao: 'bottom_right',
     tamanho: { size_type: 'automatic' },

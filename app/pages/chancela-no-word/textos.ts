@@ -30,12 +30,14 @@ const pt = {
   painel: {
     titulo: 'Enspace', maisOpcoes: 'Mais opções', fechar: 'Fechar', trocarWorkspace: 'Trocar de workspace',
     idioma: 'Idioma do painel', menu: 'Menu',
-    abas: { assistentes: 'Assistentes (IA)', templates: 'Templates', chancela: 'Chancela' },
+    abas: { assistentes: 'Assistentes (IA)', templates: 'Templates', tarefas: 'Tarefas' },
     ajudaDasAbas: {
       assistentes: 'Os agentes revisores e o BENI, que trabalham sobre o documento aberto.',
       templates: 'Os modelos de documento publicados no workspace.',
-      chancela: 'Aplica a sua chancela ou a chancela única no documento e salva o PDF num item.',
+      tarefas: 'As tarefas do workspace.',
     },
+    tarefasFora: 'A aba Tarefas fica como é hoje. O conteúdo dela não faz parte deste protótipo.',
+    salvarNoItem: 'Salvar no item', salvarAjuda: 'Salva uma cópia do documento num item do workspace, em PDF ou DOCX, com ou sem chancela.', voltar: 'Voltar',
   },
   assistentes: {
     titulo: 'Conversa com IA', ajuda: 'Escolha um agente para conversar sobre o documento.',
@@ -55,8 +57,11 @@ const pt = {
     ],
   },
   chancela: {
-    titulo: 'Chancelar documento',
-    descricao: 'A chancela entra em todas as páginas de uma cópia em PDF, salva no item. O documento aberto não muda.',
+    titulo: 'Salvar no item',
+    descricao: 'Uma cópia do documento vai para um item do workspace. O documento aberto não muda.',
+    secaoArquivo: 'Arquivo',
+    aplicar: 'Aplicar chancela', aplicarAjuda: 'Insere a sua chancela ou a chancela única em todas as páginas do PDF.',
+    convertendo: 'Convertendo para PDF e salvando no item...',
     juridico: 'A chancela é uma imagem no PDF. Ela não substitui a assinatura eletrônica.',
     documento: 'Documento',
     paginas: (n: number) => n === 1 ? '1 página' : `${n} páginas`,
@@ -139,12 +144,14 @@ const en: Textos = {
   painel: {
     titulo: 'Enspace', maisOpcoes: 'More options', fechar: 'Close', trocarWorkspace: 'Change workspace',
     idioma: 'Panel language', menu: 'Menu',
-    abas: { assistentes: 'Assistants (AI)', templates: 'Templates', chancela: 'Seal' },
+    abas: { assistentes: 'Assistants (AI)', templates: 'Templates', tarefas: 'Tasks' },
     ajudaDasAbas: {
       assistentes: 'The reviewer agents and BENI, working on the open document.',
       templates: 'The document templates published in the workspace.',
-      chancela: 'Applies your seal or the single seal to the document and saves the PDF to an item.',
+      tarefas: 'The workspace tasks.',
     },
+    tarefasFora: 'The Tasks tab stays as it is today. Its content is not part of this prototype.',
+    salvarNoItem: 'Save to item', salvarAjuda: 'Saves a copy of the document to a workspace item, as PDF or DOCX, with or without a seal.', voltar: 'Back',
   },
   assistentes: {
     titulo: 'AI chat', ajuda: 'Choose an agent to talk about the document.',
@@ -164,8 +171,11 @@ const en: Textos = {
     ],
   },
   chancela: {
-    titulo: 'Seal the document',
-    descricao: 'The seal goes on every page of a PDF copy, saved to the item. The open document does not change.',
+    titulo: 'Save to item',
+    descricao: 'A copy of the document goes to a workspace item. The open document does not change.',
+    secaoArquivo: 'File',
+    aplicar: 'Apply seal', aplicarAjuda: 'Adds your seal or the single seal to every page of the PDF.',
+    convertendo: 'Converting to PDF and saving to the item...',
     juridico: 'The seal is an image on the PDF. It does not replace an electronic signature.',
     documento: 'Document',
     paginas: (n: number) => n === 1 ? '1 page' : `${n} pages`,
@@ -246,12 +256,14 @@ const es: Textos = {
   painel: {
     titulo: 'Enspace', maisOpcoes: 'Más opciones', fechar: 'Cerrar', trocarWorkspace: 'Cambiar de workspace',
     idioma: 'Idioma del panel', menu: 'Menú',
-    abas: { assistentes: 'Asistentes (IA)', templates: 'Plantillas', chancela: 'Sello' },
+    abas: { assistentes: 'Asistentes (IA)', templates: 'Plantillas', tarefas: 'Tareas' },
     ajudaDasAbas: {
       assistentes: 'Los agentes revisores y BENI, que trabajan sobre el documento abierto.',
       templates: 'Las plantillas de documento publicadas en el workspace.',
-      chancela: 'Aplica su sello o el sello único en el documento y guarda el PDF en un ítem.',
+      tarefas: 'Las tareas del workspace.',
     },
+    tarefasFora: 'La pestaña Tareas queda como es hoy. Su contenido no forma parte de este prototipo.',
+    salvarNoItem: 'Guardar en el ítem', salvarAjuda: 'Guarda una copia del documento en un ítem del workspace, en PDF o DOCX, con o sin sello.', voltar: 'Volver',
   },
   assistentes: {
     titulo: 'Conversación con IA', ajuda: 'Elija un agente para conversar sobre el documento.',
@@ -271,8 +283,11 @@ const es: Textos = {
     ],
   },
   chancela: {
-    titulo: 'Sellar el documento',
-    descricao: 'El sello entra en todas las páginas de una copia en PDF, guardada en el ítem. El documento abierto no cambia.',
+    titulo: 'Guardar en el ítem',
+    descricao: 'Una copia del documento va a un ítem del workspace. El documento abierto no cambia.',
+    secaoArquivo: 'Archivo',
+    aplicar: 'Aplicar sello', aplicarAjuda: 'Inserta su sello o el sello único en todas las páginas del PDF.',
+    convertendo: 'Convirtiendo a PDF y guardando en el ítem...',
     juridico: 'El sello es una imagen en el PDF. No reemplaza la firma electrónica.',
     documento: 'Documento',
     paginas: (n: number) => n === 1 ? '1 página' : `${n} páginas`,
