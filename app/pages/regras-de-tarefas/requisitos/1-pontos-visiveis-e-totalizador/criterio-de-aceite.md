@@ -1,0 +1,4 @@
+- O cartão da tarefa com pontos mostra o selo de pontos, e o painel e o modal "Nova tarefa" mostram e gravam o número, com a edição só para quem criou a tarefa ou administra o workspace.
+- O pé de cada coluna do quadro mostra a soma dos pontos, e as configurações do totalizador mudam o campo, a operação, as casas e o rótulo de cada coluna.
+- A tabela tem a coluna Pontos, e a "Nova Visualização" oferece Pontos nos campos da tabela e na ordenação do kanban.
+- Cada requisito Obrigatório das 3 tarefas está marcado.

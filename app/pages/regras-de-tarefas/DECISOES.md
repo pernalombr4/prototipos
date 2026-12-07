@@ -76,6 +76,24 @@ antigo.
   `unificado-05-janela-do-quadro.jpg`.
 - Console sem erro.
 
+### Requisitos do bloqueio por tarefas · 2026-12-07
+
+- **Pedido (literal):** "agora escreva os requisitos do epico de bloqueio de tarefas relacionadas a itens".
+- **Onde estão:** `requisitos/bloqueio-por-tarefas/`, em 2 épicos, pela regra do esforço (skill `requisitos`):
+  - `1-referencia-do-item-no-cartao/REQUISITOS.md`: com o que já existe. O quadro das Tarefas Rápidas já carrega o item
+    ligado de cada tarefa (`en-space@develop daefc10b5 src/components/entity/tasks/view/many/EntityTasksViewManyKanban.vue:164`);
+    falta mostrar a referência no cartão;
+  - `2-bloqueio-por-tarefas/`: as novidades, em 5 partes (as regras, a cobrança no servidor, a janela no quadro e na
+    tela do item, a mudança pendente e o nó Atualizar). A validação de hoje não consulta tarefa, e o plugin de tarefas
+    não guarda configuração (rodada 3 da Parte 2).
+- **Corte:** a parte 1 passa de 1,5 vez a mediana (22 linhas): fica inteira, porque a lista sem a regra não deixa criar
+  nada, e o QA só confere as 2 juntas.
+- **Conferência:** o `conferir_requisitos.py` só acusa "Rápida" (nome da Tarefa Rápida, lido como termo vago) e os
+  absolutos que são a regra ("Pendente nunca libera", "nenhuma Tarefa Rápida segura").
+- **Em aberto para a redatora:** exceção de papel (P901), regras sobrepostas (P902, RN912 em revisão), quem edita as
+  regras (P001), lote na API (P101), concluir tarefa de outra pessoa na janela (P201), onde a mudança pendente se
+  guarda (P301) e o padrão dos nós Atualizar já salvos (P401).
+
 ### Não deu
 
 - **Link antigo:** quem tem o link de `pontuacao-de-tarefas` ou de `tarefas-concluidas-por-opcao` cai no 404. Um card do
