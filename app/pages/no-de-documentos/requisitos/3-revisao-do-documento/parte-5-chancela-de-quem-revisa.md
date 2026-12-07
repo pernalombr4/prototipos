@@ -3,8 +3,6 @@
 **Objetivo:** com a chancela ligada no modo Manual, quem revisa aprova e o PDF sai com a chancela; quem não tem chancela
 cadastrada é avisado antes de aprovar.
 
-**Depende de:** 3. A tarefa de revisão; a seção Chancela do épico "Chancela no documento".
-
 **Onde vale:** seções Execução e Chancela do modal "Gerar documento", com o modo Manual; a seção "Ação" da tarefa; a
 execução do fluxo.
 
@@ -34,20 +32,20 @@ os botões "Revisora com chancela cadastrada" e "Revisor sem chancela cadastrada
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF886 | Com a chancela ligada, o aviso "Revise o documento" deve dizer "Confira o documento gerado. Ao concluir com Aprovado, a chancela entra no canto <canto> de todas as páginas e o fluxo segue pela saída Aprovado.". | Exemplo: "canto inferior direito". | Importante | Obrigatório |
-| RF887 | Abaixo do documento, a seção deve mostrar a chancela que entra e o canto: "A sua chancela entra no canto <canto>." na chancela do usuário, e "A chancela única entra no canto <canto>." na chancela única. | A linha mostra a imagem da chancela e o texto. | Importante | Obrigatório |
-| RF888 | No modal do Visualizar, cada página deve mostrar o lugar onde a chancela vai entrar, com "A chancela entra aqui". | O canto escolhido aparece marcado em cada página. | Desejável | Desejável |
+| RF886 | Com a chancela ligada, o aviso "Revise o documento" deve dizer "Confira o documento gerado. Ao concluir com Aprovado, a chancela entra <onde> e o fluxo segue pela saída Aprovado.", com <onde> "no canto <canto> de todas as páginas" ou "no canto <canto> da última página", conforme as páginas do nó. | Exemplo: "no canto inferior direito da última página". | Importante | Obrigatório |
+| RF887 | Abaixo do documento, a seção deve mostrar a chancela que entra e onde: "A sua chancela entra <onde>." na chancela do usuário, e "A chancela <nome> entra <onde>." na chancela do workspace e na chancela por variável. | A linha mostra a imagem da chancela e o texto. | Importante | Obrigatório |
+| RF888 | No modal do Visualizar, cada página que recebe a chancela deve mostrar o lugar onde a chancela vai entrar, com "A chancela entra aqui". | Exemplo: com "Somente a última página", só a última página do documento gerado mostra a marca. | Desejável | Desejável |
 | RF889 | Se quem revisa não tem chancela cadastrada e o nó usa a chancela do usuário, a seção deve mostrar o aviso "Você não tem chancela cadastrada." com "Peça a quem administra o workspace para cadastrar a sua chancela em Gestão de Membros. Até lá, a opção Aprovado fica desligada." e desligar a opção Aprovado (RN882). | Exemplo: Otávio Prado vê o aviso, e Aprovado não marca. | Essencial | Obrigatório |
 
 ## Na tarefa, ao concluir (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF890 | Quando quem revisa conclui com Aprovado, a execução deve converter o documento DOCX em PDF e aplicar a chancela no canto e no tamanho do nó, em cada página, antes de o fluxo seguir (RN881). | O arquivo que segue no fluxo tem a chancela em cada página. | Essencial | Obrigatório |
+| RF890 | Quando quem revisa conclui com Aprovado, a execução deve converter o documento DOCX em PDF e aplicar a chancela no canto, no tamanho e nas páginas do nó, antes de o fluxo seguir (RN881). | Exemplo: com "Somente a última página", o arquivo que segue no fluxo tem a chancela só na última página do documento gerado. | Essencial | Obrigatório |
 | RF891 | Enquanto a chancela é aplicada, o botão "Concluir tarefa" deve mostrar o carregamento e o texto "Convertendo para PDF e aplicando a chancela...". | O texto aparece até a conclusão. | Desejável | Desejável |
-| RF892 | Depois da aprovação com chancela, a seção deve mostrar "Chancelado em <data e hora> · <n> páginas" na linha do documento, "Chancela aplicada em todas as páginas." na linha da chancela e "Chancelado por <nome> em <data e hora>. O fluxo seguiu pela saída Aprovado." no aviso do resultado. | Exemplo: "Chancelado por Rafaela Montes em 03/12/2026, 14:32.". | Importante | Obrigatório |
+| RF892 | Depois da aprovação com chancela, a seção deve mostrar "Chancelado em <data e hora> · <n> páginas" na linha do documento, "Chancela aplicada em todas as páginas." ou "Chancela aplicada na última página." na linha da chancela e "Chancelado por <nome> em <data e hora>. O fluxo seguiu pela saída Aprovado." no aviso do resultado. | Exemplo: "Chancelado por Rafaela Montes em 03/12/2026, 14:32.". | Importante | Obrigatório |
 | RF893 | Depois da conclusão com Rejeitado, a seção não deve mostrar a linha da chancela (RN883). | A tarefa rejeitada mostra o documento, a decisão e o motivo, sem a chancela. | Importante | Obrigatório |
-| RF894 | Se a chancela não pode ser aplicada ao concluir com Aprovado, a tarefa deve mostrar o motivo e continuar aberta. | Exemplo: a imagem da chancela única foi apagada; a tarefa mostra o erro e não conclui. | Essencial | Obrigatório |
+| RF894 | Se a chancela não pode ser aplicada ao concluir com Aprovado, a tarefa deve mostrar o motivo e continuar aberta. | Exemplo: a chancela do workspace foi excluída do cadastro; a tarefa mostra o erro e não conclui. | Essencial | Obrigatório |
 
 ## Em aberto
 

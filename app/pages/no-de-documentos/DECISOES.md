@@ -535,7 +535,7 @@ escolha do modelo e da chancela por um critério genérico, nunca por "país" co
    - a chancela em uso não se exclui: a janela diz em quantos fluxos ela está.
 2. **O nó guarda a chancela pelo cadastro, e não pelo arquivo:** trocar a imagem no cadastro muda todos os fluxos.
    O Tipo de chancela passa a ter 4 opções:
-   - Chancela do cadastro: 1 chancela fixa;
+   - Chancela do workspace: 1 chancela do cadastro, fixa no nó;
    - Chancela por variável: o valor da variável é o nome de uma chancela do cadastro;
    - Chancela do usuário: a de quem conclui a tarefa (como era);
    - Escolhida por quem revisa: só no modo Manual, entre as chancelas que a configuração libera.

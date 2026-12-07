@@ -5,16 +5,18 @@
 **Proposta:** o nó "Gerar documento" ganha o Modo de execução Manual: o nó gera o documento e cria uma tarefa para uma
 pessoa revisar. A pessoa abre a tarefa na gaveta de tarefas que o produto já tem, confere o documento, escolhe Aprovado
 ou Rejeitado e conclui; o fluxo segue pela saída da decisão. Com a chancela ligada, aprovar aplica a chancela de quem
-revisa, como na tarefa de chancela do fluxo antigo.
+revisa, como na tarefa de chancela do fluxo antigo, ou a chancela do cadastro. Quem monta o fluxo pode liberar alguns
+modelos e algumas chancelas, e quem revisa escolhe na tarefa o modelo do documento e a chancela que entra ao aprovar.
 
 **Onde vale:** seção Execução do modal "Gerar documento" (Configurações › Estrutura › Spaceflow › um fluxo); a tarefa
 de revisão, aberta em Tarefas › Rápidas e em cada lugar que abre a gaveta de tarefa; a execução do fluxo.
 
-**Depende de:** o épico "Gerar documento no Spaceflow": o nó, o formulário e o arquivo gerado. A parte 5 depende
-também do épico "Chancela no documento".
+**Depende de:** o épico "Gerar documento no Spaceflow": o nó, o formulário e o arquivo gerado. As partes 5 e 6
+dependem também do épico "Chancela no documento".
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026: o nó nos cenários
-"Manual, com chancela" e "Manual, sem chancela", e a tarefa no botão "Tarefa de quem revisa" da barra inferior. Os
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com a escolha de
+modelo e chancela por quem revisa, em 07/12/2026: o nó nos cenários "Manual, com chancela", "Manual, sem chancela" e
+"Manual, quem revisa escolhe modelo e chancela", e a tarefa no botão "Tarefa de quem revisa" da barra inferior. Os
 textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é
 ferramenta de revisão e não entra no produto.
 
@@ -36,6 +38,7 @@ para o ganho.
 | [3. A tarefa de revisão](parte-3-a-tarefa-de-revisao.md) | A seção Ação da tarefa: o documento, a decisão, o motivo e o resultado | 1 | É onde a pessoa decide |
 | [4. Editar antes de aprovar](parte-4-editar-antes-de-aprovar.md) | A opção do nó e o botão da tarefa que abrem o documento no editor | 3 | A decisão já funciona sem a edição |
 | [5. Chancela de quem revisa](parte-5-chancela-de-quem-revisa.md) | A chancela aplicada ao aprovar, e o aviso de quem não tem chancela | 3 e o épico "Chancela no documento" | Depende da seção Chancela do outro épico |
+| [6. Quem revisa escolhe o modelo e a chancela](parte-6-quem-revisa-escolhe.md) | Os modelos e as chancelas liberados no nó, e a escolha deles na tarefa | 3, 5 e o épico "Chancela no documento" | Usa a tarefa, a chancela na aprovação e o cadastro de chancelas |
 
 ## Regras de negócio comuns (RN)
 

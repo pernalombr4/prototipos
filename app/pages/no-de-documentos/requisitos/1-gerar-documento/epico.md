@@ -5,17 +5,19 @@
 **Proposta:** o nó do grupo Documentação deixa de ser "Em Breve", passa a se chamar "Gerar documento" e gera um arquivo
 PDF, DOCX ou XLSX durante a execução do fluxo, sem intervenção de ninguém. O arquivo sai de um modelo de documento da
 categoria, de uma tabela de itens ou de um arquivo que já existe, pode ser salvo num campo de anexos do item e segue como
-variável para os próximos nós.
+variável para os próximos nós. O modelo é fixo no nó ou vem do valor de um campo do item, para 1 modelo por idioma,
+filial ou produto no mesmo fluxo.
 
 **Onde vale:** Configurações › Estrutura › Spaceflow › um fluxo › Adicionar Nó › grupo Documentação; o modal de
 configuração do nó; a execução do fluxo.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026. Os textos em
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 04/12/2026 e, com o modelo por variável, em
+07/12/2026. Na barra inferior, o cenário "Automático, modelo e chancela por variável" mostra o modelo por variável. Os textos em
 português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de
 revisão e não entra no produto.
 
 **Fora do escopo:** a chancela, que é do épico "Chancela no documento"; o modo de execução Manual e a tarefa de revisão,
-que são do épico "Revisão do documento"; o modelo de planilha (XLSX a partir de um modelo); a prévia ou o teste do
+que são do épico "Revisão do documento", com a escolha do modelo por quem revisa; o modelo de planilha (XLSX a partir de um modelo); a prévia ou o teste do
 documento dentro do formulário do nó.
 
 **Prioridade e relevância** (nas tarefas, entre parênteses no fim de cada requisito): a prioridade é Essencial,
@@ -34,6 +36,7 @@ para o ganho.
 | [5. Alguns itens: os filtros](parte-5-alguns-itens.md) | Os filtros da tela de itens para a tabela levar só os itens que atendem a eles | 4 | "Todos os itens" já serve sem os filtros |
 | [6. Arquivo que já existe](parte-6-arquivo-que-ja-existe.md) | Um arquivo de um campo ou variável, convertido em PDF | 1 e 2 | Prepara o arquivo de fora para a chancela do outro épico |
 | [7. Unir documentos](parte-7-unir-documentos.md) | Os PDFs de um campo de anexos juntados depois do documento | 1 e 2 | Vale para as 3 origens em PDF |
+| [8. Modelo por variável](parte-8-modelo-por-variavel.md) | O campo "Como escolher o modelo", com o modelo cujo nome vem de uma variável do item | 3 | Completa o modelo da categoria |
 
 ## Regras de negócio comuns (RN)
 
@@ -59,5 +62,5 @@ para o ganho.
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P901 | Se a geração do arquivo falha (modelo apagado, conversão com erro, campo sem arquivo), a execução do nó para com erro e mostra o motivo na aba Execuções do fluxo, ou segue sem arquivo? | produto | O tratamento de erro das partes 3 a 7. |
+| P901 | Se a geração do arquivo falha (modelo apagado, conversão com erro, campo sem arquivo), a execução do nó para com erro e mostra o motivo na aba Execuções do fluxo, ou segue sem arquivo? | produto | O tratamento de erro das partes 3 a 8. |
 | S901 | Suposição: a geração usa o que o produto já tem: o preenchimento dos Templates de Documentos, a conversão para PDF do servidor de documentos, o gerador de arquivos do agente de IA e a união de PDFs da tarefa antiga. | time técnico | O esforço das partes 3 a 7. |

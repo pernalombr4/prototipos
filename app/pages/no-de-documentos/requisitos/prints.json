@@ -475,6 +475,172 @@
       {
         "esperar": 1500
       }
+    ],
+    "cadastro": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cadastro de chancelas"
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "variavel": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, modelo e chancela por variável$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "canvasVariavel": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Automático, modelo e chancela por variável$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "escolha": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Manual, quem revisa escolhe modelo e chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      }
+    ],
+    "canvasEscolha": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Manual, quem revisa escolhe modelo e chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      }
+    ],
+    "tarefaEscolha": [
+      {
+        "esperar": 900
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "estado": "Cenário"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": {
+          "regex": "^Manual, quem revisa escolhe modelo e chancela$"
+        }
+      },
+      {
+        "esperar": 1400
+      },
+      {
+        "tecla": "Escape"
+      },
+      {
+        "esperar": 700
+      },
+      {
+        "estado": "Tarefa de quem revisa"
+      },
+      {
+        "esperar": 1500
+      }
     ]
   },
   "requisitos": {
@@ -1184,8 +1350,21 @@
       "cena": "auto",
       "destacar": [
         "Tipo de chancela",
+        {
+          "regex": "^Páginas$"
+        },
         "Posição da chancela",
         "Tamanho da chancela"
+      ],
+      "passos": [
+        {
+          "rolar": {
+            "regex": "^Páginas$"
+          }
+        },
+        {
+          "esperar": 500
+        }
       ]
     },
     "RF604": {
@@ -1265,46 +1444,6 @@
         }
       ]
     },
-    "RF608": {
-      "cena": "auto",
-      "passos": [
-        {
-          "clicar": {
-            "css": "[role=dialog] button[aria-label=\"Imagem da chancela\"]"
-          }
-        },
-        {
-          "esperar": 600
-        }
-      ],
-      "destacar": [
-        "Clique ou arraste a imagem da chancela",
-        "Imagem PNG ou JPEG, até 5 MB"
-      ]
-    },
-    "RF609": {
-      "sem": "o protótipo não simula o arquivo recusado"
-    },
-    "RF610": {
-      "cena": "auto",
-      "passos": [
-        {
-          "clicar": {
-            "css": "[role=dialog] button[aria-label=\"Imagem da chancela\"]"
-          }
-        },
-        {
-          "esperar": 600
-        },
-        {
-          "clicar": "Salvar e fechar"
-        },
-        {
-          "esperar": 800
-        }
-      ],
-      "destacar": "Envie a imagem da chancela."
-    },
     "RF611": {
       "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
     },
@@ -1334,7 +1473,7 @@
         {
           "pairar": {
             "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
-            "n": 1
+            "n": 2
           }
         },
         {
@@ -2107,6 +2246,1002 @@
     },
     "RF894": {
       "sem": "o protótipo não simula a falha da chancela"
+    },
+    "RF621": {
+      "cena": "cadastro",
+      "destacar": {
+        "regex": "^Chancelas$"
+      }
+    },
+    "RF622": {
+      "cena": "cadastro",
+      "destacar": [
+        {
+          "regex": "^As imagens que os fluxos aplicam"
+        },
+        "Nova chancela"
+      ]
+    },
+    "RF623": {
+      "cena": "cadastro",
+      "destacar": {
+        "css": "table"
+      }
+    },
+    "RF624": {
+      "cena": "cadastro",
+      "destacar": {
+        "regex": "^Nenhum fluxo$"
+      }
+    },
+    "RF625": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "focar": "Pesquisar chancelas..."
+        },
+        {
+          "digitar": "bogo"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Pesquisar chancelas...",
+        {
+          "regex": "^Filial Bogotá$"
+        }
+      ]
+    },
+    "RF638": {
+      "cena": "cadastro",
+      "destacar": {
+        "regex": "^Mostrando 1 a"
+      }
+    },
+    "RF626": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Jurídico Aurora"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF627": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF628": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Informe o nome.",
+        "Envie a imagem da chancela."
+      ]
+    },
+    "RF629": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Nova chancela"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "focar": "Ex.: Filial Buenos Aires"
+        },
+        {
+          "digitar": "filial bogotá"
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar$"
+          }
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Já existe uma chancela com esse nome."
+    },
+    "RF630": {
+      "sem": "o protótipo não simula o arquivo recusado"
+    },
+    "RF631": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Filial Bogotá"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog]"
+        }
+      ]
+    },
+    "RF632": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Jurídico Aurora"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": "Trocar a imagem"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "^A imagem nova vale para"
+      }
+    },
+    "RF633": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Filial Bogotá"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] input",
+            "n": 0
+          }
+        },
+        {
+          "digitar": " Sul"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "^A chancela por variável procura pelo nome"
+      }
+    },
+    "RF634": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Diretoria financeira"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Editar$"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] input",
+            "n": 1
+          }
+        },
+        {
+          "digitar": " Revisada em dezembro."
+        },
+        {
+          "clicar": {
+            "regex": "^Salvar$"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        "Chancela salva.",
+        {
+          "regex": "Revisada em dezembro\\.$"
+        }
+      ]
+    },
+    "RF637": {
+      "junto": "RF634"
+    },
+    "RF635": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Diretoria financeira"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Excluir$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF636": {
+      "cena": "cadastro",
+      "passos": [
+        {
+          "clicar": "Ações da chancela Jurídico Aurora"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Excluir$"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Usada em 3 fluxos"
+        },
+        {
+          "regex": "^Excluir$"
+        }
+      ]
+    },
+    "RF614": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim() === \"Chancela\"); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"chancela\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancela\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF615": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim() === \"Chancela\"); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"chancela\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancela\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF616": {
+      "cena": "auto",
+      "destacar": "Gerenciar chancelas"
+    },
+    "RF619": {
+      "cena": "auto",
+      "destacar": {
+        "css": "[role=dialog] svg[aria-label=\"Jurídico Aurora\"]"
+      }
+    },
+    "RF617": {
+      "cena": "semChancela",
+      "passos": [
+        {
+          "clicar": "Inserir chancela"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Selecione uma chancela."
+    },
+    "RF618": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"P\\u00e1ginas\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"paginas\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"paginas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF671": {
+      "cena": "variavel",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF672": {
+      "cena": "variavel",
+      "destacar": [
+        {
+          "regex": "^Variável com o nome da chancela"
+        },
+        {
+          "regex": "^O valor precisa ser o nome de uma chancela"
+        }
+      ]
+    },
+    "RF673": {
+      "cena": "variavel",
+      "destacar": {
+        "regex": "^Se o valor não for o nome de uma chancela"
+      }
+    },
+    "RF674": {
+      "cena": "variavel",
+      "destacar": {
+        "texto": "Exemplo com os itens da categoria",
+        "n": 1
+      }
+    },
+    "RF675": {
+      "cena": "variavel",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Vari\\u00e1vel com o nome da chancela\")); let el = l; while (el && !el.querySelector('input')) el = el.parentElement; const i = el.querySelector('input'); i.value = \"{{nodes.trig.cliente}}\"; i.dispatchEvent(new Event('input', { bubbles: true })) })()"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "regex": "Nenhuma chancela com esse nome"
+      }
+    },
+    "RF676": {
+      "cena": "variavel",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Vari\\u00e1vel com o nome da chancela\")); let el = l; while (el && !el.querySelector('input')) el = el.parentElement; const i = el.querySelector('input'); i.value = \"\"; i.dispatchEvent(new Event('input', { bubbles: true })) })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Arraste a variável com o nome da chancela."
+    },
+    "RF677": {
+      "cena": "canvasVariavel",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF678": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF679": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF240": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF241": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF974": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
+    "RF231": {
+      "cena": "auto",
+      "destacar": {
+        "regex": "^Como escolher o modelo"
+      }
+    },
+    "RF232": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Como escolher o modelo\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"escolha\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"escolha\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF233": {
+      "cena": "auto",
+      "destacar": [
+        {
+          "regex": "^Modelo$"
+        },
+        {
+          "css": "[role=dialog] button[aria-label=\"Abrir o modelo\"]"
+        }
+      ]
+    },
+    "RF234": {
+      "cena": "variavel",
+      "destacar": [
+        {
+          "regex": "^Variável com o nome do modelo"
+        },
+        {
+          "regex": "^O valor precisa ser o nome de um modelo"
+        }
+      ]
+    },
+    "RF235": {
+      "cena": "variavel",
+      "destacar": {
+        "regex": "^Se o valor não for o nome de um modelo"
+      }
+    },
+    "RF236": {
+      "cena": "variavel",
+      "destacar": {
+        "texto": "Exemplo com os itens da categoria",
+        "n": 0
+      }
+    },
+    "RF237": {
+      "cena": "variavel",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Vari\\u00e1vel com o nome do modelo\")); let el = l; while (el && !el.querySelector('input')) el = el.parentElement; const i = el.querySelector('input'); i.value = \"{{nodes.trig.cliente}}\"; i.dispatchEvent(new Event('input', { bubbles: true })) })()"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "rolar": {
+            "texto": "Exemplo com os itens da categoria",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "Nenhum modelo com esse nome"
+      }
+    },
+    "RF238": {
+      "cena": "variavel",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Vari\\u00e1vel com o nome do modelo\")); let el = l; while (el && !el.querySelector('input')) el = el.parentElement; const i = el.querySelector('input'); i.value = \"\"; i.dispatchEvent(new Event('input', { bubbles: true })) })()"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Arraste a variável com o nome do modelo."
+    },
+    "RF239": {
+      "cena": "canvasVariavel",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF961": {
+      "cena": "escolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Como escolher o modelo\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"escolha\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"escolha\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF962": {
+      "cena": "auto",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Como escolher o modelo\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"escolha\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"escolha\"]"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "Disponível no modo Manual\\.\\)$"
+      }
+    },
+    "RF963": {
+      "cena": "escolha",
+      "destacar": [
+        {
+          "regex": "^Modelos que quem revisa pode escolher"
+        },
+        {
+          "regex": "^A tarefa abre com o 1º modelo"
+        }
+      ]
+    },
+    "RF964": {
+      "cena": "escolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Modelos que quem revisa pode escolher\")); const b = [...document.querySelectorAll('[role=dialog] button, [role=dialog] [role=combobox]')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modelos\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modelos\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=listbox] [role=option][aria-selected=true]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] h2"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modelos\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=listbox] [role=option][aria-selected=true]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] h2"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Selecione ao menos 1 modelo."
+    },
+    "RF965": {
+      "cena": "canvasEscolha",
+      "destacar": {
+        "css": "span.line-clamp-3"
+      }
+    },
+    "RF966": {
+      "cena": "escolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Tipo de chancela\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"tipo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"tipo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=\"O que esta opção faz\"]",
+            "n": 3
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF967": {
+      "cena": "escolha",
+      "destacar": [
+        {
+          "regex": "^Chancelas que quem revisa pode escolher"
+        },
+        {
+          "regex": "^A tarefa pede a escolha da chancela"
+        }
+      ]
+    },
+    "RF968": {
+      "cena": "escolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Chancelas que quem revisa pode escolher\")); const b = [...document.querySelectorAll('[role=dialog] button, [role=dialog] [role=combobox]')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"chancelas\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancelas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=listbox] [role=option][aria-selected=true]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] h2"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancelas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=listbox] [role=option][aria-selected=true]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] h2"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancelas\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=listbox] [role=option][aria-selected=true]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] h2"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar e fechar"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Selecione ao menos 1 chancela."
+    },
+    "RF969": {
+      "cena": "tarefaEscolha",
+      "destacar": [
+        {
+          "regex": "^Modelo$"
+        },
+        "Ao trocar o modelo, o documento é gerado de novo."
+      ]
+    },
+    "RF970": {
+      "cena": "tarefaEscolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('label')].find(x => x.textContent.trim() === \"Modelo\"); const b = [...document.querySelectorAll('button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"modelo\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"modelo\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "em espanhol$"
+          }
+        },
+        {
+          "esperar": 1400
+        }
+      ],
+      "destacar": {
+        "regex": "^Documento gerado com o modelo"
+      }
+    },
+    "RF971": {
+      "cena": "tarefaEscolha",
+      "destacar": [
+        {
+          "regex": "^Chancela$"
+        },
+        "Selecione a chancela"
+      ]
+    },
+    "RF972": {
+      "cena": "tarefaEscolha",
+      "passos": [
+        {
+          "js": "(() => { const l = [...document.querySelectorAll('label')].find(x => x.textContent.trim() === \"Chancela\"); const b = [...document.querySelectorAll('button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"chancela\") })()"
+        },
+        {
+          "clicar": {
+            "css": "[data-print=\"chancela\"]"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^Filial Bogotá$"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^A chancela Filial Bogotá entra"
+      }
+    },
+    "RF973": {
+      "cena": "tarefaEscolha",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Aprovado$"
+          }
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Concluir tarefa"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Selecione a chancela para aprovar."
     }
   }
 }
