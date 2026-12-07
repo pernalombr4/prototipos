@@ -175,6 +175,7 @@
     "RF704": { "cena": "central", "passos": [{ "focar": { "css": "input[placeholder='Buscar casos de uso']" } }, { "digitar": "contratos" }], "destacar": [{ "css": "input[placeholder='Buscar casos de uso']" }, { "texto": "Gestão de contratos", "n": 0 }] },
     "RF716": { "cena": "central", "passos": [{ "clicar": "Áreas" }, { "esperar": 600 }], "destacar": { "css": "[role=listbox]" } },
     "RF705": { "cena": "central", "destacar": "Começar do zero" },
+    "RF720": { "cena": "central", "passos": [{ "js": "document.querySelector('[data-print=zero]').parentElement.nextElementSibling.scrollTop = 600" }, { "esperar": 400 }], "destacar": { "css": "[data-print=zero]" } },
     "RF717": { "cena": "central", "destacar": "Cancelar" },
     "RF706": { "cena": "central", "destacar": { "texto": "Central de chamados", "n": 0 } },
     "RF707": { "cena": "central", "passos": [{ "clicar": "Brasil" }, { "rolar": { "css": "[role=dialog] section.mb-8 h3", "n": 0 } }], "destacar": [{ "css": "[role=dialog] section.mb-8", "n": 0 }] },
