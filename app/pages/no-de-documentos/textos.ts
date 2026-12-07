@@ -11,6 +11,7 @@
  */
 import type { Idioma } from '~/composables/useIdioma'
 import type { Operador } from './mocks'
+import { textosDaRodada9 } from './textos-r9'
 
 const pt = {
   locale: 'pt-BR',
@@ -25,10 +26,10 @@ const pt = {
       knowledge: 'Knowledge', assinaturas: 'Assinaturas', visaoGeral: 'Visão Geral', sistema: 'Sistema',
       estrutura: 'Estrutura', listas: 'Listas', spaceflow: 'Spaceflow', gestaoDeMembros: 'Gestão de Membros',
       interface: 'Interface', emails: 'E-mails', integracoes: 'Integrações', agentesDeIa: 'Agentes de IA',
-      logs: 'Logs', releases: 'Releases', documentacao: 'Documentação',
+      logs: 'Logs', releases: 'Releases', documentacao: 'Documentação', chancelas: 'Chancelas',
     } as Record<string, string>,
   },
-  trilha: { configuracoes: 'Configurações', dados: 'Dados', spaceflows: 'Spaceflows', tarefas: 'Tarefas', rapidas: 'Rápidas' },
+  trilha: { chancelas: 'Chancelas', configuracoes: 'Configurações', dados: 'Dados', spaceflows: 'Spaceflows', tarefas: 'Tarefas', rapidas: 'Rápidas' },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Execuções', versoes: 'Versões', comentarios: 'Comentários', logs: 'Logs' },
     adicionarNo: 'Adicionar Nó', salvar: 'Salvar', detalhes: 'Detalhes do fluxo',
@@ -390,6 +391,7 @@ const pt = {
     fechar: 'Fechar',
     cantos: { bottom_left: 'inferior esquerdo', bottom_right: 'inferior direito', top_left: 'superior esquerdo', top_right: 'superior direito' },
   },
+  r9: textosDaRodada9.pt,
 }
 
 export type Textos = typeof pt
@@ -407,10 +409,10 @@ const en: Textos = {
       knowledge: 'Knowledge', assinaturas: 'Signatures', visaoGeral: 'Overview', sistema: 'System',
       estrutura: 'Structure', listas: 'Lists', spaceflow: 'Spaceflow', gestaoDeMembros: 'Member management',
       interface: 'Interface', emails: 'Emails', integracoes: 'Integrations', agentesDeIa: 'AI agents',
-      logs: 'Logs', releases: 'Releases', documentacao: 'Documentation',
+      logs: 'Logs', releases: 'Releases', documentacao: 'Documentation', chancelas: 'Seals',
     },
   },
-  trilha: { configuracoes: 'Settings', dados: 'Data', spaceflows: 'Spaceflows', tarefas: 'Tasks', rapidas: 'Quick' },
+  trilha: { chancelas: 'Seals', configuracoes: 'Settings', dados: 'Data', spaceflows: 'Spaceflows', tarefas: 'Tasks', rapidas: 'Quick' },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Executions', versoes: 'Versions', comentarios: 'Comments', logs: 'Logs' },
     adicionarNo: 'Add Node', salvar: 'Save', detalhes: 'Flow details',
@@ -772,6 +774,7 @@ const en: Textos = {
     fechar: 'Close',
     cantos: { bottom_left: 'bottom left', bottom_right: 'bottom right', top_left: 'top left', top_right: 'top right' },
   },
+  r9: textosDaRodada9.en,
 }
 
 const es: Textos = {
@@ -787,10 +790,10 @@ const es: Textos = {
       knowledge: 'Knowledge', assinaturas: 'Firmas', visaoGeral: 'Visión General', sistema: 'Sistema',
       estrutura: 'Estructura', listas: 'Listas', spaceflow: 'Spaceflow', gestaoDeMembros: 'Gestión de Miembros',
       interface: 'Interfaz', emails: 'Correos', integracoes: 'Integraciones', agentesDeIa: 'Agentes de IA',
-      logs: 'Registros', releases: 'Releases', documentacao: 'Documentación',
+      logs: 'Registros', releases: 'Releases', documentacao: 'Documentación', chancelas: 'Sellos',
     },
   },
-  trilha: { configuracoes: 'Configuraciones', dados: 'Datos', spaceflows: 'Spaceflows', tarefas: 'Tareas', rapidas: 'Rápidas' },
+  trilha: { chancelas: 'Sellos', configuracoes: 'Configuraciones', dados: 'Datos', spaceflows: 'Spaceflows', tarefas: 'Tareas', rapidas: 'Rápidas' },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Ejecuciones', versoes: 'Versiones', comentarios: 'Comentarios', logs: 'Registros' },
     adicionarNo: 'Agregar Nodo', salvar: 'Guardar', detalhes: 'Detalles del flujo',
@@ -1152,6 +1155,7 @@ const es: Textos = {
     fechar: 'Cerrar',
     cantos: { bottom_left: 'inferior izquierda', bottom_right: 'inferior derecha', top_left: 'superior izquierda', top_right: 'superior derecha' },
   },
+  r9: textosDaRodada9.es,
 }
 
 export const textos: Record<Idioma, Textos> = { 'pt-BR': pt, 'en': en, 'es': es }

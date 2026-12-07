@@ -18,11 +18,14 @@ const props = defineProps<{
   t: Textos
   workspace: string
   slug: string
-  /** Entrada acesa: Spaceflow (Configurações › Estrutura) ou Rápidas (Membro › Tarefas). */
-  ativo: 'spaceflow' | 'rapidas'
+  /** Entrada acesa: Spaceflow (Configurações › Estrutura), Rápidas (Membro › Tarefas) ou Chancelas (rodada 9). */
+  ativo: 'spaceflow' | 'rapidas' | 'chancelas'
   /** A trilha depois do nome do workspace; o último é a página aberta. */
   trilha: (string | number)[]
 }>()
+
+/** O protótipo navega pelo menu entre as 3 telas da jornada; as outras entradas não fazem nada. */
+const emit = defineEmits<{ ir: [chave: string] }>()
 
 interface ItemDeMenu {
   chave: string
@@ -59,6 +62,8 @@ const configuracoes: ItemDeMenu[] = [
     ],
   },
   { chave: 'gestaoDeMembros', icone: 'i-lucide-contact' },
+  // PROPOSTA (rodada 9): o cadastro de chancelas do workspace. Hoje o item não existe.
+  { chave: 'chancelas', icone: 'i-lucide-stamp' },
   { chave: 'interface', icone: 'i-lucide-panels-top-left', expansivel: true },
   { chave: 'emails', icone: 'i-lucide-mail', expansivel: true },
   { chave: 'integracoes', icone: 'i-lucide-plug', expansivel: true },
@@ -79,8 +84,9 @@ const grupos = computed(() => [
 ])
 
 /** O produto abre a seção da tela que está aberta. */
-const abertos = ref<string[]>([props.ativo === 'spaceflow' ? 'estrutura' : 'tarefas'])
-watch(() => props.ativo, a => { abertos.value = [a === 'spaceflow' ? 'estrutura' : 'tarefas'] })
+const abertoDe = (a: string) => a === 'spaceflow' ? ['estrutura'] : a === 'rapidas' ? ['tarefas'] : []
+const abertos = ref<string[]>(abertoDe(props.ativo))
+watch(() => props.ativo, a => { abertos.value = abertoDe(a) })
 
 function alternar(chave: string) {
   abertos.value = abertos.value.includes(chave) ? abertos.value.filter(x => x !== chave) : [...abertos.value, chave]
@@ -125,13 +131,15 @@ const menuRecolhido = ref(false)
           <template v-for="item in grupo.itens" :key="item.chave">
             <button
               type="button"
-              class="flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors hover:bg-elevated"
+              class="flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors"
+              :class="item.chave === ativo ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-elevated'"
+              :aria-current="item.chave === ativo ? 'page' : undefined"
               :aria-expanded="item.expansivel ? abertos.includes(item.chave) : undefined"
-              @click="item.expansivel && alternar(item.chave)"
+              @click="item.expansivel ? alternar(item.chave) : emit('ir', item.chave)"
             >
-              <UIcon :name="item.icone" class="size-4 shrink-0 text-toned" />
+              <UIcon :name="item.icone" class="size-4 shrink-0" :class="item.chave === ativo ? 'text-primary' : 'text-toned'" />
               <template v-if="!menuRecolhido">
-                <span class="flex-1 truncate text-sm text-toned">{{ t.casca.itens[item.chave] }}</span>
+                <span class="flex-1 truncate text-sm" :class="item.chave === ativo ? 'text-primary' : 'text-toned'">{{ t.casca.itens[item.chave] }}</span>
                 <UIcon v-if="item.externo" name="i-lucide-arrow-up-right" class="size-3 shrink-0 text-dimmed" />
                 <UIcon
                   v-else-if="item.expansivel"
@@ -149,6 +157,7 @@ const menuRecolhido = ref(false)
                 class="flex w-full items-center gap-2.5 py-1.5 pl-10 pr-4 text-left transition-colors"
                 :class="filho.chave === ativo ? 'bg-primary/10 font-medium text-primary' : 'text-toned hover:bg-elevated'"
                 :aria-current="filho.chave === ativo ? 'page' : undefined"
+                @click="emit('ir', filho.chave)"
               >
                 <UIcon :name="filho.icone" class="size-4 shrink-0" />
                 <span class="truncate text-sm">{{ t.casca.itens[filho.chave] }}</span>

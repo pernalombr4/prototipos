@@ -501,3 +501,100 @@ Muda: o rótulo Rejeitado e a linha da chancela depois da rejeição. Não muda:
   - responsável, tipo, prioridade, status e branch ficaram em branco, como a redatora pediu.
 - **Conferido na tela** em 2026-12-04: a aba Tarefas mostra 7, 2 e 5 tarefas; a tarefa "5. Chancela de quem revisa"
   mostra as 15 caixas e os 12 prints carregados.
+
+## Rodada 9 · 2026-12-07 · cadastro de chancelas, chancela na última página e escolha por variável
+
+> "aplique primeiro no prototipo e se eu validar voce altera os cards e requisitos"
+
+Origem: a demanda de um cliente com operação em 4 países (um modelo de contrato e uma chancela por filial) e os 3
+pontos da redatora: várias chancelas do workspace num cadastro, a chancela como assinatura só na última página, e a
+escolha do modelo e da chancela por um critério genérico, nunca por "país" como funcionalidade.
+
+### O que o código do develop diz hoje (lido em 2026-12-07)
+
+- **Chancela do workspace:** existe só 1, a Chancela única, enviada como arquivo dentro de cada nó ou tarefa. Não há
+  cadastro: trocar a imagem pede editar cada fluxo.
+- **Chancela do membro:** 1 por membro, na Gestão de Membros. O back tem um espaço para configuração da chancela do
+  membro marcado como pendente.
+- **Páginas:** a chancela entra em todas as páginas do PDF, sempre. A posição aceita só os 4 cantos.
+- **Assinatura interna:** não existe. Os assinadores são provedores externos ligados por integração.
+- **Modelo de documento:** não tem versão nem variante. A tarefa antiga Gerar Arquivo já deixa quem conclui escolher
+  entre os modelos que a configuração liberou; o nó novo não tinha escolha.
+- **Variável escolhendo o recurso:** o nó Assinatura já resolve o documento por variável. Nenhum nó resolve o modelo
+  ou a chancela por variável.
+
+### O que mudou
+
+1. **Cadastro de chancelas do workspace** (Configurações › Chancelas, item novo no menu, abaixo de Gestão de
+   Membros):
+   - tabela com Ações (⋮ Editar, Excluir), Chancela (miniatura e arquivo), Descrição, Usada em (quantos fluxos) e
+     Atualizada em;
+   - Nova chancela e Editar: nome (obrigatório e único, sem diferenciar maiúscula), descrição opcional e imagem PNG ou
+     JPEG até 5 MB;
+   - trocar a imagem ou o nome de uma chancela em uso avisa quantos fluxos passam a usar a mudança;
+   - a chancela em uso não se exclui: a janela diz em quantos fluxos ela está.
+2. **O nó guarda a chancela pelo cadastro, e não pelo arquivo:** trocar a imagem no cadastro muda todos os fluxos.
+   O Tipo de chancela passa a ter 4 opções:
+   - Chancela do cadastro: 1 chancela fixa;
+   - Chancela por variável: o valor da variável é o nome de uma chancela do cadastro;
+   - Chancela do usuário: a de quem conclui a tarefa (como era);
+   - Escolhida por quem revisa: só no modo Manual, entre as chancelas que a configuração libera.
+   O botão "Gerenciar chancelas" leva ao cadastro.
+3. **Páginas: Todas as páginas ou Somente a última página.** Somente a última é a chancela como assinatura: entra na
+   última página do documento gerado. A prévia do nó mostra a página do meio sem chancela e a última com ela.
+4. **Como escolher o modelo: Modelo fixo, Modelo por variável ou Escolhido por quem revisa.**
+   - Por variável: o valor é o nome de um modelo da categoria. É o mesmo mecanismo da chancela por variável.
+   - Escolhido por quem revisa: só no Manual. A tarefa abre com o 1º modelo da lista; trocar gera o documento de novo.
+5. **Exemplo com os itens da categoria:** ao arrastar a variável, o nó mostra o que ela resolve nos 3 primeiros itens,
+   com aviso quando o valor não é o nome de um modelo ou de uma chancela. Na execução, valor sem correspondência para
+   o fluxo e diz o motivo.
+6. **Tarefa de revisão:** com "Escolhido por quem revisa", a tarefa ganha o seletor de Modelo antes do documento e o
+   de Chancela antes da aprovação. Aprovar sem chancela mostra "Selecione a chancela para aprovar". Com "Somente a
+   última página", o lugar da chancela e a chancela aplicada aparecem só na última página.
+7. **Dados de exemplo:** a categoria Contratos ganhou os campos de lista Modelo do contrato e Chancela do contrato, o
+   modelo "Contrato de prestação de serviços em espanhol" (o documento sai em espanhol) e 4 chancelas no cadastro
+   (Jurídico Aurora, Filial Buenos Aires, Filial Bogotá, Diretoria financeira).
+8. **2 cenários novos no andaime:** "Automático, modelo e chancela por variável" e "Manual, quem revisa escolhe
+   modelo e chancela", e o botão "Cadastro de chancelas".
+
+### Por que assim
+
+- **Nenhum "país" no produto:** o critério é qualquer campo do item. O cliente de 4 países cria o campo Filial; outro
+  cria Idioma, Produto ou Tipo de resposta. O nó não sabe o que o campo significa: ele só lê o nome.
+- **Variável no lugar de ramo:** sem ela, 4 filiais pedem 4 ramos do nó Rota com 4 nós Gerar documento. Com ela, 1 nó
+  serve todas, e filial nova é só uma opção na lista e uma chancela no cadastro.
+- **Cadastro em vez de upload no nó:** a imagem muda num lugar só, e o nó por variável tem onde procurar o nome.
+- **Somente a última página em vez de uma assinatura interna:** o código não tem assinatura interna, e criar uma é
+  funcionalidade nova (fluxo de assinantes, prova de autoria, trilha). Chancela na última página resolve o caso do
+  cliente com o que a chancela já faz.
+
+![O cadastro de chancelas do workspace](evidencias/proposta-45-cadastro-de-chancelas.jpg)
+
+![O modelo por variável, com o exemplo dos itens](evidencias/proposta-46-modelo-por-variavel.jpg)
+
+![A chancela por variável, só na última página](evidencias/proposta-47-chancela-por-variavel-ultima-pagina.jpg)
+
+![Quem revisa escolhe o modelo e a chancela, na configuração do nó](evidencias/proposta-48-escolhido-por-quem-revisa.jpg)
+
+![A tarefa com o modelo e a chancela para escolher](evidencias/proposta-49-tarefa-escolhe-modelo-e-chancela.jpg)
+
+![O contrato em espanhol chancelado só na última página](evidencias/proposta-50-documento-chancelado-na-ultima-pagina.jpg)
+
+![O cadastro em espanhol e no tema escuro](evidencias/proposta-51-cadastro-escuro-es.jpg)
+
+Conferido em PT, EN e ES, no claro e no escuro, sem erro no console.
+
+### A fronteira
+
+Muda: o item Chancelas no menu de Configurações e a tela dele; no nó, Como escolher o modelo, Tipo de chancela e
+Páginas; na tarefa, os seletores de Modelo e de Chancela e a chancela só na última página. Não muda: o resto da casca,
+do nó e da tarefa (rodadas 1 a 8).
+
+### Em aberto
+
+- **Nome exato ou tabela de correspondência:** a variável casa pelo nome do modelo ou da chancela. Uma tabela
+  "valor do campo → modelo" aceitaria rótulos diferentes dos nomes, com mais configuração.
+- **Quem administra o cadastro:** a proposta supõe quem administra o workspace, como Gestão de Membros.
+- **PDF juntado com "Somente a última página":** a proposta chancela a última página do documento gerado, e os PDFs
+  juntados ficam sem chancela. Se a última página do arquivo final for a do anexo, a chancela não fica no fim.
+- **Chancela do usuário com várias imagens:** o cadastro é do workspace; o membro continua com 1 chancela.

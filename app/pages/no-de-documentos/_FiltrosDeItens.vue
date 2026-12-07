@@ -6,7 +6,7 @@
  * Variáveis de Entrada, como os parâmetros do nó CRUD.
  */
 import type { FiltroDeItem, Operador } from './mocks'
-import { camposDeContratos, nomeDaVariavel, opcoesDeStatus, pessoas } from './mocks'
+import { camposDeContratos, nomeDaVariavel, opcoesDaLista, pessoas } from './mocks'
 import type { Textos } from './textos'
 import { camposFiltraveis, ehVariavel, itensQueAtendem, operadoresDe } from './documento'
 import { itens } from './mocks'
@@ -20,7 +20,7 @@ const filtros = defineModel<FiltroDeItem[]>({ required: true })
 const campos = computed(() => camposFiltraveis.map(c => ({ value: c.slug, label: c.nome, icon: c.icone })))
 const tipoDe = (field: string) => camposDeContratos.find(c => c.slug === field)?.tipo
 const operadores = (field: string) => operadoresDe(field).map(op => ({ value: op, label: props.textos.operadores[op] }))
-const opcoesDe = (field: string) => tipoDe(field) === 'member' ? pessoas.map(p => p.nome) : opcoesDeStatus
+const opcoesDe = (field: string) => tipoDe(field) === 'member' ? pessoas.map(p => p.nome) : opcoesDaLista(field)
 
 function adicionar() {
   filtros.value = [...filtros.value, { field: '', op: null, value: '' }]

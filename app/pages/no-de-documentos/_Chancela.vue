@@ -2,8 +2,9 @@
 /**
  * A imagem da chancela, desenhada para o protótipo (dado fictício).
  *
- * No produto é uma imagem PNG ou JPEG: a do membro (Gestão de Membros, `custom_seal`) ou a Chancela única enviada
- * no nó. Aqui é um carimbo em SVG com o nome, para dar para ver de quem é. Se a pessoa enviou uma imagem no
+ * No produto é uma imagem PNG ou JPEG: a do membro (Gestão de Membros, `custom_seal`) ou, a partir da rodada 9, uma
+ * chancela do cadastro do workspace (Configurações › Chancelas). Aqui é um carimbo em SVG com o nome, para dar para
+ * ver de quem é. Se a pessoa enviou uma imagem no
  * upload do protótipo, ela aparece no lugar.
  */
 const props = defineProps<{

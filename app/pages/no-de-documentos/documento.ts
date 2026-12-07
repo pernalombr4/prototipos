@@ -7,12 +7,52 @@
  * - Modo e chancela são 2 chaves independentes: automático ou manual, com ou sem chancela.
  * - O modo manual tem 2 saídas (Aprovado e Rejeitado), ou 3 quando o prazo vencido segue pela saída própria.
  */
-import type { CampoDaCategoria, ConfiguracaoDoDocumento, FiltroDeItem, Formato, ItemDeContrato, Operador, Origem, TipoDePagina } from './mocks'
-import { camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas } from './mocks'
+import type { CampoDaCategoria, ConfiguracaoDoDocumento, FiltroDeItem, Formato, ItemDeContrato, Operador, Origem, Pessoa, TipoDePagina } from './mocks'
+import { camposDeContratos, chancelaPorId, chancelaPorNome, itens, modeloPorNome, modelosDeContratos, nomeDaVariavel, pessoas } from './mocks'
 import type { Textos } from './textos'
 
+/** O modelo fixo do nó; nulo quando o modelo vem de variável ou da escolha de quem revisa (rodada 9). */
 export function modeloDe(c: ConfiguracaoDoDocumento) {
+  if (c.template_mode !== 'fixed') return null
   return modelosDeContratos.find(m => m.id === c.template_id) ?? null
+}
+
+/* ------------------------------------------------------------------ *
+ * Rodada 9: modelo e chancela fixos, por variável ou na revisão       *
+ * ------------------------------------------------------------------ */
+
+/** O slug do campo do gatilho numa variável `{{nodes.trig.<slug>}}`. */
+function campoDaVariavel(v: string) {
+  return /\{\{\s*nodes\.trig\.([a-z_]+)\s*\}\}/.exec(v)?.[1] ?? null
+}
+
+/** O valor que a variável dá para um item: o que a execução lê. */
+export function valorDaVariavel(v: string, item: ItemDeContrato): string | null {
+  const slug = campoDaVariavel(v)
+  if (!slug) return null
+  const valor = (item as unknown as Record<string, unknown>)[slug]
+  return valor == null ? null : String(valor)
+}
+
+/** O modelo que a execução usa para o item. `escolhido`: o id que quem revisa escolheu na tarefa. */
+export function modeloParaOItem(c: ConfiguracaoDoDocumento, item: ItemDeContrato, escolhido?: number | null) {
+  if (c.template_mode === 'fixed') return modeloDe(c)
+  if (c.template_mode === 'variable') return modeloPorNome(valorDaVariavel(c.template_variable, item))
+  return modelosDeContratos.find(m => m.id === escolhido) ?? null
+}
+
+/** A chancela do cadastro que a execução usa para o item; nulo na chancela do usuário. */
+export function chancelaParaOItem(c: ConfiguracaoDoDocumento, item: ItemDeContrato, escolhida?: number | null) {
+  if (c.seal.type === 'workspace') return chancelaPorId(c.seal.seal_id)
+  if (c.seal.type === 'variable') return chancelaPorNome(valorDaVariavel(c.seal.variable, item))
+  if (c.seal.type === 'reviewer_choice') return chancelaPorId(escolhida)
+  return null
+}
+
+/** O nome que vai no carimbo: a chancela do cadastro ou a pessoa (chancela do usuário). */
+export function nomeDaChancela(c: ConfiguracaoDoDocumento, item: ItemDeContrato, revisor: Pessoa, escolhida?: number | null) {
+  if (c.seal.type === 'user') return revisor.nome
+  return chancelaParaOItem(c, item, escolhida)?.nome ?? ''
 }
 
 /**
@@ -67,18 +107,33 @@ export function nomeDeQuemRevisa(c: ConfiguracaoDoDocumento) {
   return revisor(c)?.nome ?? ''
 }
 
-export type CampoComErro = 'formato' | 'origem' | 'modelo' | 'arquivo' | 'filtros' | 'colunas' | 'nome' | 'imagem' | 'responsavel'
+export type CampoComErro = 'formato' | 'origem' | 'modelo' | 'arquivo' | 'filtros' | 'colunas' | 'nome' | 'chancela' | 'responsavel'
+
+/** Rodada 9: o modelo está escolhido, pela forma que o nó usa. */
+export function modeloCompleto(c: ConfiguracaoDoDocumento) {
+  if (c.template_mode === 'fixed') return !!c.template_id
+  if (c.template_mode === 'variable') return !!c.template_variable.trim()
+  return c.mode === 'manual' && c.template_options.length > 0
+}
+
+/** Rodada 9: a chancela está escolhida, pela forma que o nó usa. */
+export function chancelaCompleta(c: ConfiguracaoDoDocumento) {
+  if (c.seal.type === 'workspace') return !!chancelaPorId(c.seal.seal_id)
+  if (c.seal.type === 'variable') return !!c.seal.variable.trim()
+  if (c.seal.type === 'reviewer_choice') return c.mode === 'manual' && c.seal.options.length > 0
+  return true
+}
 
 export function errosDe(c: ConfiguracaoDoDocumento): CampoComErro[] {
   const e: CampoComErro[] = []
   if (!c.format) e.push('formato')
   else if (!c.source) e.push('origem')
-  if (c.source === 'template' && !c.template_id) e.push('modelo')
+  if (c.source === 'template' && !modeloCompleto(c)) e.push('modelo')
   if (c.source === 'file' && !c.file_source.trim()) e.push('arquivo')
   if (c.source === 'item_list' && c.item_list.scope === 'some' && !c.item_list.filters.some(filtroCompleto)) e.push('filtros')
   if (c.source === 'item_list' && !c.item_list.columns.length) e.push('colunas')
   if (!c.file_name.trim()) e.push('nome')
-  if (chancelaLigada(c) && c.seal.type === 'single' && !c.seal.image) e.push('imagem')
+  if (chancelaLigada(c) && !chancelaCompleta(c)) e.push('chancela')
   if (c.mode === 'manual' && !c.review.assignee && !c.review.assignee_variable.trim()) e.push('responsavel')
   return e
 }
@@ -86,13 +141,21 @@ export function errosDe(c: ConfiguracaoDoDocumento): CampoComErro[] {
 /** O texto do card no canvas. */
 export function resumoDe(c: ConfiguracaoDoDocumento, t: Textos): string {
   const r = t.proposta.resumo
+  const r9 = t.r9.resumo
   if (errosDe(c).length) return r.vazio
   const partes: string[] = []
   if (c.source === 'item_list') partes.push(r.tabela(c.item_list.columns.length, (c.format ?? '').toUpperCase()))
   else if (c.source === 'file') partes.push(r.arquivo)
+  else if (c.template_mode === 'variable') partes.push(r9.modeloPorVariavel(nomeDaVariavel(c.template_variable) ?? c.template_variable, (c.format ?? '').toUpperCase()))
+  else if (c.template_mode === 'reviewer_choice') partes.push(r9.modeloNaRevisao(c.template_options.length, (c.format ?? '').toUpperCase()))
   else partes.push(r.modelo(modeloDe(c)!.nome, (c.format ?? '').toUpperCase()))
   if (c.mode === 'manual') partes.push(r.revisa(nomeDeQuemRevisa(c), chancelaLigada(c)))
-  else if (chancelaLigada(c)) partes.push(c.seal.type === 'single' ? r.chancelaUnica : r.chancelaDeQuemDisparou)
+  else if (chancelaLigada(c)) {
+    if (c.seal.type === 'workspace') partes.push(r9.comChancela(chancelaPorId(c.seal.seal_id)?.nome ?? ''))
+    else if (c.seal.type === 'variable') partes.push(r9.chancelaPorVariavel(nomeDaVariavel(c.seal.variable) ?? c.seal.variable))
+    else partes.push(r.chancelaDeQuemDisparou)
+  }
+  if (chancelaLigada(c) && c.seal.pages === 'last') partes.push(r9.soNaUltima)
   return partes.join(' ')
 }
 

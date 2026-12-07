@@ -11,6 +11,9 @@
  *
  * Modo de execução (Automático ou Manual) e Inserir chancela são 2 chaves independentes (rodada 2).
  *
+ * Rodada 9 (2026-12-07): a 3ª tela, Configurações › Chancelas, com o cadastro de chancelas do workspace. O modelo e a
+ * chancela do nó são fixos, por variável ou escolhidos por quem revisa, e a chancela pode ir só na última página.
+ *
  * Tudo em memória. Recarregar volta ao começo.
  */
 import briefingMd from './BRIEFING.md?raw'
@@ -20,8 +23,9 @@ import CascaDoEnspace from './_CascaDoEnspace.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoDocumento from './_ModalDoDocumento.vue'
 import TarefaDeRevisao from './_TarefaDeRevisao.vue'
+import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
 import type { ConfiguracaoDoDocumento } from './mocks'
-import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoNova, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
+import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoEscolhaNaRevisao, configuracaoNova, configuracaoPorVariavel, configuracaoSemChancela, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
 import { errosDe, resumoDe } from './documento'
 import { textos } from './textos'
 
@@ -29,7 +33,7 @@ definePageMeta({
   titulo: 'Nó Gerar documento com chancela',
   descricao: 'O nó de documentos do Spaceflow sai do "Em Breve": gera PDF, DOCX ou XLSX de um modelo ou de uma lista de itens e aplica a chancela, no automático ou depois da revisão de uma pessoa.',
   status: 'em-revisao',
-  atualizado: '2026-12-03',
+  atualizado: '2026-12-07',
   tela: 'Spaceflow › nó Gerar documento e Tarefas Rápidas',
 })
 
@@ -38,9 +42,9 @@ const t = useTextos(textos)
 /* ------------------------------------------------------------------ *
  * ANDAIME: tela, versão e cenário. Não é proposta.                    *
  * ------------------------------------------------------------------ */
-type Tela = 'editor' | 'tarefa'
+type Tela = 'editor' | 'tarefa' | 'chancelas'
 type Versao = 'hoje' | 'proposta'
-type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'planilha' | 'relatorio' | 'semModelo' | 'erro'
+type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'porVariavel' | 'escolhaNaRevisao' | 'planilha' | 'relatorio' | 'semModelo' | 'erro'
 type Revisor = 'comChancela' | 'semChancela'
 
 const tela = ref<Tela>('editor')
@@ -52,6 +56,8 @@ const cenarios: { valor: Cenario, rotulo: string }[] = [
   { valor: 'contrato', rotulo: 'Manual, com chancela' },
   { valor: 'semChancela', rotulo: 'Manual, sem chancela' },
   { valor: 'automatico', rotulo: 'Automático, com chancela' },
+  { valor: 'porVariavel', rotulo: 'Automático, modelo e chancela por variável' },
+  { valor: 'escolhaNaRevisao', rotulo: 'Manual, quem revisa escolhe modelo e chancela' },
   { valor: 'planilha', rotulo: 'Automático, planilha de itens' },
   { valor: 'relatorio', rotulo: 'Automático, relatório de itens em PDF' },
   { valor: 'semModelo', rotulo: 'Categoria sem modelo' },
@@ -61,6 +67,8 @@ const cenarios: { valor: Cenario, rotulo: string }[] = [
 function configDo(c: Cenario): ConfiguracaoDoDocumento {
   if (c === 'contrato') return configuracaoDoContrato()
   if (c === 'automatico') return configuracaoAutomatica()
+  if (c === 'porVariavel') return configuracaoPorVariavel()
+  if (c === 'escolhaNaRevisao') return configuracaoEscolhaNaRevisao()
   if (c === 'planilha') return configuracaoDaPlanilha()
   if (c === 'relatorio') return configuracaoDoRelatorio()
   if (c === 'semChancela') return configuracaoSemChancela()
@@ -110,6 +118,13 @@ const revisor = computed(() => quemRevisa.value === 'semChancela'
 
 const tarefa = ref<InstanceType<typeof TarefaDeRevisao> | null>(null)
 
+/** O menu lateral leva às 3 telas da jornada. */
+function irPeloMenu(chave: string) {
+  if (chave === 'spaceflow') irPara('editor')
+  else if (chave === 'rapidas') irPara('tarefa')
+  else if (chave === 'chancelas') irPara('chancelas')
+}
+
 function irPara(t: Tela) {
   tela.value = t
   modalAberto.value = false
@@ -131,8 +146,9 @@ function reiniciar() {
       :t="t"
       :workspace="workspace.nome"
       :slug="workspace.slug"
-      :ativo="tela === 'editor' ? 'spaceflow' : 'rapidas'"
-      :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, fluxo.id] : [t.trilha.tarefas, t.trilha.rapidas]"
+      :ativo="tela === 'editor' ? 'spaceflow' : tela === 'chancelas' ? 'chancelas' : 'rapidas'"
+      :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, fluxo.id] : tela === 'chancelas' ? [t.trilha.configuracoes, t.trilha.chancelas] : [t.trilha.tarefas, t.trilha.rapidas]"
+      @ir="irPeloMenu"
     >
       <EditorDoSpaceflow
         v-if="tela === 'editor'"
@@ -146,10 +162,11 @@ function reiniciar() {
         @abrir-no="abrirNo"
         @adicionar-no="adicionarNo"
       />
+      <ChancelasDoWorkspace v-else-if="tela === 'chancelas'" :t="t" />
       <TarefaDeRevisao
         v-else
         ref="tarefa"
-        :key="`${quemRevisa}-${configDaTarefa.review.assignee}-${configDaTarefa.seal.enabled}`"
+        :key="`${cenario}-${quemRevisa}-${configDaTarefa.review.assignee}-${configDaTarefa.seal.enabled}`"
         :t="t"
         :config="configDaTarefa"
         :revisor="revisor"
@@ -164,6 +181,7 @@ function reiniciar() {
       :variaveis="variaveisDoGatilho"
       :sem-modelo="cenario === 'semModelo'"
       :validar-ao-abrir="cenario === 'erro'"
+      @gerenciar-chancelas="irPara('chancelas')"
     />
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
@@ -171,7 +189,7 @@ function reiniciar() {
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Protótipo · tela</span>
         <UButton
-          v-for="o in ([{ v: 'editor', r: 'Nó no fluxo' }, { v: 'tarefa', r: 'Tarefa de quem revisa' }] as const)"
+          v-for="o in ([{ v: 'editor', r: 'Nó no fluxo' }, { v: 'tarefa', r: 'Tarefa de quem revisa' }, { v: 'chancelas', r: 'Cadastro de chancelas' }] as const)"
           :key="o.v"
           :label="o.r"
           size="xs"
@@ -203,9 +221,9 @@ function reiniciar() {
             <UButton label="Abrir o nó" icon="i-lucide-mouse-pointer-click" size="xs" color="neutral" variant="outline" :disabled="!comNo" @click="abrirNo" />
           </template>
         </template>
-        <template v-else>
+        <template v-else-if="tela === 'tarefa'">
           <UButton
-            v-for="c in ([{ v: 'contrato', l: 'Nó com chancela' }, { v: 'semChancela', l: 'Nó sem chancela' }] as const)"
+            v-for="c in ([{ v: 'contrato', l: 'Nó com chancela' }, { v: 'semChancela', l: 'Nó sem chancela' }, { v: 'escolhaNaRevisao', l: 'Quem revisa escolhe' }] as const)"
             :key="c.v"
             :label="c.l"
             size="xs"
@@ -214,9 +232,9 @@ function reiniciar() {
             :variant="cenario === c.v ? 'solid' : 'subtle'"
             @click="cenario = c.v"
           />
-          <USeparator v-if="configDaTarefa.seal.enabled" orientation="vertical" class="mx-1 h-5" />
+          <USeparator v-if="configDaTarefa.seal.enabled && configDaTarefa.seal.type === 'user'" orientation="vertical" class="mx-1 h-5" />
           <UButton
-            v-for="r in (configDaTarefa.seal.enabled ? [{ v: 'comChancela', l: 'Revisora com chancela cadastrada' }, { v: 'semChancela', l: 'Revisor sem chancela cadastrada' }] as const : [])"
+            v-for="r in (configDaTarefa.seal.enabled && configDaTarefa.seal.type === 'user' ? [{ v: 'comChancela', l: 'Revisora com chancela cadastrada' }, { v: 'semChancela', l: 'Revisor sem chancela cadastrada' }] as const : [])"
             :key="r.v"
             :label="r.l"
             size="xs"

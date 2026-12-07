@@ -11,14 +11,19 @@
  *  5. Execução: Automático ou Manual, com a revisão logo abaixo;
  *  6. Chancela (só PDF): a seção do PR do nó de Assinatura, com o tipo em dropdown em vez de cartões.
  * O formulário não tem teste nem prévia do documento (rodada 5).
+ *
+ * Rodada 9: o modelo e a chancela seguem a mesma regra de escolha: fixo, por variável (o valor é o nome do modelo ou
+ * da chancela) ou escolhido por quem revisa (só no Manual). A chancela vem do cadastro do workspace, em vez do upload
+ * no nó, e ganha a opção de páginas: todas ou somente a última.
  */
 import type { ConfiguracaoDoDocumento, Variavel } from './mocks'
-import { camposDeAnexo, camposDeContratos, itens, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
+import { camposDeAnexo, camposDeContratos, chancelaPorId, chancelaPorNome, chancelasDoWorkspace, itens, modeloPorNome, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, errosDe, modeloDe, origensPermitidas, quantasSaidas } from './documento'
+import { chancelaLigada, errosDe, modeloDe, origensPermitidas, quantasSaidas, valorDaVariavel } from './documento'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import Chancela from './_Chancela.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
+import ExemploDaVariavel from './_ExemploDaVariavel.vue'
 import FiltrosDeItens from './_FiltrosDeItens.vue'
 
 const props = defineProps<{
@@ -31,11 +36,12 @@ const props = defineProps<{
 
 const aberto = defineModel<boolean>('open', { required: true })
 const config = defineModel<ConfiguracaoDoDocumento>('config', { required: true })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [], gerenciarChancelas: [] }>()
 
 const toast = useToast()
 const p = computed(() => props.t.proposta)
 const ch = computed(() => props.t.chancela)
+const r9 = computed(() => props.t.r9)
 
 /* ---------- rascunho ---------- */
 
@@ -109,10 +115,55 @@ const guardarEm = computed({
 const colunas = computed(() => camposDeContratos.filter(c => c.tipo !== 'attachment').map(c => ({ value: c.slug, label: c.nome })))
 const escopos = computed(() => (['all', 'some'] as const).map(v => ({ value: v, label: p.value.tabela.escopo[v].label, ajuda: p.value.tabela.escopo[v].ajuda })))
 
+/* Rodada 9: fixo, por variável ou escolhido por quem revisa; a escolha na revisão só existe no modo Manual. */
+const soManual = computed(() => rascunho.value.mode !== 'manual')
+const escolhasDoModelo = computed(() => (['fixed', 'variable', 'reviewer_choice'] as const).map(v => ({
+  value: v,
+  label: v === 'reviewer_choice' && soManual.value ? `${r9.value.modelo.opcoes[v].label} (${r9.value.modelo.soManual})` : r9.value.modelo.opcoes[v].label,
+  ajuda: r9.value.modelo.opcoes[v].ajuda,
+  disabled: v === 'reviewer_choice' && soManual.value,
+})))
 const tiposDeChancela = computed(() => [
-  { value: 'single', label: ch.value.tipos.single.label, ajuda: ch.value.tipos.single.ajuda },
+  { value: 'workspace', label: r9.value.chancela.tipos.workspace.label, ajuda: r9.value.chancela.tipos.workspace.ajuda },
+  { value: 'variable', label: r9.value.chancela.tipos.variable.label, ajuda: r9.value.chancela.tipos.variable.ajuda },
   { value: 'user', label: ch.value.tipos.user.label, ajuda: rascunho.value.mode === 'manual' ? ch.value.tipos.user.ajudaRevisao : ch.value.tipos.user.ajudaAutomatico },
+  {
+    value: 'reviewer_choice',
+    label: soManual.value ? `${r9.value.chancela.tipos.reviewer_choice.label} (${r9.value.modelo.soManual})` : r9.value.chancela.tipos.reviewer_choice.label,
+    ajuda: r9.value.chancela.tipos.reviewer_choice.ajuda,
+    disabled: soManual.value,
+  },
 ])
+/** Voltou para o Automático: a escolha na revisão deixa de existir. */
+watch(() => rascunho.value.mode, (m) => {
+  if (m === 'manual') return
+  if (rascunho.value.template_mode === 'reviewer_choice') rascunho.value.template_mode = 'fixed'
+  if (rascunho.value.seal.type === 'reviewer_choice') rascunho.value.seal.type = 'workspace'
+})
+const opcoesDeModelo = computed(() => modelosDeContratos.map(m => ({ value: m.id, label: m.nome })))
+const opcoesDeChancela = computed(() => chancelasDoWorkspace.value.map(c => ({ value: c.id, label: c.nome, ajuda: c.descricao })))
+const chancelaEscolhida = computed(() => chancelaPorId(rascunho.value.seal.seal_id))
+const paginasDaChancela = computed(() => (['all', 'last'] as const).map(v => ({ value: v, label: r9.value.chancela.paginasOpcoes[v].label, ajuda: r9.value.chancela.paginasOpcoes[v].ajuda })))
+
+/** O que a variável dá nos 3 primeiros itens: o leitor vê a regra funcionando antes de salvar. */
+function exemploDa(variavel: string, achar: (nome: string | null) => { nome: string } | null) {
+  if (!variavel.trim()) return []
+  return itens.slice(0, 3).map((i) => {
+    const valor = valorDaVariavel(variavel, i)
+    return { ref: i.reference, valor: valor ?? '', achou: !!achar(valor) }
+  })
+}
+const exemploDoModelo = computed(() => exemploDa(rascunho.value.template_variable, modeloPorNome))
+const exemploDaChancela = computed(() => exemploDa(rascunho.value.seal.variable, chancelaPorNome))
+
+const erroDoModelo = computed(() => {
+  const m = rascunho.value.template_mode
+  return m === 'variable' ? r9.value.erros.modeloVariavel : m === 'reviewer_choice' ? r9.value.erros.modeloOpcoes : p.value.erros.modelo
+})
+const erroDaChancela = computed(() => {
+  const tipo = rascunho.value.seal.type
+  return tipo === 'variable' ? r9.value.erros.chancelaVariavel : tipo === 'reviewer_choice' ? r9.value.erros.chancelaOpcoes : r9.value.erros.chancela
+})
 const posicoes = computed(() => (['bottom_left', 'bottom_right', 'top_left', 'top_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
@@ -141,15 +192,6 @@ const exemploDoNome = computed(() => rascunho.value.file_name.trim() && rascunho
   ? `${preencherNome(rascunho.value.file_name, itens[0]!)}.${rascunho.value.format}`
   : '')
 
-/* ---------- imagem da Chancela única ---------- */
-
-const arquivoDaImagem = ref<File | null>(null)
-watch(arquivoDaImagem, (f) => {
-  if (!f) return
-  rascunho.value.seal.image = { name: f.name, url: URL.createObjectURL(f) }
-  arquivoDaImagem.value = null
-})
-
 /* ---------- arrastar variável ---------- */
 
 const painel = ref<'nenhum' | 'entrada' | 'saida'>('nenhum')
@@ -166,7 +208,7 @@ function arrastar(e: DragEvent, v: Variavel) {
 }
 
 /** Soltar no campo: troca o valor (item, arquivo, anexos) ou junta ao texto (nome do arquivo). */
-function soltar(e: DragEvent, alvo: 'item' | 'arquivo' | 'anexos' | 'nome' | 'responsavel') {
+function soltar(e: DragEvent, alvo: 'item' | 'arquivo' | 'anexos' | 'nome' | 'responsavel' | 'modelo' | 'chancela') {
   const chave = e.dataTransfer?.getData('text/plain') ?? ''
   if (!chave) return
   const c = rascunho.value
@@ -175,6 +217,8 @@ function soltar(e: DragEvent, alvo: 'item' | 'arquivo' | 'anexos' | 'nome' | 're
   if (alvo === 'anexos') c.merge.sources = chave
   if (alvo === 'nome') c.file_name = `${c.file_name.trim()} ${chave}`.trim()
   if (alvo === 'responsavel') c.review.assignee_variable = chave
+  if (alvo === 'modelo') c.template_variable = chave
+  if (alvo === 'chancela') c.seal.variable = chave
 }
 
 /* ---------- saídas ---------- */
@@ -258,15 +302,37 @@ const nomesDasSaidas = computed(() => {
                     <UButton class="mt-3" :label="p.modelo.criarModelo" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" />
                     <p v-if="erro('modelo', 'x')" class="mt-2 text-xs text-error" data-erro="true">{{ p.erros.modelo }}</p>
                   </div>
-                  <UFormField v-else :label="p.modelo.label" :help="p.modelo.instrucao" :error="erro('modelo', p.erros.modelo)" :data-erro="!!erro('modelo', 'x')" required>
-                    <template #hint><AjudaDoCampo :texto="p.ajudas.modelo" /></template>
-                    <div class="flex gap-2">
-                      <SelecaoComAjuda v-model="rascunho.template_id" :items="modelos" :placeholder="p.modelo.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('modelo', 'x')" />
-                      <UTooltip :text="p.modelo.abrir">
-                        <UButton icon="i-lucide-external-link" color="neutral" variant="outline" :disabled="!modelo" :aria-label="p.modelo.abrir" />
-                      </UTooltip>
-                    </div>
-                  </UFormField>
+                  <template v-else>
+                    <!-- Rodada 9: como escolher o modelo, com a mesma regra da chancela -->
+                    <UFormField :label="r9.modelo.escolha">
+                      <SelecaoComAjuda v-model="rascunho.template_mode" :items="escolhasDoModelo" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                    </UFormField>
+                    <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+                      <UFormField v-if="rascunho.template_mode === 'fixed'" key="fixo" :label="p.modelo.label" :help="p.modelo.instrucao" :error="erro('modelo', erroDoModelo)" :data-erro="!!erro('modelo', 'x')" required>
+                        <template #hint><AjudaDoCampo :texto="p.ajudas.modelo" /></template>
+                        <div class="flex gap-2">
+                          <SelecaoComAjuda v-model="rascunho.template_id" :items="modelos" :placeholder="p.modelo.placeholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('modelo', 'x')" />
+                          <UTooltip :text="p.modelo.abrir">
+                            <UButton icon="i-lucide-external-link" color="neutral" variant="outline" :disabled="!modelo" :aria-label="p.modelo.abrir" />
+                          </UTooltip>
+                        </div>
+                      </UFormField>
+                      <div v-else-if="rascunho.template_mode === 'variable'" key="variavel" class="space-y-3">
+                        <UFormField :label="r9.modelo.variavel" :help="r9.modelo.variavelInstrucao" :error="erro('modelo', erroDoModelo)" :data-erro="!!erro('modelo', 'x')" required>
+                          <UInput v-model="rascunho.template_variable" :placeholder="r9.modelo.variavelPlaceholder" icon="i-lucide-braces" class="w-full font-mono" :ui="{ base: 'text-xs' }" @drop.prevent="soltar($event, 'modelo')" @dragover.prevent>
+                            <template #trailing>
+                              <UBadge v-if="nomeDaVariavel(rascunho.template_variable)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.template_variable) }}</UBadge>
+                            </template>
+                          </UInput>
+                        </UFormField>
+                        <ExemploDaVariavel v-if="exemploDoModelo.length" :titulo="r9.modelo.exemplo" :linhas="exemploDoModelo" :nao-achou="r9.modelo.naoEncontrado" />
+                        <p class="flex items-start gap-2 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ r9.modelo.avisoVariavel }} {{ r9.modelo.variaveisNaExecucao }}</p>
+                      </div>
+                      <UFormField v-else key="revisao" :label="r9.modelo.opcoesLabel" :help="r9.modelo.opcoesInstrucao" :error="erro('modelo', erroDoModelo)" :data-erro="!!erro('modelo', 'x')" required>
+                        <USelectMenu v-model="rascunho.template_options" :items="opcoesDeModelo" value-key="value" multiple :placeholder="r9.modelo.opcoesPlaceholder" class="w-full" />
+                      </UFormField>
+                    </Transition>
+                  </template>
 
                   <!-- Variáveis do modelo: o que resolve e o que não existe na categoria -->
                   <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
@@ -492,14 +558,42 @@ const nomesDasSaidas = computed(() => {
                 <USeparator />
                 <section class="space-y-4">
                   <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.chancela }}</h3>
-                  <USwitch v-model="rascunho.seal.enabled" :label="ch.inserir" :description="ehPdf ? ch.inserirAjuda : p.chancela.soPdf" :disabled="!ehPdf" />
+                  <USwitch v-model="rascunho.seal.enabled" :label="ch.inserir" :description="ehPdf ? r9.chancela.inserirAjuda : p.chancela.soPdf" :disabled="!ehPdf" />
 
                   <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
                     <div v-if="ehPdf && rascunho.seal.enabled" class="space-y-4 pl-11">
                       <UFormField :label="ch.tipo">
-                        <template #hint><AjudaDoCampo :texto="p.ajudas.tipoDeChancela" /></template>
+                        <template #hint><AjudaDoCampo :texto="r9.chancela.tipoAjuda" /></template>
                         <SelecaoComAjuda v-model="rascunho.seal.type" :items="tiposDeChancela" :rotulo-da-ajuda="p.ajudaDaOpcao" />
                       </UFormField>
+
+                      <!-- Rodada 9: a chancela do cadastro, por variável ou as que quem revisa pode escolher -->
+                      <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+                        <UFormField v-if="rascunho.seal.type === 'workspace'" key="workspace" :label="r9.chancela.chancela" :help="r9.chancela.chancelaInstrucao" :error="erro('chancela', erroDaChancela)" :data-erro="!!erro('chancela', 'x')" required>
+                          <div class="flex gap-2">
+                            <span v-if="chancelaEscolhida" class="size-9 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="chancelaEscolhida.nome" :rotulo="`${chancelaEscolhida.nome} · ${r9.chancela.chancela}`" :url="chancelaEscolhida.url" /></span>
+                            <SelecaoComAjuda v-model="rascunho.seal.seal_id" :items="opcoesDeChancela" :placeholder="r9.chancela.chancelaPlaceholder" :rotulo-da-ajuda="p.ajudaDaOpcao" :invalido="!!erro('chancela', 'x')" />
+                            <UButton :label="r9.chancela.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" class="shrink-0" @click="emit('gerenciarChancelas')" />
+                          </div>
+                        </UFormField>
+                        <div v-else-if="rascunho.seal.type === 'variable'" key="variavel" class="space-y-3">
+                          <UFormField :label="r9.chancela.variavel" :help="r9.chancela.variavelInstrucao" :error="erro('chancela', erroDaChancela)" :data-erro="!!erro('chancela', 'x')" required>
+                            <UInput v-model="rascunho.seal.variable" :placeholder="r9.modelo.variavelPlaceholder" icon="i-lucide-braces" class="w-full font-mono" :ui="{ base: 'text-xs' }" @drop.prevent="soltar($event, 'chancela')" @dragover.prevent>
+                              <template #trailing>
+                                <UBadge v-if="nomeDaVariavel(rascunho.seal.variable)" color="primary" variant="subtle" size="sm">{{ nomeDaVariavel(rascunho.seal.variable) }}</UBadge>
+                              </template>
+                            </UInput>
+                          </UFormField>
+                          <ExemploDaVariavel v-if="exemploDaChancela.length" :titulo="r9.modelo.exemplo" :linhas="exemploDaChancela" :nao-achou="r9.chancela.naoEncontrada" />
+                          <p class="flex items-start gap-2 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ r9.chancela.avisoVariavel }}</p>
+                        </div>
+                        <UFormField v-else-if="rascunho.seal.type === 'reviewer_choice'" key="revisao" :label="r9.chancela.opcoesLabel" :help="r9.chancela.opcoesInstrucao" :error="erro('chancela', erroDaChancela)" :data-erro="!!erro('chancela', 'x')" required>
+                          <div class="flex gap-2">
+                            <USelectMenu v-model="rascunho.seal.options" :items="opcoesDeChancela" value-key="value" multiple :placeholder="r9.chancela.opcoesPlaceholder" class="min-w-0 flex-1" />
+                            <UButton :label="r9.chancela.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" class="shrink-0" @click="emit('gerenciarChancelas')" />
+                          </div>
+                        </UFormField>
+                      </Transition>
 
                       <UAlert
                         v-if="rascunho.seal.type === 'user' && rascunho.mode === 'automatic'"
@@ -519,7 +613,10 @@ const nomesDasSaidas = computed(() => {
 
                       <div class="grid gap-4 sm:grid-cols-[1fr_120px]">
                         <div class="space-y-4">
-                          <UFormField :label="ch.posicao" :help="ch.posicaoAjuda">
+                          <UFormField :label="r9.chancela.paginas">
+                            <SelecaoComAjuda v-model="rascunho.seal.pages" :items="paginasDaChancela" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+                          </UFormField>
+                          <UFormField :label="ch.posicao" :help="r9.chancela.posicaoAjuda">
                             <USelect v-model="rascunho.seal.position" :items="posicoes" class="w-full" />
                           </UFormField>
                           <UFormField :label="ch.tamanho">
@@ -535,36 +632,28 @@ const nomesDasSaidas = computed(() => {
                             </UFormField>
                           </div>
                         </div>
-                        <!-- Prévia da posição: a página A4 com a caixa no canto escolhido (como no PR) -->
-                        <div :aria-label="ch.previa" role="img" class="relative mx-auto aspect-[210/297] w-[110px] self-start rounded-sm border border-default bg-white p-2.5 shadow-sm">
-                          <div v-for="n in 7" :key="n" class="mb-1.5 h-1 rounded-full bg-gray-200" :style="{ width: `${[60, 100, 92, 100, 80, 96, 50][n - 1]}%` }" />
+                        <!-- Prévia da posição (como no PR), com 2 páginas: a de trás é uma página do meio, a da frente é a última (rodada 9) -->
+                        <div :aria-label="ch.previa" role="img" class="relative mx-auto h-[170px] w-[120px] self-start">
                           <div
-                            class="absolute size-6 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
-                            :class="[
-                              rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
-                              rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
-                            ]"
-                          />
+                            v-for="pg in (['meio', 'ultima'] as const)"
+                            :key="pg"
+                            class="absolute aspect-[210/297] w-[100px] rounded-sm border border-default bg-white p-2.5 shadow-sm"
+                            :class="pg === 'meio' ? 'left-0 top-0 opacity-70' : 'left-4 top-4'"
+                          >
+                            <div v-for="n in (pg === 'ultima' ? 4 : 7)" :key="n" class="mb-1.5 h-1 rounded-full bg-gray-200" :style="{ width: `${[60, 100, 92, 100, 80, 96, 50][n - 1]}%` }" />
+                            <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0 scale-75" leave-active-class="transition duration-200" leave-to-class="opacity-0 scale-75">
+                              <div
+                                v-if="pg === 'ultima' || rascunho.seal.pages === 'all'"
+                                class="absolute size-5 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
+                                :class="[
+                                  rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
+                                  rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
+                                ]"
+                              />
+                            </Transition>
+                          </div>
                         </div>
                       </div>
-
-                      <UFormField v-if="rascunho.seal.type === 'single'" :label="ch.imagem" :error="erro('imagem', p.erros.imagem)" :data-erro="!!erro('imagem', 'x')" required>
-                        <template #hint><AjudaDoCampo :texto="p.ajudas.imagem" /></template>
-                        <div v-if="rascunho.seal.image" class="flex items-center gap-3 rounded-lg border border-default p-2.5">
-                          <span class="size-12 shrink-0"><Chancela nome="Jurídico Aurora" :url="rascunho.seal.image.url" /></span>
-                          <span class="min-w-0 flex-1 truncate text-sm text-default">{{ rascunho.seal.image.name }}</span>
-                          <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ch.imagem" @click="rascunho.seal.image = null" />
-                        </div>
-                        <UFileUpload
-                          v-else
-                          v-model="arquivoDaImagem"
-                          accept="image/png,image/jpeg"
-                          :label="ch.soltar"
-                          :description="ch.formatosDaImagem"
-                          icon="i-lucide-image-up"
-                          class="min-h-28 w-full"
-                        />
-                      </UFormField>
                     </div>
                   </Transition>
                 </section>

@@ -2,8 +2,8 @@
 /**
  * Uma página do documento gerado, desenhada para a prévia e para a tarefa de revisão.
  *
- * O conteúdo é o modelo do cliente (fictício) preenchido com o item: fica em português nos 3 idiomas, como ficaria
- * no produto. A chancela entra no canto configurado, em todas as páginas, com a margem e o tamanho do módulo de
+ * O conteúdo é o modelo do cliente (fictício) preenchido com o item: fica no idioma do modelo (português, ou espanhol
+ * no modelo em espanhol da rodada 9), e não no idioma da tela, como ficaria no produto. A chancela entra no canto configurado, em todas as páginas, com a margem e o tamanho do módulo de
  * assinatura (automático = tamanho da imagem até 80; personalizado = largura e altura de 1 a 80, em pontos).
  */
 import type { ItemDeContrato, Posicao, TipoDePagina } from './mocks'
@@ -29,7 +29,14 @@ const props = defineProps<{
   realcar?: boolean
   numero?: number
   total?: number
+  /** Idioma do modelo (rodada 9). Sem valor = português. */
+  idioma?: 'es'
 }>()
+
+/** O texto do contrato no idioma do modelo. */
+const doc = computed(() => props.idioma === 'es'
+  ? { titulo: 'CONTRATO DE PRESTACIÓN DE SERVICIOS N.º', partes: 'Por el presente instrumento, por una parte JURÍDICO AURORA LTDA., y por otra', inscrita: ', inscrita con el CNPJ', ajustam: ', acuerdan lo siguiente.', c1: 'Cláusula 1.ª Objeto.', c2: 'Cláusula 2.ª Valor.', valor: 'El valor mensual es de', devido: ', pagadero a partir del', c3: 'Cláusula 3.ª Vigencia.', vigora: 'El contrato rige por', meses: 'meses.', c4: 'Cláusula 4.ª Reajuste.', reajuste: 'El valor se reajusta según', c5: 'Cláusula 5.ª Rescisión.', c6: 'Cláusula 6.ª Jurisdicción.' }
+  : { titulo: 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS Nº', partes: 'Pelo presente instrumento, de um lado JURÍDICO AURORA LTDA., e de outro', inscrita: ', inscrita no CNPJ', ajustam: ', ajustam o que segue.', c1: 'Cláusula 1ª. Objeto.', c2: 'Cláusula 2ª. Valor.', valor: 'O valor mensal é de', devido: ', devido a partir de', c3: 'Cláusula 3ª. Vigência.', vigora: 'O contrato vigora por', meses: 'meses.', c4: 'Cláusula 4ª. Reajuste.', reajuste: 'O valor é reajustado conforme', c5: 'Cláusula 5ª. Rescisão.', c6: 'Cláusula 6ª. Foro.' })
 
 /** 1 pt do PDF em px na tela (A4 = 595 pt de largura). */
 const escala = computed(() => props.largura / 595)
@@ -62,29 +69,29 @@ function valor(i: ItemDeContrato, slug: string) {
       <!-- Contrato, página 1 -->
       <template v-if="tipo === 'contrato-1'">
         <p class="mb-[1.2em] text-center text-[1.15em] font-bold tracking-wide">
-          CONTRATO DE PRESTAÇÃO DE SERVIÇOS Nº <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.numero_do_contrato }}</span>
+          {{ doc.titulo }} <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.numero_do_contrato }}</span>
         </p>
         <p class="mb-[0.9em] text-justify">
-          Pelo presente instrumento, de um lado JURÍDICO AURORA LTDA., e de outro
-          <span class="font-semibold" :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.cliente }}</span>, inscrita no CNPJ
-          <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.cnpj }}</span>, ajustam o que segue.
+          {{ doc.partes }}
+          <span class="font-semibold" :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.cliente }}</span>{{ doc.inscrita }}
+          <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.cnpj }}</span>{{ doc.ajustam }}
         </p>
-        <p class="font-semibold">Cláusula 1ª. Objeto.</p>
+        <p class="font-semibold">{{ doc.c1 }}</p>
         <div class="mb-[0.9em] mt-[0.4em] space-y-[0.55em]">
           <div v-for="n in 4" :key="n" class="h-[0.45em] rounded-full bg-[#e5e7eb]" :style="{ width: `${[100, 96, 99, 62][n - 1]}%` }" />
         </div>
-        <p class="font-semibold">Cláusula 2ª. Valor.</p>
+        <p class="font-semibold">{{ doc.c2 }}</p>
         <p class="mb-[0.9em]">
-          O valor mensal é de <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ moeda(item.valor_mensal, 'pt-BR') }}</span>,
-          devido a partir de <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ data(item.data_de_inicio, 'pt-BR') }}</span>.
+          {{ doc.valor }} <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ moeda(item.valor_mensal, 'pt-BR') }}</span>{{ doc.devido }}
+          <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ data(item.data_de_inicio, 'pt-BR') }}</span>.
         </p>
-        <p class="font-semibold">Cláusula 3ª. Vigência.</p>
+        <p class="font-semibold">{{ doc.c3 }}</p>
         <p class="mb-[0.9em]">
-          O contrato vigora por <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.vigencia_meses }}</span> meses.
+          {{ doc.vigora }} <span :class="realcar && 'rounded-[2px] bg-[#fde68a]'">{{ item.vigencia_meses }}</span> {{ doc.meses }}
         </p>
-        <p class="font-semibold">Cláusula 4ª. Reajuste.</p>
+        <p class="font-semibold">{{ doc.c4 }}</p>
         <p>
-          O valor é reajustado conforme
+          {{ doc.reajuste }}
           <span
             class="inline-block min-w-[6em] align-baseline"
             :class="realcar ? 'rounded-[2px] border border-dashed border-[#f59e0b] bg-[#fffbeb]' : 'border-b border-[#9ca3af]'"
@@ -97,11 +104,11 @@ function valor(i: ItemDeContrato, slug: string) {
 
       <!-- Contrato, página 2 -->
       <template v-else-if="tipo === 'contrato-2'">
-        <p class="font-semibold">Cláusula 5ª. Rescisão.</p>
+        <p class="font-semibold">{{ doc.c5 }}</p>
         <div class="mb-[1em] mt-[0.4em] space-y-[0.55em]">
           <div v-for="n in 6" :key="n" class="h-[0.45em] rounded-full bg-[#e5e7eb]" :style="{ width: `${[100, 94, 99, 97, 100, 58][n - 1]}%` }" />
         </div>
-        <p class="font-semibold">Cláusula 6ª. Foro.</p>
+        <p class="font-semibold">{{ doc.c6 }}</p>
         <div class="mb-[3em] mt-[0.4em] space-y-[0.55em]">
           <div v-for="n in 2" :key="n" class="h-[0.45em] rounded-full bg-[#e5e7eb]" :style="{ width: `${[100, 70][n - 1]}%` }" />
         </div>

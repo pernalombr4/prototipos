@@ -23,9 +23,9 @@
  *  5. ao concluir com Aprovado e chancela, o ENSPACE converte, junta e chancela, e a seção mostra o PDF final.
  */
 import type { ConfiguracaoDoDocumento, Pessoa } from './mocks'
-import { AGORA, camposDeContratos, data as formatarData, itens, moeda, pessoas } from './mocks'
+import { AGORA, camposDeContratos, chancelaPorId, data as formatarData, itens, moeda, modelosDeContratos, pessoas } from './mocks'
 import type { Textos } from './textos'
-import { chancelaLigada, linhasDaTabela, paginasDe, tamanhoDaChancela } from './documento'
+import { chancelaLigada, chancelaParaOItem, linhasDaTabela, modeloParaOItem, nomeDaChancela, paginasDe, tamanhoDaChancela } from './documento'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import Chancela from './_Chancela.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
@@ -38,6 +38,7 @@ const props = defineProps<{
 
 const toast = useToast()
 const tt = computed(() => props.t.tarefa)
+const r9 = computed(() => props.t.r9.tarefa)
 const item = itens[0]!
 const criador = pessoas[2]!
 
@@ -77,14 +78,44 @@ const abas = computed(() => [
 
 /* ─────────────── O documento e a chancela ─────────────── */
 const usaChancela = computed(() => chancelaLigada(props.config))
-const deQuem = computed(() => props.config.seal.type === 'user' ? props.revisor.nome : 'Jurídico Aurora')
+
+/* Rodada 9: quem revisa escolhe o modelo e a chancela entre os liberados no nó */
+const escolheModelo = computed(() => props.config.source === 'template' && props.config.template_mode === 'reviewer_choice')
+const escolheChancela = computed(() => usaChancela.value && props.config.seal.type === 'reviewer_choice')
+const modeloEscolhido = ref<number | undefined>(props.config.template_options[0])
+const chancelaEscolhida = ref<number | undefined>()
+const opcoesDeModelo = computed(() => modelosDeContratos.filter(m => props.config.template_options.includes(m.id)).map(m => ({ value: m.id, label: m.nome })))
+const opcoesDeChancela = computed(() => props.config.seal.options.map(id => chancelaPorId(id)).filter(x => !!x).map(x => ({ value: x!.id, label: x!.nome })))
+const modeloDoDocumento = computed(() => modeloParaOItem(props.config, item, modeloEscolhido.value))
+const gerando = ref(false)
+watch(modeloEscolhido, (id, antes) => {
+  if (antes == null || id == null) return
+  gerando.value = true
+  setTimeout(() => {
+    gerando.value = false
+    toast.add({ title: r9.value.toastModelo(modeloDoDocumento.value?.nome ?? ''), icon: 'i-lucide-file-check-2', color: 'success' })
+  }, 900)
+})
+const erroDaChancela = computed(() => tentou.value && decisao.value === 'approved' && escolheChancela.value && !chancelaEscolhida.value ? r9.value.escolhaAntes : undefined)
+
+const deQuem = computed(() => nomeDaChancela(props.config, item, props.revisor, chancelaEscolhida.value))
+const urlDaChancela = computed(() => chancelaParaOItem(props.config, item, chancelaEscolhida.value)?.url ?? null)
 const semChancela = computed(() => usaChancela.value && props.config.seal.type === 'user' && !props.revisor.custom_seal)
+const ultima = computed(() => props.config.seal.pages === 'last')
 const paginas = computed(() => {
   const p = paginasDe({ ...props.config, format: 'pdf' })
   return props.config.merge.enabled ? p : p.filter(x => x !== 'anexo')
 })
 const tamanho = computed(() => tamanhoDaChancela(props.config))
 const canto = computed(() => tt.value.cantos[props.config.seal.position])
+const onde = computed(() => r9.value.onde(canto.value, ultima.value))
+/** Rodada 9: com "Somente a última página", a chancela entra só na última página do documento gerado, antes dos PDFs juntados. */
+const ultimaDoDocumento = computed(() => {
+  let i = paginas.value.length - 1
+  while (i > 0 && paginas.value[i] === 'anexo') i--
+  return i
+})
+const recebeChancela = (i: number) => !ultima.value || i === ultimaDoDocumento.value
 const nomeDoArquivo = computed(() => `Contrato ${item.numero_do_contrato} ${item.cliente}.pdf`)
 
 const fmt = (d: Date, comHora = true) => new Intl.DateTimeFormat(props.t.locale, comHora ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' }).format(d)
@@ -133,7 +164,7 @@ function guardar() {
 }
 function concluir() {
   tentou.value = true
-  if (!decisao.value || erroMotivo.value) return
+  if (!decisao.value || erroMotivo.value || erroDaChancela.value) return
   salvando.value = true
   const comChancela = decisao.value === 'approved' && usaChancela.value
   aplicando.value = true
@@ -204,6 +235,8 @@ function reiniciar() {
   motivo.value = ''
   tentou.value = false
   concluidaEm.value = null
+  chancelaEscolhida.value = undefined
+  modeloEscolhido.value = props.config.template_options[0]
   aba.value = 'tarefa'
   aberta.value = true
 }
@@ -442,11 +475,16 @@ defineExpose({ reiniciar })
                         variant="subtle"
                         icon="i-lucide-file-check-2"
                         :title="tt.revise"
-                        :description="usaChancela ? tt.reviseComChancela(canto) : tt.reviseSemChancela"
+                        :description="usaChancela ? r9.reviseComChancela(onde) : tt.reviseSemChancela"
                       />
 
+                      <!-- PROPOSTA (rodada 9): quem revisa escolhe o modelo; trocar gera o documento de novo -->
+                      <UFormField v-if="escolheModelo" :label="r9.modelo" :help="r9.modeloAjuda" required>
+                        <USelect v-model="modeloEscolhido" :items="opcoesDeModelo" :disabled="concluida || gerando" :loading="gerando" class="w-full" />
+                      </UFormField>
+
                       <!-- PROPOSTA 2: o documento como arquivo, no padrão do campo PDF -->
-                      <div class="space-y-2">
+                      <div class="space-y-2" :class="gerando && 'pointer-events-none opacity-50 transition-opacity'">
                         <p class="text-sm font-medium text-highlighted">{{ tt.documento }}</p>
                         <div class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
                           <div class="flex min-w-0 items-center gap-3">
@@ -475,9 +513,18 @@ defineExpose({ reiniciar })
                       <!-- Rejeitado e concluído: a chancela não entra, então a linha sai -->
                       <template v-if="usaChancela && !(concluida && decisao === 'rejected')">
                         <UAlert v-if="semChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="tt.semChancelaTitulo" :description="tt.semChancelaDescricao" />
+                        <!-- PROPOSTA (rodada 9): quem revisa escolhe a chancela entre as liberadas no nó -->
+                        <UFormField v-else-if="escolheChancela && !chancelado" :label="r9.chancela" :error="erroDaChancela" required>
+                          <template #hint><AjudaDoCampo :texto="r9.chancelaAjuda" /></template>
+                          <div class="flex items-center gap-3">
+                            <span v-if="chancelaEscolhida" class="size-10 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="deQuem" :rotulo="`${deQuem} · ${r9.chancela}`" :url="urlDaChancela" /></span>
+                            <USelect v-model="chancelaEscolhida" :items="opcoesDeChancela" :placeholder="r9.chancelaPlaceholder" :disabled="concluida" class="min-w-0 flex-1" />
+                          </div>
+                          <p v-if="chancelaEscolhida" class="mt-1.5 text-xs text-muted">{{ r9.chancelaEntra(deQuem, onde) }}</p>
+                        </UFormField>
                         <div v-else class="flex items-center gap-3 text-sm text-default">
-                          <span class="size-10 shrink-0"><Chancela :nome="deQuem" :url="config.seal.type === 'single' ? config.seal.image?.url : null" /></span>
-                          {{ chancelado ? tt.aplicada : config.seal.type === 'user' ? tt.suaChancela(canto) : tt.chancelaUnica(canto) }}
+                          <span class="size-10 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="deQuem" :rotulo="config.seal.type === 'user' ? undefined : `${deQuem} · ${r9.chancela}`" :url="urlDaChancela" /></span>
+                          {{ chancelado ? r9.aplicada(ultima) : config.seal.type === 'user' ? r9.suaChancela(onde) : r9.chancelaEntra(deQuem, onde) }}
                         </div>
                       </template>
 
@@ -592,13 +639,14 @@ defineExpose({ reiniciar })
             :key="pg + i"
             :tipo="pg"
             :item="item"
+            :idioma="modeloDoDocumento?.idioma"
             :largura="600"
             :colunas="config.item_list.columns"
             :linhas="linhasDaTabela(config)"
             :numero="i + 1"
             :total="paginas.length"
-            :lugar-da-chancela="usaChancela && !semChancela && !chancelado ? { posicao: config.seal.position, ...tamanho, texto: tt.aChancelaEntraAqui } : null"
-            :chancela="chancelado ? { posicao: config.seal.position, ...tamanho, nome: deQuem, url: config.seal.type === 'single' ? config.seal.image?.url : null } : null"
+            :lugar-da-chancela="usaChancela && !semChancela && !chancelado && recebeChancela(i) ? { posicao: config.seal.position, ...tamanho, texto: tt.aChancelaEntraAqui } : null"
+            :chancela="chancelado && recebeChancela(i) ? { posicao: config.seal.position, ...tamanho, nome: deQuem, url: urlDaChancela } : null"
           />
         </div>
       </template>
