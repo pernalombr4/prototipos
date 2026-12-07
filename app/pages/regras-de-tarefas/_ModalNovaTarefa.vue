@@ -17,7 +17,7 @@ import { membros, novaReferencia, novoId, valoresDaTarefa } from './mocksPontos'
 import { calcular } from './pontuacao'
 import { explicacao } from './rotulos'
 
-const props = defineProps<{ t: Textos, comRegras: boolean, regras: ConfiguracaoDePontuacao }>()
+const props = defineProps<{ t: Textos, comRegras: boolean, regras: ConfiguracaoDePontuacao, semPontos?: boolean }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ criar: [tarefa: TarefaRapida] }>()
 
@@ -102,6 +102,7 @@ function criar() {
 
       <!-- PROPOSTA: Pontos -->
       <UFormField
+        v-if="!semPontos"
         :label="t.camposDaTarefa.pontos"
         :help="comRegras && pontosAMao === null ? undefined : t.nova.pontosAjuda"
         class="rounded-lg bg-primary/5 p-3 ring ring-primary/20"

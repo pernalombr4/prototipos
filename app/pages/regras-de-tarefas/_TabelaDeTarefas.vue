@@ -14,17 +14,17 @@ import { HOJE, membros } from './mocksPontos'
 import { formatarData } from './rotulos'
 import SeloDePontos from './_SeloDePontos.vue'
 
-const props = defineProps<{ t: Textos, idioma: Idioma, tarefas: TarefaRapida[], comRegras: boolean }>()
+const props = defineProps<{ t: Textos, idioma: Idioma, tarefas: TarefaRapida[], comRegras: boolean, semPontos?: boolean }>()
 const emit = defineEmits<{ abrir: [tarefa: TarefaRapida] }>()
 
-const ordem = ref<EnTableSort | null>({ key: 'points', direction: 'desc' })
+const ordem = ref<EnTableSort | null>(props.semPontos ? { key: 'created_at', direction: 'desc' } : { key: 'points', direction: 'desc' })
 
 const colunas = computed<EnTableColumn[]>(() => [
   { key: 'name', label: props.t.camposDaTarefa.nome, sortable: true },
   { key: 'status', label: props.t.camposDaTarefa.status, sortable: true },
   { key: 'assigned_to', label: props.t.camposDaTarefa.responsavel },
   { key: 'priority', label: props.t.camposDaTarefa.prioridade, sortable: true },
-  { key: 'points', label: props.t.camposDaTarefa.pontos, sortable: true, align: 'right' },
+  ...(props.semPontos ? [] : [{ key: 'points', label: props.t.camposDaTarefa.pontos, sortable: true, align: 'right' as const }]),
   { key: 'due_date', label: props.t.camposDaTarefa.vencimento, sortable: true },
   { key: 'created_at', label: props.t.criadoEm, sortable: true },
 ])

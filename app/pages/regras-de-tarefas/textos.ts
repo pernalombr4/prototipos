@@ -78,7 +78,26 @@ const ptBR = {
   regras: {
     titulo: 'Regras das Tarefas Rápidas',
     abas: { retencao: 'Bloqueio por tarefas', pontuacao: 'Pontuação' },
-    retencaoDescricao: 'Valores de campo que o item só recebe com as Tarefas Rápidas dele liberadas. Cada regra vale para os itens de 1 categoria, em toda gravação do item.',
+    /* O "?" ao lado do nome da aba: o texto abre num popover, no hover. */
+    ajuda: {
+      rotulo: (aba: string) => `Sobre a aba ${aba}`,
+      pontuacao: {
+        texto: 'Os pontos de cada tarefa rápida nova, calculados pelos campos da tarefa e do item ligado.',
+        itens: [
+          'Toda tarefa recebe os pontos base.',
+          'Cada regra atendida soma ou subtrai o peso dela.',
+          'As regras valem para as tarefas criadas depois de salvar.',
+        ],
+      },
+      retencao: {
+        texto: 'Valores de campo que o item só recebe com as Tarefas Rápidas dele liberadas.',
+        itens: [
+          'Cada regra vale para os itens de 1 categoria.',
+          'A regra vale em toda gravação do item: no quadro, na tela do item, no Spaceflow e na API.',
+          'A tarefa Pendente sempre bloqueia. Os outros status e ações liberam conforme a regra.',
+        ],
+      },
+    },
     criar: 'Criar regra',
     voltar: 'Voltar às regras',
     buscar: 'Buscar',
@@ -273,9 +292,8 @@ const ptBR = {
       spaceflowPontos: 'Abrir o nó Criar tarefa rápida no Spaceflow',
     },
     titulo: 'Regras de tarefas',
-    pontos: 'Pontos',
-    epicos12: 'Épicos 1 e 2',
-    soEpico1: 'Só o épico 1',
+    epico: 'Épico',
+    epicos: { pontos: 'Pontos', bloqueio: 'Bloqueio por tarefas', ambos: 'Ambos' },
     papel: 'Papel',
     administra: 'Administra',
     membro: 'Membro',
@@ -358,7 +376,25 @@ const en: Textos = {
   regras: {
     titulo: 'Quick Task Rules',
     abas: { retencao: 'Task lock', pontuacao: 'Scoring' },
-    retencaoDescricao: 'Field values the item only receives with its Quick Tasks released. Each rule applies to the items of 1 type, in every save of the item.',
+    ajuda: {
+      rotulo: (aba: string) => `About the ${aba} tab`,
+      pontuacao: {
+        texto: 'The points of each new Quick Task, calculated from the fields of the task and of the linked item.',
+        itens: [
+          'Every task receives the base points.',
+          'Each rule met adds or subtracts its weight.',
+          'The rules apply to the tasks created after saving.',
+        ],
+      },
+      retencao: {
+        texto: 'Field values the item only receives with its Quick Tasks released.',
+        itens: [
+          'Each rule applies to the items of 1 type.',
+          'The rule applies to every save of the item: on the board, on the item screen, in Spaceflow and in the API.',
+          'A Pending task always locks the item. The other statuses and actions release it as the rule defines.',
+        ],
+      },
+    },
     criar: 'Create rule',
     voltar: 'Back to the rules',
     buscar: 'Search',
@@ -548,9 +584,8 @@ const en: Textos = {
       spaceflowPontos: 'Open the Create quick task node in Spaceflow',
     },
     titulo: 'Task rules',
-    pontos: 'Points',
-    epicos12: 'Epics 1 and 2',
-    soEpico1: 'Epic 1 only',
+    epico: 'Epic',
+    epicos: { pontos: 'Points', bloqueio: 'Task lock', ambos: 'Both' },
     papel: 'Role',
     administra: 'Admin',
     membro: 'Member',
@@ -631,7 +666,25 @@ const es: Textos = {
   regras: {
     titulo: 'Reglas de las Tareas Rápidas',
     abas: { retencao: 'Bloqueo por tareas', pontuacao: 'Puntuación' },
-    retencaoDescricao: 'Valores de campo que el ítem solo recibe con sus Tareas Rápidas liberadas. Cada regla vale para los ítems de 1 categoría, en todo guardado del ítem.',
+    ajuda: {
+      rotulo: (aba: string) => `Acerca de la pestaña ${aba}`,
+      pontuacao: {
+        texto: 'Los puntos de cada tarea rápida nueva, calculados por los campos de la tarea y del ítem vinculado.',
+        itens: [
+          'Toda tarea recibe los puntos base.',
+          'Cada regla cumplida suma o resta su peso.',
+          'Las reglas valen para las tareas creadas después de guardar.',
+        ],
+      },
+      retencao: {
+        texto: 'Valores de campo que el ítem solo recibe con sus Tareas Rápidas liberadas.',
+        itens: [
+          'Cada regla vale para los ítems de 1 categoría.',
+          'La regla vale en todo guardado del ítem: en el tablero, en la pantalla del ítem, en Spaceflow y en la API.',
+          'La tarea Pendiente siempre bloquea. Los demás estados y acciones liberan según la regla.',
+        ],
+      },
+    },
     criar: 'Crear regla',
     voltar: 'Volver a las reglas',
     buscar: 'Buscar',
@@ -821,9 +874,8 @@ const es: Textos = {
       spaceflowPontos: 'Abrir el nodo Crear tarea rápida en Spaceflow',
     },
     titulo: 'Reglas de tareas',
-    pontos: 'Puntos',
-    epicos12: 'Épicas 1 y 2',
-    soEpico1: 'Solo la épica 1',
+    epico: 'Épica',
+    epicos: { pontos: 'Puntos', bloqueio: 'Bloqueo por tareas', ambos: 'Ambas' },
     papel: 'Rol',
     administra: 'Administra',
     membro: 'Miembro',

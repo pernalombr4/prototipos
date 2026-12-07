@@ -23,9 +23,9 @@
 | Lista de Tarefas Rápidas | 1 só: as 11 dos chamados (pontuação) e as 14 das demandas (retenção). Concluir uma tarefa nas Tarefas Rápidas libera o item no quadro. |
 | Pontos nas tarefas das demandas | **novo na retenção:** as tarefas das demandas ganharam pontos pelas regras do workspace: 1 ponto cada, os pontos base, porque nenhuma é Urgente nem tem chamado ligado. |
 | Membros | as 2 equipes juntas, 8 pessoas. |
-| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. A aba Pontuação some com "Só o épico 1", e o painel abre em Bloqueio por tarefas. Ordem e nome a pedido da redatora, em 2026-12-07. |
+| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. Cada aba tem um "?" ao lado do nome: no hover, um popover explica a aba (o texto que antes ficava solto no topo dela). Com o épico escolhido no andaime, fica só a aba dele. Ordem, nome e "?" a pedido da redatora, em 2026-12-07. |
 | Spaceflow | 2 telas: o nó Atualizar no editor do fluxo "Demanda aprovada vai para produção" (retenção) e o nó Criar tarefa rápida do fluxo "Triagem de chamados" (pontuação, ainda maquete). "Ver regras", no nó da pontuação, abre o painel na aba Pontuação. |
-| Andaime | "Ir para" com as telas das 2 partes; Pontos (épicos 1 e 2 ou só o 1), Papel e Lista, nos 3 idiomas. |
+| Andaime | "Ir para" com as telas das 2 partes; Épico, Papel e Lista, nos 3 idiomas. Épico tem 3 botões (a pedido da redatora, em 2026-12-07): **Pontos** (sem a aba Bloqueio por tarefas; o quadro e a tela do item gravam sem a janela; as telas da retenção ficam desligadas no "Ir para"), **Bloqueio por tarefas** (sem selo, coluna, totalizador, campo de pontos, visualização "Por pontos" e aba Pontuação; o nó Criar tarefa rápida fica desligado) e **Ambos**. Substitui "Épicos 1 e 2 / Só o épico 1": o épico de pontos mostra os 2 épicos da pontuação juntos. |
 | Documentos | `BRIEFING.md`, `PESQUISA.md` e este arquivo em 2 partes; as prints da pontuação levam o prefixo `pontos-`. |
 
 ### Para onde foi cada arquivo
@@ -66,7 +66,10 @@ antigo.
 - Tarefas › Rápidas com as tarefas dos chamados e das demandas e a referência do item no cartão:
   `evidencias/unificado-01-tarefas-rapidas.jpg`.
 - O botão Regras abre o painel na aba Pontuação; a 2ª aba é Bloqueio por tarefas: `unificado-02-aba-pontuacao.jpg` e
-  `unificado-03-aba-bloqueio-por-tarefas.jpg` (refeitas em 2026-12-07, com a ordem e o nome novos; ES conferido).
+  `unificado-03-aba-bloqueio-por-tarefas.jpg` (refeitas em 2026-12-07, com a ordem, o nome e o "?" novos; ES conferido).
+- O "?" da aba abre o popover no hover: `unificado-06-ajuda-da-aba.jpg`.
+- Épico "Bloqueio por tarefas": sem pontos no cartão e sem a visualização "Por pontos", e o painel só com a aba
+  Bloqueio por tarefas: `unificado-07-epico-bloqueio.jpg`. Épico "Pontos": o painel só com a aba Pontuação.
 - A referência DEM-4106 abre a demanda na aba Tarefas.
 - O nó Criar tarefa rápida, com o menu em Estrutura › Spaceflow: `unificado-04-no-criar-tarefa.jpg`.
 - Mover DEM-4109 para Em produção no quadro abre a janela com as 2 tarefas abertas e os responsáveis pelo nome:
@@ -91,7 +94,7 @@ antigo.
 | 1. Pontos visíveis e totalizador | Pontos no cartão, na tabela, no painel (ver e editar) e na criação; totalizador no pé da raia; Pontos na lista de campos e na ordenação da visualização | usa o que o produto já tem: o campo `points` existe, o totalizador existe no kanban de itens |
 | 2. Regras de peso | Regras do workspace (base, lista, limites), cálculo na criação, explicação na tarefa, 3 modos no nó do Spaceflow | novo no back; precisa de seletor de valor por opção e de seletor de campo por relação fora do Spaceflow |
 
-O andaime "Regras › Só o épico 1" mostra a tela sem nada do épico 2.
+O andaime "Regras › Só o épico 1" mostrava a tela sem nada do épico 2 (saiu na unificação: o andaime Épico agora separa pontos e bloqueio por tarefas).
 
 #### Onde ver cada parte
 

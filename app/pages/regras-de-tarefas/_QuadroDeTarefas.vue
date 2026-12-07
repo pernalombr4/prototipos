@@ -24,6 +24,8 @@ const props = defineProps<{
   idioma: Idioma
   tarefas: TarefaRapida[]
   comRegras: boolean
+  /** Sem pontos: o andaime mostra só o épico do bloqueio por tarefas. Some o selo e o totalizador. */
+  semPontos?: boolean
   /** A referência do item ligado (DEM-4109, CHA-1042), ou null para tarefa sem item. */
   referencia?: (item: number | null) => string | null
 }>()
@@ -94,7 +96,7 @@ const atrasada = (x: TarefaRapida) => x.status !== 'completed' && !!x.due_date &
 
           <div class="mt-2 flex flex-wrap items-center gap-1.5">
             <UBadge :label="t.prioridades[x.priority]" :color="corDaPrioridade[x.priority]" variant="soft" size="sm" icon="i-lucide-gauge" />
-            <SeloDePontos v-if="x.points > 0" :t="t" :tarefa="x" :com-regras="comRegras" />
+            <SeloDePontos v-if="!semPontos && x.points > 0" :t="t" :tarefa="x" :com-regras="comRegras" />
           </div>
 
           <div class="mt-2 space-y-1 text-[11px]">
@@ -112,6 +114,7 @@ const atrasada = (x: TarefaRapida) => x.status !== 'completed' && !!x.due_date &
       </div>
 
       <Totalizador
+        v-if="!semPontos"
         v-model="totalizadores[raia.valor]"
         :t="t"
         :tarefas="porRaia[raia.valor]"

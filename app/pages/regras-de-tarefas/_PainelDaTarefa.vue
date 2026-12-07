@@ -16,7 +16,7 @@ import type { Textos } from './textosPontos'
 import { membros } from './mocksPontos'
 import { ajuste, comSinal, formatarData, origemDaPontuacao, rotuloDaParcela } from './rotulos'
 
-const props = defineProps<{ t: Textos, idioma: Idioma, tarefa: TarefaRapida | null, podeEditar: boolean, comRegras: boolean }>()
+const props = defineProps<{ t: Textos, idioma: Idioma, tarefa: TarefaRapida | null, podeEditar: boolean, comRegras: boolean, semPontos?: boolean }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ pontos: [id: number, pontos: number] }>()
 const toast = useToast()
@@ -58,7 +58,7 @@ const prioridades = computed(() => (['low', 'normal', 'high', 'urgent'] as const
             <div class="flex gap-2"><UIcon name="i-lucide-hash" class="mt-0.5 size-4 text-muted" /><div><dt class="text-xs text-muted">ID</dt><dd class="font-semibold text-highlighted">#{{ tarefa.id }}</dd></div></div>
             <div class="flex gap-2"><UIcon name="i-lucide-user" class="mt-0.5 size-4 text-muted" /><div><dt class="text-xs text-muted">{{ t.camposDaTarefa.responsavel }}</dt><dd class="font-semibold text-highlighted">{{ membro(tarefa.assigned_to)?.nome ?? '-' }}</dd></div></div>
             <div class="flex gap-2"><UIcon name="i-lucide-calendar-clock" class="mt-0.5 size-4 text-muted" /><div><dt class="text-xs text-muted">{{ t.camposDaTarefa.vencimento }}</dt><dd class="font-semibold text-highlighted">{{ formatarData(tarefa.due_date, idioma) || '-' }}</dd></div></div>
-            <div class="-mx-2 flex gap-2 rounded-md bg-primary/5 px-2 py-1.5 ring ring-primary/20">
+            <div v-if="!semPontos" class="-mx-2 flex gap-2 rounded-md bg-primary/5 px-2 py-1.5 ring ring-primary/20">
               <UIcon name="i-lucide-star" class="mt-0.5 size-4 text-primary" />
               <div><dt class="text-xs text-muted">{{ t.camposDaTarefa.pontos }}</dt><dd class="font-semibold tabular-nums text-highlighted">{{ tarefa.points }}</dd></div>
             </div>
@@ -78,7 +78,7 @@ const prioridades = computed(() => (['low', 'normal', 'high', 'urgent'] as const
           </UFormField>
 
           <!-- PROPOSTA: Pontos -->
-          <section class="space-y-3 rounded-lg bg-primary/5 p-3 ring ring-primary/20" :aria-label="t.camposDaTarefa.pontos">
+          <section v-if="!semPontos" class="space-y-3 rounded-lg bg-primary/5 p-3 ring ring-primary/20" :aria-label="t.camposDaTarefa.pontos">
             <UFormField :label="t.camposDaTarefa.pontos" :help="podeEditar ? t.nova.pontosAjuda : undefined">
               <div v-if="podeEditar" class="flex items-center gap-2">
                 <UInputNumber

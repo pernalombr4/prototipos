@@ -43,7 +43,6 @@ function salvar() {
 <template>
   <div class="flex flex-col">
     <div class="flex flex-col gap-5 p-4 pb-6">
-      <p class="text-sm text-muted">{{ t.regras.descricao }}</p>
       <UAlert v-if="!administra" icon="i-lucide-lock" color="neutral" variant="subtle" :title="t.regras.somenteLeitura" />
       <UAlert icon="i-lucide-link" color="info" variant="subtle" :description="t.regras.itemSoComItem" />
       <EditorDeRegras ref="editor" v-model="rascunho" :t="t" :campos="campos" :somente-leitura="!administra" />

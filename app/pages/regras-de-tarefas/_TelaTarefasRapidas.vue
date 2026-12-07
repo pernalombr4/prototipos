@@ -44,6 +44,9 @@ const totalizadores = ref(novosTotalizadores())
 
 type Visao = 'rapidas' | 'porPontos'
 const visao = ref<Visao>('rapidas')
+/* A visualização "Por pontos" é do épico dos pontos: some quando o andaime mostra só o bloqueio por tarefas. */
+const visoes = computed<Visao[]>(() => comPontos.value ? ['rapidas', 'porPontos'] : ['rapidas'])
+watch(comPontos, (v) => { if (!v) visao.value = 'rapidas' })
 const busca = ref('')
 const recarregando = ref(false)
 
@@ -104,7 +107,7 @@ const ferramentas = computed(() => [
     <!-- Abas de visualização (cópia), com a visualização "Por pontos" de exemplo -->
     <div class="flex items-center gap-1 border-b border-default" role="tablist">
       <button
-        v-for="v in (['rapidas', 'porPontos'] as const)"
+        v-for="v in visoes"
         :key="v"
         type="button"
         role="tab"
@@ -191,11 +194,12 @@ const ferramentas = computed(() => [
           :idioma="idioma"
           :tarefas="filtradas"
           :com-regras="comPontos"
+          :sem-pontos="!comPontos"
           :referencia="referencia"
           @abrir="abrir"
           @abrir-item="irParaItem"
         />
-        <TabelaDeTarefas v-else key="tabela" :t="tp" :idioma="idioma" :tarefas="filtradas" :com-regras="comPontos" @abrir="abrir" />
+        <TabelaDeTarefas v-else key="tabela" :t="tp" :idioma="idioma" :tarefas="filtradas" :com-regras="comPontos" :sem-pontos="!comPontos" @abrir="abrir" />
       </Transition>
       <div class="flex items-center justify-between text-sm text-muted">
         <span>{{ tp.paginacao.mostrando(1, filtradas.length, filtradas.length) }}</span>
@@ -210,10 +214,11 @@ const ferramentas = computed(() => [
       :tarefa="tarefaAberta"
       :pode-editar="administra"
       :com-regras="comPontos"
+      :sem-pontos="!comPontos"
       @pontos="gravarPontos"
     />
-    <ModalNovaTarefa v-model:open="criacaoAberta" :t="tp" :com-regras="comPontos" :regras="regrasDePontos" @criar="criar" />
-    <NovaVisualizacao v-model:open="visualizacaoAberta" :t="tp" />
+    <ModalNovaTarefa v-model:open="criacaoAberta" :t="tp" :com-regras="comPontos" :sem-pontos="!comPontos" :regras="regrasDePontos" @criar="criar" />
+    <NovaVisualizacao v-model:open="visualizacaoAberta" :t="tp" :sem-pontos="!comPontos" />
     <PainelRegras :t="t" />
   </div>
 </template>

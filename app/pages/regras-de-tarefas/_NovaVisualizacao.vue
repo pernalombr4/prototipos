@@ -11,7 +11,7 @@
  */
 import type { Textos } from './textosPontos'
 
-const props = defineProps<{ t: Textos }>()
+const props = defineProps<{ t: Textos, semPontos?: boolean }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const toast = useToast()
 
@@ -29,7 +29,7 @@ const campos = computed<Campo[]>(() => [
   { chave: 'assigned_to', rotulo: props.t.camposDaTarefa.responsavel, tipo: 'EnlDropdown' },
   { chave: 'collaborators', rotulo: props.t.nova.colaboradores, tipo: 'multiSelect' },
   { chave: 'priority', rotulo: props.t.camposDaTarefa.prioridade, tipo: 'radioButton' },
-  { chave: 'points', rotulo: props.t.camposDaTarefa.pontos, tipo: 'EnlNumber', novo: true },
+  ...(props.semPontos ? [] : [{ chave: 'points', rotulo: props.t.camposDaTarefa.pontos, tipo: 'EnlNumber', novo: true }]),
   { chave: 'description', rotulo: props.t.nova.descricao, tipo: 'EnHtml' },
 ])
 const selecionadas = ref<string[]>([])
@@ -40,7 +40,7 @@ const opcoesDeOrdem = computed(() => [
   { label: props.t.visualizacao.criadaEm, value: 'created_at' },
   { label: props.t.camposDaTarefa.vencimento, value: 'due_date' },
   { label: props.t.camposDaTarefa.prioridade, value: 'priority' },
-  { label: `${props.t.camposDaTarefa.pontos} (${props.t.novo})`, value: 'points' },
+  ...(props.semPontos ? [] : [{ label: `${props.t.camposDaTarefa.pontos} (${props.t.novo})`, value: 'points' }]),
 ])
 watch(aberto, (v) => {
   if (v) {

@@ -29,16 +29,19 @@ import AbaPontuacao from './_AbaPontuacao.vue'
 
 const props = defineProps<{ t: Textos }>()
 
-const { regras, regrasAbertas, regraAberta, abaDasRegras, comPontos, camposDaCategoria, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados } = useTarefasPorOpcao()
+const { regras, regrasAbertas, regraAberta, abaDasRegras, comPontos, comBloqueio, camposDaCategoria, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados } = useTarefasPorOpcao()
 const idioma = useIdioma()
 const toast = useToast()
 
-/* A aba Pontuação some quando o andaime mostra só o épico 1 da pontuação. */
+/* Cada aba é de 1 épico: o andaime "Épico" deixa só a aba do épico escolhido, ou as 2. */
 const abas = computed(() => [
-  ...(comPontos.value ? [{ label: props.t.regras.abas.pontuacao, value: 'pontuacao', icon: 'i-lucide-gauge' }] : []),
-  { label: props.t.regras.abas.retencao, value: 'retencao', icon: 'i-lucide-lock' },
+  ...(comPontos.value ? [{ label: props.t.regras.abas.pontuacao, value: 'pontuacao' as const, icon: 'i-lucide-gauge' }] : []),
+  ...(comBloqueio.value ? [{ label: props.t.regras.abas.retencao, value: 'retencao' as const, icon: 'i-lucide-lock' }] : []),
 ])
-watch(comPontos, (v) => { if (!v) abaDasRegras.value = 'retencao' })
+watch([comPontos, comBloqueio], ([p, b]) => {
+  if (!p) abaDasRegras.value = 'retencao'
+  if (!b) abaDasRegras.value = 'pontuacao'
+}, { immediate: true })
 
 const nomeDaCategoria = (ref: string) => CATEGORIAS.find(c => c.reference === ref)?.name ?? ref
 
@@ -228,12 +231,53 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
             variant="link"
             size="sm"
             class="sticky top-0 z-10 border-b border-default bg-default px-4"
-          />
+          >
+            <!-- PROPOSTA: o "?" ao lado do nome da aba abre, no hover, o texto que explica a aba -->
+            <template #trailing="{ item }">
+              <UPopover
+                mode="hover"
+                :open-delay="120"
+                :close-delay="120"
+                :content="{ side: 'bottom', align: 'start', sideOffset: 10 }"
+                arrow
+              >
+                <span
+                  role="img"
+                  :aria-label="t.regras.ajuda.rotulo(item.label)"
+                  class="inline-flex size-4 items-center justify-center rounded-full text-dimmed transition-colors hover:text-primary"
+                >
+                  <UIcon name="i-lucide-circle-help" class="size-3.5" />
+                </span>
+                <template #content>
+                  <div class="w-80">
+                    <div class="flex items-center gap-3 rounded-t-md border-b border-default bg-primary/5 px-4 py-3">
+                      <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 ring ring-primary/20">
+                        <UIcon :name="item.icon" class="size-5 text-primary" />
+                      </span>
+                      <p class="text-sm font-semibold text-highlighted">{{ item.label }}</p>
+                    </div>
+                    <div class="space-y-3 px-4 py-3">
+                      <p class="text-sm text-toned">{{ t.regras.ajuda[item.value].texto }}</p>
+                      <ol class="space-y-2">
+                        <li
+                          v-for="(x, i) in t.regras.ajuda[item.value].itens"
+                          :key="i"
+                          class="flex gap-2.5 text-xs text-muted"
+                        >
+                          <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-elevated font-semibold tabular-nums text-toned ring ring-default">{{ i + 1 }}</span>
+                          <span class="pt-0.5">{{ x }}</span>
+                        </li>
+                      </ol>
+                    </div>
+                  </div>
+                </template>
+              </UPopover>
+            </template>
+          </UTabs>
 
           <AbaPontuacao v-if="abaDasRegras === 'pontuacao'" />
           <div v-else class="flex flex-col gap-4 p-4">
-            <div class="flex items-start gap-3">
-              <p class="flex-1 text-sm text-muted">{{ t.regras.retencaoDescricao }}</p>
+            <div class="flex justify-end">
               <UButton :label="t.regras.criar" icon="i-lucide-plus" size="sm" color="primary" @click="regraAberta = 'nova'" />
             </div>
 

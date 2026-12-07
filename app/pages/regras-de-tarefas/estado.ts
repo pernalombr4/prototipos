@@ -11,6 +11,7 @@ import { type ConfiguracaoDePontuacao, regrasDoWorkspaceIniciais } from './mocks
 
 export type Tela = 'tarefas' | 'quadro' | 'item' | 'spaceflow' | 'spaceflowPontos'
 export type AbaDasRegras = 'retencao' | 'pontuacao'
+export type Epico = 'pontos' | 'bloqueio' | 'ambos'
 export type EstadoDaLista = 'normal' | 'carregando' | 'erro' | 'vazio'
 export type AbaDoItem = 'visaoGeral' | 'comentarios' | 'logs' | 'tarefas' | 'anexos' | 'emails' | 'mailbox' | 'notas' | 'campos'
 export type VisaoDeTarefas = 'rapidas' | 'programadas'
@@ -45,7 +46,12 @@ export function useTarefasPorOpcao() {
   const regrasDePontos = useState<ConfiguracaoDePontuacao>('tco-regras-pontos', () => regrasDoWorkspaceIniciais())
   /** Andaime: quem usa administra o workspace? E a pontuação mostra os 2 épicos ou só o 1? */
   const administra = useState<boolean>('tco-administra', () => true)
-  const comPontos = useState<boolean>('tco-com-pontos', () => true)
+  /** O épico em discussão (andaime): os pontos, o bloqueio por tarefas ou os 2 juntos. */
+  const epico = useState<Epico>('tco-epico', () => 'ambos')
+  /** A pontuação aparece (selo, coluna, totalizador, campo, aba Pontuação, nó Criar tarefa rápida). */
+  const comPontos = computed(() => epico.value !== 'bloqueio')
+  /** O bloqueio por tarefas vale (aba, quadro, tela do item, nó Atualizar). */
+  const comBloqueio = computed(() => epico.value !== 'pontos')
   /** Andaime: o estado da lista de Tarefas Rápidas (com tarefas, carregando, erro, vazia). */
   const estadoDaLista = useState<EstadoDaLista>('tco-estado-lista', () => 'normal')
   const itemAberto = useState<number>('tco-item', () => 4109)
@@ -110,7 +116,7 @@ export function useTarefasPorOpcao() {
    */
   function seguram(id: number, mudanca: MudancaDoItem): Bloqueio {
     const atual = demanda(id)
-    if (!atual) return { regras: [], tarefas: [] }
+    if (!atual || !comBloqueio.value) return { regras: [], tarefas: [] }
     const depois = { ...atual, ...mudanca } as unknown as Record<string, unknown>
     const mudou = (Object.keys(mudanca) as (keyof MudancaDoItem)[]).filter(k => mudanca[k] !== atual[k])
     const cobram = regras.value.filter(r => r.ativa && deDemandas(r) && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
@@ -166,14 +172,14 @@ export function useTarefasPorOpcao() {
     abaDasRegras.value = 'pontuacao'
     regrasDePontos.value = regrasDoWorkspaceIniciais()
     administra.value = true
-    comPontos.value = true
+    epico.value = 'ambos'
     estadoDaLista.value = 'normal'
     pendente.value = null
     visao.value = 'rapidas'
   }
 
   return {
-    tela, campos, demandas, tarefas, regras, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, comPontos, estadoDaLista, itemAberto, abaDoItem, visao, pendente,
+    tela, campos, demandas, tarefas, regras, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, epico, comPontos, comBloqueio, estadoDaLista, itemAberto, abaDoItem, visao, pendente,
     camposDaCategoria, campo, demanda, rotuloDaOpcao, camposDa, regrasDaOpcao, tarefasDoItem, rapidasDoItem, liberada, seguram, itensAfetados,
     salvarRegra, excluirRegra, alternarRegra, gravarItem, mudarRapida, mudarProgramada, abrirItem, restaurar,
   }

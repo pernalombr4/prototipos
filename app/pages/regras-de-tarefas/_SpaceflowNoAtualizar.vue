@@ -42,7 +42,7 @@ function remover(id: number) {
 const r = computed(() => props.t.regras)
 const opcoesDaRegra = computed(() => (['falhar', 'ignorar'] as const).map(k => ({ value: k, label: r.value.opcoes[k].label, ajuda: r.value.opcoes[k].ajuda })))
 /* As regras de bloqueio ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
-const { regras } = useTarefasPorOpcao()
+const { regras, comBloqueio } = useTarefasPorOpcao()
 const gatilho = computed(() => {
   for (const regra of regras.value.filter(x => x.ativa && x.categoria === 'demandas')) {
     for (const g of regra.grupos) {
@@ -105,10 +105,10 @@ const porque = computed(() => {
     <UButton icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :aria-label="a.adicionarCampo" @click="adicionar" />
   </section>
 
-  <USeparator />
+  <USeparator v-if="comBloqueio" />
 
   <!-- PROPOSTA: Regras de tarefas -->
-  <section class="space-y-3">
+  <section v-if="comBloqueio" class="space-y-3">
     <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ r.titulo }}</h3>
     <UFormField :label="r.quando">
       <SpaceflowSelecao v-model="config.regraDeTarefas" :items="opcoesDaRegra" :rotulo-da-ajuda="t.modal.sobreAOpcao" />

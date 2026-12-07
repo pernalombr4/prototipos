@@ -25,7 +25,7 @@ import { textos } from './textos'
 import { textos as textosPontos } from './textosPontos'
 import { categoria, workspace } from './mocks'
 import { ID_DO_FLUXO } from './mocksSpaceflow'
-import { type EstadoDaLista, type Tela, useTarefasPorOpcao } from './estado'
+import { type Epico, type EstadoDaLista, type Tela, useTarefasPorOpcao } from './estado'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import TelaTarefasRapidas from './_TelaTarefasRapidas.vue'
 import TelaQuadro from './_TelaQuadro.vue'
@@ -49,7 +49,7 @@ const t = useTextos(textos)
 const tp = useTextos(textosPontos)
 useHead({ title: () => t.value.andaime.titulo })
 const {
-  tela, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, comPontos, estadoDaLista,
+  tela, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, epico, comPontos, comBloqueio, estadoDaLista,
   demanda, itemAberto, abrirItem, restaurar,
 } = useTarefasPorOpcao()
 
@@ -89,20 +89,28 @@ const irPara = computed<DropdownMenuItem[][]>(() => {
       { label: a.tarefas, icon: 'i-lucide-clipboard-check', onSelect: () => irPara_('tarefas') },
     ],
     [
-      { label: a.regras, icon: 'i-lucide-list-checks', onSelect: () => irPara_('tarefas', true, null, 'retencao') },
-      { label: a.regra, icon: 'i-lucide-pencil', onSelect: () => irPara_('tarefas', true, 1, 'retencao') },
-      { label: a.quadro, icon: 'i-lucide-columns-3', onSelect: () => irPara_('quadro') },
-      { label: a.item, icon: 'i-lucide-file', onSelect: () => { irPara_('item'); abrirItem(4109, 'tarefas') } },
-      { label: a.spaceflow, icon: 'i-lucide-workflow', onSelect: irParaSpaceflow },
+      { label: a.regras, icon: 'i-lucide-list-checks', disabled: !comBloqueio.value, onSelect: () => irPara_('tarefas', true, null, 'retencao') },
+      { label: a.regra, icon: 'i-lucide-pencil', disabled: !comBloqueio.value, onSelect: () => irPara_('tarefas', true, 1, 'retencao') },
+      { label: a.quadro, icon: 'i-lucide-columns-3', disabled: !comBloqueio.value, onSelect: () => irPara_('quadro') },
+      { label: a.item, icon: 'i-lucide-file', disabled: !comBloqueio.value, onSelect: () => { irPara_('item'); abrirItem(4109, 'tarefas') } },
+      { label: a.spaceflow, icon: 'i-lucide-workflow', disabled: !comBloqueio.value, onSelect: irParaSpaceflow },
     ],
     [
       { label: a.pontos, icon: 'i-lucide-gauge', disabled: !comPontos.value, onSelect: () => irPara_('tarefas', true, null, 'pontuacao') },
-      { label: a.spaceflowPontos, icon: 'i-lucide-clipboard-plus', onSelect: () => irPara_('spaceflowPontos') },
+      { label: a.spaceflowPontos, icon: 'i-lucide-clipboard-plus', disabled: !comPontos.value, onSelect: () => irPara_('spaceflowPontos') },
     ],
   ]
 })
 
 const estados: EstadoDaLista[] = ['normal', 'carregando', 'erro', 'vazio']
+
+/* Épico: cada um mostra só as telas dele; a tela que sai do épico escolhido volta para as Tarefas Rápidas. */
+const epicos: Epico[] = ['pontos', 'bloqueio', 'ambos']
+const telasDoBloqueio: Tela[] = ['quadro', 'item', 'spaceflow']
+function trocarEpico(e: Epico) {
+  epico.value = e
+  if ((e === 'pontos' && telasDoBloqueio.includes(tela.value)) || (e === 'bloqueio' && tela.value === 'spaceflowPontos')) irPara_('tarefas')
+}
 </script>
 
 <template>
@@ -138,9 +146,16 @@ const estados: EstadoDaLista[] = ['normal', 'carregando', 'erro', 'vazio']
         <UButton :label="t.andaime.restaurar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="voltarAoComeco" />
 
         <USeparator orientation="vertical" class="mx-1 h-5" />
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.pontos }}</span>
-        <UButton :label="t.andaime.epicos12" size="xs" :color="comPontos ? 'primary' : 'neutral'" :variant="comPontos ? 'solid' : 'subtle'" @click="comPontos = true" />
-        <UButton :label="t.andaime.soEpico1" size="xs" :color="!comPontos ? 'primary' : 'neutral'" :variant="!comPontos ? 'solid' : 'subtle'" @click="comPontos = false" />
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.epico }}</span>
+        <UButton
+          v-for="e in epicos"
+          :key="e"
+          :label="t.andaime.epicos[e]"
+          size="xs"
+          :color="epico === e ? 'primary' : 'neutral'"
+          :variant="epico === e ? 'solid' : 'subtle'"
+          @click="trocarEpico(e)"
+        />
         <USeparator orientation="vertical" class="mx-1 h-5" />
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.papel }}</span>
         <UButton :label="t.andaime.administra" size="xs" :color="administra ? 'primary' : 'neutral'" :variant="administra ? 'solid' : 'subtle'" @click="administra = true" />
