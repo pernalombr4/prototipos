@@ -711,3 +711,27 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   e a chancela não tem campos além das colunas.
 - A barra do protótipo fica por cima da tela; a lista ganhou espaço embaixo para o paginador aparecer.
 - Os requisitos e os cards ficam como estão até a validação das rodadas 10 e 11.
+
+## Requisitos e card das rodadas 10 e 11 · 2026-12-07
+
+> "com isso feito, pode entender como validado e atualizar os cards no enspace."
+
+- **Requisitos:**
+  - épico 2, parte 1 (Cadastro de chancelas): as chancelas dos membros no cadastro (RN940 a RN942), "Pertence a" na
+    lista e no modal (RF650, RF657 a RF659), o aviso de troca de imagem e de exclusão da chancela do membro (RF660,
+    RF661), o botão Chancela do modal do membro gravando no cadastro (RF662) e o clique na linha (RF663);
+  - épico 2, parte 5 nova (Busca, filtros e ordem da lista): RN944, RN945, RF625 e RF639 a RF649, separada da parte 1
+    porque o dev entrega e o QA confere à parte;
+  - épico 2: RN939 nova (o nó escolhe só entre as chancelas do workspace), com o ajuste no RF614 e na RN938; a parte 3
+    diz que a chancela do usuário vem do cadastro;
+  - épico 3: as partes 5 e 6 apontam para Configurações › Chancelas (RN881, RF881, RF883, RF889) e listam só as
+    chancelas do workspace (RF967).
+- **Prints:** 38 prints novos ou refeitos em `evidencias/requisitos/`, contra o protótipo publicado. "Atualizada em"
+  fica fora da tela a 1280 px: RF645 e RF646 saem num print só, com a tabela reduzida, e RF649 rola até a coluna antes
+  de abrir o funil. Os grupos RF627-RF628 e RF634-RF637 deram lugar a prints por requisito e saíram da pasta.
+- **ENSPACE:**
+  - card 606121 (épico 2): descrição e critério de aceite reescritos; tarefas 1 a 4 (27728, 27729, 28355, 28356)
+    reescritas; tarefa 5, "Busca, filtros e ordem da lista", criada (28414);
+  - card 606122 (épico 3): tarefas 5 e 6 (27734, 28357) reescritas; a descrição não muda.
+- **Conferido:** a aba Tarefas do 606121 mostra as 5 partes; a tarefa 5 aberta mostra 12 caixas de marcar e 11
+  prints carregados.
