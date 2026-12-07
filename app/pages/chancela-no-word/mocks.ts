@@ -144,8 +144,12 @@ export type Formato = 'pdf' | 'docx'
 
 export interface ConfiguracaoDaChancela {
   formato: Formato
-  /** Liga a chancela no PDF. O mesmo `has_seal` da tarefa Gerar documento e do nó de Assinatura eletrônica. */
+  /** Em "Salvar no item": liga a chancela no PDF. O mesmo `has_seal` da tarefa Gerar documento e do nó de Assinatura eletrônica. */
   comChancela: boolean
+  /** Em "Chancelar": onde a chancela entra. `word`: cabeçalho ou rodapé do documento aberto (Office.js); `pdf`: cópia em PDF. */
+  ondeAplicar: 'word' | 'pdf'
+  /** Em "Chancelar": salvar o arquivo chancelado num item é opcional. */
+  salvar: boolean
   tipo: TipoDeChancela
   posicao: Canto
   tamanho: ConfiguracaoDoTamanho
@@ -161,6 +165,8 @@ export function configuracaoInicial(): ConfiguracaoDaChancela {
   return {
     formato: 'pdf',
     comChancela: true,
+    ondeAplicar: 'word',
+    salvar: false,
     tipo: 'user',
     posicao: 'bottom_right',
     tamanho: { size_type: 'automatic' },

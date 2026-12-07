@@ -6,8 +6,9 @@
  * chancela única, para chancelar o documento aberto.
  *
  * A tela: a janela do Word (casca, não vai ao produto) com o painel do plugin (casca, 3 abas) e, como proposta, a
- * barra do documento no pé do painel com "Salvar no item". A chancela é uma opção do PDF dentro de "Salvar no item",
- * como no back (o `has_seal` de quem produz o arquivo). Com ela ligada, as páginas mostram a prévia no canto escolhido.
+ * barra do documento no pé do painel com "Chancelar" e "Salvar no item". Chancelar põe a chancela no documento do
+ * Word ou numa cópia em PDF, e salvar no item é opcional. Salvar no item tem a chancela como opção do PDF, como o
+ * `has_seal` do back. Com a chancela em jogo, as páginas mostram a prévia no canto escolhido.
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -17,16 +18,16 @@ import decisoesMd from './DECISOES.md?raw'
 import JanelaDoWord from './_JanelaDoWord.vue'
 import PainelDoPlugin, { type Aba } from './_PainelDoPlugin.vue'
 import PaginaDoWord, { type Previa } from './_PaginaDoWord.vue'
-import SalvarNoItem from './_SalvarNoItem.vue'
+import ChancelarOuSalvar, { type Modo } from './_ChancelarOuSalvar.vue'
 import { configuracaoInicial, documento, pessoas, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Chancela no plugin do Word',
-  descricao: 'O painel do plugin do Word ganha "Salvar no item", com a chancela do usuário ou a chancela única como opção do PDF, no canto e no tamanho escolhidos, com prévia nas páginas.',
+  descricao: 'O painel do plugin do Word ganha "Chancelar", no documento do Word ou numa cópia em PDF, com salvar no item opcional, e "Salvar no item", com a chancela como opção do PDF.',
   status: 'em-revisao',
   atualizado: '2026-12-07',
-  tela: 'Word › painel do ENSPACE › Salvar no item › Chancela',
+  tela: 'Word › painel do ENSPACE › Chancelar e Salvar no item',
 })
 
 const t = useTextos(textos)
@@ -46,11 +47,15 @@ const pessoa = computed(() => quem.value === 'com' ? pessoas[0]! : pessoas[1]!)
  * ------------------------------------------------------------------ */
 const painelAberto = ref(true)
 const aba = ref<Aba>('assistentes')
-const salvarAberto = ref(true)
+const camada = ref<Modo | null>('chancelar')
+/** A chancela já foi inserida no documento do Word: as páginas a mostram sem o contorno da prévia. */
+const inserida = ref(false)
 const config = ref(configuracaoInicial())
 const fase = ref<'formulario' | 'aplicando' | 'pronto' | 'falha'>('formulario')
 
 /** Trocar de pessoa no andaime abre a aba como ela abre para essa pessoa: Chancela do usuário, no formulário. */
+watch(camada, () => { fase.value = 'formulario' })
+
 watch(quem, () => {
   config.value.tipo = 'user'
   fase.value = 'formulario'
@@ -58,19 +63,25 @@ watch(quem, () => {
 
 watch(versao, (v) => {
   aba.value = 'assistentes'
-  salvarAberto.value = v === 'proposta'
+  camada.value = v === 'proposta' ? 'chancelar' : null
+  inserida.value = false
   painelAberto.value = true
   fase.value = 'formulario'
 })
 
 const palavras = computed(() => documento.paginas.flatMap(p => [p.titulo, ...p.paragrafos]).join(' ').split(/\s+/).filter(Boolean).length)
 
-/** A prévia aparece com "Salvar no item" aberto, o PDF com a chancela ligada e uma chancela que dá para mostrar. */
+/**
+ * A prévia aparece com a camada aberta e a chancela em jogo (Chancelar, ou Salvar no item com o PDF e a chancela
+ * ligada). Depois de inserida no Word, a chancela fica nas páginas, sem o contorno da prévia.
+ */
 const previa = computed<Previa | null>(() => {
-  if (versao.value !== 'proposta' || !painelAberto.value || !salvarAberto.value) return null
-  if (!['formulario', 'aplicando'].includes(fase.value)) return null
+  if (versao.value !== 'proposta') return null
   const c = config.value
-  if (c.formato !== 'pdf' || !c.comChancela) return null
+  const comPrevia = painelAberto.value && !!camada.value && ['formulario', 'aplicando'].includes(fase.value)
+    && (camada.value === 'chancelar' || (c.formato === 'pdf' && c.comChancela))
+  if (!comPrevia && !inserida.value) return null
+  const fixa = !comPrevia && inserida.value
   const limitar = (n?: number) => Math.min(80, Math.max(1, n || 1))
   if (c.tipo === 'user') {
     const p = pessoa.value
@@ -84,6 +95,7 @@ const previa = computed<Previa | null>(() => {
       nome: p.nome,
       rotulo: `${p.nome} · ${workspace.nome}`,
       url: null,
+      inserida: fixa,
     }
   }
   const personalizado = c.tamanho.size_type === 'personalized'
@@ -95,6 +107,7 @@ const previa = computed<Previa | null>(() => {
     rotulo: `${workspace.nome} · ${t.value.chancela.tipos.unique.label}`,
     url: c.imagem?.url || null,
     vazia: !c.imagem,
+    inserida: fixa,
   }
 })
 
@@ -104,7 +117,8 @@ function reiniciar() {
   falharAoAplicar.value = false
   painelAberto.value = true
   aba.value = 'assistentes'
-  salvarAberto.value = true
+  camada.value = 'chancelar'
+  inserida.value = false
   config.value = configuracaoInicial()
   fase.value = 'formulario'
 }
@@ -142,7 +156,7 @@ function reiniciar() {
           <PainelDoPlugin
             v-if="painelAberto"
             v-model:aba="aba"
-            v-model:salvar-aberto="salvarAberto"
+            v-model:camada="camada"
             :t="t"
             :workspace="workspace.nome"
             :documento="`${documento.nome}.docx`"
@@ -151,8 +165,9 @@ function reiniciar() {
             @fechar="painelAberto = false"
           >
             <template #salvar>
-              <SalvarNoItem
-                :key="quem"
+              <ChancelarOuSalvar
+                :key="`${quem}-${camada}`"
+                :modo="camada ?? 'chancelar'"
                 v-model:config="config"
                 v-model:fase="fase"
                 :t="t"
@@ -160,6 +175,8 @@ function reiniciar() {
                 :paginas="documento.paginas.length"
                 :workspace="workspace.nome"
                 :falhar-ao-aplicar="falharAoAplicar"
+                @inserida="inserida = true"
+                @voltar="camada = null"
               />
             </template>
           </PainelDoPlugin>

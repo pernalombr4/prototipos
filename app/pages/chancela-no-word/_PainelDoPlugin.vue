@@ -2,7 +2,8 @@
 /**
  * O painel do plugin do ENSPACE dentro do Word.
  *
- * ⚠️ NADA AQUI É PROPOSTA, salvo a barra do documento no pé ("Salvar no item") e a camada que ela abre. O resto é
+ * ⚠️ NADA AQUI É PROPOSTA, salvo a barra do documento no pé ("Chancelar" e "Salvar no item") e a camada que ela
+ * abre. O resto é
  * a casca do painel como ele é
  * hoje, copiada dos prints do tutorial do Word Plugin na doc (`en-docs`, Word › Assistentes de IA e playbooks e
  * Templates e blocos inteligentes, prints do Tango vistos em 05/12/2026; prints `hoje-01` a `hoje-03`):
@@ -19,6 +20,7 @@
  * todas as cascas deste repositório. A bandeira troca o idioma do painel, como no plugin.
  */
 import type { Textos } from './textos'
+import type { Modo } from './_ChancelarOuSalvar.vue'
 
 export type Aba = 'assistentes' | 'templates' | 'tarefas'
 
@@ -28,15 +30,15 @@ const props = defineProps<{
   /** Nome do documento aberto no Word e total de páginas, na barra do pé. */
   documento: string
   paginas: string
-  /** Sem a barra "Salvar no item": como é hoje. */
+  /** Sem a barra do documento: como é hoje. */
   comSalvar: boolean
 }>()
 
 defineEmits<{ fechar: [] }>()
 
 const aba = defineModel<Aba>('aba', { required: true })
-/** A camada "Salvar no item", por cima das abas. */
-const salvarAberto = defineModel<boolean>('salvarAberto', { required: true })
+/** A camada aberta por cima das abas: Chancelar ou Salvar no item. */
+const camada = defineModel<Modo | null>('camada', { required: true })
 const idioma = useIdioma()
 
 const bandeiras = { 'pt-BR': 'i-circle-flags-br', 'en': 'i-circle-flags-us', 'es': 'i-circle-flags-es' } as const
@@ -84,12 +86,12 @@ const emCards = ref(true)
     </div>
 
     <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-x-3" leave-active-class="transition duration-150 ease-in" leave-to-class="opacity-0 -translate-x-3">
-    <!-- PROPOSTA: a camada "Salvar no item", por cima das abas -->
-    <section v-if="comSalvar && salvarAberto" key="salvar" class="flex min-h-0 flex-1 flex-col" :aria-label="t.painel.salvarNoItem">
+    <!-- PROPOSTA: a camada Chancelar ou Salvar no item, por cima das abas -->
+    <section v-if="comSalvar && camada" key="camada" class="flex min-h-0 flex-1 flex-col" :aria-label="t.painel.titulos[camada]">
       <div class="flex h-11 shrink-0 items-center gap-1 border-b border-default px-2">
-        <UButton icon="i-lucide-arrow-left" :label="t.painel.voltar" size="xs" color="neutral" variant="ghost" @click="salvarAberto = false" />
+        <UButton icon="i-lucide-arrow-left" :label="t.painel.voltar" size="xs" color="neutral" variant="ghost" @click="camada = null" />
         <span class="mx-1 h-4 w-px bg-(--ui-border)" />
-        <h3 class="truncate text-sm font-semibold text-highlighted">{{ t.painel.salvarNoItem }}</h3>
+        <h3 class="truncate text-sm font-semibold text-highlighted">{{ t.painel.titulos[camada] }}</h3>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto">
         <slot name="salvar" />
@@ -193,15 +195,22 @@ const emCards = ref(true)
     </Transition>
 
     <!-- PROPOSTA: a barra do documento, no pé do painel, em todas as abas -->
-    <div v-if="comSalvar && !salvarAberto" class="flex shrink-0 items-center gap-2.5 border-t border-default bg-elevated/60 px-3 py-2.5">
-      <UIcon name="i-lucide-file-text" class="size-5 shrink-0 text-info" />
-      <div class="min-w-0 flex-1">
-        <p class="truncate text-xs font-medium text-highlighted">{{ documento }}</p>
-        <p class="text-[11px] text-toned">{{ paginas }}</p>
+    <div v-if="comSalvar && !camada" class="shrink-0 space-y-2 border-t border-default bg-elevated/60 px-3 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <UIcon name="i-lucide-file-text" class="size-5 shrink-0 text-info" />
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-xs font-medium text-highlighted">{{ documento }}</p>
+          <p class="text-[11px] text-toned">{{ paginas }}</p>
+        </div>
       </div>
-      <UTooltip :text="t.painel.salvarAjuda">
-        <UButton :label="t.painel.salvarNoItem" icon="i-lucide-upload" size="sm" color="primary" variant="outline" @click="salvarAberto = true" />
-      </UTooltip>
+      <div class="grid grid-cols-2 gap-2">
+        <UTooltip :text="t.painel.chancelarAjuda">
+          <UButton :label="t.painel.chancelar" icon="i-lucide-stamp" size="sm" color="primary" variant="outline" block @click="camada = 'chancelar'" />
+        </UTooltip>
+        <UTooltip :text="t.painel.salvarAjuda">
+          <UButton :label="t.painel.salvarNoItem" icon="i-lucide-upload" size="sm" color="neutral" variant="outline" block @click="camada = 'salvar'" />
+        </UTooltip>
+      </div>
     </div>
   </aside>
 </template>

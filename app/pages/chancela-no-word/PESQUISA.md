@@ -122,3 +122,35 @@ uma com e-mail temporário.
 Isso cobre o Word para a web e evita a marca d'água do Word, que a pessoa apaga no cabeçalho. O canto fixo do ENSPACE
 diverge do padrão de mercado (coordenada); fica, porque é a regra que o produto já usa no fluxo antigo, no módulo de
 assinaturas e no Spaceflow.
+
+## Rodada 3 (2026-12-07): inserir a chancela no próprio documento do Word
+
+Pergunta da redatora: dá para chancelar o documento sem gerar PDF e sem salvar num item, inserindo a chancela no
+Word? Lido na documentação do Word JavaScript API (Microsoft Learn, 2026-12-07):
+
+| O que o plugin precisa | API | Conjunto | Onde funciona |
+|---|---|---|---|
+| O cabeçalho e o rodapé de cada seção | `Section.getHeader('Primary')` e `getFooter('Primary')`, que devolvem um `Body` | WordApi 1.1 | Web, Windows e Mac |
+| Inserir a imagem | `Body.insertInlinePictureFromBase64` (no corpo do rodapé) | WordApi 1.2 | Web, Windows e Mac |
+| Tamanho da imagem | `InlinePicture.width` e `height` | WordApi 1.1 | Web, Windows e Mac |
+| Esquerda ou direita | `Paragraph.alignment` (`Left`, `Right`) | WordApi 1.1 | Web, Windows e Mac |
+| Imagem flutuante com posição absoluta | `insertPictureFromBase64` com `InsertShapeOptions`, `Word.Shape` | WordApiDesktop 1.2 | Só Windows, Mac e iPad |
+
+Fontes:
+- https://learn.microsoft.com/en-us/javascript/api/word/word.section?view=word-js-preview
+- https://learn.microsoft.com/en-us/javascript/api/word/word.body?view=word-js-preview
+- https://learn.microsoft.com/en-us/javascript/api/word/word.inlinepicture?view=word-js-preview
+- https://learn.microsoft.com/en-us/javascript/api/word/word.paragraph?view=word-js-preview
+- https://learn.microsoft.com/en-us/javascript/api/word/word.shape?view=word-js-preview
+- https://learn.microsoft.com/en-us/javascript/api/requirement-sets/word/word-api-desktop-1.2-requirement-set
+
+O conjunto exato de `Body.insertInlinePictureFromBase64` (1.1 ou 1.2) não foi lido literalmente; os 2 valem nas 3
+plataformas.
+
+**O que isso muda na proposta:**
+- inserir no Word é possível hoje, em todas as plataformas, pelo cabeçalho (cantos de cima) e pelo rodapé (cantos de
+  baixo), alinhado à esquerda ou à direita. O cabeçalho e o rodapé se repetem em todas as páginas;
+- o canto não fica a 10 pt da borda como no PDF: fica na margem do cabeçalho ou do rodapé do documento. Posição
+  absoluta só no Word para Windows e Mac;
+- a chancela inserida no Word é editável: a pessoa pode mover ou apagar. No PDF, não;
+- o plugin lê a chancela do membro pela API de membros (`custom_seal` exposto no external, `en-workspaces`).

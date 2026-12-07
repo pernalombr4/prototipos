@@ -22,6 +22,8 @@ export interface Previa {
   url: string | null
   /** Chancela única ainda sem imagem: a prévia mostra só a caixa. */
   vazia?: boolean
+  /** A chancela já está no documento do Word (cabeçalho ou rodapé): sem contorno e sem rótulo de prévia. */
+  inserida?: boolean
 }
 
 const props = defineProps<{
@@ -85,7 +87,8 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
       <div
         v-if="caixa && previa"
         ref="caixaEl"
-        class="absolute scroll-m-10 rounded-sm outline-2 outline-offset-2 outline-dashed outline-primary/70 transition-all duration-300 ease-out motion-reduce:transition-none"
+        class="absolute scroll-m-10 rounded-sm transition-all duration-300 ease-out motion-reduce:transition-none"
+        :class="previa.inserida ? '' : 'outline-2 outline-offset-2 outline-dashed outline-primary/70'"
         :style="{ width: caixa.width, height: caixa.height, left: caixa.left, top: caixa.top }"
         aria-hidden="true"
       >
@@ -94,7 +97,7 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
         </span>
         <Chancela v-else :nome="previa.nome" :rotulo="previa.rotulo" :url="previa.url" class="opacity-90" />
         <span
-          v-if="rotuloDaPrevia"
+          v-if="rotuloDaPrevia && !previa.inserida"
           class="absolute whitespace-nowrap rounded bg-primary px-1.5 py-0.5 font-sans text-[10px] font-medium text-inverted shadow-sm"
           :class="[caixa.rotuloEmCima ? 'bottom-full mb-2' : 'top-full mt-2', previa.canto.endsWith('right') ? 'right-0' : 'left-0']"
         >{{ rotuloDaPrevia }}</span>

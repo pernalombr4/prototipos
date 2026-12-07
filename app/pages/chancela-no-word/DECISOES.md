@@ -1,5 +1,63 @@
 # Decisões: chancela no plugin do Word
 
+## Rodada 3 · 2026-12-07
+- **Pedido (literal):** "alem disso o user nao deve ter simplesmente a opçao de chancelar e salvar no item. ele pode
+  querer simplesmente chancelar o documento e nao salvar em item nenhum, nem gerar pdf imediatamente. pode querer
+  simplesmente inserir a chancela no word dele (nao sei se isso é possivel pela tecnologia que temos hoje. veja no
+  codigo). se for obrigatório gerar pdf pra chancelar, ok. ele apenas deve ter a opçao de salvar no item OU NAO. hoje
+  só ta chancelando se salvar no item."
+- **O que o código e a API dizem:**
+  - o back só chancela PDF, com `pdf-lib` (`config/functions/c-actions/put_seal_on_pdf.js:28`), e só dentro de quem
+    produz o arquivo: tarefa Gerar documento, envelope de assinatura e upload no campo. Nenhuma rota recebe um
+    documento e devolve o PDF chancelado sem salvar: buscadas as rotas de `plugins/*/routes/*` e
+    `api/*/config/routes.json` por `convert` e por `seal` (`enlighten-api@develop fcf3b733a`);
+  - a chancela do membro sai na API de membros: `custom_seal` voltou ao schema external
+    (`plugins/en-workspaces/CHANGELOG.md:290`, `schemas/members.ts:38`). O plugin consegue ler a imagem;
+  - o código do plugin não está nos repositórios que a máquina lê, então a capacidade do suplemento veio da
+    documentação do Word JavaScript API: cabeçalho e rodapé (WordApi 1.1) e imagem no corpo deles (WordApi 1.2) valem
+    no Word para a web, Windows e Mac. Imagem flutuante com posição livre só no Windows e no Mac. Detalhe em
+    PESQUISA.md, rodada 3.
+- **Mudou:**
+  - a barra do documento tem 2 botões: **Chancelar** e **Salvar no item**. Cada um abre a sua camada;
+  - **Chancelar** começa pela chancela: "Onde aplicar" (**No documento do Word** ou **Numa cópia em PDF**), tipo,
+    posição e, na chancela única, tamanho e imagem. Depois, **"Depois de chancelar"** tem a chave **Salvar no item**,
+    desligada no começo;
+  - os 4 caminhos do Chancelar:
+    - Word, sem salvar: "Inserir chancela no documento". A chancela fica no cabeçalho ou no rodapé e o resultado
+      lembra o Desfazer (Ctrl+Z). Ao voltar, as páginas mostram a chancela já sem o contorno da prévia;
+    - Word e salvar: "Inserir chancela e salvar no item". O item recebe uma cópia em DOCX já chancelada;
+    - PDF, sem salvar: "Gerar PDF chancelado". O PDF é baixado no computador;
+    - PDF e salvar: "Chancelar e salvar no item";
+  - **Salvar no item** continua como na rodada 2: destino, formato e a chancela como opção do PDF;
+  - no Word, a ajuda da posição diz que os cantos de cima vão no cabeçalho e os de baixo no rodapé.
+- **Fronteira:** muda a barra do documento e as 2 camadas; não muda a janela do Word, a barra do painel, a linha do
+  workspace nem as 3 abas.
+- **Decidido:**
+  - **"No documento do Word" vem marcado.** É o caminho que não precisa de nada novo no back e que não tira a pessoa
+    do Word.
+  - **Chancelar e Salvar no item são 2 portas.** Quem quer chancelar vê a chancela primeiro e o salvar como opção;
+    quem quer salvar vê o destino primeiro e a chancela como opção, como o `has_seal` do back.
+  - **Sem salvar, o PDF vai para o computador.** Sem isso, o PDF gerado não teria destino.
+- **Novo no back:** gerar o PDF chancelado sem salvar num item pede uma rota que receba o documento, converta, chancele
+  e devolva o arquivo. Hoje a conversão e a chancela existem, mas só dentro da tarefa, do envelope e do upload.
+- **Descartado:**
+  - Imagem flutuante no canto exato da página, a 10 pt da borda. Motivo: só funciona no Word para Windows e Mac; no
+    Word para a web, não.
+  - Chancela como marca d'água do Word. Motivo: fica no centro, atrás do texto.
+- **Prints da rodada:**
+  - ![As 3 abas e a barra do documento com Chancelar e Salvar no item](evidencias/proposta-01-abas-chancelar-e-salvar.jpg)
+  - ![Chancelar no documento do Word, com a prévia](evidencias/proposta-02-chancelar-no-word.jpg)
+  - ![Chancela inserida no documento, sem salvar no item](evidencias/proposta-03-chancela-inserida-no-word.jpg)
+  - ![Numa cópia em PDF, sem salvar: o PDF é baixado](evidencias/proposta-04-pdf-sem-salvar.jpg)
+  - ![Numa cópia em PDF, com Salvar no item ligado](evidencias/proposta-05-pdf-e-salvar-no-item.jpg)
+  - ![Pessoa sem chancela cadastrada](evidencias/proposta-06-sem-chancela-cadastrada.jpg)
+  - ![Salvar no item com a chancela como opção do PDF](evidencias/proposta-07-salvar-no-item-com-chancela.jpg)
+  - ![A chancela não foi aplicada no Word](evidencias/proposta-08-chancela-nao-aplicada.jpg)
+- **Em aberto:**
+  - **P5:** a chancela inserida no Word pode ser movida ou apagada pela pessoa. Isso serve, ou o Word só deve
+    oferecer a cópia em PDF?
+  - P1 a P4 continuam.
+
 ## Rodada 2 · 2026-12-07
 - **Pedido (literal):** "saiba que já tem uma terceira aba no plugin do word, que é de tarefas. se a chancela for mais
   uma aba ali pode ficar demais, nao? ou voce realmente deixaria 4 abas ali e possibilidade de scroll? chancela nao
@@ -55,14 +113,7 @@
     com o aviso de que o conteúdo fica como é hoje.
 - **Andaime:** o protótipo abre com a camada aberta e a chancela ligada, para mostrar a proposta. No produto, a chave
   começa desligada, como o `has_seal` do back.
-- **Prints da rodada:**
-  - ![As 3 abas e a barra do documento com Salvar no item](evidencias/proposta-01-abas-e-salvar-no-item.jpg)
-  - ![Salvar no item com a chancela do usuário ligada e a prévia](evidencias/proposta-02-chancela-do-usuario.jpg)
-  - ![Chancela única no canto superior esquerdo](evidencias/proposta-03-chancela-unica-no-canto.jpg)
-  - ![Pessoa sem chancela cadastrada](evidencias/proposta-04-sem-chancela-cadastrada.jpg)
-  - ![Formato DOCX: a seção Chancela mostra só o aviso](evidencias/proposta-05-formato-docx.jpg)
-  - ![Documento chancelado e salvo no item](evidencias/proposta-06-documento-chancelado.jpg)
-  - ![A chancela não foi aplicada](evidencias/proposta-07-chancela-nao-aplicada.jpg)
+- **Prints da rodada:** trocados na rodada 3; estão no commit `123b260`.
 - **Em aberto:** P1 a P4 da rodada 1 continuam. A P1 ganhou o dado do código: hoje a chancela única é guardada em
   cada tarefa, envelope ou nó, nunca no workspace.
 
