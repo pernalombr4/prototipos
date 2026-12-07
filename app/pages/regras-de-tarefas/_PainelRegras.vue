@@ -29,7 +29,7 @@ import AbaPontuacao from './_AbaPontuacao.vue'
 
 const props = defineProps<{ t: Textos }>()
 
-const { regras, regrasAbertas, regraAberta, abaDasRegras, comPontos, comBloqueio, camposDaCategoria, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados } = useTarefasPorOpcao()
+const { regras, regrasAbertas, regraAberta, abaDasRegras, comPontos, comBloqueio, camposDaCategoria, campo, rotuloDaOpcao, salvarRegra, excluirRegra, alternarRegra, itensAfetados, administra } = useTarefasPorOpcao()
 const idioma = useIdioma()
 const toast = useToast()
 
@@ -79,6 +79,8 @@ function resumoCurto(r: RegraDeTarefas, c: Condicao) {
 
 function menuDaLinha(l: Linha): DropdownMenuItem[][] {
   const r = props.t.regras
+  /* PROPOSTA: sem a permissão Configurar das Tarefas Rápidas, a linha só abre a regra para leitura */
+  if (!administra.value) return [[{ label: r.ver, icon: 'i-lucide-eye', onSelect: () => { regraAberta.value = l.id } }]]
   return [
     [
       { label: r.editar, icon: 'i-lucide-pencil', onSelect: () => { regraAberta.value = l.id } },
@@ -277,7 +279,8 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
 
           <AbaPontuacao v-if="abaDasRegras === 'pontuacao'" />
           <div v-else class="flex flex-col gap-4 p-4">
-            <div class="flex justify-end">
+            <UAlert v-if="!administra" icon="i-lucide-lock" color="neutral" variant="subtle" :title="t.regras.somenteLeitura" />
+            <div v-else class="flex justify-end">
               <UButton :label="t.regras.criar" icon="i-lucide-plus" size="sm" color="primary" @click="regraAberta = 'nova'" />
             </div>
 
@@ -326,7 +329,7 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               v-else
               icon="i-lucide-inbox"
               :title="t.regras.vazio"
-              :actions="[{ label: t.regras.criar, icon: 'i-lucide-plus', color: 'primary', variant: 'soft', onClick: () => { regraAberta = 'nova' } }]"
+              :actions="administra ? [{ label: t.regras.criar, icon: 'i-lucide-plus', color: 'primary', variant: 'soft', onClick: () => { regraAberta = 'nova' } }] : []"
             />
             <p class="text-center text-xs text-muted">{{ t.regras.mostrando(linhas.length) }}</p>
           </div>
@@ -343,7 +346,9 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
             class="sticky top-0 z-10 border-b border-default bg-default px-4"
           />
 
-          <div class="flex flex-col gap-5 p-4 pb-8">
+          <UAlert v-if="!administra" icon="i-lucide-lock" color="neutral" variant="subtle" :title="t.regras.somenteLeitura" class="mx-4 mt-4 w-auto" />
+          <!-- PROPOSTA: sem a permissão Configurar, a regra abre só para leitura (o fieldset desabilita cada controle) -->
+          <fieldset :disabled="!administra" class="flex min-w-0 flex-col gap-5 p-4 pb-8">
             <UFormField :label="t.gavetaRegra.nome" required size="sm">
               <UInput v-model="rascunho.nome" :maxlength="50" :placeholder="t.gavetaRegra.porFavorDigite" class="w-full">
                 <template #trailing>
@@ -408,7 +413,7 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
                     <div class="flex items-center justify-between">
                       <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.gavetaRegra.grupo(gi + 1) }}</span>
                       <UButton
-                        v-if="rascunho.grupos.length > 1"
+                        v-if="administra && rascunho.grupos.length > 1"
                         icon="i-lucide-trash-2"
                         color="neutral"
                         variant="ghost"
@@ -452,6 +457,7 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
                     </div>
 
                     <UButton
+                      v-if="administra"
                       :label="t.gavetaRegra.novaCondicao"
                       icon="i-lucide-plus"
                       color="neutral"
@@ -465,6 +471,7 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               </TransitionGroup>
 
               <UButton
+                v-if="administra"
                 :label="t.gavetaRegra.novoGrupo"
                 icon="i-lucide-plus"
                 color="neutral"
@@ -510,10 +517,10 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               <UAlert v-if="impacto" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="t.gavetaRegra.impacto(impacto)" />
             </Transition>
 
-            <UTooltip :text="t.gavetaRegra.incompleta" :disabled="completa">
+            <UTooltip v-if="administra" :text="t.gavetaRegra.incompleta" :disabled="completa">
               <UButton :label="t.gavetaRegra.salvar" color="success" block :loading="salvando" :disabled="!completa" @click="salvar" />
             </UTooltip>
-          </div>
+          </fieldset>
         </div>
       </Transition>
     </template>

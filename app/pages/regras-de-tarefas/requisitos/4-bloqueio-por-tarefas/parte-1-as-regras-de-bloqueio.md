@@ -1,9 +1,10 @@
 # 1. As regras de bloqueio
 
-**Objetivo:** quem tem a permissão de configurar tarefas cria, edita, duplica, ativa, desativa e exclui as regras de bloqueio, num
+**Objetivo:** quem tem a permissão "Configurar" das Tarefas Rápidas cria, edita, duplica, ativa, desativa e exclui as regras de bloqueio, num
 painel aberto pela barra das Tarefas Rápidas.
 
-**Onde vale:** Tarefas › Rápidas › botão "Regras" › painel "Regras das Tarefas Rápidas" › aba "Bloqueio por tarefas".
+**Onde vale:** Tarefas › Rápidas › botão "Regras" › painel "Regras das Tarefas Rápidas" › aba "Bloqueio por tarefas";
+tela de permissões do papel.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas, Épico › Bloqueio por tarefas, "Ir para" ›
 "Abrir as Regras das Tarefas Rápidas" e "Editar a regra Em produção".
@@ -14,7 +15,8 @@ painel aberto pela barra das Tarefas Rápidas.
 |---|---|---|---|
 | RN301 | Uma regra só pode ser salva com Nome, categoria, ao menos 1 valor em cada condição e ao menos 1 status ou ação que libera. | A regra sem nenhum status ou ação marcados não salva. | Obrigatório |
 | RN302 | A cópia de uma regra nasce desativada, com o nome "<nome> (cópia)". | Duplicar "Em produção exige as tarefas concluídas" cria "Em produção exige as tarefas concluídas (cópia)", desativada. | Obrigatório |
-| RN303 | Só quem tem a permissão de configurar tarefas pode criar, editar, duplicar, ativar, desativar e excluir as regras de bloqueio. | Um membro sem a permissão de configurar tarefas não cria regra de bloqueio. | Obrigatório |
+| RN303 | Só quem tem a permissão "Configurar" das Tarefas Rápidas pode criar, editar, duplicar, ativar, desativar e excluir as regras de bloqueio. | Um membro sem a permissão "Configurar" vê as regras e não cria regra de bloqueio. | Obrigatório |
+| RN304 | O Proprietário do workspace tem a permissão "Configurar" das Tarefas Rápidas com cada papel, e o papel Visualizador não pode recebê-la. | O Proprietário com o papel Membro edita as regras de bloqueio. | Obrigatório |
 
 ## O painel (RF)
 
@@ -51,11 +53,25 @@ painel aberto pela barra das Tarefas Rápidas.
 | RF320 | Com Salvar desabilitado, o tooltip do botão deve dizer "Preencha o Nome, 1 valor em cada condição e 1 status ou ação que libera." | Exemplo: passar o mouse no Salvar da regra sem Nome mostra o texto. | Importante | Obrigatório |
 | RF317 | A regra deve avisar quantos itens da categoria já atendem à regra com Tarefa Rápida que a regra não libera, e que a regra cobra só a próxima gravação que mexer nos campos dela. | Exemplo: a regra Em produção mostra "1 item já atende a esta regra com Tarefa Rápida aberta. A regra não muda esse item; ela cobra a próxima gravação que mexer nos campos da regra." | Importante | Desejável |
 
+## A permissão (RF)
+
+| ID | Requisito | Critério de aceite | Prioridade | Relevância |
+|---|---|---|---|---|
+| RF321 | Na tela de permissões do papel, Tarefas Rápidas deve ter a ação "Configurar", ao lado de Criar, Ver, Editar e Excluir. O épico de pontuação por regras de peso também cria a ação "Configurar": a entrega que chegar primeiro a cria. | Exemplo: abrir um papel mostra Tarefas Rápidas com as 5 ações. | Essencial | Obrigatório |
+| RF322 | Para quem não tem a permissão "Configurar" (RN303), a aba "Bloqueio por tarefas" deve mostrar o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.", sem o botão "Criar regra". | Exemplo: no papel Membro, a aba mostra o aviso com cadeado e a lista das 3 regras. | Essencial | Obrigatório |
+| RF323 | Para quem não tem a permissão "Configurar", o menu ⋮ de cada regra deve ter só "Ver", que abre a regra. | Exemplo: no papel Membro, o menu da regra Em produção mostra só "Ver". | Essencial | Obrigatório |
+| RF324 | Para quem não tem a permissão "Configurar", a regra deve abrir com o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras." e os campos desabilitados, sem "Condição (e)", "Grupo (ou)" e Salvar. | Exemplo: no papel Membro, a chave Ativa da regra Em produção não muda com o clique. | Essencial | Obrigatório |
+
+## Interfaces (RI)
+
+| ID | Rota ou evento | O que deve receber ou devolver | Relevância |
+|---|---|---|---|
+| RI301 | A gravação, a ativação, a desativação e a exclusão das regras de bloqueio | Deve conferir a permissão "Configurar" das Tarefas Rápidas (RN303) e recusar a chamada de quem não a tem. | Obrigatório |
+
 ## Em aberto
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P301 | Nome da permissão de configurar tarefas e o que vê quem não a tem no painel e na lista de regras. | a atualização do protótipo, com a regra de permissão do épico de pontos | Um requisito de quem não tem a permissão. |
 | P302 | Excluir pede confirmação? O protótipo exclui direto, com o toast "Regra excluída: <nome>". | produto | O RF307. |
 | P303 | 2 regras podem ter o mesmo nome? | produto | Uma validação nova no Salvar. |
 | P304 | Quais tipos de campo contam como campo de opções na condição (lista simples, múltipla escolha, botões de opção)? | produto e time técnico | O RF313. |

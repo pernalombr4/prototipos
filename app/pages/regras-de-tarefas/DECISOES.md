@@ -100,7 +100,9 @@ antigo.
   - "resolva a sobreposiçao criando uma regra logica": com 2 regras atendidas na mesma gravação, a tarefa libera o
     item só se cada regra a libera (RN972, sem "em revisão"); a P962 saiu. O protótipo já fazia assim;
   - "quem tiver permissao pra configurar tarefas": RN303 na parte 1. O nome da permissão e o que vê quem não a tem
-    vêm da atualização do protótipo feita pela sessão dos pontos (P301);
+    vêm da sessão dos pontos: a ação "Configurar" das Tarefas Rápidas. A aba Bloqueio ganhou o mesmo modo de leitura
+    da aba Pontuação (aviso com cadeado, menu ⋮ só com "Ver", regra com os campos desabilitados, sem Salvar), em
+    RF321 a RF324 e RI301 (print `evidencias/unificado-08-bloqueio-sem-permissao.jpg`); a P301 saiu;
   - "falha o nó mas só se tiver regra. no caso, já fica valendo pra nós antigos. mas se nao tiver regra cadastrada nao
     tem pq falhar nada": os nós já salvos abrem com "Falhar o nó" (RF860), e o nó só falha quando a gravação aciona
     uma regra ativa (RN851); a P851 saiu.
