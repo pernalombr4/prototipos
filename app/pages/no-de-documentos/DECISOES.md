@@ -598,3 +598,26 @@ do nó e da tarefa (rodadas 1 a 8).
 - **PDF juntado com "Somente a última página":** a proposta chancela a última página do documento gerado, e os PDFs
   juntados ficam sem chancela. Se a última página do arquivo final for a do anexo, a chancela não fica no fim.
 - **Chancela do usuário com várias imagens:** o cadastro é do workspace; o membro continua com 1 chancela.
+
+## Requisitos e card da rodada 9 · 2026-12-07
+
+> "Valido, pode subir"
+
+- **Requisitos:**
+  - épico 1 ganhou a parte 8, Modelo por variável (RN231 e RN232, RF231 a RF241);
+  - épico 2 refeito em 4 partes: 1. Cadastro de chancelas (RN937, RF621 a RF638), 2. Chancela do workspace no nó
+    (RF601 a RF607, RF611 a RF619; a Chancela única e o envio da imagem no nó, RF608 a RF610, saíram), 3. Chancela do
+    usuário e 4. Chancela por variável (RN938, RF671 a RF679); RN932 passou a tratar as páginas, e RN935 e RN936 são
+    novas;
+  - épico 3 ganhou a parte 6, Quem revisa escolhe o modelo e a chancela (RN961 a RN963, RF961 a RF974), e a parte 5
+    passou a dizer onde a chancela entra (todas as páginas ou a última).
+- **Prints:** 47 refeitos ou novos em `evidencias/requisitos/`, sem seta do mouse; cenas novas no `prints.json`
+  (cadastro, variável, escolha na revisão e a tarefa com a escolha).
+- **ENSPACE** (desenvolvimento-enlighten2):
+  - os 3 cards com descrição, título e critério de aceite novos (606118, 606121, 606122);
+  - tarefas reescritas: 27728 (1. Cadastro de chancelas), 27729 (2. Chancela do workspace no nó), 27734 (5. Chancela
+    de quem revisa);
+  - tarefas novas: 28355 (3. Chancela do usuário) e 28356 (4. Chancela por variável) no épico 2, 28357 (6. Quem revisa
+    escolhe o modelo e a chancela) no épico 3, 28358 (8. Modelo por variável) no épico 1.
+- **Conferido na tela** em 2026-12-07: a aba Tarefas do épico 2 mostra as 4 partes, e a tarefa 4 mostra as regras, as
+  caixas e os prints carregados.
