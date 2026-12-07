@@ -1,6 +1,6 @@
 # 1. As regras de bloqueio
 
-**Objetivo:** quem configura o workspace cria, edita, duplica, ativa, desativa e exclui as regras de bloqueio, num
+**Objetivo:** quem tem a permissão de configurar tarefas cria, edita, duplica, ativa, desativa e exclui as regras de bloqueio, num
 painel aberto pela barra das Tarefas Rápidas.
 
 **Onde vale:** Tarefas › Rápidas › botão "Regras" › painel "Regras das Tarefas Rápidas" › aba "Bloqueio por tarefas".
@@ -14,6 +14,7 @@ painel aberto pela barra das Tarefas Rápidas.
 |---|---|---|---|
 | RN301 | Uma regra só pode ser salva com Nome, categoria, ao menos 1 valor em cada condição e ao menos 1 status ou ação que libera. | A regra sem nenhum status ou ação marcados não salva. | Obrigatório |
 | RN302 | A cópia de uma regra nasce desativada, com o nome "<nome> (cópia)". | Duplicar "Em produção exige as tarefas concluídas" cria "Em produção exige as tarefas concluídas (cópia)", desativada. | Obrigatório |
+| RN303 | Só quem tem a permissão de configurar tarefas pode criar, editar, duplicar, ativar, desativar e excluir as regras de bloqueio. | Um membro sem a permissão de configurar tarefas não cria regra de bloqueio. | Obrigatório |
 
 ## O painel (RF)
 
@@ -54,7 +55,7 @@ painel aberto pela barra das Tarefas Rápidas.
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P301 | Quem pode criar e editar as regras de bloqueio? O protótipo deixa todos; a pontuação deixa só quem administra o workspace. | produto | Um requisito de permissão e a parte inteira. |
+| P301 | Nome da permissão de configurar tarefas e o que vê quem não a tem no painel e na lista de regras. | a atualização do protótipo, com a regra de permissão do épico de pontos | Um requisito de quem não tem a permissão. |
 | P302 | Excluir pede confirmação? O protótipo exclui direto, com o toast "Regra excluída: <nome>". | produto | O RF307. |
 | P303 | 2 regras podem ter o mesmo nome? | produto | Uma validação nova no Salvar. |
 | P304 | Quais tipos de campo contam como campo de opções na condição (lista simples, múltipla escolha, botões de opção)? | produto e time técnico | O RF313. |

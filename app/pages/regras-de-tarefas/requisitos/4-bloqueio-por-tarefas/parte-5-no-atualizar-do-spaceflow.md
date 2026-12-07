@@ -33,6 +33,6 @@ ignora a regra. A execução registra no log o que aconteceu.
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P851 | Os nós Atualizar já salvos nos fluxos de hoje ficam com "Falhar o nó"? Um fluxo que hoje leva o item a Em produção com tarefa aberta passa a falhar. | produto | O valor padrão dos nós já salvos e a regra de lançamento. |
+| P851 | Os nós Atualizar salvos antes da entrega abrem com "Falhar o nó" ou com "Ignorar a regra neste nó"? Na entrega, nenhum fluxo muda, porque nenhuma regra existe. Depois que alguém cria uma regra: com "Falhar o nó", o fluxo salvo que leva o item ao valor da regra passa a terminar com erro quando há Tarefa Rápida que segura; com "Ignorar a regra neste nó", o fluxo continua gravando, e a regra não vale para ele. | produto | O valor dos nós já salvos. |
 | P852 | Os outros nós que gravam o item também ganham a opção, ou seguem a cobrança sem escolha? | produto e time técnico | Novos requisitos para cada nó. |
 | P853 | Depois da falha do nó, o fluxo para ou segue pelo caminho de erro do nó? | produto e time técnico | O RF856. |

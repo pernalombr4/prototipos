@@ -95,9 +95,15 @@ antigo.
   nada, e o QA só confere as 2 juntas.
 - **Conferência:** o `conferir_requisitos.py` só acusa "Rápida" (nome da Tarefa Rápida, lido como termo vago) e os
   absolutos que são a regra ("Pendente nunca libera", "nenhuma Tarefa Rápida segura").
-- **Em aberto para a redatora:** exceção de papel (P961), regras sobrepostas (P962, RN972 em revisão), quem edita as
-  regras (P301), lote na API (P351), concluir tarefa de outra pessoa na janela (P401), onde a mudança pendente se
-  guarda (P451) e o padrão dos nós Atualizar já salvos (P851).
+- **Respostas da redatora (07/12/2026):**
+  - "sem execeçoa de papel": a RN973 diz que a regra cobra cada pessoa, inclusive quem administra; a P961 saiu;
+  - "resolva a sobreposiçao criando uma regra logica": com 2 regras atendidas na mesma gravação, a tarefa libera o
+    item só se cada regra a libera (RN972, sem "em revisão"); a P962 saiu. O protótipo já fazia assim;
+  - "quem tiver permissao pra configurar tarefas": RN303 na parte 1. O nome da permissão e o que vê quem não a tem
+    vêm da atualização do protótipo feita pela sessão dos pontos (P301);
+  - "nao entendi como fluxos ja salvos seriam afetados": a P851 foi reescrita com os 2 caminhos.
+- **Em aberto para a redatora:** o padrão dos nós Atualizar já salvos (P851), lote na API (P351), concluir tarefa de
+  outra pessoa na janela (P401) e onde a mudança pendente se guarda (P451).
 
 ### Não deu
 

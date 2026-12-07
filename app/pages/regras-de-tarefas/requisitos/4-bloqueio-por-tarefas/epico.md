@@ -50,7 +50,8 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | RN969 | Uma regra desativada fica salva e não cobra nenhuma gravação. | Com "Em produção exige as tarefas concluídas" desativada, a DEM-4109 vai para Em produção com tarefa aberta. | Obrigatório |
 | RN970 | A regra guarda o valor interno de cada opção. Renomear o rótulo da opção não muda a regra. | Em produção renomeada para Publicada continua cobrada pela regra. | Obrigatório |
 | RN971 | A regra não cobra a gravação de item feita por Assinaturas. | O retorno do assinador grava o Status da demanda mesmo com Tarefa Rápida aberta. | Obrigatório |
-| RN972 (em revisão) | Uma Tarefa Rápida segura o item quando 1 das regras ativas atendidas na gravação não a libera, mesmo que outra regra atendida a libere. | Regra A libera Bloqueada, regra B não: a tarefa Bloqueada segura o item pela regra B. | Obrigatório |
+| RN972 | Uma Tarefa Rápida libera o item só se cada regra ativa atendida na gravação a libera, quando a gravação atende a 2 ou mais regras. | Regra A (Status Em produção) libera Concluída e Bloqueada; regra B (Prioridade Crítica) libera só Concluída. Levar uma demanda Crítica para Em produção atende às 2: a tarefa Bloqueada segura o item pela regra B, e a tarefa Concluída libera. | Obrigatório |
+| RN973 | A regra cobra a gravação de cada pessoa do workspace, inclusive de quem administra. | Quem administra o workspace e move a DEM-4109 para Em produção, com 2 Tarefas Rápidas abertas, recebe a mesma recusa que o membro. | Obrigatório |
 
 ## Padrão de qualidade
 
@@ -77,7 +78,5 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P961 | Alguém (o administrador do workspace, por exemplo) pode gravar o item mesmo com Tarefa Rápida que segura? O protótipo não tem essa exceção: a regra vale para todos. | produto | Uma RN nova e as partes 2 e 3. |
-| P962 | A RN972 junta as tarefas que qualquer regra atendida não libera. Confirmar esse comportamento. | produto | A RN972. |
 | P963 | Uma opção marcada na regra e depois removida do campo de opções continua cobrando? | produto | Uma RN nova e a parte 1. |
 | S961 | Suposição: as partes 1 e 2 vão ao cliente na mesma entrega; a parte 1 sozinha mostraria uma regra que o servidor não cobra. | produto | A ordem de entrega. |
