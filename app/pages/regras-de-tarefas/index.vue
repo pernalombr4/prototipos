@@ -71,8 +71,8 @@ function voltarAoComeco() {
   restaurar()
   spaceflow.value?.reiniciar?.()
 }
-function irPara_(destino: Tela, regras = false, regra: number | null = null, aba: 'retencao' | 'pontuacao' = 'retencao') {
-  abaDasRegras.value = aba
+function irPara_(destino: Tela, regras = false, regra: number | null = null, aba?: 'retencao' | 'pontuacao') {
+  abaDasRegras.value = aba ?? (comPontos.value ? 'pontuacao' : 'retencao')
   regrasAbertas.value = regras
   regraAberta.value = regra
   tela.value = destino
@@ -89,8 +89,8 @@ const irPara = computed<DropdownMenuItem[][]>(() => {
       { label: a.tarefas, icon: 'i-lucide-clipboard-check', onSelect: () => irPara_('tarefas') },
     ],
     [
-      { label: a.regras, icon: 'i-lucide-list-checks', onSelect: () => irPara_('tarefas', true) },
-      { label: a.regra, icon: 'i-lucide-pencil', onSelect: () => irPara_('tarefas', true, 1) },
+      { label: a.regras, icon: 'i-lucide-list-checks', onSelect: () => irPara_('tarefas', true, null, 'retencao') },
+      { label: a.regra, icon: 'i-lucide-pencil', onSelect: () => irPara_('tarefas', true, 1, 'retencao') },
       { label: a.quadro, icon: 'i-lucide-columns-3', onSelect: () => irPara_('quadro') },
       { label: a.item, icon: 'i-lucide-file', onSelect: () => { irPara_('item'); abrirItem(4109, 'tarefas') } },
       { label: a.spaceflow, icon: 'i-lucide-workflow', onSelect: irParaSpaceflow },

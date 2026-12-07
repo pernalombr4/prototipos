@@ -40,7 +40,7 @@ export function useTarefasPorOpcao() {
   /** Regra aberta no painel: id, 'nova' ou null (a lista). */
   const regraAberta = useState<number | 'nova' | null>('tco-regra-aberta', () => null)
   /** A aba do painel de regras: a retenção do item ou a pontuação. */
-  const abaDasRegras = useState<AbaDasRegras>('tco-aba-regras', () => 'retencao')
+  const abaDasRegras = useState<AbaDasRegras>('tco-aba-regras', () => 'pontuacao')
   /** As regras de pontuação do workspace. */
   const regrasDePontos = useState<ConfiguracaoDePontuacao>('tco-regras-pontos', () => regrasDoWorkspaceIniciais())
   /** Andaime: quem usa administra o workspace? E a pontuação mostra os 2 épicos ou só o 1? */
@@ -163,7 +163,7 @@ export function useTarefasPorOpcao() {
     regras.value = structuredClone(REGRAS_INICIAIS)
     regrasAbertas.value = false
     regraAberta.value = null
-    abaDasRegras.value = 'retencao'
+    abaDasRegras.value = 'pontuacao'
     regrasDePontos.value = regrasDoWorkspaceIniciais()
     administra.value = true
     comPontos.value = true

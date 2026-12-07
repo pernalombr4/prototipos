@@ -35,8 +35,8 @@ const toast = useToast()
 
 /* A aba Pontuação some quando o andaime mostra só o épico 1 da pontuação. */
 const abas = computed(() => [
-  { label: props.t.regras.abas.retencao, value: 'retencao', icon: 'i-lucide-lock' },
   ...(comPontos.value ? [{ label: props.t.regras.abas.pontuacao, value: 'pontuacao', icon: 'i-lucide-gauge' }] : []),
+  { label: props.t.regras.abas.retencao, value: 'retencao', icon: 'i-lucide-lock' },
 ])
 watch(comPontos, (v) => { if (!v) abaDasRegras.value = 'retencao' })
 

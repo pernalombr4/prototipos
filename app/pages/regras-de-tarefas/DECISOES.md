@@ -23,7 +23,7 @@
 | Lista de Tarefas Rápidas | 1 só: as 11 dos chamados (pontuação) e as 14 das demandas (retenção). Concluir uma tarefa nas Tarefas Rápidas libera o item no quadro. |
 | Pontos nas tarefas das demandas | **novo na retenção:** as tarefas das demandas ganharam pontos pelas regras do workspace: 1 ponto cada, os pontos base, porque nenhuma é Urgente nem tem chamado ligado. |
 | Membros | as 2 equipes juntas, 8 pessoas. |
-| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas. Retenção do item: a lista e a regra de retenção, como estavam. Pontuação: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. A aba Pontuação some com "Só o épico 1". |
+| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação", com "Salvar regras" e a confirmação no pé da aba. Retenção do item: a lista e a regra de retenção, como estavam. A aba Pontuação some com "Só o épico 1", e o painel abre na Retenção. Ordem a pedido da redatora, em 2026-12-07. |
 | Spaceflow | 2 telas: o nó Atualizar no editor do fluxo "Demanda aprovada vai para produção" (retenção) e o nó Criar tarefa rápida do fluxo "Triagem de chamados" (pontuação, ainda maquete). "Ver regras", no nó da pontuação, abre o painel na aba Pontuação. |
 | Andaime | "Ir para" com as telas das 2 partes; Pontos (épicos 1 e 2 ou só o 1), Papel e Lista, nos 3 idiomas. |
 | Documentos | `BRIEFING.md`, `PESQUISA.md` e este arquivo em 2 partes; as prints da pontuação levam o prefixo `pontos-`. |
