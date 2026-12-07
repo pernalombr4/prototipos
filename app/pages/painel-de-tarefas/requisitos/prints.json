@@ -891,10 +891,11 @@
       "cena": "barraItem",
       "destacar": [
         {
-          "texto": "Categoria"
+          "texto": "Referência"
         },
         {
-          "texto": "Referência"
+          "texto": "Contratos",
+          "n": 0
         }
       ]
     },
@@ -983,11 +984,13 @@
         {
           "clicar": {
             "regex": "^categoria$"
-          }
+          },
+          "esperar": 600
         },
         {
           "clicar": {
-            "texto": "Chamados de TI"
+            "css": "[role=option]",
+            "n": 0
           },
           "esperar": 600
         },

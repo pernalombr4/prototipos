@@ -67,7 +67,8 @@ const opcoesDeCategoria = computed(() => categoriasDisponiveis.map(c => ({ label
 
 const opcoesDeItem = computed(() => itensDisponiveis
   .filter(i => !filtros.value.categorias.length || filtros.value.categorias.includes(i.categoria))
-  .map(i => ({ label: i.titulo, value: i.id, description: i.categoria, referencia: i.reference })))
+  // A referência junto da categoria separa os itens de mesmo título.
+  .map(i => ({ label: i.titulo, value: i.id, description: `${i.categoria} · ${i.reference.slice(0, 10)}`, referencia: i.reference })))
 
 /** A categoria muda e o item escolhido sai dela: o filtro Item volta a "Todos os itens". */
 watch(() => filtros.value.categorias, (cats) => {
