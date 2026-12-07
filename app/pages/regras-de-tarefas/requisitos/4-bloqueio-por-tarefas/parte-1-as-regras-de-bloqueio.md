@@ -13,7 +13,7 @@ tela de permissões do papel.
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN301 | Uma regra só pode ser salva com Nome, categoria, ao menos 1 valor em cada condição e ao menos 1 status ou ação que libera. | A regra sem nenhum status ou ação marcados não salva. | Obrigatório |
+| RN301 | Uma regra só pode cobrar gravação quando tem Nome, categoria, ao menos 1 valor em cada condição e ao menos 1 status ou ação que libera. | A regra ativa sem nenhum status ou ação marcados fica salva e não cobra nenhuma gravação. | Obrigatório |
 | RN302 | A cópia de uma regra nasce desativada, com o nome "<nome> (cópia)". | Duplicar "Em produção exige as tarefas concluídas" cria "Em produção exige as tarefas concluídas (cópia)", desativada. | Obrigatório |
 | RN303 | Só quem tem a permissão "Configurar" das Tarefas Rápidas pode criar, editar, duplicar, ativar, desativar e excluir as regras de bloqueio. | Um membro sem a permissão "Configurar" vê as regras e não cria regra de bloqueio. | Obrigatório |
 | RN304 | O Proprietário do workspace tem a permissão "Configurar" das Tarefas Rápidas com cada papel, e o papel Visualizador não pode recebê-la. | O Proprietário com o papel Membro edita as regras de bloqueio. | Obrigatório |
@@ -49,8 +49,12 @@ tela de permissões do papel.
 | RF314 | "Condição (e)" deve somar uma condição ao grupo, e "Grupo (ou)", um grupo à regra. | Exemplo: a regra dos bugs tem o grupo 1 com 2 condições e o grupo 2 com 2 condições. | Essencial | Obrigatório |
 | RF319 | Cada condição deve ter o botão de remover; com 2 ou mais grupos, cada grupo também. | Exemplo: a regra com 1 grupo não mostra o botão de remover grupo. | Importante | Obrigatório |
 | RF315 | "Tarefas Rápidas que liberam o item" deve oferecer os status Em andamento, Bloqueada e Concluída e as ações Arquivada e Na lixeira, com Concluída, Arquivada e Na lixeira marcadas na regra nova. | Exemplo: "Criar regra" abre com as 3 marcadas; Pendente não aparece. | Essencial | Obrigatório |
-| RF316 | O botão Salvar só deve ficar habilitado com a regra completa (RN301). | Exemplo: a regra nova sem Nome tem Salvar desabilitado. | Essencial | Obrigatório |
-| RF320 | Com Salvar desabilitado, o tooltip do botão deve dizer "Preencha o Nome, 1 valor em cada condição e 1 status ou ação que libera." | Exemplo: passar o mouse no Salvar da regra sem Nome mostra o texto. | Importante | Obrigatório |
+| RF316 | Cada alteração da regra deve se salvar sozinha, sem botão de salvar e sem confirmação. | Exemplo: marcar um valor, voltar à lista e reabrir a regra: o valor novo. | Essencial | Obrigatório |
+| RF325 | A alteração digitada deve se salvar depois que a pessoa para de digitar, e não a cada tecla. | Exemplo: digitar o Nome "Bugs": 1 gravação, com "Bugs". | Importante | Desejável |
+| RF326 | Voltar à lista ou fechar o painel antes da gravação deve gravar a alteração na hora. | Exemplo: desligar Ativa e voltar à lista logo em seguida: a regra aparece com Ativa "Não". | Essencial | Obrigatório |
+| RF320 | O pé da regra deve mostrar "Cada alteração se salva sozinha."; enquanto grava, "Salvando..."; depois da gravação, "Alterações salvas", no lugar do toast "Regra salva". | Exemplo: digitar o Nome: "Salvando..." e, em seguida, "Alterações salvas". | Importante | Obrigatório |
+| RF327 | A regra incompleta (RN301) também deve se salvar e mostrar o aviso "Regra incompleta. Ela fica salva e não cobra nenhuma gravação.", com o que falta: o Nome, 1 valor em cada condição ou 1 status ou ação que libera. | Exemplo: a regra nova com Nome e sem valor mostra "Para a regra valer, preencha 1 valor em cada condição." | Essencial | Obrigatório |
+| RF328 | Na lista, a coluna Ativa da regra incompleta deve mostrar "Incompleta", no lugar de "Sim" ou "Não". | Exemplo: a regra sem Nome aparece como "(Sem nome)", com Ativa "Incompleta". | Importante | Obrigatório |
 | RF317 | A regra deve avisar quantos itens da categoria já atendem à regra com Tarefa Rápida que a regra não libera, e que a regra cobra só a próxima gravação que mexer nos campos dela. | Exemplo: a regra Em produção mostra "1 item já atende a esta regra com Tarefa Rápida aberta. A regra não muda esse item; ela cobra a próxima gravação que mexer nos campos da regra." | Importante | Desejável |
 
 ## A permissão (RF)
@@ -60,7 +64,7 @@ tela de permissões do papel.
 | RF321 | Na tela de permissões do papel, Tarefas Rápidas deve ter a ação "Configurar", ao lado de Criar, Ver, Editar e Excluir. O épico de pontuação por regras de peso também cria a ação "Configurar": a entrega que chegar primeiro a cria. | Exemplo: abrir um papel mostra Tarefas Rápidas com as 5 ações. | Essencial | Obrigatório |
 | RF322 | Para quem não tem a permissão "Configurar" (RN303), a aba "Bloqueio por tarefas" deve mostrar o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras.", sem o botão "Criar regra". | Exemplo: no papel Membro, a aba mostra o aviso com cadeado e a lista das 3 regras. | Essencial | Obrigatório |
 | RF323 | Para quem não tem a permissão "Configurar", o menu ⋮ de cada regra deve ter só "Ver", que abre a regra. | Exemplo: no papel Membro, o menu da regra Em produção mostra só "Ver". | Essencial | Obrigatório |
-| RF324 | Para quem não tem a permissão "Configurar", a regra deve abrir com o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras." e os campos desabilitados, sem "Condição (e)", "Grupo (ou)" e Salvar. | Exemplo: no papel Membro, a chave Ativa da regra Em produção não muda com o clique. | Essencial | Obrigatório |
+| RF324 | Para quem não tem a permissão "Configurar", a regra deve abrir com o aviso "Somente quem tem a permissão Configurar das Tarefas Rápidas altera as regras." e os campos desabilitados, sem "Condição (e)", "Grupo (ou)" e o pé do salvamento. | Exemplo: no papel Membro, a chave Ativa da regra Em produção não muda com o clique. | Essencial | Obrigatório |
 
 ## Interfaces (RI)
 
@@ -73,5 +77,5 @@ tela de permissões do papel.
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P302 | Excluir pede confirmação? O protótipo exclui direto, com o toast "Regra excluída: <nome>". | produto | O RF307. |
-| P303 | 2 regras podem ter o mesmo nome? | produto | Uma validação nova no Salvar. |
+| P303 | 2 regras podem ter o mesmo nome? | produto | Uma validação nova na gravação. |
 | P304 | Quais tipos de campo contam como campo de opções na condição (lista simples, múltipla escolha, botões de opção)? | produto e time técnico | O RF313. |

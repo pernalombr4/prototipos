@@ -24,7 +24,7 @@ import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import { CATEGORIAS, type Condicao, type GrupoDeCondicoes, LIBERACOES_POR_ACAO, LIBERACOES_POR_STATUS, type Liberacao, type RegraDeTarefas, EU } from './mocks'
-import { useTarefasPorOpcao } from './estado'
+import { regraCompleta, useTarefasPorOpcao } from './estado'
 import AbaPontuacao from './_AbaPontuacao.vue'
 
 const props = defineProps<{ t: Textos }>()
@@ -51,12 +51,13 @@ interface Linha extends Record<string, unknown> {
   id: number
   nome: string
   ativa: boolean
+  incompleta: boolean
   categoria: string
 }
 
 const linhas = computed<Linha[]>(() => [...regras.value]
   .sort((a, b) => a.nome.localeCompare(b.nome))
-  .map(r => ({ id: r.id, nome: r.nome, ativa: r.ativa, categoria: nomeDaCategoria(r.categoria) })))
+  .map(r => ({ id: r.id, nome: r.nome.trim() || props.t.regras.semNome, ativa: r.ativa, incompleta: !regraCompleta(r), categoria: nomeDaCategoria(r.categoria) })))
 
 const colunas = computed<EnTableColumn[]>(() => {
   const c = props.t.regras.colunas
@@ -126,10 +127,6 @@ const VAZIA = (): RegraDeTarefas => ({
 })
 
 const rascunho = ref<RegraDeTarefas>(VAZIA())
-watch(regraAberta, (v) => {
-  if (v === null) return
-  rascunho.value = v === 'nova' ? VAZIA() : structuredClone(toRaw(regraDe(v)))
-}, { immediate: true })
 
 const editando = computed(() => regraAberta.value !== null)
 const titulo = computed(() => {
@@ -169,26 +166,67 @@ const liberamAcao = computed({
   set: (v: Liberacao[]) => { rascunho.value.liberam = [...rascunho.value.liberam.filter(x => LIBERACOES_POR_STATUS.includes(x)), ...v] },
 })
 
-const completa = computed(() => {
-  const r = rascunho.value
-  return !!r.nome.trim()
-    && !!r.categoria
-    && r.grupos.every(g => g.condicoes.length && g.condicoes.every(c => c.campo && c.valores.length))
-    && r.liberam.length > 0
-})
+const completa = computed(() => regraCompleta(rascunho.value))
 
 const impacto = computed(() => completa.value && rascunho.value.ativa ? itensAfetados(rascunho.value) : 0)
 
-const salvando = ref(false)
-async function salvar() {
-  if (!completa.value) return
-  salvando.value = true
-  await new Promise(r => setTimeout(r, 450))
-  salvarRegra(rascunho.value)
-  salvando.value = false
-  regraAberta.value = null
-  toast.add({ title: props.t.gavetaRegra.salva, icon: 'i-lucide-check', color: 'success' })
+/*
+ * PROPOSTA (P501, decisão da redatora em 2026-12-07): a regra se salva sozinha, como a aba Pontuação.
+ * Cada alteração grava 700 ms depois da última edição, sem botão Salvar. O pé mostra "Salvando..." e
+ * depois "Alterações salvas". A regra incompleta também se salva, com o aviso do que falta, e não cobra
+ * nenhuma gravação até ficar completa (como a regra incompleta da Pontuação); a chave Ativa guarda o que a
+ * pessoa escolheu.
+ */
+const falta = computed(() => {
+  const r = rascunho.value
+  const g = props.t.gavetaRegra
+  return [
+    ...(r.nome.trim() ? [] : [g.faltaNome]),
+    ...(r.grupos.every(x => x.condicoes.length && x.condicoes.every(c => c.campo && c.valores.length)) ? [] : [g.faltaValor]),
+    ...(r.liberam.length ? [] : [g.faltaLiberacao]),
+  ]
+})
+const versaoGravada = (): RegraDeTarefas => structuredClone(toRaw(rascunho.value))
+
+const estado = ref<'parado' | 'salvando' | 'salvo'>('parado')
+let espera: ReturnType<typeof setTimeout> | undefined
+let gravacao: ReturnType<typeof setTimeout> | undefined
+let ultimo = ''
+
+watch(rascunho, () => {
+  if (!administra.value || regraAberta.value === null) return
+  clearTimeout(espera)
+  espera = setTimeout(() => { espera = undefined; gravar() }, 700)
+}, { deep: true })
+
+function gravar(naHora = false) {
+  const nova = versaoGravada()
+  const json = JSON.stringify(nova)
+  if (json === ultimo) return
+  ultimo = json
+  if (naHora) { salvarRegra(nova); return }
+  estado.value = 'salvando'
+  clearTimeout(gravacao)
+  gravacao = setTimeout(() => {
+    salvarRegra(nova)
+    estado.value = 'salvo'
+  }, 500)
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(gravacao)
+  if (espera) { clearTimeout(espera); gravar(true) }
+})
+
+/* Abrir outra regra (ou a nova) troca o rascunho; vem depois do salvamento, que ele usa. */
+watch(regraAberta, (v, antes) => {
+  /* Saiu da regra com a pausa correndo: grava na hora, para nada se perder. */
+  if (antes != null && espera) { clearTimeout(espera); espera = undefined; gravar(true) }
+  if (v === null) return
+  rascunho.value = v === 'nova' ? VAZIA() : structuredClone(toRaw(regraDe(v)))
+  ultimo = JSON.stringify(versaoGravada())
+  estado.value = 'parado'
+}, { immediate: true })
 
 /* Fechar o painel volta à lista na próxima abertura. */
 watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
@@ -296,7 +334,9 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
                 </button>
               </template>
               <template #cell-ativa="{ row }">
-                <UBadge :label="(row as Linha).ativa ? t.regras.sim : t.regras.nao" :color="(row as Linha).ativa ? 'success' : 'neutral'" variant="subtle" size="sm" />
+                <!-- PROPOSTA (P501): a regra incompleta fica salva e não cobra; a coluna diz isso em vez de Sim -->
+                <UBadge v-if="(row as Linha).incompleta" :label="t.regras.incompleta" icon="i-lucide-triangle-alert" color="warning" variant="subtle" size="sm" />
+                <UBadge v-else :label="(row as Linha).ativa ? t.regras.sim : t.regras.nao" :color="(row as Linha).ativa ? 'success' : 'neutral'" variant="subtle" size="sm" />
               </template>
               <template #cell-categoria="{ row }">
                 <UBadge :label="(row as Linha).categoria" icon="i-lucide-layout-grid" color="neutral" variant="outline" size="sm" />
@@ -373,6 +413,18 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               </span>
               <USwitch v-model="rascunho.ativa" :aria-label="t.gavetaRegra.ativa" />
             </label>
+
+            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1">
+              <UAlert
+                v-if="administra && falta.length"
+                data-print="regra-incompleta"
+                color="warning"
+                variant="subtle"
+                icon="i-lucide-triangle-alert"
+                :title="t.gavetaRegra.incompletaTitulo"
+                :description="t.gavetaRegra.falta(falta)"
+              />
+            </Transition>
 
             <UFormField :label="t.gavetaRegra.categoria" :help="t.gavetaRegra.categoriaAjuda" required size="sm">
               <USelect
@@ -517,10 +569,28 @@ watch(regrasAbertas, (v) => { if (!v) regraAberta.value = null })
               <UAlert v-if="impacto" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="t.gavetaRegra.impacto(impacto)" />
             </Transition>
 
-            <UTooltip v-if="administra" :text="t.gavetaRegra.incompleta" :disabled="completa">
-              <UButton :label="t.gavetaRegra.salvar" color="success" block :loading="salvando" :disabled="!completa" @click="salvar" />
-            </UTooltip>
           </fieldset>
+
+          <!-- PROPOSTA (P501): sem botão Salvar; o pé diz o estado do salvamento automático, como na aba Pontuação -->
+          <div v-if="administra" class="sticky bottom-0 flex items-center gap-3 border-t border-default bg-default px-4 py-3">
+            <p class="mr-auto text-xs text-muted">{{ t.gavetaRegra.autoSalva }}</p>
+            <Transition
+              mode="out-in"
+              enter-active-class="transition-opacity duration-200"
+              leave-active-class="transition-opacity duration-150"
+              enter-from-class="opacity-0"
+              leave-to-class="opacity-0"
+            >
+              <span v-if="estado === 'salvando'" key="salvando" data-print="estado-salvo" class="flex shrink-0 items-center gap-1.5 text-xs text-muted" role="status">
+                <UIcon name="i-lucide-loader-circle" class="size-3.5 animate-spin" />
+                {{ t.gavetaRegra.salvando }}
+              </span>
+              <span v-else-if="estado === 'salvo'" key="salvo" data-print="estado-salvo" class="flex shrink-0 items-center gap-1.5 text-xs text-success" role="status">
+                <UIcon name="i-lucide-check" class="size-3.5" />
+                {{ t.gavetaRegra.salvo }}
+              </span>
+            </Transition>
+          </div>
         </div>
       </Transition>
     </template>

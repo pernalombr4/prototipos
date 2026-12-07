@@ -9,6 +9,19 @@
 import { CAMPOS_CHAMADOS, CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type Liberacao, REGRAS_INICIAIS, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock, type TarefaRapida } from './mocks'
 import { type ConfiguracaoDePontuacao, regrasDoWorkspaceIniciais } from './mocksPontos'
 
+/**
+ * A regra completa tem Nome, 1 valor em cada condição e 1 status ou ação que libera. A incompleta fica salva
+ * (salvamento automático, P501) e não cobra nenhuma gravação, ativa ou não.
+ */
+export function regraCompleta(r: RegraDeTarefas) {
+  return !!r.nome.trim()
+    && !!r.categoria
+    && r.grupos.every(g => g.condicoes.length && g.condicoes.every(c => c.campo && c.valores.length))
+    && r.liberam.length > 0
+}
+/** A regra cobra quando está ativa e completa. */
+export const regraValendo = (r: RegraDeTarefas) => r.ativa && regraCompleta(r)
+
 export type Tela = 'tarefas' | 'quadro' | 'item' | 'spaceflow' | 'spaceflowPontos'
 export type AbaDasRegras = 'retencao' | 'pontuacao'
 export type Epico = 'pontos' | 'bloqueio' | 'ambos'
@@ -93,7 +106,7 @@ export function useTarefasPorOpcao() {
 
   /** Regras ativas que podem cobrar a opção `valor` do campo `campoRef` (para o ícone da coluna). */
   function regrasDaOpcao(campoRef: string, valor: string) {
-    return regras.value.filter(r => r.ativa && deDemandas(r) && r.grupos.some(g => g.condicoes.some(c => c.campo === campoRef && c.valores.includes(valor))))
+    return regras.value.filter(r => regraValendo(r) && deDemandas(r) && r.grupos.some(g => g.condicoes.some(c => c.campo === campoRef && c.valores.includes(valor))))
   }
 
   /** Tarefas Rápidas do item, como a aba Tarefas lista: sem arquivadas nem as da lixeira. */
@@ -121,7 +134,7 @@ export function useTarefasPorOpcao() {
     if (!atual || !comBloqueio.value) return { regras: [], tarefas: [] }
     const depois = { ...atual, ...mudanca } as unknown as Record<string, unknown>
     const mudou = (Object.keys(mudanca) as (keyof MudancaDoItem)[]).filter(k => mudanca[k] !== atual[k])
-    const cobram = regras.value.filter(r => r.ativa && deDemandas(r) && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
+    const cobram = regras.value.filter(r => regraValendo(r) && deDemandas(r) && camposDa(r).some(c => mudou.includes(c as keyof MudancaDoItem)) && atende(r, depois))
     const lista = rapidasDoItem(id).filter(t => cobram.some(r => !liberada(t, r.liberam)))
     return { regras: lista.length ? cobram.filter(r => lista.some(t => !liberada(t, r.liberam))) : [], tarefas: lista }
   }

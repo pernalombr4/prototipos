@@ -13,7 +13,7 @@
 import type { CampoAtualizado, ConfiguracaoDoAtualizar } from './mocksSpaceflow'
 import type { Textos } from './textosSpaceflow'
 import { CAMPOS_DO_SPACEFLOW } from './mocksSpaceflow'
-import { useTarefasPorOpcao } from './estado'
+import { regraValendo, useTarefasPorOpcao } from './estado'
 import SpaceflowAjuda from './_SpaceflowAjuda.vue'
 import SpaceflowSelecao from './_SpaceflowSelecao.vue'
 
@@ -44,7 +44,7 @@ const opcoesDaRegra = computed(() => (['falhar', 'ignorar'] as const).map(k => (
 /* As regras de bloqueio ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
 const { regras, comBloqueio } = useTarefasPorOpcao()
 const gatilho = computed(() => {
-  for (const regra of regras.value.filter(x => x.ativa && x.categoria === 'demandas')) {
+  for (const regra of regras.value.filter(x => regraValendo(x) && x.categoria === 'demandas')) {
     for (const g of regra.grupos) {
       const c = g.condicoes.find(c => config.value.campos.some(f => f.campo === c.campo && c.valores.includes(String(f.valor))))
       if (c) return { regra, campo: c.campo, valor: config.value.campos.find(f => f.campo === c.campo)!.valor }

@@ -23,7 +23,7 @@
 | Lista de Tarefas Rápidas | 1 só: as 11 dos chamados (pontuação) e as 14 das demandas (retenção). Concluir uma tarefa nas Tarefas Rápidas libera o item no quadro. |
 | Pontos nas tarefas das demandas | **novo na retenção:** as tarefas das demandas ganharam pontos pelas regras do workspace: 1 ponto cada, os pontos base, porque nenhuma é Urgente nem tem chamado ligado. |
 | Membros | as 2 equipes juntas, 8 pessoas. |
-| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação"; desde a resposta da redatora ao P501, em 2026-12-07, cada alteração se salva sozinha, sem "Salvar regras" nem confirmação. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra, como estavam. Cada aba tem um "?" ao lado do nome: no hover, um popover explica a aba (o texto que antes ficava solto no topo dela). Com o épico escolhido no andaime, fica só a aba dele. Ordem, nome e "?" a pedido da redatora, em 2026-12-07. |
+| Painel "Regras das Tarefas Rápidas" | 1 painel, 2 abas, nesta ordem. Pontuação, a 1ª e a que abre: o antigo painel "Regras de pontuação"; desde a resposta da redatora ao P501, em 2026-12-07, cada alteração se salva sozinha, sem "Salvar regras" nem confirmação. Bloqueio por tarefas (antes "Retenção do item"): a lista e a regra; pela mesma resposta, a regra também se salva sozinha, sem o botão Salvar. Cada aba tem um "?" ao lado do nome: no hover, um popover explica a aba (o texto que antes ficava solto no topo dela). Com o épico escolhido no andaime, fica só a aba dele. Ordem, nome e "?" a pedido da redatora, em 2026-12-07. |
 | Spaceflow | 2 telas: o nó Atualizar no editor do fluxo "Demanda aprovada vai para produção" (retenção) e o nó Criar tarefa rápida do fluxo "Triagem de chamados" (pontuação, ainda maquete). "Ver regras", no nó da pontuação, abre o painel na aba Pontuação. |
 | Andaime | "Ir para" com as telas das 2 partes; Épico, Papel e Lista, nos 3 idiomas. Épico tem 3 botões (a pedido da redatora, em 2026-12-07): **Pontos** (sem a aba Bloqueio por tarefas; o quadro e a tela do item gravam sem a janela; as telas da retenção ficam desligadas no "Ir para"), **Bloqueio por tarefas** (sem selo, coluna, totalizador, campo de pontos, visualização "Por pontos" e aba Pontuação; o nó Criar tarefa rápida fica desligado) e **Ambos**. Substitui "Épicos 1 e 2 / Só o épico 1": o épico de pontos mostra os 2 épicos da pontuação juntos. |
 | Documentos | `BRIEFING.md`, `PESQUISA.md` e este arquivo em 2 partes; as prints da pontuação levam o prefixo `pontos-`. |
@@ -45,7 +45,7 @@ As rodadas abaixo citam os nomes de antes.
 ### Decisões em aberto para a redatora
 
 1. **2 jeitos de salvar no mesmo painel:** respondida em 2026-12-07 (P501): as 2 abas salvam sozinhas. A aba
-   Pontuação já mudou; a aba Bloqueio por tarefas ficou com a sessão do bloqueio.
+   Pontuação e a regra de bloqueio já mudaram ("Salvamento automático da regra" na Parte 2).
 2. **Quem edita:** respondida em 2026-12-07 (P102 e P951): as 2 abas seguem a ação "Configurar" das Tarefas Rápidas.
 3. **Nó Criar tarefa rápida:** segue maquete, com o canvas resumido. Entra no editor do Spaceflow completo, como o nó
    Atualizar, antes do card?
@@ -394,6 +394,28 @@ Lista viva: cada rodada atualiza. Vira o card depois da aprovação do protótip
 20. Quando os Campos da Ação levam um campo a um valor que alguma regra ativa da categoria do nó cobra, a seção mostra
     "Este nó pode acionar a regra: <nome>" e o campo e o valor; desativar a regra tira o aviso.
 21. A seção tem o atalho "Configure as regras em Tarefas Rápidas › Regras.".
+
+### Salvamento automático da regra · 2026-12-07
+
+- **Pedido (literal, P501):** "nao matenha diferença. tem que salvar automatico nos 2"
+- **O que muda na regra de bloqueio:**
+  - sai o botão Salvar, o tooltip "Preencha o Nome..." e o toast "Regra salva";
+  - cada alteração se salva 700 ms depois da última mexida, como na aba Pontuação;
+  - o pé da regra mostra "Cada alteração se salva sozinha." e, à direita, "Salvando..." e "Alterações salvas";
+  - voltar à lista ou fechar o painel antes da pausa grava na hora;
+  - a regra incompleta também se salva: ela guarda a chave Ativa como a pessoa deixou e não cobra nenhuma gravação até
+    ter Nome, 1 valor em cada condição e 1 status ou ação que libera. O aviso "Regra incompleta. Ela fica salva e não
+    cobra nenhuma gravação." diz o que falta;
+  - na lista, a regra incompleta mostra "Incompleta" na coluna Ativa, e a regra sem nome, "(Sem nome)".
+- **Por que a chave Ativa não desliga sozinha:** foi a 1ª versão, e o teste mostrou o problema. A regra ativa que ficava
+  incompleta numa edição voltava desativada ao ser reaberta, e a pessoa precisava lembrar de religar. Guardar a chave e
+  só deixar de cobrar enquanto a regra está incompleta segue a regra incompleta da Pontuação ("Ela fica fora da conta
+  até ter campo, condição e valor").
+- **No papel Membro** nada muda: a regra abre só para leitura, sem o pé do salvamento e sem o aviso.
+- **Requisitos (parte 1 do épico 4):** RN301 passa a dizer quando a regra cobra; RF316 e RF320 trocam o botão Salvar
+  pelo salvamento automático e pelo pé; entram RF325 (salvar depois de parar de digitar), RF326 (gravar ao sair),
+  RF327 (aviso da regra incompleta) e RF328 ("Incompleta" na lista); RF324 troca "Salvar" por "o pé do salvamento".
+- **Fronteira:** muda só a gravação da regra e o que ela mostra; campos, ordem, lista e janelas ficam como estavam.
 
 ### Rodada 3, ajuste · 2026-12-07
 

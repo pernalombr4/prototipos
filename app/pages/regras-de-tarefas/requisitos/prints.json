@@ -2026,23 +2026,25 @@
       "cena": "bqRegraNova",
       "passos": [
         {
-          "pairar": "Salvar"
+          "focar": {
+            "css": "[role=dialog] input"
+          }
         },
         {
-          "esperar": 1000
+          "digitar": "Bugs"
+        },
+        {
+          "esperar": 2200
         }
       ],
-      "destacar": [
-        "Salvar",
-        {
-          "regex": "^Preencha o Nome"
-        }
-      ]
+      "destacar": {
+        "css": "[data-print=estado-salvo]"
+      }
     },
     "RF320": {
       "junto": "RF316",
       "destacar": {
-        "regex": "^Preencha o Nome"
+        "regex": "^Cada alteração se salva sozinha\\.$"
       }
     },
     "RF317": {
@@ -2087,6 +2089,53 @@
         },
         {
           "css": "fieldset"
+        }
+      ]
+    },
+    "RF325": {
+      "sem": "Comportamento da gravação: a pausa antes de salvar não aparece numa imagem parada."
+    },
+    "RF326": {
+      "sem": "Comportamento da gravação: a gravação ao sair da regra não aparece numa imagem parada."
+    },
+    "RF327": {
+      "junto": "RF316",
+      "destacar": {
+        "css": "[data-print=regra-incompleta]"
+      }
+    },
+    "RF328": {
+      "cena": "bqRegras",
+      "passos": [
+        {
+          "clicar": "Criar regra"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=switch]"
+          }
+        },
+        {
+          "esperar": 1600
+        },
+        {
+          "clicar": {
+            "css": "[aria-label='Voltar às regras']"
+          }
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "(Sem nome)"
+        },
+        {
+          "texto": "Incompleta"
         }
       ]
     },
