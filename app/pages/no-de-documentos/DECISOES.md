@@ -663,3 +663,51 @@ na mesma lista.
   mesmo cadastro. Por isso o protótipo não copia a tela de Gestão de Membros.
 - Em aberto para o dev: em que plugin a tabela de chancelas mora (o de membros ou o de assinatura).
 - Os requisitos e os cards ficam como estão até a validação desta rodada.
+
+## Rodada 11 · 2026-12-07 · a lista do cadastro segue o padrão de filtros do ENSPACE
+
+> "perceba que o modo como voce botou os filtros nao é o modo padrao de filtro do enspace. pode ver o codigo e a tela
+> de tarefas agendadas, por eexemplo. ela traz o exemplo corerto da nossa tabela nova + formato de filtros rapidos .
+> e todas as colunas precisam ter filtro tambem na tabela"
+
+### O que a tela de Tarefas Programadas tem (develop, código e tela lidos em 2026-12-07)
+
+- **1ª linha da barra** (`TablesPartsDataToolbar`): Busca, o campo de data com o período e o botão Limpar filtros, que
+  só aparece com filtro ativo. À direita: Colunas e a seta que recolhe a 2ª linha, com a contagem dos filtros rápidos
+  ligados.
+- **2ª linha, os filtros rápidos** (`useQuickFilters`): botões que ligam e desligam. Desligado é `soft` neutro; ligado é
+  `subtle`, na cor do filtro.
+- **Cabeçalho da coluna** (`useTableHeaders`): ordenar, rótulo e o funil (`EntitySharedFilters*`). O funil de texto tem
+  os operadores; o de seleção tem busca, Todos, Limpar e as caixas de marcar. No develop, algumas colunas ficam sem
+  funil.
+- **A tabela** é a `EntityRendererManyTable`, com o paginador embaixo.
+
+### O que mudou
+
+1. **Saem as abas Todas, Do workspace e Dos membros.** No lugar, a barra e os filtros rápidos das Tarefas Programadas.
+2. **Filtros rápidos:** Do workspace, Dos membros e Sem uso em fluxos. Do workspace e Dos membros ligados juntos
+   somam; Sem uso em fluxos se combina com eles. Com a chancela por membro desligada, só aparece Sem uso em fluxos.
+3. **Toda coluna tem filtro** (PROPOSTA, porque no develop nem toda coluna tem):
+   - Chancela e Descrição: texto, com os operadores;
+   - Pertence a: seleção, com Workspace e os membros que têm chancela;
+   - Usada em: seleção, com os valores da coluna;
+   - Atualizada em: o período, o mesmo da barra.
+4. **Toda coluna ordena**, pelo ícone antes do rótulo.
+5. **Colunas** esconde e mostra as colunas, menos Chancela.
+6. **Sem resultado:** a tabela diz "Nenhuma chancela atende aos filtros." e oferece Limpar filtros.
+7. **A tabela e o paginador** são as cópias da tabela nova do develop, as mesmas do protótipo comunicacao-no-workspace
+   (`_TabelaDoEnspace.vue`, `_FiltroDeColuna.vue`, `_Paginador.vue`).
+
+![A lista com a barra, os filtros rápidos e o funil da coluna Usada em aberto](evidencias/proposta-50-filtros-no-padrao-do-enspace.jpg)
+
+Conferido no Chrome: os 3 filtros rápidos, o funil de seleção (Pertence a), o funil de texto (Chancela contém
+"filial"), a ordem por data nos 2 sentidos, a seta que recolhe a 2ª linha com a contagem, a opção de chancela por
+membro desligada e o estado vazio. Em espanhol, no tema escuro: título "Sellos" e o funil "Pertenece a" com as
+opções (sem evidência visual: o servidor local recarregou a página antes do print).
+
+### O que não muda
+
+- O botão "Filtros de campo" das Tarefas Programadas fica de fora: ele abre os filtros dos campos da categoria do item,
+  e a chancela não tem campos além das colunas.
+- A barra do protótipo fica por cima da tela; a lista ganhou espaço embaixo para o paginador aparecer.
+- Os requisitos e os cards ficam como estão até a validação das rodadas 10 e 11.
