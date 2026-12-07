@@ -796,6 +796,9 @@
                        "RF604":  {
                                      "sem":  "acontece na execução"
                                  },
+                       "RI601":  {
+                                     "sem":  "rota da API, sem tela"
+                                 },
                        "RF651":  {
                                      "cena":  "listaDeExecucoes",
                                      "destacar":  {

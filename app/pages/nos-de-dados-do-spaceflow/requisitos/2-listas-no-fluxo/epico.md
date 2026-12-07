@@ -7,8 +7,7 @@ fora. Com 2 disparos do mesmo item juntos, o fluxo de encerramento grava uma res
 não rodar 2 vezes. O fluxo de lembretes tem 20 nós, 3 deles HTTP; com este épico, fica com 8 nós e nenhum HTTP.
 
 **Proposta:**
-- o Ler vários itens ganha condições em grupos (E e OU), data relativa a hoje, ordem, limite, campos que voltam, o que
-  fazer com o valor vazio e as saídas Encontrou e Não encontrou;
+- o Ler vários itens ganha condições em grupos (E e OU), data relativa a hoje, ordem, limite, campos que voltam, o que fazer com o valor vazio e as saídas Encontrou e Não encontrou;
 - o Iterador sai do "Em Breve" e percorre a lista, um por vez ou vários ao mesmo tempo, com limite de voltas;
 - o fluxo ganha o fuso, as variáveis Agora e Hoje e funções de data e de lista;
 - o fluxo disparado por item pode rodar 1 execução por item de cada vez.
@@ -20,7 +19,7 @@ Disponíveis"; o modal "Operações CRUD › Ler vários itens"; o modal "Iterad
 andaime, "Abrir um nó..." abre cada nó; o painel do fluxo fica à esquerda do editor. Os textos em português, inglês e
 espanhol estão no alternador de idioma. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
 
-**Depende de:** o épico "Ler vários itens no CRUD", que liga a ação Ler vários itens.
+**Depende de:** o card "[SPACEFLOW] Ler vários itens no nó CRUD", que liga a ação Ler vários itens.
 
 **Fora do escopo:** o Loop e o Agregador, que continuam "Em Breve"; atualizar num nó só todos os itens que atendem a um
 filtro, sem Iterador; a execução disparada pela API com uma lista de itens; dias úteis no nó Atraso.

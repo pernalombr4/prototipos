@@ -352,7 +352,27 @@ o back já faz. Virou um card pequeno, sem tarefas, e o épico Listas no fluxo d
 `node ferramentas/prints-de-requisito.mjs app/pages/nos-de-dados-do-spaceflow`: 54 prints para 79 requisitos em
 `evidencias/requisitos/`, o detector de seta deu ok em todos. Sem print, com o motivo no `requisitos/prints.json`: o
 que só acontece na execução e o que o exemplo do protótipo não mostra (RF002, RF008, RF009, RF111, RF116, RF306,
-RF404, RF505, RF506, RF554, RF604, RF703, RF705, RF763, RF804, RF852).
+RF404, RF505, RF506, RF554, RF604, RF703, RF705, RF763, RF804, RF852). A RI601 (rota da API) entrou como "sem" depois,
+ao gerar as tarefas.
+
+## Cards · 2026-12-07 · criados no desenvolvimento-enlighten2
+
+- **Pedido (literal):** "Sim, crie", em resposta a "Crio os 4 cards como propostos?".
+- Campos iguais aos dos cards de protótipo anteriores: Melhoria, branch develop, To Do, teste do PO e o link do
+  protótipo. A complexidade é proposta do agente.
+
+| Card | Referência | Prioridade | Complexidade | Tarefas |
+|---|---|---|---|---|
+| [SPACEFLOW] Ler vários itens no nó CRUD | USECEEB147E711B40398236E70A2AEAF | Alta | Simples | nenhuma; os requisitos em caixas de marcar, com os prints, na descrição |
+| [SPACEFLOW] Listas no fluxo | USE85D9B5362D65494E995654B1C3860 | Alta | Complexa | 5 |
+| [SPACEFLOW] Mais opções no Atualizar do CRUD | USE1EEC8CAB94D0462CAF954DDA521C5 | Media | Complexa | 5 |
+| [SPACEFLOW] Operações de tarefas | USEC726FB48809E430C8348FA4B70917 | Media | Complexa | 4 |
+
+- Conferido na tela: a aba Tarefas do Listas no fluxo mostra as 5 partes, e a tarefa 3 mostra as caixas com o print
+  abaixo.
+- Correções no caminho: a lista da Proposta do `2-listas-no-fluxo/epico.md` tinha uma linha de continuação que o
+  conversor quebrava em 2; e o "Depende de" passou a citar o card pelo título.
+- Os 3 cards antigos (USE81E19377, USEE11674 e USE138FFCBB) continuam no ENSPACE até o sim da redatora para excluir.
 
 ## Ver
 
