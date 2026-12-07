@@ -42,7 +42,14 @@ function remover(id: number) {
 const r = computed(() => props.t.regras)
 const opcoesDaRegra = computed(() => (['falhar', 'ignorar'] as const).map(k => ({ value: k, label: r.value.opcoes[k].label, ajuda: r.value.opcoes[k].ajuda })))
 /* As regras de bloqueio ativas da categoria do nó (estado do protótipo) que algum Campo da Ação pode acionar. */
-const { regras, comBloqueio } = useTarefasPorOpcao()
+const { regras, comBloqueio, tela, regrasAbertas, regraAberta, abaDasRegras } = useTarefasPorOpcao()
+/* PROPOSTA (RF855): o atalho leva às Tarefas Rápidas com o painel das regras aberto na aba Bloqueio por tarefas. */
+function abrirAsRegras() {
+  tela.value = 'tarefas'
+  regraAberta.value = null
+  abaDasRegras.value = 'retencao'
+  regrasAbertas.value = true
+}
 const gatilho = computed(() => {
   for (const regra of regras.value.filter(x => regraValendo(x) && x.categoria === 'demandas')) {
     for (const g of regra.grupos) {
@@ -115,7 +122,10 @@ const porque = computed(() => {
     </UFormField>
     <p class="flex items-center gap-1.5 text-xs text-muted">
       <UIcon name="i-lucide-settings-2" class="size-3.5 shrink-0" aria-hidden="true" />
-      {{ r.ondeConfigurar }}
+      <span>
+        {{ r.ondeConfigurar }}
+        <ULink as="button" class="font-medium text-primary hover:underline" @click="abrirAsRegras">{{ r.ondeConfigurarLink }}</ULink>.
+      </span>
     </p>
     <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
       <UAlert

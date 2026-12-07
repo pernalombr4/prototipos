@@ -118,8 +118,9 @@ antigo.
   (tela de permissões fora do protótipo), RF407 e RF457 (recusa vinda de outra sessão), RF860 e RF856 a RF859 (nós
   salvos antes da entrega, execução e log).
 - **RF312 mudou para o que o protótipo faz:** trocar a categoria volta a regra a 1 grupo com 1 condição sem valor.
-- **Diferença que fica:** o RF855 pede o atalho "Configure as regras em Tarefas Rápidas › Regras." que abre o painel;
-  no nó do protótipo, a frase é só texto.
+- **RF855 no protótipo (a pedido da redatora, em 07/12/2026):** no nó Atualizar, "Tarefas Rápidas › Regras" virou
+  link dentro da frase "Configure as regras em Tarefas Rápidas › Regras.". O clique leva às Tarefas Rápidas com o painel
+  "Regras das Tarefas Rápidas" aberto na aba "Bloqueio por tarefas". É link, e não botão, porque fica no meio da frase.
 
 ### Não deu
 
