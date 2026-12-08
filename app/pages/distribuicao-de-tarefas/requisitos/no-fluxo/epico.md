@@ -24,7 +24,7 @@
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN901 | Só um membro ativo do workspace entra no sorteio de um grupo. | Grupo com 9 membros, 1 inativo: o sorteio usa 8. | Obrigatório |
-| RN902 | No critério "Revezamento", os membros recebem 1 tarefa por vez, em ordem sorteada, e a diferença entre o que cada membro recebe na mesma rodada é de no máximo 1 tarefa. | 9 membros: em 18 tarefas, cada um recebe 2. | Obrigatório |
+| RN902 | No critério "Revezamento", os membros recebem 1 tarefa por vez, em ordem sorteada, e a diferença entre o que cada membro recebe no mesmo ciclo é de no máximo 1 tarefa. | 9 membros: em 18 tarefas, cada um recebe 2. | Obrigatório |
 | RN903 | No critério "Menos tarefas pendentes", cada tarefa vai para o membro do grupo com menos tarefas pendentes naquele momento, e o empate se resolve por sorteio. | Ana com 0 pendentes e Bruno com 3: a tarefa vai para Ana. | Obrigatório |
 
 ## Padrão de qualidade
@@ -46,7 +46,7 @@
 |---|---|---|
 | Grupo de membros | O grupo cadastrado em Gestão de Membros › Grupos; até aqui, usado só em permissão | "Grupo" |
 | Critério do sorteio | Como o sistema escolhe o membro de cada tarefa (RN902, RN903) | "Critério do sorteio" |
-| Rodada | No "Revezamento", o trecho em que cada membro ativo do grupo recebe 1 tarefa; quando todos receberam, começa outra rodada com nova ordem sorteada | |
+| Ciclo | No "Revezamento", o trecho em que cada membro ativo do grupo recebe 1 tarefa; quando todos receberam, começa outro ciclo com nova ordem sorteada | |
 
 ## Em aberto
 

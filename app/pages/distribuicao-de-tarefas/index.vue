@@ -23,8 +23,8 @@ import decisoesMd from './DECISOES.md?raw'
 definePageMeta({
   titulo: 'Distribuição de tarefas por grupo',
   descricao: 'O sistema sorteia o responsável entre os membros ativos de um grupo, com a mesma quantidade para todos. Pelo botão, nas Tarefas Rápidas (botão para distribuir as tarefas sem responsável, seleção na tabela e janela com prévia), e no fluxo, no "Atribuir a" do nó de tarefa do Spaceflow.',
-  status: 'em-revisao',
-  atualizado: '2026-12-07',
+  status: 'aprovado',
+  atualizado: '2026-12-08',
   tela: 'Tarefas Rápidas com a janela Distribuir e o nó de tarefa do Spaceflow',
 })
 

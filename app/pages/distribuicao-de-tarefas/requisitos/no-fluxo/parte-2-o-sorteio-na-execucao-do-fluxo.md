@@ -12,9 +12,9 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN301 | Cada nó com grupo tem o próprio revezamento: o que outro nó distribui não conta. | 2 nós com o mesmo grupo: cada um tem as próprias rodadas. | Obrigatório |
-| RN302 | Trocar o grupo do nó recomeça o revezamento. | Nó troca "Embargos Brasil" por "Embargos Hispânicos": a próxima tarefa abre uma rodada nova. | Obrigatório |
-| RN303 (em revisão) | Um membro que entra no grupo no meio de uma rodada entra no sorteio a partir da rodada seguinte. | 8 membros, rodada com 5 tarefas entregues, entra o 9º: ele recebe a partir da próxima rodada. | Desejável |
+| RN301 | Cada nó com grupo tem o próprio revezamento: o que outro nó distribui não conta. | 2 nós com o mesmo grupo: cada um tem os próprios ciclos. | Obrigatório |
+| RN302 | Trocar o grupo do nó recomeça o revezamento. | Nó troca "Embargos Brasil" por "Embargos Hispânicos": a próxima tarefa abre um ciclo novo. | Obrigatório |
+| RN303 (em revisão) | Um membro que entra no grupo no meio de um ciclo entra no sorteio a partir do ciclo seguinte. | 8 membros, ciclo com 5 tarefas entregues, entra o 9º: o novo membro recebe a partir do próximo ciclo. | Desejável |
 
 ## A tarefa criada pelo nó (RF)
 
@@ -29,18 +29,18 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF310 | Com "Revezamento", o sistema deve guardar por nó a rodada e os membros que já receberam nela, de uma execução para a outra (RN301). | Exemplo: 8 membros, 5 execuções hoje e 3 amanhã; ao fim das 8, cada membro recebeu 1. | Essencial | Obrigatório |
-| RF311 | Se um membro fica inativo ou sai do grupo no meio da rodada, o sistema deve tirá-lo do sorteio a partir da próxima tarefa. | Exemplo: membro inativado depois de 3 tarefas da rodada; ele não recebe a 4ª nem as seguintes. | Essencial | Obrigatório |
+| RF310 | Com "Revezamento", o sistema deve guardar por nó o ciclo e os membros que já receberam nele, de uma execução para a outra (RN301). | Exemplo: 8 membros, 5 execuções hoje e 3 amanhã; ao fim das 8, cada membro recebeu 1. | Essencial | Obrigatório |
+| RF311 | Se um membro fica inativo ou sai do grupo no meio do ciclo, o sistema deve tirá-lo do sorteio a partir da próxima tarefa. | Exemplo: membro inativado depois de 3 tarefas do ciclo; o membro não recebe a 4ª nem as seguintes. | Essencial | Obrigatório |
 | RF312 | Com "Menos tarefas pendentes", o sistema deve contar as tarefas pendentes de cada membro na hora em que a tarefa é criada. | Exemplo: Ana com 1 pendente e Bruno com 4; a tarefa vai para Ana. | Essencial | Obrigatório |
 
 ## Execuções ao mesmo tempo (RNF)
 
 | ID | Requisito | Como medir ou conferir | Prioridade | Relevância |
 |---|---|---|---|---|
-| RNF301 | Com 2 ou mais execuções do mesmo nó ao mesmo tempo, o "Revezamento" deve manter a diferença de no máximo 1 tarefa entre os membros em cada rodada. | Exemplo: 80 execuções disparadas juntas num nó com 8 membros ativos; cada membro recebe 10 tarefas. | Essencial | Obrigatório |
+| RNF301 | Com 2 ou mais execuções do mesmo nó ao mesmo tempo, o "Revezamento" deve manter a diferença de no máximo 1 tarefa entre os membros em cada ciclo. | Exemplo: 80 execuções disparadas juntas num nó com 8 membros ativos; cada membro recebe 10 tarefas. | Essencial | Obrigatório |
 
 ## Em aberto
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P301 | Um membro que entra no grupo no meio de uma rodada entra já, recebendo até igualar os outros, ou só na rodada seguinte? | Produtos | RN303 |
+| P301 | Um membro que entra no grupo no meio de um ciclo entra já, recebendo até igualar os outros, ou só no ciclo seguinte? | Produtos | RN303 |

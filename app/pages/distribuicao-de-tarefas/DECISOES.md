@@ -1,5 +1,27 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Aprovado e cards no ENSPACE · 2026-12-08
+
+- **Pedido (literal):** "finalizando o prototipo, pode criar os epicos e o card no enspace, workspace
+  desenvolvimento-enlighten2 referente a essa demanda".
+- **Requisitos:** `requisitos/`, em 2 épicos pela regra "Épico pelo esforço":
+  - `pelo-botao/`: usa o que o produto já tem (grupos da Gestão de Membros e o responsável da tarefa); 2 partes;
+  - `no-fluxo/`: pede back-end novo no Spaceflow (o sorteio na execução e o revezamento guardado por nó); 2 partes.
+  - Os prints dos requisitos ficam em `evidencias/requisitos/`, gerados de `requisitos/prints.json`.
+- **Cards** no `desenvolvimento-enlighten2`, na `user_story`, cada um com a descrição do épico, o Critério de Aceite
+  (`criterio-de-aceite.md` de cada épico) e o link do protótipo. Responsável, tipo, prioridade, status e branch em branco.
+  - "[TAREFAS] Distribuir tarefas pelo botão nas Tarefas Rápidas", id 608855, tarefas 28545 e 28546:
+    https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEDDF5C75F6AA64B87A76D671F994C4
+  - "[SPACEFLOW] Distribuir tarefas no fluxo do Spaceflow", id 608857, tarefas 28547 e 28548:
+    https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEB71FCDAAB5A0406DBCD626AD3FBBF
+- **Card de eficiência** PROBB388237943A4D4490B1C379F0818 (workspace `produtos`): a descrição ganhou o grupo
+  "Distribuição de tarefas por grupo", com os 2 cards; o resto ficou como estava. Tarefas novas:
+  - "Garantir o desenvolvimento da distribuição de tarefas por grupo" (28549), da redatora, pendente, com os 2 cards;
+    conclui quando os 2 chegam a Em Produção;
+  - "Protótipo da distribuição de tarefas por grupo" (28550), da redatora, concluída;
+  - "Revisar o protótipo da distribuição de tarefas por grupo" (28551), do Thiago Arruda, pendente.
+- **No índice:** o protótipo passa a **aprovado**.
+
 ## Rodada 6 · 2026-12-08
 
 - **Pedido (literal):** "o modal da distribuiçao nao precisa desse blockquote no inicio. ou ele pode simplesmente trazer

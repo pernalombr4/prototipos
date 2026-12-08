@@ -1,0 +1,6 @@
+- O "Atribuir a" do nó de tarefa oferece "Um responsável definido" e "Um membro sorteado de um grupo", e mostra só o campo da escolha feita.
+- Com grupo, cada tarefa que a execução do fluxo cria vai para um membro ativo do grupo, pelo critério do sorteio do nó.
+- No "Revezamento", a diferença entre os membros fica em no máximo 1 tarefa por ciclo, de uma execução para outra e com execuções ao mesmo tempo.
+- O grupo sem membro ativo manda a tarefa ao responsável alternativo; sem responsável alternativo, a tarefa nasce sem responsável.
+- Cada nó de tarefa que já existe continua com o responsável que tinha.
+- Cada requisito Obrigatório das 2 tarefas está marcado.
