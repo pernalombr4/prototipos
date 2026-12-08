@@ -32,7 +32,7 @@ import { textos } from './textos'
 definePageMeta({
   titulo: 'E-mail enviado em arquivo',
   descricao: 'Exportar o e-mail enviado em PDF, PNG ou JPEG: na tela E-mails Enviados, na pasta E-mails do item (com Salvar no item) e como saída do nó E-mail no Spaceflow.',
-  status: 'em-revisao',
+  status: 'aprovado',
   atualizado: '2026-12-08',
   tela: 'E-mails Enviados, pasta E-mails do item e nó E-mail do Spaceflow',
 })

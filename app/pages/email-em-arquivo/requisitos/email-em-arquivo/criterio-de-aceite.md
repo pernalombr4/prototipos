@@ -1,0 +1,6 @@
+- Pela tela E-mails Enviados, "Exportar" no menu da linha e na janela Ver E-mail gera e baixa o arquivo do e-mail em PDF, PNG ou JPEG, com o nome padrão editável.
+- O arquivo traz a faixa, o cabeçalho sem o Cco, o corpo como foi enviado, a lista de anexos e o rodapé; o PDF em páginas A4, e a imagem numa peça só.
+- Na pasta E-mails do item, "Salvar num campo do item" grava o arquivo no campo de arquivo escolhido, sem apagar os que já estavam.
+- No nó E-mail com um formato escolhido, a execução espera o e-mail sair e grava o arquivo na variável de saída, que o CRUD, outro nó E-mail e a Assinatura aceitam.
+- O nó E-mail com "Não gerar" funciona como hoje.
+- Cada requisito Obrigatório das 3 tarefas está feito.

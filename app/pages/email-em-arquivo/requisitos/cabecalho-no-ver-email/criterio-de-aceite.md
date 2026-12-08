@@ -1,0 +1,4 @@
+- A janela Ver E-mail mostra De, Para, Data do envio com o fuso e Status acima do corpo, na tela E-mails Enviados e na pasta E-mails do item.
+- A linha Cc aparece só quando o envio tem Cc, e o Cco nunca aparece.
+- Com status Erro, a linha Motivo mostra a mensagem de erro do envio.
+- Cada requisito Obrigatório está feito.

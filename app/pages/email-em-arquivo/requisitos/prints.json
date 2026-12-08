@@ -1,0 +1,526 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/email-em-arquivo/",
+  "andaime": "Protótipo · tela",
+  "cenas": {
+    "menu": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      }
+    ],
+    "ver": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Ver E-mail",
+        "esperar": 1200
+      }
+    ],
+    "verErro": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 2
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Ver E-mail",
+        "esperar": 1200
+      }
+    ],
+    "janela": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Exportar",
+        "esperar": 1200
+      }
+    ],
+    "janelaNaFila": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 1
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Exportar",
+        "esperar": 1200
+      }
+    ],
+    "janelaSendgrid": [
+      {
+        "esperar": 1800
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 5
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Exportar",
+        "esperar": 1200
+      }
+    ],
+    "itemMenu": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pasta E-mails do item"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      }
+    ],
+    "itemJanela": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pasta E-mails do item"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Exportar",
+        "esperar": 1200
+      }
+    ],
+    "itemSalvar": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pasta E-mails do item"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "tbody button[aria-label^='Ações']",
+          "n": 0
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Exportar",
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 1
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Salvar num campo do item",
+        "esperar": 800
+      }
+    ],
+    "no": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Nó E-mail no Spaceflow"
+      },
+      {
+        "esperar": 2500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF501": {
+      "cena": "ver",
+      "destacar": [
+        {
+          "css": "[role=dialog] dl dt",
+          "n": 0
+        },
+        {
+          "css": "[role=dialog] dl dt",
+          "n": 1
+        },
+        {
+          "css": "[role=dialog] dl dt",
+          "n": 3
+        }
+      ]
+    },
+    "RF502": {
+      "cena": "ver",
+      "destacar": {
+        "css": "[role=dialog] dl dt",
+        "n": 2
+      }
+    },
+    "RF503": {
+      "cena": "ver",
+      "destacar": {
+        "css": "[role=dialog] dl dd",
+        "n": 3
+      }
+    },
+    "RF504": {
+      "cena": "ver",
+      "destacar": {
+        "css": "[role=dialog] dl dd",
+        "n": 4
+      }
+    },
+    "RF505": {
+      "cena": "verErro",
+      "destacar": {
+        "regex": "^O provedor recusou"
+      }
+    },
+    "RF001": {
+      "cena": "janela",
+      "destacar": {
+        "texto": "E-mail enviado pelo ENSPACE"
+      }
+    },
+    "RF002": {
+      "sem": "regra da geração no back: o arquivo da tela e o do Spaceflow saem iguais"
+    },
+    "RF003": {
+      "cena": "menu",
+      "destacar": {
+        "css": "[role=menuitem]",
+        "n": 2
+      }
+    },
+    "RF004": {
+      "cena": "ver",
+      "destacar": {
+        "texto": "Exportar"
+      }
+    },
+    "RF005": {
+      "cena": "janela",
+      "destacar": {
+        "css": "[role=dialog] button[role=combobox]",
+        "n": 0
+      }
+    },
+    "RF006": {
+      "cena": "janela",
+      "destacar": {
+        "regex": "^Documento A4 com texto"
+      }
+    },
+    "RF007": {
+      "cena": "janela",
+      "destacar": {
+        "css": "[role=dialog] input",
+        "n": 0
+      }
+    },
+    "RF008": {
+      "cena": "janela",
+      "destacar": {
+        "texto": ".pdf",
+        "exato": true
+      }
+    },
+    "RF009": {
+      "cena": "janela",
+      "passos": [
+        {
+          "js": "const i = document.querySelector('[role=dialog] input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }))"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": "Baixar",
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Informe o nome do arquivo."
+      }
+    },
+    "RF010": {
+      "cena": "janela",
+      "destacar": [
+        {
+          "texto": "Prévia do arquivo"
+        },
+        {
+          "regex": "páginas? A4$"
+        }
+      ]
+    },
+    "RF011": {
+      "cena": "janelaNaFila",
+      "destacar": {
+        "regex": "^Este e-mail ainda está na fila"
+      }
+    },
+    "RF012": {
+      "cena": "janelaSendgrid",
+      "destacar": {
+        "regex": "^Este e-mail usou um modelo do SendGrid"
+      }
+    },
+    "RF013": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": "Baixar",
+          "esperar": 2200
+        }
+      ],
+      "destacar": {
+        "regex": "baixado\\.$"
+      }
+    },
+    "RF014": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": "Baixar",
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "texto": "Gerando o arquivo..."
+      }
+    },
+    "RF016": {
+      "junto": "RF014",
+      "destacar": {
+        "texto": "Cancelar"
+      }
+    },
+    "RF015": {
+      "antes": [
+        {
+          "estado": "Simular falha ao gerar"
+        }
+      ],
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": "Baixar",
+          "esperar": 2200
+        }
+      ],
+      "destacar": {
+        "texto": "Não foi possível gerar o arquivo. Tente de novo."
+      }
+    },
+    "RF101": {
+      "cena": "itemMenu",
+      "destacar": {
+        "css": "[role=menuitem]",
+        "n": 2
+      }
+    },
+    "RF102": {
+      "cena": "itemJanela",
+      "destacar": {
+        "css": "[role=dialog] button[role=combobox]",
+        "n": 1
+      }
+    },
+    "RF103": {
+      "cena": "itemSalvar",
+      "destacar": {
+        "css": "[role=dialog] button[role=combobox]",
+        "n": 2
+      }
+    },
+    "RF104": {
+      "cena": "itemSalvar",
+      "destacar": {
+        "texto": "Salvar no item"
+      }
+    },
+    "RF106": {
+      "cena": "itemSalvar",
+      "passos": [
+        {
+          "clicar": "Salvar no item",
+          "esperar": 2200
+        }
+      ],
+      "destacar": {
+        "regex": "salvo em Comprovantes de envio\\.$"
+      }
+    },
+    "RF108": {
+      "cena": "itemSalvar",
+      "passos": [
+        {
+          "clicar": "Salvar no item",
+          "esperar": 2200
+        }
+      ],
+      "destacar": {
+        "texto": "Ver no item"
+      }
+    },
+    "RF107": {
+      "cena": "itemSalvar",
+      "passos": [
+        {
+          "clicar": "Salvar no item",
+          "esperar": 2200
+        },
+        {
+          "clicar": "Ver no item",
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "texto": "Comprovantes de envio",
+        "ancestral": "div"
+      }
+    },
+    "RF201": {
+      "cena": "no",
+      "destacar": {
+        "css": "[role=dialog] section[aria-label='Arquivo do e-mail'] h3",
+        "n": 0
+      }
+    },
+    "RF202": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Gerar arquivo do e-mail"
+      }
+    },
+    "RF203": {
+      "sem": "o \"?\" de cada opção aparece com a lista aberta; o print do campo está junto do RF202"
+    },
+    "RF204": {
+      "cena": "no",
+      "destacar": {
+        "css": "[role=dialog] input[placeholder='Assunto e data do envio']",
+        "n": 0
+      }
+    },
+    "RF205": {
+      "cena": "no",
+      "destacar": {
+        "regex": "^Aceita variável"
+      }
+    },
+    "RF206": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Na saída do nó"
+      }
+    },
+    "RF207": {
+      "cena": "no",
+      "passos": [
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.includes('Ver exemplo do arquivo')).scrollIntoView({block: 'center'})"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Ver exemplo do arquivo"
+      }
+    },
+    "RF208": {
+      "sem": "com \"Não gerar\", a seção fica só com o campo do RF202"
+    },
+    "RF217": {
+      "sem": "comportamento da execução do fluxo"
+    },
+    "RF209": {
+      "sem": "comportamento da execução do fluxo"
+    },
+    "RF210": {
+      "cena": "no",
+      "destacar": {
+        "regex": "nodes\\.email_1\\.arquivo \\}\\}$"
+      }
+    },
+    "RF211": {
+      "sem": "comportamento da execução do fluxo"
+    },
+    "RF213": {
+      "sem": "o rodapé sai no fim do arquivo; no protótipo, aparece em \"Ver exemplo do arquivo\" do nó"
+    },
+    "RF214": {
+      "sem": "uso da variável nos nós CRUD, E-mail e Assinatura, que o protótipo não abre"
+    },
+    "RF216": {
+      "cena": "no",
+      "passos": [
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "PDF",
+          "exato": true
+        },
+        {
+          "texto": "Arquivo do e-mail"
+        }
+      ]
+    }
+  }
+}
