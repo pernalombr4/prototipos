@@ -764,5 +764,16 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
     2026-12-09, a pedido da redatora;
   - card de melhoria `USED75EA62179114F2F91F11B39CC974`, "[TAREFAS RÁPIDAS] Data de início na tarefa", no
     `desenvolvimento-enlighten2`, a pedido da redatora.
+- **Tarefas de protótipo nos 3 itens de acompanhamento · 2026-12-08:** a pedido da redatora, cada protótipo dela ganhou
+  1 tarefa concluída, com Vencimento e Prazo final no fim e o início, o fim e as rodadas na descrição:
+  - eficiência operacional (PROBB388…): nó de documentos (28538), chancela no Word (28539) e requisitos do BENI (28542);
+  - pedidos do Felipe (PRO8A24…): conectores (28555), galeria (28556), timesheet (28557), comunicação (28558), tela de
+    workspaces (28559) e Builder com IA, o `ia-no-spaceflow` (28560);
+  - time de Produtos (PRO48601…): origem da tarefa (28561), campo obrigatório por opção (28562), nós de dados do
+    Spaceflow (28563), regras de tarefas (28564) e releases no docs (28565). Os cards de dashboard por relação
+    múltipla, menu da documentação e tag de relação no kanban não têm protótipo neste repositório.
+  - As 19 tarefas de produção do time de Produtos e as 11 dos outros 2 itens têm o início (criação do card) na descrição.
+- **Datas:** início e fim de cada protótipo pelo git (1º e último commit da pasta) e pelo histórico do Claude Code; as
+  rodadas pela mensagem dos commits.
   - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
     Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.
