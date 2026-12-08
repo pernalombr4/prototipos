@@ -14,3 +14,13 @@
 - **Mudou:** card criado no `desenvolvimento-enlighten2`, na `user_story`, sem tarefas (1 documento só): "[BENI] Aplicar a chancela de quem conversa no PDF", id 607259, referência `USE1D16917034054B888751D90239095`. Responsável, tipo, prioridade, status e branch em branco.
 - **No card:** a descrição é o `REQUISITOS.md`; o campo Critério de Aceite leva os 5 pontos que o dev confere para dar por pronto.
 - **Ver:** https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE1D16917034054B888751D90239095
+
+## Tarefas no card de eficiência · 2026-12-08
+- **Pedido (literal):** "isso tambem vale pro card de beni aplicar a chancela de quem ta na conversa".
+- O card PROBB388237943A4D4490B1C379F0818 (eficiência operacional, workspace `produtos`) já tinha o card do BENI na
+  descrição e a tarefa 28278, que se conclui quando o card chega a Em Produção.
+- Ganhou também, como os protótipos do Spaceflow e do Word:
+  - "Requisitos da chancela no BENI" (28542), da redatora, concluída, com o link do card;
+  - "Validar os requisitos da chancela no BENI com o caso do cliente" (28543), do Thiago Arruda, pendente, com o
+    resumo dos requisitos e o pedido de comentar na tarefa o que não atende. Sem protótipo, a validação é pelos
+    requisitos do card.

@@ -746,6 +746,8 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   - "Validar o protótipo do nó Gerar documento do Spaceflow com o caso do cliente" (28540) e "Validar o protótipo da
     chancela no Word Plugin com o caso do cliente" (28541), do Thiago Arruda (Product owner), pendentes, com o link, o
     que o protótipo cobre e o pedido de comentar na tarefa o que não atende.
-  - O BENI não tem protótipo (só requisitos), por isso não ganhou tarefa.
+  - O BENI não tem protótipo, só requisitos. A pedido da redatora, ganhou as mesmas 2 tarefas sobre os requisitos:
+    "Requisitos da chancela no BENI" (28542), concluída, e "Validar os requisitos da chancela no BENI com o caso do
+    cliente" (28543), do Thiago (registro no `DECISOES.md` do `chancela-no-beni`).
   - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
     Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.
