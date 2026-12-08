@@ -1,5 +1,24 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 6 · 2026-12-08
+
+- **Pedido (literal):** "o modal da distribuiçao nao precisa desse blockquote no inicio. ou ele pode simplesmente trazer
+  a quantidade atual de tarefas sem responsável, que vao entrar na distribuição".
+- **Fronteira:** só o topo da janela Distribuir.
+
+| Antes (rodada 3) | Agora |
+|---|---|
+| aviso em caixa no corpo: "Entram as 28 tarefas pendentes sem responsável do workspace, apareçam ou não na tela…" | sem caixa; a linha abaixo do título diz **"28 tarefas sem responsável entram na distribuição."** |
+| abaixo do título: "O sistema sorteia o responsável de cada tarefa entre os membros ativos do grupo." | saiu; o "Critério do sorteio" já explica |
+| pela seleção: "Entram só as 3 tarefas selecionadas na tabela." no aviso | abaixo do título: "3 tarefas selecionadas entram na distribuição." |
+| sem tarefa sem responsável: aviso e "Fechar" | abaixo do título: "Nenhuma tarefa pendente está sem responsável.", sem corpo, e "Fechar" |
+
+- A janela ficou mais curta e, com 8 membros, cabe sem rolagem.
+- A frase sobre a busca e os filtros saiu junto com o aviso. Se a dúvida "entram as que o filtro esconde?" voltar, ela
+  pode ir no "?" do botão "Distribuir".
+- Conferido no Chrome: PT, EN ("28 unassigned tasks are included.") e ES; o caso vazio; a seleção de 2 linhas; console
+  sem erro. Print: `evidencias/proto-01-janela-distribuir.jpg` (substituído).
+
 ## Rodada 5 · 2026-12-08
 
 - **Pedido (literal):** "ta ruim a posição do botão. e o titulo grande. titulo pode ser só distribuir com o icone. e deve

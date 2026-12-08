@@ -2,7 +2,7 @@
 /**
  * PROPOSTA (caso 1, pelo botão): a janela Distribuir.
  *
- * Rodada 3: a janela diz quais tarefas entram. Aberta pelo botão "Distribuir tarefas sem responsável", entram
+ * Rodada 3: a janela diz quais tarefas entram (rodada 6: só a quantidade, na descrição abaixo do título). Aberta pelo botão "Distribuir tarefas sem responsável", entram
  * todas as pendentes sem responsável do workspace, apareçam ou não com a busca e os filtros; aberta pela seleção
  * da tabela, só as selecionadas.
  *
@@ -112,20 +112,12 @@ function confirmar() {
   <UModal
     v-model:open="aberto"
     :title="titulo"
-    :description="t.distribuir.descricao"
+    :description="vazio ? t.distribuir.nadaSemDono : escopo"
     :ui="{ content: 'max-w-xl' }"
   >
-    <template #body>
+    <!-- Rodada 6: a quantidade que entra vai na descrição, abaixo do título; sem aviso no corpo -->
+    <template v-if="!vazio" #body>
       <div class="space-y-5">
-        <!-- PROPOSTA: quais tarefas entram -->
-        <UAlert
-          :icon="origem === 'semDono' ? 'i-lucide-user-round-x' : 'i-lucide-list-checks'"
-          color="neutral"
-          variant="subtle"
-          :description="vazio ? t.distribuir.nadaSemDono : escopo"
-        />
-
-        <template v-if="!vazio">
         <UFormField :label="t.distribuir.grupo" :help="t.distribuir.grupoAjuda" :ui="{ help: 'mt-1.5 text-muted' }">
           <USelect
             v-model="grupoId"
@@ -223,7 +215,6 @@ function confirmar() {
             {{ t.distribuir.foraDoSorteio(inativos.map(m => m.nome).join(', ')) }}
           </p>
         </section>
-        </template>
       </div>
     </template>
 
