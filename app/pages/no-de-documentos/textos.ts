@@ -114,7 +114,6 @@ const pt = {
       ordenar: 'O campo que define a ordem das linhas.',
       arquivo: 'O arquivo que já existe no item ou que veio de um nó anterior.',
       nome: 'O nome do arquivo no item e na variável de saída.',
-      guardar: 'Salva o arquivo num campo de anexos do item. Sem campo, o item não recebe o arquivo, e ele segue só pela variável de saída.',
       juntar: 'Os PDFs que entram no mesmo arquivo, depois do documento gerado.',
       modo: 'Define se alguém revisa o documento antes de o fluxo seguir.',
       responsavel: 'A pessoa que recebe a tarefa de revisão e decide entre Aprovar e Rejeitar.',
@@ -229,10 +228,9 @@ const pt = {
       exemplo: 'Com o item CT-0142:',
       exemploDaTabela: 'Na execução de hoje:',
     },
-    guardar: {
-      label: 'Salvar o arquivo no item',
-      nenhum: 'Não salvar no item',
-      instrucao: 'Escolha o campo de anexos que recebe o arquivo. Em qualquer caso, o arquivo segue como variável para os próximos nós.',
+    ondeFica: {
+      titulo: 'O arquivo fica guardado no workspace',
+      descricao: 'Ele segue na variável Arquivo gerado. Para gravar num campo do item, use o nó Operações CRUD depois deste.',
     },
     juntar: {
       label: 'Unir documentos em um PDF',
@@ -304,6 +302,8 @@ const pt = {
       chanceladoEm: 'Chancelado em',
       todas: 'Em todas as saídas',
       soRevisao: 'Só no modo manual',
+      propriedades: { id: 'ID', name: 'Nome', url: 'URL', mime: 'Tipo do arquivo' },
+      dica: 'Arquivo gerado é o arquivo guardado no workspace, como o Documento assinado do nó de Assinatura. Use no nó Operações CRUD para gravar num campo do item, ou no nó E-mail para anexar.',
     },
     salvo: 'Nó salvo.',
     ajudaDaOpcao: 'O que esta opção faz',
@@ -497,7 +497,6 @@ const en: Textos = {
       ordenar: 'The field that defines the order of the rows.',
       arquivo: 'The file that already exists in the item or that came from a previous node.',
       nome: 'The file name in the item and in the output variable.',
-      guardar: 'Saves the file in an attachment field of the item. Without a field, the item does not receive the file, and it moves on only through the output variable.',
       juntar: 'The PDFs that go into the same file, after the generated document.',
       modo: 'Defines whether someone reviews the document before the flow continues.',
       responsavel: 'The person who receives the review task and decides between Approve and Reject.',
@@ -612,10 +611,9 @@ const en: Textos = {
       exemplo: 'With item CT-0142:',
       exemploDaTabela: "In today's execution:",
     },
-    guardar: {
-      label: 'Save the file to the item',
-      nenhum: 'Do not save to the item',
-      instrucao: 'Choose the attachment field that receives the file. In any case, the file moves on as a variable to the next nodes.',
+    ondeFica: {
+      titulo: 'The file is stored in the workspace',
+      descricao: 'It moves on in the Generated file variable. To save it in an item field, use the CRUD Operations node after this one.',
     },
     juntar: {
       label: 'Merge documents into one PDF',
@@ -687,6 +685,8 @@ const en: Textos = {
       chanceladoEm: 'Sealed at',
       todas: 'In every output',
       soRevisao: 'Only in manual mode',
+      propriedades: { id: 'ID', name: 'Name', url: 'URL', mime: 'File type' },
+      dica: 'Generated file is the file stored in the workspace, like the Signed document of the Signature node. Use it in the CRUD Operations node to save it in an item field, or in the Email node to attach it.',
     },
     salvo: 'Node saved.',
     ajudaDaOpcao: 'What this option does',
@@ -878,7 +878,6 @@ const es: Textos = {
       ordenar: 'El campo que define el orden de las filas.',
       arquivo: 'El archivo que ya existe en el ítem o que vino de un nodo anterior.',
       nome: 'El nombre del archivo en el ítem y en la variable de salida.',
-      guardar: 'Guarda el archivo en un campo de adjuntos del ítem. Sin campo, el ítem no recibe el archivo, y este sigue solo por la variable de salida.',
       juntar: 'Los PDF que entran en el mismo archivo, después del documento generado.',
       modo: 'Define si alguien revisa el documento antes de que el flujo siga.',
       responsavel: 'La persona que recibe la tarea de revisión y decide entre Aprobar y Rechazar.',
@@ -993,10 +992,9 @@ const es: Textos = {
       exemplo: 'Con el ítem CT-0142:',
       exemploDaTabela: 'En la ejecución de hoy:',
     },
-    guardar: {
-      label: 'Guardar el archivo en el ítem',
-      nenhum: 'No guardar en el ítem',
-      instrucao: 'Elija el campo de adjuntos que recibe el archivo. En cualquier caso, el archivo sigue como variable para los próximos nodos.',
+    ondeFica: {
+      titulo: 'El archivo queda guardado en el workspace',
+      descricao: 'Sigue en la variable Archivo generado. Para grabarlo en un campo del ítem, use el nodo Operaciones CRUD después de este.',
     },
     juntar: {
       label: 'Unir documentos en un PDF',
@@ -1068,6 +1066,8 @@ const es: Textos = {
       chanceladoEm: 'Sellado el',
       todas: 'En todas las salidas',
       soRevisao: 'Solo en el modo manual',
+      propriedades: { id: 'ID', name: 'Nombre', url: 'URL', mime: 'Tipo de archivo' },
+      dica: 'Archivo generado es el archivo guardado en el workspace, como el Documento firmado del nodo de Firma. Úselo en el nodo Operaciones CRUD para grabarlo en un campo del ítem, o en el nodo Correo para adjuntarlo.',
     },
     salvo: 'Nodo guardado.',
     ajudaDaOpcao: 'Qué hace esta opción',

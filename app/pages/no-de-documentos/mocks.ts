@@ -53,7 +53,6 @@ export const camposDeContratos: CampoDaCategoria[] = [
   { slug: 'contrato_chancelado', nome: 'Contrato chancelado', tipo: 'attachment', icone: 'i-lucide-paperclip' },
 ]
 
-export const camposDeAnexo = camposDeContratos.filter(c => c.tipo === 'attachment')
 
 export interface ModeloDeDocumento {
   id: number
@@ -290,8 +289,6 @@ export interface ConfiguracaoDoDocumento {
   format: Formato | null
   /** Nome sem extensão; a extensão entra sozinha pelo formato. */
   file_name: string
-  /** Campo de anexo do item; nulo = só a variável de saída. */
-  save_to_field: string | null
   merge: { enabled: boolean, sources: string }
   seal: Chancela
   review: {
@@ -331,7 +328,6 @@ export function configuracaoNova(): ConfiguracaoDoDocumento {
     file_source: '',
     format: null,
     file_name: '',
-    save_to_field: null,
     merge: { enabled: false, sources: '' },
     seal: chancelaNova(),
     review: { assignee: null, assignee_variable: '', instructions: '', deadline_amount: 2, deadline_unit: 'day', on_deadline: 'keep_open', allow_edit: false },
@@ -348,7 +344,6 @@ export function configuracaoDoContrato(): ConfiguracaoDoDocumento {
     format: 'pdf',
     template_id: 31,
     file_name: 'Contrato {{nodes.trig.numero_do_contrato}} {{nodes.trig.cliente}}',
-    save_to_field: 'contrato_chancelado',
     merge: { enabled: true, sources: VARIAVEL_DOS_ANEXOS },
     seal: { ...chancelaNova(), enabled: true, type: 'user' },
     review: {
@@ -372,7 +367,6 @@ export function configuracaoAutomatica(): ConfiguracaoDoDocumento {
     format: 'pdf',
     template_id: 31,
     file_name: 'Contrato {{nodes.trig.numero_do_contrato}}',
-    save_to_field: 'contrato_gerado',
     seal: { ...chancelaNova(), enabled: true, type: 'workspace', position: 'bottom_left', seal_id: 1 },
   }
 }
@@ -403,7 +397,6 @@ export function configuracaoDaPlanilha(): ConfiguracaoDoDocumento {
     format: 'xlsx',
     file_name: 'Contratos ativos {{nodes.trig.data_de_execucao}}',
     item_list: { category: 'contratos', scope: 'some', filters: [{ field: 'status', op: '_in', value: ['Ativo'] }], columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' },
-    save_to_field: null,
   }
 }
 
@@ -432,7 +425,6 @@ export function configuracaoPorVariavel(): ConfiguracaoDoDocumento {
     template_mode: 'variable',
     template_variable: '{{nodes.trig.modelo_do_contrato}}',
     file_name: 'Contrato {{nodes.trig.numero_do_contrato}}',
-    save_to_field: 'contrato_chancelado',
     seal: { ...chancelaNova(), enabled: true, type: 'variable', variable: '{{nodes.trig.chancela_do_contrato}}', pages: 'last' },
   }
 }

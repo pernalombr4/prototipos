@@ -4,8 +4,9 @@
 
 **Proposta:** o nó do grupo Documentação deixa de ser "Em Breve", passa a se chamar "Gerar documento" e gera um arquivo
 PDF, DOCX ou XLSX durante a execução do fluxo, sem intervenção de ninguém. O arquivo sai de um modelo de documento da
-categoria, de uma tabela de itens ou de um arquivo que já existe, pode ser salvo num campo de anexos do item e segue como
-variável para os próximos nós. O modelo é fixo no nó ou vem do valor de um campo do item, para 1 modelo por idioma,
+categoria, de uma tabela de itens ou de um arquivo que já existe, fica guardado no workspace e segue como variável para
+os próximos nós, como o documento assinado do nó de Assinatura. Para gravar o arquivo num campo do item, o fluxo usa o
+nó Operações CRUD. O modelo é fixo no nó ou vem do valor de um campo do item, para 1 modelo por idioma,
 filial ou produto no mesmo fluxo.
 
 **Onde vale:** Configurações › Estrutura › Spaceflow › um fluxo › Adicionar Nó › grupo Documentação; o modal de
@@ -30,7 +31,7 @@ para o ganho.
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
 | [1. O nó e o formulário](parte-1-o-no-e-o-formulario.md) | O nó na paleta, o estado inicial, o formato que filtra a origem, a validação ao salvar e o resumo no canvas | | É a base: as outras partes preenchem o formulário |
-| [2. Arquivo gerado](parte-2-arquivo-gerado.md) | O nome do arquivo com variáveis, salvar o arquivo no item e as variáveis de saída | 1 | Toda origem entrega o arquivo por aqui |
+| [2. Arquivo gerado](parte-2-arquivo-gerado.md) | O nome do arquivo com variáveis, o arquivo guardado no workspace e as variáveis de saída que o nó Operações CRUD grava no item | 1 | Toda origem entrega o arquivo por aqui |
 | [3. Modelo da categoria](parte-3-modelo-da-categoria.md) | PDF ou DOCX a partir de um Template de Documentos da categoria, com os dados de um item | 1 e 2 | É o caso mais pedido: o contrato |
 | [4. Tabela de itens](parte-4-tabela-de-itens.md) | 1 linha por item da categoria, em PDF, DOCX ou XLSX, com as colunas e a ordem escolhidas | 1 e 2 | Não depende do modelo |
 | [5. Alguns itens: os filtros](parte-5-alguns-itens.md) | Os filtros da tela de itens para a tabela levar só os itens que atendem a eles | 4 | "Todos os itens" já serve sem os filtros |

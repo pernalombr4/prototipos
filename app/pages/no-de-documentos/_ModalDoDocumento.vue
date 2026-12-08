@@ -6,7 +6,7 @@
  * SAÍDA dos lados). O corpo tem as seções na ordem da configuração (rodada 3):
  *  1. Geral: nome do nó;
  *  2. Documento: formato, origem filtrada pelo formato e os campos da origem;
- *  3. Arquivo gerado: nome com variáveis e campo onde guardar;
+ *  3. Arquivo gerado: nome com variáveis; o arquivo fica guardado no workspace e sai na variável (rodada 12);
  *  4. Juntar documentos (só PDF);
  *  5. Execução: Automático ou Manual, com a revisão logo abaixo;
  *  6. Chancela (só PDF): a seção do PR do nó de Assinatura, com o tipo em dropdown em vez de cartões.
@@ -17,7 +17,7 @@
  * no nó, e ganha a opção de páginas: todas ou somente a última.
  */
 import type { ConfiguracaoDoDocumento, Variavel } from './mocks'
-import { camposDeAnexo, camposDeContratos, chancelaPorId, chancelaPorNome, chancelasDoWorkspace, itens, modeloPorNome, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
+import { camposDeContratos, chancelaPorId, chancelaPorNome, chancelasDoWorkspace, itens, modeloPorNome, modelosDeContratos, nomeDaVariavel, pessoas, preencherNome } from './mocks'
 import type { Textos } from './textos'
 import { chancelaLigada, errosDe, modeloDe, origensPermitidas, quantasSaidas, valorDaVariavel } from './documento'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
@@ -102,15 +102,6 @@ watch(() => rascunho.value.format, (f) => {
 const ajudaDaOrigem = computed(() => rascunho.value.format
   ? p.value.origem.porFormato[rascunho.value.format]
   : p.value.origem.semFormato)
-
-const camposParaGuardar = computed(() => [
-  { value: '__nenhum', label: p.value.guardar.nenhum },
-  ...camposDeAnexo.map(c => ({ value: c.slug, label: c.nome })),
-])
-const guardarEm = computed({
-  get: () => rascunho.value.save_to_field ?? '__nenhum',
-  set: (v: string) => { rascunho.value.save_to_field = v === '__nenhum' ? null : v },
-})
 
 const colunas = computed(() => camposDeContratos.filter(c => c.tipo !== 'attachment').map(c => ({ value: c.slug, label: c.nome })))
 const escopos = computed(() => (['all', 'some'] as const).map(v => ({ value: v, label: p.value.tabela.escopo[v].label, ajuda: p.value.tabela.escopo[v].ajuda })))
@@ -227,6 +218,10 @@ const variaveisDeSaida = computed(() => {
   const s = p.value.saidas
   const lista = [
     { chave: 'file', nome: s.arquivo, tipo: 'File', grupo: s.todas },
+    { chave: 'file.id', nome: s.propriedades.id, tipo: 'Prop', grupo: s.todas },
+    { chave: 'file.name', nome: s.propriedades.name, tipo: 'Prop', grupo: s.todas },
+    { chave: 'file.url', nome: s.propriedades.url, tipo: 'Prop', grupo: s.todas },
+    { chave: 'file.mime', nome: s.propriedades.mime, tipo: 'Prop', grupo: s.todas },
     { chave: 'file_name', nome: s.nome, tipo: 'String', grupo: s.todas },
     { chave: 'format', nome: s.formato, tipo: 'String', grupo: s.todas },
   ]
@@ -432,7 +427,7 @@ const nomesDasSaidas = computed(() => {
 
             <USeparator />
 
-            <!-- 3. Arquivo gerado: nome e onde guardar -->
+            <!-- 3. Arquivo gerado: o nome; o arquivo fica no workspace e o CRUD grava no item (rodada 12) -->
             <section class="space-y-4">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ p.secoes.arquivo }}</h3>
               <UFormField :label="p.nome.label" :help="p.nome.instrucao" :error="erro('nome', p.erros.nome)" :data-erro="!!erro('nome', 'x')" required>
@@ -454,10 +449,14 @@ const nomesDasSaidas = computed(() => {
                 <UIcon name="i-lucide-file" class="size-3.5" />
                 {{ rascunho.source === 'item_list' ? p.nome.exemploDaTabela : p.nome.exemplo }} <span class="font-medium text-default">{{ exemploDoNome }}</span>
               </p>
-              <UFormField :label="p.guardar.label" :help="p.guardar.instrucao">
-                <template #hint><AjudaDoCampo :texto="p.ajudas.guardar" /></template>
-                <USelect v-model="guardarEm" :items="camposParaGuardar" class="w-full" />
-              </UFormField>
+              <UAlert
+                data-onde-fica
+                color="neutral"
+                variant="subtle"
+                icon="i-lucide-hard-drive"
+                :title="p.ondeFica.titulo"
+                :description="p.ondeFica.descricao"
+              />
             </section>
 
             <!-- 4. Juntar documentos (só em PDF; como no PR do nó de Assinatura: "Unir documentos em um PDF") -->
@@ -748,12 +747,13 @@ const nomesDasSaidas = computed(() => {
             </div>
             <template v-for="(grupo, gi) in [...new Set(variaveisDeSaida.map(v => v.grupo))]" :key="gi">
               <p class="text-xs font-medium text-muted">{{ grupo }}</p>
-              <div v-for="v in variaveisDeSaida.filter(x => x.grupo === grupo)" :key="v.chave" class="flex items-center gap-1.5 rounded py-1 pl-1 pr-2">
-                <UIcon :name="v.tipo === 'File' ? 'i-lucide-file' : v.tipo === 'Date' ? 'i-lucide-calendar' : v.tipo === 'Member' ? 'i-lucide-user' : 'i-lucide-type'" class="size-3.5 shrink-0 text-muted" />
+              <div v-for="v in variaveisDeSaida.filter(x => x.grupo === grupo)" :key="v.chave" class="flex items-center gap-1.5 rounded py-1 pr-2" :class="v.tipo === 'Prop' ? 'pl-6' : 'pl-1'">
+                <UIcon :name="v.tipo === 'Prop' ? 'i-lucide-corner-down-right' : v.tipo === 'File' ? 'i-lucide-file' : v.tipo === 'Date' ? 'i-lucide-calendar' : v.tipo === 'Member' ? 'i-lucide-user' : 'i-lucide-type'" class="size-3.5 shrink-0 text-muted" />
                 <span class="flex-1 truncate">{{ v.nome }}</span>
                 <code class="text-[11px] text-muted">{{ v.chave }}</code>
               </div>
             </template>
+            <p data-dica-da-saida class="border-t border-default pt-3 text-xs text-muted">{{ p.saidas.dica }}</p>
           </div>
         </section>
       </div>

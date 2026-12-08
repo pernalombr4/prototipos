@@ -882,32 +882,19 @@
         "regex": "^Com o item CT-0142"
       }
     },
-    "RF104": {
-      "cena": "novo",
-      "passos": [
-        {
-          "js": "(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find(x => x.textContent.trim().startsWith(\"Salvar o arquivo no item\")); const b = [...document.querySelectorAll('[role=dialog] button')].find(e => l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); b.setAttribute('data-print', \"guardar\") })()"
-        },
-        {
-          "clicar": {
-            "css": "[data-print=\"guardar\"]"
-          }
-        },
-        {
-          "esperar": 700
-        }
-      ],
+    "RF109": {
+      "cena": "contrato",
       "destacar": [
         {
-          "css": "[role=listbox]"
+          "css": "[data-onde-fica]"
         }
       ]
     },
-    "RF105": {
+    "RF110": {
       "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
     },
-    "RF106": {
-      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    "RF111": {
+      "sem": "o comportamento é do nó Operações CRUD na execução do fluxo; o protótipo não executa"
     },
     "RF107": {
       "cena": "auto",

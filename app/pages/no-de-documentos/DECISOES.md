@@ -777,3 +777,39 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   rodadas pela mensagem dos commits.
   - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
     Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.
+
+## Rodada 12 · 2026-12-08 · o arquivo fica no workspace, e o CRUD grava no item
+
+> "é pra sair do nó. nao deve ter esse atalho aí. [...] A saída do nó precisa ser esse arquivo guardado, como já é a
+> saída do nó de Assinatura."
+
+### O que o develop mostra (código lido e fluxo executado em 2026-12-08)
+
+- Desde 22/10/2026, o nó Operações CRUD grava arquivo em campo de anexos, de imagem e de PDF quando a variável aponta
+  para um arquivo do workspace, com ID. Sem ID, o campo fica vazio, e na atualização apaga o que havia.
+- Execução de teste no develop: o CRUD gravou 2 PDFs e 1 PNG nos 3 campos de arquivo de um item.
+- O nó de Assinatura entrega o "Documento assinado" como arquivo do workspace: ID, nome, URL e tipo.
+
+### O que mudou
+
+1. **Sai "Salvar o arquivo no item"**, com a opção "Não salvar no item". O nó não grava em campo do item.
+2. **No lugar, o aviso** "O arquivo fica guardado no workspace", com "Ele segue na variável Arquivo gerado. Para gravar
+   num campo do item, use o nó Operações CRUD depois deste."
+3. **Variáveis de Saída:** "Arquivo gerado" mostra as propriedades ID, Nome, URL e Tipo do arquivo, no formato do
+   "Documento assinado". O painel termina com o texto de uso no Operações CRUD e no E-mail.
+4. **O dado do protótipo** perde o campo do item onde guardar.
+
+### O que não muda
+
+- **A saída "Modelo não encontrado" não entra** (decisão da redatora em 2026-12-08): modelo por variável com valor sem
+  modelo continua parando a execução com o motivo, como na rodada 9.
+- O canvas do cenário continua com Assinatura e E-mail depois do nó; o CRUD aparece no aviso e no painel de saída.
+
+### Requisitos
+
+- Épico 1, parte 2 (Arquivo gerado): saem RF104 a RF106, P102 e P103; a RN101 diz que o nó guarda o arquivo no
+  workspace e que quem grava no item é o Operações CRUD; entram RN102 (o formato do "Documento assinado"), RF109 (o
+  aviso), RF110 (guardar no workspace na execução), RF111 (o CRUD grava o arquivo gerado) e P104 (prazo do arquivo
+  que nenhum item usa); RF107 e RF108 ajustados.
+- Épico 1: a proposta e a linha da parte 2 na tabela das partes.
+- `prints.json`: saem RF104 a RF106; entram RF109, com o aviso, e RF110 e RF111, sem tela.
