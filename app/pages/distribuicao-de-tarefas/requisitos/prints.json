@@ -1,0 +1,145 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/distribuicao-de-tarefas/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "tarefas": [{ "esperar": 1800 }],
+    "janela": [{ "esperar": 1800 }, { "clicar": "Distribuir", "esperar": 1000 }],
+    "janelaCarga": [
+      { "esperar": 1800 },
+      { "clicar": "Distribuir", "esperar": 1000 },
+      { "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 1 }, "esperar": 700 },
+      { "clicar": "Menos tarefas pendentes", "esperar": 900 }
+    ],
+    "janelaGrupoVazio": [
+      { "esperar": 1800 },
+      { "clicar": "Distribuir", "esperar": 1000 },
+      { "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 0 }, "esperar": 700 },
+      { "clicar": "Plantão de fim de semana", "esperar": 900 }
+    ],
+    "confirmada": [
+      { "esperar": 1800 },
+      { "clicar": "Distribuir", "esperar": 1000 },
+      { "clicar": { "regex": "^Distribuir \\d+ tarefas$" }, "esperar": 1100 }
+    ],
+    "tabela": [{ "esperar": 1800 }, { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 }],
+    "selecaoMista": [
+      { "esperar": 1800 },
+      { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 26 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 27 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 28 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 29 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 30 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 31 }, "esperar": 600 }
+    ],
+    "janelaMista": [
+      { "esperar": 1800 },
+      { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 26 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 27 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 28 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 29 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 30 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 31 }, "esperar": 600 },
+      { "clicar": "Distribuir", "esperar": 1000 }
+    ],
+    "janelaSoComDono": [
+      { "esperar": 1800 },
+      { "clicar": { "css": "[role=tab]", "n": 1 }, "esperar": 1200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 28 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 29 }, "esperar": 200 },
+      { "clicar": { "css": "tbody button[aria-label='Selecionar linha']", "n": 30 }, "esperar": 600 },
+      { "clicar": "Distribuir", "esperar": 1000 }
+    ],
+    "canvas": [{ "esperar": 1500 }, { "estado": "Ir para" }, { "esperar": 600 }, { "clicar": "Spaceflow, canvas", "esperar": 1500 }],
+    "no": [{ "esperar": 1500 }, { "estado": "Ir para" }, { "esperar": 600 }, { "clicar": "Spaceflow, nó Analisar embargos", "esperar": 1800 }],
+    "noModos": [
+      { "esperar": 1500 }, { "estado": "Ir para" }, { "esperar": 600 }, { "clicar": "Spaceflow, nó Analisar embargos", "esperar": 1800 },
+      { "clicar": "Um membro sorteado de um grupo", "esperar": 800 }
+    ],
+    "noPessoa": [
+      { "esperar": 1500 }, { "estado": "Ir para" }, { "esperar": 600 }, { "clicar": "Spaceflow, nó Analisar embargos", "esperar": 1800 },
+      { "clicar": "Um membro sorteado de um grupo", "esperar": 800 },
+      { "clicar": "Um responsável definido", "esperar": 900 }
+    ],
+    "noGrupoVazio": [
+      { "esperar": 1500 }, { "estado": "Ir para" }, { "esperar": 600 }, { "clicar": "Spaceflow, nó Analisar embargos", "esperar": 1800 },
+      { "js": "(() => { const n = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$nuxt; const k = '$sdist-atribuicao'; n.payload.state[k] = { ...n.payload.state[k], grupo: 34 }; return true })()", "esperar": 900 }
+    ]
+  },
+  "requisitos": {
+    "RF001": { "cena": "tarefas", "destacar": "Distribuir" },
+    "RF002": { "cena": "tarefas", "passos": [{ "pairar": "Distribuir", "esperar": 1000 }], "destacar": "Distribuir tarefas sem responsável" },
+    "RF003": { "cena": "janela", "destacar": "Distribuir tarefas sem responsável" },
+    "RF004": { "cena": "janela", "destacar": "28 tarefas sem responsável entram na distribuição." },
+    "RF005": { "antes": [{ "estado": "Vazia" }], "cena": "janela", "destacar": "Nenhuma tarefa pendente está sem responsável." },
+
+    "RF010": { "cena": "janela", "passos": [{ "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 0 }, "esperar": 800 }], "destacar": { "css": "[role=listbox]" } },
+    "RF011": { "cena": "janela", "destacar": "Os grupos ficam em Gestão de Membros, aba Grupos." },
+    "RF012": { "cena": "janela", "passos": [{ "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 1 }, "esperar": 800 }], "destacar": { "css": "[role=listbox]" } },
+    "RF013": { "cena": "janela", "passos": [{ "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 1 }, "esperar": 800 }], "destacar": [{ "css": "[role=option]", "n": 0 }, { "css": "[role=option]", "n": 1 }] },
+    "RF016": { "cena": "janelaCarga", "destacar": "Cada tarefa vai para o membro com menos tarefas pendentes. O empate se resolve por sorteio." },
+    "RF014": { "cena": "janela", "passos": [{ "pairar": { "regex": "^Fora do sorteio por estar inativo" }, "esperar": 600 }], "destacar": { "regex": "^Fora do sorteio por estar inativo" } },
+    "RF015": { "cena": "janelaGrupoVazio", "destacar": "Este grupo não tem membro ativo" },
+    "RF017": { "cena": "janelaGrupoVazio", "destacar": { "regex": "^Distribuir \\d+ tarefas$" } },
+
+    "RF020": { "cena": "janela", "destacar": { "css": "[role=dialog] ul" } },
+    "RF021": { "cena": "janelaCarga", "destacar": [{ "regex": "pendentes? agora$", "n": 0 }, { "regex": "pendentes? agora$", "n": 1 }] },
+    "RF022": { "cena": "janela", "destacar": "Sortear de novo" },
+    "RF023": { "sem": "Regra de gravação, sem tela própria. O resultado da confirmação está no print do aviso de sucesso." },
+
+    "RF030": { "cena": "janela", "destacar": { "regex": "^Distribuir \\d+ tarefas$" } },
+    "RF031": { "cena": "confirmada", "destacar": { "regex": "tarefas distribuídas entre \\d+ membros\\.$" } },
+    "RF032": { "cena": "confirmada", "destacar": "Cada responsável recebe o aviso de tarefa atribuída." },
+    "RF033": { "cena": "confirmada", "destacar": "Desfazer" },
+    "RF034": { "sem": "Aviso enviado a cada responsável, fora da tela das Tarefas Rápidas." },
+    "RF035": { "cena": "confirmada", "destacar": { "css": "article.border-primary", "n": 0 } },
+
+    "RF101": { "cena": "selecaoMista", "destacar": ["6 registros selecionados", "Distribuir"] },
+    "RF102": { "cena": "selecaoMista", "destacar": "Todo o período" },
+    "RF103": { "cena": "janelaMista", "destacar": ["Distribuir 6 tarefas", "6 tarefas selecionadas entram na distribuição."] },
+    "RF104": { "sem": "Comportamento depois da confirmação: a barra volta ao estado do print do botão Distribuir." },
+    "RF110": { "cena": "janelaMista", "destacar": { "texto": "4 tarefas selecionadas já têm responsável", "ancestral": "[data-slot=root]" } },
+    "RF111": { "cena": "janelaMista", "destacar": "Distribuir 2 tarefas" },
+    "RF112": { "cena": "janelaMista", "passos": [
+      { "clicar": "Manter o responsável atual", "esperar": 700 },
+      { "clicar": "Distribuir também", "esperar": 900 }
+    ], "destacar": { "texto": "Distribuir 6 tarefas", "n": 1 } },
+    "RF115": { "cena": "janelaMista", "passos": [
+      { "clicar": "Manter o responsável atual", "esperar": 700 },
+      { "clicar": "Distribuir também", "esperar": 900 }
+    ], "destacar": "Distribuir também" },
+    "RF113": { "cena": "janelaSoComDono", "destacar": { "regex": "^Todas as tarefas selecionadas já têm responsável" } },
+    "RF116": { "cena": "janelaSoComDono", "destacar": "Distribuir 0 tarefas" },
+    "RF114": { "cena": "janelaMista", "passos": [
+      { "clicar": "Manter o responsável atual", "esperar": 700 },
+      { "clicar": "Distribuir também", "esperar": 900 },
+      { "clicar": { "texto": "Distribuir 6 tarefas", "n": 1 }, "esperar": 1100 }
+    ], "destacar": "Desfazer" },
+
+    "RF201": { "cena": "noModos", "destacar": { "css": "[role=listbox]" } },
+    "RF202": { "cena": "noModos", "destacar": [{ "css": "[role=option]", "n": 0 }, { "css": "[role=option]", "n": 1 }] },
+    "RF211": { "cena": "no", "destacar": { "texto": "Defina se todas as tarefas vão para o mesmo responsável ou para um membro sorteado de um grupo.", "exato": true } },
+    "RF203": { "cena": "noPessoa", "destacar": { "texto": "Escolha a pessoa na lista ou uma variável que traga o e-mail dela.", "ancestral": "[data-slot=root]" } },
+    "RF204": { "cena": "no", "destacar": { "regex": "^Fora do sorteio por estar inativo", "ancestral": "[data-slot=root]" } },
+    "RF205": { "cena": "no", "destacar": { "texto": "Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo 1 tarefa.", "ancestral": "[data-slot=root]" } },
+    "RF206": { "cena": "no", "destacar": { "regex": "^Fora do sorteio por estar inativo" } },
+    "RF207": { "cena": "noGrupoVazio", "destacar": "Este grupo não tem membro ativo. As tarefas vão para o responsável alternativo." },
+    "RF208": { "cena": "noGrupoVazio", "passos": [
+      { "js": "(() => { const n = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$nuxt; const k = '$sdist-atribuicao'; n.payload.state[k] = { ...n.payload.state[k], alternativo: null }; return true })()", "esperar": 900 }
+    ], "destacar": "Este grupo não tem membro ativo e não há responsável alternativo. As tarefas nascem sem responsável." },
+    "RF209": { "cena": "no", "destacar": "Recebe a tarefa quando o grupo não tem membro ativo." },
+    "RF210": { "sem": "Gravação do fluxo, sem tela própria no protótipo. Ao reabrir, o nó mostra o que os prints acima mostram." },
+    "RF220": { "cena": "canvas", "destacar": { "regex": "^Distribui entre " } },
+    "RT201": { "sem": "Carga dos nós que já existem, sem tela." },
+
+    "RF301": { "antes": [{ "estado": "20 tarefas" }], "cena": "tabela", "destacar": { "css": "th", "n": 3 } },
+    "RF302": { "sem": "Regra da execução do fluxo, no servidor, sem tela." },
+    "RF303": { "sem": "Regra da execução do fluxo, no servidor, sem tela." },
+    "RF304": { "sem": "Aviso enviado ao membro sorteado, fora da tela do protótipo." },
+    "RF310": { "sem": "Estado guardado no servidor entre as execuções, sem tela." },
+    "RF311": { "sem": "Regra da execução do fluxo, no servidor, sem tela." },
+    "RF312": { "sem": "Regra da execução do fluxo, no servidor, sem tela." },
+    "RNF301": { "sem": "Execuções ao mesmo tempo, no servidor, sem tela." }
+  }
+}
