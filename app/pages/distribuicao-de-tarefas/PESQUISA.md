@@ -41,7 +41,7 @@ Relatório completo no repositório de pesquisa:
 
 | Da pesquisa | No protótipo |
 |---|---|
-| A estratégia mora na ação de atribuir | "Atribuir a" do nó escolhe entre "Um membro definido" e "Um membro sorteado de um grupo"; com grupo, "Critério do sorteio" logo abaixo (rodada 2) |
+| A estratégia mora na ação de atribuir | "Atribuir a" do nó escolhe entre "Um responsável definido" e "Um membro sorteado de um grupo"; com grupo, "Critério do sorteio" logo abaixo (rodada 2) |
 | Rodízio, sorteio e menor carga | 2 critérios: "Revezamento" (ordem sorteada) e "Menos tarefas pendentes" (empate sorteado) (rodada 2) |
 | Grupo vivo, não lista copiada | o nó guarda o grupo; quem é membro se lê na hora |
 | Reserva quando ninguém é elegível | o "Responsável alternativo" que o nó já tem |

@@ -9,7 +9,7 @@
  * Tarefa Externa. O rodapé tem "Fechar". As seções sem mudança ficam fechadas e não são maquete do conteúdo.
  *
  * PROPOSTA (caso 2, no fluxo), rodada 2:
- *  - "Atribuir a" vira a escolha de como a tarefa ganha responsável: "Um membro definido" (o campo de hoje, com
+ *  - "Atribuir a" vira a escolha de como a tarefa ganha responsável: "Um responsável definido" (rodada 4; o campo de hoje, com
  *    membro ou variável) ou "Um membro sorteado de um grupo". O "?" de cada opção explica. Pessoa e grupo nunca
  *    dividem a mesma lista;
  *  - abaixo, só o campo daquela escolha: "Membro" ou "Grupo". Com grupo, aparece "Critério do sorteio"

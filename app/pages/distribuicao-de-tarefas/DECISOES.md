@@ -1,5 +1,20 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 4 · 2026-12-08
+
+- **Pedido (literal):** "nao precisa ser MEMBRO. dá pra ser user externo inclusive. ppode botar “um usuario definido”, ou
+  “uma pessoa”, “Um responsavel definido”. essa ultima parece a melhor opção."
+- **Fronteira:** só textos do bloco "Atribuir a" do nó, nos 3 idiomas.
+
+| Antes | Agora |
+|---|---|
+| opção "Um membro definido" | **"Um responsável definido"** (EN "A set assignee", ES "Un responsable definido") |
+| campo "Membro" | **"Responsável"** (EN "Assignee", ES "Responsable") |
+| "?" da opção: "o mesmo membro" | "a mesma pessoa, membro do workspace ou usuário externo, escolhida na lista ou vinda de uma variável do fluxo" |
+| ajuda do campo e do "Responsável alternativo" falavam em membro | falam em pessoa e em responsável |
+
+"Um membro sorteado de um grupo" continua: o sorteio só escolhe entre membros do grupo.
+
 ## Rodada 3 · 2026-12-08
 
 - **Pedido (literal):** "na tela de tarefas rapidas os botoes de 28 sem responsavel e distribuir 28 tarefas parecendo
