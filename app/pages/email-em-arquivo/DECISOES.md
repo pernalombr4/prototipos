@@ -67,11 +67,11 @@ As 3 portas geram o mesmo arquivo: o mesmo cabeçalho, o mesmo corpo e o mesmo r
   não confere o que vai para o arquivo. O cabeçalho é o mesmo do arquivo.
 - **"Salvar no item" é um Destino dentro da janela Exportar**, não um 4º item no menu da linha. Mesma janela, mesmo
   formato e mesma prévia; o destino só aparece na pasta do item, onde existe item. O toast de sucesso tem "Ver no
-  item", que abre a Visão Geral com o campo destacado.
+  item", que abre a Visão Geral com o arquivo no campo.
 
 ### Spaceflow: opção dentro do nó E-mail (recomendação 1)
 
-- **Seção "Arquivo do e-mail" no fim do modal do nó**, depois de Anexos, com o selo Novo.
+- **Seção "Arquivo do e-mail" no fim do modal do nó**, depois de Anexos, com a aparência dos outros campos.
 - **"Gerar arquivo do e-mail" em lista com "?" por opção:** Não gerar (padrão), PDF, PNG, JPEG. "Não gerar" deixa o
   nó como é hoje: quem não liga a opção não vê diferença.
 - **Nome do arquivo com variável.** Vazio, segue o nome padrão.
@@ -147,6 +147,15 @@ Conferido no Chrome em 2026-12-08, em claro e escuro, PT, EN e ES, nas 3 telas, 
 - **Texto que estoura:** em espanhol, "Descargar" e os rótulos do menu cabem; o nome do arquivo longo rola dentro
   do campo, com a extensão fixa ao lado.
 
+### Nenhuma marca de proposta na tela
+
+Pedido da redatora em 2026-12-08: "nao precisa dessa badge de \"novo\" nas telas, ok? senao o edv vai achar que é pra
+fazer fundo rosa e badge de novo em todo lugar que vc indicar no visual".
+
+Saíram o selo Novo e o fundo rosa da seção do nó, o selo Novo e o contorno rosa do campo do item, o contorno do nó
+E-mail e a borda tracejada do nó CRUD. O que é proposta se lê no `DECISOES.md` ("A fronteira") e na alternância
+"Como é hoje" e "Proposta" da barra do protótipo, nunca na tela.
+
 ### Evidência
 
 - `evidencias/dev-01` a `dev-06`: o develop em 2026-12-08 (BRIEFING).
@@ -154,7 +163,7 @@ Conferido no Chrome em 2026-12-08, em claro e escuro, PT, EN e ES, nas 3 telas, 
 - `evidencias/proposta-02-exportar-pdf.jpg`: a janela Exportar, em PDF.
 - `evidencias/proposta-03-ver-email.jpg`: a janela Ver E-mail com o cabeçalho e o botão Exportar.
 - `evidencias/proposta-04-salvar-no-item.jpg`: o Destino "Salvar num campo do item".
-- `evidencias/proposta-05-campo-do-item.jpg`: o arquivo no campo Comprovantes de envio, com o selo Novo.
+- `evidencias/proposta-05-campo-do-item.jpg`: o arquivo no campo Comprovantes de envio.
 - `evidencias/proposta-06-no-email-arquivo.jpg`: a seção Arquivo do e-mail no nó.
 - `evidencias/proposta-07-canvas.jpg`: o fluxo com o selo PDF e o CRUD que usa o arquivo.
 - `evidencias/proposta-08-escuro-espanhol-erro.jpg`: escuro, espanhol, e-mail com erro.

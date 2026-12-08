@@ -91,7 +91,7 @@ const pt = {
   item: {
     abas: { visaoGeral: 'Visão Geral', comentarios: 'Comentários', logs: 'Logs de Auditoria', spaceflows: 'Spaceflows', anexos: 'Anexos', emails: 'E-mails' } as Record<string, string>,
     identificacao: 'Identificação', id: 'ID', origem: 'Origem', status: 'Status', historico: 'Histórico', criadoEm: 'Criado em', atualizadoEm: 'Atualizado em',
-    arquivos: 'Arquivos', semArquivo: 'Nenhum arquivo', novo: 'Novo', recolher: 'Recolher o painel',
+    arquivos: 'Arquivos', semArquivo: 'Nenhum arquivo', recolher: 'Recolher o painel',
   },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Execuções', versoes: 'Versões', comentarios: 'Comentários', logs: 'Logs' },
@@ -118,7 +118,6 @@ const pt = {
     palavras: (p: number, c: number) => `${p} palavras · ${c} caracteres`, fechar: 'Fechar',
   },
   proposta: {
-    novo: 'Novo',
     secao: 'Arquivo do e-mail',
     secaoAjuda: 'Gera um arquivo do e-mail depois que ele sai, para os próximos nós usarem.',
     gerar: 'Gerar arquivo do e-mail',
@@ -222,7 +221,7 @@ const en: Textos = {
   item: {
     abas: { visaoGeral: 'Overview', comentarios: 'Comments', logs: 'Audit Logs', spaceflows: 'Spaceflows', anexos: 'Attachments', emails: 'Emails' },
     identificacao: 'Identification', id: 'ID', origem: 'Origin', status: 'Status', historico: 'History', criadoEm: 'Created at', atualizadoEm: 'Updated at',
-    arquivos: 'Files', semArquivo: 'No file', novo: 'New', recolher: 'Collapse panel',
+    arquivos: 'Files', semArquivo: 'No file', recolher: 'Collapse panel',
   },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Executions', versoes: 'Versions', comentarios: 'Comments', logs: 'Logs' },
@@ -249,7 +248,6 @@ const en: Textos = {
     palavras: (p: number, c: number) => `${p} words · ${c} characters`, fechar: 'Close',
   },
   proposta: {
-    novo: 'New',
     secao: 'Email file',
     secaoAjuda: 'Creates a file of the email after it goes out, for the next nodes to use.',
     gerar: 'Create email file',
@@ -351,7 +349,7 @@ const es: Textos = {
   item: {
     abas: { visaoGeral: 'Visión General', comentarios: 'Comentarios', logs: 'Logs de Auditoría', spaceflows: 'Spaceflows', anexos: 'Adjuntos', emails: 'Correos' },
     identificacao: 'Identificación', id: 'ID', origem: 'Origen', status: 'Estado', historico: 'Historial', criadoEm: 'Creado el', atualizadoEm: 'Actualizado el',
-    arquivos: 'Archivos', semArquivo: 'Ningún archivo', novo: 'Nuevo', recolher: 'Contraer el panel',
+    arquivos: 'Archivos', semArquivo: 'Ningún archivo', recolher: 'Contraer el panel',
   },
   editor: {
     abas: { editor: 'Editor', execucoes: 'Ejecuciones', versoes: 'Versiones', comentarios: 'Comentarios', logs: 'Logs' },
@@ -378,7 +376,6 @@ const es: Textos = {
     palavras: (p: number, c: number) => `${p} palabras · ${c} caracteres`, fechar: 'Cerrar',
   },
   proposta: {
-    novo: 'Nuevo',
     secao: 'Archivo del correo',
     secaoAjuda: 'Genera un archivo del correo después de que sale, para que lo usen los nodos siguientes.',
     gerar: 'Generar archivo del correo',

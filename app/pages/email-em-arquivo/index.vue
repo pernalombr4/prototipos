@@ -60,7 +60,6 @@ const estados: { value: Estado, label: string }[] = [
 
 const listaDoItem = computed(() => emailsDoItem(emails.value))
 const pasta = ref('emails')
-const destaque = ref<string | null>(null)
 
 function recarregar() {
   estado.value = 'carregando'
@@ -93,8 +92,6 @@ function salvo(nome: string, slug: string) {
   const campo = camposDeArquivo.value.find(c => c.slug === slug)
   if (!campo) return
   campo.arquivos.push({ id: Date.now(), name: nome, url: '#', mime: nome.endsWith('.pdf') ? 'application/pdf' : nome.endsWith('.png') ? 'image/png' : 'image/jpeg' } as UploadFile)
-  destaque.value = slug
-  setTimeout(() => { if (destaque.value === slug) destaque.value = null }, 12000)
   toast.add({
     title: t.value.exportar.toastSalvo(nome, campo.nome),
     color: 'success',
@@ -166,7 +163,6 @@ function reiniciar() {
   versao.value = 'proposta'
   estado.value = 'cheio'
   simularFalha.value = false
-  destaque.value = null
   irPara('enviados')
 }
 
@@ -211,7 +207,6 @@ const trilha = computed(() => {
           :estado="estado"
           :emails="listaDoItem"
           :campos="camposDeArquivo"
-          :destaque="destaque"
           @ver="ver"
           @exportar="exportar"
           @reenviar="pedirReenvio"

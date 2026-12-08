@@ -137,8 +137,7 @@ const detalhes = computed(() => {
               :type="no.id === 'email' ? 'button' : undefined"
               class="absolute flex flex-col rounded-xl border bg-default px-4 pb-3 pt-4 text-left shadow-sm transition-[box-shadow,transform,left,top] duration-300"
               :class="[
-                no.id === 'email' ? 'cursor-pointer border-default ring-2 ring-primary/30 ring-offset-2 ring-offset-(--ui-bg) hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary' : 'border-default',
-                no.id === 'crud' ? 'border-dashed border-primary/50' : '',
+                no.id === 'email' ? 'cursor-pointer border-default hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary' : 'border-default',
               ]"
               :style="{ left: `${no.x}px`, top: `${no.y}px`, width: `${LARGURA}px`, minHeight: '124px', animation: `entrada .36s ease-out ${i * 70}ms backwards` }"
               :aria-label="no.id === 'email' ? t.nos.editar : undefined"
@@ -149,7 +148,7 @@ const detalhes = computed(() => {
               <!-- PROPOSTA: o arquivo que sai do nó -->
               <span
                 v-if="no.id === 'email' && comArquivo"
-                class="absolute left-[calc(100%+12px)] top-[62px] flex items-center gap-1 whitespace-nowrap rounded bg-default px-1.5 py-0.5 text-[11px] font-semibold text-primary ring-1 ring-primary/30"
+                class="absolute left-[calc(100%+12px)] top-[62px] flex items-center gap-1 whitespace-nowrap rounded bg-default px-1.5 py-0.5 text-[11px] font-semibold text-toned ring-1 ring-(--ui-border)"
               ><UIcon name="i-lucide-file-down" class="size-3" />{{ t.proposta.variaveis.arquivo }}</span>
 
               <span class="flex items-start gap-3">
@@ -159,7 +158,7 @@ const detalhes = computed(() => {
                 <span class="min-w-0">
                   <span class="flex items-center gap-1.5 text-base font-semibold text-highlighted">
                     {{ tituloDo(no.id) }}
-                    <UBadge v-if="no.id === 'email' && comArquivo" color="primary" variant="subtle" size="sm">{{ t.proposta.opcoes[formato]!.rotulo }}</UBadge>
+                    <UBadge v-if="no.id === 'email' && comArquivo" color="neutral" variant="subtle" size="sm">{{ t.proposta.opcoes[formato]!.rotulo }}</UBadge>
                   </span>
                   <span class="mt-0.5 block text-sm leading-snug text-muted">
                     <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-100" leave-to-class="opacity-0">

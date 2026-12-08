@@ -13,6 +13,9 @@
  *  - o aviso de que, com o arquivo, o nó espera o e-mail sair (hoje ele conclui quando o e-mail entra na fila);
  *  - "Na saída do nó": as variáveis que os próximos nós usam, no formato {id, name, url, mime} do nó Assinatura;
  *  - "Ver exemplo do arquivo": a prévia com os dados de um envio deste fluxo.
+ *
+ * A seção tem a mesma aparência dos campos de cima, sem selo nem cor de destaque: marca de proposta na tela vira
+ * requisito para o dev (decisão da redatora em 2026-12-08).
  */
 import type { Formato } from './mocks'
 import { AGORA, emailsIniciais, fluxo, workspace } from './mocks'
@@ -187,14 +190,11 @@ const campos = computed(() => {
         <section
           v-if="versao === 'proposta'"
           ref="secaoDoArquivo"
-          class="flex scroll-mt-4 flex-col gap-4 rounded-lg border border-primary/30 bg-primary/5 p-4"
+          class="flex scroll-mt-4 flex-col gap-4 border-t border-default pt-4"
           :aria-label="t.proposta.secao"
         >
           <div class="flex flex-col gap-1">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
-              <UIcon name="i-lucide-file-down" class="size-4 text-primary" />{{ t.proposta.secao }}
-              <UBadge color="primary" variant="solid" size="sm">{{ t.proposta.novo }}</UBadge>
-            </h3>
+            <h3 class="text-sm font-semibold text-highlighted">{{ t.proposta.secao }}</h3>
             <p class="text-sm text-muted">{{ t.proposta.secaoAjuda }}</p>
           </div>
 

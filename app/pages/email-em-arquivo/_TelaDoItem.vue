@@ -21,8 +21,6 @@ const props = defineProps<{
   estado: 'cheio' | 'vazio' | 'carregando' | 'erro'
   emails: EmailEnviado[]
   campos: CampoDeArquivo[]
-  /** O campo que acabou de receber um arquivo, para o destaque. */
-  destaque: string | null
 }>()
 
 const pasta = defineModel<string>('pasta', { default: 'emails' })
@@ -125,16 +123,14 @@ const iconeDo = (mime: string) => mime.startsWith('image/') ? 'i-lucide-file-ima
               <div
                 v-for="c in campos"
                 :key="c.slug"
-                class="flex flex-col gap-2 rounded-md p-1 transition-shadow duration-700"
-                :class="destaque === c.slug ? 'ring-2 ring-primary/50 ring-offset-2 ring-offset-(--ui-bg)' : ''"
+                class="flex flex-col gap-2"
               >
                 <span class="text-sm font-medium text-highlighted">{{ c.nome }}</span>
                 <ul v-if="c.arquivos.length" class="flex flex-col gap-1.5">
-                  <TransitionGroup enter-active-class="transition duration-500 ease-out" enter-from-class="opacity-0 -translate-y-1 bg-primary/10">
+                  <TransitionGroup enter-active-class="transition duration-500 ease-out" enter-from-class="opacity-0 -translate-y-1">
                     <li v-for="a in c.arquivos" :key="a.id" class="flex items-center gap-2 rounded-md border border-default px-2.5 py-1.5 text-sm">
                       <UIcon :name="iconeDo(a.mime)" class="size-4 shrink-0 text-primary" />
                       <span class="min-w-0 flex-1 truncate" :title="a.name">{{ a.name }}</span>
-                      <UBadge v-if="destaque === c.slug && a === c.arquivos[c.arquivos.length - 1]" color="primary" variant="subtle" size="sm">{{ t.item.novo }}</UBadge>
                     </li>
                   </TransitionGroup>
                 </ul>
