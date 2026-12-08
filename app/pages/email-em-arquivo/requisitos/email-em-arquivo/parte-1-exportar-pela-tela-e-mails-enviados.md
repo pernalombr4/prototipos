@@ -16,7 +16,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF001 | O sistema deve gerar o arquivo do e-mail no formato escolhido, conforme RN901 a RN911. | Exemplo: e-mail 4812 em PDF; o arquivo tem a faixa, o cabeçalho, o corpo com o layout, a lista de anexos e o rodapé. | Essencial | Obrigatório |
+| RF001 | O sistema deve gerar o arquivo do e-mail no formato escolhido, conforme RN901, RN902, RN903, RN904, RN905, RN906, RN907, RN908, RN909, RN910 e RN911. | Exemplo: e-mail 4812 em PDF; o arquivo tem a faixa, o cabeçalho, o corpo com o layout, a lista de anexos e o rodapé. | Essencial | Obrigatório |
 | RF002 | Para um envio e um formato, o arquivo gerado pela tela e pelo Spaceflow deve ter cabeçalho, corpo e anexos iguais; só a data e o autor do rodapé mudam. | O PDF do e-mail 4812 gerado pela tela e pelo nó E-mail tem o mesmo cabeçalho e o mesmo corpo. | Essencial | Obrigatório |
 
 ## Onde a pessoa exporta (RF)

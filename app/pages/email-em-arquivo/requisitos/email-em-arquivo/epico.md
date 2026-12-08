@@ -35,7 +35,7 @@
 | RN909 | Cada arquivo do e-mail deve terminar com o rodapé "Gerado pelo ENSPACE em <data> por <pessoa ou fluxo>. E-mail <id>.". | Gerado pelo fluxo Aviso de vencimento de contrato: "por fluxo Aviso de vencimento de contrato". | Obrigatório |
 | RN910 | O arquivo em PDF tem páginas A4, texto selecionável e o número da página em cada página. | E-mail longo: o PDF tem 2 páginas, com "Página 1 de 2" e "Página 2 de 2". | Obrigatório |
 | RN911 | O arquivo em PNG ou JPEG é 1 imagem com o e-mail inteiro, sem corte em páginas. | E-mail longo em PNG: 1 imagem com o e-mail do começo ao fim. | Obrigatório |
-| RN912 | O nome padrão do arquivo é o assunto e a data do envio, "<assunto>_<AAAA-MM-DD>", sem os caracteres \ / : * ? " < > \|, com a extensão .pdf, .png ou .jpg. | Assunto "Contrato 2026-118: fatura", enviado em 2026-12-05: "Contrato 2026-118 fatura_2026-12-05.pdf". | Obrigatório |
+| RN912 | O nome padrão do arquivo é o assunto e a data do envio, "<assunto>_<AAAA-MM-DD>", sem os caracteres que o Windows recusa em nome de arquivo (barras, dois-pontos, asterisco, interrogação, aspas, menor, maior e barra vertical), com a extensão .pdf, .png ou .jpg. | Assunto "Contrato 2026-118: fatura", enviado em 2026-12-05: "Contrato 2026-118 fatura_2026-12-05.pdf". | Obrigatório |
 | RN913 | Um e-mail pode virar arquivo em cada status (Na fila, Processando, Enviado, Erro, Cancelado), e o arquivo mostra o status do momento em que foi gerado. | E-mail na fila exportado: o arquivo mostra Status "Na fila". | Obrigatório |
 
 ## Padrão de qualidade

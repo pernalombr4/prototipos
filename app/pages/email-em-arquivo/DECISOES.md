@@ -1,5 +1,43 @@
 # Decisões: E-mail enviado em arquivo
 
+## Aprovado e cards no ENSPACE · 2026-12-08
+
+- **Pedido (literal):** "finalizando o prototipo, pode criar os epicos e requisitos. e o card no enspace, workspace
+  desenvolvimento-enlighten2 referente a essa demanda. em seguida, pode atualizar este card [...] no workspace de
+  produtos. a descriçao deve falar sobre essa nova demanda. as tarefas na aba de tarefas desse item deve trazer uma
+  tarefa minha pra garantir esse desenvolvimento, uma tarefa minha de fazer prototipo pra isso (que ja fiz, ja pode
+  criar como concluida) e uma do thiago de REVISAR este prototipo."
+- **Requisitos:** `requisitos/`, em 2 épicos pela regra "Épico pelo esforço":
+  - `cabecalho-no-ver-email/`: usa o que o ENSPACE já guarda de cada envio (remetente, destinatários, Cc, status,
+    erro); só a tela muda. 1 documento, sem tarefas, com IDs na faixa 501 para não colidir com o outro épico na
+    pasta de prints;
+  - `email-em-arquivo/`: pede back-end novo (a geração do arquivo, salvar no campo do item e a espera do envio no nó
+    E-mail); 3 partes.
+  - Os prints dos requisitos ficam em `evidencias/requisitos/`, gerados de `requisitos/prints.json`. Sem print:
+    RF002, RF203, RF208, RF209, RF211, RF213, RF214 e RF217 (regra do back, execução do fluxo ou o "?" da lista
+    aberta).
+  - Saíram para "Em aberto" o que o protótipo e a conversa não decidiram: a categoria sem campo de arquivo, o registro
+    nos Logs de Auditoria, a falha na geração depois do envio e o seletor de variáveis dos nós seguintes.
+- **Cards** no `desenvolvimento-enlighten2`, na `user_story`, com a descrição do épico, o Critério de Aceite
+  (`criterio-de-aceite.md` de cada épico) e o link do protótipo. Responsável, tipo, prioridade, status e branch em
+  branco.
+  - "[E-MAILS] Cabeçalho do e-mail na janela Ver E-mail", id 608915, sem tarefas:
+    https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEA1C75476C4D8479A97F5A0CB61234
+  - "[E-MAILS] E-mail enviado em arquivo: exportar em PDF, PNG ou JPEG, salvar no item e gerar no nó E-mail do
+    Spaceflow", id 608916, tarefas 28575, 28576 e 28577:
+    https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE0F77A61026F346A99AA427D018E65
+  - Conferido na tela: a aba Tarefas mostra as 3 partes; a tarefa 1 tem 16 caixas e os 10 prints carregados
+    (`evidencias/card-tarefas-no-enspace.jpg`).
+- **Card de eficiência** PROBB388237943A4D4490B1C379F0818 (workspace `produtos`): a descrição ganhou o grupo "E-mail
+  enviado em arquivo", com os 2 cards; o resto ficou como estava. Tarefas novas:
+  - "Garantir o desenvolvimento do e-mail enviado em arquivo" (28579), da redatora, pendente; conclui quando os 2
+    cards chegam a Em Produção;
+  - "Protótipo do e-mail enviado em arquivo" (28580), da redatora, concluída, com início e fim em 08/12/2026;
+  - "Revisar o protótipo do e-mail enviado em arquivo" (28581), do Thiago Arruda, pendente, vence em 09/12/2026.
+- **No índice:** o protótipo passa a **aprovado**.
+- **Relevância proposta pelo agente, para a redatora confirmar:** Desejável RF006, RF010, RF004, RF016, RF108, RF203,
+  RF216 e RF505; Opcional só o RF207; o resto, Obrigatório.
+
 ## Rodada 1 · 2026-12-08 · o protótipo da proposta validada
 
 - **Pedido (literal):**
