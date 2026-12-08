@@ -753,5 +753,16 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
     28543) passaram a "Validar o protótipo e os requisitos ..." (a do BENI, só os requisitos) e trazem o link do
     protótipo e os cards do `desenvolvimento-enlighten2`, com o pedido de ler a descrição e as tarefas de cada card.
     O card do BENI não tem tarefas: a tarefa aponta a descrição e o campo Critério de Aceite.
+- **Datas nas tarefas · 2026-12-08:** a tarefa rápida não tem data de início (só Vencimento e Prazo final; a data de
+  conclusão o sistema grava ao concluir). Decisão da redatora: Vencimento e Prazo final na data de fim, e o início na
+  descrição. Aplicado:
+  - nas tarefas de protótipo (28538 e 28539) e de requisitos do BENI (28542): reabertas, com as datas e o início, fim e
+    número de rodadas na descrição, e concluídas de novo;
+  - nas tarefas de produção (28255, 28256, 28257, 28278, 28436 e 28437): o início na descrição, que é a criação do card.
+    O Vencimento e o Prazo final esperam data prevista: nenhum card tem Início da Estória, Fim da Estória nem Release;
+  - nas tarefas do Thiago (28540, 28541, 28543 e 28551, esta da `distribuicao-de-tarefas`): Vencimento e Prazo final em
+    2026-12-09, a pedido da redatora;
+  - card de melhoria `USED75EA62179114F2F91F11B39CC974`, "[TAREFAS RÁPIDAS] Data de início na tarefa", no
+    `desenvolvimento-enlighten2`, a pedido da redatora.
   - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
     Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.

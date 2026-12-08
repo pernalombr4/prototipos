@@ -1,5 +1,11 @@
 # Decisões: IA no Spaceflow
 
+## No card do Felipe · 2026-12-08
+- Este protótipo é o "Builder de Spaceflows com IA" do card PRO8A24BA4BE94F420EAD9FEE5A7FAD5 (desenvolvimentos pedidos
+  pelo Felipe, workspace `produtos`). A redatora fez o protótipo; a descrição do card e a tarefa 28254 diziam que era o
+  Felipe e foram corrigidas. Ganhou a tarefa "Protótipo do Builder de Spaceflows com IA" (28560), concluída, de
+  2026-12-05 a 2026-12-07. O card no `desenvolvimento-enlighten2` ainda não existe.
+
 ## Rodada 4 · 2026-12-07 · o modal Novo Workflow em 2 passos
 
 - **Pedido (literal):** "perceba que o fluxo de ux dentro desse formulario ta quebrado. o chat de ia vir primeiro, ok. mas
