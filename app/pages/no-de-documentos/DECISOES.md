@@ -739,3 +739,13 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   do projeto de eficiência operacional cheguem a produção") ganhou o grupo "Nó Gerar documento do Spaceflow", com os
   títulos atuais dos 3 épicos, o que cada um entrega, a ordem de entrega e o link do protótipo; o card do BENI ficou num
   grupo próprio. As tarefas 28255, 28256 e 28257 do card passaram aos títulos atuais, a pedido da redatora.
+- **Tarefas do protótipo no card de eficiência · 2026-12-08:** a pedido da redatora, o card PROBB388237943A4D4490B1C379F0818
+  ganhou 2 tarefas por protótipo aprovado:
+  - "Protótipo do nó Gerar documento do Spaceflow" (28538) e "Protótipo da chancela no Word Plugin" (28539), da redatora,
+    já concluídas, com o link do protótipo e os cards que saíram dele;
+  - "Validar o protótipo do nó Gerar documento do Spaceflow com o caso do cliente" (28540) e "Validar o protótipo da
+    chancela no Word Plugin com o caso do cliente" (28541), do Thiago Arruda (Product owner), pendentes, com o link, o
+    que o protótipo cobre e o pedido de comentar na tarefa o que não atende.
+  - O BENI não tem protótipo (só requisitos), por isso não ganhou tarefa.
+  - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
+    Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.

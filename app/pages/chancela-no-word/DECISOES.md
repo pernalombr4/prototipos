@@ -1,5 +1,10 @@
 # Decisões: chancela no plugin do Word
 
+## Tarefas no card de eficiência · 2026-12-08
+- O card PROBB388237943A4D4490B1C379F0818 (eficiência operacional, workspace `produtos`) ganhou "Protótipo da chancela
+  no Word Plugin" (28539), da redatora, concluída, e "Validar o protótipo da chancela no Word Plugin com o caso do
+  cliente" (28541), do Thiago Arruda, pendente. Registro completo no `DECISOES.md` do `no-de-documentos`.
+
 ## Rodada 6 e requisitos · 2026-12-07
 - **Pedido (literal):** "antes de fazer commit, aguarde 15 min pro chat pai seu já ter terminado os novos requisitos e
   voce pega o que precisar como parte das suas regras/requisitos pra botar nos epicos/cards do enspace".
