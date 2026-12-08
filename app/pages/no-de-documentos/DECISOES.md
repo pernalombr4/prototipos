@@ -749,5 +749,9 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   - O BENI não tem protótipo, só requisitos. A pedido da redatora, ganhou as mesmas 2 tarefas sobre os requisitos:
     "Requisitos da chancela no BENI" (28542), concluída, e "Validar os requisitos da chancela no BENI com o caso do
     cliente" (28543), do Thiago (registro no `DECISOES.md` do `chancela-no-beni`).
+  - Ajuste da redatora: "thiago precisa validar os prototipos E os requisitos". As 3 tarefas do Thiago (28540, 28541 e
+    28543) passaram a "Validar o protótipo e os requisitos ..." (a do BENI, só os requisitos) e trazem o link do
+    protótipo e os cards do `desenvolvimento-enlighten2`, com o pedido de ler a descrição e as tarefas de cada card.
+    O card do BENI não tem tarefas: a tarefa aponta a descrição e o campo Critério de Aceite.
   - Criar a tarefa já com o status Concluída deixou a data de conclusão vazia. As 2 tarefas da redatora voltaram a
     Pendente e foram concluídas de novo pela ação de concluir, que gravou a data.
