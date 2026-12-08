@@ -21,6 +21,8 @@
   - "Protótipo da distribuição de tarefas por grupo" (28550), da redatora, concluída;
   - "Revisar o protótipo da distribuição de tarefas por grupo" (28551), do Thiago Arruda, pendente.
 - **No índice:** o protótipo passa a **aprovado**.
+- **Relevâncias confirmadas pela redatora** ("Confirmo"): Opcional só o RF035; Desejável RF002, RF011, RF013, RF016,
+  RF021, RF022, RF033, RF034, RF104, RF114, RF202, RF206, RF209, RF211, RF220 e RN303; o resto, Obrigatório.
 
 ## Rodada 6 · 2026-12-08
 
