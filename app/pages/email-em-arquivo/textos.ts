@@ -119,7 +119,7 @@ const pt = {
   },
   proposta: {
     secao: 'Arquivo do e-mail',
-    secaoAjuda: 'Gera um arquivo do e-mail depois que ele sai, para os próximos nós usarem.',
+    secaoAjuda: 'Gera o arquivo do e-mail enviado e o grava na variável de saída arquivo do nó, no formato {id, name, url, mime}.',
     gerar: 'Gerar arquivo do e-mail',
     opcoes: {
       nenhum: { rotulo: 'Não gerar', ajuda: 'O nó conclui quando o e-mail entra na fila, como hoje.' },
@@ -129,9 +129,8 @@ const pt = {
     } as Record<string, { rotulo: string, ajuda: string }>,
     nome: 'Nome do arquivo', nomePlaceholder: 'Assunto e data do envio',
     nomeAjuda: 'Aceita variável. Vazio, o arquivo leva o assunto e a data do envio.',
-    espera: 'Com o arquivo, o nó espera o e-mail sair antes de concluir. Se o envio falhar, o nó termina com erro, como hoje.',
     saida: 'Na saída do nó',
-    saidaAjuda: 'Arraste para Anexos de outro nó de E-mail, para um campo de arquivo no CRUD ou para o documento da Assinatura.',
+    saidaAjuda: 'Use em Anexos de outro nó de E-mail, num campo de arquivo do CRUD ou no documento da Assinatura.',
     variaveis: { arquivo: 'Arquivo do e-mail', nome: 'Nome do arquivo', url: 'Link do arquivo', status: 'Status do envio' },
     previa: 'Ver exemplo do arquivo',
     exemploTitulo: 'Exemplo do arquivo gerado',
@@ -249,7 +248,7 @@ const en: Textos = {
   },
   proposta: {
     secao: 'Email file',
-    secaoAjuda: 'Creates a file of the email after it goes out, for the next nodes to use.',
+    secaoAjuda: 'Generates the file of the sent email and stores it in the node output variable arquivo, as {id, name, url, mime}.',
     gerar: 'Create email file',
     opcoes: {
       nenhum: { rotulo: 'Do not create', ajuda: 'The node completes when the email is queued, as it does today.' },
@@ -259,9 +258,8 @@ const en: Textos = {
     },
     nome: 'File name', nomePlaceholder: 'Subject and sending date',
     nomeAjuda: 'Accepts variables. Empty, the file takes the subject and the sending date.',
-    espera: 'With the file on, the node waits for the email to go out before it completes. If sending fails, the node ends with an error, as it does today.',
     saida: 'In the node output',
-    saidaAjuda: 'Drag it to Attachments of another Email node, to a file field in CRUD or to the Signature document.',
+    saidaAjuda: 'Use it in Attachments of another Email node, in a CRUD file field or in the Signature document.',
     variaveis: { arquivo: 'Email file', nome: 'File name', url: 'File link', status: 'Sending status' },
     previa: 'See a file example',
     exemploTitulo: 'Example of the created file',
@@ -377,7 +375,7 @@ const es: Textos = {
   },
   proposta: {
     secao: 'Archivo del correo',
-    secaoAjuda: 'Genera un archivo del correo después de que sale, para que lo usen los nodos siguientes.',
+    secaoAjuda: 'Genera el archivo del correo enviado y lo guarda en la variable de salida arquivo del nodo, en el formato {id, name, url, mime}.',
     gerar: 'Generar archivo del correo',
     opcoes: {
       nenhum: { rotulo: 'No generar', ajuda: 'El nodo concluye cuando el correo entra en la cola, como hoy.' },
@@ -387,9 +385,8 @@ const es: Textos = {
     },
     nome: 'Nombre del archivo', nomePlaceholder: 'Asunto y fecha de envío',
     nomeAjuda: 'Acepta variables. Vacío, el archivo lleva el asunto y la fecha de envío.',
-    espera: 'Con el archivo, el nodo espera a que el correo salga antes de concluir. Si el envío falla, el nodo termina con error, como hoy.',
     saida: 'En la salida del nodo',
-    saidaAjuda: 'Arrástrelo a Adjuntos de otro nodo de Correo, a un campo de archivo en CRUD o al documento de la Firma.',
+    saidaAjuda: 'Úselo en Adjuntos de otro nodo de Correo, en un campo de archivo del CRUD o en el documento de la Firma.',
     variaveis: { arquivo: 'Archivo del correo', nome: 'Nombre del archivo', url: 'Enlace del archivo', status: 'Estado del envío' },
     previa: 'Ver ejemplo del archivo',
     exemploTitulo: 'Ejemplo del archivo generado',

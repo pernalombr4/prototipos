@@ -10,7 +10,7 @@
  * PROPOSTA (só na versão Proposta): a seção "Arquivo do e-mail", depois de Anexos.
  *  - "Gerar arquivo do e-mail": Não gerar (padrão, o nó funciona como hoje), PDF, PNG ou JPEG, com "?" por opção;
  *  - "Nome do arquivo": aceita variável; vazio, leva o assunto e a data do envio;
- *  - o aviso de que, com o arquivo, o nó espera o e-mail sair (hoje ele conclui quando o e-mail entra na fila);
+ *  - sem aviso na tela: com o arquivo, o nó espera o e-mail sair antes de concluir (fica no DECISOES, para o dev);
  *  - "Na saída do nó": as variáveis que os próximos nós usam, no formato {id, name, url, mime} do nó Assinatura;
  *  - "Ver exemplo do arquivo": a prévia com os dados de um envio deste fluxo.
  *
@@ -218,18 +218,15 @@ const campos = computed(() => {
                 </UInput>
               </UFormField>
 
-              <UAlert color="info" variant="subtle" icon="i-lucide-hourglass" :description="t.proposta.espera" />
-
               <div class="flex flex-col gap-2">
                 <span class="text-sm font-medium text-highlighted">{{ t.proposta.saida }}</span>
                 <ul class="flex flex-col gap-1.5">
                   <li
                     v-for="(v, i) in variaveis"
                     :key="v.chave"
-                    class="flex cursor-grab items-center gap-2 rounded-md border border-default bg-default px-2.5 py-1.5 text-sm transition hover:-translate-y-px hover:border-primary/50 hover:shadow-sm"
+                    class="flex items-center gap-2 rounded-md border border-default bg-default px-2.5 py-1.5 text-sm"
                     :style="{ animation: `entrada .3s ease-out ${i * 50}ms backwards` }"
                   >
-                    <UIcon name="i-lucide-grip-vertical" class="size-4 text-dimmed" />
                     <UIcon :name="v.icone" class="size-4 text-success" />
                     <span class="text-default">{{ v.rotulo }}</span>
                     <code class="ml-auto truncate rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-toned">{{ v.chave }}</code>

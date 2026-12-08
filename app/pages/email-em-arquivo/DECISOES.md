@@ -76,8 +76,12 @@ As 3 portas geram o mesmo arquivo: o mesmo cabeçalho, o mesmo corpo e o mesmo r
   nó como é hoje: quem não liga a opção não vê diferença.
 - **Nome do arquivo com variável.** Vazio, segue o nome padrão.
 - **O nó espera o e-mail sair.** Hoje o nó conclui quando o e-mail entra na fila (BRIEFING, "Lido no código"). Sem
-  esperar, o arquivo sairia com o status Na fila. O aviso diz isso na seção. Se o envio falhar, o nó termina com
-  erro, como hoje.
+  esperar, o arquivo sairia com o status Na fila. Se o envio falhar, o nó termina com erro, como hoje. É regra para o
+  dev; a tela não mostra aviso sobre isso (pedido da redatora em 2026-12-08, abaixo).
+- **Texto da seção em termo técnico:** "Gera o arquivo do e-mail enviado e o grava na variável de saída arquivo do
+  nó, no formato {id, name, url, mime}." Quem configura fluxo lê variável de saída; texto vago deixa a dúvida de
+  onde o arquivo vai parar.
+- **As variáveis de saída têm ordem fixa:** a lista não se reordena (sem alça de arrastar).
 - **A saída segue o nó Assinatura:** o arquivo no formato `{id, name, url, mime}`, o mesmo do `signed_document`, para
   caber em Anexos de outro nó de E-mail, num campo de arquivo pelo CRUD e no documento da Assinatura. Os nomes
   `nodes.email_1.arquivo` e `nodes.email_1.status` são sugestão; quem decide a chave é o dev.
@@ -146,6 +150,21 @@ Conferido no Chrome em 2026-12-08, em claro e escuro, PT, EN e ES, nas 3 telas, 
   foco. Cada botão só com ícone tem rótulo.
 - **Texto que estoura:** em espanhol, "Descargar" e os rótulos do menu cabem; o nome do arquivo longo rola dentro
   do campo, com a extensão fixa ao lado.
+
+### Ajustes da redatora no nó (2026-12-08)
+
+- **Pedido (literal):**
+  > alem disso, no nó nao deve ser possivel definir a ordem das variveis de saida. isso é inuti. trabalho a toa pro
+  > user
+  >
+  > nao precisamos também do blockquote azul no nó. esse aviso nao é necessário.
+  >
+  > Gera um arquivo do e-mail depois que ele sai, para os próximos nós usarem.
+  >
+  > esse texto ta ruim tambem no nó. pode explicar que fica como variavel de saida. pode usar termo tecnico nese caso
+  > pra nao florear demais e acabar sendo inconclusivo, como ta agora.
+- **Mudou:** saíram a alça de arrastar das variáveis e o aviso azul de espera; o texto da seção diz a variável de
+  saída e o formato; a ajuda das variáveis diz "Use em", não "Arraste para".
 
 ### Nenhuma marca de proposta na tela
 
