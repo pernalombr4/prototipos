@@ -1,5 +1,15 @@
 # Decisões: E-mail enviado em arquivo
 
+## Prioridade média · 2026-12-08
+
+- **Pedido (literal):** "essa tarefa agora se tornou de prioridade média. indique isso onde for necessario
+  (média/normal), nos 2 workspaces."
+- **desenvolvimento-enlighten2:** os cards 608915 e 608916 ganharam Media em "Prioridade da Story" (estava em
+  branco). As tarefas 28575, 28576 e 28577 já estavam com prioridade normal.
+- **produtos:** o grupo "E-mail enviado em arquivo" da descrição do item PROBB388237943A4D4490B1C379F0818 ganhou a
+  linha da prioridade média. As tarefas 28579, 28580 e 28581 já estavam com prioridade normal. A prioridade do item
+  (urgente) é do projeto inteiro e ficou como estava.
+
 ## Sem a lista da saída, sem o exemplo e sem o rótulo no canvas · 2026-12-08
 
 - **Pedido (literal):** "TIRE do prototipo essa parte do print que mostra a saida do no e a possibilidade de ver
