@@ -12,6 +12,8 @@ export interface AtribuicaoDoNo {
   /** 'pessoa' é o `assign_to` de hoje; 'grupo' é a proposta. */
   modo: 'pessoa' | 'grupo'
   pessoa: number | null
+  /** Variável do fluxo com o e-mail do responsável, no lugar do membro (o que o produto já aceita). */
+  variavel: string | null
   grupo: number | null
   equilibrio: Equilibrio
   alternativo: number | null
@@ -27,7 +29,7 @@ export function useDistribuicao() {
   const distribuirAberto = useState('dist-modal', () => false)
   const noAberto = useState('dist-no', () => false)
   const rodizio = useState<Rodizio>('dist-rodizio', () => copiar(RODIZIO_INICIAL))
-  const atribuicao = useState<AtribuicaoDoNo>('dist-atribuicao', () => ({ modo: 'grupo', pessoa: null, grupo: 31, equilibrio: 'rodizio', alternativo: 510 }))
+  const atribuicao = useState<AtribuicaoDoNo>('dist-atribuicao', () => ({ modo: 'grupo', pessoa: null, variavel: null, grupo: 31, equilibrio: 'rodizio', alternativo: 510 }))
   /** O que o último clique em Distribuir mudou, para o Desfazer do aviso. */
   const desfazer = useState<{ id: number, antes: number | null }[] | null>('dist-desfazer', () => null)
 
@@ -39,9 +41,6 @@ export function useDistribuicao() {
     }
     return c
   })
-
-  /** As últimas tarefas que o nó criou, para o painel "Distribuição deste nó". */
-  const ultimas = useState<{ tarefa: string, membro: number | null, alternativo: boolean }[]>('dist-ultimas', () => [])
 
   /**
    * ANDAIME: simula n execuções do fluxo. Cada uma cria 1 tarefa pelo nó, com o responsável que a regra
@@ -56,13 +55,11 @@ export function useDistribuicao() {
     const ativos = ativosDoGrupo(grupo, membros)
     for (let i = 0; i < n; i++) {
       let quem: number | null = null
-      let alternativo = false
       if (a.modo === 'pessoa') {
         quem = a.pessoa
       }
       else if (!ativos.length) {
         quem = a.alternativo
-        alternativo = true
       }
       else {
         const res = proximo(r, ativos, a.equilibrio, cargaLocal, Math.random)
@@ -84,14 +81,12 @@ export function useDistribuicao() {
         created_at: new Date(),
         node_execution: 90000 + id,
       })
-      ultimas.value = [{ tarefa: nome, membro: quem, alternativo }, ...ultimas.value].slice(0, 6)
     }
     rodizio.value = r
     tarefas.value = [...novas.reverse(), ...tarefas.value]
   }
 
   function restaurar() {
-    ultimas.value = []
     tela.value = 'tarefas'
     tarefas.value = copiar(TAREFAS_INICIAIS)
     grupos.value = copiar(GRUPOS_INICIAIS)
@@ -99,9 +94,9 @@ export function useDistribuicao() {
     distribuirAberto.value = false
     noAberto.value = false
     rodizio.value = copiar(RODIZIO_INICIAL)
-    atribuicao.value = { modo: 'grupo', pessoa: null, grupo: 31, equilibrio: 'rodizio', alternativo: 510 }
+    atribuicao.value = { modo: 'grupo', pessoa: null, variavel: null, grupo: 31, equilibrio: 'rodizio', alternativo: 510 }
     desfazer.value = null
   }
 
-  return { tela, tarefas, grupos, estadoDaLista, distribuirAberto, noAberto, rodizio, atribuicao, desfazer, carga, ultimas, simular, restaurar }
+  return { tela, tarefas, grupos, estadoDaLista, distribuirAberto, noAberto, rodizio, atribuicao, desfazer, carga, simular, restaurar }
 }

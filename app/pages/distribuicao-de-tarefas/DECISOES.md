@@ -1,6 +1,60 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 2 · 2026-12-08
+
+- **Pedido (literal, resumido):** "na hora de configurar responsabilidade da tarefa deve ser possível selecionar se é
+  grupo ou user (aí coloque numa linguagem facil pro usuario isso) e se for grupo é distribuiçao randomica";
+  "grupo e user na mesma lista no campo atribuir a, ta horrivel"; o nome "Como equilibrar" "ta ruim. deve ser titulo
+  objetivo"; o painel "Distribuição deste nó" "pode apagar. isso nao é informaçao pra estar no canvas de configuraçao".
+- **Fronteira:** muda só o bloco "Atribuir a" do modal do nó e o nome do critério (no nó e na janela Distribuir). Não
+  muda o resto do modal, o canvas, as Tarefas Rápidas nem a casca.
+
+### O que mudou
+
+| Antes (rodada 1) | Agora |
+|---|---|
+| "Atribuir a" com grupos e membros na mesma lista | "Atribuir a" é a escolha: **"Um membro definido"** ou **"Um membro sorteado de um grupo"**, com "?" por opção |
+| (o campo de membro era o próprio "Atribuir a") | abaixo, só o campo da escolha: **"Membro"** (membros e variáveis, como hoje) ou **"Grupo"** (grupos com o número de membros ativos) |
+| "Como equilibrar": "Só estas tarefas" e "Somando as tarefas pendentes" | **"Critério do sorteio"**: **"Revezamento"** e **"Menos tarefas pendentes"**, no nó e na janela Distribuir |
+| painel "Distribuição deste nó" (rodada, quem falta, contagem, últimas tarefas) | **saiu**; o nó só configura |
+| nota "fora do sorteio" no painel | vai na ajuda do campo "Grupo", quando o grupo tem membro inativo |
+
+### Decisões
+
+- **A escolha vem antes do campo.** É o que fazem Jira ("Assign work item": "Specify user", "Smart value", "User in a
+  group") e HubSpot ("Rotate between": "Specific users" ou "Teams"). Só o ClickUp mistura pessoas e times na mesma
+  lista, e lá a tarefa aceita vários responsáveis; no ENSPACE ela tem 1. Fonte: `COMPLEMENTO.md` da pesquisa de
+  2026-12-07 (resumo em `PESQUISA.md`).
+- **2 opções, e não 3 (membro, variável, grupo).** O pedido junta "membro/variável" num lado e grupo no outro, e o campo
+  de hoje já aceita os 2. Se o dev preferir separar a variável, vira a 3ª opção sem mudar o resto.
+- **Rótulo "Atribuir a" mantido** no campo da escolha: lido junto, "Atribuir a: Um membro sorteado de um grupo" diz o
+  que acontece sem termo técnico.
+- **"Critério do sorteio"** diz do que o campo trata. "Revezamento" (todos recebem 1 antes de alguém receber a 2ª) e
+  "Menos tarefas pendentes" (empate por sorteio) dizem a regra no próprio nome; o "?" e a ajuda abaixo completam.
+- **Ícones:** pessoa para "Um membro definido", embaralhar para o sorteio, chaves para variável, grupo para "Grupo",
+  repetir para "Revezamento" e balança para "Menos tarefas pendentes".
+- **Trocar de "Um membro definido" para o sorteio e voltar não apaga o que foi escolhido** em cada lado.
+- **A ajuda do "Responsável alternativo" muda com a escolha**, como na rodada 1.
+
+### Onde ver
+
+Spaceflows › duplo clique em "Analisar embargos" › "Permissões e Responsabilidade da Tarefa" › "Atribuir a".
+
+### Conferido na tela (2026-12-08, Chrome, PT, EN e ES, claro e escuro)
+
+- "Atribuir a" abre com as 2 opções, cada uma com "?". "Um membro definido" mostra só o campo "Membro", com as
+  seções "Membros" e "Variáveis"; a variável escolhida troca o ícone do campo.
+- Voltar ao sorteio mantém o grupo escolhido antes; "Grupo" mostra quem está fora do sorteio por estar inativo.
+- O selo "Distribui entre" some do nó do canvas quando a escolha é "Um membro definido".
+- "Critério do sorteio" com "Revezamento" e "Menos tarefas pendentes", no nó e na janela Distribuir.
+- 20 execuções simuladas: 2 ou 3 tarefas para cada um dos 8 membros ativos.
+- Console sem erro; nenhum `undefined` nem travessão em EN e ES.
+- Prints novos: `evidencias/proto-02-no-atribuir-a-grupo.jpg` (substitui o da rodada 1) e
+  `evidencias/proto-04-no-criterio-do-sorteio.jpg`, ambos conferidos pelo detector de seta.
+
 ## Rodada 1 · 2026-12-07
+
+> O painel "Distribuição deste nó" e o nome "Como equilibrar" descritos abaixo saíram na rodada 2.
 
 - **Pedido (literal):** "use /prototipo e /investigar-codigo pra trazer uma sugestao. se eu validar voce aplica" e, depois
   da sugestão, "Sim, aplique".

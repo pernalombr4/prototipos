@@ -41,12 +41,28 @@ Relatório completo no repositório de pesquisa:
 
 | Da pesquisa | No protótipo |
 |---|---|
-| A estratégia mora na ação de atribuir | "Atribuir a" do nó ganha a seção "Grupos", e "Como equilibrar" aparece logo abaixo |
-| Rodízio, sorteio e menor carga | 2 modos: "Só estas tarefas" (rodízio sorteado) e "Somando as tarefas pendentes" (menor carga, empate sorteado) |
+| A estratégia mora na ação de atribuir | "Atribuir a" do nó escolhe entre "Um membro definido" e "Um membro sorteado de um grupo"; com grupo, "Critério do sorteio" logo abaixo (rodada 2) |
+| Rodízio, sorteio e menor carga | 2 critérios: "Revezamento" (ordem sorteada) e "Menos tarefas pendentes" (empate sorteado) (rodada 2) |
 | Grupo vivo, não lista copiada | o nó guarda o grupo; quem é membro se lê na hora |
 | Reserva quando ninguém é elegível | o "Responsável alternativo" que o nó já tem |
-| Ninguém tem prévia, contador nem desfazer | janela Distribuir com prévia por membro e "Sortear de novo"; painel "Distribuição deste nó" com a rodada e quanto cada um recebeu; "Desfazer" no aviso |
+| Ninguém tem prévia, contador nem desfazer | janela Distribuir com prévia por membro e "Sortear de novo"; "Desfazer" no aviso. O painel por membro no nó saiu na rodada 2: configuração não mostra execução |
 | Volume alto (HubSpot e Twenty processam 1 por vez) | anotado para o dev: o lote sai numa operação só |
+
+## Complemento de 2026-12-08: pessoa ou grupo, como a tela pergunta
+
+Fonte: `pesquisa-de-mercado\runs\2026-12-07-distribuicao-de-tarefas-por-grupo\COMPLEMENTO.md`, só ajuda pública.
+
+| Produto | Desenho | A escolha | O método |
+|---|---|---|---|
+| Jira, "Assign work item" | escolha antes | "Specify user", "Smart value", "User in a group", "User in a role" e outras | "Round-robin", "Random", "Balanced workload" |
+| HubSpot, "Rotate record to owner" | ação própria; dentro, escolha antes | "Rotate between": "Specific users" ou "Teams" | "Round Robin", "Random", "Load Balanced" |
+| Pipedrive, "Automatic assignment" | escolha antes | tipo de responsável: usuário, time, dono | time já é rodízio |
+| ClickUp, "Update assignees" | lista mista, com campo de método abaixo | pessoas, "Teams" e agentes juntos | "Assign to": "Everyone selected", "One person, taking turns", "One person, at random" |
+| monday, Pipefy | ação própria de rodízio | a ação já é o rodízio | só rodízio (monday); "uniform" ou "random" (Pipefy) |
+
+- Em todos, "quem recebe" e "como escolher" são campos separados.
+- Onde distribuir é opção da ação de atribuir (Jira, HubSpot), o tipo vem primeiro e só o tipo grupo mostra o método.
+- O ClickUp mistura pessoas e times porque a tarefa dele aceita vários responsáveis; a do ENSPACE tem 1.
 
 ## Limites
 

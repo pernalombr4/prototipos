@@ -6,7 +6,7 @@
  * sorteio é o de `distribuicao.ts`, o mesmo do nó. "Sortear de novo" troca a ordem sorteada; o equilíbrio
  * continua (diferença de no máximo 1 tarefa).
  *
- * Os 2 jeitos de equilibrar ficam no dropdown "Como equilibrar", com o "?" por opção: é a decisão de produto
+ * Os 2 critérios ficam no dropdown "Critério do sorteio" (rodada 2; era "Como equilibrar"), com o "?" por opção: é a decisão de produto
  * em aberto, e a prévia mostra o efeito de cada um.
  */
 import type { Equilibrio } from './distribuicao'
@@ -57,7 +57,7 @@ const opcoesDeGrupo = computed(() => grupos.value.map(g => ({
 const opcoesDeEquilibrio = computed(() => (['rodizio', 'carga'] as const).map(v => ({
   label: props.t.distribuir.equilibrios[v],
   value: v,
-  icon: v === 'rodizio' ? 'i-lucide-shuffle' : 'i-lucide-scale',
+  icon: v === 'rodizio' ? 'i-lucide-repeat' : 'i-lucide-scale',
   ajuda: props.t.distribuir.equilibriosAjuda[v],
 })))
 const opcoesComDono = computed(() => (['manter', 'redistribuir'] as const).map(v => ({ label: props.t.distribuir.comDonoOpcoes[v], value: v })))

@@ -8,13 +8,14 @@
  * Limitar acesso, Vincular um item, Criador, Colaboradores, Atribuir a, Responsável alternativo e Habilitar
  * Tarefa Externa. O rodapé tem "Fechar". As seções sem mudança ficam fechadas e não são maquete do conteúdo.
  *
- * PROPOSTA (caso 2, no fluxo):
- *  - "Atribuir a" continua 1 campo só, e a lista ganha a seção "Grupos" acima dos membros. Escolher um grupo
- *    liga a distribuição: a cada tarefa criada, o sistema sorteia um membro ativo do grupo;
- *  - com grupo, aparece "Como equilibrar" (o mesmo dropdown da janela Distribuir) e a ajuda do "Responsável
- *    alternativo" passa a dizer quando ele recebe a tarefa;
- *  - o painel "Distribuição deste nó": a rodada do rodízio, quem falta receber, quantas cada membro recebeu e as
- *    últimas tarefas criadas, com o responsável.
+ * PROPOSTA (caso 2, no fluxo), rodada 2:
+ *  - "Atribuir a" vira a escolha de como a tarefa ganha responsável: "Um membro definido" (o campo de hoje, com
+ *    membro ou variável) ou "Um membro sorteado de um grupo". O "?" de cada opção explica. Pessoa e grupo nunca
+ *    dividem a mesma lista;
+ *  - abaixo, só o campo daquela escolha: "Membro" ou "Grupo". Com grupo, aparece "Critério do sorteio"
+ *    (Revezamento ou Menos tarefas pendentes), o mesmo da janela Distribuir;
+ *  - a ajuda do "Responsável alternativo" diz quando ele recebe a tarefa em cada escolha.
+ *  A rodada 1 tinha um painel "Distribuição deste nó" com contagem por membro; saiu: não é configuração.
  */
 import type { SelectMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
@@ -22,52 +23,60 @@ import type { Equilibrio } from './distribuicao'
 import { ativosDoGrupo, inativosDoGrupo } from './distribuicao'
 import { membros } from './mocks'
 import { useDistribuicao } from './estado'
-import { pessoa } from './apoio'
 
 const props = defineProps<{ t: Textos }>()
 const aberto = defineModel<boolean>('open', { required: true })
-const { atribuicao, grupos, rodizio, ultimas, carga } = useDistribuicao()
+const { atribuicao, grupos, rodizio } = useDistribuicao()
 
-/* "Atribuir a": 'g:<id>' é grupo, 'm:<id>' é membro. */
-const valorAtribuir = computed({
-  get: () => atribuicao.value.modo === 'grupo'
-    ? (atribuicao.value.grupo ? `g:${atribuicao.value.grupo}` : undefined)
-    : (atribuicao.value.pessoa ? `m:${atribuicao.value.pessoa}` : undefined),
+type Modo = 'pessoa' | 'grupo'
+const modo = computed({
+  get: () => atribuicao.value.modo,
+  set: (v: Modo) => { atribuicao.value = { ...atribuicao.value, modo: v } },
+})
+const opcoesDeModo = computed(() => (['pessoa', 'grupo'] as const).map(v => ({
+  label: props.t.no.modos[v],
+  value: v,
+  icon: v === 'pessoa' ? 'i-lucide-circle-user-round' : 'i-lucide-shuffle',
+  ajuda: props.t.no.modosAjuda[v],
+})))
+
+/* "Membro": 'm:<id>' é membro, 'v:<variável>' é variável do fluxo. */
+const valorMembro = computed({
+  get: () => atribuicao.value.variavel ? `v:${atribuicao.value.variavel}` : (atribuicao.value.pessoa ? `m:${atribuicao.value.pessoa}` : undefined),
   set: (v: string | undefined) => {
-    if (!v) {
-      atribuicao.value = { ...atribuicao.value, modo: 'pessoa', pessoa: null, grupo: null }
-      return
-    }
-    const [tipo, id] = v.split(':')
-    if (tipo === 'g') {
-      if (Number(id) !== atribuicao.value.grupo) {
-        rodizio.value = { ciclo: 1, contagem: {}, faltam: [] }
-        ultimas.value = []
-      }
-      atribuicao.value = { ...atribuicao.value, modo: 'grupo', grupo: Number(id), pessoa: null }
-    }
-    else {
-      atribuicao.value = { ...atribuicao.value, modo: 'pessoa', pessoa: Number(id), grupo: null }
+    const [tipo, ...resto] = (v ?? '').split(':')
+    const id = resto.join(':')
+    atribuicao.value = {
+      ...atribuicao.value,
+      pessoa: tipo === 'm' ? Number(id) : null,
+      variavel: tipo === 'v' ? id : null,
     }
   },
 })
-
-const itensAtribuir = computed<SelectMenuItem[][]>(() => [
-  [
-    { type: 'label', label: props.t.no.listaGrupos },
-    ...grupos.value.map(g => ({
-      label: g.name,
-      value: `g:${g.id}`,
-      icon: 'i-lucide-shuffle',
-      description: props.t.distribuir.ativos(ativosDoGrupo(g, membros).length),
-    })),
-  ],
+const itensMembro = computed<SelectMenuItem[][]>(() => [
   [
     { type: 'label', label: props.t.no.listaMembros },
     ...membros.filter(m => m.status === 'active').map(m => ({ label: m.email ?? m.nome, value: `m:${m.id}`, icon: 'i-lucide-circle-user-round' })),
   ],
+  [
+    { type: 'label', label: props.t.no.listaVariaveis },
+    { label: props.t.no.pessoaVariavel, value: `v:${props.t.no.pessoaVariavel}`, icon: 'i-lucide-braces' },
+  ],
 ])
-const iconeAtribuir = computed(() => atribuicao.value.modo === 'grupo' && atribuicao.value.grupo ? 'i-lucide-shuffle' : 'i-lucide-circle-user-round')
+
+const valorGrupo = computed({
+  get: () => atribuicao.value.grupo ?? undefined,
+  set: (v: number | undefined) => {
+    if (v !== atribuicao.value.grupo) rodizio.value = { ciclo: 1, contagem: {}, faltam: [] }
+    atribuicao.value = { ...atribuicao.value, grupo: v ?? null }
+  },
+})
+const itensGrupo = computed(() => grupos.value.map(g => ({
+  label: g.name,
+  value: g.id,
+  icon: 'i-lucide-users-round',
+  description: props.t.distribuir.ativos(ativosDoGrupo(g, membros).length),
+})))
 
 const equilibrio = computed({
   get: () => atribuicao.value.equilibrio,
@@ -76,7 +85,7 @@ const equilibrio = computed({
 const opcoesDeEquilibrio = computed(() => (['rodizio', 'carga'] as const).map(v => ({
   label: props.t.distribuir.equilibrios[v],
   value: v,
-  icon: v === 'rodizio' ? 'i-lucide-shuffle' : 'i-lucide-scale',
+  icon: v === 'rodizio' ? 'i-lucide-repeat' : 'i-lucide-scale',
   ajuda: props.t.distribuir.equilibriosAjuda[v],
 })))
 
@@ -86,18 +95,13 @@ const alternativo = computed({
 })
 const itensMembros = computed(() => membros.filter(m => m.status === 'active').map(m => ({ label: m.email ?? m.nome, value: String(m.id) })))
 
-const comGrupo = computed(() => atribuicao.value.modo === 'grupo' && !!atribuicao.value.grupo)
+const comGrupo = computed(() => modo.value === 'grupo')
 const grupo = computed(() => grupos.value.find(g => g.id === atribuicao.value.grupo))
 const ativos = computed(() => ativosDoGrupo(grupo.value, membros))
 const inativos = computed(() => inativosDoGrupo(grupo.value, membros))
-
-const recebidas = computed(() => ativos.value
-  .map(m => ({ membro: m, n: rodizio.value.contagem[m.id] ?? 0 }))
-  .sort((a, b) => b.n - a.n))
-const maximo = computed(() => Math.max(1, ...recebidas.value.map(r => r.n)))
-const faltam = computed(() => rodizio.value.faltam.map(id => pessoa(id)).filter(Boolean))
-const jaReceberam = computed(() => ativos.value.length - faltam.value.length)
-const temHistorico = computed(() => Object.keys(rodizio.value.contagem).length > 0)
+const ajudaDoGrupo = computed(() => grupo.value && inativos.value.length
+  ? props.t.distribuir.foraDoSorteio(inativos.value.map(m => m.nome).join(', '))
+  : props.t.distribuir.grupoAjuda)
 
 const secoesFechadas = computed(() => [
   { chave: 'definicao', icone: 'i-lucide-file-text', rotulo: props.t.no.secoes.definicao },
@@ -172,34 +176,65 @@ function alternar(chave: string) {
                   <USelect :items="[]" :placeholder="t.no.porFavor" class="w-full" />
                 </UFormField>
 
-                <!-- PROPOSTA: Atribuir a, com os grupos -->
+                <!-- PROPOSTA: Atribuir a vira a escolha; abaixo, só o campo dela -->
                 <div class="space-y-4 rounded-lg bg-primary/5 p-3 ring ring-primary/20">
-                  <UFormField :label="t.no.atribuirA" :help="t.no.atribuirAAjuda" :ui="{ help: 'mt-1.5 text-muted' }">
+                  <UFormField :label="t.no.atribuirA">
                     <template #hint>
                       <UTooltip :text="t.no.atribuirAAjuda" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
                         <UIcon name="i-lucide-circle-help" class="size-4 text-muted" tabindex="0" :aria-label="t.no.atribuirAAjuda" />
                       </UTooltip>
                     </template>
-                    <USelectMenu
-                      v-model="valorAtribuir"
-                      :items="itensAtribuir"
-                      value-key="value"
-                      :icon="iconeAtribuir"
-                      :placeholder="t.no.porFavor"
-                      :search-input="{ placeholder: t.casca.buscar }"
-                      clear
-                      class="w-full"
-                      :ui="{ content: 'min-w-(--reka-select-trigger-width)' }"
-                    />
+                    <USelect v-model="modo" :items="opcoesDeModo" :icon="opcoesDeModo.find(o => o.value === modo)?.icon" class="w-full">
+                      <template #item-trailing="{ item }">
+                        <UTooltip :text="(item as { ajuda: string }).ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                          <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="(item as { ajuda: string }).ajuda" />
+                        </UTooltip>
+                      </template>
+                    </USelect>
                   </UFormField>
 
                   <Transition
+                    mode="out-in"
                     enter-active-class="transition duration-200 ease-out"
                     enter-from-class="opacity-0 -translate-y-1"
                     leave-active-class="transition duration-100 ease-in"
                     leave-to-class="opacity-0"
                   >
-                    <div v-if="comGrupo" class="space-y-4">
+                    <UFormField v-if="!comGrupo" key="pessoa" :label="t.no.membro" :help="t.no.membroAjuda" :ui="{ help: 'mt-1.5 text-muted' }">
+                      <USelectMenu
+                        v-model="valorMembro"
+                        :items="itensMembro"
+                        value-key="value"
+                        :icon="atribuicao.variavel ? 'i-lucide-braces' : 'i-lucide-circle-user-round'"
+                        :placeholder="t.no.porFavor"
+                        :search-input="{ placeholder: t.casca.buscar }"
+                        class="w-full"
+                        :ui="{ content: 'min-w-(--reka-select-trigger-width)' }"
+                      />
+                    </UFormField>
+
+                    <div v-else key="grupo" class="space-y-4">
+                      <UFormField :label="t.no.grupo" :help="ajudaDoGrupo" :ui="{ help: 'mt-1.5 text-muted' }">
+                        <USelectMenu
+                          v-model="valorGrupo"
+                          :items="itensGrupo"
+                          value-key="value"
+                          icon="i-lucide-users-round"
+                          :placeholder="t.distribuir.selecioneGrupo"
+                          :search-input="{ placeholder: t.casca.buscar }"
+                          class="w-full"
+                          :ui="{ content: 'min-w-(--reka-select-trigger-width)' }"
+                        />
+                      </UFormField>
+
+                      <UAlert
+                        v-if="grupo && !ativos.length"
+                        icon="i-lucide-triangle-alert"
+                        color="warning"
+                        variant="subtle"
+                        :description="atribuicao.alternativo ? t.no.grupoSemMembro : t.no.grupoSemMembroNemAlternativo"
+                      />
+
                       <UFormField :label="t.distribuir.equilibrio">
                         <USelect v-model="equilibrio" :items="opcoesDeEquilibrio" :icon="opcoesDeEquilibrio.find(o => o.value === equilibrio)?.icon" class="w-full">
                           <template #item-trailing="{ item }">
@@ -210,62 +245,6 @@ function alternar(chave: string) {
                         </USelect>
                         <template #help><span class="text-muted">{{ t.distribuir.equilibriosAjuda[equilibrio] }}</span></template>
                       </UFormField>
-
-                      <UAlert
-                        v-if="!ativos.length"
-                        icon="i-lucide-triangle-alert"
-                        color="warning"
-                        variant="subtle"
-                        :description="atribuicao.alternativo ? t.no.grupoSemMembro : t.no.grupoSemMembroNemAlternativo"
-                      />
-
-                      <!-- PROPOSTA: Distribuição deste nó -->
-                      <div v-else class="rounded-lg border border-default bg-default">
-                        <header class="flex flex-wrap items-center gap-2 border-b border-default px-3 py-2">
-                          <UIcon name="i-lucide-shuffle" class="size-4 text-primary" />
-                          <p class="text-sm font-medium text-highlighted">{{ t.no.rodizio.titulo }}</p>
-                          <UBadge v-if="equilibrio === 'rodizio' && temHistorico" :label="t.no.rodizio.ciclo(rodizio.ciclo)" color="neutral" variant="subtle" size="sm" class="ml-auto" />
-                        </header>
-                        <p v-if="!temHistorico" class="px-3 py-3 text-xs text-muted">{{ t.no.rodizio.nenhuma }} {{ t.no.rodizio.salvaParaVer }}</p>
-                        <div v-else class="space-y-3 p-3">
-                          <div v-if="equilibrio === 'rodizio'" class="flex flex-wrap items-center gap-2 text-xs">
-                            <span class="text-toned">{{ t.no.rodizio.receberam(jaReceberam, ativos.length) }}.</span>
-                            <template v-if="faltam.length">
-                              <span class="text-muted">{{ t.no.rodizio.faltam }}:</span>
-                              <TransitionGroup tag="span" class="flex -space-x-1" leave-active-class="transition duration-300" leave-to-class="opacity-0 scale-50">
-                                <UTooltip v-for="m in faltam" :key="m!.id" :text="m!.nome">
-                                  <UAvatar :text="m!.iniciais" :alt="m!.nome" size="2xs" class="ring-2 ring-default" />
-                                </UTooltip>
-                              </TransitionGroup>
-                            </template>
-                          </div>
-                          <div>
-                            <p class="mb-1.5 text-xs font-medium text-muted">{{ t.no.rodizio.recebidas }}</p>
-                            <TransitionGroup tag="ul" class="space-y-1.5" move-class="transition duration-300">
-                              <li v-for="r in recebidas" :key="r.membro.id" class="flex items-center gap-2 text-xs">
-                                <UAvatar :text="r.membro.iniciais" size="2xs" />
-                                <span class="w-36 truncate text-toned">{{ r.membro.nome }}</span>
-                                <UProgress :model-value="r.n" :max="maximo" size="xs" class="flex-1" :aria-label="r.membro.nome" />
-                                <span class="w-8 text-right font-medium tabular-nums text-highlighted">{{ r.n }}</span>
-                                <span v-if="equilibrio === 'carga'" class="w-28 text-right text-muted">{{ t.no.rodizio.cargaAgora(carga[r.membro.id] ?? 0) }}</span>
-                              </li>
-                            </TransitionGroup>
-                            <p v-if="inativos.length" class="mt-2 flex items-start gap-1.5 text-xs text-muted">
-                              <UIcon name="i-lucide-user-x" class="mt-0.5 size-3.5 shrink-0" />{{ t.distribuir.foraDoSorteio(inativos.map(m => m.nome).join(', ')) }}
-                            </p>
-                          </div>
-                          <div v-if="ultimas.length">
-                            <p class="mb-1.5 text-xs font-medium text-muted">{{ t.no.rodizio.ultimas }}</p>
-                            <TransitionGroup tag="ul" class="space-y-1" enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 -translate-y-1">
-                              <li v-for="(u, i) in ultimas" :key="`${u.tarefa}-${i}`" class="flex items-center gap-2 text-xs">
-                                <UIcon name="i-lucide-clipboard-check" class="size-3.5 shrink-0 text-dimmed" />
-                                <span class="min-w-0 flex-1 truncate text-toned">{{ u.tarefa }}</span>
-                                <span class="shrink-0 text-muted">{{ t.no.rodizio.paraQuem(pessoa(u.membro)?.nome ?? '-') }}</span>
-                              </li>
-                            </TransitionGroup>
-                          </div>
-                        </div>
-                      </div>
                     </div>
                   </Transition>
                 </div>
