@@ -11,16 +11,14 @@
  *  - "Gerar arquivo do e-mail": Não gerar (padrão, o nó funciona como hoje), PDF, PNG ou JPEG, com "?" por opção;
  *  - "Nome do arquivo": aceita variável; vazio, leva o assunto e a data do envio;
  *  - sem aviso na tela: com o arquivo, o nó espera o e-mail sair antes de concluir (fica no DECISOES, para o dev);
- *  - "Na saída do nó": as variáveis que os próximos nós usam, no formato {id, name, url, mime} do nó Assinatura;
- *  - "Ver exemplo do arquivo": a prévia com os dados de um envio deste fluxo.
+ *  - o arquivo fica como variável de saída do nó, no formato {id, name, url, mime} do nó Assinatura, sem lista
+ *    nem prévia no modal (decisão da redatora em 2026-12-08).
  *
  * A seção tem a mesma aparência dos campos de cima, sem selo nem cor de destaque: marca de proposta na tela vira
  * requisito para o dev (decisão da redatora em 2026-12-08).
  */
 import type { Formato } from './mocks'
-import { AGORA, emailsIniciais, fluxo, workspace } from './mocks'
 import type { Textos } from './textos'
-import ArquivoDoEmail from './_ArquivoDoEmail.vue'
 
 export interface ConfiguracaoDoNo {
   nome: string
@@ -79,20 +77,6 @@ const ferramentas = [
 const itensDeFormato = computed(() => (['nenhum', 'pdf', 'png', 'jpeg'] as const).map(v => ({
   value: v, label: props.t.proposta.opcoes[v]!.rotulo, ajuda: props.t.proposta.opcoes[v]!.ajuda,
 })))
-
-/** As variáveis da saída. O nome da chave é sugestão; quem decide é o dev. */
-const variaveis = computed(() => {
-  const v = props.t.proposta.variaveis
-  return [
-    { rotulo: v.arquivo, chave: '{{ nodes.email_1.arquivo }}', icone: 'i-lucide-file-down' },
-    { rotulo: v.nome, chave: '{{ nodes.email_1.arquivo.name }}', icone: 'i-lucide-text-cursor' },
-    { rotulo: v.url, chave: '{{ nodes.email_1.arquivo.url }}', icone: 'i-lucide-link' },
-    { rotulo: v.status, chave: '{{ nodes.email_1.status }}', icone: 'i-lucide-circle-check' },
-  ]
-})
-
-const exemploAberto = ref(false)
-const emailDeExemplo = emailsIniciais[0]!
 
 function salvar() {
   config.value = structuredClone(toRaw(rascunho.value))
@@ -218,24 +202,6 @@ const campos = computed(() => {
                 </UInput>
               </UFormField>
 
-              <div class="flex flex-col gap-2">
-                <span class="text-sm font-medium text-highlighted">{{ t.proposta.saida }}</span>
-                <ul class="flex flex-col gap-1.5">
-                  <li
-                    v-for="(v, i) in variaveis"
-                    :key="v.chave"
-                    class="flex items-center gap-2 rounded-md border border-default bg-default px-2.5 py-1.5 text-sm"
-                    :style="{ animation: `entrada .3s ease-out ${i * 50}ms backwards` }"
-                  >
-                    <UIcon :name="v.icone" class="size-4 text-success" />
-                    <span class="text-default">{{ v.rotulo }}</span>
-                    <code class="ml-auto truncate rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-toned">{{ v.chave }}</code>
-                  </li>
-                </ul>
-                <p class="text-xs text-muted">{{ t.proposta.saidaAjuda }}</p>
-              </div>
-
-              <UButton :label="t.proposta.previa" icon="i-lucide-eye" color="neutral" variant="outline" class="self-start" @click="exemploAberto = true" />
             </div>
           </Transition>
         </section>
@@ -247,22 +213,6 @@ const campos = computed(() => {
         <span v-if="modificado" class="flex items-center gap-1.5 text-sm text-warning"><span class="size-1.5 rounded-full bg-warning" />{{ t.modal.modificado }}</span>
         <UButton class="ml-auto" :label="t.modal.cancelar" color="neutral" variant="outline" @click="aberto = false" />
         <UButton :label="t.modal.salvarEFechar" icon="i-lucide-check" @click="salvar" />
-      </div>
-    </template>
-  </UModal>
-
-  <!-- PROPOSTA: o exemplo do arquivo -->
-  <UModal v-model:open="exemploAberto" :title="t.proposta.exemploTitulo" :description="t.proposta.exemploAjuda" :ui="{ content: 'sm:max-w-2xl' }">
-    <template #body>
-      <div class="max-h-[65vh] overflow-y-auto rounded-md bg-elevated/60 p-4">
-        <ArquivoDoEmail
-          :t="t"
-          :email="emailDeExemplo"
-          :formato="rascunho.formato === 'nenhum' ? 'pdf' : rascunho.formato"
-          :workspace="workspace.nome"
-          :gerado-por="t.arquivo.peloFluxo(fluxo.nome)"
-          :gerado-em="AGORA"
-        />
       </div>
     </template>
   </UModal>

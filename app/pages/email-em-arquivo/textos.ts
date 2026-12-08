@@ -129,12 +129,6 @@ const pt = {
     } as Record<string, { rotulo: string, ajuda: string }>,
     nome: 'Nome do arquivo', nomePlaceholder: 'Assunto e data do envio',
     nomeAjuda: 'Aceita variável. Vazio, o arquivo leva o assunto e a data do envio.',
-    saida: 'Na saída do nó',
-    saidaAjuda: 'Use em Anexos de outro nó de E-mail, num campo de arquivo do CRUD ou no documento da Assinatura.',
-    variaveis: { arquivo: 'Arquivo do e-mail', nome: 'Nome do arquivo', url: 'Link do arquivo', status: 'Status do envio' },
-    previa: 'Ver exemplo do arquivo',
-    exemploTitulo: 'Exemplo do arquivo gerado',
-    exemploAjuda: 'Com os dados de um envio deste fluxo. O arquivo real usa os dados de cada envio.',
   },
 }
 
@@ -258,12 +252,6 @@ const en: Textos = {
     },
     nome: 'File name', nomePlaceholder: 'Subject and sending date',
     nomeAjuda: 'Accepts variables. Empty, the file takes the subject and the sending date.',
-    saida: 'In the node output',
-    saidaAjuda: 'Use it in Attachments of another Email node, in a CRUD file field or in the Signature document.',
-    variaveis: { arquivo: 'Email file', nome: 'File name', url: 'File link', status: 'Sending status' },
-    previa: 'See a file example',
-    exemploTitulo: 'Example of the created file',
-    exemploAjuda: 'With the data of one email this flow sent. The real file uses the data of each email.',
   },
 }
 
@@ -385,12 +373,6 @@ const es: Textos = {
     },
     nome: 'Nombre del archivo', nomePlaceholder: 'Asunto y fecha de envío',
     nomeAjuda: 'Acepta variables. Vacío, el archivo lleva el asunto y la fecha de envío.',
-    saida: 'En la salida del nodo',
-    saidaAjuda: 'Úselo en Adjuntos de otro nodo de Correo, en un campo de archivo del CRUD o en el documento de la Firma.',
-    variaveis: { arquivo: 'Archivo del correo', nome: 'Nombre del archivo', url: 'Enlace del archivo', status: 'Estado del envío' },
-    previa: 'Ver ejemplo del archivo',
-    exemploTitulo: 'Ejemplo del archivo generado',
-    exemploAjuda: 'Con los datos de un envío de este flujo. El archivo real usa los datos de cada envío.',
   },
 }
 

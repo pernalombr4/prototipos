@@ -145,12 +145,6 @@ const detalhes = computed(() => {
             >
               <span v-if="no.id !== 'start'" class="absolute -left-2 top-[46px] size-4 rounded-full bg-primary/70" />
               <span v-if="no.id !== 'end'" class="absolute -right-2 top-[46px] size-4 rounded-full bg-primary/70" />
-              <!-- PROPOSTA: o arquivo que sai do nó -->
-              <span
-                v-if="no.id === 'email' && comArquivo"
-                class="absolute left-[calc(100%+12px)] top-[62px] flex items-center gap-1 whitespace-nowrap rounded bg-default px-1.5 py-0.5 text-[11px] font-semibold text-toned ring-1 ring-(--ui-border)"
-              ><UIcon name="i-lucide-file-down" class="size-3" />{{ t.proposta.variaveis.arquivo }}</span>
-
               <span class="flex items-start gap-3">
                 <span class="flex size-10 shrink-0 items-center justify-center rounded-lg" :class="no.cheio ? 'bg-primary text-inverted' : 'bg-elevated text-primary'">
                   <UIcon :name="no.icone" class="size-5" />

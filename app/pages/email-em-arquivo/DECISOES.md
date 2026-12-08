@@ -1,5 +1,20 @@
 # Decisões: E-mail enviado em arquivo
 
+## Sem a lista da saída, sem o exemplo e sem o rótulo no canvas · 2026-12-08
+
+- **Pedido (literal):** "TIRE do prototipo essa parte do print que mostra a saida do no e a possibilidade de ver
+  exemplo do arquivo tem que tirar tambem / e essa badge no canvas tambem nao é pra existir. se ta nos requisitos
+  pode tirar e pode tirar tambem do prototipo"
+- **Saiu do modal do nó E-mail:** o bloco "Na saída do nó" (as 4 variáveis com a chave e a ajuda "Use em...") e o
+  botão "Ver exemplo do arquivo", com a janela da prévia. A seção fica com o texto da variável de saída, "Gerar
+  arquivo do e-mail" e "Nome do arquivo".
+- **Saiu do canvas:** o rótulo "Arquivo do e-mail" na saída do nó. Ficou o selo do formato (PDF, PNG ou JPEG) ao lado
+  do nome do nó, que não estava no print.
+- **Requisitos (parte 3):** saíram o RF206 (a lista da saída) e o RF207 (o exemplo), com o buraco na numeração; o
+  RF216 ficou só com o selo; a S1 cita só a chave do arquivo. Sem print: RF210 e RF213 (execução do fluxo).
+- **Card 608916:** a tarefa 28577 (3. Arquivo do e-mail no nó E-mail do Spaceflow) foi reescrita sem o RF206 e o
+  RF207.
+
 ## Aprovado e cards no ENSPACE · 2026-12-08
 
 - **Pedido (literal):** "finalizando o prototipo, pode criar os epicos e requisitos. e o card no enspace, workspace
@@ -14,7 +29,7 @@
   - `email-em-arquivo/`: pede back-end novo (a geração do arquivo, salvar no campo do item e a espera do envio no nó
     E-mail); 3 partes.
   - Os prints dos requisitos ficam em `evidencias/requisitos/`, gerados de `requisitos/prints.json`. Sem print:
-    RF002, RF203, RF208, RF209, RF211, RF213, RF214 e RF217 (regra do back, execução do fluxo ou o "?" da lista
+    RF002, RF203, RF208, RF209, RF210, RF211, RF213, RF214 e RF217 (regra do back, execução do fluxo ou o "?" da lista
     aberta).
   - Saíram para "Em aberto" o que o protótipo e a conversa não decidiram: a categoria sem campo de arquivo, o registro
     nos Logs de Auditoria, a falha na geração depois do envio e o seletor de variáveis dos nós seguintes.
@@ -36,7 +51,7 @@
   - "Revisar o protótipo do e-mail enviado em arquivo" (28581), do Thiago Arruda, pendente, vence em 09/12/2026.
 - **No índice:** o protótipo passa a **aprovado**.
 - **Relevância proposta pelo agente, para a redatora confirmar:** Desejável RF006, RF010, RF004, RF016, RF108, RF203,
-  RF216 e RF505; Opcional só o RF207; o resto, Obrigatório.
+  RF216 e RF505; nenhum Opcional (o RF207, único Opcional, saiu depois); o resto, Obrigatório.
 
 ## Rodada 1 · 2026-12-08 · o protótipo da proposta validada
 
@@ -72,7 +87,7 @@ flowchart LR
 ```
 
 As 3 portas geram o mesmo arquivo: o mesmo cabeçalho, o mesmo corpo e o mesmo rodapé (componente
-`_ArquivoDoEmail.vue`, usado na janela Exportar e no exemplo do nó).
+`_ArquivoDoEmail.vue`, usado na janela Exportar).
 
 ### O arquivo
 
@@ -119,12 +134,12 @@ As 3 portas geram o mesmo arquivo: o mesmo cabeçalho, o mesmo corpo e o mesmo r
 - **Texto da seção em termo técnico:** "Gera o arquivo do e-mail enviado e o grava na variável de saída arquivo do
   nó, no formato {id, name, url, mime}." Quem configura fluxo lê variável de saída; texto vago deixa a dúvida de
   onde o arquivo vai parar.
-- **As variáveis de saída têm ordem fixa:** a lista não se reordena (sem alça de arrastar).
+- **Sem lista das variáveis no modal:** o texto da seção diz a variável de saída; a lista e a alça de arrastar
+  saíram (pedidos da redatora em 2026-12-08).
 - **A saída segue o nó Assinatura:** o arquivo no formato `{id, name, url, mime}`, o mesmo do `signed_document`, para
   caber em Anexos de outro nó de E-mail, num campo de arquivo pelo CRUD e no documento da Assinatura. Os nomes
-  `nodes.email_1.arquivo` e `nodes.email_1.status` são sugestão; quem decide a chave é o dev.
-- **"Ver exemplo do arquivo"** abre a prévia com os dados de um envio do fluxo.
-- **No canvas:** o card do nó diz o formato (selo PDF, PNG ou JPEG) e mostra "Arquivo do e-mail" na saída. O nó
+  `nodes.email_1.arquivo` é sugestão; quem decide a chave é o dev.
+- **No canvas:** o card do nó diz o formato (selo PDF, PNG ou JPEG) ao lado do nome. O nó
   "Salvar comprovante" (CRUD) é o exemplo de uso; o CRUD já existe.
 
 ### A fronteira
@@ -134,7 +149,7 @@ As 3 portas geram o mesmo arquivo: o mesmo cabeçalho, o mesmo corpo e o mesmo r
   - janela Ver E-mail: o botão Exportar e o cabeçalho;
   - a janela Exportar e-mail, nova;
   - modal do nó E-mail: a seção Arquivo do e-mail;
-  - card do nó E-mail no canvas: o selo do formato e o rótulo da saída.
+  - card do nó E-mail no canvas: o selo do formato.
 - **Não muda:** a casca (menu, topo, trilha), as colunas, a busca, o filtro e a paginação da lista, Reenviar, as abas
   da janela Ver E-mail, os campos do nó E-mail que já existem, o editor do Spaceflow, o nó CRUD e os campos do item.
 
@@ -181,7 +196,8 @@ Conferido no Chrome em 2026-12-08, em claro e escuro, PT, EN e ES, nas 3 telas, 
   - o rodapé do layout e a legenda "1 página A4" subiram de tom (4,4:1 para mais de 4,5:1);
   - os botões de página anterior e seguinte ganharam rótulo para leitor de tela;
   - "Anexos (0)" virou "Anexos", seguido de "Sem anexos.";
-  - os nós do canvas ficaram mais afastados para o rótulo "Arquivo do e-mail" caber entre o E-mail e o CRUD.
+  - os nós do canvas ficaram mais afastados para o rótulo "Arquivo do e-mail" caber entre o E-mail e o CRUD (o
+    rótulo saiu depois; o espaço ficou, igual entre todos os nós).
 - **Fica, é do tema copiado:** o magenta do tema sobre branco dá 3,4:1 em texto pequeno (botão primário, item ativo
   do menu, página atual). Está no `main.css` copiado do en-docs, fora do escopo desta proposta.
 - **Teclado:** menu da linha, janelas e listas são do Nuxt UI (Reka): abrem com Enter, fecham com Esc e devolvem o
@@ -221,7 +237,7 @@ E-mail e a borda tracejada do nó CRUD. O que é proposta se lê no `DECISOES.md
 - `evidencias/proposta-03-ver-email.jpg`: a janela Ver E-mail com o cabeçalho e o botão Exportar.
 - `evidencias/proposta-04-salvar-no-item.jpg`: o Destino "Salvar num campo do item".
 - `evidencias/proposta-05-campo-do-item.jpg`: o arquivo no campo Comprovantes de envio.
-- `evidencias/proposta-06-no-email-arquivo.jpg`: a seção Arquivo do e-mail no nó.
+- `evidencias/proposta-06-no-email-arquivo.jpg`: a seção Arquivo do e-mail no nó, sem a lista da saída nem o exemplo.
 - `evidencias/proposta-07-canvas.jpg`: o fluxo com o selo PDF e o CRUD que usa o arquivo.
 - `evidencias/proposta-08-escuro-espanhol-erro.jpg`: escuro, espanhol, e-mail com erro.
 

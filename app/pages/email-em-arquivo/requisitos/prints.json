@@ -458,26 +458,6 @@
         "regex": "^Aceita variável"
       }
     },
-    "RF206": {
-      "cena": "no",
-      "destacar": {
-        "texto": "Na saída do nó"
-      }
-    },
-    "RF207": {
-      "cena": "no",
-      "passos": [
-        {
-          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.includes('Ver exemplo do arquivo')).scrollIntoView({block: 'center'})"
-        },
-        {
-          "esperar": 600
-        }
-      ],
-      "destacar": {
-        "texto": "Ver exemplo do arquivo"
-      }
-    },
     "RF208": {
       "sem": "com \"Não gerar\", a seção fica só com o campo do RF202"
     },
@@ -488,16 +468,13 @@
       "sem": "comportamento da execução do fluxo"
     },
     "RF210": {
-      "cena": "no",
-      "destacar": {
-        "regex": "nodes\\.email_1\\.arquivo \\}\\}$"
-      }
+      "sem": "comportamento da execução do fluxo"
     },
     "RF211": {
       "sem": "comportamento da execução do fluxo"
     },
     "RF213": {
-      "sem": "o rodapé sai no fim do arquivo; no protótipo, aparece em \"Ver exemplo do arquivo\" do nó"
+      "sem": "o rodapé sai no arquivo que a execução do fluxo gera"
     },
     "RF214": {
       "sem": "uso da variável nos nós CRUD, E-mail e Assinatura, que o protótipo não abre"
@@ -516,9 +493,6 @@
         {
           "texto": "PDF",
           "exato": true
-        },
-        {
-          "texto": "Arquivo do e-mail"
         }
       ]
     }
