@@ -1,5 +1,24 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 5 · 2026-12-08
+
+- **Pedido (literal):** "ta ruim a posição do botão. e o titulo grande. titulo pode ser só distribuir com o icone. e deve
+  estar ao lado do filtro de todo o periodo, como tava antes".
+- **Fronteira:** só o botão da barra das Tarefas Rápidas. A janela Distribuir não muda.
+
+| Antes (rodada 3) | Agora |
+|---|---|
+| "Distribuir tarefas sem responsável", à direita, antes de "+ Nova tarefa" | **"Distribuir"** com o ícone de embaralhar, logo depois de "Todo o período", com o mesmo tamanho dos vizinhos |
+| sem dica | o "?" do botão (tooltip) diz "Distribuir tarefas sem responsável" |
+
+- **Com linhas selecionadas na tabela, o botão da barra some:** a barra de seleção já tem "Distribuir", e 2 botões iguais
+  lado a lado confundem. Sem seleção, ele volta.
+- A janela continua com o título "Distribuir tarefas sem responsável" e o aviso de que entram todas as pendentes sem
+  responsável do workspace.
+- Conferido no Chrome: a posição, a janela aberta pelo botão, a troca com a barra de seleção, o rótulo em EN
+  ("Distribute") e ES ("Distribuir"), claro e escuro. Print: `evidencias/proto-03-barra-distribuir.jpg` (substitui
+  `proto-03-barra-distribuir-escuro-es.jpg`).
+
 ## Rodada 4 · 2026-12-08
 
 - **Pedido (literal):** "nao precisa ser MEMBRO. dá pra ser user externo inclusive. ppode botar “um usuario definido”, ou

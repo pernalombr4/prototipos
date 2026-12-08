@@ -8,7 +8,8 @@
  * "+ Visualizar", com a seleção de linhas e o "Excluir selecionados" que o produto já tem.
  *
  * PROPOSTA (caso 1, pelo botão), rodada 3:
- *  - "Distribuir tarefas sem responsável", botão de ação no grupo da direita, antes de "+ Nova tarefa". Ele não
+ *  - "Distribuir", botão de ação logo depois de "Todo o período" (rodada 5; o "?" do botão diz "Distribuir tarefas
+ *    sem responsável"). Ele não
  *    filtra nada e não depende do que a tela mostra: a janela pega todas as tarefas pendentes sem responsável do
  *    workspace e explica isso. Saíram o atalho "N sem responsável" e o "Distribuir N tarefas", que pareciam
  *    filtros rápidos;
@@ -104,6 +105,11 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
       <UButton :label="t.tarefas.criadoEm" icon="i-lucide-calendar-plus" color="neutral" variant="ghost" size="sm" @click="foraDoPrototipo" />
       <UButton :label="t.tarefas.todoOPeriodo" icon="i-lucide-arrow-left-right" color="neutral" variant="ghost" size="sm" @click="foraDoPrototipo" />
 
+      <!-- PROPOSTA: distribuir as tarefas sem responsável -->
+      <UTooltip v-if="!selecionadas.length" :text="t.tarefas.distribuirSemDono">
+        <UButton :label="t.tarefas.distribuir" icon="i-lucide-shuffle" color="neutral" variant="outline" size="sm" @click="abrirDistribuir('semDono')" />
+      </UTooltip>
+
       <!-- Seleção da tabela (cópia: contador e Excluir; proposta: Distribuir) -->
       <Transition
         enter-active-class="transition duration-200 ease-out"
@@ -123,8 +129,6 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
         <UTooltip v-for="f in ferramentas" :key="f.icone" :text="f.rotulo">
           <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" @click="foraDoPrototipo" />
         </UTooltip>
-        <!-- PROPOSTA: distribuir as tarefas sem responsável -->
-        <UButton :label="t.tarefas.distribuirSemDono" icon="i-lucide-shuffle" color="neutral" variant="outline" class="ml-1" @click="abrirDistribuir('semDono')" />
         <UButton :label="t.tarefas.novaTarefa" icon="i-lucide-plus" color="primary" variant="subtle" @click="foraDoPrototipo" />
         <UButton icon="i-lucide-chevron-up" color="neutral" variant="ghost" :aria-label="t.tarefas.maisAcoes" />
       </div>
