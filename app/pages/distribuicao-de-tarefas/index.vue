@@ -4,7 +4,7 @@
  * membros do workspace, com a mesma quantidade para todos (diferença de no máximo 1 tarefa).
  *
  * Uma porta, 2 telas que se navegam por dentro (menu lateral e andaime "Ir para"):
- *   1. Tarefas › Rápidas: o atalho "N sem responsável", a seleção na tabela e a janela Distribuir (caso 1);
+ *   1. Tarefas › Rápidas: o botão "Distribuir tarefas sem responsável", a seleção na tabela e a janela Distribuir (caso 1);
  *   2. o Spaceflow, nó "Analisar embargos": "Atribuir a" com os grupos e a distribuição deste nó (caso 2).
  * A regra é uma só (`distribuicao.ts`) e as 2 telas a usam.
  */
@@ -22,7 +22,7 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Distribuição de tarefas por grupo',
-  descricao: 'O sistema sorteia o responsável entre os membros ativos de um grupo, com a mesma quantidade para todos. Pelo botão, nas Tarefas Rápidas (atalho das tarefas sem responsável, seleção na tabela e janela com prévia), e no fluxo, no "Atribuir a" do nó de tarefa do Spaceflow.',
+  descricao: 'O sistema sorteia o responsável entre os membros ativos de um grupo, com a mesma quantidade para todos. Pelo botão, nas Tarefas Rápidas (botão para distribuir as tarefas sem responsável, seleção na tabela e janela com prévia), e no fluxo, no "Atribuir a" do nó de tarefa do Spaceflow.',
   status: 'em-revisao',
   atualizado: '2026-12-07',
   tela: 'Tarefas Rápidas com a janela Distribuir e o nó de tarefa do Spaceflow',
@@ -33,7 +33,7 @@ useHead({ title: () => t.value.andaime.titulo })
 const toast = useToast()
 const { tela, estadoDaLista, distribuirAberto, noAberto, simular, restaurar } = useDistribuicao()
 const visao = useState<'rapidas' | 'tabela'>('dist-visao', () => 'rapidas')
-const soSemDono = useState('dist-so-sem-dono', () => false)
+const origem = useState<'semDono' | 'selecao'>('dist-origem', () => 'semDono')
 
 const trilha = computed(() => {
   const c = t.value.casca
@@ -41,7 +41,7 @@ const trilha = computed(() => {
   return [workspace.name, c.itens.tarefas!, c.itens.rapidas!]
 })
 
-function irPara(destino: 'tarefas' | 'semDono' | 'distribuir' | 'spaceflow' | 'no') {
+function irPara(destino: 'tarefas' | 'distribuir' | 'spaceflow' | 'no') {
   distribuirAberto.value = false
   noAberto.value = false
   estadoDaLista.value = 'normal'
@@ -51,7 +51,7 @@ function irPara(destino: 'tarefas' | 'semDono' | 'distribuir' | 'spaceflow' | 'n
     return
   }
   tela.value = 'tarefas'
-  soSemDono.value = destino !== 'tarefas'
+  origem.value = 'semDono'
   if (destino === 'distribuir') nextTick(() => setTimeout(() => { distribuirAberto.value = true }, 200))
 }
 
@@ -60,7 +60,6 @@ const itensIrPara = computed<DropdownMenuItem[][]>(() => {
   return [
     [
       { label: a.tarefas, icon: 'i-lucide-clipboard-check', onSelect: () => irPara('tarefas') },
-      { label: a.semDono, icon: 'i-lucide-user-round-x', onSelect: () => irPara('semDono') },
       { label: a.distribuir, icon: 'i-lucide-shuffle', onSelect: () => irPara('distribuir') },
     ],
     [
@@ -79,7 +78,7 @@ function simularExecucao(n: number) {
 function voltarAoComeco() {
   restaurar()
   visao.value = 'rapidas'
-  soSemDono.value = false
+  origem.value = 'semDono'
 }
 </script>
 

@@ -7,12 +7,13 @@
  * quadro por status e o rodapé com a paginação. A aba "Tabela" é uma visualização em tabela criada pelo
  * "+ Visualizar", com a seleção de linhas e o "Excluir selecionados" que o produto já tem.
  *
- * PROPOSTA (caso 1, pelo botão):
- *  - o atalho "N sem responsável" na barra, no mesmo lugar e no mesmo desenho do atalho de prazo final que o
- *    produto já mostra ali: filtra as tarefas pendentes sem responsável, no quadro e na tabela;
- *  - com o atalho ligado, "Distribuir N tarefas" ao lado dele;
- *  - na tabela, com linhas selecionadas, "Distribuir" antes de "Excluir selecionados";
- *  - os 2 abrem a janela Distribuir (`_ModalDistribuir.vue`).
+ * PROPOSTA (caso 1, pelo botão), rodada 3:
+ *  - "Distribuir tarefas sem responsável", botão de ação no grupo da direita, antes de "+ Nova tarefa". Ele não
+ *    filtra nada e não depende do que a tela mostra: a janela pega todas as tarefas pendentes sem responsável do
+ *    workspace e explica isso. Saíram o atalho "N sem responsável" e o "Distribuir N tarefas", que pareciam
+ *    filtros rápidos;
+ *  - na tabela, com linhas selecionadas, "Distribuir" antes de "Excluir selecionados" distribui só as selecionadas;
+ *  - os 2 abrem a janela Distribuir (`_ModalDistribuir.vue`), com a origem dita na janela.
  */
 import type { Tarefa } from './mocks'
 import type { Textos } from './textos'
@@ -29,16 +30,15 @@ const { tarefas, estadoDaLista, distribuirAberto } = useDistribuicao()
 
 type Visao = 'rapidas' | 'tabela'
 const visao = useState<Visao>('dist-visao', () => 'rapidas')
-const soSemDono = useState('dist-so-sem-dono', () => false)
+/* De onde a janela Distribuir foi aberta: o botão (todas as sem responsável) ou a seleção da tabela. */
+const origem = useState<'semDono' | 'selecao'>('dist-origem', () => 'semDono')
 const busca = ref('')
 const recarregando = ref(false)
 const selecionadas = ref<Tarefa[]>([])
 const realce = ref(new Set<number>())
 
 const base = computed(() => estadoDaLista.value === 'vazio' ? [] : tarefas.value)
-const quantasSemDono = computed(() => base.value.filter(semDono).length)
 const filtradas = computed(() => base.value
-  .filter(x => !soSemDono.value || semDono(x))
   .filter(x => !busca.value || x.name.toLowerCase().includes(busca.value.toLowerCase())))
 
 /* A seleção acompanha a lista: o que saiu do filtro sai da seleção. */
@@ -48,13 +48,15 @@ watch(filtradas, (lista) => {
 })
 watch(visao, () => { selecionadas.value = [] })
 
-/* O que a janela distribui: as linhas selecionadas na tabela ou, sem seleção, o que o atalho mostra. */
-const candidatas = computed(() => selecionadas.value.length ? selecionadas.value : filtradas.value.filter(semDono))
+/* O que a janela distribui: as linhas selecionadas ou todas as pendentes sem responsável, sem olhar busca nem filtro. */
+const candidatas = computed(() => origem.value === 'selecao' ? selecionadas.value : base.value.filter(semDono))
+function abrirDistribuir(de: 'semDono' | 'selecao') {
+  origem.value = de
+  distribuirAberto.value = true
+}
 
 function aoDistribuir(ids: number[]) {
   selecionadas.value = []
-  /* O atalho desliga para a tela mostrar quem recebeu cada tarefa, com os cartões em destaque. */
-  soSemDono.value = false
   realce.value = new Set(ids)
   setTimeout(() => { realce.value = new Set() }, 2200)
 }
@@ -96,41 +98,11 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
       <UButton :label="t.tarefas.abas.visualizar" icon="i-lucide-plus" color="neutral" variant="ghost" size="sm" class="ml-1" @click="foraDoPrototipo" />
     </div>
 
-    <!-- Barra (cópia) com o atalho e a seleção (proposta) -->
+    <!-- Barra (cópia) com a seleção e o botão Distribuir (proposta) -->
     <div class="flex flex-wrap items-center gap-2">
       <UInput v-model="busca" icon="i-lucide-search" :placeholder="t.tarefas.pesquisar" variant="ghost" class="w-56" :aria-label="t.tarefas.pesquisar" />
       <UButton :label="t.tarefas.criadoEm" icon="i-lucide-calendar-plus" color="neutral" variant="ghost" size="sm" @click="foraDoPrototipo" />
       <UButton :label="t.tarefas.todoOPeriodo" icon="i-lucide-arrow-left-right" color="neutral" variant="ghost" size="sm" @click="foraDoPrototipo" />
-
-      <!-- PROPOSTA: atalho das tarefas sem responsável -->
-      <UTooltip v-if="quantasSemDono || soSemDono" :text="t.tarefas.atalhoAjuda">
-        <UButton
-          :label="t.tarefas.atalhoSemResponsavel(quantasSemDono)"
-          icon="i-lucide-user-round-x"
-          color="warning"
-          :variant="soSemDono ? 'subtle' : 'outline'"
-          :ui="{ label: 'text-highlighted' }"
-          size="sm"
-          :aria-pressed="soSemDono"
-          class="transition-transform hover:-translate-y-0.5"
-          @click="soSemDono = !soSemDono"
-        />
-      </UTooltip>
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 -translate-x-1"
-        leave-active-class="transition duration-100 ease-in"
-        leave-to-class="opacity-0"
-      >
-        <UButton
-          v-if="soSemDono && !selecionadas.length && quantasSemDono"
-          :label="t.tarefas.distribuirFiltradas(quantasSemDono)"
-          icon="i-lucide-shuffle"
-          variant="outline"
-          size="sm"
-          @click="distribuirAberto = true"
-        />
-      </Transition>
 
       <!-- Seleção da tabela (cópia: contador e Excluir; proposta: Distribuir) -->
       <Transition
@@ -142,7 +114,7 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
         <div v-if="selecionadas.length" class="flex items-center justify-center rounded-md bg-muted p-1">
           <span class="text-nowrap rounded-md px-1 text-xs font-medium text-success">{{ t.tarefas.selecionadas(selecionadas.length) }}</span>
           <USeparator orientation="vertical" class="h-5 px-2" />
-          <UButton :label="t.tarefas.distribuir" icon="i-lucide-shuffle" color="primary" variant="soft" size="sm" class="mx-1" @click="distribuirAberto = true" />
+          <UButton :label="t.tarefas.distribuir" icon="i-lucide-shuffle" color="primary" variant="soft" size="sm" class="mx-1" @click="abrirDistribuir('selecao')" />
           <UButton :label="t.tarefas.excluirSelecionadas" icon="i-lucide-trash-2" color="error" variant="soft" size="sm" class="mx-1" @click="foraDoPrototipo" />
         </div>
       </Transition>
@@ -151,6 +123,8 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
         <UTooltip v-for="f in ferramentas" :key="f.icone" :text="f.rotulo">
           <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" @click="foraDoPrototipo" />
         </UTooltip>
+        <!-- PROPOSTA: distribuir as tarefas sem responsável -->
+        <UButton :label="t.tarefas.distribuirSemDono" icon="i-lucide-shuffle" color="neutral" variant="outline" class="ml-1" @click="abrirDistribuir('semDono')" />
         <UButton :label="t.tarefas.novaTarefa" icon="i-lucide-plus" color="primary" variant="subtle" @click="foraDoPrototipo" />
         <UButton icon="i-lucide-chevron-up" color="neutral" variant="ghost" :aria-label="t.tarefas.maisAcoes" />
       </div>
@@ -184,7 +158,7 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
       icon="i-lucide-search-x"
       :title="t.tarefas.estados.buscaVaziaTitulo"
       :description="t.tarefas.estados.buscaVaziaDescricao"
-      :actions="[{ label: t.tarefas.estados.limpar, color: 'neutral', variant: 'outline', onClick: () => { busca = ''; soSemDono = false } }]"
+      :actions="[{ label: t.tarefas.estados.limpar, color: 'neutral', variant: 'outline', onClick: () => { busca = '' } }]"
       class="mt-12"
     />
     <template v-else>
@@ -204,6 +178,6 @@ const foraDoPrototipo = () => toast.add({ title: props.t.casca.foraDoPrototipo, 
       </div>
     </template>
 
-    <ModalDistribuir v-model:open="distribuirAberto" :t="t" :candidatas="candidatas" @distribuido="aoDistribuir" />
+    <ModalDistribuir v-model:open="distribuirAberto" :t="t" :candidatas="candidatas" :origem="origem" @distribuido="aoDistribuir" />
   </div>
 </template>

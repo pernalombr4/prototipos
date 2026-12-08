@@ -1,6 +1,10 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (caso 1, pelo botão): a janela "Distribuir N tarefas".
+ * PROPOSTA (caso 1, pelo botão): a janela Distribuir.
+ *
+ * Rodada 3: a janela diz quais tarefas entram. Aberta pelo botão "Distribuir tarefas sem responsável", entram
+ * todas as pendentes sem responsável do workspace, apareçam ou não com a busca e os filtros; aberta pela seleção
+ * da tabela, só as selecionadas.
  *
  * A pessoa escolhe o grupo de membros, confere a prévia (quantas tarefas cada membro recebe) e confirma. O
  * sorteio é o de `distribuicao.ts`, o mesmo do nó. "Sortear de novo" troca a ordem sorteada; o equilíbrio
@@ -16,7 +20,7 @@ import { ativosDoGrupo, inativosDoGrupo, planejar, resumo } from './distribuicao
 import { membros } from './mocks'
 import { useDistribuicao } from './estado'
 
-const props = defineProps<{ t: Textos, candidatas: Tarefa[] }>()
+const props = defineProps<{ t: Textos, candidatas: Tarefa[], origem: 'semDono' | 'selecao' }>()
 const emit = defineEmits<{ distribuido: [ids: number[]] }>()
 const aberto = defineModel<boolean>('open', { required: true })
 
@@ -62,6 +66,12 @@ const opcoesDeEquilibrio = computed(() => (['rodizio', 'carga'] as const).map(v 
 })))
 const opcoesComDono = computed(() => (['manter', 'redistribuir'] as const).map(v => ({ label: props.t.distribuir.comDonoOpcoes[v], value: v })))
 
+const titulo = computed(() => props.origem === 'semDono' ? props.t.distribuir.tituloSemDono : props.t.distribuir.titulo(props.candidatas.length))
+const escopo = computed(() => props.origem === 'semDono' ? props.t.distribuir.escopoSemDono(props.candidatas.length) : props.t.distribuir.escopoSelecao(props.candidatas.length))
+
+/* Aberta pelo botão sem nenhuma tarefa sem responsável: só o aviso e "Fechar". */
+const vazio = computed(() => props.origem === 'semDono' && !props.candidatas.length)
+
 const podeConfirmar = computed(() => ativos.value.length > 0 && alvo.value.length > 0 && !enviando.value)
 
 function confirmar() {
@@ -101,12 +111,21 @@ function confirmar() {
 <template>
   <UModal
     v-model:open="aberto"
-    :title="t.distribuir.titulo(alvo.length || candidatas.length)"
+    :title="titulo"
     :description="t.distribuir.descricao"
     :ui="{ content: 'max-w-xl' }"
   >
     <template #body>
       <div class="space-y-5">
+        <!-- PROPOSTA: quais tarefas entram -->
+        <UAlert
+          :icon="origem === 'semDono' ? 'i-lucide-user-round-x' : 'i-lucide-list-checks'"
+          color="neutral"
+          variant="subtle"
+          :description="vazio ? t.distribuir.nadaSemDono : escopo"
+        />
+
+        <template v-if="!vazio">
         <UFormField :label="t.distribuir.grupo" :help="t.distribuir.grupoAjuda" :ui="{ help: 'mt-1.5 text-muted' }">
           <USelect
             v-model="grupoId"
@@ -166,7 +185,7 @@ function confirmar() {
             class="py-6"
           />
           <UAlert
-            v-else-if="!alvo.length"
+            v-else-if="!alvo.length && origem === 'selecao'"
             icon="i-lucide-info"
             color="neutral"
             variant="subtle"
@@ -204,13 +223,16 @@ function confirmar() {
             {{ t.distribuir.foraDoSorteio(inativos.map(m => m.nome).join(', ')) }}
           </p>
         </section>
+        </template>
       </div>
     </template>
 
     <template #footer>
       <div class="flex w-full justify-end gap-2">
-        <UButton :label="t.distribuir.cancelar" color="neutral" variant="ghost" @click="aberto = false" />
+        <UButton v-if="vazio" :label="t.no.fechar" @click="aberto = false" />
+        <UButton v-if="!vazio" :label="t.distribuir.cancelar" color="neutral" variant="ghost" @click="aberto = false" />
         <UButton
+          v-if="!vazio"
           :label="t.distribuir.confirmar(alvo.length)"
           icon="i-lucide-shuffle"
           :disabled="!podeConfirmar && !enviando"

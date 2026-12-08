@@ -1,5 +1,43 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 3 · 2026-12-08
+
+- **Pedido (literal):** "na tela de tarefas rapidas os botoes de 28 sem responsavel e distribuir 28 tarefas parecendo
+  filtros rapidos ta ruim tambem. deve ter uma opção simplesmente de “distribuir tarefas sem responsavel”, e o
+  usuario usa isso se quiser. essa opçao independe de estar filtrada por tarefas sem responsavel ou nao. o modal
+  simplesmente deve explicar issso".
+- **Fronteira:** muda a barra das Tarefas Rápidas (sai o atalho, entra o botão) e o topo da janela Distribuir. Não muda
+  o quadro, a tabela, a seleção, o nó do Spaceflow nem a casca.
+
+### O que mudou
+
+| Antes (rodadas 1 e 2) | Agora |
+|---|---|
+| atalho "28 sem responsável", que filtrava a lista, e "Distribuir 28 tarefas" ao lado, com cara de filtro rápido | botão **"Distribuir tarefas sem responsável"**, de contorno com ícone, no grupo da direita, antes de "+ Nova tarefa" |
+| a janela distribuía o que o atalho mostrava | a janela pega **todas as tarefas pendentes sem responsável do workspace**, sem olhar busca nem filtro, e diz isso num aviso no topo |
+| título "Distribuir N tarefas" | pelo botão: **"Distribuir tarefas sem responsável"**; pela seleção da tabela: "Distribuir N tarefas" |
+| (sem caso vazio) | sem nenhuma tarefa sem responsável, a janela mostra só o aviso e "Fechar" |
+
+### Decisões
+
+- **O botão não filtra e não mostra número.** Ele é uma ação: abre a janela, e a janela diz quantas tarefas entram.
+- **O aviso no topo da janela diz o alcance:** "Entram as 28 tarefas pendentes sem responsável do workspace, apareçam ou
+  não na tela com a busca e os filtros atuais. As tarefas que já têm responsável não mudam."
+- **Pela seleção da tabela, o aviso diz "Entram só as N tarefas selecionadas na tabela."** e continua a opção do que
+  fazer com as que já têm responsável.
+- **Contorno neutro com ícone,** para não competir com "+ Nova tarefa" e não parecer link.
+- **Sai do andaime** o atalho "Ir para › Tarefas sem responsável"; "Janela Distribuir" abre a janela pelo botão.
+
+### Conferido na tela (2026-12-08, Chrome, PT, EN e ES, claro e escuro)
+
+- Com a busca "Anexar" mostrando 6 tarefas, a janela pegou as 28 sem responsável e disse isso no aviso.
+- Distribuir as 28 e reabrir: "Nenhuma tarefa pendente está sem responsável." e só "Fechar".
+- Tabela com 3 linhas selecionadas: "Distribuir 3 tarefas", "Entram só as 3 tarefas selecionadas na tabela." e a
+  opção para as que já têm responsável.
+- EN e ES sem `undefined` nem travessão; o botão cabe na barra em espanhol. Console sem erro.
+- Prints: `evidencias/proto-01-janela-distribuir.jpg` (substituído) e `evidencias/proto-03-barra-distribuir-escuro-es.jpg`
+  (substitui `proto-03-quadro-distribuido-escuro.jpg`), conferidos pelo detector de seta.
+
 ## Rodada 2 · 2026-12-08
 
 - **Pedido (literal, resumido):** "na hora de configurar responsabilidade da tarefa deve ser possível selecionar se é
@@ -168,4 +206,4 @@ Nenhum `<style>`, `:deep()` ou `!important`.
 
 - https://pernalombr4.github.io/prototipos/distribuicao-de-tarefas
 - `evidencias/proto-01-janela-distribuir.jpg`, `evidencias/proto-02-no-atribuir-a-grupo.jpg`,
-  `evidencias/proto-03-quadro-distribuido-escuro.jpg`
+  `evidencias/proto-03-quadro-distribuido-escuro.jpg` (trocado na rodada 3 por `proto-03-barra-distribuir-escuro-es.jpg`)
