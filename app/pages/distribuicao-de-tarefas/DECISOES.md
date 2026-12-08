@@ -15,6 +15,9 @@
 
 "Um membro sorteado de um grupo" continua: o sorteio só escolhe entre membros do grupo.
 
+Conferido na versão publicada (Chrome, PT, EN e ES): a opção, o campo "Responsável" e as ajudas com o texto novo.
+`evidencias/proto-02-no-atribuir-a-grupo.jpg` foi trocado pela lista com "Um responsável definido".
+
 ## Rodada 3 · 2026-12-08
 
 - **Pedido (literal):** "na tela de tarefas rapidas os botoes de 28 sem responsavel e distribuir 28 tarefas parecendo
