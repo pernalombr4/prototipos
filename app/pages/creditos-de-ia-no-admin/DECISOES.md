@@ -81,3 +81,12 @@
   - As frases longas viraram até 2 notas curtas com ícone embaixo da lista.
   - O botão de confirmar leva o ícone do modo novo.
   - A confirmação de texto (`_Confirmacao.vue`) saiu: nenhuma tela usa mais.
+
+### Correção · Trocar plano segue o back (depois da aprovação)
+
+- **Motivo:** ao escrever os requisitos, a leitura do back mostrou regras da troca de plano que o protótipo não seguia. A redatora pediu que a renovação não fuja da lógica do back.
+- **Mudou:**
+  - Subir de plano numa assinatura do Stripe: o aviso diz que o Stripe cobra do proprietário a diferença proporcional até o fim do período, e fica em amarelo com o ícone de cartão.
+  - Subir de plano fica desabilitado, com o motivo embaixo do campo, em 3 casos: assinatura sem Stripe (o back recusa), assinatura em atraso (o back recusa) e planos desligados (o back só sobe com os planos ligados).
+  - Com troca agendada, "Trocar plano" fica desabilitado, com o tooltip "Cancele a troca agendada antes de escolher outro plano" (o back recusa a 2ª troca).
+- **Não mudou:** descer de plano fica agendado para a renovação em qualquer assinatura; assinar plano cria a assinatura sem Stripe, sem cobrança.

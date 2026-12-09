@@ -43,10 +43,20 @@ const linhas = computed(() => {
 const modal = ref(false)
 const destino = ref<CodigoDoPlano>('standard')
 const gravando = ref(false)
+const sobe = (code: CodigoDoPlano) => !!a.value && plano(code)!.sort > plano(a.value.plano)!.sort
+const semSubir = computed(() => {
+  if (!a.value) return null
+  const m = tp.value.modal.semSubir
+  if (!a.value.stripe) return m.local
+  if (a.value.status === 'past_due') return m.atraso
+  if (!planosLigados.value) return m.desligados
+  return null
+})
 const opcoes = computed(() => planos.map(p => ({
   value: p.code,
   label: a.value?.plano === p.code ? `${p.name} ${tp.value.modal.atual}` : p.name,
   description: tp.value.modal.porPeriodo(num(iaDo(p.code), props.t.locale)),
+  disabled: sobe(p.code) && !!semSubir.value,
 })))
 const efeito = computed(() => {
   const m = tp.value.modal
@@ -57,10 +67,16 @@ const efeito = computed(() => {
   if (novo.sort > atual.sort) return m.upgrade(num(iaDo(novo.code), props.t.locale), d(a.value.current_period_end))
   return m.downgrade(atual.name, d(a.value.current_period_end), num(iaDo(novo.code), props.t.locale))
 })
+const corDoEfeito = computed(() => {
+  if (!a.value) return { cor: 'info' as const, icone: 'i-lucide-calendar-clock' }
+  if (mesmo.value) return { cor: 'neutral' as const, icone: 'i-lucide-info' }
+  if (sobe(destino.value) && a.value.stripe) return { cor: 'warning' as const, icone: 'i-lucide-credit-card' }
+  return { cor: 'info' as const, icone: 'i-lucide-calendar-clock' }
+})
 const mesmo = computed(() => a.value?.plano === destino.value)
 
 function abrirModal() {
-  destino.value = a.value ? (planos.find(p => p.code !== a.value!.plano)!.code) : 'standard'
+  destino.value = a.value ? (opcoes.value.find(o => o.value !== a.value!.plano && !o.disabled)?.value ?? a.value.plano) : 'standard'
   modal.value = true
 }
 async function confirmar() {
@@ -117,7 +133,11 @@ function cancelarAgendada() {
           </h3>
           <div class="flex gap-2">
             <UButton v-if="a.planoPendente" :label="tp.cancelarTroca" icon="i-lucide-undo-2" size="sm" color="neutral" variant="ghost" @click="cancelarAgendada" />
-            <UButton :label="tp.trocar" icon="i-lucide-arrow-up-down" size="sm" color="neutral" variant="outline" @click="abrirModal" />
+            <UTooltip :text="tp.modal.pendenteBloqueia" :disabled="!a.planoPendente">
+              <span>
+                <UButton :label="tp.trocar" icon="i-lucide-arrow-up-down" size="sm" color="neutral" variant="outline" :disabled="!!a.planoPendente" @click="abrirModal" />
+              </span>
+            </UTooltip>
           </div>
         </div>
         <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -169,11 +189,17 @@ function cancelarAgendada() {
         <div class="space-y-4">
           <UFormField :label="tp.modal.campo" required>
             <USelect v-model="destino" :items="opcoes" class="w-full" :ui="{ content: 'min-w-72' }" />
+            <template v-if="semSubir" #help>
+              <span class="flex items-center gap-1.5">
+                <UIcon name="i-lucide-lock" class="size-3.5 shrink-0" />
+                {{ semSubir }}
+              </span>
+            </template>
           </UFormField>
           <UAlert
-            :color="mesmo ? 'neutral' : 'info'"
+            :color="corDoEfeito.cor"
             variant="subtle"
-            :icon="mesmo ? 'i-lucide-info' : 'i-lucide-calendar-clock'"
+            :icon="corDoEfeito.icone"
             :description="efeito"
           />
         </div>
