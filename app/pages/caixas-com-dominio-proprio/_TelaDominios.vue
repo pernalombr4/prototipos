@@ -6,12 +6,12 @@
  * a descrição e "Como funciona" (o tour), a barra com a busca e "Adicionar domínio", a tabela padrão com a coluna
  * Ações em 1º, o menu ⋮ e o filtro em cada coluna (`_TabelaPadrao.vue`), e o rodapé com a paginação. Clicar no domínio abre a página dele (`_PaginaDoDominio.vue`).
  *
- * A coluna Configuração repete o contador da página do domínio ("2 de 4 etapas"), para quem administra ver, sem
- * abrir, o que falta em cada domínio.
+ * A coluna "Registros no DNS" diz, sem abrir o domínio, se o ENSPACE encontrou os registros: todos, quantos faltam ou
+ * quantos estão com falha (rodada 4, no lugar do contador "X de 4 etapas").
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Dominio, EstadoDoDominio } from './mocks'
-import { caixas, etapasDo } from './mocks'
+import { caixas } from './mocks'
 import type { Textos } from './textos'
 import ComoFunciona from './_ComoFunciona.vue'
 import BarraDaLista from './_BarraDaLista.vue'
@@ -59,17 +59,26 @@ const colunas = computed<ColunaPadrao[]>(() => {
     { key: 'acoes', label: c.acoes },
     { key: 'dominio', label: c.dominio, ordenavel: true, filtro: 'texto' },
     { key: 'estado', label: c.estado, ordenavel: true, filtro: 'opcoes', opcoes: estados.map(e => ({ valor: e, rotulo: props.t.dominios.estado[e] })) },
-    { key: 'etapas', label: props.t.dominiosR3.etapas, ordenavel: true, filtro: 'opcoes', opcoes: [1, 2, 3, 4].map(n => ({ valor: String(n), rotulo: props.t.dominiosR3.etapasN(n, 4) })) },
+    { key: 'registros', label: props.t.r4.colunaRegistros, ordenavel: true, filtro: 'opcoes', opcoes: (['todos', 'faltam', 'falha'] as const).map(v => ({ valor: v, rotulo: props.t.r4.registrosEstado[v]! })) },
     { key: 'caixas', label: c.caixas, ordenavel: true, filtro: 'opcoes', opcoes: contagens.map(n => ({ valor: String(n), rotulo: props.t.dominios.caixasN(n) })) },
     { key: 'conferidoEm', label: c.conferidoEm, ordenavel: true, filtro: 'data' },
   ]
 })
 
 function valorDa(d: Dominio, key: string) {
-  if (key === 'etapas') return String(etapasDo(d).feitas)
+  if (key === 'registros') return registrosDo(d).situacao
   if (key === 'caixas') return String(caixasDo(d))
   if (key === 'conferidoEm') return d.conferidoEm
   return String(d[key as keyof Dominio] ?? '')
+}
+
+function registrosDo(d: Dominio) {
+  const falha = d.registros.filter(x => x.estado === 'falhou').length
+  const faltam = d.registros.filter(x => x.estado === 'pendente').length
+  const situacao = falha ? 'falha' : faltam ? 'faltam' : 'todos'
+  const rotulo = falha ? props.t.r4.comFalha(falha) : faltam ? props.t.r4.faltam(faltam) : props.t.r4.registrosEstado.todos!
+  const cor = falha ? 'error' as const : faltam ? 'warning' as const : 'success' as const
+  return { situacao, rotulo, cor }
 }
 
 const depois = (f: () => void) => () => { setTimeout(f, 160) }
@@ -78,7 +87,7 @@ function menuDo(d: Dominio): DropdownMenuItem[][] {
   const r = props.t.dominiosR3
   return [
     [
-      { label: r.abrir, icon: 'i-lucide-panel-top-open', onSelect: depois(() => emit('abrir', d)) },
+      { label: r.abrir, icon: 'i-lucide-arrow-up-right', onSelect: depois(() => emit('abrir', d)) },
       { label: props.t.dominios.verificar, icon: 'i-lucide-refresh-cw', disabled: props.verificando === d.id, onSelect: () => emit('verificar', d) },
       { label: r.copiarRegistros, icon: 'i-lucide-copy', onSelect: () => emit('copiar', d) },
     ],
@@ -91,7 +100,7 @@ const passosDoTour = computed(() => {
   return [
     { alvo: 'cabecalho', ...l[0]! },
     { alvo: 'criar', ...l[1]! },
-    { alvo: 'tabela', ...l[2]! },
+    { alvo: 'tabela', titulo: l[2]!.titulo, texto: props.t.r4.tourLista },
   ]
 })
 </script>
@@ -152,10 +161,10 @@ const passosDoTour = computed(() => {
             {{ t.dominios.estado[dom(row).estado] }}
           </UBadge>
         </template>
-        <template #cell-etapas="{ row }">
-          <span class="flex items-center gap-2">
-            <UProgress :model-value="etapasDo(dom(row)).feitas" :max="etapasDo(dom(row)).total" size="xs" class="w-16" :color="etapasDo(dom(row)).feitas === etapasDo(dom(row)).total ? 'success' : 'warning'" />
-            <span class="text-xs text-muted">{{ t.dominiosR3.etapasN(etapasDo(dom(row)).feitas, etapasDo(dom(row)).total) }}</span>
+        <template #cell-registros="{ row }">
+          <span class="flex items-center gap-1.5 text-xs" :class="`text-${registrosDo(dom(row)).cor}`">
+            <UIcon :name="registrosDo(dom(row)).situacao === 'todos' ? 'i-lucide-check' : registrosDo(dom(row)).situacao === 'falha' ? 'i-lucide-x' : 'i-lucide-clock'" class="size-3.5" />
+            {{ registrosDo(dom(row)).rotulo }}
           </span>
         </template>
         <template #cell-caixas="{ row }">{{ t.dominios.caixasN(caixasDo(dom(row))) }}</template>

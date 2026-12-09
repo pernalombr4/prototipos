@@ -10,8 +10,8 @@
  * As 3 telas, pelo menu lateral:
  *  1. Configurações › E-mails › Domínios (nova): a lista e a página de cada domínio, com as etapas da configuração,
  *     os registros de DNS, a verificação e as caixas do domínio;
- *  2. Configurações › E-mails › Caixas de E-mail: o Provedor com os domínios do workspace, o remetente padrão e a
- *     situação de envio de cada caixa;
+ *  2. Configurações › E-mails › Caixas de E-mail: o Provedor com os domínios do workspace, o remetente padrão na linha
+ *     da caixa, a situação de envio de cada caixa e a página de cada caixa;
  *  3. Configurações › Estrutura › Spaceflow › fluxo 612: o campo Remetente no nó E-mail.
  *
  * Tudo em memória. Recarregar volta ao começo.
@@ -23,12 +23,12 @@ import CascaDoEnspace from './_CascaDoEnspace.vue'
 import TelaCaixas from './_TelaCaixas.vue'
 import TelaDominios from './_TelaDominios.vue'
 import PaginaDoDominio from './_PaginaDoDominio.vue'
-import DetalheDaCaixa from './_DetalheDaCaixa.vue'
+import PaginaDaCaixa from './_PaginaDaCaixa.vue'
 import ModalCriarCaixa from './_ModalCriarCaixa.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoNoEmail from './_ModalDoNoEmail.vue'
 import type { CaixaDeEmail, Dominio } from './mocks'
-import { REMETENTE_ENSPACE, caixas, dominios, fluxo, no, novoDominio, pessoaLogada, registrosComoTexto, reiniciarDados, remetentePadrao, situacaoDe, verificarDominio, workspace } from './mocks'
+import { REMETENTE_ENSPACE, caixas, dominios, fluxo, no, novoDominio, padraoDefinido, pessoaLogada, registrosComoTexto, reiniciarDados, remetentePadrao, situacaoDe, verificarDominio, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
@@ -81,7 +81,7 @@ function abrirDominio(d: Dominio) {
 
 function abrirDominioPorId(id: number) {
   noAberto.value = false
-  caixaAberta.value = false
+  caixaAbertaId.value = null
   if (versao.value !== 'proposta') return
   tela.value = 'dominios'
   dominioAbertoId.value = id
@@ -171,7 +171,6 @@ async function excluir() {
 const criarAberto = ref(false)
 const dominioInicial = ref<string | null>(null)
 const caixaEmEdicao = ref<CaixaDeEmail | null>(null)
-const caixaAberta = ref(false)
 const caixaAbertaId = ref<number | null>(null)
 const caixaDoDetalhe = computed(() => caixas.value.find(c => c.id === caixaAbertaId.value) ?? null)
 const telaCaixas = ref<{ pedirDelecao: (c: CaixaDeEmail) => void } | null>(null)
@@ -190,20 +189,23 @@ function criarCaixaNoDominio(d: Dominio) {
 
 function abrirCaixa(c: CaixaDeEmail) {
   caixaAbertaId.value = c.id
-  caixaAberta.value = true
 }
 
 function abrirCaixaPorId(id: number) {
   dominioAbertoId.value = null
   tela.value = 'caixas'
-  const c = caixas.value.find(x => x.id === id)
-  if (c) setTimeout(() => abrirCaixa(c), 250)
+  caixaAbertaId.value = id
 }
 
 function editarCaixa(c: CaixaDeEmail) {
-  caixaAberta.value = false
   caixaEmEdicao.value = c
   setTimeout(() => { criarAberto.value = true }, 160)
+}
+
+function definirPadrao(c: CaixaDeEmail | null) {
+  remetentePadrao.value = c ? c.id : null
+  padraoDefinido.value = { por: pessoaLogada.nome, em: new Date() }
+  toast.add({ title: c ? t.value.caixas.proposta.toastPadrao(c.name) : t.value.r4.toastSemPadrao, color: 'success', icon: 'i-lucide-circle-check' })
 }
 
 function caixaEditada(id: number, nome: string) {
@@ -211,9 +213,13 @@ function caixaEditada(id: number, nome: string) {
   if (c) c.name = nome
 }
 
-function deletarDoDetalhe(c: CaixaDeEmail) {
-  caixaAberta.value = false
-  setTimeout(() => telaCaixas.value?.pedirDelecao(c), 200)
+function deletarDaPagina(c: CaixaDeEmail) {
+  if (remetentePadrao.value === c.id) {
+    toast.add({ title: t.value.caixas.proposta.deletarPadrao, color: 'warning', icon: 'i-lucide-triangle-alert' })
+    return
+  }
+  caixaAbertaId.value = null
+  setTimeout(() => telaCaixas.value?.pedirDelecao(c), 400)
 }
 
 function deletarCaixa(c: CaixaDeEmail) {
@@ -246,7 +252,7 @@ function abrirNo() {
 function irPara(nova: Tela) {
   tela.value = nova
   dominioAbertoId.value = null
-  caixaAberta.value = false
+  caixaAbertaId.value = null
   noAberto.value = false
   if (nova === 'spaceflow') setTimeout(() => { noAberto.value = true }, 400)
 }
@@ -266,7 +272,7 @@ function reiniciar() {
 
 const trilha = computed(() => {
   const r = t.value.trilha
-  if (tela.value === 'caixas') return [r.configuracoes, r.emails, r.caixas]
+  if (tela.value === 'caixas') return caixaDoDetalhe.value ? [r.configuracoes, r.emails, r.caixas, caixaDoDetalhe.value.name] : [r.configuracoes, r.emails, r.caixas]
   if (tela.value === 'dominios') return dominioAberto.value ? [r.configuracoes, r.emails, r.dominios, dominioAberto.value.dominio] : [r.configuracoes, r.emails, r.dominios]
   return [r.configuracoes, r.dados, r.spaceflows, fluxo.id]
 })
@@ -312,6 +318,18 @@ const trilha = computed(() => {
           @excluir="pedirExclusao"
           @recarregar="recarregar"
         />
+        <PaginaDaCaixa
+          v-else-if="tela === 'caixas' && caixaDoDetalhe && versao === 'proposta'"
+          :key="`caixa-${caixaDoDetalhe.id}`"
+          :t="t"
+          :caixa="caixaDoDetalhe"
+          @voltar="caixaAbertaId = null"
+          @editar="editarCaixa(caixaDoDetalhe)"
+          @deletar="deletarDaPagina(caixaDoDetalhe)"
+          @ver-dominio="abrirDominioPorId"
+          @usar-como-padrao="definirPadrao(caixaDoDetalhe)"
+          @deixar-de-usar="definirPadrao(null)"
+        />
         <TelaCaixas
           v-else-if="tela === 'caixas'"
           ref="telaCaixas"
@@ -340,15 +358,6 @@ const trilha = computed(() => {
         />
       </Transition>
     </CascaDoEnspace>
-
-    <DetalheDaCaixa
-      v-model:open="caixaAberta"
-      :t="t"
-      :caixa="caixaDoDetalhe"
-      @editar="editarCaixa"
-      @deletar="deletarDoDetalhe"
-      @ver-dominio="abrirDominioPorId"
-    />
 
     <ModalCriarCaixa
       v-model:open="criarAberto"

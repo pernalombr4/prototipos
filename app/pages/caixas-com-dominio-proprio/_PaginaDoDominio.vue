@@ -1,20 +1,21 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A página do domínio, no padrão da página de configuração da integração de assinatura do develop
- * (Integrações › ClickSign, 2026-12-09): voltar, cartão do cabeçalho com as ações, coluna larga com o checklist
- * "Configuração", os registros e as caixas, e coluna estreita com "O que o domínio libera", "Como se comporta" e
- * "Detalhes técnicos".
+ * PROPOSTA (rodada 4). A página do domínio, redesenhada pela pesquisa "Consistência entre telas sem repetição"
+ * (pesquisa-de-mercado, 2026-12-09): na rodada 3 ela copiava a página da integração de assinatura, e as 2 podiam ser
+ * confundidas.
  *
- * O checklist separa o que acontece no ENSPACE do que acontece fora dele: a etapa do DNS tem o estado "Feito fora do
- * ENSPACE", como o "Conferir no provedor" do webhook da assinatura. Cada etapa diz de onde vem o dado e, pendente,
- * traz o botão que a resolve.
- *
- * As caixas do domínio vêm da tela Caixas de E-mail (a caixa guarda o domínio dela). O domínio não guarda uso.
- * O nome do domínio não se edita, como a credencial da assinatura: os registros são gerados para ele.
+ * Fica igual às outras páginas de objeto: voltar, cabeçalho com título, selo e ações à direita, "Como funciona" e o
+ * tour, as palavras e as cores de estado. Muda o que é do domínio, como nas telas de domínio de Resend, HubSpot e SES:
+ *  - o dado-chave no cabeçalho é a última e a próxima conferência;
+ *  - o estado por protocolo (Retorno, DKIM, DMARC), com o obrigatório e o recomendado;
+ *  - o conteúdo dominante é a tabela de registros, com o estado de cada um e o "onde" (no DNS, fora do ENSPACE);
+ *  - a ação principal é "Verificar registros", com o prazo de propagação ao lado;
+ *  - sai o checklist "X de 4 etapas" com a barra: ele esconde o domínio verificado que perde um registro;
+ *  - a coluna da direita só tem o que é do domínio: verificação, dicas por painel de DNS e como o domínio se comporta.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { Dominio, EstadoDoDominio, GrupoDeRegistro } from './mocks'
-import { caixas, etapasDo, proximaConferencia, remetentePadrao, usosEmFluxos } from './mocks'
+import type { Dominio, EstadoDoDominio, RegistroDns } from './mocks'
+import { caixas, proximaConferencia, remetentePadrao, usosEmFluxos } from './mocks'
 import type { Textos } from './textos'
 import ComoFunciona from './_ComoFunciona.vue'
 
@@ -24,60 +25,22 @@ const emit = defineEmits<{ voltar: [], verificar: [], copiar: [], excluir: [], c
 const toast = useToast()
 const tourAberto = ref(false)
 const p = computed(() => props.t.pagina)
+const r = computed(() => props.t.r4.dominio)
 const dia = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short' }).format(d)
 const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short', timeStyle: 'short' }).format(d)
 
 const corDo: Record<EstadoDoDominio, 'success' | 'warning' | 'error'> = { verificado: 'success', pendente: 'warning', falhou: 'error' }
 const iconeDo: Record<EstadoDoDominio, string> = { verificado: 'i-lucide-circle-check', pendente: 'i-lucide-clock', falhou: 'i-lucide-circle-alert' }
 
-type EstadoDaEtapa = 'feito' | 'pendente' | 'fora' | 'falhou' | 'aguardando'
-const visualDa: Record<EstadoDaEtapa, { icone: string, cor: 'success' | 'warning' | 'info' | 'error' | 'neutral', classe: string }> = {
-  feito: { icone: 'i-lucide-circle-check', cor: 'success', classe: 'text-success' },
-  pendente: { icone: 'i-lucide-circle-dashed', cor: 'warning', classe: 'text-warning' },
-  fora: { icone: 'i-lucide-external-link', cor: 'info', classe: 'text-info' },
-  falhou: { icone: 'i-lucide-circle-alert', cor: 'error', classe: 'text-error' },
-  aguardando: { icone: 'i-lucide-circle', cor: 'neutral', classe: 'text-dimmed' },
-}
-
 const caixasAqui = computed(() => caixas.value.filter(c => c.dominioId === props.dominio.id))
-const progresso = computed(() => etapasDo(props.dominio))
 
-const etapas = computed(() => {
-  const e = p.value.etapas
-  const d = props.dominio
-  const ok = d.estado === 'verificado'
-  const falhou = d.estado === 'falhou'
-  const motivo = d.motivo
-  return [
-    { chave: 'adicionar', titulo: e.adicionar.titulo, estado: 'feito' as EstadoDaEtapa, texto: e.adicionar.feito(dia(d.criadoEm)), onde: 'enspace' },
-    {
-      chave: 'dns', titulo: e.dns.titulo, onde: 'dns',
-      estado: (ok ? 'feito' : falhou ? 'falhou' : 'fora') as EstadoDaEtapa,
-      texto: ok ? e.dns.feito : e.dns.texto,
-      erro: falhou && motivo ? p.value.falhou.titulo(motivo.registro) : undefined,
-      acao: ok ? undefined : { rotulo: e.dns.acao, icone: 'i-lucide-copy', fazer: () => emit('copiar') },
-    },
-    {
-      chave: 'verificar', titulo: e.verificar.titulo, onde: 'conferencia',
-      estado: (ok ? 'feito' : falhou ? 'falhou' : 'pendente') as EstadoDaEtapa,
-      texto: ok ? e.verificar.feito(quando(d.conferidoEm)) : e.verificar.pendente,
-      acao: ok ? undefined : { rotulo: e.verificar.acao, icone: 'i-lucide-refresh-cw', fazer: () => emit('verificar') },
-    },
-    {
-      chave: 'caixas', titulo: e.caixas.titulo, onde: 'enspace',
-      estado: (!ok ? 'aguardando' : caixasAqui.value.length ? 'feito' : 'pendente') as EstadoDaEtapa,
-      texto: ok && caixasAqui.value.length ? e.caixas.feito(caixasAqui.value.length) : e.caixas.texto,
-      acao: ok && !caixasAqui.value.length ? { rotulo: e.caixas.acao, icone: 'i-lucide-plus', fazer: () => emit('criarCaixa') } : undefined,
-    },
-  ]
-})
-
-const grupos: GrupoDeRegistro[] = ['envio', 'dmarc']
-const registrosDo = (g: GrupoDeRegistro) => props.dominio.registros.filter(r => r.grupo === g)
-function estadoDoGrupo(g: GrupoDeRegistro): EstadoDoDominio {
-  const r = registrosDo(g)
-  if (r.some(x => x.estado === 'falhou')) return 'falhou'
-  if (r.some(x => x.estado === 'pendente')) return 'pendente'
+type Protocolo = 'retorno' | 'dkim' | 'dmarc'
+const protocolos: Protocolo[] = ['retorno', 'dkim', 'dmarc']
+const protocoloDo = (reg: RegistroDns): Protocolo => reg.grupo === 'dmarc' ? 'dmarc' : reg.nome.includes('_domainkey') ? 'dkim' : 'retorno'
+function estadoDo(pr: Protocolo): EstadoDoDominio {
+  const regs = props.dominio.registros.filter(x => protocoloDo(x) === pr)
+  if (regs.some(x => x.estado === 'falhou')) return 'falhou'
+  if (regs.some(x => x.estado === 'pendente')) return 'pendente'
   return 'verificado'
 }
 
@@ -92,44 +55,53 @@ async function copiar(valor: string) {
   setTimeout(() => { copiado.value = null }, 1600)
 }
 
+function baixar() {
+  const linhas = [['type', 'name', 'value'], ...props.dominio.registros.map(x => [x.tipo, `${x.nome}.${props.dominio.dominio}`, x.valor])]
+  const csv = linhas.map(l => l.map(c => `"${c.replace(/"/g, '""')}"`).join(',')).join(String.fromCharCode(10))
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+  a.download = `${props.dominio.dominio}-dns.csv`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
 const menu = computed<DropdownMenuItem[][]>(() => [
-  [{ label: props.t.dominiosR3.copiarRegistros, icon: 'i-lucide-copy', onSelect: () => emit('copiar') }],
+  [
+    { label: props.t.dominiosR3.copiarRegistros, icon: 'i-lucide-copy', onSelect: () => emit('copiar') },
+    { label: r.value.baixar, icon: 'i-lucide-download', onSelect: baixar },
+  ],
   [{ label: p.value.excluir, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => setTimeout(() => emit('excluir'), 160) }],
 ])
 
 const passosDoTour = computed(() => {
-  const l = props.t.tour.pagina
+  const l = props.t.r4.tourPagina
   return [
     { alvo: 'cabecalho', ...l[0]! },
-    { alvo: 'etapas', ...l[1]! },
-    { alvo: 'registros', ...l[2]! },
-    { alvo: 'verificar', ...l[3]! },
-    { alvo: 'caixas', ...l[4]! },
-    { alvo: 'recursos', ...l[5]! },
+    { alvo: 'registros', ...l[1]! },
+    { alvo: 'verificar', ...l[2]! },
+    { alvo: 'caixas', ...l[3]! },
+    { alvo: 'regras', ...l[4]! },
   ]
 })
 
-const tecnicos = computed(() => {
-  const k = p.value.tecnicos
-  const d = props.dominio
+const regras = computed(() => {
+  const k = p.value.recursos
   return [
-    { rotulo: k.dominio, valor: d.dominio, mono: true },
-    { rotulo: k.adicionadoEm, valor: quando(d.criadoEm) },
-    { rotulo: k.adicionadoPor, valor: d.criadoPor },
-    { rotulo: k.ultima, valor: quando(d.conferidoEm) },
-    { rotulo: k.proxima, valor: quando(proximaConferencia(d)) },
-    { rotulo: k.registros, valor: k.registrosN(registrosDo('envio').length, registrosDo('dmarc').length) },
+    { icone: 'i-lucide-ban', ...k.semTroca },
+    { icone: 'i-lucide-calendar-clock', ...k.conferencia },
+    { icone: 'i-lucide-forward', ...k.recebimento },
+    { icone: 'i-lucide-pencil-off', ...k.semEdicao },
   ]
 })
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-20">
+  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-20 [&>*]:shrink-0">
     <UButton :label="p.voltar" icon="i-lucide-arrow-left" color="neutral" variant="link" size="sm" class="self-start px-0" @click="emit('voltar')" />
 
     <!-- Cabeçalho -->
-    <section class="flex flex-wrap items-start gap-4 rounded-lg border border-default bg-default p-5" data-tour="cabecalho">
-      <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info"><UIcon name="i-lucide-globe" class="size-6" /></span>
+    <header class="flex flex-wrap items-start gap-4" data-tour="cabecalho">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-elevated text-muted"><UIcon name="i-lucide-globe" class="size-5" /></span>
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="break-all text-lg font-semibold text-highlighted">{{ dominio.dominio }}</h1>
@@ -137,12 +109,13 @@ const tecnicos = computed(() => {
             {{ t.dominios.estado[dominio.estado] }}
           </UBadge>
         </div>
-        <p class="mt-1 text-sm text-muted">{{ p.subtitulo(dominio.criadoPor, dia(dominio.criadoEm)) }}</p>
+        <p class="mt-1 flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-history" class="size-4 shrink-0" />{{ r.chave(quando(dominio.conferidoEm), quando(proximaConferencia(dominio))) }}</p>
+        <p class="text-xs text-dimmed">{{ r.adicionado(dominio.criadoPor, dia(dominio.criadoEm)) }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" @click="tourAberto = true" />
         <UButton
-          :label="p.verificar"
+          :label="r.verificar"
           icon="i-lucide-refresh-cw"
           :loading="verificando"
           :color="dominio.estado === 'verificado' ? 'neutral' : 'primary'"
@@ -154,7 +127,7 @@ const tecnicos = computed(() => {
           <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="outline" :aria-label="p.maisAcoes" />
         </UDropdownMenu>
       </div>
-    </section>
+    </header>
 
     <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
       <UAlert
@@ -167,95 +140,71 @@ const tecnicos = computed(() => {
       />
     </Transition>
 
+    <!-- Estado por protocolo -->
+    <div class="grid gap-3 sm:grid-cols-3">
+      <div
+        v-for="pr in protocolos"
+        :key="pr"
+        class="flex flex-col gap-1 rounded-lg border-l-4 bg-default px-4 py-3 ring ring-default transition-colors"
+        :class="{ 'border-l-success': estadoDo(pr) === 'verificado', 'border-l-warning': estadoDo(pr) === 'pendente', 'border-l-error': estadoDo(pr) === 'falhou' }"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold text-highlighted">{{ r.protocolos[pr]!.nome }}</span>
+          <span class="text-xs text-dimmed">{{ pr === 'dmarc' ? r.recomendado : r.obrigatorio }}</span>
+          <UBadge class="ml-auto" :color="corDo[estadoDo(pr)]" variant="subtle" size="sm" :icon="iconeDo[estadoDo(pr)]">{{ t.dominios.estado[estadoDo(pr)] }}</UBadge>
+        </div>
+        <p class="text-xs text-muted">{{ r.protocolos[pr]!.ajuda }}</p>
+      </div>
+    </div>
+
     <div class="grid items-start gap-4 lg:grid-cols-3">
       <div class="flex min-w-0 flex-col gap-4 lg:col-span-2">
-        <!-- Configuração -->
-        <section class="rounded-lg border border-default bg-default" data-tour="etapas">
-          <div class="flex items-center justify-between gap-2 border-b border-default px-5 py-3">
-            <h2 class="text-sm font-semibold text-highlighted">{{ p.configuracao }}</h2>
-            <span class="text-sm text-muted">{{ p.etapasConcluidas(progresso.feitas, progresso.total) }}</span>
-          </div>
-          <div class="flex flex-col gap-3 p-5">
-            <UProgress :model-value="progresso.feitas" :max="progresso.total" size="sm" :color="progresso.feitas === progresso.total ? 'success' : 'warning'" />
-            <ol class="flex flex-col gap-2">
-              <li
-                v-for="(e, i) in etapas"
-                :key="e.chave"
-                class="flex items-start gap-3 rounded-md border px-4 py-3 transition-colors"
-                :class="e.estado === 'falhou' ? 'border-error/40 bg-error/5' : 'border-default'"
-              >
-                <UIcon :name="visualDa[e.estado].icone" class="mt-0.5 size-5 shrink-0" :class="visualDa[e.estado].classe" />
-                <div class="min-w-0 flex-1">
-                  <p class="flex flex-wrap items-center gap-2 text-sm font-medium text-highlighted">
-                    {{ i + 1 }}. {{ e.titulo }}
-                    <UBadge :color="visualDa[e.estado].cor" variant="subtle" size="sm">{{ p.estadoDaEtapa[e.estado] }}</UBadge>
-                  </p>
-                  <p class="mt-0.5 text-sm text-muted">{{ e.texto }}</p>
-                  <p v-if="'erro' in e && e.erro" class="mt-1 text-sm text-error">{{ e.erro }}</p>
-                  <p class="mt-1 flex items-center gap-1 text-xs text-dimmed"><UIcon :name="e.onde === 'dns' ? 'i-lucide-server' : 'i-lucide-app-window'" class="size-3.5" />{{ t.caixa.onde[e.onde] }}</p>
-                </div>
-                <UButton v-if="e.acao" :label="e.acao.rotulo" :icon="e.acao.icone" color="neutral" variant="outline" size="xs" class="shrink-0" @click="e.acao.fazer()" />
-              </li>
-            </ol>
-          </div>
-        </section>
-
         <!-- Registros de DNS -->
-        <section class="flex flex-col gap-4 rounded-lg border border-default bg-default p-5" data-tour="registros">
+        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="registros">
           <div class="flex flex-wrap items-start gap-3">
             <div class="min-w-0 flex-1">
-              <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-list" class="size-4" />{{ p.registros.titulo }}</h2>
-              <p class="mt-1 text-sm text-muted">{{ p.registros.texto }}</p>
+              <h2 class="text-base font-semibold text-highlighted">{{ r.registrosTitulo }}</h2>
+              <p class="mt-1 text-sm text-muted">{{ r.registrosTexto }}</p>
             </div>
-            <UButton :label="p.registros.copiarTodos" icon="i-lucide-copy" color="neutral" variant="outline" size="sm" @click="emit('copiar')" />
-          </div>
-
-          <div v-for="g in grupos" :key="g" class="flex flex-col gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-sm font-medium text-highlighted">{{ t.detalhe.grupos[g]!.titulo }}</h3>
-              <UBadge color="neutral" variant="outline" size="sm">{{ t.detalhe.grupos[g]!.selo }}</UBadge>
-              <UBadge class="ml-auto" :color="corDo[estadoDoGrupo(g)]" variant="subtle" size="sm" :icon="iconeDo[estadoDoGrupo(g)]">{{ t.dominios.estado[estadoDoGrupo(g)] }}</UBadge>
-            </div>
-            <p class="text-sm text-muted">{{ t.detalhe.grupos[g]!.ajuda }}</p>
-            <div class="overflow-x-auto rounded-md border border-default">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-elevated/50 text-muted">
-                  <tr>
-                    <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.tipo }}</th>
-                    <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.nome }}</th>
-                    <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.valor }}</th>
-                    <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.estado }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="r in registrosDo(g)" :key="r.nome" class="border-t border-default align-top" :class="r.estado === 'falhou' ? 'bg-error/5' : ''">
-                    <td class="px-3 py-2 font-mono text-highlighted">{{ r.tipo }}</td>
-                    <td class="px-3 py-2">
-                      <span class="flex items-center gap-1">
-                        <code class="whitespace-nowrap text-highlighted">{{ r.nome }}</code>
-                        <UButton :icon="copiado === r.nome ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="ghost" size="xs" :aria-label="t.detalhe.copiar(t.detalhe.colunas.nome)" @click="copiar(r.nome)" />
-                      </span>
-                    </td>
-                    <td class="px-3 py-2">
-                      <span class="flex items-center gap-1">
-                        <code class="break-all text-highlighted">{{ r.valor }}</code>
-                        <UButton :icon="copiado === r.valor ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="ghost" size="xs" :aria-label="t.detalhe.copiar(t.detalhe.colunas.valor)" @click="copiar(r.valor)" />
-                      </span>
-                    </td>
-                    <td class="px-3 py-2">
-                      <UBadge :color="corDo[r.estado]" variant="subtle" size="sm" :icon="iconeDo[r.estado]">{{ t.dominios.estado[r.estado] }}</UBadge>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="flex items-center gap-2">
+              <UButton :label="p.registros.copiarTodos" icon="i-lucide-copy" color="neutral" variant="outline" size="sm" @click="emit('copiar')" />
+              <UButton :label="r.baixar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" @click="baixar" />
             </div>
           </div>
-
-          <div class="flex flex-col gap-2 border-t border-default pt-4">
-            <h3 class="text-sm font-medium text-highlighted">{{ p.registros.comoCriar }}</h3>
-            <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm text-default">
-              <li v-for="passo in p.registros.passos" :key="passo">{{ passo }}</li>
-            </ol>
+          <p class="flex items-start gap-1.5 rounded-md bg-info/10 px-3 py-2 text-xs text-info"><UIcon name="i-lucide-server" class="mt-px size-3.5 shrink-0" />{{ r.onde }}</p>
+          <div class="overflow-x-auto rounded-md border border-default">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-elevated/50 text-muted">
+                <tr>
+                  <th class="px-3 py-2 font-medium">{{ r.colunaProtocolo }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.tipo }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.nome }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.valor }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t.detalhe.colunas.estado }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="reg in dominio.registros" :key="reg.nome" class="border-t border-default align-top transition-colors" :class="reg.estado === 'falhou' ? 'bg-error/5' : 'hover:bg-elevated/30'">
+                  <td class="whitespace-nowrap px-3 py-2 text-muted">{{ r.protocolos[protocoloDo(reg)]!.nome }}</td>
+                  <td class="px-3 py-2 font-mono text-highlighted">{{ reg.tipo }}</td>
+                  <td class="px-3 py-2">
+                    <span class="flex items-center gap-1">
+                      <code class="whitespace-nowrap text-highlighted">{{ reg.nome }}</code>
+                      <UButton :icon="copiado === reg.nome ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="ghost" size="xs" :aria-label="t.detalhe.copiar(t.detalhe.colunas.nome)" @click="copiar(reg.nome)" />
+                    </span>
+                  </td>
+                  <td class="px-3 py-2">
+                    <span class="flex items-center gap-1">
+                      <code class="break-all text-highlighted">{{ reg.valor }}</code>
+                      <UButton :icon="copiado === reg.valor ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="ghost" size="xs" :aria-label="t.detalhe.copiar(t.detalhe.colunas.valor)" @click="copiar(reg.valor)" />
+                    </span>
+                  </td>
+                  <td class="px-3 py-2">
+                    <UBadge :color="corDo[reg.estado]" variant="subtle" size="sm" :icon="iconeDo[reg.estado]">{{ t.dominios.estado[reg.estado] }}</UBadge>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
@@ -263,11 +212,11 @@ const tecnicos = computed(() => {
         <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="caixas">
           <div class="flex flex-wrap items-start gap-3">
             <div class="min-w-0 flex-1">
-              <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
-                <UIcon name="i-lucide-inbox" class="size-4" />{{ p.caixas.titulo }}
+              <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
+                {{ p.caixas.titulo }}
                 <UBadge color="neutral" variant="outline" size="sm">{{ caixasAqui.length }}</UBadge>
               </h2>
-              <p class="mt-1 text-sm text-muted">{{ p.caixas.texto }}</p>
+              <p class="mt-1 text-sm text-muted">{{ r.caixasEfeito[dominio.estado]!(caixasAqui.length) }}</p>
             </div>
             <UTooltip :text="dominio.estado === 'verificado' ? undefined : p.caixas.criarDepois" :disabled="dominio.estado === 'verificado'">
               <UButton :label="p.caixas.criar" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :disabled="dominio.estado !== 'verificado'" @click="emit('criarCaixa')" />
@@ -292,42 +241,33 @@ const tecnicos = computed(() => {
         </section>
       </div>
 
-      <!-- Coluna estreita -->
+      <!-- Coluna da direita: só o que é do domínio -->
       <div class="flex min-w-0 flex-col gap-4">
-        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="recursos">
-          <h2 class="text-sm font-semibold text-highlighted">{{ p.recursos.titulo }}</h2>
-          <ul class="flex flex-col gap-3">
-            <li class="flex gap-2">
-              <UIcon :name="dominio.estado === 'verificado' ? 'i-lucide-circle-check' : 'i-lucide-circle-minus'" class="mt-0.5 size-4 shrink-0" :class="dominio.estado === 'verificado' ? 'text-success' : 'text-dimmed'" />
-              <span><span class="block text-sm font-medium text-highlighted">{{ p.recursos.envio.titulo }}</span><span class="text-xs text-muted">{{ p.recursos.envio.texto }}</span></span>
-            </li>
-            <li class="flex gap-2">
-              <UIcon name="i-lucide-forward" class="mt-0.5 size-4 shrink-0 text-muted" />
-              <span><span class="block text-sm font-medium text-highlighted">{{ p.recursos.recebimento.titulo }}</span><span class="text-xs text-muted">{{ p.recursos.recebimento.texto }}</span></span>
-            </li>
-            <li class="flex gap-2">
-              <UIcon :name="estadoDoGrupo('dmarc') === 'verificado' ? 'i-lucide-circle-check' : 'i-lucide-circle-minus'" class="mt-0.5 size-4 shrink-0" :class="estadoDoGrupo('dmarc') === 'verificado' ? 'text-success' : 'text-dimmed'" />
-              <span><span class="block text-sm font-medium text-highlighted">{{ p.recursos.dmarc.titulo }}</span><span class="text-xs text-muted">{{ p.recursos.dmarc.texto }}</span></span>
-            </li>
-          </ul>
-          <USeparator />
-          <p class="text-xs font-medium uppercase tracking-wide text-dimmed">{{ p.recursos.comoSeComporta }}</p>
-          <ul class="flex flex-col gap-3">
-            <li v-for="(item, icone) in { 'i-lucide-ban': p.recursos.semTroca, 'i-lucide-calendar-clock': p.recursos.conferencia, 'i-lucide-pencil-off': p.recursos.semEdicao }" :key="icone" class="flex gap-2">
-              <UIcon :name="String(icone)" class="mt-0.5 size-4 shrink-0 text-muted" />
-              <span><span class="block text-sm font-medium text-highlighted">{{ item.titulo }}</span><span class="text-xs text-muted">{{ item.texto }}</span></span>
+        <section class="flex flex-col gap-2 rounded-lg border border-default bg-default p-5">
+          <h2 class="text-sm font-semibold text-highlighted">{{ r.verificacaoTitulo }}</h2>
+          <p class="text-sm text-muted">{{ r.verificacaoTexto }}</p>
+          <p class="flex items-start gap-1.5 text-sm text-default"><UIcon name="i-lucide-hourglass" class="mt-0.5 size-4 shrink-0 text-muted" />{{ r.propagacao }}</p>
+          <p class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ t.caixa.onde.conferencia }}</p>
+        </section>
+
+        <section class="flex flex-col gap-2 rounded-lg border border-default bg-default p-5">
+          <h2 class="text-sm font-semibold text-highlighted">{{ r.provedores.titulo }}</h2>
+          <ul class="flex flex-col gap-2.5">
+            <li v-for="pv in r.provedores.itens" :key="pv.nome">
+              <span class="block text-sm font-medium text-highlighted">{{ pv.nome }}</span>
+              <span class="text-xs text-muted">{{ pv.texto }}</span>
             </li>
           </ul>
         </section>
 
-        <section class="flex flex-col gap-2 rounded-lg border border-default bg-default p-5">
-          <h2 class="text-sm font-semibold text-highlighted">{{ p.tecnicos.titulo }}</h2>
-          <dl class="flex flex-col divide-y divide-default text-sm">
-            <div v-for="l in tecnicos" :key="l.rotulo" class="flex items-start justify-between gap-3 py-2">
-              <dt class="text-muted">{{ l.rotulo }}</dt>
-              <dd class="text-right text-highlighted" :class="l.mono ? 'break-all font-mono text-xs' : ''">{{ l.valor }}</dd>
-            </div>
-          </dl>
+        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="regras">
+          <h2 class="text-sm font-semibold text-highlighted">{{ r.regrasTitulo }}</h2>
+          <ul class="flex flex-col gap-3">
+            <li v-for="item in regras" :key="item.icone" class="flex gap-2">
+              <UIcon :name="item.icone" class="mt-0.5 size-4 shrink-0 text-muted" />
+              <span><span class="block text-sm font-medium text-highlighted">{{ item.titulo }}</span><span class="text-xs text-muted">{{ item.texto }}</span></span>
+            </li>
+          </ul>
         </section>
       </div>
     </div>

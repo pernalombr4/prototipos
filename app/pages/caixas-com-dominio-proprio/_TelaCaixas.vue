@@ -11,12 +11,12 @@
  *  1. a lista padrão das telas novas de Configurações (barra com busca, a tabela padrão com Ações em 1º, o menu ⋮ e
  *     o filtro em cada coluna, `_TabelaPadrao.vue`,
  *     rodapé com a paginação), pedida pela redatora em 2026-12-09 no lugar da lista antiga;
- *  2. o bloco "Remetente padrão do workspace", acima da lista: o que ele é, quem escolhe, quem escolheu e quando, o
- *     seletor e o aviso quando o domínio dele não está verificado;
+ *  2. o remetente padrão na linha da caixa (rodada 4, pela pesquisa): o selo na linha, a ação "Usar como remetente
+ *     padrão" no menu ⋮ e, acima da lista, 1 linha que diz qual é o padrão, sem seletor;
  *  3. a coluna "Envio", com a frase que diz de onde ela vem e, no balão de cada selo, o domínio que decide;
  *  4. o selo "Remetente padrão", com o balão que diz onde ele foi escolhido;
- *  5. o menu da linha: Abrir caixa (o detalhe com as etapas, `_DetalheDaCaixa.vue`), Editar caixa, Usar como
- *     remetente padrão, Ver domínio e Deletar.
+ *  5. o menu da linha: Abrir caixa (a página da caixa, `_PaginaDaCaixa.vue`), Editar caixa, Usar como remetente
+ *     padrão (ou Deixar de usar como padrão), Ver domínio e Deletar.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
@@ -91,33 +91,11 @@ const iconeDa: Record<SituacaoDeEnvio, string> = { envia: 'i-lucide-send', pende
 
 /* ---------- PROPOSTA: remetente padrão ---------- */
 
-const itensDoPadrao = computed(() => {
-  const r = props.t.remetente
-  return [
-    [
-      { type: 'label' as const, label: r.grupoEnspace },
-      { value: 0, label: `${r.enspace} <${REMETENTE_ENSPACE}>`, icon: 'i-lucide-server' },
-    ],
-    [
-      { type: 'label' as const, label: r.grupoCaixas },
-      ...props.caixas.filter(c => c.dominioId !== null).map(c => ({
-        value: c.id, label: `${c.name} <${c.email}>`, icon: 'i-lucide-inbox', situacao: situacaoDe(c),
-        disabled: situacaoDe(c) !== 'envia' && remetentePadrao.value !== c.id,
-      })),
-    ],
-  ]
-})
-
-const padraoSelecionado = computed({
-  get: () => remetentePadrao.value ?? 0,
-  set: (v: number) => definirPadrao(v === 0 ? null : v),
-})
-
 function definirPadrao(id: number | null) {
   remetentePadrao.value = id
   padraoDefinido.value = { por: pessoaLogada.nome, em: new Date() }
   const caixa = props.caixas.find(c => c.id === id)
-  toast.add({ title: props.t.caixas.proposta.toastPadrao(caixa ? caixa.name : props.t.remetente.enspace), color: 'success', icon: 'i-lucide-circle-check' })
+  toast.add({ title: caixa ? props.t.caixas.proposta.toastPadrao(caixa.name) : props.t.r4.toastSemPadrao, color: 'success', icon: 'i-lucide-circle-check' })
 }
 
 const caixaPadrao = computed(() => props.caixas.find(c => c.id === remetentePadrao.value) ?? null)
@@ -141,11 +119,12 @@ function menuDa(caixa: CaixaDeEmail): DropdownMenuItem[][] {
   const dom = dominioDa(caixa)
   const padrao = remetentePadrao.value === caixa.id
   const itens: DropdownMenuItem[] = []
-  itens.push({ label: props.t.caixa.abrir, icon: 'i-lucide-panel-right-open', onSelect: depois(() => emit('abrir', caixa)) })
+  itens.push({ label: props.t.caixa.abrir, icon: 'i-lucide-arrow-up-right', onSelect: depois(() => emit('abrir', caixa)) })
   itens.push({ label: props.t.caixa.editar, icon: 'i-lucide-pencil', onSelect: depois(() => emit('editar', caixa)) })
   if (dom && !padrao) {
     itens.push({ label: p.usarComoPadrao, icon: 'i-lucide-star', disabled: situacaoDe(caixa) !== 'envia', onSelect: () => definirPadrao(caixa.id) })
   }
+  if (padrao) itens.push({ label: props.t.r4.deixarDeUsar, icon: 'i-lucide-star-off', onSelect: () => definirPadrao(null) })
   if (dom) itens.push({ label: p.verDominio, icon: 'i-lucide-globe', onSelect: () => emit('verDominio', dom.id) })
   return [itens, [{ ...deletar, color: 'error' }]]
 }
@@ -184,58 +163,24 @@ async function deletar() {
       <UButton :label="t.caixas.novoEmail" size="sm" class="transition-transform hover:-translate-y-0.5" @click="emit('novaCaixa')" />
     </div>
 
-    <!-- PROPOSTA: remetente padrão do workspace -->
-    <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="-translate-y-1 opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-      <section v-if="proposta" class="flex flex-col gap-3 rounded-md border border-default bg-default p-4" :aria-label="t.remetente.titulo">
-        <div class="flex flex-wrap items-start gap-x-6 gap-y-3">
-          <div class="flex min-w-60 flex-1 flex-col gap-1">
-            <h2 class="text-sm font-semibold text-highlighted">{{ t.remetente.titulo }}</h2>
-            <p class="max-w-3xl text-sm text-muted">{{ t.explica.remetente }}</p>
-            <p class="flex items-center gap-1.5 text-xs text-dimmed">
-              <UIcon name="i-lucide-history" class="size-3.5" />
-              {{ caixaPadrao && padraoDefinido ? t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em)) : t.explica.semDefinicao }}
-            </p>
-          </div>
-          <USelect
-            v-model="padraoSelecionado"
-            :items="itensDoPadrao"
-            :color="padraoBloqueado ? 'warning' : 'primary'"
-            :highlight="!!padraoBloqueado"
-            class="w-full sm:w-[26rem]"
-            :aria-label="t.remetente.titulo"
-          >
-            <template #content-bottom>
-              <p class="border-t border-default px-3 py-2 text-xs text-muted">{{ t.explica.opcoes }}</p>
-            </template>
-            <template #item-trailing="{ item }">
-              <UBadge
-                v-if="(item as { situacao?: SituacaoDeEnvio }).situacao && (item as { situacao: SituacaoDeEnvio }).situacao !== 'envia'"
-                :color="corDa[(item as { situacao: SituacaoDeEnvio }).situacao]"
-                variant="subtle"
-                size="sm"
-              >
-                {{ t.caixas.proposta.situacao[(item as { situacao: SituacaoDeEnvio }).situacao] }}
-              </UBadge>
-            </template>
-          </USelect>
-        </div>
-        <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="-translate-y-1 opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-          <UAlert
-            v-if="padraoBloqueado"
-            color="warning"
-            variant="subtle"
-            icon="i-lucide-triangle-alert"
-            :description="t.remetente.bloqueado(padraoBloqueado.dominio)"
-            :actions="[{ label: t.remetente.verDominio, color: 'warning', variant: 'outline', icon: 'i-lucide-globe', onClick: () => emit('verDominio', padraoBloqueado!.id) }]"
-          />
-        </Transition>
-      </section>
-    </Transition>
-
     <!-- PROPOSTA: a lista padrão -->
     <template v-if="proposta">
       <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" @criar="emit('novaCaixa')" />
-      <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</p>
+      <div class="flex flex-col gap-1.5">
+        <p class="flex flex-wrap items-center gap-1.5 text-xs" :class="padraoBloqueado ? 'text-warning' : 'text-muted'">
+          <UIcon :name="padraoBloqueado ? 'i-lucide-triangle-alert' : 'i-lucide-star'" class="size-3.5 shrink-0" :class="padraoBloqueado ? '' : 'text-primary'" />
+          <span>{{ caixaPadrao ? t.r4.padraoLinha(caixaPadrao.name, caixaPadrao.email) : t.r4.padraoSem(REMETENTE_ENSPACE) }}</span>
+          <span v-if="caixaPadrao && padraoDefinido" class="text-dimmed">{{ t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em)) }}</span>
+          <UPopover mode="hover" :content="{ side: 'top', align: 'start' }">
+            <UButton icon="i-lucide-circle-help" color="neutral" variant="link" size="xs" class="p-0" :aria-label="t.r4.padraoAjudaRotulo" />
+            <template #content>
+              <p class="max-w-sm p-3 text-xs text-default">{{ t.r4.padraoAjuda }}</p>
+            </template>
+          </UPopover>
+          <UButton v-if="padraoBloqueado" :label="t.remetente.verDominio" icon="i-lucide-globe" color="warning" variant="link" size="xs" class="p-0" @click="emit('verDominio', padraoBloqueado!.id)" />
+        </p>
+        <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</p>
+      </div>
       <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
         <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
         {{ t.caixas.erro }}
@@ -262,7 +207,7 @@ async function deletar() {
         <template #cell-name="{ row }">
           <span class="flex items-center gap-2">
             <span class="block max-w-[14rem] truncate" :title="cx(row).name">{{ cx(row).name }}</span>
-            <UTooltip v-if="remetentePadrao === cx(row).id" :text="t.explica.selo" :content="{ side: 'top' }">
+            <UTooltip v-if="remetentePadrao === cx(row).id" :text="t.r4.selo" :content="{ side: 'top' }">
               <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
             </UTooltip>
           </span>

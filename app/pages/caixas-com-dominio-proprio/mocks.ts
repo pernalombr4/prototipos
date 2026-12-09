@@ -235,10 +235,3 @@ export function registrosComoTexto(dom: Dominio) {
 
 /** A próxima conferência automática: 24 horas depois da última. */
 export const proximaConferencia = (dom: Dominio) => new Date(dom.conferidoEm.getTime() + 24 * 60 * 60 * 1000)
-
-/** Quantas etapas da configuração do domínio estão concluídas, de 4. */
-export function etapasDo(dom: Dominio) {
-  const comCaixa = caixas.value.some(c => c.dominioId === dom.id)
-  const feitas = 1 + (dom.estado === 'verificado' ? 2 : 0) + (dom.estado === 'verificado' && comCaixa ? 1 : 0)
-  return { feitas, total: 4 }
-}

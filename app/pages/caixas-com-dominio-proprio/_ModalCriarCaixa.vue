@@ -12,10 +12,11 @@
  *  - "Adicionar domínio" abaixo do Provedor leva à tela Domínios;
  *  - a ajuda diz o que muda com o domínio, e a linha "Endereço da caixa" mostra o endereço final;
  *  - na caixa do domínio do escritório, o Salvar não fecha: o modal passa ao encaminhamento (`_ComoReceber.vue`);
- *  - com `caixa`, o modal edita: o Nome se edita; o E-mail e o Provedor ficam fixos, com o motivo embaixo.
+ *  - com `caixa`, o modal edita: o Nome se edita; o E-mail e o Provedor ficam fixos, com o motivo embaixo; na caixa
+ *    que é o remetente padrão, 1 linha só de leitura diz isso e onde se troca (o controle fica na lista).
  */
 import type { CaixaDeEmail } from './mocks'
-import { DOMINIO_ENSPACE, caixas, dominios } from './mocks'
+import { DOMINIO_ENSPACE, caixas, dominios, remetentePadrao } from './mocks'
 import ComoReceber from './_ComoReceber.vue'
 import type { Textos } from './textos'
 
@@ -143,9 +144,14 @@ async function salvar() {
           </div>
 
           <!-- PROPOSTA: edição -->
-          <p v-if="editando" class="flex items-start gap-2 text-sm text-muted">
-            <UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}
-          </p>
+          <div v-if="editando" class="flex flex-col gap-2">
+            <p class="flex items-start gap-2 text-sm text-muted">
+              <UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}
+            </p>
+            <p v-if="caixa && caixa.id === remetentePadrao" class="flex items-start gap-2 text-sm text-muted">
+              <UIcon name="i-lucide-star" class="mt-0.5 size-4 shrink-0 text-primary" />{{ t.r4.formPadrao }}
+            </p>
+          </div>
 
           <!-- PROPOSTA -->
           <div v-else-if="proposta" class="flex flex-col gap-2">

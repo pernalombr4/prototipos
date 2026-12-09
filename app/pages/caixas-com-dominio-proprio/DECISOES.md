@@ -1,5 +1,58 @@
 # Decisões: Caixas de e-mail com domínio próprio
 
+## Rodada 4 · 2026-12-09 · domínio, caixa e remetente padrão pela pesquisa
+
+- **Pedidos da redatora, literais:**
+  - "definir qual é a caixa padrão não deveria ser um campo aleatório antes da tabela. deveria ser um campo dentro do
+    proprio form de ediçao"
+  - "abrir caixa deve ir pra dentro do item mesmo, como acontece na tela de domínios."
+  - "a tela de domínios ta MUITO identica a de modulo de assinturas. tem que diferenciar um pouquinho. pode manter a
+    mesma identidade, mas cuidado pra nao confundir o user parecendo ser A MESMA tela."
+  - "se sua pesquisa te der indicios de que é melhor amnter como ta hoje, voce pode manter, ok??"
+- **Base:** a pesquisa "Consistência entre telas sem repetição", no repositório `pesquisa-de-mercado`
+  (`runs/2026-12-09-consistencia-entre-telas/RELATORIO.md`). A redatora validou as 3 sugestões ("Aplica as 3"),
+  inclusive a que diverge do pedido do remetente padrão.
+
+### O que mudou
+
+| Onde | Antes | Agora | Por quê |
+|---|---|---|---|
+| Remetente padrão | Bloco com seletor acima da lista de caixas | Selo na linha, "Usar como remetente padrão" e "Deixar de usar como padrão" no menu da linha, e 1 linha acima da lista que diz qual é o padrão, com a ajuda no "?" | Zendesk, Gmail, Freshdesk e Microsoft 365 definem o padrão pela linha. O campo no formulário só aparece quando o padrão tem escopo (HubSpot, por equipe), e o nosso vale para o workspace inteiro |
+| Formulário de edição da caixa | Sem nada sobre o padrão | Na caixa padrão, 1 linha só de leitura: é o padrão e onde se troca | Mostra no formulário sem criar um 2º controle; nenhuma fonte repete o controle na linha e no formulário |
+| Abrir caixa | Painel lateral | Página da caixa, com voltar e o nome na trilha, como o domínio | Carbon, Fluent, GitLab e NN/g: painel serve a consulta rápida; a caixa tem etapas, uso e ações. Abrir as 2 listas do mesmo jeito deixa o Voltar previsível |
+| Página da caixa | Não existia | Composição própria: cabeçalho com o endereço e os selos, 2 faixas lado a lado (Recebimento e Envio) e os detalhes | Para não repetir a página do domínio: cada objeto mostra o que é dele |
+| Página do domínio | Cópia da página da integração de assinatura: cartão do topo, "Configuração · X de 4 etapas" com a barra, "O que o domínio libera" e "Detalhes técnicos" | Cabeçalho sem cartão, com a última e a próxima conferência; estado por protocolo (Retorno, DKIM, DMARC); a tabela de registros como conteúdo principal, com o "onde" e "Baixar registros (.csv)"; "Verificar registros" como ação principal; à direita, Verificação com o prazo de propagação, Dicas por painel de DNS e Como o domínio se comporta | Nenhum dos 14 produtos de domínio lidos usa cartão de parceiro nem "X de N" na tela do domínio; o "X de N" esconde o domínio verificado que perde um registro |
+| Lista de Domínios | Coluna "Configuração" com "X de 4 etapas" | Coluna "Registros no DNS": Todos encontrados, Faltam N ou N com falha, com filtro | Acompanha a página: o estado vem dos registros |
+| Tour da página do domínio | 6 passos, com as etapas | 5 passos, com os estados dos registros na legenda | A página mudou |
+
+### Decisões
+
+- **O que fica igual entre a página do domínio, a da caixa e a da integração:** voltar, trilha, cabeçalho com título,
+  selo e ações à direita, "Como funciona" com o tour, o menu de mais ações, as palavras e as cores de estado.
+- **O que muda:** o ícone (globo neutro no domínio, caixa no tom da marca na caixa, logo do parceiro só na integração),
+  o dado-chave do cabeçalho e o conteúdo principal de cada página.
+- **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
+- **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
+  Registro.br; a dica é genérica (modo avançado da zona) e precisa de conferência antes de ir para o produto (P15).
+- **A página do domínio perdeu "Detalhes técnicos":** quem adicionou e quando foi para o cabeçalho, com a última e a
+  próxima conferência. O total de registros aparece na própria tabela.
+
+### Conferido
+
+- No Chrome, em PT e ES: a lista de caixas com a linha do padrão, tirar e devolver o padrão, o menu com "Usar como
+  remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
+  aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
+  Sem erro no console.
+- Prints em `evidencias/proposta-21` a `proposta-27`, conferidos sem ponteiro. Os prints `proposta-12` a
+  `proposta-18` ficam como registro da rodada 3.
+
+### Em aberto, novas
+
+| ID | Pergunta | A quem | O que muda |
+|---|---|---|---|
+| P15 | As dicas por painel de DNS (Registro.br, Cloudflare) estão certas para os registros que o ENSPACE gera? | dev do back ou suporte | Erradas, a dica atrasa a verificação; o texto sai ou muda |
+| P16 | O "Baixar registros (.csv)" usa o formato que o painel de DNS importa (zona BIND, por exemplo) ou só uma planilha para a TI? | dev do back | No formato de zona, a TI importa sem digitar |
+
 ## Rodada 3 · 2026-12-09 · telas que se explicam, na lista padrão
 
 - **Pedidos (literais):**

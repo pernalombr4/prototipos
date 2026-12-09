@@ -79,3 +79,17 @@ O protótipo propõe os itens 2 a 6. O item 1 fica com o padrão do mercado: enc
 - ClickUp: help.clickup.com, artigos 6312083386903 e 6303747270807.
 - Notion: notion.com/help/database-automations e /connect-mail-to-custom-agents.
 - n8n: docs.n8n.io, nó Send Email e credencial Send Email. Zapier: help.zapier.com, artigo 8496305915917.
+
+## Rodada 4 · consistência entre telas sem repetição (2026-12-09)
+
+Pesquisa completa no repositório `pesquisa-de-mercado`: `runs/2026-12-09-consistencia-entre-telas/RELATORIO.md`.
+
+- Consistência é cada elemento igual em aparência, comportamento e posição; a tela não precisa ser igual (NN/g,
+  Apple HIG, Grudin). Fica igual: casca, cabeçalho, ações, componentes e vocabulário de estado. Muda: título, ícone,
+  dado-chave e conteúdo principal (Polaris, Atlassian, Primer, Fiori, OOUX).
+- Telas de domínio (Resend, Postmark, SendGrid, Mailgun, SES, Google Workspace, Microsoft 365, HubSpot, Intercom,
+  Zendesk, Vercel, Atlassian, Slack): a tabela de registros com copiar, o botão de checagem e o prazo de propagação.
+  Nenhuma usa cartão de parceiro nem "X de N etapas".
+- Remetente padrão: ação na linha e selo (Zendesk, Gmail, Freshdesk, Microsoft 365). O campo no formulário só no
+  HubSpot Help Desk, onde o padrão vale por equipe.
+- Página ou painel: página para objeto com várias seções e ações (Carbon, Fluent, GitLab, NN/g, Baymard).
