@@ -97,8 +97,8 @@ const pt = {
   ciclos: {
     itens: 'O nó "Marcar para revisão" grava em Status, um campo de Contratos. Toda gravação em Contratos dispara este fluxo, então cada execução pode iniciar outra.',
     email: `O nó "Responder ao remetente" envia a partir de ${CAIXA}, a caixa que o Início observa. Uma resposta que volte para a caixa inicia outra execução.`,
-    resolvido: 'Resolvido: "Mudanças feitas por fluxos não disparam este fluxo" está ligado.',
-    resolvidoEmail: 'Resolvido: "E-mails enviados por fluxos não disparam este fluxo" está ligado.',
+    resolvido: 'Resolvido: "Ignorar mudanças feitas por fluxos" está ligado.',
+    resolvidoEmail: 'Resolvido: "Ignorar e-mails enviados por fluxos" está ligado.',
     verNoEditor: 'Ver no editor',
     nenhum: 'Nenhum ciclo encontrado neste fluxo.',
     titulo: 'Ciclos encontrados neste fluxo',
@@ -360,8 +360,8 @@ const en: Textos = {
   ciclos: {
     itens: 'The "Mark for review" node writes to Status, a Contracts field. Every write in Contracts triggers this flow, so each execution can start another.',
     email: `The "Reply to sender" node sends from ${CAIXA}, the inbox the Start node watches. A reply that returns to the inbox starts another execution.`,
-    resolvido: 'Resolved: "Changes made by flows do not trigger this flow" is on.',
-    resolvidoEmail: 'Resolved: "Emails sent by flows do not trigger this flow" is on.',
+    resolvido: 'Resolved: "Ignore changes made by flows" is on.',
+    resolvidoEmail: 'Resolved: "Ignore emails sent by flows" is on.',
     verNoEditor: 'View in editor',
     nenhum: 'No cycle found in this flow.',
     titulo: 'Cycles found in this flow',
@@ -621,8 +621,8 @@ const es: Textos = {
   ciclos: {
     itens: 'El nodo "Marcar para revisión" graba en Estado, un campo de Contratos. Toda grabación en Contratos dispara este flujo, así que cada ejecución puede iniciar otra.',
     email: `El nodo "Responder al remitente" envía desde ${CAIXA}, el buzón que observa el Inicio. Una respuesta que vuelva al buzón inicia otra ejecución.`,
-    resolvido: 'Resuelto: "Los cambios hechos por flujos no disparan este flujo" está activado.',
-    resolvidoEmail: 'Resuelto: "Los correos enviados por flujos no disparan este flujo" está activado.',
+    resolvido: 'Resuelto: "Ignorar cambios hechos por flujos" está activado.',
+    resolvidoEmail: 'Resuelto: "Ignorar correos enviados por flujos" está activado.',
     verNoEditor: 'Ver en el editor',
     nenhum: 'No se encontró ningún ciclo en este flujo.',
     titulo: 'Ciclos encontrados en este flujo',

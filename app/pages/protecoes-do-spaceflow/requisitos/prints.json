@@ -1,0 +1,1317 @@
+{
+ "url": "https://pernalombr4.github.io/prototipos/protecoes-do-spaceflow/",
+ "andaime": "Protótipo · versão",
+ "cenas": {
+  "mvp": [
+   {
+    "estado": "MVP"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "mvp-execucoes": [
+   {
+    "estado": "MVP"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Execuções"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "mvp-pausado": [
+   {
+    "estado": "MVP"
+   },
+   {
+    "esperar": 600
+   },
+   {
+    "estado": "Pausado por erros"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "mvp-limite-30": [
+   {
+    "estado": "MVP"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "js": "(() => { const i = document.querySelector('input[aria-label=\"Limitar execuções\"]'); i.focus(); i.select() })()"
+   },
+   {
+    "digitar": "30"
+   },
+   {
+    "tecla": "Tab"
+   },
+   {
+    "esperar": 600
+   }
+  ],
+  "completa": [
+   {
+    "esperar": 900
+   }
+  ],
+  "completa-execucoes": [
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Execuções"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "completa-retidas": [
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Execuções"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": {
+     "regex": "^Retida\\s*\\d+$"
+    }
+   },
+   {
+    "esperar": 700
+   }
+  ],
+  "webhook": [
+   {
+    "estado": "Gatilho do fluxo"
+   },
+   {
+    "esperar": 500
+   },
+   {
+    "clicar": {
+     "css": "[role=option]",
+     "n": 1
+    }
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "email": [
+   {
+    "estado": "Gatilho do fluxo"
+   },
+   {
+    "esperar": 500
+   },
+   {
+    "clicar": {
+     "css": "[role=option]",
+     "n": 2
+    }
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "timer": [
+   {
+    "estado": "Gatilho do fluxo"
+   },
+   {
+    "esperar": 500
+   },
+   {
+    "clicar": {
+     "css": "[role=option]",
+     "n": 3
+    }
+   },
+   {
+    "esperar": 900
+   }
+  ]
+ },
+ "requisitos": {
+  "RS001": {
+   "sem": "comportamento do disparo, sem tela"
+  },
+  "RNF001": {
+   "sem": "tempo do disparo, medido no back-end"
+  },
+  "RF001": {
+   "cena": "mvp",
+   "destacar": {
+    "css": "[role=tablist]"
+   }
+  },
+  "RF002": {
+   "cena": "mvp",
+   "destacar": [
+    {
+     "css": "h2",
+     "n": 0
+    },
+    "Regras que limitam quanto este fluxo roda. Valem a partir da próxima execução e não criam versão nova."
+   ]
+  },
+  "RF006": {
+   "cena": "mvp",
+   "destacar": {
+    "css": "#secao-volume"
+   }
+  },
+  "RF007": {
+   "cena": "mvp",
+   "destacar": {
+    "texto": "Máximo de execuções iniciadas por período.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF008": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-simultaneas [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "texto": "Esperar por uma pessoa ou por um Atraso não ocupa vaga.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF009": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    },
+    {
+     "esperar": 500
+    }
+   ],
+   "destacar": [
+    "Restaurar recomendadas",
+    {
+     "regex": "^Salvar$"
+    }
+   ]
+  },
+  "RF086": {
+   "cena": "mvp-limite-30",
+   "destacar": "1 alteração não salva"
+  },
+  "RF087": {
+   "cena": "mvp-limite-30",
+   "destacar": {
+    "regex": "^Descartar$"
+   }
+  },
+  "RF010": {
+   "cena": "mvp-limite-30",
+   "passos": [
+    {
+     "clicar": {
+      "regex": "^Salvar$"
+     }
+    },
+    {
+     "esperar": 1600
+    }
+   ],
+   "destacar": "Proteções salvas"
+  },
+  "RF011": {
+   "cena": "mvp-limite-30",
+   "passos": [
+    {
+     "clicar": {
+      "regex": "^Descartar$"
+     }
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": [
+    {
+     "css": "input[aria-label=\"Limitar execuções\"]"
+    },
+    "Tudo salvo"
+   ]
+  },
+  "RF012": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "js": "(() => { const i = document.querySelector('input[aria-label=\"Limitar execuções\"]'); i.focus(); i.select(); document.execCommand('delete') })()"
+    },
+    {
+     "tecla": "Tab"
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": [
+    {
+     "css": "[role=alert]"
+    },
+    {
+     "regex": "^Corrija 1 campo para salvar$"
+    }
+   ]
+  },
+  "RF013": {
+   "antes": [
+    {
+     "estado": "MVP"
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "estado": "Erro ao salvar"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-simultaneas [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "regex": "^Salvar$"
+     }
+    },
+    {
+     "esperar": 1800
+    }
+   ],
+   "destacar": "Não foi possível salvar as proteções"
+  },
+  "RF085": {
+   "cena": "mvp-limite-30",
+   "passos": [
+    {
+     "clicar": "Execuções"
+    },
+    {
+     "esperar": 800
+    },
+    {
+     "clicar": "Proteções"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": [
+    {
+     "css": "input[aria-label=\"Limitar execuções\"]"
+    },
+    "1 alteração não salva"
+   ]
+  },
+  "RF014": {
+   "antes": [
+    {
+     "estado": "MVP"
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "estado": "Sem permissão"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": "Somente quem pode editar este fluxo altera as proteções."
+  },
+  "RI001": {
+   "sem": "lugar onde a API guarda as proteções"
+  },
+  "RS002": {
+   "sem": "os 3 idiomas estão no alternador de idioma do protótipo"
+  },
+  "RT001": {
+   "antes": [
+    {
+     "estado": "MVP"
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "estado": "Fluxo que já existia"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "texto": "Esperar por uma pessoa ou por um Atraso não ocupa vaga.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF074": {
+   "cena": "mvp-execucoes",
+   "destacar": {
+    "texto": "Esperando vaga",
+    "ancestral": "td"
+   }
+  },
+  "RF075": {
+   "cena": "mvp-execucoes",
+   "passos": [
+    {
+     "pairar": "Esperando tarefa"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": [
+    "Esperando tarefa",
+    "Não ocupa vaga no limite de execuções ao mesmo tempo."
+   ]
+  },
+  "RF076": {
+   "cena": "mvp-execucoes",
+   "destacar": {
+    "regex": "^Todas\\s*\\d+$",
+    "ancestral": "div"
+   }
+  },
+  "RF077": {
+   "cena": "mvp-execucoes",
+   "passos": [
+    {
+     "clicar": {
+      "regex": "^Interrompida\\s*\\d+$"
+     }
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": [
+    {
+     "regex": "^Interrompida\\s*\\d+$"
+    },
+    {
+     "css": "tbody"
+    }
+   ]
+  },
+  "RI002": {
+   "sem": "status da execução na API"
+  },
+  "RI003": {
+   "sem": "campo do motivo na API"
+  },
+  "RNF002": {
+   "sem": "conferência da tela em tons de cinza"
+  },
+  "RF018": {
+   "cena": "mvp",
+   "destacar": {
+    "texto": "Máximo de execuções iniciadas por período.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF019": {
+   "sem": "comportamento do disparo; o resultado aparece na aba Execuções como Na fila"
+  },
+  "RF020": {
+   "cena": "mvp",
+   "destacar": {
+    "texto": "Nada se perde. A execução começa assim que o limite permitir.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RI006": {
+   "sem": "resposta HTTP do webhook"
+  },
+  "RF028": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Esperar por uma pessoa ou por um Atraso não ocupa vaga.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF029": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": "Esperar por uma pessoa ou por um Atraso não ocupa vaga."
+  },
+  "RF030": {
+   "cena": "mvp-execucoes",
+   "destacar": {
+    "texto": "Esperando vaga",
+    "ancestral": "tr"
+   }
+  },
+  "RF031": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "A execução nova entra na fila e começa quando abrir vaga.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF044": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Só pessoas, importações e integrações disparam este fluxo.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF045": {
+   "sem": "comportamento do disparo"
+  },
+  "RF046": {
+   "antes": [
+    {
+     "estado": "MVP"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "cena": "email",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Mensagens enviadas por um Spaceflow deste workspace não disparam este fluxo.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF084": {
+   "sem": "comportamento do disparo"
+  },
+  "RF047": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Interrompe a execução quando fluxos se disparam em sequência além do limite, e avisa o dono.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF048": {
+   "cena": "mvp-execucoes",
+   "passos": [
+    {
+     "clicar": {
+      "regex": "^Interrompida\\s*\\d+$"
+     }
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": {
+    "regex": "^A cadeia passou de \\d+ disparos encadeados$"
+   }
+  },
+  "RF052": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-erros"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Uma execução que termina bem zera a contagem.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF053": {
+   "sem": "comportamento da execução; o resultado é a faixa de fluxo pausado"
+  },
+  "RF054": {
+   "cena": "mvp-pausado",
+   "passos": [
+    {
+     "clicar": "Execuções"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "texto": "Guardada com o fluxo pausado",
+    "ancestral": "tr"
+   }
+  },
+  "RF061": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-erros"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Rodam quando alguém retomar o fluxo.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF055": {
+   "cena": "mvp-pausado",
+   "destacar": "Fluxo pausado pela proteção"
+  },
+  "RF056": {
+   "cena": "mvp-pausado",
+   "destacar": [
+    {
+     "regex": "^Fluxo pausado$"
+    },
+    {
+     "regex": "^Proteções$"
+    }
+   ]
+  },
+  "RF057": {
+   "cena": "mvp-pausado",
+   "passos": [
+    {
+     "clicar": "Retomar fluxo"
+    },
+    {
+     "esperar": 1500
+    }
+   ],
+   "destacar": "Fluxo retomado"
+  },
+  "RF058": {
+   "cena": "mvp-pausado",
+   "passos": [
+    {
+     "clicar": "Ver erros"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": [
+    {
+     "regex": "^Erro\\s*\\d+$"
+    },
+    {
+     "css": "tbody"
+    }
+   ]
+  },
+  "RI005": {
+   "sem": "rota de retomar o fluxo"
+  },
+  "RF068": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Por e-mail e no sino, quando o fluxo for pausado ou uma cadeia de disparos for interrompida.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF069": {
+   "cena": "mvp",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-avisos [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "texto": "Por e-mail e no sino, quando o fluxo for pausado ou uma cadeia de disparos for interrompida.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RI007": {
+   "sem": "envio do e-mail e da notificação"
+  },
+  "RF015": {
+   "cena": "completa",
+   "destacar": {
+    "css": "nav[aria-label=\"Nesta página\"]"
+   }
+  },
+  "RF017": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": "Restaurar recomendadas"
+    },
+    {
+     "esperar": 1000
+    }
+   ],
+   "destacar": [
+    "Valores recomendados aplicados",
+    {
+     "regex": "alterações? não salvas?$"
+    }
+   ]
+  },
+  "RF088": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-erros"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-erros [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "texto": "Não conta a espera por uma pessoa ou por um Atraso.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF079": {
+   "cena": "completa-execucoes",
+   "destacar": [
+    {
+     "regex": "^Retida\\s*\\d+$"
+    },
+    {
+     "regex": "^Ignorada\\s*\\d+$"
+    }
+   ]
+  },
+  "RF080": {
+   "cena": "completa-retidas",
+   "passos": [
+    {
+     "clicar": {
+      "css": "tbody [role=checkbox]",
+      "n": 0
+     }
+    },
+    {
+     "clicar": {
+      "css": "tbody [role=checkbox]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    {
+     "regex": "^Liberar 2 selecionadas$"
+    },
+    {
+     "regex": "^Descartar 2 selecionadas$"
+    }
+   ]
+  },
+  "RF081": {
+   "cena": "completa-retidas",
+   "passos": [
+    {
+     "clicar": {
+      "css": "tbody [role=checkbox]",
+      "n": 0
+     }
+    },
+    {
+     "clicar": {
+      "css": "tbody [role=checkbox]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "regex": "^Liberar 2 selecionadas$"
+     }
+    },
+    {
+     "esperar": 1200
+    }
+   ],
+   "destacar": "2 execuções liberadas. Elas entraram na fila."
+  },
+  "RF082": {
+   "cena": "completa-retidas",
+   "passos": [
+    {
+     "clicar": {
+      "css": "tbody [role=checkbox]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "regex": "^Descartar 1 selecionada$"
+     }
+    },
+    {
+     "esperar": 1200
+    }
+   ],
+   "destacar": "1 execução descartada."
+  },
+  "RF083": {
+   "cena": "completa-retidas",
+   "passos": [
+    {
+     "clicar": "Ações da execução"
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": {
+    "css": "[role=menu]"
+   }
+  },
+  "RI004": {
+   "sem": "rota de liberar e descartar"
+  },
+  "RF021": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-volume button[aria-label=\"por\"]"
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]"
+   }
+  },
+  "RF023": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-volume button[aria-label=\"O que passar do limite\"]"
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]"
+   }
+  },
+  "RF024": {
+   "sem": "comportamento do disparo; o resultado aparece na aba Execuções como Ignorada"
+  },
+  "RF025": {
+   "sem": "comportamento do disparo; o resultado aparece na aba Execuções como Retida"
+  },
+  "RF026": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-volume [role=switch]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "texto": "Fora do horário, os disparos esperam na fila.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF027": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": {
+      "css": "#secao-volume [role=switch]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 700
+    },
+    {
+     "clicar": {
+      "css": "#secao-volume button[aria-label=\"Rodar só em horário definido\"]"
+     }
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": {
+    "css": "#secao-volume"
+   }
+  },
+  "RF032": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-simultaneas button[aria-label=\"Quando o limite estiver cheio\"]"
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]"
+   }
+  },
+  "RF033": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "O mesmo item espera a execução anterior terminar.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF034": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Depois do prazo, a execução sai da fila como Ignorada.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF035": {
+   "cena": "timer",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-simultaneas"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "O que o Timer faz no horário seguinte.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF036": {
+   "sem": "comportamento do Timer"
+  },
+  "RF037": {
+   "sem": "comportamento do Timer"
+  },
+  "RF038": {
+   "cena": "webhook",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-repetidos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Chamadas com o mesmo valor no campo escolhido, dentro do prazo, rodam uma vez só.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF039": {
+   "sem": "comportamento do disparo; o resultado aparece na aba Execuções como Ignorada"
+  },
+  "RF040": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-repetidos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Roda uma vez, depois que o item fica sem edição pelo tempo escolhido.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF041": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-repetidos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Quando um item pode disparar o fluxo outra vez.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF042": {
+   "cena": "email",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-repetidos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Mesmo remetente e mesmo assunto, dentro do prazo, rodam uma vez só.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF043": {
+   "cena": "timer",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-repetidos"
+     }
+    }
+   ],
+   "destacar": "O gatilho Timer não recebe disparos repetidos. Não há nada a configurar nesta seção."
+  },
+  "RF049": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    }
+   ],
+   "destacar": [
+    {
+     "texto": "Toda gravação em Contratos dispara este fluxo, então cada execução pode iniciar outra.",
+     "exato": true
+    },
+    "Ver no editor"
+   ]
+  },
+  "RF050": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-cadeia [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": "Resolvido: \"Ignorar mudanças feitas por fluxos\" está ligado."
+  },
+  "RF051": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-cadeia"
+     }
+    },
+    {
+     "clicar": "Ver no editor"
+    },
+    {
+     "esperar": 500
+    }
+   ],
+   "destacar": "Marcar para revisão"
+  },
+  "RF078": {
+   "cena": "completa",
+   "passos": [
+    {
+     "clicar": "Editor"
+    },
+    {
+     "esperar": 1200
+    }
+   ],
+   "destacar": "Pode disparar este fluxo de novo"
+  },
+  "RF059": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-erros"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "O que acontece com o que chega com o fluxo pausado.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF060": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-erros"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-erros [role=switch]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "texto": "Não conta a espera por uma pessoa ou por um Atraso.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF062": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-ia"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Máximo de en-credits que uma execução pode gastar.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF063": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-ia"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Máximo de en-credits que o fluxo pode gastar no dia.",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF067": {
+   "sem": "o fluxo do protótipo sempre tem nó de IA; a resposta da pergunta em aberto decide"
+  },
+  "RF064": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-ia"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-ia button[aria-label=\"Ao chegar no teto\"]"
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]"
+   }
+  },
+  "RF065": {
+   "sem": "comportamento da execução; o resultado aparece na aba Execuções como Retida"
+  },
+  "RF066": {
+   "sem": "comportamento da execução"
+  },
+  "RF070": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Quem recebe",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF071": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-avisos button[aria-label=\"Quando avisar\"]"
+     }
+    },
+    {
+     "esperar": 700
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]"
+   }
+  },
+  "RF072": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "O que gera aviso",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF073": {
+   "sem": "o protótipo não tira o dono da lista de quem recebe"
+  }
+ }
+}

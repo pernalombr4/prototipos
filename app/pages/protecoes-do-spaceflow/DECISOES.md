@@ -138,3 +138,29 @@ flowchart LR
 ## Fechamento · 2026-10-24
 - **Pedido (literal):** "Ficou bom. Marque o protótipo como aprovado."
 - **Mudou:** status `aprovado` no `definePageMeta` (selo verde no índice) e linha nova na tabela de protótipos do README.
+
+## Requisitos e cards · 2026-12-08
+
+- **Feito:** o `REQUISITOS.md` virou 2 épicos em `requisitos/`, separados pelo esforço, no formato card + tarefas. O
+  arquivo antigo saiu; a versão anterior fica no git.
+  - `1-protecoes-mvp/`, 8 partes, com o cache dos fluxos (RS001) como parte 1;
+  - `2-protecoes-completas/`, 9 partes, com as linhas Importante e Desejável.
+- **Nada se perdeu:** 105 IDs antes (sem os 5 removidos na rodada 2) e 105 depois. RN006, RN007 e RN008 estão nos 2
+  épicos, porque cada card se basta; no MVP, só com as linhas do MVP. RN009 (limite por dia) foi para a versão
+  completa: no MVP o período é fixo em minuto.
+- **Relevância:** Essencial virou Obrigatório; Importante, Desejável; Desejável, Opcional. RN008 fica Obrigatório na
+  versão completa, porque é permissão.
+- **Mudou no texto:** os valores "<proposta: ..., sem medição>" da RN006 viraram o valor, com a P3 pedindo a
+  confirmação em cada épico; o glossário saiu, e "espera por pessoa" entrou na RN003; a citação de requisito de outra
+  parte virou o nome da coisa (RS001, RF034, RF050, RF060, RF068, RF078, P1, P4, P11, S3).
+- **Texto da tela:** o protótipo aprovado é a referência. Rótulo, opção e motivo do requisito seguem o texto da tela
+  (RF002, RF025, RF029, RF032, RF035 a RF037, RF044, RF046, RF050, RF052, RF059, RF064, RF068, RF078, S3, RN006 linhas
+  4 e 6, RN007 linhas 1 e 5).
+- **Aviso "Resolvido" do ciclo:** passa a citar o nome novo da regra ("Ignorar mudanças feitas por fluxos",
+  "Ignorar e-mails enviados por fluxos"), nos 3 idiomas, como o rótulo da aba Proteções.
+- **Corte:** as partes 2 (17 linhas) e 7 (9 linhas) do MVP passam de 1,5 vez a mediana (5) e ficam inteiras: a aba sem
+  o salvar não se usa, e a pausa sem o retomar trava o fluxo.
+- **Tarefas:** a parte que usa RN006 ou RN007 traz as linhas dela numa tabela abaixo das regras; a linha da RN entra na
+  tarefa pelo script.
+- **Prints de requisito:** `requisitos/prints.json` e `evidencias/requisitos/`, 1 print por grupo, o MVP na versão
+  "MVP" do andaime e a versão completa na "Completa".
