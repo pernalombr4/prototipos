@@ -59,3 +59,14 @@
   - saldo abaixo de 1 na aba Plano em `text-error-700 dark:text-error-400`, a escala que o admin já usa no formulário de transação;
   - a barra de uso tem `aria-label` com o produto e a porcentagem; a cor nunca é o único sinal (o texto diz "acima da cota" e "Bloqueia o uso");
   - achado da casca, fica como está: o valor das transações em `text-success` dá 2,49:1 e em `text-error` dá 3,81:1 no claro (é assim no admin).
+
+### Ajuste · Renovar vencidas
+
+- **Pedido (literal):** "muito texto nesse modal e pouco recurso visual. feio, confuso e com sensação de que ta qebrado os alinhamentos dos elementos no front."
+- **Mudou:**
+  - O modal deixou de usar a confirmação de texto e virou uma lista em grade, com 3 colunas alinhadas: Workspace, Plano e Vencimento.
+  - Cada linha mostra o efeito no dado: o plano com a seta para o plano agendado e o vencimento riscado com a seta para o novo.
+  - O texto caiu para 1 linha de descrição, 1 linha das cotas com ícone e 1 nota no rodapé ("O sistema renova sozinho 1 vez por dia").
+  - O botão diz quantas renova ("Renovar 2 assinaturas"). Sem nada vencido, o modal mostra o estado vazio e só "Fechar".
+  - Maquete: a assinatura da Comercial Vértice venceu em 05/12/2026, para a lista mostrar o caso com troca de plano agendada.
+- **Descartado:** a frase "As assinaturas do Stripe renovam pelo Stripe". A descrição já diz "sem Stripe".

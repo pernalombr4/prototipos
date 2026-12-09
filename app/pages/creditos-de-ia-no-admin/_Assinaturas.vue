@@ -12,11 +12,11 @@ import type { Assinatura } from './mocks'
 import { useCreditos } from './estado'
 import { cabecalho, data } from './apoio'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
-import Confirmacao from './_Confirmacao.vue'
+import ModalRenovarVencidas from './_ModalRenovarVencidas.vue'
 
 const props = defineProps<{ t: Textos }>()
 const emit = defineEmits<{ abrir: [id: number] }>()
-const { assinaturas, workspace, plano, vencidasSemStripe, renovarVencidas } = useCreditos()
+const { assinaturas, workspace, plano, renovarVencidas } = useCreditos()
 const toast = useToast()
 const ta = computed(() => props.t.assinatura)
 
@@ -47,7 +47,6 @@ const columns = computed<TableColumn<Assinatura>[]>(() => {
 })
 
 const confirmar = ref(false)
-const vencidas = computed(() => vencidasSemStripe())
 function renovar() {
   const n = renovarVencidas()
   toast.add({ title: ta.value.renovadas(n), color: 'success', icon: 'i-lucide-refresh-cw' })
@@ -71,15 +70,6 @@ function renovar() {
       </template>
     </TabelaDoAdmin>
 
-    <Confirmacao
-      v-model:open="confirmar"
-      :titulo="ta.renovarTitulo"
-      :texto="vencidas.length ? ta.renovarTexto(vencidas.length) : ta.renovarNenhuma"
-      :itens="vencidas.map(a => `${workspace(a.workspace)?.name} · ${plano(a.planoPendente ?? a.plano)!.name}`)"
-      :detalhe="ta.renovarDetalhe"
-      :confirmar="ta.renovarConfirmar"
-      :cancelar="t.tabela.cancelar"
-      @confirmado="renovar"
-    />
+    <ModalRenovarVencidas v-model:open="confirmar" :t="t" @confirmado="renovar" />
   </div>
 </template>

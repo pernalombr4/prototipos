@@ -114,16 +114,20 @@ export function useCreditos() {
     const agora = new Date().toISOString()
     return as.value.filter(a => !a.stripe && ['active', 'past_due'].includes(a.status) && a.current_period_end < agora)
   }
-  function renovarVencidas() {
+  function proximoPeriodo(a: Assinatura) {
     const agora = new Date().toISOString()
+    let inicio = a.current_period_end
+    let fim = MAIS_30_DIAS(inicio)
+    while (fim <= agora) {
+      inicio = fim
+      fim = MAIS_30_DIAS(inicio)
+    }
+    return { inicio, fim }
+  }
+  function renovarVencidas() {
     const lista = vencidasSemStripe()
     for (const a of lista) {
-      let inicio = a.current_period_end
-      let fim = MAIS_30_DIAS(inicio)
-      while (fim <= agora) {
-        inicio = fim
-        fim = MAIS_30_DIAS(inicio)
-      }
+      const { inicio, fim } = proximoPeriodo(a)
       a.current_period_start = inicio
       a.current_period_end = fim
       if (a.planoPendente) {
@@ -147,6 +151,6 @@ export function useCreditos() {
   return {
     carteiras: cs, assinaturas: as, planosLigados,
     carteira, workspace, plano, assinaturaDoWorkspace, transacoesDa, cotas,
-    mudarModo, trocarPlano, cancelarTroca, assinar, vencidasSemStripe, renovarVencidas, reiniciar,
+    mudarModo, trocarPlano, cancelarTroca, assinar, vencidasSemStripe, proximoPeriodo, renovarVencidas, reiniciar,
   }
 }

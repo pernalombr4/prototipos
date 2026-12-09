@@ -151,13 +151,15 @@ const ptBR = {
     abrirWorkspace: 'Abrir workspace',
     /* NOVO */
     renovar: 'Renovar vencidas agora',
-    renovarTitulo: 'Renovar as assinaturas vencidas?',
-    renovarTexto: (n: number) => n === 1
-      ? '1 assinatura sem Stripe está com o período vencido. Ela avança 30 dias, aplica o plano pendente e volta as cotas ao valor incluído.'
-      : `${n} assinaturas sem Stripe estão com o período vencido. Cada uma avança 30 dias, aplica o plano pendente e volta as cotas ao valor incluído.`,
-    renovarDetalhe: 'O sistema faz isso sozinho uma vez por dia. As assinaturas do Stripe renovam pelo Stripe.',
-    renovarNenhuma: 'Nenhuma assinatura sem Stripe está com o período vencido.',
-    renovarConfirmar: 'Renovar agora',
+    renovarTitulo: 'Renovar assinaturas vencidas',
+    renovarTexto: (n: number) => n === 1 ? '1 assinatura sem Stripe com o período vencido.' : `${n} assinaturas sem Stripe com o período vencido.`,
+    renovarCol: { workspace: 'Workspace', plano: 'Plano', vencimento: 'Vencimento' },
+    renovarCotas: 'As cotas do período voltam ao valor incluído.',
+    renovarDetalhe: 'O sistema renova sozinho 1 vez por dia.',
+    renovarNenhumaTitulo: 'Nenhuma assinatura vencida',
+    renovarNenhuma: 'As assinaturas sem Stripe estão em dia.',
+    renovarConfirmar: (n: number) => n === 1 ? 'Renovar 1 assinatura' : `Renovar ${n} assinaturas`,
+    fechar: 'Fechar',
     renovadas: (n: number) => n === 1 ? '1 assinatura renovada' : `${n} assinaturas renovadas`,
   },
   andaime: {
@@ -316,13 +318,15 @@ const en: Textos = {
     aviso: 'Subscriptions are managed by the workspace. Use the workspace page to change plans.',
     abrirWorkspace: 'Open workspace',
     renovar: 'Renew overdue now',
-    renovarTitulo: 'Renew the overdue subscriptions?',
-    renovarTexto: n => n === 1
-      ? '1 subscription without Stripe has an overdue period. It moves forward 30 days, applies the pending plan and returns the quotas to the included amount.'
-      : `${n} subscriptions without Stripe have an overdue period. Each one moves forward 30 days, applies the pending plan and returns the quotas to the included amount.`,
-    renovarDetalhe: 'The system does this on its own once a day. Stripe subscriptions renew through Stripe.',
-    renovarNenhuma: 'No subscription without Stripe has an overdue period.',
-    renovarConfirmar: 'Renew now',
+    renovarTitulo: 'Renew overdue subscriptions',
+    renovarTexto: n => n === 1 ? '1 subscription without Stripe has an overdue period.' : `${n} subscriptions without Stripe have an overdue period.`,
+    renovarCol: { workspace: 'Workspace', plano: 'Plan', vencimento: 'Due date' },
+    renovarCotas: 'The period quotas return to the included amount.',
+    renovarDetalhe: 'The system renews on its own once a day.',
+    renovarNenhumaTitulo: 'No overdue subscriptions',
+    renovarNenhuma: 'The subscriptions without Stripe are up to date.',
+    renovarConfirmar: n => n === 1 ? 'Renew 1 subscription' : `Renew ${n} subscriptions`,
+    fechar: 'Close',
     renovadas: n => n === 1 ? '1 subscription renewed' : `${n} subscriptions renewed`,
   },
   andaime: {
@@ -479,13 +483,15 @@ const es: Textos = {
     aviso: 'Las suscripciones se gestionan desde el workspace. Use la página del workspace para cambiar planes.',
     abrirWorkspace: 'Abrir workspace',
     renovar: 'Renovar vencidas ahora',
-    renovarTitulo: '¿Renovar las suscripciones vencidas?',
-    renovarTexto: n => n === 1
-      ? '1 suscripción sin Stripe tiene el período vencido. Avanza 30 días, aplica el plan pendiente y vuelve las cuotas al valor incluido.'
-      : `${n} suscripciones sin Stripe tienen el período vencido. Cada una avanza 30 días, aplica el plan pendiente y vuelve las cuotas al valor incluido.`,
-    renovarDetalhe: 'El sistema lo hace solo una vez al día. Las suscripciones de Stripe se renuevan por Stripe.',
-    renovarNenhuma: 'Ninguna suscripción sin Stripe tiene el período vencido.',
-    renovarConfirmar: 'Renovar ahora',
+    renovarTitulo: 'Renovar suscripciones vencidas',
+    renovarTexto: n => n === 1 ? '1 suscripción sin Stripe con el período vencido.' : `${n} suscripciones sin Stripe con el período vencido.`,
+    renovarCol: { workspace: 'Workspace', plano: 'Plan', vencimento: 'Vencimiento' },
+    renovarCotas: 'Las cuotas del período vuelven al valor incluido.',
+    renovarDetalhe: 'El sistema renueva solo una vez al día.',
+    renovarNenhumaTitulo: 'Ninguna suscripción vencida',
+    renovarNenhuma: 'Las suscripciones sin Stripe están al día.',
+    renovarConfirmar: n => n === 1 ? 'Renovar 1 suscripción' : `Renovar ${n} suscripciones`,
+    fechar: 'Cerrar',
     renovadas: n => n === 1 ? '1 suscripción renovada' : `${n} suscripciones renovadas`,
   },
   andaime: {
