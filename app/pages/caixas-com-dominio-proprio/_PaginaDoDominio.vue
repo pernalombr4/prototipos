@@ -137,6 +137,11 @@ const regras = computed(() => {
       </template>
 
       <div class="flex flex-col gap-4 [&>*]:shrink-0">
+        <div class="flex flex-wrap items-center gap-2" data-tour="abas">
+          <UTabs v-model="aba" :items="abas" variant="link" :content="false" class="min-w-0 flex-1" />
+          <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
+        </div>
+
         <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
           <UAlert
             v-if="dominio.estado === 'falhou' && dominio.motivo"
@@ -147,11 +152,6 @@ const regras = computed(() => {
             :description="p.falhou.texto(dominio.motivo.existiaEm ? dia(dominio.motivo.existiaEm) : undefined)"
           />
         </Transition>
-
-        <div class="flex flex-wrap items-center gap-2" data-tour="abas">
-          <UTabs v-model="aba" :items="abas" variant="link" :content="false" class="min-w-0 flex-1" />
-          <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
-        </div>
 
         <section v-if="aba === 'registros'" class="flex flex-col gap-3" data-tour="registros">
           <div class="flex flex-wrap items-start gap-3">

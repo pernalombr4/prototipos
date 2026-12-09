@@ -52,7 +52,8 @@
     nessa aba; o modal de edição deixa de ser usado. Abas Recebimento e Envio com o que antes estava em 2 cartões;
   - domínio: nada se edita, então a gaveta é de informação. Abas Registros de DNS (com Verificar registros), Caixas
     neste domínio e Verificação (prazo, dicas por painel de DNS e como o domínio se comporta). O aviso de falha fica
-    acima das abas;
+    logo abaixo das abas, em qualquer aba (pedido da redatora: "os avisos sempre devem ficar abaixo das abas, nunca
+    acima");
   - a tela dedicada perdeu o link "Voltar": no produto ela não tem; volta-se pelo menu lateral.
 - **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
 - **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
