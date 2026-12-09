@@ -206,9 +206,7 @@ function novaCaixa(dominio: string | null = null) {
 }
 
 function criarCaixaNoDominio(d: Dominio) {
-  dominioAbertoId.value = null
-  tela.value = 'caixas'
-  setTimeout(() => novaCaixa(d.dominio), 250)
+  novaCaixa(d.dominio)
 }
 
 function abrirCaixa(c: CaixaDeEmail) {
@@ -434,7 +432,7 @@ const trilha = computed(() => {
         @verificar="verificar(dominioDaGaveta)"
         @copiar="copiarRegistros(dominioDaGaveta)"
         @excluir="daGavetaDoDominio(() => pedirExclusao(dominioDaGaveta!))"
-        @criar-caixa="daGavetaDoDominio(() => criarCaixaNoDominio(dominioDaGaveta!))"
+        @criar-caixa="criarCaixaNoDominio(dominioDaGaveta!)"
         @abrir-caixa="id => daGavetaDoDominio(() => abrirCaixaPorId(id))"
       />
     </GavetaLateral>

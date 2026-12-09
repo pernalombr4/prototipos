@@ -40,6 +40,13 @@
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
   - no topo, só o título e a descrição (ver "Ajuda em cada coluna", abaixo).
+- **"Criar caixa neste domínio" abre o formulário por cima, sem trocar de tela** (pedido da redatora: "eu estou sendo
+  redirecionada diretamente para a tela de caixas de e-mail. Isso não deve acontecer, deve renderizar só o formulário
+  ali, assim como acontece com qualquer outro campo de relacionamento"):
+  - na gaveta e na página do domínio, o botão abre o modal de criar caixa por cima, com o domínio já escolhido no
+    Provedor. Ao salvar, a caixa entra na aba "Caixas neste domínio", o passo do encaminhamento aparece no mesmo modal
+    e a pessoa continua no domínio;
+  - é a mesma lógica do "+ Novo" no Provedor, que abre o "Adicionar domínio" por cima do formulário da caixa.
 - **Topo dos Registros de DNS em 1 bloco de texto** (pedido da redatora: "vale organizar melhor esse topo"; de 2
   rascunhos, ela escolheu o de texto único com negrito):
   - os 3 botões sobem para a linha do título, e a descrição usa a largura toda; antes, os botões apertavam a descrição
@@ -117,7 +124,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-30` a `proposta-47`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-30` a `proposta-50`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas
