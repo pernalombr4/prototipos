@@ -17,6 +17,16 @@
     de padrão no Histórico ficam nas partes 3 e 4, porque pedem o registro do evento no back.
 - **Faixas de ID:** a lista usa 001 e 101 e RN901; o domínio próprio usa 301 a 701 e RN951, para os 2 épicos
   dividirem o mesmo `prints.json` sem ID repetido.
+- **Cards no ENSPACE, gravados em 2026-12-09** (desenvolvimento-enlighten2, `user_story`, To Do, prioridade Media,
+  branch develop, ligados entre si em Estórias Relacionadas):
+  - USED69B870B11D845AEBCA11A476B43D, "[CAIXAS DE E-MAIL] Caixas de E-mail na lista padrão de Configurações",
+    Melhoria, complexidade Média, tarefas 29734 e 29735;
+  - USE1128E7E58E66415AA09EFFCEC1A44, "[CAIXAS DE E-MAIL] Caixas de e-mail com domínio próprio", Inovação,
+    complexidade Muito complexa, tarefas 29736 a 29740.
+- **Prints:** 69 prints em `evidencias/requisitos/`, a 1.600 px, sem ponteiro pelo detector. Os 11 requisitos sem tela
+  (back, integração, conferência de 24 horas) dizem o motivo na tarefa.
+- **Correção ao gerar os prints:** o card do nó E-mail não mostrava "Envia de <endereço>." desde que a versão "Como
+  é hoje" saiu (commit 8b7c2dcd): a linha dependia de uma variável que ficou para trás. Volta a mostrar sempre.
 - **Relevância proposta pelo agente** (a redatora confirma): Desejável em RF013, RF014, RF308, RF409, RF509, RF514,
   RF603, RF607, RF609 e RF704; Opcional em RF102, RF108, RF302, RF407, RF413 e RF418.
 

@@ -16,8 +16,7 @@ português, inglês e espanhol, pelo seletor de idioma.
 
 **Fora do escopo:**
 - receber pelo MX do domínio apontando para o ENSPACE: a caixa recebe por encaminhamento;
-- escolher a caixa no e-mail escrito à mão no item: é o card "[COMUNICAÇÃO NO WORKSPACE] Enviar e-mail pelas Caixas de
-  E-mail do workspace";
+- escolher a caixa no e-mail escrito à mão no item, que é do card "[COMUNICAÇÃO NO WORKSPACE] Enviar e-mail pelas Caixas de E-mail do workspace";
 - o "Usar Remetente por Domínio" do Modelo de E-mail, que continua como está;
 - restringir quais caixas cada pessoa usa no nó.
 

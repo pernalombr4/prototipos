@@ -13,8 +13,7 @@ e salva sozinho, e a aba Histórico. É mudança só de tela: usa as rotas de ca
 de idioma.
 
 **Fora do escopo:**
-- a coluna Envio, o selo e o menu do remetente padrão, a aba Recebimento e envio e os eventos de domínio no Histórico:
-  estão no épico "Caixas de e-mail com domínio próprio";
+- a coluna Envio, o selo e o menu do remetente padrão, a aba Recebimento e envio e os eventos de domínio no Histórico, que estão no épico "Caixas de e-mail com domínio próprio";
 - a Caixa de Triagem, onde chegam os e-mails das caixas, continua como está;
 - trocar o endereço de uma caixa.
 
