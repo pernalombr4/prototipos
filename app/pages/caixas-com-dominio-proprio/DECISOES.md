@@ -33,6 +33,13 @@
   o dado-chave do cabeçalho e o conteúdo principal de cada página.
 - **Sem os cartões de estado por protocolo** (pedido da redatora depois do print: "esses cards na tela pode tirar"):
   o protocolo fica na coluna Protocolo da tabela, e o balão diz para que ele serve e se é obrigatório.
+- **Cabeçalho das listas no padrão de Configurações** (pedido da redatora: "o header dessas telas nao es´ta no padrao
+  enspace. olhe as telas de logs, credenciais e webhooks"). Conferido no código do front e na tela do develop:
+  - título e descrição como em Integrações › Webhooks: título curto em negrito e a descrição em cinza, sem título grande;
+  - a barra de Credenciais e Logs: faixa com linha embaixo, busca suave e estreita (ponto vermelho e X quando há texto),
+    funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
+    recolhe os filtros;
+  - em Caixas de E-mail, a linha do remetente padrão e a da coluna Envio ficam na descrição do título, acima da barra.
 - **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
 - **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
   Registro.br; a dica é genérica (modo avançado da zona) e precisa de conferência antes de ir para o produto (P15).
@@ -45,7 +52,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-21` a `proposta-27`, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-21` a `proposta-29`, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

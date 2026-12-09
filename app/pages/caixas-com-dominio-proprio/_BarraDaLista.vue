@@ -1,21 +1,41 @@
 <script setup lang="ts">
 /**
- * A barra das listas novas de Configurações, copiada de Integrações › Credenciais cadastradas no develop
- * (2026-12-09): busca à esquerda, botão de colunas visíveis e a ação de criar à direita. NADA AQUI É PROPOSTA.
+ * NADA AQUI É PROPOSTA. A barra das listas de Configurações, copiada da barra que Credenciais e Logs usam no develop
+ * (en-space, develop, 2026-12-09): faixa com linha embaixo; à esquerda a busca (suave, estreita, com o ponto vermelho
+ * e o X quando há texto) e o funil riscado quando há filtro; à direita colunas visíveis, a ação de criar e a seta que
+ * recolhe a linha de filtros.
  */
 import type { Textos } from './textos'
 
-defineProps<{ t: Textos, placeholder: string, rotuloCriar?: string }>()
+defineProps<{ t: Textos, placeholder: string, rotuloCriar?: string, temFiltro?: boolean }>()
 const busca = defineModel<string>('busca', { default: '' })
-const emit = defineEmits<{ criar: [] }>()
+const emit = defineEmits<{ criar: [], limparFiltros: [] }>()
+const recolhida = ref(false)
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
-    <UInput v-model="busca" icon="i-lucide-search" :placeholder="placeholder" size="sm" variant="ghost" class="w-72" />
-    <span class="ml-auto" />
-    <UButton icon="i-lucide-columns-3" color="neutral" variant="ghost" size="sm" :aria-label="t.lista.colunasVisiveis" />
-    <slot />
-    <UButton v-if="rotuloCriar" :label="rotuloCriar" icon="i-lucide-plus" size="sm" data-tour="criar" class="transition-transform hover:-translate-y-0.5" @click="emit('criar')" />
+  <div class="shrink-0">
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-default px-3 py-2 sm:px-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <UChip color="error" size="sm" :show="!!busca.length">
+          <UInput v-model="busca" size="sm" icon="i-lucide-search" :placeholder="placeholder" variant="soft" class="w-48" :ui="{ trailing: 'pe-1' }">
+            <template v-if="busca.length" #trailing>
+              <UButton color="neutral" variant="link" size="xs" icon="i-lucide-circle-x" :aria-label="t.r4.limparBusca" @click="busca = ''" />
+            </template>
+          </UInput>
+        </UChip>
+        <UTooltip v-if="temFiltro" :text="t.r4.limparFiltros">
+          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-filter-x" class="text-error" :aria-label="t.r4.limparFiltros" @click="emit('limparFiltros')" />
+        </UTooltip>
+      </div>
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <UButton icon="i-lucide-columns-3" color="neutral" variant="ghost" size="sm" :aria-label="t.lista.colunasVisiveis" />
+        <slot />
+        <UButton v-if="rotuloCriar" :label="rotuloCriar" icon="i-lucide-plus" size="sm" data-tour="criar" class="transition-transform hover:-translate-y-0.5" @click="emit('criar')" />
+        <UTooltip :text="recolhida ? t.r4.expandirFiltros : t.r4.recolherFiltros">
+          <UButton color="neutral" variant="ghost" size="sm" :icon="recolhida ? 'i-lucide-chevron-down' : 'i-lucide-chevron-up'" :aria-label="recolhida ? t.r4.expandirFiltros : t.r4.recolherFiltros" @click="recolhida = !recolhida" />
+        </UTooltip>
+      </div>
+    </div>
   </div>
 </template>

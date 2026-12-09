@@ -308,6 +308,8 @@ const pt = {
     } as Record<string, (d: string) => string>,
   },
   r4: {
+    caixasDescricao: 'Endereços que recebem e enviam os e-mails do workspace.',
+    limparFiltros: 'Limpar filtros', recolherFiltros: 'Recolher filtros', expandirFiltros: 'Expandir filtros', limparBusca: 'Limpar busca',
     padraoLinha: (nome: string, email: string) => `Remetente padrão do workspace: ${nome} (${email}).`,
     padraoSem: (enspace: string) => `Sem caixa padrão: os e-mails saem pelo remetente do ENSPACE (${enspace}).`,
     padraoAjudaRotulo: 'O que é o remetente padrão',
@@ -728,6 +730,8 @@ const en: Textos = {
     },
   },
   r4: {
+    caixasDescricao: 'Addresses that receive and send the workspace emails.',
+    limparFiltros: 'Clear filters', recolherFiltros: 'Collapse filters', expandirFiltros: 'Expand filters', limparBusca: 'Clear search',
     padraoLinha: (nome: string, email: string) => `Workspace default sender: ${nome} (${email}).`,
     padraoSem: (enspace: string) => `No default mailbox: emails are sent from the ENSPACE sender (${enspace}).`,
     padraoAjudaRotulo: 'What the default sender is',
@@ -1146,6 +1150,8 @@ const es: Textos = {
     },
   },
   r4: {
+    caixasDescricao: 'Direcciones que reciben y envían los correos del workspace.',
+    limparFiltros: 'Limpiar filtros', recolherFiltros: 'Contraer filtros', expandirFiltros: 'Expandir filtros', limparBusca: 'Limpiar búsqueda',
     padraoLinha: (nome: string, email: string) => `Remitente predeterminado del workspace: ${nome} (${email}).`,
     padraoSem: (enspace: string) => `Sin casilla predeterminada: los correos salen por el remitente de ENSPACE (${enspace}).`,
     padraoAjudaRotulo: 'Qué es el remitente predeterminado',

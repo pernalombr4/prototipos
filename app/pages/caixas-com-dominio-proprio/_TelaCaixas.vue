@@ -47,6 +47,8 @@ const toast = useToast()
 const proposta = computed(() => props.versao === 'proposta')
 const lista = computed(() => props.estado === 'cheio' ? props.caixas : [])
 const busca = ref('')
+const filtros = ref<Record<string, unknown>>({})
+const temFiltro = computed(() => Object.values(filtros.value).some(v => v !== undefined))
 const buscadas = computed(() => {
   const q = busca.value.trim().toLowerCase()
   return lista.value.filter(c => !q || c.email.includes(q) || c.name.toLowerCase().includes(q))
@@ -165,9 +167,11 @@ async function deletar() {
 
     <!-- PROPOSTA: a lista padrão -->
     <template v-if="proposta">
-      <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" @criar="emit('novaCaixa')" />
-      <div class="flex flex-col gap-1.5">
-        <p class="flex flex-wrap items-center gap-1.5 text-xs" :class="padraoBloqueado ? 'text-warning' : 'text-muted'">
+      <UPageCard :title="t.casca.itens.caixas" variant="naked" orientation="horizontal">
+        <template #description>
+          <span class="mt-1 flex flex-col gap-1.5">
+            <span>{{ t.r4.caixasDescricao }}</span>
+        <span class="flex flex-wrap items-center gap-1.5 text-xs" :class="padraoBloqueado ? 'text-warning' : 'text-muted'">
           <UIcon :name="padraoBloqueado ? 'i-lucide-triangle-alert' : 'i-lucide-star'" class="size-3.5 shrink-0" :class="padraoBloqueado ? '' : 'text-primary'" />
           <span>{{ caixaPadrao ? t.r4.padraoLinha(caixaPadrao.name, caixaPadrao.email) : t.r4.padraoSem(REMETENTE_ENSPACE) }}</span>
           <span v-if="caixaPadrao && padraoDefinido" class="text-dimmed">{{ t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em)) }}</span>
@@ -178,9 +182,12 @@ async function deletar() {
             </template>
           </UPopover>
           <UButton v-if="padraoBloqueado" :label="t.remetente.verDominio" icon="i-lucide-globe" color="warning" variant="link" size="xs" class="p-0" @click="emit('verDominio', padraoBloqueado!.id)" />
-        </p>
-        <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</p>
-      </div>
+        </span>
+        <span class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</span>
+          </span>
+        </template>
+      </UPageCard>
+      <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" :tem-filtro="temFiltro" @criar="emit('novaCaixa')" @limpar-filtros="filtros = {}" />
       <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
         <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
         {{ t.caixas.erro }}
@@ -193,6 +200,7 @@ async function deletar() {
         :linhas="buscadas"
         :valor="valorDa"
         :carregando="estado === 'carregando'"
+        v-model:filtros="filtros"
         :vazio="lista.length ? t.lista.nenhumResultado : t.caixas.vazio"
         @filtradas="n => filtradas = n"
       >

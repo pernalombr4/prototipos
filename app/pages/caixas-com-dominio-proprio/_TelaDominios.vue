@@ -36,6 +36,8 @@ const emit = defineEmits<{
 }>()
 
 const busca = ref('')
+const filtros = ref<Record<string, unknown>>({})
+const temFiltro = computed(() => Object.values(filtros.value).some(v => v !== undefined))
 const tourAberto = ref(false)
 
 const lista = computed(() => {
@@ -107,15 +109,11 @@ const passosDoTour = computed(() => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-20">
-    <header class="flex flex-wrap items-start gap-3" data-tour="cabecalho">
-      <div class="min-w-0 flex-1">
-        <h1 class="text-lg font-semibold text-highlighted">{{ t.dominios.titulo }}</h1>
-        <p class="max-w-3xl text-sm text-muted">{{ t.dominiosR3.descricao }}</p>
-      </div>
-      <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
-    </header>
+    <UPageCard :title="t.dominios.titulo" :description="t.dominiosR3.descricao" variant="naked" orientation="horizontal" data-tour="cabecalho" :ui="{ container: 'lg:grid-cols-[1fr_auto]', wrapper: 'max-w-3xl' }">
+      <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" class="justify-self-end" @click="tourAberto = true" />
+    </UPageCard>
 
-    <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.dominiosR3.buscar" :rotulo-criar="t.dominios.adicionar" @criar="emit('adicionar')" />
+    <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.dominiosR3.buscar" :rotulo-criar="t.dominios.adicionar" :tem-filtro="temFiltro" @criar="emit('adicionar')" @limpar-filtros="filtros = {}" />
 
     <div data-tour="tabela">
       <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
@@ -136,6 +134,7 @@ const passosDoTour = computed(() => {
         :linhas="lista"
         :valor="valorDa"
         :carregando="estado === 'carregando'"
+        v-model:filtros="filtros"
         :vazio="t.lista.nenhumResultado"
         @filtradas="n => filtradas = n"
       >

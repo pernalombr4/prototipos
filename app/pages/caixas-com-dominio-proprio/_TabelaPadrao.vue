@@ -29,7 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{ filtradas: [total: number] }>()
 
 const ordem = ref<{ key: string, dir: 'asc' | 'desc' } | null>(null)
-const filtros = ref<Record<string, ValorDoFiltro | undefined>>({})
+const filtros = defineModel<Record<string, ValorDoFiltro | undefined>>('filtros', { default: () => ({}) })
 
 function ordenar(key: string) {
   const o = ordem.value
@@ -86,7 +86,7 @@ const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow
             <UIcon :name="iconeDaOrdem(c.key)" class="size-3.5 cursor-pointer transition" :class="ordem?.key === c.key ? 'text-primary' : 'text-dimmed hover:text-primary'" />
           </button>
           <span>{{ c.label }}</span>
-          <FiltroDaColuna v-if="c.filtro" v-model="filtros[c.key]" :t="t" :rotulo="c.label" :tipo="c.filtro" :opcoes="c.opcoes" class="ml-2" />
+          <FiltroDaColuna v-if="c.filtro" :model-value="filtros[c.key]" @update:model-value="v => filtros = { ...filtros, [c.key]: v }" :t="t" :rotulo="c.label" :tipo="c.filtro" :opcoes="c.opcoes" class="ml-2" />
         </div>
       </template>
       <template v-for="c in colunas" :key="`c-${c.key}`" #[`${c.key}-cell`]="{ row }">
