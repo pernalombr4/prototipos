@@ -15,8 +15,9 @@
  *     padrão" no menu ⋮ e, acima da lista, 1 linha que diz qual é o padrão, sem seletor;
  *  3. a coluna "Envio", com a frase que diz de onde ela vem e, no balão de cada selo, o domínio que decide;
  *  4. o selo "Remetente padrão", com o balão que diz onde ele foi escolhido;
- *  5. o menu da linha: Abrir caixa (a página da caixa, `_PaginaDaCaixa.vue`), Editar caixa, Usar como remetente
- *     padrão (ou Deixar de usar como padrão), Ver domínio e Deletar.
+ *  5. o clique na linha abre a gaveta da caixa (o mesmo conteúdo da página, com a aba Dados para editar), como nas
+ *     listas do produto; o menu da linha tem Ir para a página, Ver, Editar caixa (a gaveta na aba Dados), Usar como
+ *     remetente padrão (ou Deixar de usar como padrão), Ver domínio e Deletar.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
@@ -38,6 +39,7 @@ const emit = defineEmits<{
   novaCaixa: []
   verDominio: [id: number]
   abrir: [caixa: CaixaDeEmail]
+  ver: [caixa: CaixaDeEmail]
   editar: [caixa: CaixaDeEmail]
   deletar: [caixa: CaixaDeEmail]
   recarregar: []
@@ -121,7 +123,8 @@ function menuDa(caixa: CaixaDeEmail): DropdownMenuItem[][] {
   const dom = dominioDa(caixa)
   const padrao = remetentePadrao.value === caixa.id
   const itens: DropdownMenuItem[] = []
-  itens.push({ label: props.t.caixa.abrir, icon: 'i-lucide-arrow-up-right', onSelect: depois(() => emit('abrir', caixa)) })
+  itens.push({ label: props.t.r5.irParaPagina, icon: 'i-lucide-external-link', onSelect: depois(() => emit('abrir', caixa)) })
+  itens.push({ label: props.t.r5.ver, icon: 'i-lucide-eye', onSelect: depois(() => emit('ver', caixa)) })
   itens.push({ label: props.t.caixa.editar, icon: 'i-lucide-pencil', onSelect: depois(() => emit('editar', caixa)) })
   if (dom && !padrao) {
     itens.push({ label: p.usarComoPadrao, icon: 'i-lucide-star', disabled: situacaoDe(caixa) !== 'envia', onSelect: () => definirPadrao(caixa.id) })
@@ -201,6 +204,7 @@ async function deletar() {
         :valor="valorDa"
         :carregando="estado === 'carregando'"
         v-model:filtros="filtros"
+        @linha="c => emit('ver', c)"
         :vazio="lista.length ? t.lista.nenhumResultado : t.caixas.vazio"
         @filtradas="n => filtradas = n"
       >
@@ -210,7 +214,7 @@ async function deletar() {
           </UDropdownMenu>
         </template>
         <template #cell-email="{ row }">
-          <button type="button" class="block max-w-[18rem] truncate text-left font-medium text-highlighted hover:underline" :title="cx(row).email" @click="emit('abrir', cx(row))">{{ cx(row).email }}</button>
+          <span class="block max-w-[18rem] truncate font-medium text-highlighted" :title="cx(row).email">{{ cx(row).email }}</span>
         </template>
         <template #cell-name="{ row }">
           <span class="flex items-center gap-2">

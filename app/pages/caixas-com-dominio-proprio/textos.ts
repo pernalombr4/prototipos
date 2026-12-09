@@ -307,6 +307,15 @@ const pt = {
       soRecebe: () => 'Caixa no domínio do ENSPACE: recebe e-mails e cria entradas na Caixa de Triagem, mas não envia.',
     } as Record<string, (d: string) => string>,
   },
+  r5: {
+    entidadeCaixa: 'Caixa de e-mail', entidadeDominio: 'Domínio', detalhes: 'Detalhes', acoes: 'Ações',
+    ver: 'Ver', irParaPagina: 'Ir para a página', redimensionar: 'Arrastar para mudar a largura',
+    recolherPainel: 'Recolher painel', expandirPainel: 'Expandir painel',
+    abaDados: 'Dados', salvar: 'Salvar', descartar: 'Descartar',
+    ultimaConferencia: 'Última conferência', proximaConferencia: 'Próxima conferência', adicionadoPor: 'Adicionado por',
+    rotuloRegistros: 'Registros', registrosN: (achados: number, total: number) => `${achados} de ${total} encontrados`,
+    rotuloCaixas: 'Caixas',
+  },
   r4: {
     caixasDescricao: 'Endereços que recebem e enviam os e-mails do workspace.',
     limparFiltros: 'Limpar filtros', recolherFiltros: 'Recolher filtros', expandirFiltros: 'Expandir filtros', limparBusca: 'Limpar busca',
@@ -729,6 +738,15 @@ const en: Textos = {
       soRecebe: () => 'Mailbox on the ENSPACE domain: it receives emails and creates Screening Mailbox entries, but does not send.',
     },
   },
+  r5: {
+    entidadeCaixa: 'Email inbox', entidadeDominio: 'Domain', detalhes: 'Details', acoes: 'Actions',
+    ver: 'View', irParaPagina: 'Go to page', redimensionar: 'Drag to change the width',
+    recolherPainel: 'Collapse panel', expandirPainel: 'Expand panel',
+    abaDados: 'Data', salvar: 'Save', descartar: 'Discard',
+    ultimaConferencia: 'Last check', proximaConferencia: 'Next check', adicionadoPor: 'Added by',
+    rotuloRegistros: 'Records', registrosN: (achados: number, total: number) => `${achados} of ${total} found`,
+    rotuloCaixas: 'Inboxes',
+  },
   r4: {
     caixasDescricao: 'Addresses that receive and send the workspace emails.',
     limparFiltros: 'Clear filters', recolherFiltros: 'Collapse filters', expandirFiltros: 'Expand filters', limparBusca: 'Clear search',
@@ -1148,6 +1166,15 @@ const es: Textos = {
       falhou: (d: string) => `El dominio ${d} falló en la última verificación. La casilla recibe, pero no envía.`,
       soRecebe: () => 'Casilla en el dominio de ENSPACE: recibe correos y crea entradas en la Casilla de Clasificación, pero no envía.',
     },
+  },
+  r5: {
+    entidadeCaixa: 'Casilla de correo', entidadeDominio: 'Dominio', detalhes: 'Detalles', acoes: 'Acciones',
+    ver: 'Ver', irParaPagina: 'Ir a la página', redimensionar: 'Arrastrar para cambiar el ancho',
+    recolherPainel: 'Contraer panel', expandirPainel: 'Expandir panel',
+    abaDados: 'Datos', salvar: 'Guardar', descartar: 'Descartar',
+    ultimaConferencia: 'Última verificación', proximaConferencia: 'Próxima verificación', adicionadoPor: 'Agregado por',
+    rotuloRegistros: 'Registros', registrosN: (achados: number, total: number) => `${achados} de ${total} encontrados`,
+    rotuloCaixas: 'Casillas',
   },
   r4: {
     caixasDescricao: 'Direcciones que reciben y envían los correos del workspace.',

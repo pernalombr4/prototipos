@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="L extends { id: number }">
 /**
  * NADA AQUI É PROPOSTA. A tabela das listas do develop (en-space, develop, 2026-12-09): `UTable` com o cabeçalho de
- * cada coluna em ícone de ordenar, rótulo e funil do filtro (`_FiltroDaColuna.vue`), Ações em 1º e o estado vazio.
+ * cada coluna em ícone de ordenar, rótulo e funil do filtro (`_FiltroDaColuna.vue`), Ações em 1º, o estado vazio e o
+ * clique na linha, que abre a gaveta do objeto.
  * O `EnTable` do SDK não tem filtro por coluna nem slot de cabeçalho, por isso a lista usa o `UTable`, como o produto.
  * Ordenar e filtrar acontecem aqui, sobre as linhas recebidas; `valor` diz o que cada coluna compara.
  */
@@ -26,7 +27,7 @@ const props = defineProps<{
   carregando?: boolean
   vazio: string
 }>()
-const emit = defineEmits<{ filtradas: [total: number] }>()
+const emit = defineEmits<{ filtradas: [total: number], linha: [linha: L] }>()
 
 const ordem = ref<{ key: string, dir: 'asc' | 'desc' } | null>(null)
 const filtros = defineModel<Record<string, ValorDoFiltro | undefined>>('filtros', { default: () => ({}) })
@@ -78,7 +79,8 @@ const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow
       :data="visiveis"
       :columns="colunasDoUTable"
       :loading="carregando"
-      :ui="{ th: 'py-2.5 text-xs font-medium text-muted bg-elevated/40', td: 'py-2 text-sm' }"
+      :on-select="(_e: Event, row: { original: L }) => emit('linha', row.original)"
+      :ui="{ th: 'py-2.5 text-xs font-medium text-muted bg-elevated/40', td: 'py-2 text-sm', tr: 'data-[selectable=true]:cursor-pointer' }"
     >
       <template v-for="c in colunas" :key="`h-${c.key}`" #[`${c.key}-header`]>
         <div class="flex w-full items-center justify-start gap-1">

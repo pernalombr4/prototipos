@@ -29,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   adicionar: []
   abrir: [dominio: Dominio]
+  ver: [dominio: Dominio]
   verificar: [dominio: Dominio]
   copiar: [dominio: Dominio]
   excluir: [dominio: Dominio]
@@ -89,7 +90,8 @@ function menuDo(d: Dominio): DropdownMenuItem[][] {
   const r = props.t.dominiosR3
   return [
     [
-      { label: r.abrir, icon: 'i-lucide-arrow-up-right', onSelect: depois(() => emit('abrir', d)) },
+      { label: props.t.r5.irParaPagina, icon: 'i-lucide-external-link', onSelect: depois(() => emit('abrir', d)) },
+      { label: props.t.r5.ver, icon: 'i-lucide-eye', onSelect: depois(() => emit('ver', d)) },
       { label: props.t.dominios.verificar, icon: 'i-lucide-refresh-cw', disabled: props.verificando === d.id, onSelect: () => emit('verificar', d) },
       { label: r.copiarRegistros, icon: 'i-lucide-copy', onSelect: () => emit('copiar', d) },
     ],
@@ -135,6 +137,7 @@ const passosDoTour = computed(() => {
         :valor="valorDa"
         :carregando="estado === 'carregando'"
         v-model:filtros="filtros"
+        @linha="d => emit('ver', d)"
         :vazio="t.lista.nenhumResultado"
         @filtradas="n => filtradas = n"
       >
@@ -144,10 +147,10 @@ const passosDoTour = computed(() => {
           </UDropdownMenu>
         </template>
         <template #cell-dominio="{ row }">
-          <button type="button" class="flex items-center gap-2 py-0.5 text-left" @click="emit('abrir', dom(row))">
+          <span class="flex items-center gap-2 py-0.5">
             <UIcon name="i-lucide-globe" class="size-4 shrink-0 text-muted" />
-            <span class="font-medium text-highlighted hover:underline">{{ dom(row).dominio }}</span>
-          </button>
+            <span class="font-medium text-highlighted">{{ dom(row).dominio }}</span>
+          </span>
         </template>
         <template #cell-estado="{ row }">
           <UBadge

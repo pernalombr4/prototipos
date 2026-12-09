@@ -25,6 +25,7 @@ import TelaDominios from './_TelaDominios.vue'
 import PaginaDoDominio from './_PaginaDoDominio.vue'
 import PaginaDaCaixa from './_PaginaDaCaixa.vue'
 import ModalCriarCaixa from './_ModalCriarCaixa.vue'
+import GavetaLateral from './_GavetaLateral.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoNoEmail from './_ModalDoNoEmail.vue'
 import type { CaixaDeEmail, Dominio } from './mocks'
@@ -77,6 +78,20 @@ const verificando = ref<number | null>(null)
 
 function abrirDominio(d: Dominio) {
   dominioAbertoId.value = d.id
+}
+
+const gavetaDominioId = ref<number | null>(null)
+const gavetaDominioAberta = ref(false)
+const dominioDaGaveta = computed(() => dominios.value.find(d => d.id === gavetaDominioId.value) ?? null)
+
+function verDominio(d: Dominio) {
+  gavetaDominioId.value = d.id
+  gavetaDominioAberta.value = true
+}
+
+function daGavetaDoDominio(f: () => void) {
+  gavetaDominioAberta.value = false
+  setTimeout(f, 250)
 }
 
 function abrirDominioPorId(id: number) {
@@ -197,9 +212,24 @@ function abrirCaixaPorId(id: number) {
   caixaAbertaId.value = id
 }
 
+const gavetaCaixaId = ref<number | null>(null)
+const gavetaCaixaAberta = ref(false)
+const abaDaGaveta = ref('dados')
+const caixaDaGaveta = computed(() => caixas.value.find(c => c.id === gavetaCaixaId.value) ?? null)
+
+function verCaixa(c: CaixaDeEmail, aba = 'dados') {
+  abaDaGaveta.value = aba
+  gavetaCaixaId.value = c.id
+  gavetaCaixaAberta.value = true
+}
+
+function daGavetaDaCaixa(f: () => void) {
+  gavetaCaixaAberta.value = false
+  setTimeout(f, 250)
+}
+
 function editarCaixa(c: CaixaDeEmail) {
-  caixaEmEdicao.value = c
-  setTimeout(() => { criarAberto.value = true }, 160)
+  verCaixa(c, 'dados')
 }
 
 function definirPadrao(c: CaixaDeEmail | null) {
@@ -251,6 +281,8 @@ function abrirNo() {
 
 function irPara(nova: Tela) {
   tela.value = nova
+  gavetaCaixaAberta.value = false
+  gavetaDominioAberta.value = false
   dominioAbertoId.value = null
   caixaAbertaId.value = null
   noAberto.value = false
@@ -297,7 +329,6 @@ const trilha = computed(() => {
           :t="t"
           :dominio="dominioAberto"
           :verificando="verificando === dominioAberto.id"
-          @voltar="dominioAbertoId = null"
           @verificar="verificar(dominioAberto)"
           @copiar="copiarRegistros(dominioAberto)"
           @excluir="pedirExclusao(dominioAberto)"
@@ -313,6 +344,7 @@ const trilha = computed(() => {
           :verificando="verificando"
           @adicionar="abrirAdicionar"
           @abrir="abrirDominio"
+          @ver="verDominio"
           @verificar="verificar"
           @copiar="copiarRegistros"
           @excluir="pedirExclusao"
@@ -323,8 +355,7 @@ const trilha = computed(() => {
           :key="`caixa-${caixaDoDetalhe.id}`"
           :t="t"
           :caixa="caixaDoDetalhe"
-          @voltar="caixaAbertaId = null"
-          @editar="editarCaixa(caixaDoDetalhe)"
+          @editada="caixaEditada"
           @deletar="deletarDaPagina(caixaDoDetalhe)"
           @ver-dominio="abrirDominioPorId"
           @usar-como-padrao="definirPadrao(caixaDoDetalhe)"
@@ -341,6 +372,7 @@ const trilha = computed(() => {
           @nova-caixa="novaCaixa()"
           @ver-dominio="abrirDominioPorId"
           @abrir="abrirCaixa"
+          @ver="c => verCaixa(c)"
           @editar="editarCaixa"
           @deletar="deletarCaixa"
           @recarregar="recarregar"
@@ -358,6 +390,40 @@ const trilha = computed(() => {
         />
       </Transition>
     </CascaDoEnspace>
+
+    <GavetaLateral v-model:open="gavetaCaixaAberta" :rotulo-alca="t.r5.redimensionar" :largura-inicial="760">
+      <PaginaDaCaixa
+        v-if="caixaDaGaveta"
+        :key="`gaveta-caixa-${caixaDaGaveta.id}`"
+        :t="t"
+        :caixa="caixaDaGaveta"
+        :aba-inicial="abaDaGaveta"
+        na-gaveta
+        @ir-para-pagina="daGavetaDaCaixa(() => abrirCaixaPorId(caixaDaGaveta!.id))"
+        @editada="caixaEditada"
+        @deletar="daGavetaDaCaixa(() => deletarDaPagina(caixaDaGaveta!))"
+        @ver-dominio="id => daGavetaDaCaixa(() => abrirDominioPorId(id))"
+        @usar-como-padrao="definirPadrao(caixaDaGaveta)"
+        @deixar-de-usar="definirPadrao(null)"
+      />
+    </GavetaLateral>
+
+    <GavetaLateral v-model:open="gavetaDominioAberta" :rotulo-alca="t.r5.redimensionar" :largura-inicial="980">
+      <PaginaDoDominio
+        v-if="dominioDaGaveta"
+        :key="`gaveta-dominio-${dominioDaGaveta.id}`"
+        :t="t"
+        :dominio="dominioDaGaveta"
+        :verificando="verificando === dominioDaGaveta.id"
+        na-gaveta
+        @ir-para-pagina="daGavetaDoDominio(() => abrirDominioPorId(dominioDaGaveta!.id))"
+        @verificar="verificar(dominioDaGaveta)"
+        @copiar="copiarRegistros(dominioDaGaveta)"
+        @excluir="daGavetaDoDominio(() => pedirExclusao(dominioDaGaveta!))"
+        @criar-caixa="daGavetaDoDominio(() => criarCaixaNoDominio(dominioDaGaveta!))"
+        @abrir-caixa="id => daGavetaDoDominio(() => abrirCaixaPorId(id))"
+      />
+    </GavetaLateral>
 
     <ModalCriarCaixa
       v-model:open="criarAberto"

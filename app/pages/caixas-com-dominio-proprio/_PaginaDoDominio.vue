@@ -1,31 +1,31 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (rodada 4). A página do domínio, redesenhada pela pesquisa "Consistência entre telas sem repetição"
- * (pesquisa-de-mercado, 2026-12-09): na rodada 3 ela copiava a página da integração de assinatura, e as 2 podiam ser
- * confundidas.
- *
- * Fica igual às outras páginas de objeto: voltar, cabeçalho com título, selo e ações à direita, "Como funciona" e o
- * tour, as palavras e as cores de estado. Muda o que é do domínio, como nas telas de domínio de Resend, HubSpot e SES:
- *  - o dado-chave no cabeçalho é a última e a próxima conferência;
- *  - o protocolo de cada registro (Retorno, DKIM, DMARC) na tabela, com para que serve no balão;
- *  - o conteúdo dominante é a tabela de registros, com o estado de cada um e o "onde" (no DNS, fora do ENSPACE);
- *  - a ação principal é "Verificar registros", com o prazo de propagação ao lado;
- *  - sai o checklist "X de 4 etapas" com a barra: ele esconde o domínio verificado que perde um registro;
- *  - a coluna da direita só tem o que é do domínio: verificação, dicas por painel de DNS e como o domínio se comporta.
+ * PROPOSTA (rodada 4). O domínio, na montagem que o produto usa para abrir um objeto (en-space e en-admin, develop,
+ * 2026-12-09): o mesmo componente na tela dedicada e na gaveta que abre ao clicar na linha da lista. Nada aqui se
+ * edita, então a gaveta é de informação.
+ *  - à esquerda, o resumo: globo, domínio, quem adicionou, o selo do estado, os detalhes (conferências, registros,
+ *    caixas) e o menu ⋮ (Verificar, Copiar, Baixar .csv, Excluir; na gaveta, também "Ir para a página");
+ *  - à direita, o aviso de falha e as abas: Registros de DNS (a tabela, com o protocolo no balão), Caixas e Verificação
+ *    (prazo de propagação, dicas por painel de DNS e como o domínio se comporta).
+ * A tabela de registros continua como conteúdo principal, pela pesquisa "Consistência entre telas sem repetição".
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Dominio, EstadoDoDominio, RegistroDns } from './mocks'
 import { caixas, proximaConferencia, remetentePadrao, usosEmFluxos } from './mocks'
 import type { Textos } from './textos'
 import ComoFunciona from './_ComoFunciona.vue'
+import DuasColunas from './_DuasColunas.vue'
+import ResumoDaEntidade from './_ResumoDaEntidade.vue'
+import type { DetalheDoResumo, SeloDoResumo } from './_ResumoDaEntidade.vue'
 
-const props = defineProps<{ t: Textos, dominio: Dominio, verificando: boolean }>()
-const emit = defineEmits<{ voltar: [], verificar: [], copiar: [], excluir: [], criarCaixa: [], abrirCaixa: [id: number] }>()
+const props = defineProps<{ t: Textos, dominio: Dominio, verificando: boolean, naGaveta?: boolean }>()
+const emit = defineEmits<{ irParaPagina: [], verificar: [], copiar: [], excluir: [], criarCaixa: [], abrirCaixa: [id: number] }>()
 
 const toast = useToast()
 const tourAberto = ref(false)
 const p = computed(() => props.t.pagina)
 const r = computed(() => props.t.r4.dominio)
+const r5 = computed(() => props.t.r5)
 const dia = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short' }).format(d)
 const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short', timeStyle: 'short' }).format(d)
 
@@ -58,12 +58,39 @@ function baixar() {
   URL.revokeObjectURL(a.href)
 }
 
-const menu = computed<DropdownMenuItem[][]>(() => [
+const acoes = computed<DropdownMenuItem[][]>(() => [
   [
+    ...(props.naGaveta ? [{ label: r5.value.irParaPagina, icon: 'i-lucide-external-link', onSelect: () => emit('irParaPagina') }] : []),
+    { label: r.value.verificar, icon: 'i-lucide-refresh-cw', onSelect: () => emit('verificar') },
     { label: props.t.dominiosR3.copiarRegistros, icon: 'i-lucide-copy', onSelect: () => emit('copiar') },
     { label: r.value.baixar, icon: 'i-lucide-download', onSelect: baixar },
   ],
   [{ label: p.value.excluir, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => setTimeout(() => emit('excluir'), 160) }],
+])
+
+const selos = computed<SeloDoResumo[]>(() => [{
+  rotulo: props.t.dominios.estado[props.dominio.estado],
+  cor: corDo[props.dominio.estado],
+  icone: props.verificando ? 'i-lucide-loader-circle' : iconeDo[props.dominio.estado],
+}])
+
+const detalhes = computed<DetalheDoResumo[]>(() => {
+  const d = props.dominio
+  const achados = d.registros.filter(x => x.estado === 'verificado').length
+  return [
+    { icone: 'i-lucide-history', rotulo: r5.value.ultimaConferencia, valor: quando(d.conferidoEm) },
+    { icone: 'i-lucide-calendar-clock', rotulo: r5.value.proximaConferencia, valor: quando(proximaConferencia(d)) },
+    { icone: 'i-lucide-list-checks', rotulo: r5.value.rotuloRegistros, valor: r5.value.registrosN(achados, d.registros.length) },
+    { icone: 'i-lucide-inbox', rotulo: r5.value.rotuloCaixas, valor: props.t.dominios.caixasN(caixasAqui.value.length) },
+    { icone: 'i-lucide-user', rotulo: r5.value.adicionadoPor, valor: `${d.criadoPor}, ${dia(d.criadoEm)}` },
+  ]
+})
+
+const aba = ref('registros')
+const abas = computed(() => [
+  { label: r.value.registrosTitulo, value: 'registros', icon: 'i-lucide-list' },
+  { label: p.value.caixas.titulo, value: 'caixas', icon: 'i-lucide-inbox', badge: { label: String(caixasAqui.value.length), color: 'neutral' as const, variant: 'outline' as const } },
+  { label: r.value.verificacaoTitulo, value: 'verificacao', icon: 'i-lucide-shield-check' },
 ])
 
 const passosDoTour = computed(() => {
@@ -72,8 +99,8 @@ const passosDoTour = computed(() => {
     { alvo: 'cabecalho', ...l[0]! },
     { alvo: 'registros', ...l[1]! },
     { alvo: 'verificar', ...l[2]! },
-    { alvo: 'caixas', ...l[3]! },
-    { alvo: 'regras', ...l[4]! },
+    { alvo: 'abas', ...l[3]! },
+    { alvo: 'abas', ...l[4]! },
   ]
 })
 
@@ -89,60 +116,60 @@ const regras = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-20 [&>*]:shrink-0">
-    <UButton :label="p.voltar" icon="i-lucide-arrow-left" color="neutral" variant="link" size="sm" class="self-start px-0" @click="emit('voltar')" />
-
-    <!-- Cabeçalho -->
-    <header class="flex flex-wrap items-start gap-4" data-tour="cabecalho">
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-elevated text-muted"><UIcon name="i-lucide-globe" class="size-5" /></span>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="break-all text-lg font-semibold text-highlighted">{{ dominio.dominio }}</h1>
-          <UBadge :color="corDo[dominio.estado]" variant="subtle" :icon="verificando ? 'i-lucide-loader-circle' : iconeDo[dominio.estado]" :ui="{ leadingIcon: verificando ? 'animate-spin' : '' }">
-            {{ t.dominios.estado[dominio.estado] }}
-          </UBadge>
-        </div>
-        <p class="mt-1 flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-history" class="size-4 shrink-0" />{{ r.chave(quando(dominio.conferidoEm), quando(proximaConferencia(dominio))) }}</p>
-        <p class="text-xs text-dimmed">{{ r.adicionado(dominio.criadoPor, dia(dominio.criadoEm)) }}</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" @click="tourAberto = true" />
-        <UButton
-          :label="r.verificar"
-          icon="i-lucide-refresh-cw"
-          :loading="verificando"
-          :color="dominio.estado === 'verificado' ? 'neutral' : 'primary'"
-          :variant="dominio.estado === 'verificado' ? 'outline' : 'solid'"
-          data-tour="verificar"
-          @click="emit('verificar')"
+  <div class="min-h-0 flex-1" :class="naGaveta ? 'h-full' : 'flex flex-col pb-12'">
+    <DuasColunas :rotulo-recolher="r5.recolherPainel" :rotulo-expandir="r5.expandirPainel" :largura-inicial="naGaveta ? 260 : 320" class="flex-1">
+      <template #lateral="{ recolhida }">
+        <ResumoDaEntidade
+          :entidade="r5.entidadeDominio"
+          icone="i-lucide-globe"
+          :titulo="dominio.dominio"
+          :subtitulo="r.adicionado(dominio.criadoPor, dia(dominio.criadoEm))"
+          :selos="selos"
+          :detalhes="detalhes"
+          :rotulo-detalhes="r5.detalhes"
+          :acoes="acoes"
+          :rotulo-acoes="r5.acoes"
+          :rotulo-copiar="t.detalhe.copiar"
+          :copiado="t.detalhe.copiado"
+          :recolhida="recolhida"
+          data-tour="cabecalho"
         />
-        <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-          <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="outline" :aria-label="p.maisAcoes" />
-        </UDropdownMenu>
-      </div>
-    </header>
+      </template>
 
-    <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-      <UAlert
-        v-if="dominio.estado === 'falhou' && dominio.motivo"
-        color="error"
-        variant="subtle"
-        icon="i-lucide-circle-alert"
-        :title="p.falhou.titulo(dominio.motivo.registro)"
-        :description="p.falhou.texto(dominio.motivo.existiaEm ? dia(dominio.motivo.existiaEm) : undefined)"
-      />
-    </Transition>
+      <div class="flex flex-col gap-4 [&>*]:shrink-0">
+        <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+          <UAlert
+            v-if="dominio.estado === 'falhou' && dominio.motivo"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            :title="p.falhou.titulo(dominio.motivo.registro)"
+            :description="p.falhou.texto(dominio.motivo.existiaEm ? dia(dominio.motivo.existiaEm) : undefined)"
+          />
+        </Transition>
 
-    <div class="grid items-start gap-4 lg:grid-cols-3">
-      <div class="flex min-w-0 flex-col gap-4 lg:col-span-2">
-        <!-- Registros de DNS -->
-        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="registros">
+        <div class="flex flex-wrap items-center gap-2" data-tour="abas">
+          <UTabs v-model="aba" :items="abas" variant="link" :content="false" class="min-w-0 flex-1" />
+          <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
+        </div>
+
+        <section v-if="aba === 'registros'" class="flex flex-col gap-3" data-tour="registros">
           <div class="flex flex-wrap items-start gap-3">
             <div class="min-w-0 flex-1">
               <h2 class="text-base font-semibold text-highlighted">{{ r.registrosTitulo }}</h2>
               <p class="mt-1 text-sm text-muted">{{ r.registrosTexto }}</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <UButton
+                :label="r.verificar"
+                icon="i-lucide-refresh-cw"
+                :loading="verificando"
+                :color="dominio.estado === 'verificado' ? 'neutral' : 'primary'"
+                :variant="dominio.estado === 'verificado' ? 'outline' : 'solid'"
+                size="sm"
+                data-tour="verificar"
+                @click="emit('verificar')"
+              />
               <UButton :label="p.registros.copiarTodos" icon="i-lucide-copy" color="neutral" variant="outline" size="sm" @click="emit('copiar')" />
               <UButton :label="r.baixar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" @click="baixar" />
             </div>
@@ -188,8 +215,7 @@ const regras = computed(() => {
           </div>
         </section>
 
-        <!-- Caixas -->
-        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="caixas">
+        <section v-else-if="aba === 'caixas'" class="flex flex-col gap-3">
           <div class="flex flex-wrap items-start gap-3">
             <div class="min-w-0 flex-1">
               <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
@@ -219,18 +245,16 @@ const regras = computed(() => {
             </li>
           </ul>
         </section>
-      </div>
 
-      <!-- Coluna da direita: só o que é do domínio -->
-      <div class="flex min-w-0 flex-col gap-4">
-        <section class="flex flex-col gap-2 rounded-lg border border-default bg-default p-5">
+        <div v-else class="grid gap-6 lg:grid-cols-2">
+        <section class="flex flex-col gap-2 ">
           <h2 class="text-sm font-semibold text-highlighted">{{ r.verificacaoTitulo }}</h2>
           <p class="text-sm text-muted">{{ r.verificacaoTexto }}</p>
           <p class="flex items-start gap-1.5 text-sm text-default"><UIcon name="i-lucide-hourglass" class="mt-0.5 size-4 shrink-0 text-muted" />{{ r.propagacao }}</p>
           <p class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ t.caixa.onde.conferencia }}</p>
         </section>
 
-        <section class="flex flex-col gap-2 rounded-lg border border-default bg-default p-5">
+        <section class="flex flex-col gap-2 ">
           <h2 class="text-sm font-semibold text-highlighted">{{ r.provedores.titulo }}</h2>
           <ul class="flex flex-col gap-2.5">
             <li v-for="pv in r.provedores.itens" :key="pv.nome">
@@ -240,7 +264,7 @@ const regras = computed(() => {
           </ul>
         </section>
 
-        <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5" data-tour="regras">
+        <section class="flex flex-col gap-3 " data-tour="regras">
           <h2 class="text-sm font-semibold text-highlighted">{{ r.regrasTitulo }}</h2>
           <ul class="flex flex-col gap-3">
             <li v-for="item in regras" :key="item.icone" class="flex gap-2">
@@ -249,8 +273,9 @@ const regras = computed(() => {
             </li>
           </ul>
         </section>
+        </div>
       </div>
-    </div>
+    </DuasColunas>
 
     <ComoFunciona v-model:open="tourAberto" :t="t" :passos="passosDoTour" />
   </div>

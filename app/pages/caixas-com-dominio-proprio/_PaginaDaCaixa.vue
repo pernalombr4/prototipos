@@ -1,27 +1,26 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (rodada 4). A página da caixa, aberta pela linha da lista, como a página do domínio: voltar, trilha com o
- * nome da caixa e URL própria no produto.
- *
- * A composição é da caixa, não cópia da página do domínio (pesquisa de 2026-12-09, "Consistência entre telas sem
- * repetição"): o que se repete é o elemento (voltar, cabeçalho, selos, menu ⋮); o conteúdo dominante é o caminho do
- * e-mail, em 2 faixas lado a lado:
- *  - Recebimento: o encaminhamento feito no servidor de e-mail do escritório e o último e-mail recebido;
- *  - Envio: o domínio da caixa e onde a caixa é remetente.
- * Embaixo, os detalhes. Editar fica no cabeçalho; Usar como remetente padrão, Ver domínio e Deletar ficam no ⋮.
+ * PROPOSTA (rodada 4). A caixa, na montagem que o produto usa para abrir um objeto (en-space e en-admin, develop,
+ * 2026-12-09): o mesmo componente na tela dedicada e na gaveta que abre ao clicar na linha da lista.
+ *  - à esquerda, o resumo: ícone, nome, endereço, selos (envio e remetente padrão), os detalhes e o menu ⋮;
+ *  - à direita, as abas: Dados (a edição: o nome muda; endereço e domínio ficam travados), Recebimento e Envio.
+ * Na gaveta, o menu ⋮ ganha "Ir para a página".
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
 import { dominioDa, remetentePadrao, situacaoDe, usosEmFluxos } from './mocks'
 import type { Textos } from './textos'
 import ComoReceber from './_ComoReceber.vue'
+import DuasColunas from './_DuasColunas.vue'
+import ResumoDaEntidade from './_ResumoDaEntidade.vue'
+import type { DetalheDoResumo, SeloDoResumo } from './_ResumoDaEntidade.vue'
 
-const props = defineProps<{ t: Textos, caixa: CaixaDeEmail }>()
-const emit = defineEmits<{ voltar: [], editar: [], deletar: [], verDominio: [id: number], usarComoPadrao: [], deixarDeUsar: [] }>()
+const props = defineProps<{ t: Textos, caixa: CaixaDeEmail, naGaveta?: boolean, abaInicial?: string }>()
+const emit = defineEmits<{ irParaPagina: [], editada: [id: number, nome: string], deletar: [], verDominio: [id: number], usarComoPadrao: [], deixarDeUsar: [] }>()
 
 const toast = useToast()
 const r = computed(() => props.t.r4.caixa)
-const dia = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short' }).format(d)
+const r5 = computed(() => props.t.r5)
 const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short', timeStyle: 'short' }).format(d)
 
 const dominio = computed(() => dominioDa(props.caixa))
@@ -47,90 +46,112 @@ const textoDoEnvio = computed(() => {
   return d.estado === 'falhou' ? e.falhou(d.dominio) : e.pendente(d.dominio)
 })
 
-const copiado = ref(false)
-async function copiarEndereco() {
-  try {
-    await navigator.clipboard.writeText(props.caixa.email)
-  }
-  catch {}
-  copiado.value = true
-  toast.add({ title: r.value.enderecoCopiado, color: 'success', icon: 'i-lucide-circle-check' })
-  setTimeout(() => { copiado.value = false }, 1600)
+const aba = ref(props.abaInicial ?? 'dados')
+watch(() => props.abaInicial, a => { if (a) aba.value = a })
+const abas = computed(() => [
+  { label: r5.value.abaDados, value: 'dados', icon: 'i-lucide-pencil' },
+  { label: r.value.recebe.titulo, value: 'recebimento', icon: 'i-lucide-arrow-down-to-line' },
+  { label: r.value.envia.titulo, value: 'envio', icon: 'i-lucide-arrow-up-from-line' },
+])
+
+const nome = ref(props.caixa.name)
+watch(() => props.caixa.name, n => { nome.value = n })
+const mudou = computed(() => nome.value.trim() !== props.caixa.name)
+const erroDoNome = computed(() => nome.value.trim() ? undefined : props.t.modalCaixa.obrigatorio)
+const salvando = ref(false)
+
+async function salvar() {
+  if (erroDoNome.value) return
+  salvando.value = true
+  await new Promise(res => setTimeout(res, 700))
+  salvando.value = false
+  emit('editada', props.caixa.id, nome.value.trim())
+  toast.add({ title: props.t.edicao.toast(nome.value.trim()), color: 'success', icon: 'i-lucide-circle-check' })
 }
 
-const menu = computed<DropdownMenuItem[][]>(() => {
+const selos = computed<SeloDoResumo[]>(() => {
+  const s: SeloDoResumo[] = [{ rotulo: props.t.caixas.proposta.situacao[situacao.value], cor: corDa[situacao.value], icone: iconeDa[situacao.value] }]
+  if (ehPadrao.value) s.push({ rotulo: props.t.caixas.proposta.seloPadrao, cor: 'primary', icone: 'i-lucide-star', ajuda: props.t.r4.selo })
+  return s
+})
+
+const detalhes = computed<DetalheDoResumo[]>(() => {
+  const k = r.value.detalhes
+  const c = props.caixa
+  return [
+    { icone: 'i-lucide-at-sign', rotulo: k.endereco, valor: c.email, copiar: true },
+    { icone: 'i-lucide-globe', rotulo: k.dominio, valor: dominio.value?.dominio ?? k.enspace },
+    { icone: 'i-lucide-calendar-plus', rotulo: k.criadaEm, valor: quando(c.created_at) },
+    { icone: 'i-lucide-mail-check', rotulo: k.ultimo, valor: c.ultimoRecebido ? quando(c.ultimoRecebido) : k.nenhum },
+  ]
+})
+
+const acoes = computed<DropdownMenuItem[][]>(() => {
   const p = props.t.caixas.proposta
   const itens: DropdownMenuItem[] = []
+  if (props.naGaveta) itens.push({ label: r5.value.irParaPagina, icon: 'i-lucide-external-link', onSelect: () => emit('irParaPagina') })
   if (dominio.value && !ehPadrao.value) itens.push({ label: p.usarComoPadrao, icon: 'i-lucide-star', disabled: situacao.value !== 'envia', onSelect: () => emit('usarComoPadrao') })
   if (ehPadrao.value) itens.push({ label: props.t.r4.deixarDeUsar, icon: 'i-lucide-star-off', onSelect: () => emit('deixarDeUsar') })
   if (dominio.value) itens.push({ label: p.verDominio, icon: 'i-lucide-globe', onSelect: () => emit('verDominio', dominio.value!.id) })
   return [itens, [{ label: props.t.caixas.deletar, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => setTimeout(() => emit('deletar'), 160) }]]
 })
-
-const detalhes = computed(() => {
-  const k = r.value.detalhes
-  const c = props.caixa
-  return [
-    { rotulo: k.nome, valor: c.name },
-    { rotulo: k.endereco, valor: c.email, mono: true },
-    { rotulo: k.dominio, valor: dominio.value?.dominio ?? k.enspace, mono: !!dominio.value },
-    { rotulo: k.criadaEm, valor: quando(c.created_at) },
-    { rotulo: k.ultimo, valor: c.ultimoRecebido ? quando(c.ultimoRecebido) : k.nenhum },
-  ]
-})
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pb-20 [&>*]:shrink-0">
-    <UButton :label="r.voltar" icon="i-lucide-arrow-left" color="neutral" variant="link" size="sm" class="self-start px-0" @click="emit('voltar')" />
+  <div class="min-h-0 flex-1" :class="naGaveta ? 'h-full' : 'flex flex-col pb-12'">
+    <DuasColunas :rotulo-recolher="r5.recolherPainel" :rotulo-expandir="r5.expandirPainel" :largura-inicial="naGaveta ? 260 : 320" class="flex-1">
+      <template #lateral="{ recolhida }">
+        <ResumoDaEntidade
+          :entidade="r5.entidadeCaixa"
+          icone="i-lucide-inbox"
+          cor-do-icone="bg-primary/10 text-primary"
+          :titulo="caixa.name"
+          :subtitulo="caixa.email"
+          :selos="selos"
+          :detalhes="detalhes"
+          :rotulo-detalhes="r5.detalhes"
+          :acoes="acoes"
+          :rotulo-acoes="r5.acoes"
+          :rotulo-copiar="t.detalhe.copiar"
+          :copiado="r.enderecoCopiado"
+          :recolhida="recolhida"
+        />
+      </template>
 
-    <!-- Cabeçalho -->
-    <header class="flex flex-wrap items-start gap-4">
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><UIcon name="i-lucide-inbox" class="size-5" /></span>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-highlighted">{{ caixa.name }}</h1>
-          <UBadge :color="corDa[situacao]" variant="subtle" :icon="iconeDa[situacao]">{{ t.caixas.proposta.situacao[situacao] }}</UBadge>
-          <UTooltip v-if="ehPadrao" :text="t.r4.selo">
-            <UBadge color="primary" variant="subtle" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
-          </UTooltip>
-        </div>
-        <p class="mt-1 flex items-center gap-1 text-sm text-muted">
-          <code class="break-all">{{ caixa.email }}</code>
-          <UButton :icon="copiado ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="ghost" size="xs" :aria-label="r.copiarEndereco" @click="copiarEndereco" />
-        </p>
-        <p class="text-xs text-dimmed">{{ r.subtitulo(dia(caixa.created_at)) }}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <UButton :label="t.caixa.editar" icon="i-lucide-pencil" color="neutral" variant="outline" @click="emit('editar')" />
-        <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-          <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="outline" :aria-label="r.maisAcoes" />
-        </UDropdownMenu>
-      </div>
-    </header>
+      <UTabs v-model="aba" :items="abas" variant="link" :content="false" class="mb-4" />
 
-    <!-- O caminho do e-mail: recebimento e envio -->
-    <div class="grid items-stretch gap-4 md:grid-cols-2">
-      <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5">
-        <div class="flex flex-wrap items-center gap-2">
-          <UIcon name="i-lucide-arrow-down-to-line" class="size-5 text-muted" />
-          <h2 class="text-base font-semibold text-highlighted">{{ r.recebe.titulo }}</h2>
-          <UBadge class="ml-auto" :color="recebimento.cor" variant="subtle" size="sm" :icon="recebimento.icone">{{ r.recebe.estado[recebimento.estado] }}</UBadge>
-        </div>
+      <section v-if="aba === 'dados'" class="flex max-w-xl flex-col gap-4">
+        <UFormField :label="t.modalCaixa.nome" required :error="erroDoNome">
+          <UInput v-model="nome" class="w-full" />
+        </UFormField>
+        <UFormField :label="t.modalCaixa.email">
+          <UInput :model-value="caixa.email" disabled class="w-full" />
+        </UFormField>
+        <UFormField :label="t.modalCaixa.provedor">
+          <UInput :model-value="dominio?.dominio ?? r.detalhes.enspace" disabled class="w-full" />
+        </UFormField>
+        <p class="flex items-start gap-2 text-sm text-muted"><UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}</p>
+        <p v-if="ehPadrao" class="flex items-start gap-2 text-sm text-muted"><UIcon name="i-lucide-star" class="mt-0.5 size-4 shrink-0 text-primary" />{{ t.r4.formPadrao }}</p>
+        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+          <div v-if="mudou" class="flex gap-2">
+            <UButton :label="r5.salvar" icon="i-lucide-check" :loading="salvando" :disabled="!!erroDoNome" @click="salvar" />
+            <UButton :label="r5.descartar" color="neutral" variant="ghost" @click="nome = caixa.name" />
+          </div>
+        </Transition>
+      </section>
+
+      <section v-else-if="aba === 'recebimento'" class="flex max-w-2xl flex-col gap-3">
+        <UBadge class="self-start" :color="recebimento.cor" variant="subtle" :icon="recebimento.icone">{{ r.recebe.estado[recebimento.estado] }}</UBadge>
         <p class="text-sm text-default">{{ recebimento.texto }}</p>
         <template v-if="dominio">
           <p class="text-xs font-medium uppercase tracking-wide text-dimmed">{{ r.recebe.encaminharPara }}</p>
           <ComoReceber :t="t" :caixa="caixa" sem-texto />
-          <p class="mt-auto flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-server" class="size-3.5" />{{ t.caixa.onde.servidor }}</p>
+          <p class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-server" class="size-3.5" />{{ t.caixa.onde.servidor }}</p>
         </template>
       </section>
 
-      <section class="flex flex-col gap-3 rounded-lg border border-default bg-default p-5">
-        <div class="flex flex-wrap items-center gap-2">
-          <UIcon name="i-lucide-arrow-up-from-line" class="size-5 text-muted" />
-          <h2 class="text-base font-semibold text-highlighted">{{ r.envia.titulo }}</h2>
-          <UBadge class="ml-auto" :color="corDa[situacao]" variant="subtle" size="sm" :icon="iconeDa[situacao]">{{ t.caixas.proposta.situacao[situacao] }}</UBadge>
-        </div>
+      <section v-else class="flex max-w-2xl flex-col gap-3">
+        <UBadge class="self-start" :color="corDa[situacao]" variant="subtle" :icon="iconeDa[situacao]">{{ t.caixas.proposta.situacao[situacao] }}</UBadge>
         <p class="text-sm text-default">{{ textoDoEnvio }}</p>
         <UButton v-if="dominio" :label="t.caixa.etapas.dominio.acao" icon="i-lucide-globe" color="neutral" variant="outline" size="xs" class="self-start" @click="emit('verDominio', dominio.id)" />
         <USeparator />
@@ -140,19 +161,8 @@ const detalhes = computed(() => {
           <li v-for="u in usos" :key="u.no" class="flex items-start gap-2"><UIcon name="i-lucide-workflow" class="mt-0.5 size-4 shrink-0 text-muted" />{{ t.caixa.usoNo(u.no, u.fluxo) }}</li>
           <li v-if="!ehPadrao && !usos.length" class="text-muted">{{ t.caixa.semUso }}</li>
         </ul>
-        <p v-if="dominio" class="mt-auto flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ r.envia.ondeDominio }}</p>
+        <p v-if="dominio" class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ r.envia.ondeDominio }}</p>
       </section>
-    </div>
-
-    <!-- Detalhes -->
-    <section class="rounded-lg border border-default bg-default p-5">
-      <h2 class="mb-2 text-sm font-semibold text-highlighted">{{ r.detalhes.titulo }}</h2>
-      <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="l in detalhes" :key="l.rotulo" class="flex min-w-0 flex-col gap-0.5">
-          <dt class="text-xs text-muted">{{ l.rotulo }}</dt>
-          <dd class="text-highlighted" :class="l.mono ? 'break-all font-mono text-xs' : ''">{{ l.valor }}</dd>
-        </div>
-      </dl>
-    </section>
+    </DuasColunas>
   </div>
 </template>

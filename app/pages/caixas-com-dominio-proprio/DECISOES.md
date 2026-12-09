@@ -40,6 +40,20 @@
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
   - em Caixas de E-mail, a linha do remetente padrão e a da coluna Envio ficam na descrição do título, acima da barra.
+- **Abrir pela linha, na gaveta e na tela dedicada** (pedido da redatora: "o padrao das tabelas nao é ter algo linkado
+  pra abrir. é, ao clicar, abrir a sidebar de ediçao ou informaçao quando os campos nao sao mais editaveis.
+  basicamente o que ta na tela grande renderiza na sidebar"). Conferido no código do en-admin e do front, e na tela de
+  Logs do develop:
+  - nenhuma célula é link; o clique na linha abre a gaveta pela direita, redimensionável pela borda esquerda;
+  - a gaveta e a tela dedicada mostram o mesmo componente: à esquerda o resumo da entidade (nome da entidade, ícone,
+    título, subtítulo, selos, Detalhes e o menu ⋮), que se arrasta e recolhe; à direita as abas;
+  - o menu da linha tem "Ir para a página" e "Ver", como no en-admin; na gaveta, "Ir para a página" fica no ⋮ do resumo;
+  - caixa: a gaveta é de edição. A aba Dados edita o nome (endereço e domínio travados) e "Editar caixa" abre a gaveta
+    nessa aba; o modal de edição deixa de ser usado. Abas Recebimento e Envio com o que antes estava em 2 cartões;
+  - domínio: nada se edita, então a gaveta é de informação. Abas Registros de DNS (com Verificar registros), Caixas
+    neste domínio e Verificação (prazo, dicas por painel de DNS e como o domínio se comporta). O aviso de falha fica
+    acima das abas;
+  - a tela dedicada perdeu o link "Voltar": no produto ela não tem; volta-se pelo menu lateral.
 - **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
 - **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
   Registro.br; a dica é genérica (modo avançado da zona) e precisa de conferência antes de ir para o produto (P15).
@@ -52,7 +66,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-21` a `proposta-29`, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-34`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas
