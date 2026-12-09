@@ -50,8 +50,16 @@
   - o menu da linha tem "Ir para a página" e "Ver", como no en-admin; na gaveta, "Ir para a página" fica no ⋮ do resumo;
   - caixa: a gaveta é de edição. A aba Dados edita o nome (endereço e domínio travados) e "Editar caixa" abre a gaveta
     nessa aba; o modal de edição deixa de ser usado. Abas Recebimento e Envio com o que antes estava em 2 cartões;
-  - domínio: nada se edita, então a gaveta é de informação. Abas Registros de DNS (com Verificar registros), Caixas
-    neste domínio e Verificação (prazo, dicas por painel de DNS e como o domínio se comporta). O aviso de falha fica
+  - domínio: nada se edita, então a gaveta é de informação. Abas Registros de DNS (com Verificar registros) e Caixas
+    neste domínio. A aba Verificação saiu (pedido da redatora: "essa aba do print tambem precisa ser mais bem
+    organizada"): quase nada nela era dado do domínio. A última e a próxima conferência já estão no resumo; o prazo de
+    propagação e as "Dicas por painel de DNS" (botão com balão) foram para a faixa "Onde", acima da tabela, onde a
+    pessoa cria os registros; "Como o domínio se comporta" virou a legenda do último passo do tour. A redatora
+    perguntou se a tela cheia devia voltar ao molde de Assinaturas, com só a gaveta igual ao admin; ficou o mesmo
+    layout nos 2 lugares, porque o molde saiu pela pesquisa (o "X de N" esconde o domínio verificado que perde um
+    registro) e 2 montagens quebram o "o que tá na tela grande renderiza na sidebar";
+  - o "Como funciona" fica só na tela cheia: na gaveta ele cortava o nome das abas, e o tour é da tela inteira. O
+    1º passo do tour aponta para o topo do resumo, não para a coluna inteira, para o balão não cair fora da tela. O aviso de falha fica
     logo abaixo das abas, em qualquer aba (pedido da redatora: "os avisos sempre devem ficar abaixo das abas, nunca
     acima");
   - a tela dedicada perdeu o link "Voltar": no produto ela não tem; volta-se pelo menu lateral.
@@ -67,7 +75,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-34`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-36`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

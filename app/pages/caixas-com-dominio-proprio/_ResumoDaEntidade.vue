@@ -56,7 +56,7 @@ async function copiar(d: DetalheDoResumo) {
   </div>
 
   <div v-else class="flex h-full flex-col gap-4">
-    <div class="relative flex flex-col items-center gap-3 pt-2 text-center">
+    <div class="relative flex flex-col items-center gap-3 pt-2 text-center" data-tour="entidade">
       <UDropdownMenu v-if="acoes.length" :items="acoes" :content="{ align: 'start' }">
         <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" class="absolute right-0 top-1" :aria-label="rotuloAcoes" />
       </UDropdownMenu>

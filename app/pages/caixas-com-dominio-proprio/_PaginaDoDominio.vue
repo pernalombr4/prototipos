@@ -5,8 +5,9 @@
  * edita, então a gaveta é de informação.
  *  - à esquerda, o resumo: globo, domínio, quem adicionou, o selo do estado, os detalhes (conferências, registros,
  *    caixas) e o menu ⋮ (Verificar, Copiar, Baixar .csv, Excluir; na gaveta, também "Ir para a página");
- *  - à direita, o aviso de falha e as abas: Registros de DNS (a tabela, com o protocolo no balão), Caixas e Verificação
- *    (prazo de propagação, dicas por painel de DNS e como o domínio se comporta).
+ *  - à direita, as abas Registros de DNS (a tabela, com o protocolo no balão) e Caixas, e logo abaixo delas o aviso de
+ *    falha. O prazo de propagação e as dicas por painel de DNS ficam na faixa "Onde", acima da tabela; como o domínio
+ *    se comporta fica no tour "Como funciona", que só a tela dedicada tem.
  * A tabela de registros continua como conteúdo principal, pela pesquisa "Consistência entre telas sem repetição".
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -90,27 +91,17 @@ const aba = ref('registros')
 const abas = computed(() => [
   { label: r.value.registrosTitulo, value: 'registros', icon: 'i-lucide-list' },
   { label: p.value.caixas.titulo, value: 'caixas', icon: 'i-lucide-inbox', badge: { label: String(caixasAqui.value.length), color: 'neutral' as const, variant: 'outline' as const } },
-  { label: r.value.verificacaoTitulo, value: 'verificacao', icon: 'i-lucide-shield-check' },
 ])
 
 const passosDoTour = computed(() => {
   const l = props.t.r4.tourPagina
+  const k = p.value.recursos
   return [
-    { alvo: 'cabecalho', ...l[0]! },
+    { alvo: 'entidade', ...l[0]! },
     { alvo: 'registros', ...l[1]! },
     { alvo: 'verificar', ...l[2]! },
     { alvo: 'abas', ...l[3]! },
-    { alvo: 'abas', ...l[4]! },
-  ]
-})
-
-const regras = computed(() => {
-  const k = p.value.recursos
-  return [
-    { icone: 'i-lucide-ban', ...k.semTroca },
-    { icone: 'i-lucide-calendar-clock', ...k.conferencia },
-    { icone: 'i-lucide-forward', ...k.recebimento },
-    { icone: 'i-lucide-pencil-off', ...k.semEdicao },
+    { alvo: 'abas', ...l[4]!, legenda: [k.semTroca, k.conferencia, k.recebimento, k.semEdicao].map(x => `${x.titulo}: ${x.texto}`) },
   ]
 })
 </script>
@@ -132,14 +123,13 @@ const regras = computed(() => {
           :rotulo-copiar="t.detalhe.copiar"
           :copiado="t.detalhe.copiado"
           :recolhida="recolhida"
-          data-tour="cabecalho"
         />
       </template>
 
       <div class="flex flex-col gap-4 [&>*]:shrink-0">
         <div class="flex flex-wrap items-center gap-2" data-tour="abas">
           <UTabs v-model="aba" :items="abas" variant="link" :content="false" class="min-w-0 flex-1" />
-          <UButton :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
+          <UButton v-if="!naGaveta" :label="t.dominiosR3.comoFunciona" icon="i-lucide-circle-help" color="neutral" variant="ghost" size="sm" @click="tourAberto = true" />
         </div>
 
         <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
@@ -174,7 +164,23 @@ const regras = computed(() => {
               <UButton :label="r.baixar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" @click="baixar" />
             </div>
           </div>
-          <p class="flex items-start gap-1.5 rounded-md bg-info/10 px-3 py-2 text-xs text-info"><UIcon name="i-lucide-server" class="mt-px size-3.5 shrink-0" />{{ r.onde }}</p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-info/10 px-3 py-2 text-xs text-info">
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <p class="flex items-start gap-1.5"><UIcon name="i-lucide-server" class="mt-px size-3.5 shrink-0" />{{ r.onde }}</p>
+              <p class="flex items-start gap-1.5"><UIcon name="i-lucide-hourglass" class="mt-px size-3.5 shrink-0" />{{ r.propagacao }}</p>
+            </div>
+            <UPopover :content="{ align: 'end', side: 'bottom' }">
+              <UButton :label="r.provedores.titulo" icon="i-lucide-lightbulb" color="info" variant="outline" size="xs" />
+              <template #content>
+                <ul class="flex w-80 flex-col gap-3 p-3">
+                  <li v-for="pv in r.provedores.itens" :key="pv.nome">
+                    <span class="block text-sm font-medium text-highlighted">{{ pv.nome }}</span>
+                    <span class="text-xs text-muted">{{ pv.texto }}</span>
+                  </li>
+                </ul>
+              </template>
+            </UPopover>
+          </div>
           <div class="overflow-x-auto rounded-md border border-default">
             <table class="w-full text-left text-xs">
               <thead class="bg-elevated/50 text-muted">
@@ -245,38 +251,9 @@ const regras = computed(() => {
             </li>
           </ul>
         </section>
-
-        <div v-else class="grid gap-6 lg:grid-cols-2">
-        <section class="flex flex-col gap-2 ">
-          <h2 class="text-sm font-semibold text-highlighted">{{ r.verificacaoTitulo }}</h2>
-          <p class="text-sm text-muted">{{ r.verificacaoTexto }}</p>
-          <p class="flex items-start gap-1.5 text-sm text-default"><UIcon name="i-lucide-hourglass" class="mt-0.5 size-4 shrink-0 text-muted" />{{ r.propagacao }}</p>
-          <p class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ t.caixa.onde.conferencia }}</p>
-        </section>
-
-        <section class="flex flex-col gap-2 ">
-          <h2 class="text-sm font-semibold text-highlighted">{{ r.provedores.titulo }}</h2>
-          <ul class="flex flex-col gap-2.5">
-            <li v-for="pv in r.provedores.itens" :key="pv.nome">
-              <span class="block text-sm font-medium text-highlighted">{{ pv.nome }}</span>
-              <span class="text-xs text-muted">{{ pv.texto }}</span>
-            </li>
-          </ul>
-        </section>
-
-        <section class="flex flex-col gap-3 " data-tour="regras">
-          <h2 class="text-sm font-semibold text-highlighted">{{ r.regrasTitulo }}</h2>
-          <ul class="flex flex-col gap-3">
-            <li v-for="item in regras" :key="item.icone" class="flex gap-2">
-              <UIcon :name="item.icone" class="mt-0.5 size-4 shrink-0 text-muted" />
-              <span><span class="block text-sm font-medium text-highlighted">{{ item.titulo }}</span><span class="text-xs text-muted">{{ item.texto }}</span></span>
-            </li>
-          </ul>
-        </section>
-        </div>
       </div>
     </DuasColunas>
 
-    <ComoFunciona v-model:open="tourAberto" :t="t" :passos="passosDoTour" />
+    <ComoFunciona v-if="!naGaveta" v-model:open="tourAberto" :t="t" :passos="passosDoTour" />
   </div>
 </template>

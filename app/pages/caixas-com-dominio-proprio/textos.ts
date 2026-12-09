@@ -365,8 +365,6 @@ const pt = {
       registrosTexto: 'Crie estes registros no painel de DNS do domínio. O ENSPACE gerou os registros quando o domínio foi adicionado, e eles não mudam.',
       onde: 'Onde: no DNS do domínio, fora do ENSPACE. Quem cria é quem administra o DNS do escritório (a TI ou a empresa de hospedagem).',
       colunaProtocolo: 'Protocolo',
-      verificacaoTitulo: 'Verificação',
-      verificacaoTexto: 'O ENSPACE confere os registros quando o domínio é adicionado, quando alguém clica em Verificar registros e a cada 24 horas.',
       propagacao: 'Depois que os registros são criados, o DNS leva de alguns minutos até 48 horas para mostrá-los.',
       provedores: {
         titulo: 'Dicas por painel de DNS',
@@ -381,7 +379,6 @@ const pt = {
         pendente: () => 'As caixas deste domínio recebem, mas só enviam depois da verificação.',
         falhou: () => 'As caixas deste domínio recebem, mas não enviam até o domínio ser verificado de novo.',
       } as Record<string, (n: number) => string>,
-      regrasTitulo: 'Como o domínio se comporta',
     },
     colunaRegistros: 'Registros no DNS',
     registrosEstado: { todos: 'Todos encontrados', faltam: 'Faltando', falha: 'Com falha' } as Record<string, string>,
@@ -393,7 +390,7 @@ const pt = {
       { titulo: 'Registros de DNS', texto: 'O que criar no DNS do domínio, fora do ENSPACE. Cada linha mostra se o registro foi encontrado na última conferência.', legenda: ['Verificado: o registro foi encontrado.', 'Pendente: o registro ainda não foi encontrado.', 'Falhou: o registro sumiu do DNS ou está com outro valor.'] },
       { titulo: 'Verificar registros', texto: 'Depois que os registros forem criados, clique aqui. O ENSPACE também confere sozinho a cada 24 horas.' },
       { titulo: 'Caixas neste domínio', texto: 'As caixas criadas com este domínio e onde cada uma é usada como remetente.' },
-      { titulo: 'Como o domínio se comporta', texto: 'O que acontece com as caixas quando o domínio falha e como o ENSPACE confere os registros.' },
+      { titulo: 'Como o domínio se comporta', texto: 'O que acontece com as caixas conforme o estado do domínio.' },
     ] as { titulo: string, texto: string, legenda?: string[] }[],
   },
   editor: {
@@ -796,8 +793,6 @@ const en: Textos = {
       registrosTexto: 'Create these records in the domain DNS panel. ENSPACE generated them when the domain was added, and they do not change.',
       onde: 'Where: in the domain DNS, outside ENSPACE. Whoever manages the firm DNS creates them (IT or the hosting company).',
       colunaProtocolo: 'Protocol',
-      verificacaoTitulo: 'Verification',
-      verificacaoTexto: 'ENSPACE checks the records when the domain is added, when someone clicks Verify records, and every 24 hours.',
       propagacao: 'After the records are created, DNS takes from a few minutes up to 48 hours to show them.',
       provedores: {
         titulo: 'Tips by DNS panel',
@@ -812,7 +807,6 @@ const en: Textos = {
         pendente: () => 'Mailboxes on this domain receive, but only send after verification.',
         falhou: () => 'Mailboxes on this domain receive, but do not send until the domain is verified again.',
       } as Record<string, (n: number) => string>,
-      regrasTitulo: 'How the domain behaves',
     },
     colunaRegistros: 'DNS records',
     registrosEstado: { todos: 'All found', faltam: 'Missing', falha: 'Failing' } as Record<string, string>,
@@ -824,7 +818,7 @@ const en: Textos = {
       { titulo: 'DNS records', texto: 'What to create in the domain DNS, outside ENSPACE. Each row shows whether the record was found in the last check.', legenda: ['Verified: the record was found.', 'Pending: the record was not found yet.', 'Failed: the record left DNS or has another value.'] },
       { titulo: 'Verify records', texto: 'After the records are created, click here. ENSPACE also checks by itself every 24 hours.' },
       { titulo: 'Mailboxes on this domain', texto: 'The mailboxes created with this domain and where each one is used as sender.' },
-      { titulo: 'How the domain behaves', texto: 'What happens to the mailboxes when the domain fails and how ENSPACE checks the records.' },
+      { titulo: 'How the domain behaves', texto: 'What happens to the mailboxes depending on the domain status.' },
     ] as { titulo: string, texto: string, legenda?: string[] }[],
   },
   editor: {
@@ -1225,8 +1219,6 @@ const es: Textos = {
       registrosTexto: 'Cree estos registros en el panel DNS del dominio. ENSPACE generó los registros cuando se agregó el dominio, y no cambian.',
       onde: 'Dónde: en el DNS del dominio, fuera de ENSPACE. Los crea quien administra el DNS del despacho (TI o la empresa de hosting).',
       colunaProtocolo: 'Protocolo',
-      verificacaoTitulo: 'Verificación',
-      verificacaoTexto: 'ENSPACE verifica los registros cuando se agrega el dominio, cuando alguien hace clic en Verificar registros y cada 24 horas.',
       propagacao: 'Después de crear los registros, el DNS tarda desde unos minutos hasta 48 horas en mostrarlos.',
       provedores: {
         titulo: 'Consejos por panel DNS',
@@ -1241,7 +1233,6 @@ const es: Textos = {
         pendente: () => 'Las casillas de este dominio reciben, pero solo envían después de la verificación.',
         falhou: () => 'Las casillas de este dominio reciben, pero no envían hasta que el dominio se verifique de nuevo.',
       } as Record<string, (n: number) => string>,
-      regrasTitulo: 'Cómo se comporta el dominio',
     },
     colunaRegistros: 'Registros DNS',
     registrosEstado: { todos: 'Todos encontrados', faltam: 'Faltantes', falha: 'Con falla' } as Record<string, string>,
@@ -1253,7 +1244,7 @@ const es: Textos = {
       { titulo: 'Registros DNS', texto: 'Lo que hay que crear en el DNS del dominio, fuera de ENSPACE. Cada fila muestra si el registro se encontró en la última verificación.', legenda: ['Verificado: el registro se encontró.', 'Pendiente: el registro aún no se encontró.', 'Falló: el registro salió del DNS o tiene otro valor.'] },
       { titulo: 'Verificar registros', texto: 'Después de crear los registros, haga clic aquí. ENSPACE también verifica solo cada 24 horas.' },
       { titulo: 'Casillas en este dominio', texto: 'Las casillas creadas con este dominio y dónde se usa cada una como remitente.' },
-      { titulo: 'Cómo se comporta el dominio', texto: 'Qué pasa con las casillas cuando el dominio falla y cómo ENSPACE verifica los registros.' },
+      { titulo: 'Cómo se comporta el dominio', texto: 'Qué pasa con las casillas según el estado del dominio.' },
     ] as { titulo: string, texto: string, legenda?: string[] }[],
   },
   editor: {
