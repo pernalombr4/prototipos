@@ -3,13 +3,14 @@
  * A execução do fluxo "Certidão do processo", aberta pela aba Execuções do editor.
  *
  * nada aqui é proposta, menos o que está marcado PROPOSTA. A forma é a da tela de execução do develop (copiada em
- * 2026-12-05 no protótipo nos-de-dados-do-spaceflow): painel da execução à esquerda, abas, barra com status, duração,
- * nós executados e data, o canvas com o nó em quadrado e o nome embaixo, e o painel do nó com status, datas, CONEXÕES e
- * o JSON bruto. O status em inglês ("completed", "failed") está assim no develop.
+ * 2026-12-05 no protótipo nos-de-dados-do-spaceflow e conferida no código do front em 2026-12-08): painel da execução
+ * à esquerda, abas, barra com status, duração, nós executados e data, o canvas com o nó em quadrado e o nome embaixo, e o
+ * painel do nó na ordem do produto: status, datas, "Executado 1x", CONEXÕES, a mensagem de erro com "Retentar nó", o JSON
+ * da saída e LOGS DO NÓ. O status da execução sai cru, como no develop: "completed" ou "error".
  *
- * PROPOSTA: no painel do nó HTTP, as seções ERRO (com o texto de cada falha nova), AUTENTICAÇÃO (o que a credencial
- * com renovação fez: reusou, renovou, falhou) e ARQUIVO DA RESPOSTA (o arquivo guardado no workspace), e a saída com
- * `response_file`.
+ * PROPOSTA: ARQUIVO DA RESPOSTA (o arquivo guardado no workspace), o botão "Abrir a credencial" ao lado de "Retentar nó",
+ * os logs do que a credencial com renovação fez (reusou, renovou, falhou), as mensagens dos erros novos e o arquivo em
+ * `response_data`. Os códigos ERNEX49 a ERNEX52 marcam lugar: o número é do dev.
  */
 import type { Cenario, IdDoNoHttp } from './mocks'
 import { AGORA, certidaoGuardada, configuracoes, horaDe, item, tamanhoLegivel } from './mocks'
@@ -26,33 +27,39 @@ const ehHttp = (id: Id): id is IdDoNoHttp => id === 'protocolar' || id === 'cert
 const nomeDo = (id: Id) => ehHttp(id) ? configuracoes.value[id].nome : props.t.nos[id].titulo
 
 interface Evento { tom: 'ok' | 'aviso' | 'erro' | 'neutro', texto: string }
-interface NoExecutado { estado: 'ok' | 'erro', inicioMs: number, fimMs: number, eventos?: Evento[], saida?: unknown, erro?: Exclude<Cenario, 'sucesso'>, inicioDaResposta?: string }
+interface NoExecutado { estado: 'ok' | 'erro', inicioMs: number, fimMs: number, eventos?: Evento[], saida?: unknown, erro?: Exclude<Cenario, 'sucesso'> }
 
 const em = (ms: number) => new Date(AGORA.getTime() + ms)
 const ate = (min: number) => horaDe(new Date(AGORA.getTime() + min * 60000))
 
 const execucao = computed(() => {
   const e = x.value.eventos
+  const c = props.cenario
   const nos: Partial<Record<Id, NoExecutado>> = { start: { estado: 'ok', inicioMs: 0, fimMs: 12 } }
   const urlCertidao = `https://api.tribunal.example.org/processos/${item.numero}/certidao?formato=pdf`
+  const urlProtocolo = `https://api.tribunal.example.org/processos/${item.numero}/peticoes`
+  const respostaDoProtocolo = { protocolo: 'PET-2026-118204', recebido_em: '2026-12-08T14:20:01-03:00' }
+  const erro = (cod: string, extra: Record<string, unknown> = {}) => {
+    const texto = x.value.erros[c as Exclude<Cenario, 'sucesso'>].texto
+    return { message: texto, originalMessage: texto, code: cod, ...extra }
+  }
   const protocoloOk: NoExecutado = {
     estado: 'ok', inicioMs: 14, fimMs: 1630,
     eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'ok', texto: e.requisicao('201 Created', 1598) }],
-    saida: { status_code: 201, status_text: 'Created', response_time: 1598, method: 'POST', response_data: { protocolo: 'PET-2026-118204', recebido_em: '2026-12-08T14:20:01-03:00' } },
+    saida: { status_code: 201, status_text: 'Created', response_time: 1598, url: urlProtocolo, method: 'POST', response_data: respostaDoProtocolo, response_data_raw: respostaDoProtocolo },
   }
-  const c = props.cenario
-  if (c === 'falhaNoToken') {
+    if (c === 'falhaNoToken') {
     nos.protocolar = {
       estado: 'erro', inicioMs: 14, fimMs: 702, erro: c,
       eventos: [{ tom: 'aviso', texto: e.vencido }, { tom: 'erro', texto: e.loginFalhou }, { tom: 'neutro', texto: e.naoFeita }],
-      saida: { error: { message: x.value.erros.falhaNoToken.titulo } },
+      saida: erro('ERNEX51', { status_code: 401 }),
     }
   }
   else if (c === 'tokenRecusado') {
     nos.protocolar = {
       estado: 'erro', inicioMs: 14, fimMs: 1480, erro: c,
       eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'aviso', texto: e.recusado }, { tom: 'ok', texto: e.obtido(388, ate(60)) }, { tom: 'erro', texto: e.recusadoDeNovo }],
-      saida: { error: { message: x.value.erros.tokenRecusado.titulo, status_code: 401 } },
+      saida: erro('ERNEX52', { status_code: 401 }),
     }
   }
   else {
@@ -61,7 +68,7 @@ const execucao = computed(() => {
       nos.certidao = {
         estado: 'ok', inicioMs: 1632, fimMs: 2410,
         eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'aviso', texto: e.recusado }, { tom: 'ok', texto: e.obtido(366, ate(61)) }, { tom: 'ok', texto: e.requisicao('200 OK', 412) }],
-        saida: { status_code: 200, status_text: 'OK', response_time: 412, url: urlCertidao, method: 'GET', response_file: { id: certidaoGuardada.id, name: certidaoGuardada.name, url: 'https://files.example.com/juridico-aurora/91877', mime: certidaoGuardada.mime } },
+        saida: { status_code: 200, status_text: 'OK', response_time: 412, url: urlCertidao, method: 'GET', response_data: { id: certidaoGuardada.id, name: certidaoGuardada.name, url: 'https://files.example.com/juridico-aurora/91877', mime: certidaoGuardada.mime, ext: '.pdf', size: certidaoGuardada.size }, response_data_raw: null },
       }
       nos.crud = { estado: 'ok', inicioMs: 2412, fimMs: 2690 }
       nos.email = { estado: 'ok', inicioMs: 2692, fimMs: 3310 }
@@ -72,8 +79,7 @@ const execucao = computed(() => {
       nos.certidao = {
         estado: 'erro', inicioMs: 1632, fimMs: naoE ? 2050 : 9870, erro: c,
         eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'ok', texto: e.requisicao('200 OK', naoE ? 401 : 8220) }],
-        inicioDaResposta: naoE ? '{"erro":"certidao_indisponivel","mensagem":"Processo em segredo de justica"}' : undefined,
-        saida: { status_code: 200, status_text: 'OK', url: urlCertidao, method: 'GET', error: { message: x.value.erros[c].titulo } },
+        saida: naoE ? erro('ERNEX49', { content_type: 'application/json' }) : erro('ERNEX50', { size_mb: 72.4, limit_mb: 50 }),
       }
     }
   }
@@ -83,7 +89,7 @@ const execucao = computed(() => {
 })
 
 const dataHora = computed(() => new Intl.DateTimeFormat(props.t.locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }))
-const status = computed(() => execucao.value.falhou ? 'failed' : 'completed')
+const status = computed(() => execucao.value.falhou ? 'error' : 'completed')
 
 /* ---------- abas ---------- */
 const abas = ['fluxo', 'detalhes', 'logs'] as const
@@ -126,13 +132,20 @@ const entrando = computed(() => {
 })
 const jsonAberto = ref(true)
 const json = (o: unknown) => JSON.stringify(o, null, 2)
-const corDoTom: Record<Evento['tom'], string> = { ok: 'text-success', aviso: 'text-warning', erro: 'text-error', neutro: 'text-muted' }
-const iconeDoTom: Record<Evento['tom'], string> = { ok: 'i-lucide-circle-check', aviso: 'i-lucide-clock-alert', erro: 'i-lucide-circle-x', neutro: 'i-lucide-circle-dashed' }
+const corDoTom: Record<Evento['tom'], 'success' | 'warning' | 'error' | 'info'> = { ok: 'success', aviso: 'warning', erro: 'error', neutro: 'info' }
+const iconeDoTom: Record<Evento['tom'], string> = { ok: 'i-lucide-circle-check', aviso: 'i-lucide-triangle-alert', erro: 'i-lucide-circle-x', neutro: 'i-lucide-info' }
 const tokenFalhou = computed(() => detalhe.value?.erro === 'falhaNoToken' || detalhe.value?.erro === 'tokenRecusado')
 
 const toast = useToast()
 function abrirArquivo() {
   toast.add({ title: x.value.abrindo(certidaoGuardada.name), icon: 'i-lucide-file-text', color: 'neutral' })
+}
+const retentando = ref(false)
+async function retentar() {
+  retentando.value = true
+  await new Promise(resolve => setTimeout(resolve, 900))
+  retentando.value = false
+  toast.add({ title: x.value.retentado, icon: 'i-lucide-refresh-cw', color: 'success' })
 }
 
 /* ---------- logs ---------- */
@@ -269,53 +282,42 @@ const logs = computed(() => ordem.filter(id => execucao.value.nos[id]).map(id =>
                   <span class="ml-auto font-mono text-muted">{{ noAberto }}</span>
                 </div>
                 <div v-if="detalhe" class="grid grid-cols-2 gap-3">
-                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-calendar" class="size-3" />{{ x.iniciadoEm }}</p><p class="font-mono text-highlighted">{{ dataHora.format(em(detalhe.inicioMs)) }}</p></div>
-                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-calendar-check" class="size-3" />{{ x.finalizadoEm }}</p><p class="font-mono text-highlighted">{{ dataHora.format(em(detalhe.fimMs)) }}</p></div>
-                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-timer" class="size-3" />{{ x.duracao }}</p><p class="font-mono text-highlighted">{{ detalhe.fimMs - detalhe.inicioMs }}ms</p></div>
+                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-calendar-plus" class="size-3" />{{ x.iniciadoEm }}</p><p class="font-mono text-highlighted">{{ dataHora.format(em(detalhe.inicioMs)) }}</p></div>
+                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-calendar-check" class="size-3" />{{ x.atualizadoEm }}</p><p class="font-mono text-highlighted">{{ dataHora.format(em(detalhe.fimMs)) }}</p></div>
+                  <div><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-clock" class="size-3" />{{ x.duracao }}</p><p class="font-mono text-highlighted">{{ detalhe.fimMs - detalhe.inicioMs }}ms</p></div>
+                  <div v-if="detalhe.estado === 'ok'"><p class="flex items-center gap-1 text-muted"><UIcon name="i-lucide-repeat" class="size-3" />{{ x.executado }}</p><p class="font-mono text-highlighted">1x</p></div>
                 </div>
-              </div>
-
-              <!-- PROPOSTA: o erro do nó HTTP, com a causa -->
-              <div v-if="detalhe?.erro" class="space-y-2 border-b border-default px-4 py-3">
-                <p class="flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-circle-x" class="size-3.5 text-error" />{{ x.erroDoNo }}</p>
-                <UAlert color="error" variant="subtle" :title="x.erros[detalhe.erro].titulo" :description="x.erros[detalhe.erro].texto" />
-                <div v-if="detalhe.inicioDaResposta" class="space-y-1">
-                  <p class="text-[10px] tracking-wider text-muted">{{ x.inicioDaResposta }}</p>
-                  <pre class="overflow-x-auto whitespace-pre-wrap break-all rounded-md border border-default bg-elevated/40 px-2 py-1.5 font-mono text-[11px] text-highlighted">{{ detalhe.inicioDaResposta }}</pre>
-                </div>
-                <UButton v-if="tokenFalhou" :label="x.abrirCredencial" icon="i-lucide-key-round" color="neutral" variant="outline" size="xs" @click="emit('credencial')" />
-              </div>
-
-              <!-- PROPOSTA: o arquivo guardado -->
-              <div v-if="noAberto === 'certidao' && detalhe?.estado === 'ok'" class="space-y-2 border-b border-default px-4 py-3">
-                <p class="flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-file-down" class="size-3.5" />{{ x.arquivo }}</p>
-                <div class="flex items-center gap-3 rounded-md border border-default px-3 py-2.5">
-                  <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-error/10 text-error"><UIcon name="i-lucide-file-text" class="size-5" /></span>
-                  <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-medium text-highlighted" :title="certidaoGuardada.name">{{ certidaoGuardada.name }}</p>
-                    <p class="text-muted">{{ certidaoGuardada.mime }} · {{ tamanhoLegivel(certidaoGuardada.size, t.locale) }}</p>
-                  </div>
-                  <UButton :label="x.abrir" icon="i-lucide-external-link" color="neutral" variant="outline" size="xs" @click="abrirArquivo" />
-                </div>
-              </div>
-
-              <!-- PROPOSTA: o que a credencial com renovação fez -->
-              <div v-if="detalhe?.eventos" class="space-y-2 border-b border-default px-4 py-3">
-                <p class="flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-key-round" class="size-3.5" />{{ x.autenticacao }}</p>
-                <ol class="space-y-1.5">
-                  <li v-for="(ev, i) in detalhe.eventos" :key="i" class="flex items-start gap-2" :style="{ animation: `entrada .25s ease-out ${i * 60}ms backwards` }">
-                    <UIcon :name="iconeDoTom[ev.tom]" class="mt-0.5 size-3.5 shrink-0" :class="corDoTom[ev.tom]" />
-                    <span class="text-toned">{{ ev.texto }}</span>
-                  </li>
-                </ol>
               </div>
 
               <div class="space-y-2 border-b border-default px-4 py-3">
                 <p class="flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-arrow-left-right" class="size-3.5" />{{ x.conexoes }}</p>
                 <p v-for="c in entrando" :key="c" class="rounded-md border border-default px-2 py-1.5 text-toned">{{ c }}</p>
               </div>
-              <div v-if="detalhe?.saida" class="px-4 py-3">
-                <div class="rounded-md border border-default">
+
+              <div v-if="detalhe?.erro" class="mx-4 mt-3 space-y-2">
+                <div class="flex items-start gap-2">
+                  <UAlert class="flex-1" color="error" variant="subtle" icon="i-lucide-triangle-alert" :description="x.erros[detalhe.erro].texto" size="sm" />
+                  <UButton :label="x.retentar" icon="i-lucide-refresh-cw" color="warning" variant="soft" size="xs" :loading="retentando" class="shrink-0" @click="retentar" />
+                </div>
+                <!-- PROPOSTA: atalho para a credencial quando o erro é do token -->
+                <UButton v-if="tokenFalhou" :label="x.abrirCredencial" icon="i-lucide-key-round" color="neutral" variant="outline" size="xs" @click="emit('credencial')" />
+              </div>
+
+              <div class="space-y-4 px-4 py-4">
+                <!-- PROPOSTA: o arquivo guardado -->
+                <div v-if="noAberto === 'certidao' && detalhe?.estado === 'ok'" class="space-y-2">
+                  <p class="flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-file-down" class="size-3.5" />{{ x.arquivo }}</p>
+                  <div class="flex items-center gap-3 rounded-md border border-default px-3 py-2.5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-error/10 text-error"><UIcon name="i-lucide-file-text" class="size-5" /></span>
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-sm font-medium text-highlighted" :title="certidaoGuardada.name">{{ certidaoGuardada.name }}</p>
+                      <p class="text-muted">{{ certidaoGuardada.mime }} · {{ tamanhoLegivel(certidaoGuardada.size, t.locale) }}</p>
+                    </div>
+                    <UButton :label="x.abrir" icon="i-lucide-external-link" color="neutral" variant="outline" size="xs" @click="abrirArquivo" />
+                  </div>
+                </div>
+
+                <div v-if="detalhe?.saida" class="rounded-md border border-default">
                   <button type="button" class="flex w-full items-center gap-2 px-3 py-2 text-left font-semibold tracking-wider text-muted" :aria-expanded="jsonAberto" @click="jsonAberto = !jsonAberto">
                     <UIcon name="i-lucide-braces" class="size-3.5" />
                     {{ x.jsonSaida }}
@@ -323,6 +325,17 @@ const logs = computed(() => ordem.filter(id => execucao.value.nos[id]).map(id =>
                     <UIcon name="i-lucide-copy" class="ml-auto size-3.5" />
                   </button>
                   <pre v-if="jsonAberto" class="max-h-72 overflow-auto border-t border-default bg-elevated/40 px-3 py-2 font-mono text-[11px] text-highlighted">{{ json(detalhe.saida) }}</pre>
+                </div>
+
+                <!-- PROPOSTA: o que a credencial com renovação fez, como logs do nó -->
+                <div v-if="detalhe?.eventos">
+                  <p class="mb-2 flex items-center gap-1.5 font-semibold tracking-wider text-muted"><UIcon name="i-lucide-list-ordered" class="size-3.5" />{{ x.logsDoNo }}</p>
+                  <ol class="space-y-1.5">
+                    <li v-for="(ev, i) in detalhe.eventos" :key="i" class="flex gap-2 rounded-lg border border-default bg-elevated p-2.5" :style="{ animation: `entrada .25s ease-out ${i * 60}ms backwards` }">
+                      <UBadge :color="corDoTom[ev.tom]" :icon="iconeDoTom[ev.tom]" variant="subtle" size="xs" square class="shrink-0 self-start" />
+                      <span class="min-w-0 flex-1 text-highlighted">{{ ev.texto }}</span>
+                    </li>
+                  </ol>
                 </div>
               </div>
             </aside>

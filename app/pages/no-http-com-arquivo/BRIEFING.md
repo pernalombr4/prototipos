@@ -94,7 +94,7 @@ Nome e "Credencial / Token", todos obrigatórios; Cancelar e Criar. A trilha mos
   descartado), erro de schema, timeout e o erro genérico. Timeout de 30 s, ajustável de 1 a 120 s. Sem nova
   tentativa. Redirecionamento vira erro.
 - **Credenciais:** 3 tipos, Bearer Token, Basic Auth e Api Key (cabeçalho escolhido, padrão x-api-key), com o valor
-  cifrado. Só dono e administrador gerenciam. Na edição, o tipo e o valor não aparecem. **Nenhum lugar obtém nem
+  cifrado. Só membros Owner e Full gerenciam. Na edição, o tipo e o valor não aparecem. **Nenhum lugar obtém nem
   renova token.** A lista do nó mostra o tipo cru ("jwt") como descrição.
 - **Arquivo entre nós:** a Assinatura guarda o documento assinado no workspace e devolve `{id, name, url, mime}`. O
   CRUD grava em campo de arquivo, imagem ou PDF só o arquivo que tem `id` do mesmo workspace; sem `id`, pula o campo

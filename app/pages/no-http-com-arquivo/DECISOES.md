@@ -1,5 +1,59 @@
 # Decisões: Nó HTTP com arquivo e token com renovação
 
+## Rodada 2 · 2026-12-08 · o protótipo conferido no código
+
+**Pedido:** conferir pelo código se o protótipo segue a lógica do back e do front, com o relatório do piloto de
+elaboração de subsídio (gravação de 28 minutos de um processo jurídico, no repositório de pesquisa) como contexto.
+
+### O que o código mostrou e o que mudou
+
+Código lido na develop de 2026-12-08: o nó HTTP, o catálogo de erros dos nós, as credenciais, o CRUD com arquivo, a
+Assinatura e a tela de execução do front.
+
+| Ponto | Como o produto faz hoje | O protótipo na rodada 1 | Agora |
+|---|---|---|---|
+| Status da execução com falha | `error` | `failed` | `error` |
+| Saída de sucesso | `status_code`, `status_text`, `response_time`, `url`, `method`, `response_data` e `response_data_raw` | o arquivo em `response_file`, sem `response_data` | o arquivo em `response_data`, que os nós seguintes já leem; `response_data_raw` vem `null` |
+| Campos do arquivo | o CRUD grava só arquivo com `id` do mesmo workspace e o copia para o campo; a Assinatura lê `id`, `name`, `url`, `mime`, `ext` e `size` | `{id, name, url, mime}` | mais `ext` e `size` |
+| Saída de erro | `{message, originalMessage, code}`, com o código do catálogo de erros dos nós; no erro HTTP, só mais o `status_code`. Corpo, URL e método ficam fora de propósito, para não vazar dado | `{status_code, url, method, error: {message}}` e o "Início da resposta" | o formato do produto; ERNEX49 a ERNEX52 marcam lugar para os 4 códigos novos (o número é do dev); sem o início da resposta: a mensagem diz o content-type que veio |
+| Painel do nó na execução | status, Iniciado em, Atualizado em, Duração e Executado 1x; Conexões; a mensagem de erro num alerta com "Retentar nó" ao lado; entrada e saída; LOGS DO NÓ | seções ERRO (com título) e AUTENTICAÇÃO, sem "Retentar nó", "Finalizado em" | alerta só com a mensagem e "Retentar nó"; os eventos da credencial viram linhas de LOGS DO NÓ; "Atualizado em" e "Executado 1x" |
+| Variáveis | o nó interpola com `input`, `workflow_input` e `nodes` (as saídas dos nós anteriores); `item` não existe | `{{item.numero_do_processo}}` | `{{nodes.trig.numero_do_processo}}`, o formato dos protótipos aprovados |
+| Credencial | 3 tipos; o valor fica cifrado num campo só, e o resto (usuário, cabeçalho) em `data`, sem cifra; só membros Owner e Full gerenciam | o corpo do login "cifrado, como o valor das outras credenciais" | igual. Regra para o dev: o corpo do login vai no campo cifrado; URL, caminho, validade, cabeçalho e prefixo em `data`; o token obtido e a validade, que a coluna Token mostra, pedem lugar novo, também cifrado |
+| Content-Type | o nó põe `application/json` só quando os Cabeçalhos não trazem Content-Type | o ENSPACE define o content-type nos modos de arquivo | igual, e agora escrito: nesses 2 modos o Content-Type dos Cabeçalhos deixa de valer, porque o multipart precisa do separador que o próprio envio gera |
+| Redirecionamento | a requisição que redireciona vira erro (proteção contra rede interna) | nada | pergunta 8 |
+| URL de login | toda URL do nó passa pela proteção contra rede interna | nada | regra para o dev: a URL de login da credencial passa pela mesma proteção |
+| Timeout | 1 a 120 s, padrão 30 s | 60 s e 30 s | dentro da faixa |
+| Limite de arquivo | 30 MB num ponto do servidor e 200 MB em outro; os 50 MB do admin não valem | 50 MB | pergunta 2 segue aberta |
+
+**Não conferido:** a seção Configuração do painel do nó na execução existe no front, mas quais campos ela mostra no nó
+HTTP não foi lido; a cópia do develop de 2026-12-05 não a mostra, e o protótipo segue a cópia. Onde o back grava os
+logs do nó também ficou sem leitura.
+
+### O piloto de subsídio: o que o protótipo cobre
+
+| Passo do piloto | No protótipo |
+|---|---|
+| Baixar o PDF do contrato de cada empréstimo no sistema interno e renomear como "CCB" + ID | Formato da resposta "Arquivo", com variável no Nome do arquivo |
+| Anexar o pacote e 2 contratos num envio só, com "Tipo de Documento" | Formulário com arquivo: 1 linha de texto para o tipo e linhas de arquivo. Nesta rodada, a ajuda diz que um campo com vários arquivos envia todos, com o mesmo nome |
+| Pacote em .pptx | Tipos aceitos "Qualquer arquivo" |
+| Senha anotada à mão e sessão que expira no meio da tarefa | Token com renovação, com o login cifrado |
+| Arquivos do dia misturados na pasta Downloads | o arquivo fica no workspace, gravado no item pelo CRUD |
+| Sistema de processos lento, com 6 telas de carregamento no fim | Timeout de até 120 s; pergunta 9 |
+| Login com aprovação no celular (painel de BI) | fora do alcance: o nó fala com API, não com tela de login |
+| Escolher quais contratos anexar | regra do fluxo, fora do nó; segue como pergunta no relatório do piloto |
+| Sistema interno sem HTTPS | o nó aceita `http:`; pergunta 10 |
+
+### Perguntas novas para a redatora
+
+8. **Seguir redirecionamento no download?** API de arquivo costuma responder com redirecionamento para o
+   armazenamento. Hoje isso vira erro, por proteção. Seguir pede a mesma proteção em cada salto.
+9. **Timeout maior que 120 s para arquivo grande?** O sistema de processos do piloto é lento.
+10. **Credencial em URL `http:`:** o token iria em texto aberto. Bloquear, avisar ou deixar?
+
+### Prints refeitos
+
+`proposta-03` a `proposta-06` e o novo `proposta-10` (token recusado depois de renovar), com o detector de seta ok.
+
 ## Rodada 1 · 2026-12-08 · o protótipo dos 4 pontos
 
 - **Pedido (literal, da sessão principal, com a aprovação da redatora):** "Prototipar a evolução do nó **Requisição
@@ -31,6 +85,7 @@ O fluxo de exemplo, "Certidão do processo", usa os 2 nós HTTP: um envia arquiv
 | Credenciais com a coluna Token | ![](evidencias/proposta-07-credenciais.jpg) |
 | Nova Credencial: Token com renovação | ![](evidencias/proposta-08-nova-credencial.jpg) |
 | Testar o login | ![](evidencias/proposta-09-testar-o-login.jpg) |
+| Erro: a API recusou o token também depois de renovar | ![](evidencias/proposta-10-erro-token-recusado.jpg) |
 
 ### 1. Receber arquivo: "Formato da resposta" na aba Resposta
 
@@ -40,7 +95,7 @@ O fluxo de exemplo, "Certidão do processo", usa os 2 nós HTTP: um envia arquiv
   Imagem, Word ou Qualquer arquivo) e a frase da saída. O Schema de Saída some: a resposta não é JSON.
 - **A saída é o arquivo já guardado no workspace**, na variável "Arquivo da resposta", no formato
   `{id, name, url, mime}`, o mesmo do `signed_document` da Assinatura. Com o `id`, o CRUD grava o arquivo num campo do
-  item e o E-mail o anexa. O nome da chave (`response_file` no JSON da execução) é sugestão; quem decide é o dev.
+  item e o E-mail o anexa. Desde a rodada 2, o arquivo entra em `response_data`, a chave que os nós seguintes já leem.
 - **Gravar no campo do item fica no CRUD**, não no nó HTTP. Nenhum concorrente grava no passo HTTP (PESQUISA), e o
   CRUD já grava arquivo com `id`. Pergunta 4, abaixo.
 
@@ -74,12 +129,13 @@ O fluxo de exemplo, "Certidão do processo", usa os 2 nós HTTP: um envia arquiv
 
 ### 4. Erros: na execução, com a causa
 
-No painel do nó da execução, 3 seções novas: **ERRO** (título e texto), **AUTENTICAÇÃO** (o que a credencial fez:
-reusou, venceu, obteve um novo, falhou) e **ARQUIVO DA RESPOSTA** (nome, tipo, tamanho e Abrir).
+No painel do nó da execução: a mensagem de cada erro no alerta que o produto já tem, ao lado de "Retentar nó"; o que
+a credencial fez (reusou, venceu, obteve um novo, falhou) em LOGS DO NÓ; e **ARQUIVO DA RESPOSTA** (nome, tipo,
+tamanho e Abrir). A rodada 2 trocou as seções ERRO e AUTENTICAÇÃO da rodada 1 pelo que a tela já tem.
 
 | Erro | O que a tela diz | Onde a pessoa corrige |
 |---|---|---|
-| A resposta não é um arquivo | o tipo que veio, o que o nó espera e o início da resposta | URL, parâmetros ou Formato da resposta |
+| A resposta não é um arquivo | o tipo que veio e o que o nó espera | URL, parâmetros ou Formato da resposta |
 | Arquivo acima do limite | o tamanho e o limite | na API externa |
 | Não foi possível obter o token | o status do login da credencial | "Abrir a credencial" |
 | A API recusou o token | 401 com o token e de novo com um novo | "Abrir a credencial" (permissão do usuário) |
@@ -93,7 +149,7 @@ Nos 4 casos, nada é guardado no workspace e o fluxo para no nó.
     "Arquivo", o content-type automático, "Formato da resposta" com os campos do arquivo;
   - Credenciais: o tipo "Token com renovação" com o "?" de cada tipo, as seções de login e envio, "Testar o login" e a
     coluna Token;
-  - execução: as seções ERRO, AUTENTICAÇÃO e ARQUIVO DA RESPOSTA no painel do nó.
+  - execução: ARQUIVO DA RESPOSTA, "Abrir a credencial", os logs da credencial e as mensagens dos erros novos.
 - **Não muda:** a casca, o editor e o canvas, as abas do modal, Método, URL, Timeout, Parâmetros, Cabeçalhos, o
   Schema de Saída, os 3 tipos de credencial de hoje, a tela de execução e os nós CRUD e E-mail.
 

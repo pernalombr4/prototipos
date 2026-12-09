@@ -140,7 +140,7 @@ export const configuracoesIniciais = (): Record<IdDoNoHttp, ConfiguracaoHttp> =>
   protocolar: {
     nome: 'Protocolar petição',
     metodo: 'POST',
-    url: 'https://api.tribunal.example.org/processos/{{item.numero_do_processo}}/peticoes',
+    url: 'https://api.tribunal.example.org/processos/{{nodes.trig.numero_do_processo}}/peticoes',
     credencial: 41,
     timeout: 60000,
     corpo: 'formulario',
@@ -160,7 +160,7 @@ export const configuracoesIniciais = (): Record<IdDoNoHttp, ConfiguracaoHttp> =>
   certidao: {
     nome: 'Baixar certidão do processo',
     metodo: 'GET',
-    url: 'https://api.tribunal.example.org/processos/{{item.numero_do_processo}}/certidao',
+    url: 'https://api.tribunal.example.org/processos/{{nodes.trig.numero_do_processo}}/certidao',
     credencial: 41,
     timeout: 30000,
     corpo: 'json',
@@ -170,7 +170,7 @@ export const configuracoesIniciais = (): Record<IdDoNoHttp, ConfiguracaoHttp> =>
     parametros: [{ chave: 'formato', valor: 'pdf' }],
     cabecalhos: [{ chave: 'accept', valor: 'application/pdf' }],
     resposta: 'arquivo',
-    nomeDoArquivo: 'certidao-{{item.numero_do_processo}}',
+    nomeDoArquivo: 'certidao-{{nodes.trig.numero_do_processo}}',
     tiposAceitos: ['pdf'],
   },
 })
