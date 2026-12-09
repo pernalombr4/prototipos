@@ -16,6 +16,17 @@ A divisão das novidades em 3 épicos é da redatora (2026-12-09). Os IDs não s
 prints: cada parte tem a sua centena, de 0 (épico 1, parte 1) a 9 (épico 4, parte 3); a RN comum de cada épico fica
 na faixa 901. A Relevância é proposta do agente; Desejável: RF006, RF103, RF308, RF605, RF710 e RF906.
 
+Cards no `desenvolvimento-enlighten2`, 1 `user_story` por épico (prioridade Média, To Do, aprovação do PO), com as partes como tarefas:
+
+| Épico | Card | Tipo | Tarefas |
+|---|---|---|---|
+| 1. Com o que já existe | [USEFC6EE4FEA65B4FF38B5DDA85034EB](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEFC6EE4FEA65B4FF38B5DDA85034EB) | Melhoria | 2 |
+| 2. Enviar arquivo | [USEC4F46F6CC42642AEAC3F132EADF19](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC4F46F6CC42642AEAC3F132EADF19) | Inovação | 3 |
+| 3. Receber arquivo | [USE181C9B2215354BD2A36B558FD00BE](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE181C9B2215354BD2A36B558FD00BE) | Inovação | 2 |
+| 4. Token com renovação | [USE40D92565DF5C46129DEC5597B6DFB](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE40D92565DF5C46129DEC5597B6DFB) | Inovação | 3 |
+
+O card antigo [USE049916C860A34020A21BCB2BFC670](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE049916C860A34020A21BCB2BFC670) (retorno de arquivo no schema de saída) não cabe inteiro nos novos: ele também pede a resposta que traz só o endereço do arquivo. Por isso ficou como está, citado em Estórias Relacionadas do card 3, e o caso virou a pergunta P903 do épico 3.
+
 ## Rodada 3 · 2026-12-09 · corpo e resposta no modelo do n8n
 
 **Pedido (literal):** "esses botoes pra selecionar o tipo de corpo nao estao muito estranhos? tem uma sugestao de
