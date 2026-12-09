@@ -1,0 +1,1112 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/",
+  "andaime": "Ir para",
+  "largura": 1680,
+  "altura": 940,
+  "cenas": {
+    "carteiras": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"carteiras\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "c1416": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"carteira\", \"id\": 1416, \"aba\": \"data\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "c1416ilim": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;const c=S['$scia-carteiras'].find(x=>x.id===1416);c.modo='ilimitado';c.ilimitadoDesde='2026-12-01T10:00:00-03:00';S['$scia-lugar']={\"tela\": \"carteira\", \"id\": 1416, \"aba\": \"data\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "c1418": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"carteira\", \"id\": 1418, \"aba\": \"data\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "c1409": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"carteira\", \"id\": 1409, \"aba\": \"data\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws1dados": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 1, \"aba\": \"data\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws1": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 1, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws4": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 4, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws4ilim": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;const c=S['$scia-carteiras'].find(x=>x.id===1416);c.modo='ilimitado';c.ilimitadoDesde='2026-12-01T10:00:00-03:00';S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 4, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws4zero": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-carteiras'].find(x=>x.id===1416).balance=0;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 4, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws4atraso": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-assinaturas'].find(x=>x.id===5).status='past_due';S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 4, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws4desligados": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-planos-ligados']=false;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 4, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws6": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 6, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "ws8": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"workspace\", \"id\": 8, \"aba\": \"plano\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "assinaturas": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"assinaturas\"}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ],
+    "assinatura3": [
+      {
+        "js": "(async()=>{let n=0;while(!document.querySelector('#__nuxt')?.__vue_app__?.$nuxt&&n++<300)await new Promise(r=>setTimeout(r,100));document.head.insertAdjacentHTML('beforeend','<style>#nuxt-devtools-container{display:none!important}</style>');const S=document.querySelector('#__nuxt').__vue_app__.$nuxt.payload.state;S['$scia-lugar']={\"tela\": \"assinatura\", \"id\": 3}})()"
+      },
+      {
+        "esperar": 1500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF002": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF003": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF004": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF011": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF012": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF013": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI001": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI002": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF101": {
+      "cena": "c1416",
+      "destacar": "Uso de créditos"
+    },
+    "RF102": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=option]",
+          "n": 0
+        },
+        {
+          "css": "[role=option]",
+          "n": 1
+        }
+      ]
+    },
+    "RF103": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF104": {
+      "cena": "c1416",
+      "destacar": "Salvar alterações"
+    },
+    "RF111": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "texto": "Liberar uso ilimitado",
+        "n": 0
+      }
+    },
+    "RF112": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Saldo registrado"
+    },
+    "RF113": {
+      "cena": "c1418",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] .tabular-nums"
+      }
+    },
+    "RF114": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Uso de IA depois"
+    },
+    "RF115": {
+      "cena": "c1409",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "O modo vale para os workspaces que passarem a usar a carteira."
+    },
+    "RF116": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Cada uso continua debitado. O saldo registrado pode ficar negativo."
+    },
+    "RF117": {
+      "cena": "c1418",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Uma recarga que deixe o saldo em 1 crédito ou mais libera o uso."
+    },
+    "RF118": {
+      "cena": "c1416ilim",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 0
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Dentro da cota do plano, o uso não depende do saldo."
+    },
+    "RF119": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "texto": "Liberar uso ilimitado",
+        "n": 1
+      }
+    },
+    "RF120": {
+      "cena": "c1416",
+      "passos": [
+        {
+          "clicar": {
+            "css": "form button[role=combobox]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Salvar alterações"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Cancelar"
+    },
+    "RF201": {
+      "cena": "carteiras",
+      "destacar": {
+        "texto": "Uso ilimitado",
+        "n": 0
+      }
+    },
+    "RF211": {
+      "cena": "c1418",
+      "destacar": {
+        "texto": "∞ Ilimitado",
+        "n": 0
+      }
+    },
+    "RF212": {
+      "cena": "c1418",
+      "destacar": {
+        "texto": "∞ Ilimitado",
+        "n": 1
+      }
+    },
+    "RF213": {
+      "cena": "c1418",
+      "destacar": "Saldo registrado"
+    },
+    "RF214": {
+      "cena": "c1418",
+      "destacar": "Ilimitado desde"
+    },
+    "RF221": {
+      "cena": "ws1dados",
+      "destacar": "∞ Ilimitado"
+    },
+    "RF222": {
+      "cena": "ws4ilim",
+      "passos": [
+        {
+          "rolar": "Carteira que paga o que passa da cota"
+        }
+      ],
+      "destacar": {
+        "texto": "∞ Ilimitado",
+        "n": 1
+      }
+    },
+    "RI301": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI401": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI402": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RI501": {
+      "sem": "Regra do servidor, sem tela no protótipo."
+    },
+    "RF301": {
+      "cena": "ws4",
+      "destacar": {
+        "css": "[role=tab]",
+        "n": 4
+      }
+    },
+    "RF302": {
+      "cena": "ws4",
+      "destacar": [
+        "Plano atual",
+        "Período atual",
+        "Próxima renovação"
+      ]
+    },
+    "RF303": {
+      "cena": "ws4",
+      "destacar": "Pelo Stripe, com a cobrança do plano"
+    },
+    "RF304": {
+      "cena": "ws6",
+      "destacar": "Plano pendente"
+    },
+    "RF305": {
+      "cena": "ws1",
+      "destacar": [
+        "Este workspace não tem plano",
+        "Assinar plano"
+      ]
+    },
+    "RF306": {
+      "cena": "ws4",
+      "destacar": {
+        "regex": "^standard · próxima renovação"
+      }
+    },
+    "RF311": {
+      "cena": "ws4",
+      "destacar": {
+        "css": "table",
+        "n": 0
+      }
+    },
+    "RF312": {
+      "cena": "ws4",
+      "destacar": "Créditos de IA"
+    },
+    "RF313": {
+      "cena": "ws4",
+      "destacar": {
+        "regex": "^2\\.340 de 2\\.000$"
+      }
+    },
+    "RF314": {
+      "cena": "ws4",
+      "destacar": "340 acima da cota"
+    },
+    "RF315": {
+      "cena": "ws4",
+      "destacar": {
+        "texto": "Desconta 40 créditos da carteira por unidade a mais",
+        "n": 0
+      }
+    },
+    "RF316": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "rolar": {
+            "texto": "Contagem de agora. Não volta a zero na renovação.",
+            "n": 0
+          }
+        }
+      ],
+      "destacar": {
+        "texto": "Contagem de agora. Não volta a zero na renovação.",
+        "n": 0
+      }
+    },
+    "RF317": {
+      "cena": "ws4",
+      "destacar": {
+        "regex": "^as cotas medidas no período voltam"
+      }
+    },
+    "RF318": {
+      "cena": "ws8",
+      "destacar": {
+        "regex": "^o período terminou em"
+      }
+    },
+    "RF321": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "rolar": "Carteira que paga o que passa da cota"
+        }
+      ],
+      "destacar": {
+        "texto": "Carteira que paga o que passa da cota",
+        "ancestral": "section"
+      }
+    },
+    "RF322": {
+      "cena": "ws4zero",
+      "passos": [
+        {
+          "rolar": "Carteira que paga o que passa da cota"
+        }
+      ],
+      "destacar": "0 credits"
+    },
+    "RF323": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "rolar": "Carteira que paga o que passa da cota"
+        }
+      ],
+      "destacar": "Abrir carteira"
+    },
+    "RF401": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF402": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]"
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=option]",
+        "n": 1
+      }
+    },
+    "RF403": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "regex": "^vale agora"
+      }
+    },
+    "RF404": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^vale na renovação"
+      }
+    },
+    "RF405": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 1
+          }
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": "Escolha um plano diferente do atual."
+    },
+    "RF406": {
+      "cena": "ws8",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Assinatura sem Stripe só desce de plano pelo admin."
+    },
+    "RF407": {
+      "cena": "ws4atraso",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Assinatura em atraso não sobe de plano."
+    },
+    "RF408": {
+      "cena": "ws4desligados",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Com os planos desligados, nenhuma assinatura sobe de plano."
+    },
+    "RF409": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]"
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": {
+            "css": "[role=option]",
+            "n": 2
+          }
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()===\"Trocar plano\").click()"
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": {
+        "regex": "^2\\.340 de 4\\.000$"
+      }
+    },
+    "RF410": {
+      "cena": "ws4",
+      "passos": [
+        {
+          "clicar": "Trocar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()===\"Trocar plano\").click()"
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": {
+        "regex": "^basic a partir de"
+      }
+    },
+    "RF421": {
+      "cena": "ws6",
+      "destacar": "Cancelar troca agendada"
+    },
+    "RF422": {
+      "cena": "ws6",
+      "passos": [
+        {
+          "clicar": "Cancelar troca agendada"
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Troca agendada cancelada"
+    },
+    "RF423": {
+      "cena": "ws6",
+      "passos": [
+        {
+          "pairar": "Trocar plano"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "Cancele a troca agendada antes de escolher outro plano."
+    },
+    "RF431": {
+      "cena": "ws1",
+      "passos": [
+        {
+          "clicar": "Assinar plano"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^o período começa agora"
+      }
+    },
+    "RF432": {
+      "cena": "ws1",
+      "passos": [
+        {
+          "clicar": "Assinar plano"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()===\"Assinar plano\").click()"
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": {
+        "regex": "^0 de 2\\.000$"
+      }
+    },
+    "RF501": {
+      "cena": "assinatura3",
+      "destacar": {
+        "css": "table",
+        "n": 0
+      }
+    },
+    "RF502": {
+      "cena": "assinatura3",
+      "destacar": "Abrir workspace"
+    },
+    "RF511": {
+      "cena": "assinaturas",
+      "destacar": "Renovar vencidas agora"
+    },
+    "RF512": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^2 assinaturas sem stripe"
+      }
+    },
+    "RF513": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] ul li",
+        "n": 1
+      }
+    },
+    "RF514": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] ul li",
+        "n": 0
+      }
+    },
+    "RF515": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "As cotas do período voltam ao valor incluído.",
+        "O sistema renova sozinho 1 vez por dia."
+      ]
+    },
+    "RF516": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()===\"Renovar 2 assinaturas\").click()"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Nenhuma assinatura vencida"
+    },
+    "RF517": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Renovar 2 assinaturas"
+    },
+    "RF518": {
+      "cena": "assinaturas",
+      "passos": [
+        {
+          "clicar": "Renovar vencidas agora"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()===\"Renovar 2 assinaturas\").click()"
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": "2 assinaturas renovadas"
+    },
+    "RF519": {
+      "sem": "O protótipo não mostra a falha da renovação."
+    }
+  }
+}
