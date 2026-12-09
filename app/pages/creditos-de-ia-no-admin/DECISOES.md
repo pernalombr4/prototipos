@@ -90,3 +90,8 @@
   - Subir de plano fica desabilitado, com o motivo embaixo do campo, em 3 casos: assinatura sem Stripe (o back recusa), assinatura em atraso (o back recusa) e planos desligados (o back só sobe com os planos ligados).
   - Com troca agendada, "Trocar plano" fica desabilitado, com o tooltip "Cancele a troca agendada antes de escolher outro plano" (o back recusa a 2ª troca).
 - **Não mudou:** descer de plano fica agendado para a renovação em qualquer assinatura; assinar plano cria a assinatura sem Stripe, sem cobrança.
+
+### Ajuste · Período vencido em aviso
+
+- **Pedido da redatora:** o texto "O período terminou em <data> e a assinatura ainda não renovou." vira aviso de alerta (UAlert amarelo, com ícone de triângulo), na mesma posição, logo abaixo do título "Cotas do período".
+- Com o período em dia, o texto simples sobre a renovação continua como estava.

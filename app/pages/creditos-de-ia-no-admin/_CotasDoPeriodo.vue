@@ -65,10 +65,17 @@ const columns = computed<TableColumn<LinhaDeCota>[]>(() => [
       <h3 class="text-sm font-semibold text-highlighted">
         {{ tp.cotas }}
       </h3>
-      <p class="text-sm" :class="vencida ? 'text-warning-700 dark:text-warning-300' : 'text-muted'">
-        {{ vencida ? tp.cotasTextoVencida(data(a.current_period_end, t.locale)) : tp.cotasTexto(data(a.current_period_end, t.locale)) }}
+      <p v-if="!vencida" class="text-sm text-muted">
+        {{ tp.cotasTexto(data(a.current_period_end, t.locale)) }}
       </p>
     </div>
+    <UAlert
+      v-if="vencida"
+      color="warning"
+      variant="subtle"
+      icon="i-lucide-triangle-alert"
+      :description="tp.cotasTextoVencida(data(a.current_period_end, t.locale))"
+    />
     <UAlert
       v-if="estado === 'erro'"
       color="error"
