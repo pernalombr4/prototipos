@@ -80,7 +80,7 @@ async function salvar() {
   const caixa: CaixaDeEmail = {
     id: Date.now(), name: nome.value.trim(), email: endereco.value, type: 'screening', status: 'active', created_at: new Date(),
     dominioId: dom?.id ?? null,
-    encaminharPara: dom ? `${parteLocal.value}.${dom.dominio.replace(/\./g, '-')}@${DOMINIO_ENSPACE}` : null,
+    encaminharPara: dom ? `${parteLocal.value.replace(/\./g, '-')}-${dom.dominio.replace(/\./g, '-')}@${DOMINIO_ENSPACE}` : null,
     ultimoRecebido: null,
   }
   emit('criada', caixa)

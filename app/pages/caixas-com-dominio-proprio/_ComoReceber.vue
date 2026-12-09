@@ -45,6 +45,7 @@ const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle:
           @click="copiar"
         />
       </div>
+      <p class="text-sm text-muted">{{ t.receber.confirmacao }}</p>
       <p class="flex items-start gap-2 text-sm" :class="caixa.ultimoRecebido ? 'text-muted' : 'text-warning'">
         <UIcon :name="caixa.ultimoRecebido ? 'i-lucide-circle-check' : 'i-lucide-clock'" class="mt-0.5 size-4 shrink-0" :class="caixa.ultimoRecebido ? 'text-success' : ''" />
         {{ caixa.ultimoRecebido ? t.receber.ultimo(quando(caixa.ultimoRecebido)) : t.receber.nenhum }}

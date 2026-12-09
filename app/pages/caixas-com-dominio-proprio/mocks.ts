@@ -15,7 +15,7 @@ import type { WorkflowNode } from '@be-enlighten/enspace-sdk-schemas'
 
 export const workspace = { nome: 'Escritório Exemplo', slug: 'escritorio-exemplo' }
 export const pessoaLogada = { nome: 'Renata Moura', iniciais: 'RM' }
-export const fluxo = { id: 612, nome: 'Aviso de prazo ao cliente' }
+export const fluxo = { id: 612, nome: 'Elaboração de subsídio' }
 
 /** O domínio de caixa do ENSPACE, que hoje é a única opção do Provedor (no develop, `develop.box.enspace.io`). */
 export const DOMINIO_ENSPACE = 'box.enspace.io'
@@ -108,15 +108,15 @@ export function caixasIniciais(): CaixaDeEmail[] {
   return [
     {
       id: 41, name: 'Contratos', email: 'contratos@escritorio-exemplo.com.br', type: 'screening', status: 'active', created_at: d(1, 11, 2),
-      dominioId: 3, encaminharPara: 'contratos.escritorio-exemplo@box.enspace.io', ultimoRecebido: d(8, 9, 41),
+      dominioId: 3, encaminharPara: 'contratos-escritorio-exemplo-com-br@box.enspace.io', ultimoRecebido: d(8, 9, 41),
     },
     {
-      id: 42, name: 'Atendimento ao cliente', email: 'atendimento@escritorio-exemplo.com.br', type: 'screening', status: 'active', created_at: d(1, 11, 9),
-      dominioId: 3, encaminharPara: 'atendimento.escritorio-exemplo@box.enspace.io', ultimoRecebido: d(8, 13, 17),
+      id: 42, name: 'Subsídios', email: 'subsidios@escritorio-exemplo.com.br', type: 'screening', status: 'active', created_at: d(1, 11, 9),
+      dominioId: 3, encaminharPara: 'subsidios-escritorio-exemplo-com-br@box.enspace.io', ultimoRecebido: d(8, 13, 17),
     },
     {
       id: 44, name: 'Avisos processuais', email: 'prazos@avisos.escritorio-exemplo.com.br', type: 'screening', status: 'active', created_at: d(2, 16, 5),
-      dominioId: 5, encaminharPara: 'prazos.avisos-escritorio-exemplo@box.enspace.io', ultimoRecebido: null,
+      dominioId: 5, encaminharPara: 'prazos-avisos-escritorio-exemplo-com-br@box.enspace.io', ultimoRecebido: null,
     },
     {
       id: 38, name: 'Triagem de intimações', email: 'triagem.escritorio@box.enspace.io', type: 'screening', status: 'active', created_at: new Date(2026, 9, 15, 10, 30),
@@ -124,7 +124,7 @@ export function caixasIniciais(): CaixaDeEmail[] {
     },
     {
       id: 45, name: 'Financeiro e cobrança de honorários do escritório', email: 'financeiro@escritorio-exemplo.com.br', type: 'screening', status: 'active', created_at: d(3, 9, 14),
-      dominioId: 3, encaminharPara: 'financeiro.escritorio-exemplo@box.enspace.io', ultimoRecebido: null,
+      dominioId: 3, encaminharPara: 'financeiro-escritorio-exemplo-com-br@box.enspace.io', ultimoRecebido: null,
     },
   ]
 }
@@ -141,20 +141,23 @@ export type Remetente = 'padrao' | number
 export type NoEmail = NoEmailDoSdk & {
   /** Inventado: o remetente do nó. Hoje o nó não tem, e o `provider` do SDK não é lido na execução. */
   sender: Remetente
+  /** Inventado: a resposta vai para o endereço do item, como no e-mail manual do item e no modelo do fluxo antigo. */
+  respostasNoItem: boolean
 }
 
 export function noInicial(): NoEmail {
   return {
-    label: 'Avisar o cliente',
+    label: 'E-mail ao cessionário',
     provider: 'enspace',
     base_layout: 'enspace',
-    subject: 'Prazo do processo {{item.numero_do_processo}}',
-    body: '<p>Prezado(a) {{item.cliente}},</p><p>O prazo do processo {{item.numero_do_processo}} vence em {{item.data_do_prazo}}. Nossa equipe já está cuidando da manifestação.</p><p>Atenciosamente,<br>Escritório Exemplo</p>',
-    to: ['{{item.email_do_cliente}}'],
+    subject: 'Processo {{item.numero_do_processo}}: contrato cedido',
+    body: '<p>Prezados,</p><p>O contrato {{item.numero_do_contrato}}, cedido a esta empresa, é objeto do processo {{item.numero_do_processo}}. Solicitamos o termo de cessão e o histórico da dívida até {{item.data_limite}}.</p><p>Atenciosamente,<br>Escritório Exemplo</p>',
+    to: ['{{item.email_do_cessionario}}'],
     cc: [],
     bcc: [],
-    replyTo: 'contratos@escritorio-exemplo.com.br',
-    sender: 'padrao',
+    replyTo: '',
+    sender: 42,
+    respostasNoItem: true,
   }
 }
 
@@ -191,8 +194,8 @@ export function situacaoDe(caixa: CaixaDeEmail): SituacaoDeEnvio {
 
 /** Onde cada caixa é usada como remetente: o padrão do workspace e os nós de fluxo. Fictício. */
 export const usosEmFluxos: Record<number, { fluxo: string, no: string }[]> = {
-  41: [{ fluxo: 'Aviso de prazo ao cliente', no: 'Avisar o cliente' }, { fluxo: 'Renovação de contrato', no: 'Enviar minuta' }],
-  42: [{ fluxo: 'Abertura de atendimento', no: 'Confirmar recebimento' }],
+  41: [{ fluxo: 'Renovação de contrato', no: 'Enviar minuta' }],
+  42: [{ fluxo: 'Elaboração de subsídio', no: 'E-mail ao cessionário' }],
   44: [{ fluxo: 'Intimações do dia', no: 'Avisar o advogado responsável' }],
 }
 

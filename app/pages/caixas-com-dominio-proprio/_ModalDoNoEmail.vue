@@ -214,9 +214,11 @@ const camposDepois = computed(() => {
           <template #hint><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></template>
           <UInputTags v-model="bcc" add-on-blur add-on-paste delimiter="," class="w-full" />
         </UFormField>
+        <USwitch v-if="versao === 'proposta'" v-model="rascunho.respostasNoItem" :label="t.modal.proposta.respostasNoItem" :description="t.modal.proposta.respostasNoItemAjuda" />
         <UFormField :label="t.modal.responder">
           <template #hint><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></template>
-          <UInputTags v-model="responder" add-on-blur add-on-paste delimiter="," class="w-full" />
+          <UInput v-if="versao === 'proposta' && rascunho.respostasNoItem" :model-value="t.modal.proposta.enderecoDoItem" icon="i-lucide-inbox" disabled class="w-full" />
+          <UInputTags v-else v-model="responder" add-on-blur add-on-paste delimiter="," class="w-full" />
         </UFormField>
 
         <UFormField :label="t.modal.anexosPadrao">

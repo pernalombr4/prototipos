@@ -24,6 +24,18 @@ O que o protótipo mostra, decisão da redatora, literal:
 Escopo: pasta nova; o protótipo `comunicacao-no-workspace` serve só de padrão visual, porque este pedido é pontual e
 sai antes dele.
 
+## O caso que pede o D4
+
+Fonte: a análise da gravação de uma analista do cliente elaborando um subsídio, de ponta a ponta (relatório privado da
+redatora em `pesquisa-de-mercado`, 2026-12-08). Aqui fica só o que toca e-mail, sem dado do cliente.
+
+- A analista confere se o contrato do processo foi cedido a outra empresa. Sem cessão, o slide do modelo de e-mail sai
+  do pacote.
+- Com cessão, ela envia **um e-mail ao cessionário**, registra o envio no pacote e marca no sistema do processo que o
+  caso envolve contrato cedido.
+- Esse e-mail sai do domínio do escritório. É o envio que o Spaceflow precisa absorver: o fluxo envia com o endereço do
+  escritório, e a resposta do cessionário precisa voltar para o processo.
+
 ## Telas e jornadas em jogo
 
 | Tela | Endereço no develop | Papel |
@@ -75,14 +87,24 @@ Lido pela skill `investigar-codigo`. Aqui vai o comportamento, sem caminho de ar
 
 - A caixa guarda `<parte local em minúsculas>@<domínio do ENSPACE>`. O Provedor do modal é fixo e nem vai para a API.
 - A checagem de endereço repetido é global: vale entre todos os workspaces.
-- A caixa só recebe. O recebimento é pelo endereço de entrada do SendGrid, só no domínio do ENSPACE; a caixa de
-  triagem casa pelo 1º destinatário.
+- A caixa só recebe. O recebimento é pelo endereço de entrada do SendGrid, só no domínio do ENSPACE.
+- **O recebimento decide o destino pelo 1º destinatário do envelope:**
+  - o endereço do item, `<referência do item>.<referência do workspace>@<domínio do ENSPACE>`, liga a mensagem ao
+    item (pasta E-mails dele);
+  - o endereço de uma caixa de triagem cria uma entrada nova na Caixa de Triagem, sem item.
+- **O endereço do item já é a resposta padrão em 2 lugares:** o e-mail manual escrito no item ("Responder para" já vem
+  com o endereço do item) e o modelo de e-mail do fluxo antigo (resposta "caixa do item").
+- O endereço da caixa tem 3 tipos no modelo de dados: do item, de triagem e de pessoa (ligada à integração de e-mail
+  da pessoa). A tela Caixas de E-mail cria só a de triagem.
 - Todo envio sai pelo remetente informado no envio, senão pelo remetente configurado da plataforma, senão
   `notification@enspace.io`.
-- A integração SendGrid do cliente guarda só a chave. O produto não guarda domínio nem estado. Na hora do envio,
-  consulta os domínios autenticados da conta; com o domínio não verificado, o remetente fica vazio e o e-mail sai
-  pelo remetente do ENSPACE, sem aviso.
-- O nó E-mail ignora o campo `provider` e não envia remetente; "Responder para" vira a lista de resposta.
+- A integração SendGrid do cliente guarda só a chave. Com um remetente informado e a integração instalada, o envio usa
+  a chave do cliente. O produto não guarda domínio nem estado. Só com "Usar Remetente por Domínio" ligado no modelo, o
+  envio consulta os domínios autenticados da conta; com o domínio não verificado, o remetente fica vazio e o e-mail
+  sai pelo remetente do ENSPACE, sem aviso.
+- O nó E-mail ignora o campo `provider`, não envia remetente e não liga o e-mail enviado ao item; "Responder para" é
+  texto livre e vira a lista de resposta. O modal do nó tem, nesta ordem: Provedor, Layout Base, Templates, Assunto,
+  Corpo, Para, Cc, Cco, Responder para, Anexos padrão e Anexos.
 - Não existe remetente padrão do workspace.
 
 ### O que já existe e funciona

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * O editor do Spaceflow com o fluxo 612 (Aviso de prazo ao cliente).
+ * O editor do Spaceflow com o fluxo 612 (Elaboração de subsídio).
  *
  * ⚠️ NADA AQUI É PROPOSTA, com 1 exceção: o card do nó E-mail diz de qual endereço o nó envia e, quando o domínio do
  * remetente não está verificado, troca o rodapé "OK" por "DOMÍNIO NÃO VERIFICADO", em cor de alerta.

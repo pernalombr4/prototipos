@@ -75,6 +75,7 @@ const pt = {
     ultimo: (data: string) => `Último e-mail recebido em ${data}.`,
     nenhum: 'Nenhum e-mail recebido ainda. Depois de criar o encaminhamento, envie um e-mail de teste para a caixa.',
     ajudaEnspace: 'Caixa no domínio do ENSPACE: o e-mail chega direto, sem encaminhamento.',
+    confirmacao: 'Alguns provedores, como o Gmail, enviam um código de confirmação para este endereço antes de ligar o encaminhamento. O código chega na Caixa de Triagem como um e-mail desta caixa.',
   },
   modalCaixa: {
     titulo: 'Criar Caixa de E-mail',
@@ -181,6 +182,9 @@ const pt = {
       avisoTexto: 'Enquanto ele não for verificado, este nó não envia o e-mail: a execução para com erro, e o e-mail não sai com outro remetente.',
       avisoPadrao: 'O remetente padrão do workspace está num domínio não verificado. Enquanto ele não for verificado, este nó não envia o e-mail.',
       verDominio: 'Ver domínio',
+      respostasNoItem: 'Respostas voltam para o item',
+      respostasNoItemAjuda: 'A resposta vai para o endereço do item e entra na pasta E-mails dele. Desligado, a resposta vai para o remetente e entra na Caixa de Triagem como um e-mail novo.',
+      enderecoDoItem: 'Endereço do item de cada execução',
     },
   },
 }
@@ -252,6 +256,7 @@ const en: Textos = {
     ultimo: (data: string) => `Last email received on ${data}.`,
     nenhum: 'No email received yet. After you create the forward, send a test email to the mailbox.',
     ajudaEnspace: 'Mailbox on the ENSPACE domain: emails arrive directly, with no forward.',
+    confirmacao: 'Some providers, such as Gmail, send a confirmation code to this address before turning on the forward. The code arrives in the Screening Mailbox as an email of this mailbox.',
   },
   modalCaixa: {
     titulo: 'Create Mailbox',
@@ -358,6 +363,9 @@ const en: Textos = {
       avisoTexto: 'While it is not verified, this node does not send the email: the execution stops with an error, and the email does not go out with another sender.',
       avisoPadrao: 'The workspace default sender is on an unverified domain. While it is not verified, this node does not send the email.',
       verDominio: 'View domain',
+      respostasNoItem: 'Replies go back to the item',
+      respostasNoItemAjuda: 'The reply goes to the item address and enters its Emails folder. When off, the reply goes to the sender and enters the Screening Mailbox as a new email.',
+      enderecoDoItem: 'Item address of each execution',
     },
   },
 }
@@ -427,6 +435,7 @@ const es: Textos = {
     ultimo: (data: string) => `Último correo recibido el ${data}.`,
     nenhum: 'Todavía no se recibió ningún correo. Después de crear el reenvío, envíe un correo de prueba a la casilla.',
     ajudaEnspace: 'Casilla en el dominio de ENSPACE: el correo llega directo, sin reenvío.',
+    confirmacao: 'Algunos proveedores, como Gmail, envían un código de confirmación a esta dirección antes de activar el reenvío. El código llega a la Casilla de Clasificación como un correo de esta casilla.',
   },
   modalCaixa: {
     titulo: 'Crear Casilla de Correo',
@@ -533,6 +542,9 @@ const es: Textos = {
       avisoTexto: 'Mientras no esté verificado, este nodo no envía el correo: la ejecución se detiene con error, y el correo no sale con otro remitente.',
       avisoPadrao: 'El remitente predeterminado del workspace está en un dominio no verificado. Mientras no esté verificado, este nodo no envía el correo.',
       verDominio: 'Ver dominio',
+      respostasNoItem: 'Las respuestas vuelven al ítem',
+      respostasNoItemAjuda: 'La respuesta va a la dirección del ítem y entra en su carpeta Correos. Desactivado, la respuesta va al remitente y entra en la Casilla de Clasificación como un correo nuevo.',
+      enderecoDoItem: 'Dirección del ítem de cada ejecución',
     },
   },
 }

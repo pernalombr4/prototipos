@@ -1,5 +1,62 @@
 # Decisões: Caixas de e-mail com domínio próprio
 
+## Rodada 2 · 2026-12-08 · o protótipo conferido contra o back e o caso do cliente
+
+- **Pedido (literal):** "voce eve usar /investigar-codigo pra ver se o front ta seguindo a logica de comportamento do
+  back [...] e siga como contexto o relatório em anexo pra voce entender se o prototipo atende ao que precisa na sua
+  revisao final". O relatório é a análise da gravação de uma analista elaborando subsídio (BRIEFING, "O caso que pede o
+  D4").
+- **Base:** código do front e do back na develop, em 2026-12-08 (BRIEFING, "Lido no código").
+
+### O protótipo contra o back
+
+| Ponto | O back hoje | O protótipo | Situação |
+|---|---|---|---|
+| Campos do nó E-mail | Provedor, Layout Base, Templates, Assunto, Corpo, Para, Cc, Cco, Responder para, Anexos padrão, Anexos | mesma ordem, com Remetente depois de Provedor | segue |
+| Provedor do nó | só Enspace; SMTP e Integration desligados; a execução ignora | igual | segue |
+| Remetente | o envio aceita um remetente; o nó não manda nenhum | o nó manda a caixa escolhida ou o padrão | proposta |
+| Domínio não verificado | só com "Usar Remetente por Domínio", o remetente cai e sai `notification@enspace.io`, sem aviso | bloqueia e avisa | proposta (inverte o atual) |
+| Onde o domínio se autentica | na conta SendGrid do cliente (chave da integração) | tela de domínio no workspace, sem dizer a conta | em aberto (P5) |
+| Caixa recebe | só no domínio do ENSPACE; triagem casa pelo 1º destinatário | encaminhamento para um endereço interno no domínio do ENSPACE | segue o mecanismo; o back precisa achar a caixa pelo endereço interno |
+| Endereço interno | `<x>.<y>@` é lido como endereço de item | era `contratos.escritorio-exemplo@…`, com ponto | **corrigido**: sem ponto, `contratos-escritorio-exemplo-com-br@…` |
+| Resposta ao e-mail do fluxo | o e-mail manual do item e o modelo do fluxo antigo respondem para o endereço do item; o nó só tem texto livre | "Responder para" era texto livre | **mudado**: "Respostas voltam para o item" |
+| Resposta que chega na caixa | entra na Caixa de Triagem como entrada nova, sem item | não dito | **dito** na ajuda da chave |
+| E-mail enviado pelo nó no item | o nó não liga o e-mail ao item | não tratado | em aberto (P9) |
+
+### O que mudou
+
+- **O exemplo é o caso do cliente.** O fluxo virou "Elaboração de subsídio", e o nó, "E-mail ao cessionário", com
+  assunto e corpo do pedido de termo de cessão. A caixa "Atendimento ao cliente" virou "Subsídios"
+  (`subsidios@escritorio-exemplo.com.br`), e o nó já começa com ela como remetente: a escolha por nó (ponto 4) aparece
+  ao abrir.
+- **"Respostas voltam para o item"**, chave nova acima de "Responder para", ligada por padrão. Ligada, o campo mostra
+  "Endereço do item de cada execução" e a resposta do cessionário entra na pasta E-mails do processo. Desligada, volta
+  o campo livre, e a ajuda diz que a resposta entra na Caixa de Triagem como e-mail novo. Motivo: com o remetente no
+  domínio do escritório, a resposta iria para a caixa do escritório, voltaria pelo encaminhamento e abriria uma entrada
+  de triagem longe do processo. A regra do endereço do item já existe no e-mail manual e no fluxo antigo.
+- **Endereço de encaminhamento sem ponto:** `<parte local>-<domínio com hífens>@box.enspace.io`. Com ponto, o
+  recebimento tenta achar um item antes da caixa.
+- **Código de confirmação do encaminhamento:** o passo "Como a caixa recebe" avisa que alguns provedores, como o
+  Gmail, mandam um código para o endereço interno antes de ligar o encaminhamento, e que ele chega na Caixa de Triagem.
+- Prints refeitos: `proposta-03`, `05`, `06` e `07`. Novo: `proposta-09-respostas-voltam-para-o-item`.
+
+### O caso do cliente, atendido?
+
+| O que a analista faz hoje | No protótipo |
+|---|---|
+| Envia o e-mail ao cessionário pelo domínio do escritório | o nó envia pela caixa "Subsídios", no domínio verificado |
+| Precisa da resposta no processo | "Respostas voltam para o item" |
+| Registra o envio no pacote | **não atendido**: o e-mail enviado pelo nó não fica no item (P9) |
+| Envia só quando o contrato foi cedido | fora deste protótipo: é condição no fluxo, antes do nó |
+
+### Em aberto, novas
+
+| ID | Pergunta | A quem | O que muda |
+|---|---|---|---|
+| P9 | O e-mail enviado pelo nó passa a ficar ligado ao item, na pasta E-mails, como o do fluxo antigo? | dev do back, redatora | Sem isso, o registro do envio ao cessionário fica fora do processo, e a analista continua registrando à mão |
+| P10 | O formato do endereço interno de encaminhamento: o dev define, desde que não tenha o formato do endereço do item | dev do back | Com ponto, a mensagem pode ser lida como resposta a um item |
+| P11 | "Respostas voltam para o item" vem ligada por padrão em todo nó novo, ou só quando o fluxo tem item? | redatora | Fluxo sem item não tem endereço de item; a chave ficaria desligada e escondida |
+
 ## Rodada 1 · 2026-12-08 · o protótipo dos 5 pontos
 
 - **Pedido:** os 5 pontos do `BRIEFING.md`, "A demanda, como veio" (domínios, caixa no domínio, remetente padrão,
