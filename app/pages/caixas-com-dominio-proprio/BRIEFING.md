@@ -146,7 +146,8 @@ Visto na página do ClickSign no workspace de exploração e lido no código do 
 
 Copiada do develop em 2026-12-08. Nada nela é proposta, menos a entrada Domínios.
 Na rodada 3, a pedido da redatora, a versão Proposta troca a lista de Caixas de E-mail pela lista padrão das telas
-novas ("O padrão das Assinaturas"); a versão "Como é hoje" continua com a cópia abaixo.
+novas ("O padrão das Assinaturas"). Na rodada 4, a versão "Como é hoje" saiu do protótipo; a lista copiada abaixo
+fica registrada aqui e nos prints `dev-*`.
 
 - **Menu lateral:** Buscar (Ctrl K); Membro: Início, Spaceflows, Categorias, Tarefas, Agenda, Relatórios, Knowledge;
   Módulos: Assinaturas; Configurações: Visão Geral, Sistema, Estrutura, Gestão de Membros, Interface, E-mails

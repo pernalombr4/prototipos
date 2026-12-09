@@ -8,7 +8,7 @@
  * Referência: `<BASE_URL>/workspaces/teste-ux/settings/emails/boxes`, visitada em 08/12/2026 (prints dev-01 a dev-06),
  * e o editor do Spaceflow da cópia do protótipo `email-em-arquivo`, da mesma data. Item por item no BRIEFING.md.
  *
- * PROPOSTA, a única: a entrada "Domínios" no grupo E-mails, depois de Modelos de E-mail (prop `comDominios`).
+ * PROPOSTA, a única: a entrada "Domínios" no grupo E-mails, depois de Modelos de E-mail.
  *
  * Na implementação isto é o `EnLayout` com os slots `sidebar-header`, `sidebar-default`, `navbar-leading`,
  * `navbar-title` e `navbar-trailing`.
@@ -22,7 +22,6 @@ const props = defineProps<{
   /** Entrada acesa: Caixas de E-mail, Domínios (Configurações › E-mails) ou Spaceflow (Configurações › Estrutura). */
   ativo: 'caixas' | 'dominios' | 'spaceflow'
   /** PROPOSTA: mostra a entrada Domínios. */
-  comDominios: boolean
   /** A trilha depois do nome do workspace; o último é a página aberta. */
   trilha: (string | number)[]
   iniciais: string
@@ -70,7 +69,7 @@ const configuracoes = computed<ItemDeMenu[]>(() => [
       { chave: 'caixas', icone: 'i-lucide-inbox' },
       { chave: 'enviados', icone: 'i-lucide-mail' },
       { chave: 'modelos', icone: 'i-lucide-mail-plus' },
-      ...(props.comDominios ? [{ chave: 'dominios', icone: 'i-lucide-globe' }] : []),
+      { chave: 'dominios', icone: 'i-lucide-globe' },
     ],
   },
   { chave: 'integracoes', icone: 'i-lucide-plug', expansivel: true },

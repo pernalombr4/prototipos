@@ -14,7 +14,6 @@ import type { Textos } from './textos'
 
 const props = defineProps<{
   t: Textos
-  versao: 'hoje' | 'proposta'
   nomeDoNo: string
   modificado: boolean
   /** O endereço por onde o nó envia, já resolvido (a caixa do nó ou o remetente padrão). */
@@ -47,8 +46,7 @@ function mudarZoom(passo: number) {
   zoom.value = Math.min(1.2, Math.max(0.5, Math.round((zoom.value + passo) * 100) / 100))
 }
 
-const proposta = computed(() => props.versao === 'proposta')
-const alerta = computed(() => proposta.value && props.bloqueado)
+const alerta = computed(() => props.bloqueado)
 
 function tituloDo(id: Id) {
   const n = props.t.nos

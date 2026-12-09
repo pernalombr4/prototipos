@@ -40,6 +40,22 @@
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
   - no topo, só o título e a descrição (ver "Ajuda em cada coluna", abaixo).
+- **A caixa com 2 abas: Dados e Recebimento e envio** (pedido da redatora: "Não está dando para entender porque existem
+  duas abas [...] não tem nada para editar ali [...] Se for porque não colocar numa aba só e colocar só como uma aba
+  informativa um pouco mais organizada. E tá com muito texto também solto nessas abas"):
+  - Recebimento e Envio viram 1 aba só de leitura, em 3 linhas com borda: Recebimento, Envio e Usada em. Cada linha
+    tem o rótulo, o selo e 1 frase curta; "Abrir domínio" fica na linha do Envio;
+  - o texto do Gmail e do encaminhamento foi para o "i" ao lado de "Encaminhar para". Saíram as linhas "Onde: ..." e
+    "Cada e-mail novo cria uma entrada na Caixa de Triagem";
+  - cada linha empilha selo e frase, para caber na gaveta estreita sem quebrar o texto letra por letra.
+- **A aba Dados salva sozinha** (pedido da redatora: "esses botoes de salvar e descartar n fazem sentido. só vai salvar
+  automaticamente, simplesmente"): o Nome salva ao sair do campo ou com Enter, com o aviso "Caixa <nome> salva."; o
+  "Usar como padrão" salva ao ligar ou desligar, com o aviso de sempre. Sem Salvar e sem Descartar. A ajuda da chave
+  diz o efeito antes do clique: quem ela substitui, ou que os e-mails passam ao remetente do ENSPACE.
+- **Sem a versão "Como é hoje"** (pedido da redatora: "pode também tirar do protótipo o 'como é hoje'. ta desperdiçando
+  codigo e deixando pesado a toa"): saíram o seletor da barra, a lista antiga de Caixas e os textos que só ela usava. A
+  casca do produto continua (menu, barra do topo, trilha); o registro de como a tela era está nos prints `dev-*` e na
+  seção "A casca da tela" do BRIEFING.
 - **"Criar caixa neste domínio" abre o formulário por cima, sem trocar de tela** (pedido da redatora: "eu estou sendo
   redirecionada diretamente para a tela de caixas de e-mail. Isso não deve acontecer, deve renderizar só o formulário
   ali, assim como acontece com qualquer outro campo de relacionamento"):
@@ -124,7 +140,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-30` a `proposta-50`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-30` a `proposta-53`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

@@ -8,7 +8,7 @@
  * Rodapé: "Modificado", Cancelar e Salvar e fechar. O Provedor mostra "Enspace", como no código da develop (SMTP e
  * Integração aparecem desabilitados lá).
  *
- * PROPOSTA (só na versão Proposta): o campo "Remetente", logo depois de Provedor.
+ * PROPOSTA: o campo "Remetente", logo depois de Provedor.
  *  - 1ª opção: o remetente padrão do workspace, com o endereço dele entre parênteses. É o valor de partida;
  *  - depois, as caixas do workspace que estão num domínio do escritório. A caixa do domínio do ENSPACE não aparece:
  *    ela só recebe;
@@ -21,7 +21,6 @@ import type { Textos } from './textos'
 
 const props = defineProps<{
   t: Textos
-  versao: 'hoje' | 'proposta'
 }>()
 
 const aberto = defineModel<boolean>('open', { default: false })
@@ -140,7 +139,7 @@ const camposDepois = computed(() => {
         </UFormField>
 
         <!-- PROPOSTA: Remetente -->
-        <UFormField v-if="versao === 'proposta'" :label="t.modal.proposta.remetente" :help="dominioBloqueado ? undefined : t.modal.proposta.remetenteAjuda">
+        <UFormField :label="t.modal.proposta.remetente" :help="dominioBloqueado ? undefined : t.modal.proposta.remetenteAjuda">
           <template #hint><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></template>
           <USelect
             v-model="rascunho.sender"
@@ -214,10 +213,10 @@ const camposDepois = computed(() => {
           <template #hint><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></template>
           <UInputTags v-model="bcc" add-on-blur add-on-paste delimiter="," class="w-full" />
         </UFormField>
-        <USwitch v-if="versao === 'proposta'" v-model="rascunho.respostasNoItem" :label="t.modal.proposta.respostasNoItem" :description="t.modal.proposta.respostasNoItemAjuda" />
+        <USwitch v-model="rascunho.respostasNoItem" :label="t.modal.proposta.respostasNoItem" :description="t.modal.proposta.respostasNoItemAjuda" />
         <UFormField :label="t.modal.responder">
           <template #hint><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></template>
-          <UInput v-if="versao === 'proposta' && rascunho.respostasNoItem" :model-value="t.modal.proposta.enderecoDoItem" icon="i-lucide-inbox" disabled class="w-full" />
+          <UInput v-if="rascunho.respostasNoItem" :model-value="t.modal.proposta.enderecoDoItem" icon="i-lucide-inbox" disabled class="w-full" />
           <UInputTags v-else v-model="responder" add-on-blur add-on-paste delimiter="," class="w-full" />
         </UFormField>
 

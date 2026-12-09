@@ -2,12 +2,7 @@
 /**
  * Configurações › E-mails › Caixas de E-mail.
  *
- * ⚠️ A lista é cópia do develop (prints dev-01 a dev-04): botão "Novo E-mail" no topo à direita, cartão com ícone e
- * título "Caixa de Triagem", busca, filtro, atualizar, "ID ↓", colunas Ações (botão ▾), Email, Nome e Criado em,
- * paginação e "Mostrando...". O menu da linha só tem "Deletar", com a confirmação "Você realmente quer fazer isso?".
- * O título "Caixa de Triagem" e o vazio "Nenhum(a) Caixa de Triagem Encontrado." ficam como estão (achados da casca).
- *
- * PROPOSTA (só na versão Proposta):
+ * PROPOSTA:
  *  1. a lista padrão das telas novas de Configurações (barra com busca, a tabela padrão com Ações em 1º, o menu ⋮ e
  *     o filtro em cada coluna, `_TabelaPadrao.vue`,
  *     rodapé com a paginação), pedida pela redatora em 2026-12-09 no lugar da lista antiga;
@@ -19,7 +14,7 @@
  *     listas do produto; o menu da linha tem Ir para a página, Ver, Editar caixa (a gaveta na aba Dados), Usar como
  *     remetente padrão (ou Deixar de usar como padrão), Ver domínio e Deletar.
  */
-import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
+import type { DropdownMenuItem } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
 import { REMETENTE_ENSPACE, dominioDa, padraoDefinido, pessoaLogada, remetentePadrao, situacaoDe } from './mocks'
 import BarraDaLista from './_BarraDaLista.vue'
@@ -31,7 +26,6 @@ import type { Textos } from './textos'
 const props = defineProps<{
   t: Textos
   caixas: CaixaDeEmail[]
-  versao: 'hoje' | 'proposta'
   estado: 'cheio' | 'vazio' | 'carregando' | 'erro'
 }>()
 
@@ -46,7 +40,6 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const proposta = computed(() => props.versao === 'proposta')
 const lista = computed(() => props.estado === 'cheio' ? props.caixas : [])
 const busca = ref('')
 const filtros = ref<Record<string, unknown>>({})
@@ -80,16 +73,6 @@ const ajudaDoEnvio = (c: CaixaDeEmail) => props.t.explica.situacaoAjuda[situacao
 
 const data = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short' }).format(d)
 
-const colunas = computed<TableColumn<CaixaDeEmail>[]>(() => {
-  const c = props.t.caixas.colunas
-  return [
-    { id: 'acoes', header: c.acoes },
-    { accessorKey: 'email', header: c.email },
-    { accessorKey: 'name', header: c.nome },
-    { accessorKey: 'created_at', header: c.criadoEm },
-  ]
-})
-
 /* ---------- PROPOSTA: situação de envio ---------- */
 
 const corDa: Record<SituacaoDeEnvio, 'success' | 'warning' | 'error' | 'neutral'> = { envia: 'success', pendente: 'warning', falhou: 'error', soRecebe: 'neutral' }
@@ -120,7 +103,6 @@ const depois = (f: () => void) => () => { setTimeout(f, 160) }
 function menuDa(caixa: CaixaDeEmail): DropdownMenuItem[][] {
   const c = props.t.caixas
   const deletar: DropdownMenuItem = { label: c.deletar, icon: 'i-lucide-trash-2', onSelect: depois(() => pedirDelecao(caixa)) }
-  if (!proposta.value) return [[deletar]]
   const p = c.proposta
   const dom = dominioDa(caixa)
   const padrao = remetentePadrao.value === caixa.id
@@ -145,7 +127,7 @@ const deletando = ref(false)
 defineExpose({ pedirDelecao: (c: CaixaDeEmail) => pedirDelecao(c) })
 
 function pedirDelecao(caixa: CaixaDeEmail) {
-  if (proposta.value && remetentePadrao.value === caixa.id) {
+  if (remetentePadrao.value === caixa.id) {
     toast.add({ title: props.t.caixas.proposta.deletarPadrao, color: 'warning', icon: 'i-lucide-triangle-alert' })
     return
   }
@@ -165,128 +147,60 @@ async function deletar() {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-20">
-    <!-- Ação do topo (cópia do develop) -->
-    <div v-if="!proposta" class="flex justify-end">
-      <UButton :label="t.caixas.novoEmail" size="sm" class="transition-transform hover:-translate-y-0.5" @click="emit('novaCaixa')" />
+    <UPageCard :title="t.casca.itens.caixas" :description="t.r4.caixasDescricao" variant="naked" orientation="horizontal" />
+    <UAlert
+      v-if="padraoBloqueado"
+      color="warning"
+      variant="subtle"
+      icon="i-lucide-triangle-alert"
+      :description="t.r7.padraoBloqueado(caixaPadrao!.name)"
+      :actions="[{ label: t.remetente.verDominio, icon: 'i-lucide-globe', color: 'warning', variant: 'outline', size: 'xs', onClick: () => emit('verDominio', padraoBloqueado!.id) }]"
+      orientation="horizontal"
+    />
+    <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" :tem-filtro="temFiltro" @criar="emit('novaCaixa')" @limpar-filtros="filtros = {}" />
+    <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
+      <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
+      {{ t.caixas.erro }}
+      <UButton :label="t.caixas.tentarDeNovo" icon="i-lucide-rotate-cw" color="neutral" variant="outline" size="xs" @click="emit('recarregar')" />
     </div>
-
-    <!-- PROPOSTA: a lista padrão -->
-    <template v-if="proposta">
-      <UPageCard :title="t.casca.itens.caixas" :description="t.r4.caixasDescricao" variant="naked" orientation="horizontal" />
-      <UAlert
-        v-if="padraoBloqueado"
-        color="warning"
-        variant="subtle"
-        icon="i-lucide-triangle-alert"
-        :description="t.r7.padraoBloqueado(caixaPadrao!.name)"
-        :actions="[{ label: t.remetente.verDominio, icon: 'i-lucide-globe', color: 'warning', variant: 'outline', size: 'xs', onClick: () => emit('verDominio', padraoBloqueado!.id) }]"
-        orientation="horizontal"
-      />
-      <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" :tem-filtro="temFiltro" @criar="emit('novaCaixa')" @limpar-filtros="filtros = {}" />
-      <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
-        <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
-        {{ t.caixas.erro }}
-        <UButton :label="t.caixas.tentarDeNovo" icon="i-lucide-rotate-cw" color="neutral" variant="outline" size="xs" @click="emit('recarregar')" />
-      </div>
-      <TabelaPadrao
-        v-else
-        :t="t"
-        :colunas="colunasPadrao"
-        :linhas="buscadas"
-        :valor="valorDa"
-        :carregando="estado === 'carregando'"
-        v-model:filtros="filtros"
-        @linha="c => emit('ver', c)"
-        :vazio="lista.length ? t.lista.nenhumResultado : t.caixas.vazio"
-        @filtradas="n => filtradas = n"
-      >
-        <template #cell-acoes="{ row }">
-          <UDropdownMenu :items="menuDa(cx(row))" :content="{ align: 'start' }">
-            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="`${t.caixas.colunas.acoes}: ${cx(row).name}`" />
-          </UDropdownMenu>
-        </template>
-        <template #cell-email="{ row }">
-          <span class="block max-w-[18rem] truncate font-medium text-highlighted" :title="cx(row).email">{{ cx(row).email }}</span>
-        </template>
-        <template #cell-name="{ row }">
-          <span class="flex items-center gap-2">
-            <span class="block max-w-[14rem] truncate" :title="cx(row).name">{{ cx(row).name }}</span>
-            <UTooltip v-if="remetentePadrao === cx(row).id" :text="padraoDefinido ? `${t.r4.selo} ${t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em))}` : t.r4.selo" :content="{ side: 'top' }">
-              <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
-            </UTooltip>
-          </span>
-        </template>
-        <template #cell-envio="{ row }">
-          <UTooltip :text="ajudaDoEnvio(cx(row))" :content="{ side: 'top' }">
-            <UBadge :color="corDa[situacaoDe(cx(row))]" variant="subtle" size="sm" :icon="iconeDa[situacaoDe(cx(row))]" tabindex="0">
-              {{ t.caixas.proposta.situacao[situacaoDe(cx(row))] }}
-            </UBadge>
+    <TabelaPadrao
+      v-else
+      :t="t"
+      :colunas="colunasPadrao"
+      :linhas="buscadas"
+      :valor="valorDa"
+      :carregando="estado === 'carregando'"
+      v-model:filtros="filtros"
+      @linha="c => emit('ver', c)"
+      :vazio="lista.length ? t.lista.nenhumResultado : t.caixas.vazio"
+      @filtradas="n => filtradas = n"
+    >
+      <template #cell-acoes="{ row }">
+        <UDropdownMenu :items="menuDa(cx(row))" :content="{ align: 'start' }">
+          <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="`${t.caixas.colunas.acoes}: ${cx(row).name}`" />
+        </UDropdownMenu>
+      </template>
+      <template #cell-email="{ row }">
+        <span class="block max-w-[18rem] truncate font-medium text-highlighted" :title="cx(row).email">{{ cx(row).email }}</span>
+      </template>
+      <template #cell-name="{ row }">
+        <span class="flex items-center gap-2">
+          <span class="block max-w-[14rem] truncate" :title="cx(row).name">{{ cx(row).name }}</span>
+          <UTooltip v-if="remetentePadrao === cx(row).id" :text="padraoDefinido ? `${t.r4.selo} ${t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em))}` : t.r4.selo" :content="{ side: 'top' }">
+            <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
           </UTooltip>
-        </template>
-        <template #cell-created_at="{ row }">{{ data(cx(row).created_at) }}</template>
-      </TabelaPadrao>
-      <RodapeDaLista :t="t" :total="filtradas" />
-    </template>
-
-    <!-- Cabeçalho da lista (cópia do develop) -->
-    <div v-if="!proposta" class="rounded-md border border-default bg-default">
-      <div class="flex items-center gap-2 border-b border-default px-2 py-2">
-        <span class="flex size-7 items-center justify-center rounded bg-info/80 text-inverted"><UIcon name="i-lucide-layout-grid" class="size-4" /></span>
-        <h1 class="flex-1 text-sm font-semibold text-highlighted">{{ t.caixas.titulo }}</h1>
-        <UButton icon="i-lucide-settings-2" color="neutral" variant="ghost" size="xs" :aria-label="t.caixas.configurar" />
-      </div>
-      <div class="flex items-center gap-1 px-1 py-2">
-        <UButton icon="i-lucide-search" color="primary" variant="soft" size="xs" :aria-label="t.caixas.buscar" />
-        <UButton icon="i-lucide-filter" color="primary" variant="soft" size="xs" :aria-label="t.caixas.filtrar" />
-        <UButton class="ml-auto" icon="i-lucide-refresh-cw" color="primary" variant="soft" size="xs" :aria-label="t.caixas.atualizar" @click="emit('recarregar')" />
-        <UButton label="ID" trailing-icon="i-lucide-arrow-down" color="primary" variant="soft" size="xs" :aria-label="t.caixas.ordenar" />
-      </div>
-    </div>
-
-    <!-- Tabela (cópia do develop) -->
-    <div v-if="!proposta" class="rounded-md border border-default bg-default">
-      <UTable
-        :data="lista"
-        :columns="colunas"
-        :loading="estado === 'carregando'"
-        :ui="{ th: 'py-2 text-xs font-medium text-highlighted', td: 'py-2 text-xs', tr: 'transition-colors hover:bg-elevated/30' }"
-      >
-        <template #acoes-cell="{ row }">
-          <UDropdownMenu :items="menuDa(row.original)" :content="{ align: 'start' }">
-            <UButton icon="i-lucide-chevron-down" color="neutral" variant="soft" size="xs" :aria-label="`${t.caixas.colunas.acoes}: ${row.original.name}`" />
-          </UDropdownMenu>
-        </template>
-        <template #email-cell="{ row }">
-          <span class="block max-w-[18rem] truncate" :title="row.original.email">{{ row.original.email }}</span>
-        </template>
-        <template #name-cell="{ row }">
-          <span class="block max-w-[14rem] truncate" :title="row.original.name">{{ row.original.name }}</span>
-        </template>
-        <template #created_at-cell="{ row }">{{ data(row.original.created_at) }}</template>
-        <template #empty>
-          <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 py-8 text-sm text-muted">
-            <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
-            {{ t.caixas.erro }}
-            <UButton :label="t.caixas.tentarDeNovo" icon="i-lucide-rotate-cw" color="neutral" variant="outline" size="xs" @click="emit('recarregar')" />
-          </div>
-          <div v-else class="flex flex-col items-center gap-2 py-8 text-sm text-muted">
-            <UIcon name="i-lucide-inbox" class="size-7 text-info" />
-            {{ t.caixas.vazio }}
-          </div>
-        </template>
-      </UTable>
-    </div>
-
-    <!-- Paginação (cópia do develop) -->
-    <div v-if="!proposta" class="flex flex-col items-center gap-1 rounded-md border border-default bg-default py-3 text-xs text-muted">
-      <div class="flex items-center gap-1">
-        <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" size="xs" disabled :aria-label="t.caixas.paginaAnterior" />
-        <UButton label="1" color="primary" variant="outline" size="xs" />
-        <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" size="xs" disabled :aria-label="t.caixas.proximaPagina" />
-        <UButton label="50" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" size="xs" :aria-label="`${t.caixas.porPagina}: 50`" />
-      </div>
-      <span>{{ lista.length ? t.caixas.mostrando(1, lista.length, lista.length) : t.caixas.nenhumResultado }}</span>
-    </div>
+        </span>
+      </template>
+      <template #cell-envio="{ row }">
+        <UTooltip :text="ajudaDoEnvio(cx(row))" :content="{ side: 'top' }">
+          <UBadge :color="corDa[situacaoDe(cx(row))]" variant="subtle" size="sm" :icon="iconeDa[situacaoDe(cx(row))]" tabindex="0">
+            {{ t.caixas.proposta.situacao[situacaoDe(cx(row))] }}
+          </UBadge>
+        </UTooltip>
+      </template>
+      <template #cell-created_at="{ row }">{{ data(cx(row).created_at) }}</template>
+    </TabelaPadrao>
+    <RodapeDaLista :t="t" :total="filtradas" />
 
     <!-- Deletar (cópia do develop) -->
     <UModal v-model:open="confirmarAberto" :title="t.caixas.confirmar" :description="t.caixas.confirmarTexto" :ui="{ content: 'sm:max-w-sm' }">

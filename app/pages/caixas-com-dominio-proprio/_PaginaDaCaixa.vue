@@ -3,7 +3,8 @@
  * PROPOSTA (rodada 4). A caixa, na montagem que o produto usa para abrir um objeto (en-space e en-admin, develop,
  * 2026-12-09): o mesmo componente na tela dedicada e na gaveta que abre ao clicar na linha da lista.
  *  - à esquerda, o resumo: ícone, nome, endereço, selos (envio e remetente padrão), os detalhes e o menu ⋮;
- *  - à direita, as abas: Dados (a edição: o nome muda; endereço e domínio ficam travados), Recebimento e Envio.
+ *  - à direita, as abas: Dados (a edição salva sozinha: o nome ao sair do campo, o padrão ao ligar ou desligar;
+ *    endereço e domínio ficam travados) e Recebimento e envio (só leitura: o DNS e o servidor de e-mail decidem).
  * Na gaveta, o menu ⋮ ganha "Ir para a página".
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -33,25 +34,23 @@ const iconeDa: Record<SituacaoDeEnvio, string> = { envia: 'i-lucide-send', pende
 
 const recebimento = computed(() => {
   const c = props.caixa
-  if (!dominio.value) return { estado: 'direto', cor: 'neutral' as const, icone: 'i-lucide-inbox', texto: r.value.recebe.direto }
-  if (c.ultimoRecebido) return { estado: 'recebendo', cor: 'success' as const, icone: 'i-lucide-circle-check', texto: r.value.recebe.recebendo(quando(c.ultimoRecebido)) }
-  return { estado: 'aguardando', cor: 'info' as const, icone: 'i-lucide-external-link', texto: r.value.recebe.aguardando(c.email) }
+  const k = props.t.r8.recebe
+  if (!dominio.value) return { estado: 'direto', cor: 'neutral' as const, icone: 'i-lucide-inbox', texto: k.direto as string }
+  if (c.ultimoRecebido) return { estado: 'recebendo', cor: 'success' as const, icone: 'i-lucide-circle-check', texto: (k.recebendo as (d: string) => string)(quando(c.ultimoRecebido)) }
+  return { estado: 'aguardando', cor: 'warning' as const, icone: 'i-lucide-clock', texto: k.aguardando as string }
 })
 
 const textoDoEnvio = computed(() => {
-  const e = props.t.caixa.etapas.dominio
   const d = dominio.value
-  if (!d) return e.enspace
-  if (d.estado === 'verificado') return e.feito(d.dominio)
-  return d.estado === 'falhou' ? e.falhou(d.dominio) : e.pendente(d.dominio)
+  return d ? props.t.r8.envia[d.estado]!(d.dominio) : props.t.r8.enviaEnspace
 })
 
-const aba = ref(props.abaInicial ?? 'dados')
-watch(() => props.abaInicial, a => { if (a) aba.value = a })
+const abaValida = (a?: string) => a === 'recebimento' || a === 'envio' ? 'funcionamento' : (a ?? 'dados')
+const aba = ref(abaValida(props.abaInicial))
+watch(() => props.abaInicial, a => { if (a) aba.value = abaValida(a) })
 const abas = computed(() => [
   { label: r5.value.abaDados, value: 'dados', icon: 'i-lucide-pencil' },
-  { label: r.value.recebe.titulo, value: 'recebimento', icon: 'i-lucide-arrow-down-to-line' },
-  { label: r.value.envia.titulo, value: 'envio', icon: 'i-lucide-arrow-up-from-line' },
+  { label: props.t.r8.aba, value: 'funcionamento', icon: 'i-lucide-arrow-down-up' },
 ])
 
 const nome = ref(props.caixa.name)
@@ -61,31 +60,23 @@ watch(ehPadrao, v => { padrao.value = v })
 const podeSerPadrao = computed(() => situacao.value === 'envia')
 const outraPadrao = computed(() => caixas.value.find(c => c.id === remetentePadrao.value && c.id !== props.caixa.id) ?? null)
 const ajudaDoPadrao = computed(() => {
-  const k = props.t.r6
-  if (!podeSerPadrao.value && !ehPadrao.value) return k.padraoIndisponivel
-  if (padrao.value && outraPadrao.value) return k.padraoTroca(outraPadrao.value.name)
-  if (!padrao.value && ehPadrao.value) return k.padraoSai
-  return k.padraoAjuda
+  if (!podeSerPadrao.value && !ehPadrao.value) return props.t.r6.padraoIndisponivel
+  if (ehPadrao.value) return props.t.r8.padraoSai
+  if (outraPadrao.value) return props.t.r8.padraoTroca(outraPadrao.value.name)
+  return props.t.r6.padraoAjuda
 })
-const nomeMudou = computed(() => nome.value.trim() !== props.caixa.name)
-const mudou = computed(() => nomeMudou.value || padrao.value !== ehPadrao.value)
-function descartar() {
-  nome.value = props.caixa.name
-  padrao.value = ehPadrao.value
-}
 const erroDoNome = computed(() => nome.value.trim() ? undefined : props.t.modalCaixa.obrigatorio)
-const salvando = ref(false)
 
-async function salvar() {
-  if (erroDoNome.value) return
-  salvando.value = true
-  await new Promise(res => setTimeout(res, 700))
-  salvando.value = false
-  if (nomeMudou.value) {
-    emit('editada', props.caixa.id, nome.value.trim())
-    toast.add({ title: props.t.edicao.toast(nome.value.trim()), color: 'success', icon: 'i-lucide-circle-check' })
-  }
-  if (padrao.value !== ehPadrao.value) emit(padrao.value ? 'usarComoPadrao' : 'deixarDeUsar')
+function salvarNome() {
+  const novo = nome.value.trim()
+  if (!novo || novo === props.caixa.name) return
+  emit('editada', props.caixa.id, novo)
+  toast.add({ title: props.t.edicao.toast(novo), color: 'success', icon: 'i-lucide-circle-check' })
+}
+
+function trocarPadrao(v: boolean) {
+  padrao.value = v
+  emit(v ? 'usarComoPadrao' : 'deixarDeUsar')
 }
 
 const selos = computed<SeloDoResumo[]>(() => {
@@ -141,7 +132,7 @@ const acoes = computed<DropdownMenuItem[][]>(() => {
 
       <section v-if="aba === 'dados'" class="flex max-w-xl flex-col gap-4">
         <UFormField :label="t.modalCaixa.nome" required :error="erroDoNome">
-          <UInput v-model="nome" class="w-full" />
+          <UInput v-model="nome" class="w-full" @blur="salvarNome" @keydown.enter="($event.target as HTMLInputElement).blur()" />
         </UFormField>
         <UFormField :label="t.modalCaixa.email">
           <UInput :model-value="caixa.email" disabled class="w-full" />
@@ -150,37 +141,49 @@ const acoes = computed<DropdownMenuItem[][]>(() => {
           <UInput :model-value="dominio?.dominio ?? r.detalhes.enspace" disabled class="w-full" />
         </UFormField>
         <p class="flex items-start gap-2 text-sm text-muted"><UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}</p>
-        <USwitch v-model="padrao" :label="t.r6.usarComoPadrao" :description="ajudaDoPadrao" :disabled="!podeSerPadrao && !ehPadrao" />
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-          <div v-if="mudou" class="flex gap-2">
-            <UButton :label="r5.salvar" icon="i-lucide-check" :loading="salvando" :disabled="!!erroDoNome" @click="salvar" />
-            <UButton :label="r5.descartar" color="neutral" variant="ghost" @click="descartar" />
+        <USwitch :model-value="padrao" :label="t.r6.usarComoPadrao" :description="ajudaDoPadrao" :disabled="!podeSerPadrao && !ehPadrao" @update:model-value="trocarPadrao" />
+      </section>
+
+      <section v-else class="flex max-w-2xl flex-col">
+        <dl class="divide-y divide-default rounded-md border border-default">
+          <div class="flex flex-col gap-2 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <dt class="text-sm font-medium text-highlighted">{{ t.r8.recebimento }}</dt>
+              <UBadge :color="recebimento.cor" variant="subtle" :icon="recebimento.icone" size="sm">{{ r.recebe.estado[recebimento.estado] }}</UBadge>
+            </div>
+            <dd class="flex flex-col gap-2">
+              <p class="text-sm text-muted">{{ recebimento.texto }}</p>
+              <template v-if="dominio">
+                <span class="flex items-center gap-1 text-xs text-muted">
+                  {{ t.r8.encaminharPara }}
+                  <UPopover mode="hover" :open-delay="150" :content="{ side: 'top', align: 'start' }">
+                    <UButton icon="i-lucide-info" color="neutral" variant="link" size="xs" class="p-0 text-dimmed hover:text-default" :aria-label="t.r8.sobreEncaminhar" />
+                    <template #content><p class="max-w-xs p-3 text-xs text-default">{{ t.r8.encaminharAjuda }}</p></template>
+                  </UPopover>
+                </span>
+                <ComoReceber :t="t" :caixa="caixa" sem-texto />
+              </template>
+            </dd>
           </div>
-        </Transition>
-      </section>
-
-      <section v-else-if="aba === 'recebimento'" class="flex max-w-2xl flex-col gap-3">
-        <UBadge class="self-start" :color="recebimento.cor" variant="subtle" :icon="recebimento.icone">{{ r.recebe.estado[recebimento.estado] }}</UBadge>
-        <p class="text-sm text-default">{{ recebimento.texto }}</p>
-        <template v-if="dominio">
-          <p class="text-xs font-medium uppercase tracking-wide text-dimmed">{{ r.recebe.encaminharPara }}</p>
-          <ComoReceber :t="t" :caixa="caixa" sem-texto />
-          <p class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-server" class="size-3.5" />{{ t.caixa.onde.servidor }}</p>
-        </template>
-      </section>
-
-      <section v-else class="flex max-w-2xl flex-col gap-3">
-        <UBadge class="self-start" :color="corDa[situacao]" variant="subtle" :icon="iconeDa[situacao]">{{ t.caixas.proposta.situacao[situacao] }}</UBadge>
-        <p class="text-sm text-default">{{ textoDoEnvio }}</p>
-        <UButton v-if="dominio" :label="t.caixa.etapas.dominio.acao" icon="i-lucide-globe" color="neutral" variant="outline" size="xs" class="self-start" @click="emit('verDominio', dominio.id)" />
-        <USeparator />
-        <p class="text-xs font-medium uppercase tracking-wide text-dimmed">{{ t.caixa.uso }}</p>
-        <ul class="flex flex-col gap-1.5 text-sm">
-          <li v-if="ehPadrao" class="flex items-start gap-2"><UIcon name="i-lucide-star" class="mt-0.5 size-4 shrink-0 text-primary" />{{ t.r4.usoPadrao }}</li>
-          <li v-for="u in usos" :key="u.no" class="flex items-start gap-2"><UIcon name="i-lucide-workflow" class="mt-0.5 size-4 shrink-0 text-muted" />{{ t.caixa.usoNo(u.no, u.fluxo) }}</li>
-          <li v-if="!ehPadrao && !usos.length" class="text-muted">{{ t.caixa.semUso }}</li>
-        </ul>
-        <p v-if="dominio" class="flex items-center gap-1 text-xs text-dimmed"><UIcon name="i-lucide-app-window" class="size-3.5" />{{ r.envia.ondeDominio }}</p>
+          <div class="flex flex-col gap-2 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <dt class="text-sm font-medium text-highlighted">{{ t.r8.envio }}</dt>
+              <UBadge :color="corDa[situacao]" variant="subtle" :icon="iconeDa[situacao]" size="sm">{{ t.caixas.proposta.situacao[situacao] }}</UBadge>
+              <UButton v-if="dominio" :label="t.caixa.etapas.dominio.acao" icon="i-lucide-globe" color="neutral" variant="outline" size="xs" class="ml-auto" @click="emit('verDominio', dominio.id)" />
+            </div>
+            <dd class="text-sm text-muted">{{ textoDoEnvio }}</dd>
+          </div>
+          <div class="flex flex-col gap-2 p-3">
+            <dt class="text-sm font-medium text-highlighted">{{ t.r8.usadaEm }}</dt>
+            <dd>
+              <ul class="flex flex-col gap-1.5 text-sm">
+                <li v-if="ehPadrao" class="flex items-center gap-2"><UIcon name="i-lucide-star" class="size-4 shrink-0 text-primary" />{{ t.r8.usoPadrao }}</li>
+                <li v-for="u in usos" :key="u.no" class="flex items-center gap-2"><UIcon name="i-lucide-workflow" class="size-4 shrink-0 text-muted" />{{ t.r8.usoNo(u.no, u.fluxo) }}</li>
+                <li v-if="!ehPadrao && !usos.length" class="text-muted">{{ t.r8.semUso }}</li>
+              </ul>
+            </dd>
+          </div>
+        </dl>
       </section>
     </DuasColunas>
   </div>

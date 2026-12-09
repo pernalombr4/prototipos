@@ -33,9 +33,9 @@ const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle:
   <div class="flex flex-col gap-3">
     <template v-if="caixa.encaminharPara">
       <p v-if="!semTexto" class="text-sm text-default">{{ t.receber.texto(caixa.email) }}</p>
-      <div class="flex items-center gap-2 rounded-md border border-default bg-elevated/50 px-3 py-2">
+      <div class="flex flex-wrap items-center gap-2 rounded-md border border-default bg-elevated/50 px-3 py-2">
         <UIcon name="i-lucide-forward" class="size-4 shrink-0 text-muted" />
-        <code class="min-w-0 flex-1 break-all text-sm text-highlighted">{{ caixa.encaminharPara }}</code>
+        <code class="min-w-0 grow basis-48 break-all text-sm text-highlighted">{{ caixa.encaminharPara }}</code>
         <UButton
           :icon="copiado ? 'i-lucide-check' : 'i-lucide-copy'"
           :label="t.receber.copiar"
@@ -45,7 +45,7 @@ const quando = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle:
           @click="copiar"
         />
       </div>
-      <p class="text-sm text-muted">{{ t.receber.confirmacao }}</p>
+      <p v-if="!semTexto" class="text-sm text-muted">{{ t.receber.confirmacao }}</p>
       <p v-if="!semTexto" class="flex items-start gap-2 text-sm" :class="caixa.ultimoRecebido ? 'text-muted' : 'text-warning'">
         <UIcon :name="caixa.ultimoRecebido ? 'i-lucide-circle-check' : 'i-lucide-clock'" class="mt-0.5 size-4 shrink-0" :class="caixa.ultimoRecebido ? 'text-success' : ''" />
         {{ caixa.ultimoRecebido ? t.receber.ultimo(quando(caixa.ultimoRecebido)) : t.receber.nenhum }}

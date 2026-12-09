@@ -51,7 +51,6 @@ type Tela = 'caixas' | 'dominios' | 'spaceflow'
 type Estado = 'cheio' | 'vazio' | 'carregando' | 'erro'
 
 const tela = ref<Tela>('dominios')
-const versao = ref<'hoje' | 'proposta'>('proposta')
 const estado = ref<Estado>('cheio')
 const resultado = ref<'passa' | 'falha'>('passa')
 const estados: { value: Estado, label: string }[] = [
@@ -60,10 +59,6 @@ const estados: { value: Estado, label: string }[] = [
   { value: 'carregando', label: 'Carregando' },
   { value: 'erro', label: 'Erro ao carregar' },
 ]
-
-watch(versao, (v) => {
-  if (v === 'hoje' && tela.value === 'dominios') irPara('caixas')
-})
 
 function recarregar() {
   estado.value = 'carregando'
@@ -97,7 +92,6 @@ function daGavetaDoDominio(f: () => void) {
 function abrirDominioPorId(id: number) {
   noAberto.value = false
   caixaAbertaId.value = null
-  if (versao.value !== 'proposta') return
   tela.value = 'dominios'
   dominioAbertoId.value = id
 }
@@ -308,7 +302,6 @@ function irPeloMenu(chave: string) {
 function reiniciar() {
   reiniciarDados()
   noModificado.value = false
-  versao.value = 'proposta'
   estado.value = 'cheio'
   resultado.value = 'passa'
   irPara('dominios')
@@ -329,7 +322,6 @@ const trilha = computed(() => {
       :workspace="workspace.nome"
       :slug="workspace.slug"
       :ativo="tela"
-      :com-dominios="versao === 'proposta'"
       :trilha="trilha"
       :iniciais="pessoaLogada.iniciais"
       @ir="irPeloMenu"
@@ -363,7 +355,7 @@ const trilha = computed(() => {
           @recarregar="recarregar"
         />
         <PaginaDaCaixa
-          v-else-if="tela === 'caixas' && caixaDoDetalhe && versao === 'proposta'"
+          v-else-if="tela === 'caixas' && caixaDoDetalhe"
           :key="`caixa-${caixaDoDetalhe.id}`"
           :t="t"
           :caixa="caixaDoDetalhe"
@@ -379,7 +371,6 @@ const trilha = computed(() => {
           key="caixas"
           :t="t"
           :caixas="caixas"
-          :versao="versao"
           :estado="estado"
           @nova-caixa="novaCaixa()"
           @ver-dominio="abrirDominioPorId"
@@ -393,7 +384,6 @@ const trilha = computed(() => {
           v-else
           key="spaceflow"
           :t="t"
-          :versao="versao"
           :nome-do-no="no.label"
           :modificado="noModificado"
           :remetente="remetenteDoNo"
@@ -440,7 +430,6 @@ const trilha = computed(() => {
     <ModalCriarCaixa
       v-model:open="criarAberto"
       :t="t"
-      :versao="versao"
       :dominio-inicial="dominioInicial"
       :caixa="caixaEmEdicao"
       ref="modalCaixa"
@@ -489,7 +478,6 @@ const trilha = computed(() => {
       v-model:open="noAberto"
       v-model:config="no"
       :t="t"
-      :versao="versao"
       @salvar="noModificado = true"
       @ver-dominio="abrirDominioPorId"
     />
@@ -506,24 +494,12 @@ const trilha = computed(() => {
           class="transition-transform hover:-translate-y-0.5"
           :color="tela === o.v ? 'primary' : 'neutral'"
           :variant="tela === o.v ? 'solid' : 'subtle'"
-          :disabled="o.v === 'dominios' && versao === 'hoje'"
           @click="irPara(o.v)"
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
-        <UButton
-          v-for="v in (['hoje', 'proposta'] as const)"
-          :key="v"
-          :label="v === 'hoje' ? 'Como é hoje' : 'Proposta'"
-          size="xs"
-          class="transition-transform hover:-translate-y-0.5"
-          :color="versao === v ? 'primary' : 'neutral'"
-          :variant="versao === v ? 'solid' : 'subtle'"
-          @click="versao = v"
-        />
         <USelect v-if="tela !== 'spaceflow'" v-model="estado" :items="estados" size="xs" class="w-40" aria-label="Estado da lista" />
         <UButton v-else label="Abrir o nó" icon="i-lucide-mouse-pointer-click" size="xs" color="neutral" variant="outline" @click="abrirNo" />
         <USelect
-          v-if="versao === 'proposta'"
           v-model="resultado"
           :items="[{ value: 'passa', label: 'Verificação: passa' }, { value: 'falha', label: 'Verificação: falha' }]"
           size="xs"

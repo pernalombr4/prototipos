@@ -6,7 +6,7 @@
  * obrigatórios com o "!" vermelho, placeholders "Por favor digite", "Ex: joao.silva" e "Por favor selecione", e o
  * Salvar em linha inteira. O campo E-mail recebe só a parte antes do @. Salvo, fecha com "Dados salvos com sucesso!".
  *
- * PROPOSTA (só na versão Proposta):
+ * PROPOSTA:
  *  - o Provedor lista, além do domínio do ENSPACE, os domínios do workspace. Os verificados e os pendentes se
  *    escolhem; os com falha aparecem desabilitados, com o estado. No pendente, 1 linha diz que a caixa envia depois da
  *    verificação;
@@ -25,7 +25,6 @@ import type { Textos } from './textos'
 
 const props = defineProps<{
   t: Textos
-  versao: 'hoje' | 'proposta'
   /** Domínio que já vem escolhido (a partir de "Criar caixa neste domínio"). */
   dominioInicial?: string | null
   /** A caixa em edição. Sem ela, o modal cria. */
@@ -61,11 +60,9 @@ watch(aberto, (a) => {
   padrao.value = false
 })
 
-const proposta = computed(() => props.versao === 'proposta')
 const editando = computed(() => !!props.caixa)
 
 const itensDeProvedor = computed(() => {
-  if (!proposta.value) return [{ value: DOMINIO_ENSPACE, label: DOMINIO_ENSPACE }]
   const p = props.t.modalCaixa.proposta
   return [
     [{ type: 'label' as const, label: p.grupoEnspace }, { value: DOMINIO_ENSPACE, label: DOMINIO_ENSPACE, icon: 'i-lucide-server' }],
@@ -124,7 +121,7 @@ async function salvar() {
   }
   emit('criada', caixa, padrao.value)
   toast.add({ title: props.t.caixas.salvo, color: 'success', icon: 'i-lucide-circle-check' })
-  if (proposta.value && dom) criada.value = caixa
+  if (dom) criada.value = caixa
   else aberto.value = false
 }
 </script>
@@ -176,7 +173,7 @@ async function salvar() {
                     {{ t.modalCaixa.proposta.estado[(item as { estado: string }).estado] }}
                   </UBadge>
                 </template>
-                <template v-if="proposta" #content-bottom>
+                <template #content-bottom>
                   <div class="flex p-2">
                     <UButton size="xs" color="success" :title="t.r6.criarNovaOpcao" @click="pedirNovoDominio">+ {{ t.r6.novo }}</UButton>
                   </div>
@@ -196,7 +193,7 @@ async function salvar() {
           </div>
 
           <!-- PROPOSTA -->
-          <div v-else-if="proposta" class="flex flex-col gap-3">
+          <div v-else class="flex flex-col gap-3">
             <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
               <p v-if="dominioEscolhido?.estado === 'pendente'" class="flex items-start gap-2 text-sm text-muted">
                 <UIcon name="i-lucide-clock" class="mt-0.5 size-4 shrink-0 text-warning" />{{ t.r6.pendenteNoModal }}
