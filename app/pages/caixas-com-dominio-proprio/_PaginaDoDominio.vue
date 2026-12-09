@@ -7,7 +7,7 @@
  * Fica igual às outras páginas de objeto: voltar, cabeçalho com título, selo e ações à direita, "Como funciona" e o
  * tour, as palavras e as cores de estado. Muda o que é do domínio, como nas telas de domínio de Resend, HubSpot e SES:
  *  - o dado-chave no cabeçalho é a última e a próxima conferência;
- *  - o estado por protocolo (Retorno, DKIM, DMARC), com o obrigatório e o recomendado;
+ *  - o protocolo de cada registro (Retorno, DKIM, DMARC) na tabela, com para que serve no balão;
  *  - o conteúdo dominante é a tabela de registros, com o estado de cada um e o "onde" (no DNS, fora do ENSPACE);
  *  - a ação principal é "Verificar registros", com o prazo de propagação ao lado;
  *  - sai o checklist "X de 4 etapas" com a barra: ele esconde o domínio verificado que perde um registro;
@@ -35,14 +35,7 @@ const iconeDo: Record<EstadoDoDominio, string> = { verificado: 'i-lucide-circle-
 const caixasAqui = computed(() => caixas.value.filter(c => c.dominioId === props.dominio.id))
 
 type Protocolo = 'retorno' | 'dkim' | 'dmarc'
-const protocolos: Protocolo[] = ['retorno', 'dkim', 'dmarc']
 const protocoloDo = (reg: RegistroDns): Protocolo => reg.grupo === 'dmarc' ? 'dmarc' : reg.nome.includes('_domainkey') ? 'dkim' : 'retorno'
-function estadoDo(pr: Protocolo): EstadoDoDominio {
-  const regs = props.dominio.registros.filter(x => protocoloDo(x) === pr)
-  if (regs.some(x => x.estado === 'falhou')) return 'falhou'
-  if (regs.some(x => x.estado === 'pendente')) return 'pendente'
-  return 'verificado'
-}
 
 const copiado = ref<string | null>(null)
 async function copiar(valor: string) {
@@ -140,23 +133,6 @@ const regras = computed(() => {
       />
     </Transition>
 
-    <!-- Estado por protocolo -->
-    <div class="grid gap-3 sm:grid-cols-3">
-      <div
-        v-for="pr in protocolos"
-        :key="pr"
-        class="flex flex-col gap-1 rounded-lg border-l-4 bg-default px-4 py-3 ring ring-default transition-colors"
-        :class="{ 'border-l-success': estadoDo(pr) === 'verificado', 'border-l-warning': estadoDo(pr) === 'pendente', 'border-l-error': estadoDo(pr) === 'falhou' }"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-semibold text-highlighted">{{ r.protocolos[pr]!.nome }}</span>
-          <span class="text-xs text-dimmed">{{ pr === 'dmarc' ? r.recomendado : r.obrigatorio }}</span>
-          <UBadge class="ml-auto" :color="corDo[estadoDo(pr)]" variant="subtle" size="sm" :icon="iconeDo[estadoDo(pr)]">{{ t.dominios.estado[estadoDo(pr)] }}</UBadge>
-        </div>
-        <p class="text-xs text-muted">{{ r.protocolos[pr]!.ajuda }}</p>
-      </div>
-    </div>
-
     <div class="grid items-start gap-4 lg:grid-cols-3">
       <div class="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <!-- Registros de DNS -->
@@ -185,7 +161,11 @@ const regras = computed(() => {
               </thead>
               <tbody>
                 <tr v-for="reg in dominio.registros" :key="reg.nome" class="border-t border-default align-top transition-colors" :class="reg.estado === 'falhou' ? 'bg-error/5' : 'hover:bg-elevated/30'">
-                  <td class="whitespace-nowrap px-3 py-2 text-muted">{{ r.protocolos[protocoloDo(reg)]!.nome }}</td>
+                  <td class="whitespace-nowrap px-3 py-2 text-muted">
+                    <UTooltip :text="`${r.protocolos[protocoloDo(reg)]!.ajuda} ${protocoloDo(reg) === 'dmarc' ? r.recomendado : r.obrigatorio}.`" :content="{ side: 'top' }">
+                      <span class="cursor-help underline decoration-dotted underline-offset-2" tabindex="0">{{ r.protocolos[protocoloDo(reg)]!.nome }}</span>
+                    </UTooltip>
+                  </td>
                   <td class="px-3 py-2 font-mono text-highlighted">{{ reg.tipo }}</td>
                   <td class="px-3 py-2">
                     <span class="flex items-center gap-1">

@@ -21,7 +21,7 @@
 | Formulário de edição da caixa | Sem nada sobre o padrão | Na caixa padrão, 1 linha só de leitura: é o padrão e onde se troca | Mostra no formulário sem criar um 2º controle; nenhuma fonte repete o controle na linha e no formulário |
 | Abrir caixa | Painel lateral | Página da caixa, com voltar e o nome na trilha, como o domínio | Carbon, Fluent, GitLab e NN/g: painel serve a consulta rápida; a caixa tem etapas, uso e ações. Abrir as 2 listas do mesmo jeito deixa o Voltar previsível |
 | Página da caixa | Não existia | Composição própria: cabeçalho com o endereço e os selos, 2 faixas lado a lado (Recebimento e Envio) e os detalhes | Para não repetir a página do domínio: cada objeto mostra o que é dele |
-| Página do domínio | Cópia da página da integração de assinatura: cartão do topo, "Configuração · X de 4 etapas" com a barra, "O que o domínio libera" e "Detalhes técnicos" | Cabeçalho sem cartão, com a última e a próxima conferência; estado por protocolo (Retorno, DKIM, DMARC); a tabela de registros como conteúdo principal, com o "onde" e "Baixar registros (.csv)"; "Verificar registros" como ação principal; à direita, Verificação com o prazo de propagação, Dicas por painel de DNS e Como o domínio se comporta | Nenhum dos 14 produtos de domínio lidos usa cartão de parceiro nem "X de N" na tela do domínio; o "X de N" esconde o domínio verificado que perde um registro |
+| Página do domínio | Cópia da página da integração de assinatura: cartão do topo, "Configuração · X de 4 etapas" com a barra, "O que o domínio libera" e "Detalhes técnicos" | Cabeçalho sem cartão, com a última e a próxima conferência; a tabela de registros como conteúdo principal, com o "onde" e "Baixar registros (.csv)"; "Verificar registros" como ação principal; à direita, Verificação com o prazo de propagação, Dicas por painel de DNS e Como o domínio se comporta | Nenhum dos 14 produtos de domínio lidos usa cartão de parceiro nem "X de N" na tela do domínio; o "X de N" esconde o domínio verificado que perde um registro |
 | Lista de Domínios | Coluna "Configuração" com "X de 4 etapas" | Coluna "Registros no DNS": Todos encontrados, Faltam N ou N com falha, com filtro | Acompanha a página: o estado vem dos registros |
 | Tour da página do domínio | 6 passos, com as etapas | 5 passos, com os estados dos registros na legenda | A página mudou |
 
@@ -31,6 +31,8 @@
   selo e ações à direita, "Como funciona" com o tour, o menu de mais ações, as palavras e as cores de estado.
 - **O que muda:** o ícone (globo neutro no domínio, caixa no tom da marca na caixa, logo do parceiro só na integração),
   o dado-chave do cabeçalho e o conteúdo principal de cada página.
+- **Sem os cartões de estado por protocolo** (pedido da redatora depois do print: "esses cards na tela pode tirar"):
+  o protocolo fica na coluna Protocolo da tabela, e o balão diz para que ele serve e se é obrigatório.
 - **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
 - **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
   Registro.br; a dica é genérica (modo avançado da zona) e precisa de conferência antes de ir para o produto (P15).
