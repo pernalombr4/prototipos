@@ -18,13 +18,13 @@ import { useCreditos } from './estado'
 import { cabecalho, data, num } from './apoio'
 import BarraDaEntidade from './_BarraDaEntidade.vue'
 import TabelaDoAdmin from './_TabelaDoAdmin.vue'
-import Confirmacao from './_Confirmacao.vue'
+import ModalModoDaCarteira from './_ModalModoDaCarteira.vue'
 
 const props = defineProps<{ t: Textos, carteiraId: number }>()
 const emit = defineEmits<{ abrirWorkspace: [id: number] }>()
 const aba = defineModel<string>('aba', { default: 'data' })
 
-const { carteira, workspace, transacoesDa, mudarModo } = useCreditos()
+const { carteira, transacoesDa, mudarModo } = useCreditos()
 const toast = useToast()
 
 const c = computed(() => carteira(props.carteiraId)!)
@@ -71,14 +71,8 @@ const opcoesModo = computed(() => [
 ])
 const ajudaDoModo = computed(() => modo.value === 'ilimitado' ? tm.value.ajudaIlimitado : tm.value.ajudaLimitado)
 
-const nomesDosWorkspaces = computed(() => c.value.workspaces.map(id => workspace(id)?.name ?? `#${id}`))
 const confirmar = ref(false)
 const salvando = ref(false)
-
-const textoDaConfirmacao = computed(() => {
-  if (modo.value === 'ilimitado') return c.value.workspaces.length ? tm.value.textoIlimitado(c.value.workspaces.length) : tm.value.textoIlimitadoSemWs
-  return (c.value.balance ?? 0) < 1 ? tm.value.textoLimitadoBloqueia(num(c.value.balance ?? 0, props.t.locale)) : tm.value.textoLimitado
-})
 
 async function salvar() {
   if (modo.value !== c.value.modo) {
@@ -186,16 +180,6 @@ const colunasTr = computed<TableColumn<Transacao>[]>(() => {
       </UTabs>
     </div>
 
-    <Confirmacao
-      v-model:open="confirmar"
-      :titulo="modo === 'ilimitado' ? tm.tituloIlimitado : tm.tituloLimitado"
-      :texto="textoDaConfirmacao"
-      :itens="nomesDosWorkspaces"
-      :detalhe="modo === 'ilimitado' ? tm.detalheIlimitado : undefined"
-      :confirmar="modo === 'ilimitado' ? tm.confirmarIlimitado : tm.confirmarLimitado"
-      :cancelar="t.tabela.cancelar"
-      :cor="modo === 'ilimitado' ? 'primary' : 'warning'"
-      @confirmado="aplicarModo"
-    />
+    <ModalModoDaCarteira v-model:open="confirmar" :t="t" :carteira-id="carteiraId" :novo-modo="modo" @confirmado="aplicarModo" />
   </div>
 </template>

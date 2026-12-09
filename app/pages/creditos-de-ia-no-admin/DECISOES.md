@@ -70,3 +70,14 @@
   - O botão diz quantas renova ("Renovar 2 assinaturas"). Sem nada vencido, o modal mostra o estado vazio e só "Fechar".
   - Maquete: a assinatura da Comercial Vértice venceu em 05/12/2026, para a lista mostrar o caso com troca de plano agendada.
 - **Descartado:** a frase "As assinaturas do Stripe renovam pelo Stripe". A descrição já diz "sem Stripe".
+
+### Ajuste · Confirmação do modo da carteira
+
+- **Pedido:** refazer a confirmação de "Uso de créditos" no mesmo padrão da renovação ("Sim, refaça").
+- **Mudou:**
+  - Faixa de cima com o modo de antes e o de depois em selos com ícone, e o saldo registrado à direita (em vermelho abaixo de 1).
+  - Lista em grade com Workspace, Plano e "Uso de IA depois", 1 linha por workspace atendido.
+  - O efeito por workspace segue o back: sem plano e saldo abaixo de 1, "Bloqueado até recarga"; com plano, "Para ao passar da cota", porque o uso dentro da cota não confere saldo; com saldo, "Para abaixo de 1 crédito"; no ilimitado, "Não para por saldo".
+  - As frases longas viraram até 2 notas curtas com ícone embaixo da lista.
+  - O botão de confirmar leva o ícone do modo novo.
+  - A confirmação de texto (`_Confirmacao.vue`) saiu: nenhuma tela usa mais.
