@@ -8,7 +8,8 @@
  * quando o domínio não está verificado.
  *
  * As 3 telas, pelo menu lateral:
- *  1. Configurações › E-mails › Domínios (nova): cadastrar, ver os registros, verificar de novo;
+ *  1. Configurações › E-mails › Domínios (nova): a lista e a página de cada domínio, com as etapas da configuração,
+ *     os registros de DNS, a verificação e as caixas do domínio;
  *  2. Configurações › E-mails › Caixas de E-mail: o Provedor com os domínios do workspace, o remetente padrão e a
  *     situação de envio de cada caixa;
  *  3. Configurações › Estrutura › Spaceflow › fluxo 612: o campo Remetente no nó E-mail.
@@ -21,20 +22,20 @@ import decisoesMd from './DECISOES.md?raw'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import TelaCaixas from './_TelaCaixas.vue'
 import TelaDominios from './_TelaDominios.vue'
-import DetalheDoDominio from './_DetalheDoDominio.vue'
+import PaginaDoDominio from './_PaginaDoDominio.vue'
+import DetalheDaCaixa from './_DetalheDaCaixa.vue'
 import ModalCriarCaixa from './_ModalCriarCaixa.vue'
-import ComoReceber from './_ComoReceber.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoNoEmail from './_ModalDoNoEmail.vue'
 import type { CaixaDeEmail, Dominio } from './mocks'
-import { REMETENTE_ENSPACE, caixas, dominios, fluxo, no, novoDominio, pessoaLogada, reiniciarDados, remetentePadrao, situacaoDe, verificarDominio, workspace } from './mocks'
+import { REMETENTE_ENSPACE, caixas, dominios, fluxo, no, novoDominio, pessoaLogada, registrosComoTexto, reiniciarDados, remetentePadrao, situacaoDe, verificarDominio, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Caixas de e-mail com domínio próprio',
   descricao: 'Cadastrar o domínio do escritório com os registros de DNS e a verificação, criar caixas nele que recebem e enviam, escolher o remetente padrão do workspace e o remetente do nó E-mail, com aviso quando o domínio não está verificado.',
   status: 'em-revisao',
-  atualizado: '2026-12-08',
+  atualizado: '2026-12-09',
   tela: 'Configurações › E-mails (Domínios e Caixas de E-mail) e nó E-mail do Spaceflow',
 })
 
@@ -70,21 +71,28 @@ function recarregar() {
 
 /* ---------- Domínios ---------- */
 
-const dominioAberto = ref<Dominio | null>(null)
-const detalheAberto = ref(false)
+const dominioAbertoId = ref<number | null>(null)
+const dominioAberto = computed(() => dominios.value.find(d => d.id === dominioAbertoId.value) ?? null)
 const verificando = ref<number | null>(null)
 
 function abrirDominio(d: Dominio) {
-  dominioAberto.value = d
-  detalheAberto.value = true
+  dominioAbertoId.value = d.id
 }
 
 function abrirDominioPorId(id: number) {
-  const d = dominios.value.find(x => x.id === id)
-  if (!d) return
   noAberto.value = false
-  if (versao.value === 'proposta') tela.value = 'dominios'
-  setTimeout(() => abrirDominio(d), 200)
+  caixaAberta.value = false
+  if (versao.value !== 'proposta') return
+  tela.value = 'dominios'
+  dominioAbertoId.value = id
+}
+
+async function copiarRegistros(d: Dominio) {
+  try {
+    await navigator.clipboard.writeText(registrosComoTexto(d))
+  }
+  catch {}
+  toast.add({ title: t.value.pagina.registros.copiados, color: 'success', icon: 'i-lucide-circle-check' })
 }
 
 function verificar(d: Dominio) {
@@ -129,8 +137,8 @@ async function adicionar() {
   dominios.value.push(d)
   adicionando.value = false
   adicionarAberto.value = false
-  toast.add({ title: t.value.dominios.toastAdicionado(d.dominio), color: 'success', icon: 'i-lucide-circle-check' })
-  setTimeout(() => abrirDominio(dominios.value.find(x => x.id === d.id)!), 250)
+  toast.add({ title: t.value.dominiosR3.toastAdicionado(d.dominio), color: 'success', icon: 'i-lucide-circle-check' })
+  abrirDominio(d)
 }
 
 /* Excluir domínio */
@@ -154,6 +162,7 @@ async function excluir() {
   if (caixas.value.some(c => c.id === remetentePadrao.value && c.dominioId === -1)) remetentePadrao.value = null
   excluindo.value = false
   excluirAberto.value = false
+  if (dominioAbertoId.value === d.id) dominioAbertoId.value = null
   toast.add({ title: t.value.dominios.toastExcluido(d.dominio), color: 'success', icon: 'i-lucide-circle-check' })
 }
 
@@ -161,23 +170,50 @@ async function excluir() {
 
 const criarAberto = ref(false)
 const dominioInicial = ref<string | null>(null)
-const receberAberto = ref(false)
-const caixaDoReceber = ref<CaixaDeEmail | null>(null)
+const caixaEmEdicao = ref<CaixaDeEmail | null>(null)
+const caixaAberta = ref(false)
+const caixaAbertaId = ref<number | null>(null)
+const caixaDoDetalhe = computed(() => caixas.value.find(c => c.id === caixaAbertaId.value) ?? null)
+const telaCaixas = ref<{ pedirDelecao: (c: CaixaDeEmail) => void } | null>(null)
 
 function novaCaixa(dominio: string | null = null) {
+  caixaEmEdicao.value = null
   dominioInicial.value = dominio
   criarAberto.value = true
 }
 
 function criarCaixaNoDominio(d: Dominio) {
-  detalheAberto.value = false
+  dominioAbertoId.value = null
   tela.value = 'caixas'
   setTimeout(() => novaCaixa(d.dominio), 250)
 }
 
-function comoReceber(c: CaixaDeEmail) {
-  caixaDoReceber.value = c
-  receberAberto.value = true
+function abrirCaixa(c: CaixaDeEmail) {
+  caixaAbertaId.value = c.id
+  caixaAberta.value = true
+}
+
+function abrirCaixaPorId(id: number) {
+  dominioAbertoId.value = null
+  tela.value = 'caixas'
+  const c = caixas.value.find(x => x.id === id)
+  if (c) setTimeout(() => abrirCaixa(c), 250)
+}
+
+function editarCaixa(c: CaixaDeEmail) {
+  caixaAberta.value = false
+  caixaEmEdicao.value = c
+  setTimeout(() => { criarAberto.value = true }, 160)
+}
+
+function caixaEditada(id: number, nome: string) {
+  const c = caixas.value.find(x => x.id === id)
+  if (c) c.name = nome
+}
+
+function deletarDoDetalhe(c: CaixaDeEmail) {
+  caixaAberta.value = false
+  setTimeout(() => telaCaixas.value?.pedirDelecao(c), 200)
 }
 
 function deletarCaixa(c: CaixaDeEmail) {
@@ -209,7 +245,8 @@ function abrirNo() {
 
 function irPara(nova: Tela) {
   tela.value = nova
-  detalheAberto.value = false
+  dominioAbertoId.value = null
+  caixaAberta.value = false
   noAberto.value = false
   if (nova === 'spaceflow') setTimeout(() => { noAberto.value = true }, 400)
 }
@@ -230,7 +267,7 @@ function reiniciar() {
 const trilha = computed(() => {
   const r = t.value.trilha
   if (tela.value === 'caixas') return [r.configuracoes, r.emails, r.caixas]
-  if (tela.value === 'dominios') return [r.configuracoes, r.emails, r.dominios]
+  if (tela.value === 'dominios') return dominioAberto.value ? [r.configuracoes, r.emails, r.dominios, dominioAberto.value.dominio] : [r.configuracoes, r.emails, r.dominios]
   return [r.configuracoes, r.dados, r.spaceflows, fluxo.id]
 })
 </script>
@@ -248,8 +285,21 @@ const trilha = computed(() => {
       @ir="irPeloMenu"
     >
       <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+        <PaginaDoDominio
+          v-if="tela === 'dominios' && dominioAberto"
+          :key="`dominio-${dominioAberto.id}`"
+          :t="t"
+          :dominio="dominioAberto"
+          :verificando="verificando === dominioAberto.id"
+          @voltar="dominioAbertoId = null"
+          @verificar="verificar(dominioAberto)"
+          @copiar="copiarRegistros(dominioAberto)"
+          @excluir="pedirExclusao(dominioAberto)"
+          @criar-caixa="criarCaixaNoDominio(dominioAberto)"
+          @abrir-caixa="abrirCaixaPorId"
+        />
         <TelaDominios
-          v-if="tela === 'dominios'"
+          v-else-if="tela === 'dominios'"
           key="dominios"
           :t="t"
           :dominios="dominios"
@@ -258,11 +308,13 @@ const trilha = computed(() => {
           @adicionar="abrirAdicionar"
           @abrir="abrirDominio"
           @verificar="verificar"
+          @copiar="copiarRegistros"
           @excluir="pedirExclusao"
           @recarregar="recarregar"
         />
         <TelaCaixas
           v-else-if="tela === 'caixas'"
+          ref="telaCaixas"
           key="caixas"
           :t="t"
           :caixas="caixas"
@@ -270,7 +322,8 @@ const trilha = computed(() => {
           :estado="estado"
           @nova-caixa="novaCaixa()"
           @ver-dominio="abrirDominioPorId"
-          @como-receber="comoReceber"
+          @abrir="abrirCaixa"
+          @editar="editarCaixa"
           @deletar="deletarCaixa"
           @recarregar="recarregar"
         />
@@ -288,13 +341,13 @@ const trilha = computed(() => {
       </Transition>
     </CascaDoEnspace>
 
-    <DetalheDoDominio
-      v-model:open="detalheAberto"
+    <DetalheDaCaixa
+      v-model:open="caixaAberta"
       :t="t"
-      :dominio="dominioAberto"
-      :verificando="!!dominioAberto && verificando === dominioAberto.id"
-      @verificar="verificar"
-      @criar-caixa="criarCaixaNoDominio"
+      :caixa="caixaDoDetalhe"
+      @editar="editarCaixa"
+      @deletar="deletarDoDetalhe"
+      @ver-dominio="abrirDominioPorId"
     />
 
     <ModalCriarCaixa
@@ -302,26 +355,32 @@ const trilha = computed(() => {
       :t="t"
       :versao="versao"
       :dominio-inicial="dominioInicial"
+      :caixa="caixaEmEdicao"
       @criada="c => caixas.push(c)"
+      @editada="caixaEditada"
       @ir-para-dominios="abrirAdicionar"
     />
 
-    <UModal v-model:open="receberAberto" :title="t.receber.titulo" :description="caixaDoReceber?.email" :close="{ 'aria-label': t.detalhe.fechar }" :ui="{ content: 'sm:max-w-lg' }">
-      <template #body>
-        <ComoReceber v-if="caixaDoReceber" :t="t" :caixa="caixaDoReceber" />
-      </template>
-    </UModal>
-
     <UModal v-model:open="adicionarAberto" :title="t.dominios.adicionarTitulo" :description="t.dominios.adicionarDescricao" :close="{ 'aria-label': t.detalhe.fechar }" :ui="{ content: 'sm:max-w-md' }">
       <template #body>
-        <UFormField :label="t.dominios.rotulo" :help="erroDoNovo ? undefined : t.dominios.rotuloAjuda" :error="erroDoNovo" required>
-          <UInput v-model="novoNome" :placeholder="t.dominios.placeholder" icon="i-lucide-globe" class="w-full" autofocus @keydown.enter="adicionar" />
-        </UFormField>
+        <div class="flex flex-col gap-4">
+          <UFormField :label="t.dominios.rotulo" :help="erroDoNovo ? undefined : t.dominios.rotuloAjuda" :error="erroDoNovo" required>
+            <UInput v-model="novoNome" :placeholder="t.dominios.placeholder" icon="i-lucide-globe" class="w-full" autofocus @keydown.enter="adicionar" />
+          </UFormField>
+          <div class="flex flex-col gap-2 rounded-md bg-elevated/50 p-3">
+            <p class="text-xs font-medium uppercase tracking-wide text-muted">{{ t.dominiosR3.depoisTitulo }}</p>
+            <ol class="flex flex-col gap-2">
+              <li v-for="(passo, i) in t.dominiosR3.depois" :key="passo" class="flex items-start gap-2 text-sm text-default">
+                <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{{ i + 1 }}</span>{{ passo }}
+              </li>
+            </ol>
+          </div>
+        </div>
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
           <UButton :label="t.dominios.cancelar" color="neutral" variant="outline" @click="adicionarAberto = false" />
-          <UButton :label="t.dominios.continuar" icon="i-lucide-arrow-right" trailing :loading="adicionando" @click="adicionar" />
+          <UButton :label="t.dominiosR3.continuar" icon="i-lucide-arrow-right" trailing :loading="adicionando" @click="adicionar" />
         </div>
       </template>
     </UModal>

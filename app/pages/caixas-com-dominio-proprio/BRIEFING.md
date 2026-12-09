@@ -107,6 +107,23 @@ Lido pela skill `investigar-codigo`. Aqui vai o comportamento, sem caminho de ar
   Corpo, Para, Cc, Cco, Responder para, Anexos padrão e Anexos.
 - Não existe remetente padrão do workspace.
 
+### O padrão das Assinaturas (develop, 2026-12-09)
+
+Pedido da redatora na rodada 3: as telas de Domínios e Caixas tão descritivas quanto as da integração de assinatura.
+Visto na página do ClickSign no workspace de exploração e lido no código do front na develop, só como referência.
+
+- **Página da integração:** voltar; cartão do topo com logo, selo do estado, nome, descrição e os botões "Como
+  funciona", "Credenciais cadastradas" e "Cadastrar credencial".
+- **"Configuração · X de N etapas concluídas"**, com a barra de progresso (amarela, verde em 100%) e a lista numerada:
+  cada etapa com ícone do estado, título, selo (Concluído, Pendente, Conferir no provedor, Precisa de suporte), a
+  descrição e o botão da ação quando falta fazer.
+- **Coluna da direita:** "Recursos" (recursos opcionais e como se comporta) e "Detalhes técnicos".
+- **Tour "Como funciona":** balão que anda pelos blocos da página, "Passo X de N", Voltar, Pular tour e Próximo,
+  "Use ← → para navegar e Esc para fechar", com legenda quando o passo explica estados.
+- **Lista padrão das telas novas de Configurações** (Credenciais, Assinaturas, Fluxos): barra com busca, colunas e o
+  botão de criar; a tabela com Ações em 1º e o menu ⋮ (fantasma, pequeno, alinhado ao fim); o rodapé com a
+  paginação; o detalhe em painel lateral. Excluir pede confirmação. A credencial não se edita: exclui e cria outra.
+
 ### O que já existe e funciona
 
 - Caixa de triagem que recebe e abre item.
@@ -128,6 +145,8 @@ Lido pela skill `investigar-codigo`. Aqui vai o comportamento, sem caminho de ar
 ## A casca da tela, item por item
 
 Copiada do develop em 2026-12-08. Nada nela é proposta, menos a entrada Domínios.
+Na rodada 3, a pedido da redatora, a versão Proposta troca a lista de Caixas de E-mail pela lista padrão das telas
+novas ("O padrão das Assinaturas"); a versão "Como é hoje" continua com a cópia abaixo.
 
 - **Menu lateral:** Buscar (Ctrl K); Membro: Início, Spaceflows, Categorias, Tarefas, Agenda, Relatórios, Knowledge;
   Módulos: Assinaturas; Configurações: Visão Geral, Sistema, Estrutura, Gestão de Membros, Interface, E-mails

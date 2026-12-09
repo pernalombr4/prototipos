@@ -8,15 +8,23 @@
  * O título "Caixa de Triagem" e o vazio "Nenhum(a) Caixa de Triagem Encontrado." ficam como estão (achados da casca).
  *
  * PROPOSTA (só na versão Proposta):
- *  1. o bloco "Remetente padrão do workspace", acima da lista, com o seletor e o aviso quando o domínio dele não
- *     está verificado;
- *  2. a coluna "Envio", com a situação da caixa (recebe e envia, domínio pendente, domínio com falha, só recebe), e o
- *     selo "Remetente padrão" na linha da caixa padrão;
- *  3. no menu da linha, antes de Deletar: "Usar como remetente padrão", "Ver como receber" e "Ver domínio".
+ *  1. a lista padrão das telas novas de Configurações (barra com busca, a tabela padrão com Ações em 1º, o menu ⋮ e
+ *     o filtro em cada coluna, `_TabelaPadrao.vue`,
+ *     rodapé com a paginação), pedida pela redatora em 2026-12-09 no lugar da lista antiga;
+ *  2. o bloco "Remetente padrão do workspace", acima da lista: o que ele é, quem escolhe, quem escolheu e quando, o
+ *     seletor e o aviso quando o domínio dele não está verificado;
+ *  3. a coluna "Envio", com a frase que diz de onde ela vem e, no balão de cada selo, o domínio que decide;
+ *  4. o selo "Remetente padrão", com o balão que diz onde ele foi escolhido;
+ *  5. o menu da linha: Abrir caixa (o detalhe com as etapas, `_DetalheDaCaixa.vue`), Editar caixa, Usar como
+ *     remetente padrão, Ver domínio e Deletar.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
-import { REMETENTE_ENSPACE, dominioDa, remetentePadrao, situacaoDe } from './mocks'
+import { REMETENTE_ENSPACE, dominioDa, padraoDefinido, pessoaLogada, remetentePadrao, situacaoDe } from './mocks'
+import BarraDaLista from './_BarraDaLista.vue'
+import RodapeDaLista from './_RodapeDaLista.vue'
+import TabelaPadrao from './_TabelaPadrao.vue'
+import type { ColunaPadrao } from './_TabelaPadrao.vue'
 import type { Textos } from './textos'
 
 const props = defineProps<{
@@ -29,7 +37,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   novaCaixa: []
   verDominio: [id: number]
-  comoReceber: [caixa: CaixaDeEmail]
+  abrir: [caixa: CaixaDeEmail]
+  editar: [caixa: CaixaDeEmail]
   deletar: [caixa: CaixaDeEmail]
   recarregar: []
 }>()
@@ -37,6 +46,31 @@ const emit = defineEmits<{
 const toast = useToast()
 const proposta = computed(() => props.versao === 'proposta')
 const lista = computed(() => props.estado === 'cheio' ? props.caixas : [])
+const busca = ref('')
+const buscadas = computed(() => {
+  const q = busca.value.trim().toLowerCase()
+  return lista.value.filter(c => !q || c.email.includes(q) || c.name.toLowerCase().includes(q))
+})
+const filtradas = ref(0)
+const cx = (row: CaixaDeEmail) => row
+const colunasPadrao = computed<ColunaPadrao[]>(() => {
+  const c = props.t.caixas.colunas
+  const situacoes: SituacaoDeEnvio[] = ['envia', 'pendente', 'falhou', 'soRecebe']
+  return [
+    { key: 'acoes', label: c.acoes },
+    { key: 'email', label: c.email, ordenavel: true, filtro: 'texto' },
+    { key: 'name', label: c.nome, ordenavel: true, filtro: 'texto' },
+    { key: 'envio', label: c.envio, ordenavel: true, filtro: 'opcoes', opcoes: situacoes.map(v => ({ valor: v, rotulo: props.t.caixas.proposta.situacao[v]! })) },
+    { key: 'created_at', label: c.criadoEm, ordenavel: true, filtro: 'data' },
+  ]
+})
+
+function valorDa(c: CaixaDeEmail, key: string) {
+  if (key === 'envio') return situacaoDe(c)
+  if (key === 'created_at') return c.created_at
+  return String(c[key as keyof CaixaDeEmail] ?? '')
+}
+const ajudaDoEnvio = (c: CaixaDeEmail) => props.t.explica.situacaoAjuda[situacaoDe(c)]!(dominioDa(c)?.dominio ?? '')
 
 const data = (d: Date) => new Intl.DateTimeFormat(props.t.locale, { dateStyle: 'short' }).format(d)
 
@@ -46,7 +80,6 @@ const colunas = computed<TableColumn<CaixaDeEmail>[]>(() => {
     { id: 'acoes', header: c.acoes },
     { accessorKey: 'email', header: c.email },
     { accessorKey: 'name', header: c.nome },
-    ...(proposta.value ? [{ id: 'envio', header: c.envio }] : []),
     { accessorKey: 'created_at', header: c.criadoEm },
   ]
 })
@@ -82,6 +115,7 @@ const padraoSelecionado = computed({
 
 function definirPadrao(id: number | null) {
   remetentePadrao.value = id
+  padraoDefinido.value = { por: pessoaLogada.nome, em: new Date() }
   const caixa = props.caixas.find(c => c.id === id)
   toast.add({ title: props.t.caixas.proposta.toastPadrao(caixa ? caixa.name : props.t.remetente.enspace), color: 'success', icon: 'i-lucide-circle-check' })
 }
@@ -107,12 +141,13 @@ function menuDa(caixa: CaixaDeEmail): DropdownMenuItem[][] {
   const dom = dominioDa(caixa)
   const padrao = remetentePadrao.value === caixa.id
   const itens: DropdownMenuItem[] = []
+  itens.push({ label: props.t.caixa.abrir, icon: 'i-lucide-panel-right-open', onSelect: depois(() => emit('abrir', caixa)) })
+  itens.push({ label: props.t.caixa.editar, icon: 'i-lucide-pencil', onSelect: depois(() => emit('editar', caixa)) })
   if (dom && !padrao) {
     itens.push({ label: p.usarComoPadrao, icon: 'i-lucide-star', disabled: situacaoDe(caixa) !== 'envia', onSelect: () => definirPadrao(caixa.id) })
   }
-  itens.push({ label: p.comoReceber, icon: 'i-lucide-mail-open', onSelect: depois(() => emit('comoReceber', caixa)) })
   if (dom) itens.push({ label: p.verDominio, icon: 'i-lucide-globe', onSelect: () => emit('verDominio', dom.id) })
-  return [itens, [deletar]]
+  return [itens, [{ ...deletar, color: 'error' }]]
 }
 
 /* ---------- Deletar (cópia do develop: Confirmar, Não e Sim) ---------- */
@@ -120,6 +155,8 @@ function menuDa(caixa: CaixaDeEmail): DropdownMenuItem[][] {
 const aDeletar = ref<CaixaDeEmail | null>(null)
 const confirmarAberto = ref(false)
 const deletando = ref(false)
+
+defineExpose({ pedirDelecao: (c: CaixaDeEmail) => pedirDelecao(c) })
 
 function pedirDelecao(caixa: CaixaDeEmail) {
   if (proposta.value && remetentePadrao.value === caixa.id) {
@@ -143,7 +180,7 @@ async function deletar() {
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-20">
     <!-- Ação do topo (cópia do develop) -->
-    <div class="flex justify-end">
+    <div v-if="!proposta" class="flex justify-end">
       <UButton :label="t.caixas.novoEmail" size="sm" class="transition-transform hover:-translate-y-0.5" @click="emit('novaCaixa')" />
     </div>
 
@@ -153,7 +190,11 @@ async function deletar() {
         <div class="flex flex-wrap items-start gap-x-6 gap-y-3">
           <div class="flex min-w-60 flex-1 flex-col gap-1">
             <h2 class="text-sm font-semibold text-highlighted">{{ t.remetente.titulo }}</h2>
-            <p class="text-sm text-muted">{{ t.remetente.ajuda }}</p>
+            <p class="max-w-3xl text-sm text-muted">{{ t.explica.remetente }}</p>
+            <p class="flex items-center gap-1.5 text-xs text-dimmed">
+              <UIcon name="i-lucide-history" class="size-3.5" />
+              {{ caixaPadrao && padraoDefinido ? t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em)) : t.explica.semDefinicao }}
+            </p>
           </div>
           <USelect
             v-model="padraoSelecionado"
@@ -163,6 +204,9 @@ async function deletar() {
             class="w-full sm:w-[26rem]"
             :aria-label="t.remetente.titulo"
           >
+            <template #content-bottom>
+              <p class="border-t border-default px-3 py-2 text-xs text-muted">{{ t.explica.opcoes }}</p>
+            </template>
             <template #item-trailing="{ item }">
               <UBadge
                 v-if="(item as { situacao?: SituacaoDeEnvio }).situacao && (item as { situacao: SituacaoDeEnvio }).situacao !== 'envia'"
@@ -188,8 +232,55 @@ async function deletar() {
       </section>
     </Transition>
 
+    <!-- PROPOSTA: a lista padrão -->
+    <template v-if="proposta">
+      <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" @criar="emit('novaCaixa')" />
+      <p class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</p>
+      <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
+        <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
+        {{ t.caixas.erro }}
+        <UButton :label="t.caixas.tentarDeNovo" icon="i-lucide-rotate-cw" color="neutral" variant="outline" size="xs" @click="emit('recarregar')" />
+      </div>
+      <TabelaPadrao
+        v-else
+        :t="t"
+        :colunas="colunasPadrao"
+        :linhas="buscadas"
+        :valor="valorDa"
+        :carregando="estado === 'carregando'"
+        :vazio="lista.length ? t.lista.nenhumResultado : t.caixas.vazio"
+        @filtradas="n => filtradas = n"
+      >
+        <template #cell-acoes="{ row }">
+          <UDropdownMenu :items="menuDa(cx(row))" :content="{ align: 'start' }">
+            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="`${t.caixas.colunas.acoes}: ${cx(row).name}`" />
+          </UDropdownMenu>
+        </template>
+        <template #cell-email="{ row }">
+          <button type="button" class="block max-w-[18rem] truncate text-left font-medium text-highlighted hover:underline" :title="cx(row).email" @click="emit('abrir', cx(row))">{{ cx(row).email }}</button>
+        </template>
+        <template #cell-name="{ row }">
+          <span class="flex items-center gap-2">
+            <span class="block max-w-[14rem] truncate" :title="cx(row).name">{{ cx(row).name }}</span>
+            <UTooltip v-if="remetentePadrao === cx(row).id" :text="t.explica.selo" :content="{ side: 'top' }">
+              <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
+            </UTooltip>
+          </span>
+        </template>
+        <template #cell-envio="{ row }">
+          <UTooltip :text="ajudaDoEnvio(cx(row))" :content="{ side: 'top' }">
+            <UBadge :color="corDa[situacaoDe(cx(row))]" variant="subtle" size="sm" :icon="iconeDa[situacaoDe(cx(row))]" tabindex="0">
+              {{ t.caixas.proposta.situacao[situacaoDe(cx(row))] }}
+            </UBadge>
+          </UTooltip>
+        </template>
+        <template #cell-created_at="{ row }">{{ data(cx(row).created_at) }}</template>
+      </TabelaPadrao>
+      <RodapeDaLista :t="t" :total="filtradas" />
+    </template>
+
     <!-- Cabeçalho da lista (cópia do develop) -->
-    <div class="rounded-md border border-default bg-default">
+    <div v-if="!proposta" class="rounded-md border border-default bg-default">
       <div class="flex items-center gap-2 border-b border-default px-2 py-2">
         <span class="flex size-7 items-center justify-center rounded bg-info/80 text-inverted"><UIcon name="i-lucide-layout-grid" class="size-4" /></span>
         <h1 class="flex-1 text-sm font-semibold text-highlighted">{{ t.caixas.titulo }}</h1>
@@ -204,7 +295,7 @@ async function deletar() {
     </div>
 
     <!-- Tabela (cópia do develop) -->
-    <div class="rounded-md border border-default bg-default">
+    <div v-if="!proposta" class="rounded-md border border-default bg-default">
       <UTable
         :data="lista"
         :columns="colunas"
@@ -220,19 +311,7 @@ async function deletar() {
           <span class="block max-w-[18rem] truncate" :title="row.original.email">{{ row.original.email }}</span>
         </template>
         <template #name-cell="{ row }">
-          <span class="flex items-center gap-2">
-            <span class="block max-w-[14rem] truncate" :title="row.original.name">{{ row.original.name }}</span>
-            <!-- PROPOSTA -->
-            <UBadge v-if="proposta && remetentePadrao === row.original.id" color="primary" variant="subtle" size="sm" icon="i-lucide-star">{{ t.caixas.proposta.seloPadrao }}</UBadge>
-          </span>
-        </template>
-        <!-- PROPOSTA -->
-        <template #envio-cell="{ row }">
-          <UTooltip :text="t.caixas.proposta.situacaoAjuda[situacaoDe(row.original)]" :content="{ side: 'top' }">
-            <UBadge :color="corDa[situacaoDe(row.original)]" variant="subtle" size="sm" :icon="iconeDa[situacaoDe(row.original)]" tabindex="0">
-              {{ t.caixas.proposta.situacao[situacaoDe(row.original)] }}
-            </UBadge>
-          </UTooltip>
+          <span class="block max-w-[14rem] truncate" :title="row.original.name">{{ row.original.name }}</span>
         </template>
         <template #created_at-cell="{ row }">{{ data(row.original.created_at) }}</template>
         <template #empty>
@@ -250,7 +329,7 @@ async function deletar() {
     </div>
 
     <!-- Paginação (cópia do develop) -->
-    <div class="flex flex-col items-center gap-1 rounded-md border border-default bg-default py-3 text-xs text-muted">
+    <div v-if="!proposta" class="flex flex-col items-center gap-1 rounded-md border border-default bg-default py-3 text-xs text-muted">
       <div class="flex items-center gap-1">
         <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" size="xs" disabled :aria-label="t.caixas.paginaAnterior" />
         <UButton label="1" color="primary" variant="outline" size="xs" />

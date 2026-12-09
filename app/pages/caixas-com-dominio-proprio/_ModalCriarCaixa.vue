@@ -11,7 +11,8 @@
  *    e com falha aparecem desabilitados, com o estado, para quem administra saber por que não estão disponíveis;
  *  - "Adicionar domínio" abaixo do Provedor leva à tela Domínios;
  *  - a ajuda diz o que muda com o domínio, e a linha "Endereço da caixa" mostra o endereço final;
- *  - na caixa do domínio do escritório, o Salvar não fecha: o modal passa ao encaminhamento (`_ComoReceber.vue`).
+ *  - na caixa do domínio do escritório, o Salvar não fecha: o modal passa ao encaminhamento (`_ComoReceber.vue`);
+ *  - com `caixa`, o modal edita: o Nome se edita; o E-mail e o Provedor ficam fixos, com o motivo embaixo.
  */
 import type { CaixaDeEmail } from './mocks'
 import { DOMINIO_ENSPACE, caixas, dominios } from './mocks'
@@ -23,10 +24,12 @@ const props = defineProps<{
   versao: 'hoje' | 'proposta'
   /** Domínio que já vem escolhido (a partir de "Criar caixa neste domínio"). */
   dominioInicial?: string | null
+  /** A caixa em edição. Sem ela, o modal cria. */
+  caixa?: CaixaDeEmail | null
 }>()
 
 const aberto = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ criada: [caixa: CaixaDeEmail], irParaDominios: [] }>()
+const emit = defineEmits<{ criada: [caixa: CaixaDeEmail], editada: [id: number, nome: string], irParaDominios: [] }>()
 
 const toast = useToast()
 const nome = ref('')
@@ -38,14 +41,16 @@ const criada = ref<CaixaDeEmail | null>(null)
 
 watch(aberto, (a) => {
   if (!a) return
-  nome.value = ''
-  local.value = ''
-  provedor.value = props.dominioInicial ?? undefined
+  const c = props.caixa
+  nome.value = c?.name ?? ''
+  local.value = c ? c.email.split('@')[0]! : ''
+  provedor.value = c ? c.email.split('@')[1] : props.dominioInicial ?? undefined
   tentouSalvar.value = false
   criada.value = null
 })
 
 const proposta = computed(() => props.versao === 'proposta')
+const editando = computed(() => !!props.caixa)
 
 const itensDeProvedor = computed(() => {
   if (!proposta.value) return [{ value: DOMINIO_ENSPACE, label: DOMINIO_ENSPACE }]
@@ -62,7 +67,7 @@ const itensDeProvedor = computed(() => {
 /** O produto grava só a parte antes do @, em minúsculas. */
 const parteLocal = computed(() => local.value.split('@')[0]!.trim().toLowerCase())
 const endereco = computed(() => parteLocal.value && provedor.value ? `${parteLocal.value}@${provedor.value}` : '')
-const duplicado = computed(() => !!endereco.value && caixas.value.some(c => c.email === endereco.value))
+const duplicado = computed(() => !editando.value && !!endereco.value && caixas.value.some(c => c.email === endereco.value))
 
 const erros = computed(() => ({
   nome: tentouSalvar.value && !nome.value.trim() ? props.t.modalCaixa.obrigatorio : undefined,
@@ -76,6 +81,12 @@ async function salvar() {
   salvando.value = true
   await new Promise(r => setTimeout(r, 700))
   salvando.value = false
+  if (props.caixa) {
+    emit('editada', props.caixa.id, nome.value.trim())
+    toast.add({ title: props.t.edicao.toast(nome.value.trim()), color: 'success', icon: 'i-lucide-circle-check' })
+    aberto.value = false
+    return
+  }
   const dom = dominios.value.find(d => d.dominio === provedor.value) ?? null
   const caixa: CaixaDeEmail = {
     id: Date.now(), name: nome.value.trim(), email: endereco.value, type: 'screening', status: 'active', created_at: new Date(),
@@ -93,7 +104,7 @@ async function salvar() {
 <template>
   <UModal
     v-model:open="aberto"
-    :title="criada ? t.modalCaixa.proposta.criada : t.modalCaixa.titulo"
+    :title="criada ? t.modalCaixa.proposta.criada : editando ? t.edicao.titulo : t.modalCaixa.titulo"
     :close="{ 'aria-label': t.detalhe.fechar }"
     :ui="{ content: 'sm:max-w-lg', footer: 'justify-stretch' }"
   >
@@ -113,10 +124,10 @@ async function salvar() {
           </UFormField>
           <div class="grid gap-3 sm:grid-cols-2">
             <UFormField :label="t.modalCaixa.email" required :error="erros.email">
-              <UInput v-model="local" :placeholder="t.modalCaixa.exemplo" class="w-full" />
+              <UInput v-model="local" :placeholder="t.modalCaixa.exemplo" :disabled="editando" class="w-full" />
             </UFormField>
             <UFormField :label="t.modalCaixa.provedor" required :error="erros.provedor">
-              <USelect v-model="provedor" :items="itensDeProvedor" :placeholder="t.modalCaixa.selecione" class="w-full" :ui="{ content: 'min-w-fit' }">
+              <USelect v-model="provedor" :items="itensDeProvedor" :placeholder="t.modalCaixa.selecione" :disabled="editando" class="w-full" :ui="{ content: 'min-w-fit' }">
                 <template #item-trailing="{ item }">
                   <UBadge
                     v-if="(item as { estado?: string }).estado && (item as { estado: string }).estado !== 'verificado'"
@@ -131,8 +142,13 @@ async function salvar() {
             </UFormField>
           </div>
 
+          <!-- PROPOSTA: edição -->
+          <p v-if="editando" class="flex items-start gap-2 text-sm text-muted">
+            <UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}
+          </p>
+
           <!-- PROPOSTA -->
-          <div v-if="proposta" class="flex flex-col gap-2">
+          <div v-else-if="proposta" class="flex flex-col gap-2">
             <p class="text-sm text-muted">{{ t.modalCaixa.proposta.provedorAjuda }}</p>
             <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
               <p v-if="endereco" class="text-sm text-default">
@@ -155,7 +171,7 @@ async function salvar() {
 
     <template #footer>
       <UButton v-if="criada" block :label="t.modalCaixa.proposta.concluir" @click="aberto = false" />
-      <UButton v-else block :label="t.modalCaixa.salvar" :loading="salvando" @click="salvar" />
+      <UButton v-else block :label="editando ? t.edicao.salvar : t.modalCaixa.salvar" :loading="salvando" @click="salvar" />
     </template>
   </UModal>
 </template>

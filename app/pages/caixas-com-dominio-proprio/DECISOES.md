@@ -1,5 +1,78 @@
 # Decisões: Caixas de e-mail com domínio próprio
 
+## Rodada 3 · 2026-12-09 · telas que se explicam, na lista padrão
+
+- **Pedidos (literais):**
+  - "na hora de adicionar um dominio a gente simplesmente coloca o arroba do domínio lá [...] Cadê o CRUD nessa tela?
+    [...] Como que o usuário vai entender isso? De onde que estão vindo essas informações?"
+  - "precisa elaborar melhor essa tela. uma boa inspiraçao pra voce pode ser o modulo de assinturas so pra voce ver
+    quao descritivas sao as telas, os steps etc"
+  - "Como eu vou saber qual é o remetente padrão? Como ele foi definido? [...] O envio, se só envia ou recebe envia,
+    como que isso está definido? Não dá para editar a caixa [...] isso foi feito por DNS, foi feito dentro do
+    Namespace. A tabela também não está do jeito certo [...] o botão de ações não está com 3 pontinhos [...] Tem que
+    usar o nosso padrão".
+  - "cada tabela deve ter fitro por coluna tambem (nosso padrao). faltou isso."
+- **Base:** a página da integração de assinatura no develop (BRIEFING, "O padrão das Assinaturas") e a lista padrão
+  das telas novas de Configurações, lidas no código do front na develop.
+
+### O que mudou
+
+| Onde | Antes | Agora | Por quê |
+|---|---|---|---|
+| Lista de Domínios | Tabela própria, menu ▾ | Lista padrão: barra com busca e colunas, `EnTable` com Ações em 1º e menu ⋮, rodapé com paginação | Pedido; é a lista de Credenciais, Assinaturas e Fluxos |
+| Cabeçalho das tabelas | Rótulo e ordenação só em 3 colunas | Em cada coluna: ícone de ordenar, rótulo e o funil do filtro, com o ponto colorido quando há filtro aplicado; Ações fica sem filtro | Pedido; é o cabeçalho das listas do develop |
+| Filtro por coluna | Não havia | Texto (Domínio, Email, Nome): "contém", "não contém" ou "é igual a" e o valor, com aplicar e remover. Opções (Estado, Configuração, Caixas, Envio): busca, Todos, Limpar e a lista para marcar. Data (Conferido em, Criado em): a partir de e até | Pedido; os 3 tipos do develop |
+| Lista de Domínios | Sem coluna de progresso | Coluna Configuração: "X de 4 etapas" com a barra | Diz, sem abrir, o que falta |
+| Menu ⋮ do domínio | Verificar e Excluir | Abrir domínio, Verificar agora, Copiar registros de DNS, Excluir | O CRUD visível: criar no topo, ler na página, excluir no menu |
+| Adicionar domínio | Só o campo | O campo e "O que acontece depois", em 3 passos; o botão vira "Adicionar e abrir a configuração" | A pessoa sabe o que vem antes de clicar |
+| Detalhe do domínio | Painel lateral com blocos soltos | Página inteira no padrão da integração de assinatura: cabeçalho, "Configuração" com 4 etapas e o progresso, Registros de DNS, Caixas neste domínio, "O que o domínio libera", "Como se comporta" e Detalhes técnicos | Pedido: telas e etapas descritivas como em Assinaturas |
+| Etapas | Sem origem | Cada etapa diz onde acontece: "No ENSPACE", "No DNS do domínio, fora do ENSPACE", "No servidor de e-mail do escritório, fora do ENSPACE" ou "O ENSPACE confere sozinho" | Pedido: o que é feito no DNS e o que é feito no ENSPACE |
+| Caixas neste domínio | Lista sem origem | Texto que diz de onde a lista vem (a caixa criada com o domínio no Provedor) e onde cada caixa é remetente | Pedido: de onde vêm as informações |
+| "Como funciona" | Não havia | Tour no padrão da integração de assinatura, nas 2 telas, com "Passo X de N", Voltar, Pular e as setas do teclado | Explica a tela sem texto fixo a mais |
+| Lista de Caixas (Proposta) | Lista antiga do develop, menu ▾ | Lista padrão, como a de Domínios | Pedido |
+| Remetente padrão | Seletor e uma frase | O que ele é, quem escolhe (quem administra o workspace), quem escolheu e quando ("Definido por Renata Moura em 03/12/2026") e a regra das opções | Pedido: qual é, como e por quem foi definido |
+| Selo "Remetente padrão" | Só o selo | Balão: "Escolhida no campo Remetente padrão do workspace, no topo desta tela." | Diz de onde o selo vem |
+| Coluna Envio | Selo sem origem | Frase acima da tabela (a coluna vem do domínio da caixa) e, no balão do selo, o domínio que decide | Pedido: como o envio é definido |
+| Detalhe da caixa | Não havia | Painel lateral no padrão do detalhe de credencial: 3 etapas (criar no ENSPACE, encaminhar no servidor do escritório, domínio verificado), onde a caixa é usada, Deletar e Editar | Mostra o que já foi feito e onde |
+| Editar caixa | Não havia | O modal de criar em modo edição: o Nome se edita; o E-mail e o Provedor ficam travados, com o motivo | Pedido |
+
+### Decisões
+
+- **A tabela é o `UTable` do Nuxt UI, não o `EnTable` do SDK.** O `EnTable` não tem filtro por coluna nem slot de
+  cabeçalho; as listas do develop usam o `UTable` com o cabeçalho de ordenar, rótulo e funil. A cópia fica em
+  `_TabelaPadrao.vue` e `_FiltroDaColuna.vue`. Achado para o time do SDK: o `EnTable` não cobre o padrão de lista do
+  produto.
+- **"Como é hoje" segue sem filtro por coluna:** a lista de Caixas do develop ainda é a antiga.
+- **O nome do domínio não se edita.** Os registros são gerados para o nome; outro nome é outro domínio. A página diz
+  isso em "Como se comporta". Segue a credencial do develop, que também não se edita ("exclua e crie outra").
+- **O endereço da caixa não se edita.** Os e-mails já chegam nele e as respostas voltam para ele. O modal diz isso
+  embaixo dos campos travados.
+- **"Como é hoje" continua com a lista antiga do develop.** A lista padrão é proposta, pedida pela redatora; a
+  fronteira do BRIEFING ("A casca da tela") passa a dizer isso.
+- **Etapa de encaminhamento e de domínio "Não se aplica"** na caixa do domínio do ENSPACE: ela recebe direto e não
+  envia.
+- **Estado "A fazer fora do ENSPACE"** no lugar de "Pendente" quando a ação é da TI do escritório. Com o "Onde", a
+  pessoa sabe que o ENSPACE não faz a etapa por ela.
+
+### Conferido
+
+- No Chrome, em claro e escuro, PT, EN e ES: a lista e o tour, adicionar, a página nos 3 estados, Verificar agora, a
+  lista de Caixas com o menu, o detalhe, a edição e o "Como é hoje". Sem `undefined` nem texto em PT nas outras
+  línguas.
+- Filtro por coluna: opções (Estado = Falhou dá 1 resultado), texto (Email contém o domínio do escritório tira a
+  caixa do ENSPACE), data e ordenação crescente e decrescente; o rodapé conta o que sobra.
+- Prints em `evidencias/proposta-10` a `proposta-20`, conferidos sem ponteiro.
+- Sem evidência visual: o balão do selo e da coluna Envio (some quando o mouse sai para a captura sem ponteiro);
+  conferido na tela.
+
+### Em aberto, novas
+
+| ID | Pergunta | A quem | O que muda |
+|---|---|---|---|
+| P12 | Quem pode escolher o remetente padrão: quem administra o workspace, ou também quem cria caixas? | redatora | Sem permissão, o seletor fica só de leitura, com o nome de quem escolheu |
+| P13 | O endereço da caixa pode mudar, com aviso de que o encaminhamento do escritório precisa mudar junto? | redatora | Mudando, o modal de edição libera o E-mail e mostra o novo endereço de encaminhamento |
+| P14 | O tour "Como funciona" abre sozinho na 1ª visita, como na integração de assinatura? | redatora | Abrindo sozinho, o ENSPACE guarda por pessoa que o tour já foi visto |
+
 ## Rodada 2 · 2026-12-08 · o protótipo conferido contra o back e o caso do cliente
 
 - **Pedido (literal):** "voce eve usar /investigar-codigo pra ver se o front ta seguindo a logica de comportamento do

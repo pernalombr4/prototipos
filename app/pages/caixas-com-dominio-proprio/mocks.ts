@@ -43,6 +43,8 @@ export interface Dominio {
   dominio: string
   estado: EstadoDoDominio
   criadoEm: Date
+  /** Quem adicionou o domínio. */
+  criadoPor: string
   /** A última vez que o ENSPACE conferiu os registros (na hora do cadastro, no botão e a cada 24 horas). */
   conferidoEm: Date
   /** O motivo da falha: o registro que não foi encontrado e, se ele já existiu, a última conferência em que estava. */
@@ -65,16 +67,16 @@ function registrosDe(dominio: string, codigo: number, estados: [EstadoDoDominio,
 export function dominiosIniciais(): Dominio[] {
   return [
     {
-      id: 3, dominio: 'escritorio-exemplo.com.br', estado: 'verificado', criadoEm: d(1, 10, 12), conferidoEm: d(8, 6, 0),
+      id: 3, dominio: 'escritorio-exemplo.com.br', estado: 'verificado', criadoEm: d(1, 10, 12), criadoPor: 'Renata Moura', conferidoEm: d(8, 6, 0),
       registros: registrosDe('escritorio-exemplo.com.br', 4821, ['verificado', 'verificado', 'verificado', 'verificado']),
     },
     {
-      id: 5, dominio: 'avisos.escritorio-exemplo.com.br', estado: 'falhou', criadoEm: d(2, 15, 40), conferidoEm: d(8, 6, 0),
+      id: 5, dominio: 'avisos.escritorio-exemplo.com.br', estado: 'falhou', criadoEm: d(2, 15, 40), criadoPor: 'Caio Prado', conferidoEm: d(8, 6, 0),
       motivo: { registro: 's2._domainkey', existiaEm: d(5, 6, 0) },
       registros: registrosDe('avisos.escritorio-exemplo.com.br', 5307, ['verificado', 'verificado', 'falhou', 'verificado']),
     },
     {
-      id: 7, dominio: 'escritorio-exemplo.adv.br', estado: 'pendente', criadoEm: d(8, 13, 55), conferidoEm: d(8, 13, 55),
+      id: 7, dominio: 'escritorio-exemplo.adv.br', estado: 'pendente', criadoEm: d(8, 13, 55), criadoPor: 'Renata Moura', conferidoEm: d(8, 13, 55),
       registros: registrosDe('escritorio-exemplo.adv.br', 6142, ['pendente', 'pendente', 'pendente', 'pendente']),
     },
   ]
@@ -82,7 +84,7 @@ export function dominiosIniciais(): Dominio[] {
 
 /** Registros de um domínio recém-cadastrado. */
 export function novoDominio(id: number, dominio: string, agora: Date): Dominio {
-  return { id, dominio, estado: 'pendente', criadoEm: agora, conferidoEm: agora, registros: registrosDe(dominio, 7000 + id, ['pendente', 'pendente', 'pendente', 'pendente']) }
+  return { id, dominio, estado: 'pendente', criadoEm: agora, criadoPor: pessoaLogada.nome, conferidoEm: agora, registros: registrosDe(dominio, 7000 + id, ['pendente', 'pendente', 'pendente', 'pendente']) }
 }
 
 /* ------------------------------------------------------------------ *
@@ -169,12 +171,15 @@ export const dominios = ref<Dominio[]>(dominiosIniciais())
 export const caixas = ref<CaixaDeEmail[]>(caixasIniciais())
 /** Inventado: o remetente padrão do workspace. `null` é o remetente do ENSPACE, como hoje. */
 export const remetentePadrao = ref<number | null>(41)
+/** Inventado: quem escolheu o remetente padrão e quando. */
+export const padraoDefinido = ref<{ por: string, em: Date } | null>({ por: 'Renata Moura', em: d(3, 10, 5) })
 export const no = ref<NoEmail>(noInicial())
 
 export function reiniciarDados() {
   dominios.value = dominiosIniciais()
   caixas.value = caixasIniciais()
   remetentePadrao.value = 41
+  padraoDefinido.value = { por: 'Renata Moura', em: d(3, 10, 5) }
   no.value = noInicial()
 }
 
@@ -221,4 +226,19 @@ export function verificarDominio(id: number, resultado: 'passa' | 'falha') {
   dom.estado = 'falhou'
   dom.motivo = { registro: alvo.nome }
   return dom
+}
+
+/** Os registros em texto, para colar numa mensagem a quem administra o DNS. */
+export function registrosComoTexto(dom: Dominio) {
+  return [dom.dominio, ...dom.registros.map(r => [r.tipo, r.nome, r.valor].join(' '))].join(String.fromCharCode(10))
+}
+
+/** A próxima conferência automática: 24 horas depois da última. */
+export const proximaConferencia = (dom: Dominio) => new Date(dom.conferidoEm.getTime() + 24 * 60 * 60 * 1000)
+
+/** Quantas etapas da configuração do domínio estão concluídas, de 4. */
+export function etapasDo(dom: Dominio) {
+  const comCaixa = caixas.value.some(c => c.dominioId === dom.id)
+  const feitas = 1 + (dom.estado === 'verificado' ? 2 : 0) + (dom.estado === 'verificado' && comCaixa ? 1 : 0)
+  return { feitas, total: 4 }
 }

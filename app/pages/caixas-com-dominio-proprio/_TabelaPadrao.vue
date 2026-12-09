@@ -1,0 +1,103 @@
+<script setup lang="ts" generic="L extends { id: number }">
+/**
+ * NADA AQUI É PROPOSTA. A tabela das listas do develop (en-space, develop, 2026-12-09): `UTable` com o cabeçalho de
+ * cada coluna em ícone de ordenar, rótulo e funil do filtro (`_FiltroDaColuna.vue`), Ações em 1º e o estado vazio.
+ * O `EnTable` do SDK não tem filtro por coluna nem slot de cabeçalho, por isso a lista usa o `UTable`, como o produto.
+ * Ordenar e filtrar acontecem aqui, sobre as linhas recebidas; `valor` diz o que cada coluna compara.
+ */
+import type { TableColumn } from '@nuxt/ui'
+import type { Textos } from './textos'
+import FiltroDaColuna from './_FiltroDaColuna.vue'
+import type { FiltroDeData, FiltroDeTexto, ValorDoFiltro } from './_FiltroDaColuna.vue'
+
+export interface ColunaPadrao {
+  key: string
+  label: string
+  ordenavel?: boolean
+  filtro?: 'texto' | 'opcoes' | 'data'
+  opcoes?: { valor: string, rotulo: string }[]
+}
+
+const props = defineProps<{
+  t: Textos
+  colunas: ColunaPadrao[]
+  linhas: L[]
+  valor: (linha: L, key: string) => string | number | Date
+  carregando?: boolean
+  vazio: string
+}>()
+const emit = defineEmits<{ filtradas: [total: number] }>()
+
+const ordem = ref<{ key: string, dir: 'asc' | 'desc' } | null>(null)
+const filtros = ref<Record<string, ValorDoFiltro | undefined>>({})
+
+function ordenar(key: string) {
+  const o = ordem.value
+  ordem.value = !o || o.key !== key ? { key, dir: 'asc' } : o.dir === 'asc' ? { key, dir: 'desc' } : null
+}
+
+const dia = (d: Date) => d.toISOString().slice(0, 10)
+
+function passa(linha: L, c: ColunaPadrao): boolean {
+  const f = filtros.value[c.key]
+  if (!f) return true
+  const v = props.valor(linha, c.key)
+  if (Array.isArray(f)) return f.includes(String(v))
+  if (c.filtro === 'data') {
+    const { de, ate } = f as FiltroDeData
+    const d = dia(v as Date)
+    return (!de || d >= de) && (!ate || d <= ate)
+  }
+  const { op, valor } = f as FiltroDeTexto
+  const s = String(v).toLowerCase()
+  const q = valor.trim().toLowerCase()
+  return op === 'igual' ? s === q : op === 'contem' ? s.includes(q) : !s.includes(q)
+}
+
+const visiveis = computed(() => {
+  const r = props.linhas.filter(l => props.colunas.every(c => passa(l, c)))
+  const o = ordem.value
+  if (!o) return r
+  const s = o.dir === 'asc' ? 1 : -1
+  return [...r].sort((a, b) => {
+    const x = props.valor(a, o.key)
+    const y = props.valor(b, o.key)
+    return (x instanceof Date && y instanceof Date ? x.getTime() - y.getTime() : String(x).localeCompare(String(y), props.t.locale)) * s
+  })
+})
+watch(() => visiveis.value.length, n => emit('filtradas', n), { immediate: true })
+
+const colunasDoUTable = computed<TableColumn<L>[]>(() => props.colunas.map(c => ({ id: c.key, accessorKey: c.key })))
+
+const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow-up-down' : ordem.value.dir === 'asc' ? 'i-lucide-arrow-up-narrow-wide' : 'i-lucide-arrow-down-wide-narrow'
+</script>
+
+<template>
+  <div class="overflow-hidden rounded-md border border-default">
+    <UTable
+      :data="visiveis"
+      :columns="colunasDoUTable"
+      :loading="carregando"
+      :ui="{ th: 'py-2.5 text-xs font-medium text-muted bg-elevated/40', td: 'py-2 text-sm' }"
+    >
+      <template v-for="c in colunas" :key="`h-${c.key}`" #[`${c.key}-header`]>
+        <div class="flex w-full items-center justify-start gap-1">
+          <button v-if="c.ordenavel" type="button" :aria-label="`${t.filtro.ordenar} ${c.label}`" class="flex" @click="ordenar(c.key)">
+            <UIcon :name="iconeDaOrdem(c.key)" class="size-3.5 cursor-pointer transition" :class="ordem?.key === c.key ? 'text-primary' : 'text-dimmed hover:text-primary'" />
+          </button>
+          <span>{{ c.label }}</span>
+          <FiltroDaColuna v-if="c.filtro" v-model="filtros[c.key]" :t="t" :rotulo="c.label" :tipo="c.filtro" :opcoes="c.opcoes" class="ml-2" />
+        </div>
+      </template>
+      <template v-for="c in colunas" :key="`c-${c.key}`" #[`${c.key}-cell`]="{ row }">
+        <slot :name="`cell-${c.key}`" :row="row.original" />
+      </template>
+      <template #empty>
+        <div class="flex flex-col items-center gap-2 py-8 text-sm text-muted">
+          <UIcon name="i-lucide-search-x" class="size-6" />
+          {{ vazio }}
+        </div>
+      </template>
+    </UTable>
+  </div>
+</template>
