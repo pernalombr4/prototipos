@@ -8,7 +8,7 @@ confirmar o que acontece com o uso de IA em cada workspace da carteira.
 **Onde vale:** o en-admin, nos Detalhes da Carteira (Financeiro › Wallets › carteira): a aba Data e o modal de
 confirmação.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/?tela=carteira&id=1416&aba=data
+**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/
 
 ## Campo Uso de créditos (RF)
 

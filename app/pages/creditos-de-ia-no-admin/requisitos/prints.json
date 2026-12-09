@@ -135,31 +135,31 @@
   },
   "requisitos": {
     "RF001": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF002": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF003": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF004": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF011": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF012": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF013": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RI001": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RI002": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF101": {
       "cena": "c1416",
@@ -579,16 +579,16 @@
       }
     },
     "RI301": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RI401": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RI402": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RI501": {
-      "sem": "Regra do servidor, sem tela no protótipo."
+      "sem": "Regra do servidor, sem tela no protótipo"
     },
     "RF301": {
       "cena": "ws4",
@@ -1106,7 +1106,7 @@
       "destacar": "2 assinaturas renovadas"
     },
     "RF519": {
-      "sem": "O protótipo não mostra a falha da renovação."
+      "sem": "O protótipo não mostra a falha da renovação"
     }
   }
 }

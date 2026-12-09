@@ -7,7 +7,7 @@ venceram, sem esperar a renovação diária do sistema.
 
 **Onde vale:** o en-admin, em Plans › Assinaturas (a lista) e nos Detalhes da Assinatura.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/?tela=assinaturas
+**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/
 
 ## Detalhes da Assinatura (RF)
 

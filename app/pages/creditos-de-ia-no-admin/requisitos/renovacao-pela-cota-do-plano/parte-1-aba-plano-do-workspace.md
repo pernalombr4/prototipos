@@ -5,7 +5,7 @@ workspace já usou no período e qual carteira paga o que passa da cota.
 
 **Onde vale:** o en-admin, na tela do workspace (Detalhes do Workspace): a aba Plano e a lista Details.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/?tela=workspace&id=4&aba=plano
+**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/
 
 ## Regras de negócio (RN)
 

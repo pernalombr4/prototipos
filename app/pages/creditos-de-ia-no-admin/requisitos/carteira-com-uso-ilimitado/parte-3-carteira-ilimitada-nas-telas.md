@@ -8,7 +8,7 @@ e continua vendo quanto ela já debitou.
 **Onde vale:** o en-admin: a lista de carteiras (Financeiro › Wallets), os Detalhes da Carteira e a tela do
 workspace.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/?tela=carteira&id=1418&aba=data
+**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/
 
 ## Lista de carteiras (RF)
 

@@ -8,7 +8,7 @@ acontece com a cota de Créditos de IA, e assina um plano para o workspace que n
 **Onde vale:** o en-admin, na aba Plano da tela do workspace: o botão "Trocar plano", o modal de trocar e de assinar
 plano e o botão "Cancelar troca agendada".
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/?tela=workspace&id=4&aba=plano
+**Protótipo:** https://pernalombr4.github.io/prototipos/creditos-de-ia-no-admin/
 
 ## Regras de negócio (RN)
 

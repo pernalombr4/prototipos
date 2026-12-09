@@ -38,7 +38,7 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | RN901 | Cada carteira tem 1 modo de uso: "Créditos limitados" ou "Uso ilimitado". Toda carteira começa em "Créditos limitados". | Carteira criada hoje fica em "Créditos limitados" até alguém liberar o uso ilimitado. | Obrigatório |
 | RN902 | Na carteira em "Uso ilimitado", o uso de IA não é bloqueado por saldo abaixo de 1 crédito. | Carteira de Renata, ilimitada, com saldo -1.284: o uso de IA continua. | Obrigatório |
 | RN903 | Na carteira em "Uso ilimitado", cada uso continua debitado e registrado nas transações, e o saldo registrado pode ficar negativo. | Uso de 30 créditos com saldo 10: o saldo registrado passa a -20, e a transação de débito aparece. | Obrigatório |
-| RN904 | A tabela a seguir define o uso de IA de cada workspace da carteira depois da troca de modo. Política: Única. | Linha 4: voltar para limitados com saldo 0 num workspace sem plano bloqueia o uso até a recarga. | Obrigatório |
+| RN904 | Depois da troca de modo, o uso de IA de cada workspace da carteira fica: "Não para por saldo" na carteira ilimitada; "Para abaixo de 1 crédito" na limitada com saldo de 1 crédito ou mais; "Para ao passar da cota" na limitada com saldo abaixo de 1 crédito e workspace com plano; "Bloqueado até recarga" na limitada com saldo abaixo de 1 crédito e workspace sem plano. A tabela a seguir mostra os 4 casos. Política: Única. | Linha 4: voltar para limitados com saldo 0 num workspace sem plano bloqueia o uso até a recarga. | Obrigatório |
 
 | Linha | Modo depois da troca | Saldo registrado | Workspace com plano | Uso de IA depois |
 |---|---|---|---|---|

@@ -19,8 +19,7 @@ o efeito para o cliente começa quando os planos forem ligados em produção.
 - as telas de Planos e Produtos do admin, que continuam como estão;
 - a aba Cobrança que o cliente vê no workspace;
 - a carteira com uso ilimitado (épico Carteira com uso ilimitado);
-- os erros que a casca do admin já tem hoje: chave de tradução crua no título de Assinaturas e o status da carteira
-  "suspended" mostrado como texto em inglês.
+- os erros que a casca do admin já tem hoje: chave de tradução crua no título de Assinaturas e o status da carteira "suspended" mostrado como texto em inglês.
 
 **Relevância** (coluna das tarefas): Obrigatório, o dev faz. Desejável, o dev faz; se achar melhor não fazer,
 conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
