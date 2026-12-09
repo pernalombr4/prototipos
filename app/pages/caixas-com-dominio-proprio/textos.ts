@@ -390,10 +390,9 @@ const pt = {
       obrigatorio: 'Obrigatório',
       recomendado: 'Recomendado',
       registrosTitulo: 'Registros de DNS',
-      registrosTexto: 'Crie estes registros no painel de DNS do domínio. O ENSPACE gerou os registros quando o domínio foi adicionado, e eles não mudam.',
-      onde: 'Onde: no DNS do domínio, fora do ENSPACE. Quem cria é quem administra o DNS do domínio (a TI ou a empresa de hospedagem).',
+      registrosTexto: 'O ENSPACE gerou estes registros quando o domínio foi adicionado, e eles não mudam.',
+      orientacao: ['Crie os registros no ', 'painel de DNS do domínio', ', fora do ENSPACE. Quem cria é ', 'quem administra o DNS', ' (a TI ou a empresa de hospedagem). Depois de criados, os registros levam ', 'de alguns minutos até 48 horas', ' para aparecer no DNS.'],
       colunaProtocolo: 'Protocolo',
-      propagacao: 'Depois que os registros são criados, o DNS leva de alguns minutos até 48 horas para mostrá-los.',
       provedores: {
         titulo: 'Dicas por painel de DNS',
         itens: [
@@ -846,10 +845,9 @@ const en: Textos = {
       obrigatorio: 'Required',
       recomendado: 'Recommended',
       registrosTitulo: 'DNS records',
-      registrosTexto: 'Create these records in the domain DNS panel. ENSPACE generated them when the domain was added, and they do not change.',
-      onde: 'Where: in the domain DNS, outside ENSPACE. Whoever manages the domain DNS creates them (IT or the hosting company).',
+      registrosTexto: 'ENSPACE generated these records when the domain was added, and they do not change.',
+      orientacao: ['Create the records in the ', 'domain DNS panel', ', outside ENSPACE. They are created by ', 'whoever manages the DNS', ' (IT or the hosting company). Once created, the records take ', 'from a few minutes up to 48 hours', ' to appear in the DNS.'],
       colunaProtocolo: 'Protocol',
-      propagacao: 'After the records are created, DNS takes from a few minutes up to 48 hours to show them.',
       provedores: {
         titulo: 'Tips by DNS panel',
         itens: [
@@ -1300,10 +1298,9 @@ const es: Textos = {
       obrigatorio: 'Obligatorio',
       recomendado: 'Recomendado',
       registrosTitulo: 'Registros DNS',
-      registrosTexto: 'Cree estos registros en el panel DNS del dominio. ENSPACE generó los registros cuando se agregó el dominio, y no cambian.',
-      onde: 'Dónde: en el DNS del dominio, fuera de ENSPACE. Los crea quien administra el DNS del dominio (TI o la empresa de hosting).',
+      registrosTexto: 'ENSPACE generó estos registros cuando se agregó el dominio, y no cambian.',
+      orientacao: ['Cree los registros en el ', 'panel DNS del dominio', ', fuera de ENSPACE. Los crea ', 'quien administra el DNS', ' (TI o la empresa de hosting). Una vez creados, los registros tardan ', 'desde unos minutos hasta 48 horas', ' en aparecer en el DNS.'],
       colunaProtocolo: 'Protocolo',
-      propagacao: 'Después de crear los registros, el DNS tarda desde unos minutos hasta 48 horas en mostrarlos.',
       provedores: {
         titulo: 'Consejos por panel DNS',
         itens: [

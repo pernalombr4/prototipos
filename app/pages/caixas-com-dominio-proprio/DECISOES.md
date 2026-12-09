@@ -40,6 +40,15 @@
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
   - no topo, só o título e a descrição (ver "Ajuda em cada coluna", abaixo).
+- **Topo dos Registros de DNS em 1 bloco de texto** (pedido da redatora: "vale organizar melhor esse topo"; de 2
+  rascunhos, ela escolheu o de texto único com negrito):
+  - os 3 botões sobem para a linha do título, e a descrição usa a largura toda; antes, os botões apertavam a descrição
+    em 5 linhas;
+  - a descrição diz só de onde vêm os registros ("O ENSPACE gerou estes registros..."). O que a pessoa faz fica num
+    bloco de citação neutro, num parágrafo com 3 trechos em negrito: onde criar, quem cria e quanto tempo leva. Antes,
+    a descrição e a faixa azul diziam 2 vezes que os registros vão no DNS, e a faixa tinha 2 linhas com ícone;
+  - o bloco é neutro, não azul: é orientação, não alerta. "Dicas por painel de DNS" fica à direita dele;
+  - "Baixar registros (.csv)" ganha contorno, como "Copiar todos"; sem contorno, parecia link.
 - **Ajuda em cada coluna; topo só com título e descrição** (pedido da redatora: "todas as colunas da tabela devem ter o
   seu próprio tooltip [...] Só a coluna de ações que não precisa"; "se precisar ter um info maior no topo, aí sim ele
   vem na posição em que esses textos estão hoje ali em cima"):
@@ -108,7 +117,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-30` a `proposta-45`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-30` a `proposta-47`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

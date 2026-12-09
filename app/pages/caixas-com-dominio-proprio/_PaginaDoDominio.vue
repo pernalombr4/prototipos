@@ -144,11 +144,8 @@ const passosDoTour = computed(() => {
         </Transition>
 
         <section v-if="aba === 'registros'" class="flex flex-col gap-3" data-tour="registros">
-          <div class="flex flex-wrap items-start gap-3">
-            <div class="min-w-0 flex-1">
-              <h2 class="text-base font-semibold text-highlighted">{{ r.registrosTitulo }}</h2>
-              <p class="mt-1 text-sm text-muted">{{ r.registrosTexto }}</p>
-            </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="min-w-0 flex-1 text-base font-semibold text-highlighted">{{ r.registrosTitulo }}</h2>
             <div class="flex flex-wrap items-center gap-2">
               <UButton
                 :label="r.verificar"
@@ -161,16 +158,19 @@ const passosDoTour = computed(() => {
                 @click="emit('verificar')"
               />
               <UButton :label="p.registros.copiarTodos" icon="i-lucide-copy" color="neutral" variant="outline" size="sm" @click="emit('copiar')" />
-              <UButton :label="r.baixar" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" @click="baixar" />
+              <UButton :label="r.baixar" icon="i-lucide-download" color="neutral" variant="outline" size="sm" @click="baixar" />
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-info/10 px-3 py-2 text-xs text-info">
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <p class="flex items-start gap-1.5"><UIcon name="i-lucide-server" class="mt-px size-3.5 shrink-0" />{{ r.onde }}</p>
-              <p class="flex items-start gap-1.5"><UIcon name="i-lucide-hourglass" class="mt-px size-3.5 shrink-0" />{{ r.propagacao }}</p>
-            </div>
+          <p class="-mt-1 text-sm text-muted">{{ r.registrosTexto }}</p>
+          <blockquote class="flex flex-wrap items-start gap-x-4 gap-y-2 border-l-4 border-accented bg-elevated/50 px-3 py-2.5 text-sm text-default">
+            <p class="min-w-0 flex-1 leading-relaxed">
+              <template v-for="(trecho, i) in r.orientacao" :key="i">
+                <strong v-if="i % 2" class="font-semibold text-highlighted">{{ trecho }}</strong>
+                <template v-else>{{ trecho }}</template>
+              </template>
+            </p>
             <UPopover :content="{ align: 'end', side: 'bottom' }">
-              <UButton :label="r.provedores.titulo" icon="i-lucide-lightbulb" color="info" variant="outline" size="xs" />
+              <UButton :label="r.provedores.titulo" icon="i-lucide-lightbulb" color="neutral" variant="outline" size="xs" />
               <template #content>
                 <ul class="flex w-80 flex-col gap-3 p-3">
                   <li v-for="pv in r.provedores.itens" :key="pv.nome">
@@ -180,7 +180,7 @@ const passosDoTour = computed(() => {
                 </ul>
               </template>
             </UPopover>
-          </div>
+          </blockquote>
           <div class="overflow-x-auto rounded-md border border-default">
             <table class="w-full text-left text-xs">
               <thead class="bg-elevated/50 text-muted">
