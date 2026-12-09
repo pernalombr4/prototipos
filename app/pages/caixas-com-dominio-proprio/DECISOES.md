@@ -39,7 +39,22 @@
   - a barra de Credenciais e Logs: faixa com linha embaixo, busca suave e estreita (ponto vermelho e X quando há texto),
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
-  - em Caixas de E-mail, a linha do remetente padrão e a da coluna Envio ficam na descrição do título, acima da barra.
+  - no topo, só o título e a descrição (ver "Ajuda em cada coluna", abaixo).
+- **Ajuda em cada coluna; topo só com título e descrição** (pedido da redatora: "todas as colunas da tabela devem ter o
+  seu próprio tooltip [...] Só a coluna de ações que não precisa"; "se precisar ter um info maior no topo, aí sim ele
+  vem na posição em que esses textos estão hoje ali em cima"):
+  - cada coluna, menos Ações, tem um "i" ao lado do nome; o balão abre ao passar o mouse e no foco do teclado. O produto
+    não tem ajuda por coluna (en-space@develop b0c9a4202, `EntityRendererManyTable.vue:439-453`: o balão do cabeçalho
+    só repete o nome, para o rótulo cortado); é peça nova;
+  - em Caixas, saíram as 2 linhas do topo. O remetente padrão e o remetente do ENSPACE estão na ajuda da coluna Nome;
+    quem definiu e quando foi para o balão do selo; a regra do Envio, na ajuda da coluna Envio. O topo só ganha um
+    aviso quando o remetente padrão não envia (o domínio dele falhou), com "Ver domínio";
+  - Domínios ganhou descrição de tela, como Caixas: "Domínios próprios usados nos endereços das caixas de e-mail do
+    workspace". O texto anterior explicava o conceito e falava em escritório;
+  - texto neutro em todo o protótipo (pedido: "Não necessariamente o cliente é um escritório"): "escritório" saiu dos
+    textos de interface nos 3 idiomas ("domínio próprio", "DNS do domínio", "servidor de e-mail do domínio", "o próprio
+    endereço"), e os exemplos de domínio passaram a empresa.com.br, company.com e empresa.com. O nome do workspace e os
+    endereços inventados do mocks continuam de um escritório de exemplo.
 - **Abrir pela linha, na gaveta e na tela dedicada** (pedido da redatora: "o padrao das tabelas nao é ter algo linkado
   pra abrir. é, ao clicar, abrir a sidebar de ediçao ou informaçao quando os campos nao sao mais editaveis.
   basicamente o que ta na tela grande renderiza na sidebar"). Conferido no código do en-admin e do front, e na tela de
@@ -93,7 +108,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-41`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-30` a `proposta-45`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

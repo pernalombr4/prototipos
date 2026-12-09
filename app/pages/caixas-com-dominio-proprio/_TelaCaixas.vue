@@ -60,12 +60,14 @@ const cx = (row: CaixaDeEmail) => row
 const colunasPadrao = computed<ColunaPadrao[]>(() => {
   const c = props.t.caixas.colunas
   const situacoes: SituacaoDeEnvio[] = ['envia', 'pendente', 'falhou', 'soRecebe']
+  const a = props.t.r7.ajudaCaixas
+  const ajuda = (k: string) => { const v = a[k]!; return typeof v === 'function' ? v(REMETENTE_ENSPACE) : v }
   return [
     { key: 'acoes', label: c.acoes },
-    { key: 'email', label: c.email, ordenavel: true, filtro: 'texto' },
-    { key: 'name', label: c.nome, ordenavel: true, filtro: 'texto' },
-    { key: 'envio', label: c.envio, ordenavel: true, filtro: 'opcoes', opcoes: situacoes.map(v => ({ valor: v, rotulo: props.t.caixas.proposta.situacao[v]! })) },
-    { key: 'created_at', label: c.criadoEm, ordenavel: true, filtro: 'data' },
+    { key: 'email', label: c.email, ajuda: ajuda('email'), ordenavel: true, filtro: 'texto' },
+    { key: 'name', label: c.nome, ajuda: ajuda('name'), ordenavel: true, filtro: 'texto' },
+    { key: 'envio', label: c.envio, ajuda: ajuda('envio'), ordenavel: true, filtro: 'opcoes', opcoes: situacoes.map(v => ({ valor: v, rotulo: props.t.caixas.proposta.situacao[v]! })) },
+    { key: 'created_at', label: c.criadoEm, ajuda: ajuda('created_at'), ordenavel: true, filtro: 'data' },
   ]
 })
 
@@ -170,26 +172,16 @@ async function deletar() {
 
     <!-- PROPOSTA: a lista padrão -->
     <template v-if="proposta">
-      <UPageCard :title="t.casca.itens.caixas" variant="naked" orientation="horizontal">
-        <template #description>
-          <span class="mt-1 flex flex-col gap-1.5">
-            <span>{{ t.r4.caixasDescricao }}</span>
-        <span class="flex flex-wrap items-center gap-1.5 text-xs" :class="padraoBloqueado ? 'text-warning' : 'text-muted'">
-          <UIcon :name="padraoBloqueado ? 'i-lucide-triangle-alert' : 'i-lucide-star'" class="size-3.5 shrink-0" :class="padraoBloqueado ? '' : 'text-primary'" />
-          <span>{{ caixaPadrao ? t.r4.padraoLinha(caixaPadrao.name, caixaPadrao.email) : t.r4.padraoSem(REMETENTE_ENSPACE) }}</span>
-          <span v-if="caixaPadrao && padraoDefinido" class="text-dimmed">{{ t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em)) }}</span>
-          <UPopover mode="hover" :content="{ side: 'top', align: 'start' }">
-            <UButton icon="i-lucide-circle-help" color="neutral" variant="link" size="xs" class="p-0" :aria-label="t.r4.padraoAjudaRotulo" />
-            <template #content>
-              <p class="max-w-sm p-3 text-xs text-default">{{ t.r4.padraoAjuda }}</p>
-            </template>
-          </UPopover>
-          <UButton v-if="padraoBloqueado" :label="t.remetente.verDominio" icon="i-lucide-globe" color="warning" variant="link" size="xs" class="p-0" @click="emit('verDominio', padraoBloqueado!.id)" />
-        </span>
-        <span class="flex items-start gap-1.5 text-xs text-muted"><UIcon name="i-lucide-info" class="mt-px size-3.5 shrink-0" />{{ t.explica.envio }}</span>
-          </span>
-        </template>
-      </UPageCard>
+      <UPageCard :title="t.casca.itens.caixas" :description="t.r4.caixasDescricao" variant="naked" orientation="horizontal" />
+      <UAlert
+        v-if="padraoBloqueado"
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        :description="t.r7.padraoBloqueado(caixaPadrao!.name)"
+        :actions="[{ label: t.remetente.verDominio, icon: 'i-lucide-globe', color: 'warning', variant: 'outline', size: 'xs', onClick: () => emit('verDominio', padraoBloqueado!.id) }]"
+        orientation="horizontal"
+      />
       <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.explica.buscar" :rotulo-criar="t.caixas.novoEmail" :tem-filtro="temFiltro" @criar="emit('novaCaixa')" @limpar-filtros="filtros = {}" />
       <div v-if="estado === 'erro'" class="flex flex-col items-center gap-2 rounded-md border border-default py-10 text-sm text-muted">
         <UIcon name="i-lucide-cloud-off" class="size-6 text-error" />
@@ -219,7 +211,7 @@ async function deletar() {
         <template #cell-name="{ row }">
           <span class="flex items-center gap-2">
             <span class="block max-w-[14rem] truncate" :title="cx(row).name">{{ cx(row).name }}</span>
-            <UTooltip v-if="remetentePadrao === cx(row).id" :text="t.r4.selo" :content="{ side: 'top' }">
+            <UTooltip v-if="remetentePadrao === cx(row).id" :text="padraoDefinido ? `${t.r4.selo} ${t.explica.definidoPor(padraoDefinido.por, data(padraoDefinido.em))}` : t.r4.selo" :content="{ side: 'top' }">
               <UBadge color="primary" variant="subtle" size="sm" icon="i-lucide-star" tabindex="0">{{ t.caixas.proposta.seloPadrao }}</UBadge>
             </UTooltip>
           </span>

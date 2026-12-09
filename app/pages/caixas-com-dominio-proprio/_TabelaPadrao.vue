@@ -14,6 +14,7 @@ import type { FiltroDeData, FiltroDeTexto, ValorDoFiltro } from './_FiltroDaColu
 export interface ColunaPadrao {
   key: string
   label: string
+  ajuda?: string
   ordenavel?: boolean
   filtro?: 'texto' | 'opcoes' | 'data'
   opcoes?: { valor: string, rotulo: string }[]
@@ -88,6 +89,12 @@ const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow
             <UIcon :name="iconeDaOrdem(c.key)" class="size-3.5 cursor-pointer transition" :class="ordem?.key === c.key ? 'text-primary' : 'text-dimmed hover:text-primary'" />
           </button>
           <span>{{ c.label }}</span>
+          <UPopover v-if="c.ajuda" mode="hover" :open-delay="150" :content="{ side: 'top', align: 'start' }">
+            <UButton icon="i-lucide-info" color="neutral" variant="link" size="xs" class="p-0 text-dimmed hover:text-default" :aria-label="t.r7.sobreColuna(c.label)" />
+            <template #content>
+              <p class="max-w-xs p-3 text-xs font-normal normal-case text-default">{{ c.ajuda }}</p>
+            </template>
+          </UPopover>
           <FiltroDaColuna v-if="c.filtro" :model-value="filtros[c.key]" @update:model-value="v => filtros = { ...filtros, [c.key]: v }" :t="t" :rotulo="c.label" :tipo="c.filtro" :opcoes="c.opcoes" class="ml-2" />
         </div>
       </template>

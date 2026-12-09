@@ -57,14 +57,15 @@ const iconeDo: Record<EstadoDoDominio, string> = { verificado: 'i-lucide-circle-
 const colunas = computed<ColunaPadrao[]>(() => {
   const c = props.t.dominios.colunas
   const estados: EstadoDoDominio[] = ['verificado', 'pendente', 'falhou']
-  const contagens = [...new Set(props.dominios.map(caixasDo))].sort((a, b) => a - b)
+  const contagens = [...new Set(props.dominios.map(caixasDo))].sort((x, y) => x - y)
+  const a = props.t.r7.ajudaDominios
   return [
     { key: 'acoes', label: c.acoes },
-    { key: 'dominio', label: c.dominio, ordenavel: true, filtro: 'texto' },
-    { key: 'estado', label: c.estado, ordenavel: true, filtro: 'opcoes', opcoes: estados.map(e => ({ valor: e, rotulo: props.t.dominios.estado[e] })) },
-    { key: 'registros', label: props.t.r4.colunaRegistros, ordenavel: true, filtro: 'opcoes', opcoes: (['todos', 'faltam', 'falha'] as const).map(v => ({ valor: v, rotulo: props.t.r4.registrosEstado[v]! })) },
-    { key: 'caixas', label: c.caixas, ordenavel: true, filtro: 'opcoes', opcoes: contagens.map(n => ({ valor: String(n), rotulo: props.t.dominios.caixasN(n) })) },
-    { key: 'conferidoEm', label: c.conferidoEm, ordenavel: true, filtro: 'data' },
+    { key: 'dominio', label: c.dominio, ajuda: a.dominio, ordenavel: true, filtro: 'texto' },
+    { key: 'estado', label: c.estado, ajuda: a.estado, ordenavel: true, filtro: 'opcoes', opcoes: estados.map(e => ({ valor: e, rotulo: props.t.dominios.estado[e] })) },
+    { key: 'registros', label: props.t.r4.colunaRegistros, ajuda: a.registros, ordenavel: true, filtro: 'opcoes', opcoes: (['todos', 'faltam', 'falha'] as const).map(v => ({ valor: v, rotulo: props.t.r4.registrosEstado[v]! })) },
+    { key: 'caixas', label: c.caixas, ajuda: a.caixas, ordenavel: true, filtro: 'opcoes', opcoes: contagens.map(n => ({ valor: String(n), rotulo: props.t.dominios.caixasN(n) })) },
+    { key: 'conferidoEm', label: c.conferidoEm, ajuda: a.conferidoEm, ordenavel: true, filtro: 'data' },
   ]
 })
 
