@@ -1,0 +1,1571 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/caixas-com-dominio-proprio/",
+  "andaime": "Protótipo · tela",
+  "largura": 1600,
+  "altura": 900,
+  "cenas": {
+    "caixas": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "dominios": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      }
+    ],
+    "gavetaContratos": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[0].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaSubsidios": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[1].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaPrazos": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[2].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaFinanceiro": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[4].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaDom": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[0].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaFalha": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[1].click()",
+        "esperar": 1000
+      }
+    ],
+    "gavetaPendente": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "js": "document.querySelectorAll('tbody tr td:nth-child(2)')[2].click()",
+        "esperar": 1000
+      }
+    ],
+    "paginaDom": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": {
+          "texto": "Ações: escritorio-exemplo.com.br"
+        },
+        "esperar": 700
+      },
+      {
+        "clicar": "Ir para a página",
+        "esperar": 1000
+      }
+    ],
+    "modalCaixa": [
+      {
+        "estado": "Caixas de E-mail"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Novo E-mail",
+        "esperar": 900
+      }
+    ],
+    "modalDominio": [
+      {
+        "estado": "Domínios"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "Adicionar domínio",
+        "esperar": 900
+      }
+    ],
+    "no": [
+      {
+        "estado": "Nó E-mail no Spaceflow"
+      },
+      {
+        "esperar": 1000
+      },
+      {
+        "clicar": "E-mail ao cessionário",
+        "esperar": 1000
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "caixas",
+      "destacar": [
+        "Endereços que recebem e enviam os e-mails do workspace."
+      ]
+    },
+    "RF002": {
+      "cena": "caixas",
+      "destacar": [
+        "Buscar caixas...",
+        "Colunas visíveis",
+        "Novo E-mail"
+      ]
+    },
+    "RF003": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": "Filtrar Nome",
+          "esperar": 700
+        },
+        {
+          "clicar": "Digite o valor...",
+          "esperar": 700
+        },
+        {
+          "digitar": "Contratos"
+        },
+        {
+          "clicar": "Clique para aplicar o filtro",
+          "esperar": 900
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 500
+        },
+        {
+          "clicar": "Buscar caixas...",
+          "esperar": 700
+        },
+        {
+          "digitar": "contr"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Limpar filtros",
+        "Limpar busca"
+      ]
+    },
+    "RF004": {
+      "cena": "modalCaixa",
+      "destacar": [
+        "Criar Caixa de E-mail"
+      ]
+    },
+    "RF005": {
+      "cena": "caixas",
+      "destacar": [
+        {
+          "css": "thead"
+        }
+      ]
+    },
+    "RF006": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Contratos"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Ir para a página",
+        {
+          "regex": "^ver$"
+        },
+        "Editar caixa",
+        "Deletar"
+      ]
+    },
+    "RF007": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[aria-label^='Ações: Financeiro']"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Deletar",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Você realmente quer fazer isso?"
+      ]
+    },
+    "RF008": {
+      "cena": "caixas",
+      "destacar": [
+        "Ordenar por Criado em",
+        "Filtrar Criado em"
+      ]
+    },
+    "RF009": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": "Filtrar Email",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "contém",
+        "Digite o valor..."
+      ]
+    },
+    "RF010": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": "Filtrar Nome",
+          "esperar": 700
+        },
+        {
+          "clicar": "Digite o valor...",
+          "esperar": 700
+        },
+        {
+          "digitar": "Contratos"
+        },
+        {
+          "clicar": "Clique para aplicar o filtro",
+          "esperar": 900
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 500
+        }
+      ],
+      "destacar": [
+        "Filtrar Nome"
+      ]
+    },
+    "RF011": {
+      "cena": "caixas",
+      "destacar": [
+        "5 resultados",
+        "25 por página"
+      ]
+    },
+    "RF012": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": "Buscar caixas...",
+          "esperar": 700
+        },
+        {
+          "digitar": "zzz"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": [
+        "Nenhum resultado encontrado"
+      ]
+    },
+    "RF013": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "pairar": "Sobre a coluna Email"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Sobre a coluna Email",
+        {
+          "regex": "^o endereço que recebe os e-mails da caixa"
+        }
+      ]
+    },
+    "RF014": {
+      "junto": "RF013",
+      "destacar": [
+        "Sobre a coluna Criado em"
+      ]
+    },
+    "RF101": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        {
+          "css": "[role=dialog]"
+        }
+      ]
+    },
+    "RF102": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        "Arrastar para mudar a largura"
+      ]
+    },
+    "RF103": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Contratos"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^ver$"
+        },
+        "Ir para a página"
+      ]
+    },
+    "RF104": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        {
+          "texto": "Caixa de e-mail",
+          "exato": true
+        },
+        {
+          "css": "[role=dialog] [role=tablist]"
+        }
+      ]
+    },
+    "RF105": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Contratos"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Editar caixa"
+      ]
+    },
+    "RF106": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        "Detalhes",
+        {
+          "regex": "^criada em"
+        },
+        {
+          "regex": "^último e-mail recebido"
+        }
+      ]
+    },
+    "RF107": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[aria-label='Ações']"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Ir para a página",
+        {
+          "regex": "^deletar$"
+        }
+      ]
+    },
+    "RF108": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        "Recolher painel"
+      ]
+    },
+    "RF109": {
+      "cena": "gavetaContratos",
+      "destacar": [
+        {
+          "css": "[role=dialog] input",
+          "n": 0
+        },
+        {
+          "regex": "^o endereço não se edita"
+        }
+      ]
+    },
+    "RF110": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "js": "(()=>{const i=document.querySelector('[role=dialog] input');i.value='Contratos e acordos';i.dispatchEvent(new Event('input',{bubbles:true}))})()"
+        },
+        {
+          "focar": {
+            "css": "[role=dialog] input",
+            "n": 0
+          }
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Caixa Contratos e acordos salva."
+      ]
+    },
+    "RF111": {
+      "junto": "RF109",
+      "destacar": [
+        {
+          "css": "[role=dialog] input",
+          "n": 0
+        }
+      ]
+    },
+    "RF112": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "clicar": "Histórico",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Último e-mail recebido",
+        "Caixa criada"
+      ]
+    },
+    "RF113": {
+      "cena": "gavetaFinanceiro",
+      "passos": [
+        {
+          "clicar": "Histórico",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Caixa criada"
+      ]
+    },
+    "RF301": {
+      "cena": "dominios",
+      "destacar": [
+        {
+          "texto": "Domínios",
+          "n": 0
+        }
+      ]
+    },
+    "RF302": {
+      "cena": "dominios",
+      "destacar": [
+        "Domínios próprios usados nos endereços das caixas de e-mail do workspace.",
+        "Como funciona"
+      ]
+    },
+    "RF303": {
+      "cena": "dominios",
+      "destacar": [
+        "Buscar domínios...",
+        "Colunas visíveis",
+        "Adicionar domínio"
+      ]
+    },
+    "RF304": {
+      "cena": "dominios",
+      "passos": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "clicar": "Vazio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Nenhum domínio cadastrado"
+      ]
+    },
+    "RF305": {
+      "cena": "dominios",
+      "destacar": [
+        {
+          "css": "thead"
+        }
+      ]
+    },
+    "RF306": {
+      "cena": "dominios",
+      "destacar": [
+        "Verificado",
+        "Falhou",
+        "Pendente"
+      ]
+    },
+    "RF307": {
+      "cena": "dominios",
+      "destacar": [
+        "Todos encontrados",
+        "1 com falha",
+        "Faltam 4"
+      ]
+    },
+    "RF308": {
+      "cena": "dominios",
+      "passos": [
+        {
+          "pairar": "1 com falha"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Um registro sumiu do DNS ou mudou de valor. Confira o valor na página do domínio."
+      ]
+    },
+    "RF309": {
+      "cena": "dominios",
+      "destacar": [
+        "3 caixas",
+        "1 caixa",
+        "Nenhuma"
+      ]
+    },
+    "RF310": {
+      "cena": "dominios",
+      "destacar": [
+        "08/12/2026, 06:00"
+      ]
+    },
+    "RF311": {
+      "cena": "dominios",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: escritorio-exemplo.com.br"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Ir para a página",
+        "Verificar agora",
+        "Copiar registros de DNS",
+        "Excluir domínio"
+      ]
+    },
+    "RF312": {
+      "cena": "modalDominio",
+      "destacar": [
+        "O que acontece depois",
+        "Adicionar e abrir a configuração"
+      ]
+    },
+    "RF313": {
+      "cena": "modalDominio",
+      "passos": [
+        {
+          "clicar": "empresa.com.br",
+          "esperar": 700
+        },
+        {
+          "digitar": "https://Empresa.com.br/"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] input"
+        }
+      ]
+    },
+    "RF314": {
+      "cena": "modalDominio",
+      "passos": [
+        {
+          "clicar": "empresa.com.br",
+          "esperar": 700
+        },
+        {
+          "digitar": "empresa"
+        },
+        {
+          "clicar": "Adicionar e abrir a configuração",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Digite um domínio válido, como empresa.com.br."
+      ]
+    },
+    "RF315": {
+      "cena": "modalDominio",
+      "passos": [
+        {
+          "clicar": "empresa.com.br",
+          "esperar": 700
+        },
+        {
+          "digitar": "escritorio-exemplo.com.br"
+        },
+        {
+          "clicar": "Adicionar e abrir a configuração",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Este domínio já está cadastrado."
+      ]
+    },
+    "RF316": {
+      "cena": "modalDominio",
+      "passos": [
+        {
+          "clicar": "empresa.com.br",
+          "esperar": 700
+        },
+        {
+          "digitar": "empresa.com.br"
+        },
+        {
+          "clicar": "Adicionar e abrir a configuração",
+          "esperar": 2200
+        }
+      ],
+      "destacar": [
+        "Domínio empresa.com.br adicionado. Falta criar os registros no DNS.",
+        "Registros de DNS"
+      ]
+    },
+    "RF317": {
+      "cena": "dominios",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: escritorio-exemplo.com.br"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Excluir domínio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Excluir o domínio escritorio-exemplo.com.br?",
+        "Há 3 caixas neste domínio. Elas deixam de enviar."
+      ]
+    },
+    "RF318": {
+      "cena": "dominios",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: escritorio-exemplo.com.br"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Excluir domínio",
+          "esperar": 900
+        },
+        {
+          "clicar": {
+            "texto": "Excluir",
+            "exato": true
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Domínio escritorio-exemplo.com.br excluído."
+      ]
+    },
+    "RI301": {
+      "sem": "integração com o provedor de envio, sem tela"
+    },
+    "RF401": {
+      "cena": "gavetaDom",
+      "destacar": [
+        {
+          "css": "[role=dialog]"
+        }
+      ]
+    },
+    "RF402": {
+      "cena": "gavetaFalha",
+      "destacar": [
+        "3 de 4 encontrados",
+        {
+          "regex": "^última conferência"
+        },
+        {
+          "regex": "^próxima conferência"
+        },
+        {
+          "regex": "^adicionado por"
+        }
+      ]
+    },
+    "RF403": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[aria-label='Ações']"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Ir para a página",
+        {
+          "texto": "Verificar registros",
+          "n": 1
+        },
+        "Copiar registros de DNS",
+        {
+          "texto": "Baixar registros (.csv)",
+          "n": 1
+        },
+        "Excluir domínio"
+      ]
+    },
+    "RF404": {
+      "cena": "gavetaDom",
+      "destacar": [
+        {
+          "css": "[role=dialog] [role=tablist]"
+        }
+      ]
+    },
+    "RF405": {
+      "cena": "gavetaDom",
+      "destacar": [
+        "Verificar registros",
+        "Copiar todos",
+        "Baixar registros (.csv)"
+      ]
+    },
+    "RF406": {
+      "cena": "gavetaDom",
+      "destacar": [
+        "painel de DNS do domínio",
+        "quem administra o DNS",
+        "de alguns minutos até 48 horas"
+      ]
+    },
+    "RF407": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "pairar": "Dicas por painel de DNS"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^deixe o proxy desligado"
+        }
+      ]
+    },
+    "RF408": {
+      "cena": "gavetaDom",
+      "destacar": [
+        {
+          "css": "[role=dialog] table"
+        }
+      ]
+    },
+    "RF409": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "pairar": "Política (DMARC)"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^diz ao gmail e ao outlook"
+        }
+      ]
+    },
+    "RF410": {
+      "cena": "gavetaDom",
+      "destacar": [
+        {
+          "texto": "Copiar Nome",
+          "n": 0
+        },
+        {
+          "texto": "Copiar Valor",
+          "n": 0
+        }
+      ]
+    },
+    "RF411": {
+      "cena": "gavetaFalha",
+      "destacar": [
+        {
+          "texto": "s2._domainkey",
+          "ancestral": "tr"
+        }
+      ]
+    },
+    "RF412": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "clicar": "Copiar todos",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Registros copiados. Envie para quem administra o DNS do domínio."
+      ]
+    },
+    "RF413": {
+      "junto": "RF405",
+      "destacar": [
+        "Baixar registros (.csv)"
+      ]
+    },
+    "RF414": {
+      "cena": "gavetaPendente",
+      "passos": [
+        {
+          "clicar": "Verificar registros",
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] table"
+        }
+      ]
+    },
+    "RF415": {
+      "cena": "gavetaPendente",
+      "passos": [
+        {
+          "clicar": "Verificar registros",
+          "esperar": 2600
+        }
+      ],
+      "destacar": [
+        "Domínio escritorio-exemplo.adv.br verificado. As caixas dele já enviam."
+      ]
+    },
+    "RF416": {
+      "sem": "conferência automática feita pelo back a cada 24 horas, sem tela"
+    },
+    "RF417": {
+      "cena": "gavetaFalha",
+      "destacar": [
+        "O registro s2._domainkey não foi encontrado no DNS."
+      ]
+    },
+    "RF418": {
+      "cena": "paginaDom",
+      "passos": [
+        {
+          "clicar": "Como funciona",
+          "esperar": 900
+        },
+        {
+          "clicar": "Próximo",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Verificado: o registro foi encontrado."
+      ]
+    },
+    "RI401": {
+      "sem": "integração com o provedor de envio, sem tela"
+    },
+    "RF501": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Domínio do ENSPACE",
+        "Domínios do workspace",
+        "Pendente de verificação"
+      ]
+    },
+    "RF502": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Falhou na verificação"
+      ]
+    },
+    "RF503": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "+ Novo"
+      ]
+    },
+    "RF504": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        },
+        {
+          "clicar": "escritorio-exemplo.com.br",
+          "esperar": 700
+        },
+        {
+          "clicar": "Ex: joao.silva"
+        },
+        {
+          "digitar": "contratos2"
+        },
+        {
+          "esperar": 400
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^endereço da caixa:"
+        }
+      ]
+    },
+    "RF505": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        },
+        {
+          "clicar": "escritorio-exemplo.adv.br",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "O domínio ainda não foi verificado. A caixa recebe a partir de agora e envia depois da verificação."
+      ]
+    },
+    "RF506": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor digite",
+          "esperar": 700
+        },
+        {
+          "digitar": "Contratos 2"
+        },
+        {
+          "clicar": "Ex: joao.silva",
+          "esperar": 700
+        },
+        {
+          "digitar": "contratos"
+        },
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        },
+        {
+          "clicar": "escritorio-exemplo.com.br",
+          "esperar": 700
+        },
+        {
+          "clicar": "Salvar",
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        "Já existe uma caixa com este endereço."
+      ]
+    },
+    "RF507": {
+      "cena": "modalCaixa",
+      "passos": [
+        {
+          "clicar": "Por favor digite",
+          "esperar": 700
+        },
+        {
+          "digitar": "Jurídico"
+        },
+        {
+          "clicar": "Ex: joao.silva",
+          "esperar": 700
+        },
+        {
+          "digitar": "juridico"
+        },
+        {
+          "clicar": "Por favor selecione",
+          "esperar": 700
+        },
+        {
+          "clicar": "escritorio-exemplo.com.br",
+          "esperar": 700
+        },
+        {
+          "clicar": "Salvar",
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        "Caixa criada. Falta o encaminhamento.",
+        "Copiar o endereço",
+        "Concluir"
+      ]
+    },
+    "RF508": {
+      "cena": "caixas",
+      "destacar": [
+        "Recebe e envia",
+        "Domínio com falha",
+        "Só recebe"
+      ]
+    },
+    "RF509": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "pairar": "Domínio com falha"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^o domínio avisos.escritorio-exemplo.com.br falhou"
+        }
+      ]
+    },
+    "RF510": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Contratos"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Ver domínio"
+      ]
+    },
+    "RF511": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "clicar": "Recebimento e envio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Recebimento",
+        "Abrir domínio"
+      ]
+    },
+    "RF512": {
+      "cena": "gavetaFinanceiro",
+      "passos": [
+        {
+          "clicar": "Recebimento e envio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Aguardando o 1º e-mail",
+        "Encaminhar para",
+        "Copiar o endereço"
+      ]
+    },
+    "RF513": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "clicar": "Recebimento e envio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Pelo domínio escritorio-exemplo.com.br, verificado.",
+        "Abrir domínio"
+      ]
+    },
+    "RF514": {
+      "cena": "gavetaFinanceiro",
+      "passos": [
+        {
+          "clicar": "Histórico",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Nenhum e-mail recebido ainda"
+      ]
+    },
+    "RF515": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "clicar": "Caixas neste domínio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "As 3 caixas deste domínio enviam com o próprio endereço.",
+        {
+          "regex": "^remetente padrão$"
+        }
+      ]
+    },
+    "RF516": {
+      "cena": "gavetaDom",
+      "passos": [
+        {
+          "clicar": "Caixas neste domínio",
+          "esperar": 900
+        },
+        {
+          "clicar": "Criar caixa neste domínio",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Criar Caixa de E-mail"
+      ]
+    },
+    "RF517": {
+      "cena": "gavetaFalha",
+      "passos": [
+        {
+          "clicar": "Caixas neste domínio",
+          "esperar": 900
+        },
+        {
+          "pairar": "Criar caixa neste domínio"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "A caixa só pode ser criada depois que o domínio voltar a ser verificado."
+      ]
+    },
+    "RI501": {
+      "sem": "recebimento de e-mail feito pelo back, sem tela"
+    },
+    "RF601": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Avisos processuais"
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Usar como remetente padrão"
+      ]
+    },
+    "RF602": {
+      "cena": "gavetaPrazos",
+      "destacar": [
+        "Usar como padrão",
+        "Disponível para a caixa que envia, num domínio próprio verificado."
+      ]
+    },
+    "RF603": {
+      "cena": "gavetaSubsidios",
+      "destacar": [
+        "Ao ligar, esta caixa substitui Contratos como remetente padrão."
+      ]
+    },
+    "RF604": {
+      "cena": "gavetaSubsidios",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=switch]"
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Remetente padrão alterado para Subsídios."
+      ]
+    },
+    "RF605": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Ações: Contratos"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Deletar",
+          "esperar": 1200
+        }
+      ],
+      "destacar": [
+        "Esta caixa é o remetente padrão do workspace. Escolha outro remetente padrão antes de deletá-la."
+      ]
+    },
+    "RF606": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^remetente padrão$"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "definido por renata moura"
+        }
+      ]
+    },
+    "RF607": {
+      "cena": "caixas",
+      "passos": [
+        {
+          "pairar": "Sobre a coluna Nome"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^o nome que identifica a caixa"
+        }
+      ]
+    },
+    "RF608": {
+      "cena": "caixas",
+      "antes": [
+        {
+          "estado": "Verificação: passa"
+        },
+        {
+          "clicar": "Verificação: falha",
+          "esperar": 700
+        },
+        {
+          "estado": "Domínios"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Ações: escritorio-exemplo.com.br"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Verificar agora",
+          "esperar": 2500
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^o remetente padrão, contratos"
+        },
+        "Ver domínio"
+      ]
+    },
+    "RF609": {
+      "cena": "gavetaContratos",
+      "passos": [
+        {
+          "clicar": "Histórico",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Escolhida como remetente padrão"
+      ]
+    },
+    "RF610": {
+      "sem": "envio feito pelo back, sem tela"
+    },
+    "RF611": {
+      "sem": "envio feito pelo back, sem tela"
+    },
+    "RF701": {
+      "cena": "no",
+      "destacar": [
+        {
+          "texto": "Remetente",
+          "exato": true
+        }
+      ]
+    },
+    "RF702": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Caixas do workspace",
+        "Domínio com falha"
+      ]
+    },
+    "RF703": {
+      "junto": "RF701",
+      "destacar": [
+        {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 1
+        }
+      ]
+    },
+    "RF704": {
+      "cena": "no",
+      "passos": [
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^envia de "
+        }
+      ]
+    },
+    "RF705": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^avisos processuais"
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "O domínio avisos.escritorio-exemplo.com.br não está verificado",
+        "Ver domínio"
+      ]
+    },
+    "RF706": {
+      "cena": "no",
+      "antes": [
+        {
+          "estado": "Verificação: passa"
+        },
+        {
+          "clicar": "Verificação: falha",
+          "esperar": 700
+        },
+        {
+          "estado": "Domínios"
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Ações: escritorio-exemplo.com.br"
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Verificar agora",
+          "esperar": 2500
+        }
+      ],
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^remetente padrão do workspace"
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "O remetente padrão do workspace está num domínio não verificado. Enquanto ele não for verificado, este nó não envia o e-mail."
+      ]
+    },
+    "RF707": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": {
+            "regex": "^avisos processuais"
+          },
+          "esperar": 900
+        },
+        {
+          "clicar": "Salvar e fechar",
+          "esperar": 1000
+        }
+      ],
+      "destacar": [
+        "DOMÍNIO NÃO VERIFICADO"
+      ]
+    },
+    "RF708": {
+      "sem": "execução do fluxo feita pelo back, sem tela"
+    },
+    "RF709": {
+      "cena": "no",
+      "destacar": [
+        "Respostas voltam para o item",
+        {
+          "css": "[role=dialog] input[disabled]"
+        }
+      ]
+    },
+    "RF710": {
+      "sem": "envio feito pelo back, sem tela"
+    },
+    "RI701": {
+      "sem": "configuração guardada pelo back, sem tela"
+    }
+  }
+}

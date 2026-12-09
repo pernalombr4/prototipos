@@ -58,7 +58,7 @@ function tituloDo(id: Id) {
 function descricaoDo(id: Id) {
   const n = props.t.nos
   if (id === 'start') return n.start.descricao
-  if (id === 'email') return proposta.value ? n.proposta.de(props.remetente) : n.email.descricao
+  if (id === 'email') return n.proposta.de(props.remetente)
   return n.end.descricao
 }
 

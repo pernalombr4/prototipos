@@ -34,8 +34,8 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Caixas de e-mail com domínio próprio',
-  descricao: 'Cadastrar o domínio do escritório com os registros de DNS e a verificação, criar caixas nele que recebem e enviam, escolher o remetente padrão do workspace e o remetente do nó E-mail, com aviso quando o domínio não está verificado.',
-  status: 'em-revisao',
+  descricao: 'Cadastrar o domínio próprio com os registros de DNS e a verificação, criar caixas nele que recebem e enviam, escolher o remetente padrão do workspace e o remetente do nó E-mail, com aviso quando o domínio não está verificado.',
+  status: 'aprovado',
   atualizado: '2026-12-09',
   tela: 'Configurações › E-mails (Domínios e Caixas de E-mail) e nó E-mail do Spaceflow',
 })

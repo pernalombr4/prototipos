@@ -1,5 +1,25 @@
 # Decisões: Caixas de e-mail com domínio próprio
 
+## Requisitos e cards no ENSPACE · 2026-12-09
+
+- **Pedido (literal):** "pode fazer os epicos/requisitos e criar os cards no enspace referentes ao desenvolvimento", e
+  depois "pode criar os cards no formato de epicos + tarefas dentro do item como outros epicos com prototipo estao
+  sendo refletidos no desenvolvimento-enlighten2, quando ja tiver todos os requisitos e prints pra botar la".
+- **Épico pelo esforço, 2 épicos** (regra 40, sem confirmação):
+  - `requisitos/lista-de-caixas/`, "Caixas de E-mail na lista padrão de Configurações": só tela, com o que o produto
+    já tem. Lido no código: a tela de caixas usa o modelo `c-mailboxes` só com excluir
+    (en-space@develop b0c9a4202, `src/pages/workspaces/[workspace]/settings/emails/Boxes.vue:25-41`), e o back já tem
+    `PUT /c-mailboxes/:id` e a lista de mensagens da caixa (enlighten-api@develop e07caa525,
+    `api/c-item-mailboxes/config/routes.json:5,47`). O modelo da caixa não guarda o último recebimento
+    (`c-item-mailboxes.settings.json:14-55`): a data sai da mensagem mais recente (S3 da parte 2);
+  - `requisitos/dominio-proprio/`, "Caixas de e-mail com domínio próprio": tudo o que pede back-end novo, em 5 partes
+    (domínios, registros e verificação, caixa no domínio, remetente padrão, remetente no nó). Os eventos de domínio e
+    de padrão no Histórico ficam nas partes 3 e 4, porque pedem o registro do evento no back.
+- **Faixas de ID:** a lista usa 001 e 101 e RN901; o domínio próprio usa 301 a 701 e RN951, para os 2 épicos
+  dividirem o mesmo `prints.json` sem ID repetido.
+- **Relevância proposta pelo agente** (a redatora confirma): Desejável em RF013, RF014, RF308, RF409, RF509, RF514,
+  RF603, RF607, RF609 e RF704; Opcional em RF102, RF108, RF302, RF407, RF413 e RF418.
+
 ## Rodada 4 · 2026-12-09 · domínio, caixa e remetente padrão pela pesquisa
 
 - **Pedidos da redatora, literais:**
