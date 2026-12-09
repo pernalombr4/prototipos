@@ -19,7 +19,7 @@
  * e se a aplicação falha.
  */
 import type { Textos } from './textos'
-import type { ConfiguracaoDaChancela, Pessoa } from './mocks'
+import type { Canto, ConfiguracaoDaChancela, Pessoa } from './mocks'
 import { AGORA, categorias, chancelaPorId, chancelasDoWorkspace, itens } from './mocks'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
@@ -69,10 +69,10 @@ const tipos = computed(() => (props.carimboPersonalizado ? ['user', 'workspace']
 /** No Word, a chancela só da última página entra depois do último parágrafo: a posição é só o lado. */
 const fimDoTexto = computed(() => naWord.value && config.value.paginas === 'last')
 const posicoes = computed(() => fimDoTexto.value
-  ? (['bottom_right', 'bottom_left'] as const).map(v => ({ value: v, label: ch.value.posicoesFim[v] }))
-  : (['bottom_right', 'bottom_left', 'top_right', 'top_left'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
+  ? (['bottom_left', 'bottom_center', 'bottom_right'] as const).map(v => ({ value: v, label: ch.value.posicoesFim[v] }))
+  : (['top_left', 'top_center', 'top_right', 'bottom_left', 'bottom_center', 'bottom_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 watch(fimDoTexto, (fim) => {
-  if (fim && config.value.posicao.startsWith('top')) config.value.posicao = config.value.posicao.endsWith('left') ? 'bottom_left' : 'bottom_right'
+  if (fim && config.value.posicao.startsWith('top')) config.value.posicao = config.value.posicao.replace('top', 'bottom') as Canto
 })
 const paginasOpcoes = computed(() => (['all', 'last'] as const).map(v => ({ value: v, label: ch.value.paginasOpcoes[v].label, ajuda: ch.value.paginasOpcoes[v].ajuda })))
 /** O cadastro de chancelas do workspace (rodada 9 do `no-de-documentos`). */

@@ -36,7 +36,7 @@
 | Chamada à API | Carregamento no controle clicado e aviso de erro com "Tentar de novo". Depois de cada alteração, a tela recarrega o dado. |
 | Avisos | Cada alteração mostra um toast de confirmação, e cada erro mostra um aviso. O texto de cada um está no protótipo. |
 | Animação | Entrada, hover, troca de estado e abertura de camada seguem o padrão de animação do produto. Com `prefers-reduced-motion`, nada anima. |
-| Acessibilidade | Botão só de ícone e o "?" de cada opção com nome acessível, foco visível no teclado. A prévia da chancela nas páginas fica fora do leitor de tela: o canto e as páginas estão escritos nos campos. |
+| Acessibilidade | Botão só de ícone e o "?" de cada opção com nome acessível, foco visível no teclado. A prévia da chancela nas páginas fica fora do leitor de tela: a posição e as páginas estão escritas nos campos. |
 | Visual | Medida, cor, espaçamento, ícone e texto seguem o protótipo. Ação clicável fora de texto corrido é botão com borda ou fundo. Texto sem travessão. |
 | Documentação | A documentação de suporte do Word Plugin cobre a funcionalidade antes do lançamento. |
 

@@ -46,7 +46,12 @@ function caixa(p: Posicao, w: number, h: number) {
   const margem = 28 * escala.value
   const s: Record<string, string> = { width: `${w * escala.value}px`, height: `${h * escala.value}px` }
   s[p.startsWith('top') ? 'top' : 'bottom'] = `${margem}px`
-  s[p.endsWith('left') ? 'left' : 'right'] = `${margem}px`
+  if (p.endsWith('center')) {
+    s.left = `calc(50% - ${w * escala.value / 2}px)`
+  }
+  else {
+    s[p.endsWith('left') ? 'left' : 'right'] = `${margem}px`
+  }
   return s
 }
 

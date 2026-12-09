@@ -155,7 +155,7 @@ const erroDaChancela = computed(() => {
   const tipo = rascunho.value.seal.type
   return tipo === 'variable' ? r9.value.erros.chancelaVariavel : tipo === 'reviewer_choice' ? r9.value.erros.chancelaOpcoes : r9.value.erros.chancela
 })
-const posicoes = computed(() => (['bottom_left', 'bottom_right', 'top_left', 'top_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
+const posicoes = computed(() => (['top_left', 'top_center', 'top_right', 'bottom_left', 'bottom_center', 'bottom_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
 const pedeChancelaDeQuemRevisa = computed(() => chancelaLigada(rascunho.value) && rascunho.value.seal.type === 'user')
@@ -646,7 +646,7 @@ const nomesDasSaidas = computed(() => {
                                 class="absolute size-5 rounded-sm bg-primary/80 transition-all duration-300 ease-out"
                                 :class="[
                                   rascunho.seal.position.startsWith('top') ? 'top-2' : 'bottom-2',
-                                  rascunho.seal.position.endsWith('left') ? 'left-2' : 'right-2',
+                                  rascunho.seal.position.endsWith('left') ? 'left-2' : rascunho.seal.position.endsWith('center') ? 'left-1/2 -translate-x-1/2' : 'right-2',
                                 ]"
                               />
                             </Transition>

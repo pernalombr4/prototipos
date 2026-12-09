@@ -316,3 +316,11 @@
 - **Prints da rodada:** os da rodada 1 mostravam a aba Chancela e foram trocados na rodada 2; estão no commit
   `c240025`.
 - **Ver:** https://pernalombr4.github.io/prototipos/chancela-no-word/
+
+## Centro superior e centro inferior · 2026-12-09
+
+- **Pedido:** a chancela ganha o centro superior e o centro inferior em todo lugar onde é configurada, incluindo o plugin do Word.
+- **Mudou no protótipo:** "Posição da chancela" com 6 posições (Superior esquerdo, Superior central, Superior direito, Inferior esquerdo, Inferior central, Inferior direito) nos 3 idiomas; com "Somente a última página" no Word, a opção nova "Centralizada, depois do texto"; a prévia nas páginas centraliza a chancela; os textos de ajuda e de resultado trocam "canto" por "posição" ou "lugar".
+- **No Word:** o centro é o alinhamento ao centro do parágrafo no cabeçalho ou no rodapé, o mesmo mecanismo dos cantos; não depende do back. A cópia em PDF depende do card novo [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB).
+- **Requisitos:** RN001, RN002, RF006, RF008, RF009, RF010, RF011, RF018 e RF019 do épico 1; RF513, RN602, RF604, RF605 e RF609 do épico 2.
+- **Risco para a redatora:** o centro do rodapé é onde o Word costuma pôr o número da página; a chancela divide o parágrafo com o que já estiver ali.

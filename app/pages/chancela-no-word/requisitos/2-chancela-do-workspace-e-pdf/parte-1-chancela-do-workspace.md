@@ -1,6 +1,6 @@
 # 1. Chancela do workspace
 
-**Objetivo:** a pessoa escolhe, no painel do Word, entre a própria chancela e uma chancela do cadastro do workspace, e a chancela do workspace entra no documento no canto, nas páginas e no tamanho escolhidos.
+**Objetivo:** a pessoa escolhe, no painel do Word, entre a própria chancela e uma chancela do cadastro do workspace, e a chancela do workspace entra no documento na posição, nas páginas e no tamanho escolhidos.
 
 **Onde vale:** a seção Chancela da camada "Chancelar documento" e da camada "Salvar em um item" do painel do ENSPACE no Word.
 
@@ -32,7 +32,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF513 | A chancela do workspace deve entrar no documento com a imagem do cadastro na hora de aplicar (RN952), no canto, nas páginas e no tamanho escolhidos. | Exemplo: Filial Bogotá com "Somente a última página" entra depois do último parágrafo, à direita. | Essencial | Obrigatório |
+| RF513 | A chancela do workspace deve entrar no documento com a imagem do cadastro na hora de aplicar (RN952), na posição, nas páginas e no tamanho escolhidos. | Exemplo: Filial Bogotá com "Somente a última página" entra depois do último parágrafo, à direita. | Essencial | Obrigatório |
 | RF514 | O resultado deve dizer "a chancela <nome>" no lugar de "a sua chancela". | Exemplo: "A chancela Jurídico Aurora entrou depois do último parágrafo, à direita.". | Importante | Obrigatório |
 | RF515 | Se a chancela escolhida deixou de existir no cadastro ou a imagem não pode ser lida, a camada deve mostrar "A chancela não foi aplicada." com "A chancela <nome> não existe mais em Configurações › Chancelas. Nada foi inserido no documento." e "Tentar de novo", e nada é inserido nem salvo (RN954). | Exemplo: Filial Bogotá é excluída com a camada aberta; aplicar mostra "A chancela Filial Bogotá não existe mais em Configurações › Chancelas. Nada foi inserido no documento.". | Essencial | Obrigatório |
 

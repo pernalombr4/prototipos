@@ -18,7 +18,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF654 | Quando o nó executa com a chancela do usuário, a execução deve aplicar a chancela do membro que disparou o fluxo, do cadastro de chancelas, no canto, no tamanho e nas páginas do nó (RN932). | Exemplo: Rafaela Montes cria o item; o PDF sai com a chancela dela na última página. | Essencial | Obrigatório |
+| RF654 | Quando o nó executa com a chancela do usuário, a execução deve aplicar a chancela do membro que disparou o fluxo, do cadastro de chancelas, na posição, no tamanho e nas páginas do nó (RN932). | Exemplo: Rafaela Montes cria o item; o PDF sai com a chancela dela na última página. | Essencial | Obrigatório |
 | RF655 | Se quem disparou o fluxo não tem chancela cadastrada, a execução do nó deve parar e dizer o motivo (RN934). | Exemplo: Otávio Prado, sem chancela, cria o item; a execução mostra o erro e não entrega o PDF. | Essencial | Obrigatório |
 | RF656 | Se um webhook ou um agendamento disparou o fluxo, a execução do nó com a chancela do usuário deve parar e dizer o motivo (RN934). | Exemplo: um fluxo agendado mostra o erro na execução. | Essencial | Obrigatório |
 

@@ -242,7 +242,7 @@ export type TipoDeChancela = 'workspace' | 'variable' | 'user' | 'reviewer_choic
 export type EscolhaDoModelo = 'fixed' | 'variable' | 'reviewer_choice'
 /** Rodada 9: em que páginas a chancela entra. */
 export type PaginasDaChancela = 'all' | 'last'
-export type Posicao = 'bottom_left' | 'bottom_right' | 'top_left' | 'top_right'
+export type Posicao = 'top_left' | 'top_center' | 'top_right' | 'bottom_left' | 'bottom_center' | 'bottom_right'
 /** As páginas que a prévia desenha. */
 export type TipoDePagina = 'contrato-1' | 'contrato-2' | 'anexo' | 'tabela'
 export type QuandoVencer = 'keep_open' | 'timeout_output' | 'reject'

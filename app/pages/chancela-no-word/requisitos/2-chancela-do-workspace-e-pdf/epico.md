@@ -6,7 +6,7 @@
 
 **Onde vale:** a camada "Chancelar documento" e a camada "Salvar em um item" do painel do ENSPACE no Word para a web, no Windows e no Mac.
 
-**Depende de:** o épico "Chancela do usuário no Word": a barra do documento, as 2 camadas e a inserção no Word; e o épico "Chancela no documento", do Spaceflow: o cadastro de chancelas em Configurações › Chancelas.
+**Depende de:** o épico "Chancela do usuário no Word": a barra do documento, as 2 camadas e a inserção no Word; e o épico "Chancela no documento", do Spaceflow: o cadastro de chancelas em Configurações › Chancelas; e o card [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), para as posições centrais na cópia em PDF.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/chancela-no-word/, aprovado em 07/12/2026. Na barra inferior: "Rafaela, com chancela cadastrada" e "Otávio, sem chancela cadastrada", e as chaves "A chancela some ao aplicar" e "Chancela por membro ligada no workspace". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
 
@@ -41,7 +41,7 @@
 | Chamada à API | Carregamento no controle clicado, esqueleto enquanto a lista de chancelas carrega e aviso de erro com "Tentar de novo". Depois de cada alteração, a tela recarrega o dado. |
 | Avisos | Cada alteração mostra um toast de confirmação, e cada erro mostra um aviso. O texto de cada um está no protótipo. |
 | Animação | Entrada, hover, troca de estado e abertura de camada seguem o padrão de animação do produto. Com `prefers-reduced-motion`, nada anima. |
-| Acessibilidade | Botão só de ícone e o "?" de cada opção com nome acessível, foco visível no teclado. A prévia da chancela nas páginas fica fora do leitor de tela: o canto e as páginas estão escritos nos campos. |
+| Acessibilidade | Botão só de ícone e o "?" de cada opção com nome acessível, foco visível no teclado. A prévia da chancela nas páginas fica fora do leitor de tela: a posição e as páginas estão escritas nos campos. |
 | Visual | Medida, cor, espaçamento, ícone e texto seguem o protótipo. Ação clicável fora de texto corrido é botão com borda ou fundo. Texto sem travessão. |
 | Documentação | A documentação de suporte do Word Plugin cobre a funcionalidade antes do lançamento. |
 

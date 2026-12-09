@@ -28,7 +28,7 @@ const pt = {
   chancela: {
     inserirAjuda: 'Aplica uma chancela no PDF. Documento DOCX, DOC, ODT ou RTF é convertido para PDF antes.',
     tipoAjuda: 'A imagem aplicada no PDF: uma chancela do cadastro do workspace, a de uma pessoa ou a escolhida por quem revisa.',
-    posicaoAjuda: 'Canto da página onde a chancela é aplicada.',
+    posicaoAjuda: 'Lugar da página onde a chancela é aplicada.',
     tipos: {
       workspace: { label: 'Chancela do workspace', ajuda: 'Uma chancela do cadastro do workspace, a mesma em toda execução.' },
       variable: { label: 'Chancela por variável', ajuda: 'O valor de uma variável indica qual chancela do cadastro usar.' },
@@ -47,7 +47,7 @@ const pt = {
     opcoesInstrucao: 'A tarefa pede a escolha da chancela antes de aprovar.',
     paginas: 'Páginas',
     paginasOpcoes: {
-      all: { label: 'Todas as páginas', ajuda: 'A chancela entra no mesmo canto de cada página.' },
+      all: { label: 'Todas as páginas', ajuda: 'A chancela entra no mesmo lugar de cada página.' },
       last: { label: 'Somente a última página', ajuda: 'A chancela entra somente na última página do documento gerado, como uma assinatura. Os PDFs juntados no fim ficam sem chancela.' },
     },
   },
@@ -152,7 +152,7 @@ const pt = {
     chancelaPlaceholder: 'Selecione a chancela',
     chancelaAjuda: 'A chancela que entra no documento ao aprovar.',
     escolhaAntes: 'Selecione a chancela para aprovar.',
-    onde: (canto: string, ultima: boolean) => ultima ? `no canto ${canto} da última página` : `no canto ${canto} de todas as páginas`,
+    onde: (canto: string, ultima: boolean) => ultima ? `${canto} da última página` : `${canto} de todas as páginas`,
     reviseComChancela: (onde: string) => `Confira o documento gerado. Ao concluir com Aprovado, a chancela entra ${onde} e o fluxo segue pela saída Aprovado.`,
     suaChancela: (onde: string) => `A sua chancela entra ${onde}.`,
     chancelaEntra: (nome: string, onde: string) => `A chancela ${nome} entra ${onde}.`,
@@ -185,7 +185,7 @@ const en: TextosDaRodada9 = {
   chancela: {
     inserirAjuda: 'Applies a seal to the PDF. DOCX, DOC, ODT or RTF documents are converted to PDF first.',
     tipoAjuda: 'The image applied to the PDF: a seal from the workspace list, a person seal or the one chosen by the reviewer.',
-    posicaoAjuda: 'Corner of the page where the seal is applied.',
+    posicaoAjuda: 'Place on the page where the seal is applied.',
     tipos: {
       workspace: { label: 'Workspace seal', ajuda: 'A seal from the workspace list, the same in every run.' },
       variable: { label: 'Seal from a variable', ajuda: 'The value of a variable sets which seal of the list to use.' },
@@ -204,7 +204,7 @@ const en: TextosDaRodada9 = {
     opcoesInstrucao: 'The task asks for the seal before approving.',
     paginas: 'Pages',
     paginasOpcoes: {
-      all: { label: 'All pages', ajuda: 'The seal goes in the same corner of every page.' },
+      all: { label: 'All pages', ajuda: 'The seal goes in the same place on every page.' },
       last: { label: 'Last page only', ajuda: 'The seal goes only on the last page of the generated document, like a signature. PDFs merged at the end stay without a seal.' },
     },
   },
@@ -309,7 +309,7 @@ const en: TextosDaRodada9 = {
     chancelaPlaceholder: 'Select the seal',
     chancelaAjuda: 'The seal added to the document on approval.',
     escolhaAntes: 'Select the seal to approve.',
-    onde: (canto: string, ultima: boolean) => ultima ? `in the ${canto} corner of the last page` : `in the ${canto} corner of every page`,
+    onde: (canto: string, ultima: boolean) => ultima ? `${canto} of the last page` : `${canto} of every page`,
     reviseComChancela: (onde: string) => `Check the generated document. When you complete it as Approved, the seal goes ${onde} and the flow follows the Approved output.`,
     suaChancela: (onde: string) => `Your seal goes ${onde}.`,
     chancelaEntra: (nome: string, onde: string) => `The ${nome} seal goes ${onde}.`,
@@ -340,7 +340,7 @@ const es: TextosDaRodada9 = {
   chancela: {
     inserirAjuda: 'Aplica un sello en el PDF. Los documentos DOCX, DOC, ODT o RTF se convierten a PDF antes.',
     tipoAjuda: 'La imagen aplicada en el PDF: un sello del registro del workspace, el de una persona o el elegido por quien revisa.',
-    posicaoAjuda: 'Esquina de la página donde se aplica el sello.',
+    posicaoAjuda: 'Lugar de la página donde se aplica el sello.',
     tipos: {
       workspace: { label: 'Sello del workspace', ajuda: 'Un sello del registro del workspace, el mismo en cada ejecución.' },
       variable: { label: 'Sello por variable', ajuda: 'El valor de una variable indica qué sello del registro usar.' },
@@ -359,7 +359,7 @@ const es: TextosDaRodada9 = {
     opcoesInstrucao: 'La tarea pide elegir el sello antes de aprobar.',
     paginas: 'Páginas',
     paginasOpcoes: {
-      all: { label: 'Todas las páginas', ajuda: 'El sello va en la misma esquina de cada página.' },
+      all: { label: 'Todas las páginas', ajuda: 'El sello va en el mismo lugar de cada página.' },
       last: { label: 'Solo la última página', ajuda: 'El sello va solo en la última página del documento generado, como una firma. Los PDF unidos al final quedan sin sello.' },
     },
   },
@@ -464,7 +464,7 @@ const es: TextosDaRodada9 = {
     chancelaPlaceholder: 'Seleccione el sello',
     chancelaAjuda: 'El sello que entra en el documento al aprobar.',
     escolhaAntes: 'Seleccione el sello para aprobar.',
-    onde: (canto: string, ultima: boolean) => ultima ? `en la esquina ${canto} de la última página` : `en la esquina ${canto} de todas las páginas`,
+    onde: (canto: string, ultima: boolean) => ultima ? `${canto} de la última página` : `${canto} de todas las páginas`,
     reviseComChancela: (onde: string) => `Revise el documento generado. Al concluir con Aprobado, el sello va ${onde} y el flujo sigue por la salida Aprobado.`,
     suaChancela: (onde: string) => `Su sello va ${onde}.`,
     chancelaEntra: (nome: string, onde: string) => `El sello ${nome} va ${onde}.`,

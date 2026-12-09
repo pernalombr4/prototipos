@@ -885,3 +885,9 @@ documentação resolve o caso; um construtor de regra seria funcionalidade nova,
   categoria, esteja ou não num formulário). O objetivo da parte cita os itens ligados.
 - `prints.json`: RF210 sem print, como os outros comportamentos da execução.
 - No ENSPACE, a tarefa "3. Modelo da categoria" do card foi reescrita com os 2 requisitos. A descrição do card não mudou.
+
+## Centro superior e centro inferior · 2026-12-09
+
+- **Pedido:** a chancela ganha o centro superior e o centro inferior em todo lugar onde é configurada.
+- **Mudou no protótipo:** "Posição da chancela" do nó com 6 posições nos 3 idiomas; a miniatura das páginas centraliza a chancela; a ajuda e as frases da tarefa de revisão ("a chancela entra ...") dizem "no centro superior" ou "no centro inferior" para as posições novas.
+- **Requisitos:** RF605, RF606, RF611, RF618 da parte 2; RF654 da parte 3; RF678 da parte 4; RF886 e RF890 da parte 5; RF972 e RF974 da parte 6; a proposta e a dependência do épico 2. A parte 2 e o épico 2 dependem do card novo [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), que leva o centro à aplicação da chancela no PDF.

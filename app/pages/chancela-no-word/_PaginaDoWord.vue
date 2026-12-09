@@ -44,17 +44,23 @@ const LARGURA = 560
 const ALTURA = Math.round(560 * 1.414)
 const MARGEM = Math.round(10 * PX_POR_PT)
 
+type Lado = 'left' | 'center' | 'right'
+const lado = (c: Canto): Lado => c.endsWith('left') ? 'left' : c.endsWith('center') ? 'center' : 'right'
+const alinhamento: Record<Lado, string> = { left: 'justify-start', center: 'justify-center', right: 'justify-end' }
+const rotuloNoLado: Record<Lado, string> = { left: 'left-0', center: 'left-1/2 -translate-x-1/2', right: 'right-0' }
+
 const caixa = computed(() => {
   const p = props.previa
   if (!p) return null
   const w = Math.round(p.largura * PX_POR_PT)
   const h = Math.round(p.altura * PX_POR_PT)
   const direita = p.canto.endsWith('right')
+  const centro = p.canto.endsWith('center')
   const baixo = p.canto.startsWith('bottom')
   return {
     width: `${w}px`,
     height: `${h}px`,
-    left: `${direita ? LARGURA - MARGEM - w : MARGEM}px`,
+    left: `${centro ? Math.round((LARGURA - w) / 2) : direita ? LARGURA - MARGEM - w : MARGEM}px`,
     top: `${baixo ? ALTURA - MARGEM - h : MARGEM}px`,
     rotuloEmCima: baixo,
   }
@@ -87,7 +93,7 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
       leave-active-class="transition duration-200 ease-in"
       leave-to-class="opacity-0 scale-90"
     >
-      <div v-if="caixa && previa?.fimDoTexto" class="flex" :class="previa.canto.endsWith('right') ? 'justify-end' : 'justify-start'">
+      <div v-if="caixa && previa?.fimDoTexto" class="flex" :class="alinhamento[lado(previa.canto)]">
         <div
           ref="caixaEl"
           class="relative mt-2 scroll-m-10 rounded-sm transition-all duration-300 ease-out motion-reduce:transition-none"
@@ -102,7 +108,7 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
           <span
             v-if="rotuloDaPrevia && !previa.inserida"
             class="absolute top-full mt-2 whitespace-nowrap rounded bg-primary px-1.5 py-0.5 font-sans text-[10px] font-medium text-inverted shadow-sm"
-            :class="previa.canto.endsWith('right') ? 'right-0' : 'left-0'"
+            :class="rotuloNoLado[lado(previa.canto)]"
           >{{ rotuloDaPrevia }}</span>
         </div>
       </div>
@@ -131,7 +137,7 @@ watch(() => props.previa && [props.previa.canto, props.previa.largura, props.pre
         <span
           v-if="rotuloDaPrevia && !previa.inserida"
           class="absolute whitespace-nowrap rounded bg-primary px-1.5 py-0.5 font-sans text-[10px] font-medium text-inverted shadow-sm"
-          :class="[caixa.rotuloEmCima ? 'bottom-full mb-2' : 'top-full mt-2', previa.canto.endsWith('right') ? 'right-0' : 'left-0']"
+          :class="[caixa.rotuloEmCima ? 'bottom-full mb-2' : 'top-full mt-2', rotuloNoLado[lado(previa.canto)]]"
         >{{ rotuloDaPrevia }}</span>
       </div>
     </Transition>

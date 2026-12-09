@@ -261,7 +261,7 @@
       ],
       "destacar": [
         "Inferior direito",
-        "No Word, os cantos de cima ficam no cabeçalho e os de baixo no rodapé, alinhados à esquerda ou à direita."
+        "No Word, as posições de cima ficam no cabeçalho e as de baixo no rodapé, alinhadas à esquerda, ao centro ou à direita."
       ]
     },
     "RF009": {
@@ -807,8 +807,9 @@
     },
     "RF604": {
       "cena": "pdf",
+      "passos": [{"js": "const t=\"Lugar de cada página onde a chancela é aplicada.\";const e=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&x.textContent.trim()===t);e&&e.scrollIntoView({block:'center'})"}, {"esperar": 500}],
       "destacar": [
-        "Canto de cada página onde a chancela é aplicada."
+        "Lugar de cada página onde a chancela é aplicada."
       ]
     },
     "RF605": {

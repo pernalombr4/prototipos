@@ -28,7 +28,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF678 | Quando o nó executa com a chancela por variável, a execução deve aplicar a chancela do cadastro cujo nome é o valor da variável no item (RN938), no canto, no tamanho e nas páginas do nó. | Exemplo: o item CT-0144, com Filial Bogotá, gera o PDF com a chancela Filial Bogotá. | Essencial | Obrigatório |
+| RF678 | Quando o nó executa com a chancela por variável, a execução deve aplicar a chancela do cadastro cujo nome é o valor da variável no item (RN938), na posição, no tamanho e nas páginas do nó. | Exemplo: o item CT-0144, com Filial Bogotá, gera o PDF com a chancela Filial Bogotá. | Essencial | Obrigatório |
 | RF679 | Se o valor da variável está vazio ou não é o nome de uma chancela do cadastro, a execução do nó deve parar e dizer o motivo (RN934). | Exemplo: o item traz Filial Lima; a execução mostra o erro e não entrega o PDF. | Essencial | Obrigatório |
 
 ## Em aberto

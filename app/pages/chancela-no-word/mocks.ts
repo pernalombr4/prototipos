@@ -169,7 +169,7 @@ export const chancelasDoWorkspace: ChancelaDoWorkspace[] = [
 export function chancelaPorId(id: number | undefined) {
   return chancelasDoWorkspace.find(c => c.id === id) ?? null
 }
-export type Canto = 'bottom_right' | 'bottom_left' | 'top_right' | 'top_left'
+export type Canto = 'top_left' | 'top_center' | 'top_right' | 'bottom_left' | 'bottom_center' | 'bottom_right'
 export type Formato = 'pdf' | 'docx'
 
 export interface ConfiguracaoDaChancela {

@@ -24,3 +24,8 @@
   - "Validar os requisitos da chancela no BENI com o caso do cliente" (28543), do Thiago Arruda, pendente, com o
     resumo dos requisitos e o pedido de comentar na tarefa o que não atende. Sem protótipo, a validação é pelos
     requisitos do card.
+
+## Rodada 2 · 2026-12-09 · centro superior e centro inferior
+
+- **Pedido:** a chancela ganha o centro superior e o centro inferior em todo lugar onde é configurada, "no beni aplicar a chancela se puder".
+- **Mudou:** a RN004 lista as 6 posições (o canto inferior direito continua o padrão); RN003, RN006, RF002, RF003 e RF007 falam em posição, não em canto; o RF003 ganhou o exemplo "No centro de cima". O card `USE1D16917034054B888751D90239095` foi atualizado (descrição e critério de aceite) e passou a depender do card novo [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), que leva o centro à aplicação no PDF, no back.
