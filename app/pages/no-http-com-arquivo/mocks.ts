@@ -3,7 +3,7 @@
  *
  * Estrutura lida no develop e no código em 2026-12-08:
  * - o nó HTTP guarda url, method, headers, queryParams, body, authentication (id da credencial), output_schema e
- *   timeout. `corpo`, `partes`, `arquivoDoCorpo`, `resposta`, `nomeDoArquivo` e `tiposAceitos` são invenção do
+ *   timeout. `corpo`, `camposJson`, `partes`, `arquivoDoCorpo`, `tipoDoConteudo`, `resposta`, `nomeDoArquivo` e `tiposAceitos` são invenção do
  *   protótipo (a proposta);
  * - a credencial do workspace tem nome, slug, tipo (jwt, basic_auth, api_key) e o valor cifrado. O tipo `renovavel`
  *   e os campos de login são invenção do protótipo;
@@ -110,8 +110,10 @@ export const variaveisDeArquivo: VariavelDeArquivo[] = [
 export type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS'
 /** `json` e `construtor` existem hoje; `formulario` (multipart) e `arquivo` (binário) são a proposta. */
 export type ModoDoCorpo = 'json' | 'construtor' | 'formulario' | 'arquivo'
-/** `dados` é o que o nó faz hoje (JSON ou texto); `arquivo` é a proposta. */
-export type FormatoDaResposta = 'dados' | 'arquivo'
+/** Na proposta, o 1º nível do corpo: `json` reúne os modos `json` e `construtor`. */
+export type FormatoDoCorpo = 'json' | 'formulario' | 'arquivo'
+/** `dados` é o que o nó faz hoje (JSON ou texto); `automatico` e `arquivo` são a proposta. */
+export type FormatoDaResposta = 'automatico' | 'dados' | 'arquivo'
 export type TipoAceito = 'pdf' | 'imagem' | 'word' | 'qualquer'
 
 export interface Parte { chave: string, tipo: 'texto' | 'arquivo', valor: string }
@@ -125,8 +127,10 @@ export interface ConfiguracaoHttp {
   timeout: number
   corpo: ModoDoCorpo
   corpoJson: string
+  camposJson: ChaveValor[]
   partes: Parte[]
   arquivoDoCorpo: string | null
+  tipoDoConteudo: string
   parametros: ChaveValor[]
   cabecalhos: ChaveValor[]
   resposta: FormatoDaResposta
@@ -145,15 +149,17 @@ export const configuracoesIniciais = (): Record<IdDoNoHttp, ConfiguracaoHttp> =>
     timeout: 60000,
     corpo: 'formulario',
     corpoJson: '{\n  "tipo": "peticao_inicial"\n}',
+    camposJson: [{ chave: 'tipo', valor: 'peticao_inicial' }, { chave: 'processo', valor: '{{nodes.trig.numero_do_processo}}' }],
     partes: [
       { chave: 'tipo', tipo: 'texto', valor: 'peticao_inicial' },
       { chave: 'arquivo', tipo: 'arquivo', valor: 'item.peticao_inicial' },
       { chave: 'anexo', tipo: 'arquivo', valor: 'item.procuracao' },
     ],
     arquivoDoCorpo: 'item.peticao_inicial',
+    tipoDoConteudo: 'application/pdf',
     parametros: [],
     cabecalhos: [{ chave: 'accept', valor: 'application/json' }],
-    resposta: 'dados',
+    resposta: 'automatico',
     nomeDoArquivo: '',
     tiposAceitos: ['pdf'],
   },
@@ -165,8 +171,10 @@ export const configuracoesIniciais = (): Record<IdDoNoHttp, ConfiguracaoHttp> =>
     timeout: 30000,
     corpo: 'json',
     corpoJson: 'null',
+    camposJson: [],
     partes: [],
     arquivoDoCorpo: null,
+    tipoDoConteudo: '',
     parametros: [{ chave: 'formato', valor: 'pdf' }],
     cabecalhos: [{ chave: 'accept', valor: 'application/pdf' }],
     resposta: 'arquivo',

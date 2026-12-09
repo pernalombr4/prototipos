@@ -11,12 +11,12 @@
  *
  * PROPOSTA (só na versão Proposta), sem selo nem cor de destaque:
  *  1. Credencial: o tipo legível na lista ("Token com renovação") e a frase do que a credencial faz, embaixo;
- *  2. Corpo: mais 2 modos, "Formulário com arquivo" (multipart/form-data) e "Arquivo" (binário), com o seletor de
- *     arquivo do item ou de outro nó;
- *  3. Resposta: "Formato da resposta" (Dados ou Arquivo). Em Arquivo: Nome do arquivo, Tipos aceitos, o limite e a
- *     frase da saída; o Schema de Saída sai, porque a resposta não é JSON.
+ *  2. Corpo em 2 níveis, como no n8n: "Formato do corpo" (JSON, Formulário com arquivos, Arquivo único) e, só em
+ *     JSON, "Como montar o JSON" (Preencher campos ou Escrever o JSON), que são os 2 botões de hoje com outro nome;
+ *  3. Resposta: "Formato da resposta" com Automático (padrão), Dados ou Arquivo, e a frase de que a saída traz sempre
+ *     status, cabeçalhos e tipo recebido. Em Arquivo, o Schema de Saída sai, porque a resposta não é JSON.
  */
-import type { ConfiguracaoHttp, FormatoDaResposta, IdDoNoHttp, Metodo, ModoDoCorpo, TipoAceito } from './mocks'
+import type { ConfiguracaoHttp, FormatoDaResposta, FormatoDoCorpo, IdDoNoHttp, Metodo, ModoDoCorpo, TipoAceito } from './mocks'
 import { credenciais } from './mocks'
 import type { Textos } from './textos'
 import SeletorDeArquivo from './_SeletorDeArquivo.vue'
@@ -63,10 +63,30 @@ const itensDeCredencial = computed(() => credenciais.value
 const credencialEscolhida = computed(() => credenciais.value.find(c => c.id === rascunho.value.credencial))
 
 /* ---------- corpo ---------- */
-const modos = computed<ModoDoCorpo[]>(() => proposta.value ? ['json', 'construtor', 'formulario', 'arquivo'] : ['json', 'construtor'])
-const rotuloDoModo = (m: ModoDoCorpo) => m === 'json' ? props.t.modal.json : m === 'construtor' ? props.t.modal.construtor : props.t.proposta.modos[m]
-const corpoComArquivo = computed(() => proposta.value && (rascunho.value.corpo === 'formulario' || rascunho.value.corpo === 'arquivo'))
-const modoVisivel = computed<ModoDoCorpo>(() => modos.value.includes(rascunho.value.corpo) ? rascunho.value.corpo : 'json')
+type ModoDoJson = 'json' | 'construtor'
+const ultimoModoDoJson = ref<ModoDoJson>('construtor')
+watch(() => rascunho.value.corpo, (c) => { if (c === 'json' || c === 'construtor') ultimoModoDoJson.value = c }, { immediate: true })
+
+const formatoDoCorpo = computed<FormatoDoCorpo>({
+  get: () => proposta.value && (rascunho.value.corpo === 'formulario' || rascunho.value.corpo === 'arquivo') ? rascunho.value.corpo : 'json',
+  set: (f) => { rascunho.value.corpo = f === 'json' ? ultimoModoDoJson.value : f },
+})
+const itensDeFormatoDoCorpo = computed(() => (['json', 'formulario', 'arquivo'] as FormatoDoCorpo[]).map(v => ({
+  value: v, label: props.t.proposta.formatosDoCorpo[v].rotulo, ajuda: props.t.proposta.formatosDoCorpo[v].ajuda,
+})))
+
+const modosDoJson = computed<ModoDoJson[]>(() => proposta.value ? ['construtor', 'json'] : ['json', 'construtor'])
+const rotuloDoModo = (m: ModoDoJson) => proposta.value ? props.t.proposta.montagens[m] : m === 'json' ? props.t.modal.json : props.t.modal.construtor
+const corpoComArquivo = computed(() => formatoDoCorpo.value !== 'json')
+const modoVisivel = computed<ModoDoCorpo>(() => formatoDoCorpo.value === 'json' ? (rascunho.value.corpo === 'construtor' ? 'construtor' : 'json') : rascunho.value.corpo)
+
+function escolherModoDoJson(m: ModoDoJson) {
+  if (proposta.value && m === 'json' && rascunho.value.corpo === 'construtor') {
+    const campos = rascunho.value.camposJson.filter(c => c.chave.trim())
+    rascunho.value.corpoJson = JSON.stringify(Object.fromEntries(campos.map(c => [c.chave, c.valor])), null, 2)
+  }
+  rascunho.value.corpo = m
+}
 
 const itensDeTipoDeParte = computed(() => (['texto', 'arquivo'] as const).map(v => ({ value: v, label: props.t.proposta.tiposDeParte[v] })))
 function adicionarParte() {
@@ -80,7 +100,7 @@ function formatarJson() {
 
 /* ---------- resposta ---------- */
 const formato = computed<FormatoDaResposta>(() => proposta.value ? rascunho.value.resposta : 'dados')
-const itensDeFormato = computed(() => (['dados', 'arquivo'] as const).map(v => ({
+const itensDeFormato = computed(() => (['automatico', 'dados', 'arquivo'] as const).map(v => ({
   value: v, label: props.t.proposta.formatos[v].rotulo, ajuda: props.t.proposta.formatos[v].ajuda,
 })))
 const itensDeTipoAceito = computed(() => (['pdf', 'imagem', 'word', 'qualquer'] as TipoAceito[]).map(v => ({ value: v, label: props.t.proposta.tipos2[v] })))
@@ -184,22 +204,37 @@ function salvar() {
                   <UIcon :name="secoes.includes('corpo') ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'" class="ml-auto size-4" />
                 </button>
                 <div v-if="secoes.includes('corpo')" class="flex flex-col gap-3 pb-3 pt-1">
-                  <div class="grid grid-cols-2 gap-1" role="tablist">
-                    <UButton
-                      v-for="m in modos"
-                      :key="m"
-                      :label="rotuloDoModo(m)"
-                      block
-                      size="sm"
-                      role="tab"
-                      :aria-selected="modoVisivel === m"
-                      :color="modoVisivel === m ? 'primary' : 'neutral'"
-                      :variant="modoVisivel === m ? 'solid' : 'ghost'"
-                      class="transition-colors"
-                      @click="rascunho.corpo = m"
-                    />
+                  <!-- PROPOSTA: o formato do corpo, 1º nível -->
+                  <UFormField v-if="proposta" :label="t.proposta.formatoDoCorpo" :help="t.proposta.formatosDoCorpo[formatoDoCorpo].ajuda">
+                    <USelect v-model="formatoDoCorpo" :items="itensDeFormatoDoCorpo" class="w-full">
+                      <template #item-trailing="{ item }">
+                        <UTooltip :text="(item as { ajuda: string }).ajuda" :content="{ side: 'right' }">
+                          <UIcon name="i-lucide-circle-help" class="size-4 text-muted" />
+                        </UTooltip>
+                      </template>
+                    </USelect>
+                  </UFormField>
+
+                  <!-- Os 2 botões de hoje; na proposta, o jeito de montar o JSON, só dentro de JSON -->
+                  <div v-if="formatoDoCorpo === 'json'" class="flex flex-col gap-1.5">
+                    <p v-if="proposta" class="text-sm font-medium text-highlighted">{{ t.proposta.montagem }}</p>
+                    <div class="grid grid-cols-2 gap-1" role="tablist">
+                      <UButton
+                        v-for="m in modosDoJson"
+                        :key="m"
+                        :label="rotuloDoModo(m)"
+                        block
+                        size="sm"
+                        role="tab"
+                        :aria-selected="modoVisivel === m"
+                        :color="modoVisivel === m ? 'primary' : 'neutral'"
+                        :variant="modoVisivel === m ? 'solid' : 'ghost'"
+                        class="transition-colors"
+                        @click="escolherModoDoJson(m)"
+                      />
+                    </div>
+                    <p v-if="proposta" class="text-xs text-muted">{{ t.proposta.montagensAjuda[modoVisivel as ModoDoJson] }}</p>
                   </div>
-                  <p v-if="proposta" class="text-xs text-muted">{{ t.proposta.modosAjuda[modoVisivel] }}</p>
 
                   <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" leave-active-class="transition duration-100" leave-to-class="opacity-0">
                     <!-- JSON (cópia) -->
@@ -207,6 +242,21 @@ function salvar() {
                       <p class="text-sm font-medium text-highlighted">{{ t.modal.corpo }}</p>
                       <UButton :label="t.modal.formatar" color="neutral" variant="soft" size="xs" class="self-start" @click="formatarJson" />
                       <UTextarea v-model="rascunho.corpoJson" :rows="6" autoresize class="w-full" :ui="{ base: 'font-mono text-xs' }" />
+                    </div>
+
+                    <!-- PROPOSTA: Preencher campos, em linhas -->
+                    <div v-else-if="modoVisivel === 'construtor' && proposta" key="campos" class="flex flex-col gap-2">
+                      <div class="grid grid-cols-[1fr_1.4fr_2rem] gap-2 px-0.5 text-xs font-medium text-muted">
+                        <span>{{ t.proposta.campoNome }}</span><span>{{ t.proposta.campoValor }}</span><span />
+                      </div>
+                      <TransitionGroup enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+                        <div v-for="(c, i) in rascunho.camposJson" :key="i" class="grid grid-cols-[1fr_1.4fr_2rem] items-center gap-2">
+                          <UInput v-model="c.chave" :aria-label="t.proposta.campoNome" :ui="{ base: 'font-mono text-xs' }" />
+                          <UInput v-model="c.valor" :placeholder="t.proposta.textoPlaceholder" :aria-label="t.proposta.campoValor" :ui="{ base: 'font-mono text-xs' }" />
+                          <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="xs" :aria-label="t.proposta.removerCampoJson" @click="rascunho.camposJson.splice(i, 1)" />
+                        </div>
+                      </TransitionGroup>
+                      <UButton :label="t.proposta.adicionarCampoJson" icon="i-lucide-plus" color="neutral" variant="outline" size="xs" class="self-start" @click="rascunho.camposJson.push({ chave: '', valor: '' })" />
                     </div>
 
                     <!-- Construtor de JSON (maquete) -->
@@ -232,10 +282,15 @@ function salvar() {
                       <UButton :label="t.proposta.adicionarParte" icon="i-lucide-plus" color="neutral" variant="outline" size="xs" class="self-start" @click="adicionarParte" />
                     </div>
 
-                    <!-- PROPOSTA: Arquivo -->
-                    <UFormField v-else key="arquivo" :label="t.proposta.arquivoDoCorpo" :help="t.proposta.arquivoDoCorpoAjuda">
-                      <SeletorDeArquivo v-model="rascunho.arquivoDoCorpo" :t="t" />
-                    </UFormField>
+                    <!-- PROPOSTA: Arquivo único -->
+                    <div v-else key="arquivo" class="flex flex-col gap-3">
+                      <UFormField :label="t.proposta.arquivoDoCorpo" :help="t.proposta.arquivoDoCorpoAjuda">
+                        <SeletorDeArquivo v-model="rascunho.arquivoDoCorpo" :t="t" />
+                      </UFormField>
+                      <UFormField :label="t.proposta.tipoDoConteudo" :help="t.proposta.tipoDoConteudoAjuda">
+                        <UInput v-model="rascunho.tipoDoConteudo" class="w-full" :ui="{ base: 'font-mono text-xs' }" />
+                      </UFormField>
+                    </div>
                   </Transition>
 
                   <p v-if="corpoComArquivo" class="flex items-start gap-1.5 text-xs text-muted">
@@ -291,9 +346,18 @@ function salvar() {
                   </template>
                 </USelect>
               </UFormField>
+              <p class="flex items-start gap-1.5 text-xs text-muted">
+                <UIcon name="i-lucide-info" class="mt-0.5 size-3.5 shrink-0" />{{ t.proposta.saidaSempre }}
+              </p>
 
               <Transition enter-active-class="transition duration-250 ease-out" enter-from-class="-translate-y-1 opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-                <div v-if="formato === 'arquivo'" class="flex flex-col gap-4">
+                <div v-if="formato === 'automatico'" class="flex flex-col gap-4">
+                  <USeparator :label="t.proposta.seChegarArquivo" />
+                  <UFormField :label="t.proposta.nomeDoArquivo" :help="`${t.proposta.nomeAjuda} ${t.proposta.limite}`">
+                    <UInput v-model="rascunho.nomeDoArquivo" :placeholder="t.proposta.nomePlaceholder" class="w-full" :ui="{ base: 'font-mono text-xs' }" />
+                  </UFormField>
+                </div>
+                <div v-else-if="formato === 'arquivo'" class="flex flex-col gap-4">
                   <UFormField :label="t.proposta.nomeDoArquivo" :help="t.proposta.nomeAjuda">
                     <UInput v-model="rascunho.nomeDoArquivo" :placeholder="t.proposta.nomePlaceholder" class="w-full" :ui="{ base: 'font-mono text-xs' }" />
                   </UFormField>
@@ -308,7 +372,7 @@ function salvar() {
             </template>
 
             <!-- Schema de Saída e legado (cópia do develop) -->
-            <template v-if="formato === 'dados'">
+            <template v-if="formato !== 'arquivo'">
               <USeparator :label="t.modal.schema" />
               <p class="text-xs text-muted">{{ t.modal.schemaAjuda }}</p>
               <div class="flex items-center justify-between">

@@ -10,7 +10,8 @@
  *
  * PROPOSTA: ARQUIVO DA RESPOSTA (o arquivo guardado no workspace), o botão "Abrir a credencial" ao lado de "Retentar nó",
  * os logs do que a credencial com renovação fez (reusou, renovou, falhou), as mensagens dos erros novos e o arquivo em
- * `response_data`. Os códigos ERNEX49 a ERNEX52 marcam lugar: o número é do dev.
+ * `response_data`, e `content_type` e `response_headers` em toda saída de sucesso. Os códigos ERNEX49 a ERNEX52 marcam
+ * lugar: o número é do dev.
  */
 import type { Cenario, IdDoNoHttp } from './mocks'
 import { AGORA, certidaoGuardada, configuracoes, horaDe, item, tamanhoLegivel } from './mocks'
@@ -46,7 +47,7 @@ const execucao = computed(() => {
   const protocoloOk: NoExecutado = {
     estado: 'ok', inicioMs: 14, fimMs: 1630,
     eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'ok', texto: e.requisicao('201 Created', 1598) }],
-    saida: { status_code: 201, status_text: 'Created', response_time: 1598, url: urlProtocolo, method: 'POST', response_data: respostaDoProtocolo, response_data_raw: respostaDoProtocolo },
+    saida: { status_code: 201, status_text: 'Created', response_time: 1598, url: urlProtocolo, method: 'POST', content_type: 'application/json', response_headers: { 'content-type': 'application/json', 'x-request-id': 'b7e1c04a' }, response_data: respostaDoProtocolo, response_data_raw: respostaDoProtocolo },
   }
     if (c === 'falhaNoToken') {
     nos.protocolar = {
@@ -68,7 +69,7 @@ const execucao = computed(() => {
       nos.certidao = {
         estado: 'ok', inicioMs: 1632, fimMs: 2410,
         eventos: [{ tom: 'ok', texto: e.reusado('14:59') }, { tom: 'aviso', texto: e.recusado }, { tom: 'ok', texto: e.obtido(366, ate(61)) }, { tom: 'ok', texto: e.requisicao('200 OK', 412) }],
-        saida: { status_code: 200, status_text: 'OK', response_time: 412, url: urlCertidao, method: 'GET', response_data: { id: certidaoGuardada.id, name: certidaoGuardada.name, url: 'https://files.example.com/juridico-aurora/91877', mime: certidaoGuardada.mime, ext: '.pdf', size: certidaoGuardada.size }, response_data_raw: null },
+        saida: { status_code: 200, status_text: 'OK', response_time: 412, url: urlCertidao, method: 'GET', content_type: 'application/pdf', response_headers: { 'content-type': 'application/pdf', 'content-disposition': 'attachment; filename="certidao.pdf"' }, response_data: { id: certidaoGuardada.id, name: certidaoGuardada.name, url: 'https://files.example.com/juridico-aurora/91877', mime: certidaoGuardada.mime, ext: '.pdf', size: certidaoGuardada.size }, response_data_raw: null },
       }
       nos.crud = { estado: 'ok', inicioMs: 2412, fimMs: 2690 }
       nos.email = { estado: 'ok', inicioMs: 2692, fimMs: 3310 }

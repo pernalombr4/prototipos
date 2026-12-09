@@ -1,5 +1,60 @@
 # Decisões: Nó HTTP com arquivo e token com renovação
 
+## Rodada 3 · 2026-12-09 · corpo e resposta no modelo do n8n
+
+**Pedido (literal):** "esses botoes pra selecionar o tipo de corpo nao estao muito estranhos? tem uma sugestao de
+alteraçao? e a resposta ter essas 2 opçoes nao ta errado tambem? pergunto tecnicamente, pela logica de chamadas http
+em apis. é dados OU arquivo?? [...] olhe como o n8n faz. o formato deles é 100% funcional. veja o que ta errado no
+nosso e basicamente copie de la (só deixando em linguagem e usabilidade mais palatavel aqui no enspace pq la o publico
+é tecnico e o nosso nao)"
+
+**Base:** pesquisa `runs/2026-12-09-n8n-corpo-e-resposta-do-http/` do repositório pesquisa-de-mercado, com o código e
+a doc do n8n, RFC 9110, RFC 6266 e 8 ferramentas. Sem conta no n8n: rótulos lidos no código, não na tela.
+
+### O que estava errado
+
+- **Corpo:** os 4 botões misturavam 2 perguntas. "JSON" e "Construtor de JSON" mandam o mesmo JSON e mudam só o jeito
+  de montar; "Formulário com arquivo" e "Arquivo" são formatos de envio. O n8n e o Make perguntam primeiro o formato
+  e, só dentro de JSON, o jeito de montar. Os guias da Apple, do GitLab e do NN/g desaconselham 4 botões lado a lado
+  com rótulos longos.
+- **Resposta:** escolher antes entre dados e arquivo contraria o HTTP. Quem decide o tipo é a API, pelo Content-Type,
+  e o mesmo pedido volta PDF (200) ou JSON de erro (401). O n8n passou a detectar sozinho desde a versão 3 do nó.
+
+### O que mudou
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Corpo, 1º nível | 4 botões | "Formato do corpo", lista com "?": JSON (padrão), "Formulário com arquivos (multipart/form-data)", "Arquivo único" |
+| Corpo, dentro de JSON | (os botões JSON e Construtor de JSON) | "Como montar o JSON": "Preencher campos" (padrão) ou "Escrever o JSON". São os 2 botões de hoje, com nome de tarefa |
+| Preencher campos | maquete de 1 linha | linhas Nome e Valor, com Adicionar campo; ao trocar para Escrever o JSON, o editor abre com o JSON montado pelas linhas (o n8n não converte) |
+| Arquivo único | só o arquivo | mais "Tipo do conteúdo", preenchido com o tipo do arquivo e editável |
+| Resposta | Dados ou Arquivo, padrão Dados | "Automático (pelo tipo da resposta)" é o padrão; "Dados" e "Arquivo" viram expectativa: chegou outro tipo, o nó para com erro |
+| Automático | (não existia) | "Quando a resposta for um arquivo": Nome do arquivo; o Schema de Saída continua para quando forem dados |
+| Saída | status, URL, método e `response_data` | mais `content_type` e `response_headers`, sempre; no n8n, status e cabeçalhos ficam atrás de uma opção |
+
+**Fronteira:** os 2 botões JSON e Construtor de JSON são do produto e mudam de nome e de lugar só na versão
+Proposta. "Como é hoje" continua igual ao develop.
+
+**O que não se copiou do n8n:** o nome do campo de arquivo digitado à mão (o protótipo usa lista), o rótulo "n8n
+Binary File" em 2 lugares, o status escondido atrás de opção e o "File" que grava o JSON de erro como arquivo.
+
+**Fica para depois, com teste:**
+- o seletor de variáveis com "Automático" mostra 2 grupos, dados e arquivo, e um vem vazio em cada execução;
+- "Preencher campos" guardar o tipo do valor (número, sim ou não), para não mandar `"10"` no lugar de `10`, como o
+  fórum do n8n relata;
+- "Nome do arquivo" opcional na linha de arquivo do formulário.
+
+### Prints
+
+`proposta-01`, `03` e `04` refeitos; novos `proposta-11` a `14`. Detector de seta ok em todos.
+
+| Tela | Print |
+|---|---|
+| Formato do corpo, a lista | ![](evidencias/proposta-11-formato-do-corpo.jpg) |
+| JSON: Preencher campos | ![](evidencias/proposta-12-json-preencher-campos.jpg) |
+| Arquivo único com Tipo do conteúdo | ![](evidencias/proposta-13-arquivo-unico.jpg) |
+| Formato da resposta: Automático, Dados ou Arquivo | ![](evidencias/proposta-14-formato-da-resposta.jpg) |
+
 ## Rodada 2 · 2026-12-08 · o protótipo conferido no código
 
 **Pedido:** conferir pelo código se o protótipo segue a lógica do back e do front, com o relatório do piloto de
@@ -90,7 +145,7 @@ O fluxo de exemplo, "Certidão do processo", usa os 2 nós HTTP: um envia arquiv
 ### 1. Receber arquivo: "Formato da resposta" na aba Resposta
 
 - **Campo "Formato da resposta"**, em lista com "?" por opção: "Dados (JSON ou texto)", o de hoje e o padrão, e
-  "Arquivo". Quem não troca não vê diferença.
+  "Arquivo". Quem não troca não vê diferença. Na rodada 3, "Automático" virou o padrão.
 - **Com "Arquivo":** "Nome do arquivo" (aceita variável; vazio, usa o nome que a API enviar), "Tipos aceitos" (PDF,
   Imagem, Word ou Qualquer arquivo) e a frase da saída. O Schema de Saída some: a resposta não é JSON.
 - **A saída é o arquivo já guardado no workspace**, na variável "Arquivo da resposta", no formato
@@ -107,7 +162,8 @@ O fluxo de exemplo, "Certidão do processo", usa os 2 nós HTTP: um envia arquiv
 - **"Arquivo"**: o arquivo é o corpo inteiro (binário); o Content-Type sai do tipo do arquivo.
 - **Content-type automático:** com esses 2 modos, o ENSPACE define o content-type, e a linha de content-type some
   dos Cabeçalhos, com a frase que explica. Um content-type manual quebraria o multipart.
-- JSON e Construtor de JSON ficam como hoje.
+- JSON e Construtor de JSON ficam como hoje. Na rodada 3, o corpo passou a 2 níveis: formato numa lista e, dentro de
+  JSON, "Preencher campos" ou "Escrever o JSON".
 
 ### 3. Token com renovação: um tipo de credencial, não um nó
 
