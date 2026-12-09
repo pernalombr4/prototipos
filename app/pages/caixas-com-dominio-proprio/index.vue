@@ -135,9 +135,17 @@ const erroDoNovo = computed(() => {
   return undefined
 })
 
-function abrirAdicionar() {
+const adicionarPorCima = ref(false)
+const modalCaixa = ref<{ escolherProvedor: (dominio: string) => void } | null>(null)
+
+function abrirAdicionar(porCimaDaCaixa = false) {
   novoNome.value = ''
   tentouAdicionar.value = false
+  adicionarPorCima.value = porCimaDaCaixa
+  if (porCimaDaCaixa) {
+    adicionarAberto.value = true
+    return
+  }
   criarAberto.value = false
   if (tela.value !== 'dominios') tela.value = 'dominios'
   setTimeout(() => { adicionarAberto.value = true }, 160)
@@ -153,7 +161,8 @@ async function adicionar() {
   adicionando.value = false
   adicionarAberto.value = false
   toast.add({ title: t.value.dominiosR3.toastAdicionado(d.dominio), color: 'success', icon: 'i-lucide-circle-check' })
-  abrirDominio(d)
+  if (adicionarPorCima.value) modalCaixa.value?.escolherProvedor(d.dominio)
+  else abrirDominio(d)
 }
 
 /* Excluir domínio */
@@ -236,6 +245,11 @@ function definirPadrao(c: CaixaDeEmail | null) {
   remetentePadrao.value = c ? c.id : null
   padraoDefinido.value = { por: pessoaLogada.nome, em: new Date() }
   toast.add({ title: c ? t.value.caixas.proposta.toastPadrao(c.name) : t.value.r4.toastSemPadrao, color: 'success', icon: 'i-lucide-circle-check' })
+}
+
+function caixaCriada(c: CaixaDeEmail, padrao: boolean) {
+  caixas.value.push(c)
+  if (padrao) definirPadrao(c)
 }
 
 function caixaEditada(id: number, nome: string) {
@@ -342,7 +356,7 @@ const trilha = computed(() => {
           :dominios="dominios"
           :estado="estado"
           :verificando="verificando"
-          @adicionar="abrirAdicionar"
+          @adicionar="abrirAdicionar()"
           @abrir="abrirDominio"
           @ver="verDominio"
           @verificar="verificar"
@@ -431,9 +445,10 @@ const trilha = computed(() => {
       :versao="versao"
       :dominio-inicial="dominioInicial"
       :caixa="caixaEmEdicao"
-      @criada="c => caixas.push(c)"
+      ref="modalCaixa"
+      @criada="caixaCriada"
       @editada="caixaEditada"
-      @ir-para-dominios="abrirAdicionar"
+      @novo-dominio="abrirAdicionar(true)"
     />
 
     <UModal v-model:open="adicionarAberto" :title="t.dominios.adicionarTitulo" :description="t.dominios.adicionarDescricao" :close="{ 'aria-label': t.detalhe.fechar }" :ui="{ content: 'sm:max-w-md' }">
@@ -455,7 +470,7 @@ const trilha = computed(() => {
       <template #footer>
         <div class="flex w-full justify-end gap-2">
           <UButton :label="t.dominios.cancelar" color="neutral" variant="outline" @click="adicionarAberto = false" />
-          <UButton :label="t.dominiosR3.continuar" icon="i-lucide-arrow-right" trailing :loading="adicionando" @click="adicionar" />
+          <UButton :label="adicionarPorCima ? t.modalCaixa.salvar : t.dominiosR3.continuar" :icon="adicionarPorCima ? undefined : 'i-lucide-arrow-right'" trailing :loading="adicionando" @click="adicionar" />
         </div>
       </template>
     </UModal>

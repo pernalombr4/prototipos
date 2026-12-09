@@ -230,8 +230,8 @@ const passosDoTour = computed(() => {
               </h2>
               <p class="mt-1 text-sm text-muted">{{ r.caixasEfeito[dominio.estado]!(caixasAqui.length) }}</p>
             </div>
-            <UTooltip :text="dominio.estado === 'verificado' ? undefined : p.caixas.criarDepois" :disabled="dominio.estado === 'verificado'">
-              <UButton :label="p.caixas.criar" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :disabled="dominio.estado !== 'verificado'" @click="emit('criarCaixa')" />
+            <UTooltip :text="dominio.estado === 'falhou' ? t.r6.criarDepoisFalhou : undefined" :disabled="dominio.estado !== 'falhou'">
+              <UButton :label="p.caixas.criar" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" :disabled="dominio.estado === 'falhou'" @click="emit('criarCaixa')" />
             </UTooltip>
           </div>
           <p v-if="!caixasAqui.length" class="rounded-md border border-dashed border-default py-6 text-center text-sm text-muted">{{ p.caixas.vazio }}</p>

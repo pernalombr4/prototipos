@@ -8,7 +8,7 @@
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { CaixaDeEmail, SituacaoDeEnvio } from './mocks'
-import { dominioDa, remetentePadrao, situacaoDe, usosEmFluxos } from './mocks'
+import { caixas, dominioDa, remetentePadrao, situacaoDe, usosEmFluxos } from './mocks'
 import type { Textos } from './textos'
 import ComoReceber from './_ComoReceber.vue'
 import DuasColunas from './_DuasColunas.vue'
@@ -56,7 +56,23 @@ const abas = computed(() => [
 
 const nome = ref(props.caixa.name)
 watch(() => props.caixa.name, n => { nome.value = n })
-const mudou = computed(() => nome.value.trim() !== props.caixa.name)
+const padrao = ref(ehPadrao.value)
+watch(ehPadrao, v => { padrao.value = v })
+const podeSerPadrao = computed(() => situacao.value === 'envia')
+const outraPadrao = computed(() => caixas.value.find(c => c.id === remetentePadrao.value && c.id !== props.caixa.id) ?? null)
+const ajudaDoPadrao = computed(() => {
+  const k = props.t.r6
+  if (!podeSerPadrao.value && !ehPadrao.value) return k.padraoIndisponivel
+  if (padrao.value && outraPadrao.value) return k.padraoTroca(outraPadrao.value.name)
+  if (!padrao.value && ehPadrao.value) return k.padraoSai
+  return k.padraoAjuda
+})
+const nomeMudou = computed(() => nome.value.trim() !== props.caixa.name)
+const mudou = computed(() => nomeMudou.value || padrao.value !== ehPadrao.value)
+function descartar() {
+  nome.value = props.caixa.name
+  padrao.value = ehPadrao.value
+}
 const erroDoNome = computed(() => nome.value.trim() ? undefined : props.t.modalCaixa.obrigatorio)
 const salvando = ref(false)
 
@@ -65,8 +81,11 @@ async function salvar() {
   salvando.value = true
   await new Promise(res => setTimeout(res, 700))
   salvando.value = false
-  emit('editada', props.caixa.id, nome.value.trim())
-  toast.add({ title: props.t.edicao.toast(nome.value.trim()), color: 'success', icon: 'i-lucide-circle-check' })
+  if (nomeMudou.value) {
+    emit('editada', props.caixa.id, nome.value.trim())
+    toast.add({ title: props.t.edicao.toast(nome.value.trim()), color: 'success', icon: 'i-lucide-circle-check' })
+  }
+  if (padrao.value !== ehPadrao.value) emit(padrao.value ? 'usarComoPadrao' : 'deixarDeUsar')
 }
 
 const selos = computed<SeloDoResumo[]>(() => {
@@ -131,11 +150,11 @@ const acoes = computed<DropdownMenuItem[][]>(() => {
           <UInput :model-value="dominio?.dominio ?? r.detalhes.enspace" disabled class="w-full" />
         </UFormField>
         <p class="flex items-start gap-2 text-sm text-muted"><UIcon name="i-lucide-lock" class="mt-0.5 size-4 shrink-0" />{{ t.edicao.enderecoFixo }}</p>
-        <p v-if="ehPadrao" class="flex items-start gap-2 text-sm text-muted"><UIcon name="i-lucide-star" class="mt-0.5 size-4 shrink-0 text-primary" />{{ t.r4.formPadrao }}</p>
+        <USwitch v-model="padrao" :label="t.r6.usarComoPadrao" :description="ajudaDoPadrao" :disabled="!podeSerPadrao && !ehPadrao" />
         <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
           <div v-if="mudou" class="flex gap-2">
             <UButton :label="r5.salvar" icon="i-lucide-check" :loading="salvando" :disabled="!!erroDoNome" @click="salvar" />
-            <UButton :label="r5.descartar" color="neutral" variant="ghost" @click="nome = caixa.name" />
+            <UButton :label="r5.descartar" color="neutral" variant="ghost" @click="descartar" />
           </div>
         </Transition>
       </section>

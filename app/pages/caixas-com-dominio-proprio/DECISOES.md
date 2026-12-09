@@ -63,6 +63,24 @@
     logo abaixo das abas, em qualquer aba (pedido da redatora: "os avisos sempre devem ficar abaixo das abas, nunca
     acima");
   - a tela dedicada perdeu o link "Voltar": no produto ela não tem; volta-se pelo menu lateral.
+- **"Usar como padrão" no formulário da caixa** (pedido da redatora: "deve ter um toggle no form das caixas de email
+  dizendo \"Usar como padrão\", nao so uma opçao dentro do dropdown"). Chave no modal de criar e na aba Dados, além
+  do menu ⋮, que continua. Ligável só quando a caixa envia (domínio do escritório verificado); desligada, a ajuda diz
+  por quê. Ligada com outra caixa como padrão, a ajuda diz qual é e que ela deixa de ser ao salvar; desligada na caixa
+  que é o padrão, diz que o workspace fica sem padrão. Na aba Dados, a mudança entra no Salvar e no Descartar, como o
+  nome. A pesquisa da rodada (o padrão definido pela linha) continua valendo para a lista: a chave soma, não troca;
+- **Modal de criar caixa sem a ajuda do Provedor e sem "Adicionar domínio"** (pedido: "a informaçao destacada no
+  prnt deve sumir. nao tem como prevermos isso"; "o botao de adicionar dominio nao faz sentido estar ali"). No lugar
+  do botão, o Provedor segue o campo de relacionamento com criação ligada do produto (lido em en-space@develop
+  b0c9a4202, `EnlDropdownV2.vue:234-282` e `OptionCreateV2.vue:121-174`): no rodapé do dropdown, o botão verde
+  "+ Novo" (`size xs`, `color success`, título "Criar nova opção"); ele fecha o dropdown e abre o formulário da outra
+  entidade num modal por cima; salvo, a opção criada fica escolhida (`handleCreated`). Aqui o modal por cima é o
+  "Adicionar domínio", com "Salvar" no lugar de "Adicionar e abrir a configuração", e a caixa continua com o que já
+  foi digitado;
+  - para o "+ Novo" levar a algum lugar, o domínio **pendente** passou a se escolher no Provedor (e "Criar caixa neste
+    domínio" passou a valer para ele): a caixa recebe desde já, porque o recebimento não depende do domínio, e envia
+    depois da verificação. 1 linha diz isso ao escolher. O domínio **com falha** continua desabilitado, e o botão da
+    página dele explica que a caixa só se cria quando o domínio voltar a ser verificado.
 - **O texto de interface diz "menu Ações", não o símbolo ⋮:** na fonte do produto o símbolo aparece como 2 pontos.
 - **Dicas por painel de DNS:** Registro.br, Cloudflare e "Outros painéis". Nenhum SaaS lido na pesquisa cita o
   Registro.br; a dica é genérica (modo avançado da zona) e precisa de conferência antes de ir para o produto (P15).
@@ -75,7 +93,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-36`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-21`, `proposta-22`, `proposta-25` e `proposta-28` a `proposta-41`; os prints da página da caixa e do domínio no layout anterior (`proposta-23`, `24`, `26` e `27`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

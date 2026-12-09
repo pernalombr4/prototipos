@@ -7,10 +7,13 @@
  * Salvar em linha inteira. O campo E-mail recebe só a parte antes do @. Salvo, fecha com "Dados salvos com sucesso!".
  *
  * PROPOSTA (só na versão Proposta):
- *  - o Provedor lista, além do domínio do ENSPACE, os domínios do workspace. Os verificados se escolhem; os pendentes
- *    e com falha aparecem desabilitados, com o estado, para quem administra saber por que não estão disponíveis;
- *  - "Adicionar domínio" abaixo do Provedor leva à tela Domínios;
- *  - a ajuda diz o que muda com o domínio, e a linha "Endereço da caixa" mostra o endereço final;
+ *  - o Provedor lista, além do domínio do ENSPACE, os domínios do workspace. Os verificados e os pendentes se
+ *    escolhem; os com falha aparecem desabilitados, com o estado. No pendente, 1 linha diz que a caixa envia depois da
+ *    verificação;
+ *  - no rodapé do Provedor, "+ Novo", como no campo de relacionamento com criação ligada do produto: abre o modal de
+ *    adicionar domínio por cima deste e, salvo, o domínio novo fica escolhido;
+ *  - "Usar como padrão", ligável quando a caixa vai enviar (domínio verificado);
+ *  - a linha "Endereço da caixa" mostra o endereço final;
  *  - na caixa do domínio do escritório, o Salvar não fecha: o modal passa ao encaminhamento (`_ComoReceber.vue`);
  *  - com `caixa`, o modal edita: o Nome se edita; o E-mail e o Provedor ficam fixos, com o motivo embaixo; na caixa
  *    que é o remetente padrão, 1 linha só de leitura diz isso e onde se troca (o controle fica na lista).
@@ -30,7 +33,7 @@ const props = defineProps<{
 }>()
 
 const aberto = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ criada: [caixa: CaixaDeEmail], editada: [id: number, nome: string], irParaDominios: [] }>()
+const emit = defineEmits<{ criada: [caixa: CaixaDeEmail, padrao: boolean], editada: [id: number, nome: string], novoDominio: [] }>()
 
 const toast = useToast()
 const nome = ref('')
@@ -39,6 +42,13 @@ const provedor = ref<string | undefined>()
 const tentouSalvar = ref(false)
 const salvando = ref(false)
 const criada = ref<CaixaDeEmail | null>(null)
+const padrao = ref(false)
+const provedorAberto = ref(false)
+
+function escolherProvedor(dominio: string) {
+  provedor.value = dominio
+}
+defineExpose({ escolherProvedor })
 
 watch(aberto, (a) => {
   if (!a) return
@@ -48,6 +58,7 @@ watch(aberto, (a) => {
   provedor.value = c ? c.email.split('@')[1] : props.dominioInicial ?? undefined
   tentouSalvar.value = false
   criada.value = null
+  padrao.value = false
 })
 
 const proposta = computed(() => props.versao === 'proposta')
@@ -60,7 +71,7 @@ const itensDeProvedor = computed(() => {
     [{ type: 'label' as const, label: p.grupoEnspace }, { value: DOMINIO_ENSPACE, label: DOMINIO_ENSPACE, icon: 'i-lucide-server' }],
     [
       { type: 'label' as const, label: p.grupoWorkspace },
-      ...dominios.value.map(d => ({ value: d.dominio, label: d.dominio, icon: 'i-lucide-globe', disabled: d.estado !== 'verificado', estado: d.estado })),
+      ...dominios.value.map(d => ({ value: d.dominio, label: d.dominio, icon: 'i-lucide-globe', disabled: d.estado === 'falhou', estado: d.estado })),
     ],
   ]
 })
@@ -68,6 +79,22 @@ const itensDeProvedor = computed(() => {
 /** O produto grava só a parte antes do @, em minúsculas. */
 const parteLocal = computed(() => local.value.split('@')[0]!.trim().toLowerCase())
 const endereco = computed(() => parteLocal.value && provedor.value ? `${parteLocal.value}@${provedor.value}` : '')
+const dominioEscolhido = computed(() => dominios.value.find(d => d.dominio === provedor.value) ?? null)
+const vaiEnviar = computed(() => dominioEscolhido.value?.estado === 'verificado')
+watch(vaiEnviar, (v) => { if (!v) padrao.value = false })
+const outraPadrao = computed(() => caixas.value.find(c => c.id === remetentePadrao.value) ?? null)
+const ajudaDoPadrao = computed(() => {
+  const k = props.t.r6
+  if (!vaiEnviar.value) return k.padraoIndisponivel
+  if (padrao.value && outraPadrao.value) return k.padraoTroca(outraPadrao.value.name)
+  return k.padraoAjuda
+})
+
+function pedirNovoDominio() {
+  provedorAberto.value = false
+  emit('novoDominio')
+}
+
 const duplicado = computed(() => !editando.value && !!endereco.value && caixas.value.some(c => c.email === endereco.value))
 
 const erros = computed(() => ({
@@ -95,7 +122,7 @@ async function salvar() {
     encaminharPara: dom ? `${parteLocal.value.replace(/\./g, '-')}-${dom.dominio.replace(/\./g, '-')}@${DOMINIO_ENSPACE}` : null,
     ultimoRecebido: null,
   }
-  emit('criada', caixa)
+  emit('criada', caixa, padrao.value)
   toast.add({ title: props.t.caixas.salvo, color: 'success', icon: 'i-lucide-circle-check' })
   if (proposta.value && dom) criada.value = caixa
   else aberto.value = false
@@ -128,7 +155,17 @@ async function salvar() {
               <UInput v-model="local" :placeholder="t.modalCaixa.exemplo" :disabled="editando" class="w-full" />
             </UFormField>
             <UFormField :label="t.modalCaixa.provedor" required :error="erros.provedor">
-              <USelect v-model="provedor" :items="itensDeProvedor" :placeholder="t.modalCaixa.selecione" :disabled="editando" class="w-full" :ui="{ content: 'min-w-fit' }">
+              <USelectMenu
+                v-model="provedor"
+                v-model:open="provedorAberto"
+                :items="itensDeProvedor"
+                value-key="value"
+                :search-input="false"
+                :placeholder="t.modalCaixa.selecione"
+                :disabled="editando"
+                class="w-full"
+                :ui="{ content: 'min-w-fit' }"
+              >
                 <template #item-trailing="{ item }">
                   <UBadge
                     v-if="(item as { estado?: string }).estado && (item as { estado: string }).estado !== 'verificado'"
@@ -139,7 +176,12 @@ async function salvar() {
                     {{ t.modalCaixa.proposta.estado[(item as { estado: string }).estado] }}
                   </UBadge>
                 </template>
-              </USelect>
+                <template v-if="proposta" #content-bottom>
+                  <div class="flex p-2">
+                    <UButton size="xs" color="success" :title="t.r6.criarNovaOpcao" @click="pedirNovoDominio">+ {{ t.r6.novo }}</UButton>
+                  </div>
+                </template>
+              </USelectMenu>
             </UFormField>
           </div>
 
@@ -154,22 +196,18 @@ async function salvar() {
           </div>
 
           <!-- PROPOSTA -->
-          <div v-else-if="proposta" class="flex flex-col gap-2">
-            <p class="text-sm text-muted">{{ t.modalCaixa.proposta.provedorAjuda }}</p>
+          <div v-else-if="proposta" class="flex flex-col gap-3">
+            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+              <p v-if="dominioEscolhido?.estado === 'pendente'" class="flex items-start gap-2 text-sm text-muted">
+                <UIcon name="i-lucide-clock" class="mt-0.5 size-4 shrink-0 text-warning" />{{ t.r6.pendenteNoModal }}
+              </p>
+            </Transition>
             <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
               <p v-if="endereco" class="text-sm text-default">
                 {{ t.modalCaixa.proposta.endereco('') }}<span class="font-medium text-highlighted">{{ endereco }}</span>
               </p>
             </Transition>
-            <UButton
-              class="self-start"
-              :label="t.modalCaixa.proposta.adicionarDominio"
-              icon="i-lucide-plus"
-              color="neutral"
-              variant="outline"
-              size="xs"
-              @click="emit('irParaDominios')"
-            />
+            <USwitch v-model="padrao" :label="t.r6.usarComoPadrao" :description="ajudaDoPadrao" :disabled="!vaiEnviar" />
           </div>
         </div>
       </Transition>
