@@ -1,0 +1,1092 @@
+{
+ "url": "https://pernalombr4.github.io/prototipos/no-http-com-arquivo/",
+ "andaime": "Protótipo · tela",
+ "cenas": {
+  "enviar": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Abrir: enviar arquivo"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "json": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Abrir: enviar arquivo"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Formulário com arquivos (multipart/form-data)"
+   },
+   {
+    "esperar": 500
+   },
+   {
+    "clicar": {
+     "css": "[role=option]",
+     "n": 0
+    }
+   },
+   {
+    "esperar": 600
+   }
+  ],
+  "arquivo-unico": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Abrir: enviar arquivo"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Formulário com arquivos (multipart/form-data)"
+   },
+   {
+    "esperar": 500
+   },
+   {
+    "clicar": {
+     "css": "[role=option]",
+     "n": 2
+    }
+   },
+   {
+    "esperar": 600
+   }
+  ],
+  "enviar-resposta": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Abrir: enviar arquivo"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": {
+     "css": "[role=tab]",
+     "n": 1
+    }
+   },
+   {
+    "esperar": 600
+   }
+  ],
+  "receber": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Abrir: receber arquivo"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "credenciais": [
+   {
+    "estado": "Credenciais"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "nova-credencial": [
+   {
+    "estado": "Credenciais"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 900
+   },
+   {
+    "clicar": "Nova Credencial"
+   },
+   {
+    "esperar": 900
+   }
+  ],
+  "execucao": [
+   {
+    "estado": "Proposta"
+   },
+   {
+    "esperar": 300
+   },
+   {
+    "estado": "Execução"
+   },
+   {
+    "esperar": 900
+   }
+  ]
+ },
+ "requisitos": {
+  "RF001": {
+   "cena": "json",
+   "destacar": [
+    "Como montar o JSON",
+    "Preencher campos",
+    "Escrever o JSON"
+   ]
+  },
+  "RF002": {
+   "cena": "json",
+   "destacar": {
+    "regex": "^Cada linha vira um campo do JSON"
+   }
+  },
+  "RF003": {
+   "cena": "json",
+   "destacar": [
+    "Adicionar campo",
+    {
+     "css": "input[aria-label='Nome']",
+     "n": 0
+    },
+    {
+     "css": "input[aria-label='Valor']",
+     "n": 0
+    },
+    {
+     "css": "button[aria-label='Remover o campo']",
+     "n": 0
+    }
+   ]
+  },
+  "RF004": {
+   "cena": "json",
+   "passos": [
+    {
+     "clicar": "Escrever o JSON"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    "Formatar",
+    {
+     "css": "textarea",
+     "n": 0
+    }
+   ]
+  },
+  "RF005": {
+   "cena": "json",
+   "passos": [
+    {
+     "clicar": "Escrever o JSON"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "textarea",
+    "n": 0
+   }
+  },
+  "RF006": {
+   "cena": "json",
+   "destacar": "Preencher campos"
+  },
+  "RF101": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "API do tribunal"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    "Bearer Token",
+    "Api Key"
+   ]
+  },
+  "RF102": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "API do tribunal"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Token do portal de publicações (fixo)"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "regex": "^O token é enviado como foi salvo"
+   }
+  },
+  "RF103": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "API do tribunal"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Token do portal de publicações (fixo)"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": "Gerenciar credenciais"
+  },
+  "RF104": {
+   "cena": "credenciais",
+   "destacar": [
+    "Bearer Token",
+    "Api Key",
+    "Basic Auth"
+   ]
+  },
+  "RF201": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "Formulário com arquivos (multipart/form-data)"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]",
+    "n": 0
+   }
+  },
+  "RF202": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "Formulário com arquivos (multipart/form-data)"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 0
+    },
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 1
+    },
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 2
+    }
+   ]
+  },
+  "RF203": {
+   "cena": "enviar",
+   "destacar": {
+    "regex": "^Envia campos de texto e arquivos"
+   }
+  },
+  "RF204": {
+   "sem": "Abertura do nó; o nó de exemplo do protótipo já vem com outro formato salvo."
+  },
+  "RF205": {
+   "cena": "json",
+   "destacar": "Como montar o JSON",
+   "junto": "RF001"
+  },
+  "RF206": {
+   "cena": "enviar",
+   "destacar": {
+    "regex": "^Cabeçalhos \\(1\\)$"
+   }
+  },
+  "RF207": {
+   "cena": "enviar",
+   "destacar": {
+    "regex": "^O formato do corpo define o content-type"
+   }
+  },
+  "RF208": {
+   "sem": "Envio na execução, sem tela."
+  },
+  "RF209": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[aria-label='Valor']",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    "Campos do item",
+    "Saídas de outros nós",
+    {
+     "css": "input[placeholder='Buscar...']",
+     "n": 0
+    }
+   ]
+  },
+  "RF210": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[aria-label='Valor']",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": "Saídas de outros nós"
+  },
+  "RF211": {
+   "sem": "O fluxo do protótipo sempre tem campo de arquivo; a lista vazia não aparece."
+  },
+  "RF301": {
+   "cena": "enviar",
+   "destacar": [
+    "Nome do campo",
+    {
+     "css": "button[aria-label='Tipo']",
+     "n": 0
+    },
+    "Adicionar campo",
+    {
+     "css": "button[aria-label='Remover o campo']",
+     "n": 0
+    }
+   ]
+  },
+  "RF302": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[aria-label='Tipo']",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]",
+    "n": 0
+   }
+  },
+  "RF303": {
+   "cena": "enviar",
+   "destacar": {
+    "css": "input[aria-label='Valor']",
+    "n": 0
+   }
+  },
+  "RF304": {
+   "cena": "enviar",
+   "destacar": {
+    "css": "button[aria-label='Valor']",
+    "n": 0
+   }
+  },
+  "RF305": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[aria-label='Tipo']",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "button[aria-label='Valor']",
+    "n": 0
+   }
+  },
+  "RF306": {
+   "sem": "Envio na execução, sem tela."
+  },
+  "RF307": {
+   "sem": "Envio na execução, sem tela."
+  },
+  "RF308": {
+   "cena": "enviar",
+   "destacar": {
+    "regex": "^Envia campos de texto e arquivos"
+   }
+  },
+  "RF401": {
+   "cena": "arquivo-unico",
+   "destacar": [
+    "Arquivo enviado",
+    {
+     "css": "button[aria-label='Escolha o arquivo']",
+     "n": 0
+    }
+   ]
+  },
+  "RF402": {
+   "cena": "arquivo-unico",
+   "destacar": [
+    "Tipo do conteúdo",
+    {
+     "regex": "^Preenchido com o tipo do arquivo"
+    }
+   ]
+  },
+  "RF403": {
+   "sem": "Envio na execução, sem tela."
+  },
+  "RF501": {
+   "cena": "receber",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[role=combobox]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]",
+    "n": 0
+   }
+  },
+  "RF502": {
+   "cena": "receber",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[role=combobox]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 0
+    },
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 1
+    },
+    {
+     "css": "[role=option] [class*='circle-help']",
+     "n": 2
+    },
+    {
+     "regex": "^Use quando a API devolve sempre um documento"
+    }
+   ]
+  },
+  "RF503": {
+   "cena": "enviar-resposta",
+   "destacar": "Automático (pelo tipo da resposta)"
+  },
+  "RF504": {
+   "sem": "Leitura da resposta na execução, sem tela."
+  },
+  "RF505": {
+   "sem": "O protótipo não mostra a resposta de arquivo com o formato Dados."
+  },
+  "RF506": {
+   "cena": "enviar-resposta",
+   "destacar": "Schema de Saída"
+  },
+  "RF507": {
+   "cena": "enviar-resposta",
+   "destacar": {
+    "regex": "^A saída traz sempre"
+   }
+  },
+  "RF508": {
+   "cena": "execucao",
+   "destacar": {
+    "css": "pre",
+    "n": 0
+   }
+  },
+  "RF509": {
+   "sem": "Variável nos nós seguintes, sem tela no protótipo."
+  },
+  "RF601": {
+   "cena": "enviar-resposta",
+   "destacar": [
+    "Quando a resposta for um arquivo",
+    "Nome do arquivo"
+   ]
+  },
+  "RF602": {
+   "cena": "receber",
+   "destacar": [
+    "Nome do arquivo",
+    "Tipos aceitos"
+   ]
+  },
+  "RF603": {
+   "cena": "receber",
+   "destacar": [
+    {
+     "css": "input[placeholder='Nome que a API enviar']",
+     "n": 0
+    },
+    {
+     "regex": "^Sem a extensão"
+    }
+   ]
+  },
+  "RF604": {
+   "cena": "receber",
+   "passos": [
+    {
+     "clicar": {
+      "css": "[role=dialog] button[aria-haspopup=listbox]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]",
+    "n": 0
+   }
+  },
+  "RF605": {
+   "cena": "receber",
+   "passos": [
+    {
+     "clicar": {
+      "css": "[role=dialog] button[aria-haspopup=listbox]",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": "Qualquer arquivo"
+  },
+  "RF606": {
+   "cena": "execucao",
+   "destacar": "ARQUIVO DA RESPOSTA"
+  },
+  "RF607": {
+   "cena": "execucao",
+   "destacar": {
+    "css": "pre",
+    "n": 0
+   }
+  },
+  "RF608": {
+   "sem": "O nó CRUD fica fora do protótipo."
+  },
+  "RF609": {
+   "cena": "execucao",
+   "destacar": [
+    "ARQUIVO DA RESPOSTA",
+    "Abrir"
+   ]
+  },
+  "RF610": {
+   "cena": "execucao",
+   "passos": [
+    {
+     "estado": "Cenário da execução"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Erro: a resposta não é arquivo"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "regex": "^A API respondeu com application/json"
+   }
+  },
+  "RF611": {
+   "cena": "execucao",
+   "passos": [
+    {
+     "estado": "Cenário da execução"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Erro: arquivo acima do limite"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "regex": "^O arquivo da resposta tem 72"
+   }
+  },
+  "RF612": {
+   "sem": "O nó E-mail fica fora do protótipo."
+  },
+  "RF701": {
+   "cena": "nova-credencial",
+   "destacar": [
+    "Tipo",
+    {
+     "regex": "^O ENSPACE faz o login na API"
+    }
+   ]
+  },
+  "RF702": {
+   "cena": "nova-credencial",
+   "destacar": [
+    "Como obter o token",
+    "Como enviar o token"
+   ]
+  },
+  "RF703": {
+   "cena": "nova-credencial",
+   "destacar": [
+    "Método",
+    "URL de login",
+    "Corpo do login"
+   ]
+  },
+  "RF704": {
+   "cena": "nova-credencial",
+   "destacar": "Onde está o token na resposta"
+  },
+  "RF705": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "clicar": "Ler do próprio token (exp)"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "css": "[role=listbox]",
+    "n": 0
+   }
+  },
+  "RF706": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "clicar": "Ler do próprio token (exp)"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 1
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": "Onde está a validade na resposta"
+  },
+  "RF707": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "clicar": "Ler do próprio token (exp)"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 2
+     }
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": "Minutos"
+  },
+  "RF708": {
+   "sem": "Proteção do servidor, sem tela."
+  },
+  "RF709": {
+   "cena": "nova-credencial",
+   "destacar": [
+    "Cabeçalho",
+    "Prefixo"
+   ]
+  },
+  "RF710": {
+   "cena": "nova-credencial",
+   "destacar": {
+    "regex": "^Cada requisição leva"
+   }
+  },
+  "RF711": {
+   "cena": "nova-credencial",
+   "destacar": {
+    "regex": "^O ENSPACE pede um token novo"
+   }
+  },
+  "RF712": {
+   "cena": "nova-credencial",
+   "destacar": "Testar o login"
+  },
+  "RF713": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "focar": {
+      "css": "[role=dialog] input",
+      "n": 1
+     }
+    },
+    {
+     "digitar": "https://api.tribunal.example.org/auth/login"
+    },
+    {
+     "clicar": "Testar o login"
+    },
+    {
+     "esperar": 1600
+    }
+   ],
+   "destacar": {
+    "regex": "^Login feito"
+   }
+  },
+  "RF714": {
+   "cena": "nova-credencial",
+   "antes": [
+    {
+     "estado": "Credenciais"
+    },
+    {
+     "esperar": 300
+    },
+    {
+     "estado": "Proposta"
+    },
+    {
+     "esperar": 300
+    },
+    {
+     "estado": "Simular falha no login"
+    },
+    {
+     "esperar": 300
+    }
+   ],
+   "passos": [
+    {
+     "focar": {
+      "css": "[role=dialog] input",
+      "n": 1
+     }
+    },
+    {
+     "digitar": "https://api.tribunal.example.org/auth/login"
+    },
+    {
+     "clicar": "Testar o login"
+    },
+    {
+     "esperar": 1600
+    }
+   ],
+   "destacar": {
+    "regex": "^O login respondeu 401"
+   }
+  },
+  "RF715": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "clicar": "Criar"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": [
+    {
+     "regex": "^Nome é obrigatório"
+    },
+    {
+     "regex": "^URL de login é obrigatório"
+    }
+   ]
+  },
+  "RF716": {
+   "cena": "credenciais",
+   "passos": [
+    {
+     "clicar": {
+      "css": "button[aria-label='Ações da credencial']",
+      "n": 0
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Editar"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "css": "[role=dialog] textarea",
+    "n": 0
+   }
+  },
+  "RF801": {
+   "cena": "enviar",
+   "passos": [
+    {
+     "clicar": "API do tribunal"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "texto": "Token com renovação",
+    "n": 0
+   }
+  },
+  "RF802": {
+   "cena": "enviar",
+   "destacar": {
+    "regex": "^O ENSPACE obtém o token com o login"
+   }
+  },
+  "RF803": {
+   "sem": "Uso do token na execução, sem tela."
+  },
+  "RF804": {
+   "sem": "Renovação na execução; a linha do log está no print de LOGS DO NÓ."
+  },
+  "RF805": {
+   "sem": "Cabeçalho da requisição, sem tela."
+  },
+  "RF806": {
+   "cena": "execucao",
+   "destacar": [
+    "LOGS DO NÓ",
+    {
+     "regex": "^Token novo obtido"
+    }
+   ]
+  },
+  "RF807": {
+   "cena": "execucao",
+   "passos": [
+    {
+     "estado": "Cenário da execução"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Erro: falha ao obter o token"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "regex": "^O login da credencial API do tribunal"
+   }
+  },
+  "RF808": {
+   "cena": "execucao",
+   "passos": [
+    {
+     "estado": "Cenário da execução"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Erro: token recusado após renovar"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": {
+    "regex": "^A API respondeu 401 com o token"
+   }
+  },
+  "RF809": {
+   "cena": "execucao",
+   "passos": [
+    {
+     "estado": "Cenário da execução"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "clicar": "Erro: falha ao obter o token"
+    },
+    {
+     "esperar": 900
+    }
+   ],
+   "destacar": "Abrir a credencial"
+  },
+  "RF810": {
+   "sem": "Formato da saída de erro, sem tela."
+  },
+  "RF901": {
+   "cena": "credenciais",
+   "destacar": {
+    "regex": "^Token$"
+   }
+  },
+  "RF902": {
+   "cena": "credenciais",
+   "destacar": {
+    "regex": "^Válido até"
+   }
+  },
+  "RF903": {
+   "cena": "credenciais",
+   "destacar": {
+    "regex": "^Falhou às"
+   }
+  },
+  "RF904": {
+   "cena": "nova-credencial",
+   "passos": [
+    {
+     "focar": {
+      "css": "[role=dialog] input",
+      "n": 0
+     }
+    },
+    {
+     "digitar": "API de publicações"
+    },
+    {
+     "focar": {
+      "css": "[role=dialog] input",
+      "n": 1
+     }
+    },
+    {
+     "digitar": "https://api.publicacoes.example.org/login"
+    },
+    {
+     "clicar": "Criar"
+    },
+    {
+     "esperar": 1200
+    }
+   ],
+   "destacar": "Ainda não obtido"
+  },
+  "RF905": {
+   "cena": "credenciais",
+   "destacar": {
+    "texto": "Gerador de PDF",
+    "ancestral": "tr"
+   }
+  },
+  "RF906": {
+   "sem": "Depende de testar e salvar; o resultado está nos prints da coluna Token."
+  }
+ }
+}

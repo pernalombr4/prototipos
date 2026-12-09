@@ -1,5 +1,21 @@
 # Decisões: Nó HTTP com arquivo e token com renovação
 
+## Requisitos · 2026-12-09 · protótipo aprovado
+
+Aprovado pela redatora em 2026-12-09 ("aprovado, pode escrever os requisitos"). Os requisitos estão em `requisitos/`,
+em 4 épicos, cada um 1 card:
+
+| Épico | Partes | Por quê |
+|---|---|---|
+| 1. Com o que já existe | Como montar o JSON; Credencial pelo nome do tipo | Só tela: as 2 abas do corpo e a lista de credenciais já existem no front da develop de 2026-12-09 |
+| 2. Enviar arquivo | Formato do corpo e lista de arquivos; Formulário com arquivos; Arquivo único | Novidade de back: multipart e corpo binário |
+| 3. Receber arquivo | Formato da resposta e saída; Arquivo guardado no workspace | Novidade de back: leitura pelo content-type e arquivo guardado |
+| 4. Token com renovação | Criar a credencial; Renovação na execução; Coluna Token | Novidade de back: tipo de credencial e renovação |
+
+A divisão das novidades em 3 épicos é da redatora (2026-12-09). Os IDs não se repetem entre os épicos, para os
+prints: cada parte tem a sua centena, de 0 (épico 1, parte 1) a 9 (épico 4, parte 3); a RN comum de cada épico fica
+na faixa 901. A Relevância é proposta do agente; Desejável: RF006, RF103, RF308, RF605, RF710 e RF906.
+
 ## Rodada 3 · 2026-12-09 · corpo e resposta no modelo do n8n
 
 **Pedido (literal):** "esses botoes pra selecionar o tipo de corpo nao estao muito estranhos? tem uma sugestao de
