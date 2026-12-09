@@ -10,7 +10,7 @@
  * quantos estão com falha (rodada 4, no lugar do contador "X de 4 etapas").
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { Dominio, EstadoDoDominio } from './mocks'
+import type { Dominio, EstadoDoDominio, RegistroDns } from './mocks'
 import { caixas } from './mocks'
 import type { Textos } from './textos'
 import ComoFunciona from './_ComoFunciona.vue'
@@ -53,6 +53,7 @@ const dom = (row: Dominio) => row
 
 const corDo: Record<EstadoDoDominio, 'success' | 'warning' | 'error'> = { verificado: 'success', pendente: 'warning', falhou: 'error' }
 const iconeDo: Record<EstadoDoDominio, string> = { verificado: 'i-lucide-circle-check', pendente: 'i-lucide-clock', falhou: 'i-lucide-circle-alert' }
+const protocoloDo = (reg: RegistroDns) => reg.grupo === 'dmarc' ? 'dmarc' : reg.nome.includes('_domainkey') ? 'dkim' : 'retorno'
 
 const colunas = computed<ColunaPadrao[]>(() => {
   const c = props.t.dominios.colunas
@@ -165,10 +166,26 @@ const passosDoTour = computed(() => {
           </UBadge>
         </template>
         <template #cell-registros="{ row }">
-          <span class="flex items-center gap-1.5 text-xs" :class="`text-${registrosDo(dom(row)).cor}`">
-            <UIcon :name="registrosDo(dom(row)).situacao === 'todos' ? 'i-lucide-check' : registrosDo(dom(row)).situacao === 'falha' ? 'i-lucide-x' : 'i-lucide-clock'" class="size-3.5" />
-            {{ registrosDo(dom(row)).rotulo }}
-          </span>
+          <UPopover mode="hover" :open-delay="150" :content="{ side: 'bottom', align: 'start' }">
+            <button type="button" class="inline-flex cursor-default items-center gap-1.5 text-xs underline decoration-dotted underline-offset-2" :class="`text-${registrosDo(dom(row)).cor}`">
+              <UIcon :name="registrosDo(dom(row)).situacao === 'todos' ? 'i-lucide-check' : registrosDo(dom(row)).situacao === 'falha' ? 'i-lucide-x' : 'i-lucide-clock'" class="size-3.5" />
+              {{ registrosDo(dom(row)).rotulo }}
+            </button>
+            <template #content>
+              <div class="flex w-80 flex-col gap-2 p-3">
+                <p class="text-xs text-muted">{{ t.r9.registrosResumo[registrosDo(dom(row)).situacao] }}</p>
+                <ul class="flex flex-col divide-y divide-default">
+                  <li v-for="reg in dom(row).registros" :key="reg.nome" class="flex items-center gap-2 py-1.5">
+                    <span class="flex min-w-0 flex-1 flex-col">
+                      <span class="text-xs font-medium text-highlighted">{{ t.r4.dominio.protocolos[protocoloDo(reg)]!.nome }}</span>
+                      <code class="truncate text-xs text-muted">{{ reg.tipo }} {{ reg.nome }}</code>
+                    </span>
+                    <UBadge :color="corDo[reg.estado]" variant="subtle" size="sm" :icon="iconeDo[reg.estado]">{{ t.dominios.estado[reg.estado] }}</UBadge>
+                  </li>
+                </ul>
+              </div>
+            </template>
+          </UPopover>
         </template>
         <template #cell-caixas="{ row }">{{ t.dominios.caixasN(caixasDo(dom(row))) }}</template>
         <template #cell-conferidoEm="{ row }">{{ quando(dom(row).conferidoEm) }}</template>

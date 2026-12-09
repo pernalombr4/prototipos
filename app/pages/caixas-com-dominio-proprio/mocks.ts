@@ -197,13 +197,6 @@ export function situacaoDe(caixa: CaixaDeEmail): SituacaoDeEnvio {
   return dom.estado
 }
 
-/** Onde cada caixa é usada como remetente: o padrão do workspace e os nós de fluxo. Fictício. */
-export const usosEmFluxos: Record<number, { fluxo: string, no: string }[]> = {
-  41: [{ fluxo: 'Renovação de contrato', no: 'Enviar minuta' }],
-  42: [{ fluxo: 'Elaboração de subsídio', no: 'E-mail ao cessionário' }],
-  44: [{ fluxo: 'Intimações do dia', no: 'Avisar o advogado responsável' }],
-}
-
 export const AGORA = new Date(2026, 11, 8, 14, 20)
 
 /**

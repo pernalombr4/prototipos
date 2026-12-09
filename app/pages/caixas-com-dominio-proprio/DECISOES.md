@@ -40,7 +40,20 @@
     funil riscado para limpar os filtros quando há filtro, e à direita colunas visíveis, a ação de criar e a seta que
     recolhe os filtros;
   - no topo, só o título e a descrição (ver "Ajuda em cada coluna", abaixo).
-- **A caixa com 2 abas: Dados e Recebimento e envio** (pedido da redatora: "Não está dando para entender porque existem
+- **Recebimento e Envio em 2 cartões; Histórico em aba própria; sem "Usada em"** (pedido da redatora: "devem estar em
+  cards diferentes recebimento e envio"; "'ultimo email em...' simplesmente poderia ser uma aba de histórico";
+  "'usada em' pode tirar isso da ideia. nao tem como fazer isso. pode apagar tudo disso"):
+  - a aba Recebimento e envio tem 2 cartões: Recebimento (selo e o endereço de encaminhamento, com o "i") e Envio
+    (selo, 1 frase e "Abrir domínio");
+  - a aba Histórico lista, do mais novo ao mais antigo: último e-mail recebido, domínio verificado ou com falha,
+    escolha como remetente padrão (com quem escolheu) e a criação. Sem e-mail ainda, o topo diz "Nenhum e-mail recebido
+    ainda". Os eventos saem do dado que o protótipo já tem; o histórico real depende de o produto registrar esses
+    eventos (pergunta para o dev);
+  - "Usada em" saiu de tudo: da caixa, da aba Caixas do domínio e do dado de exemplo (os nós de fluxo por caixa).
+- **Balão na coluna Registros no DNS** (pedido da redatora: "poderiam ter um popover com informaçoes ao passar o mouse
+  na falha, no que falta, em todos os encontrados"): ao passar o mouse em "Todos encontrados", "Faltam N" ou "N com
+  falha", o balão diz o que fazer e lista os 4 registros, com o protocolo, o tipo e o nome, e o estado de cada um.
+- **A caixa com 2 abas: Dados e Recebimento e envio** (substituído pela entrada acima: os 2 cartões e o Histórico) (pedido da redatora: "Não está dando para entender porque existem
   duas abas [...] não tem nada para editar ali [...] Se for porque não colocar numa aba só e colocar só como uma aba
   informativa um pouco mais organizada. E tá com muito texto também solto nessas abas"):
   - Recebimento e Envio viram 1 aba só de leitura, em 3 linhas com borda: Recebimento, Envio e Usada em. Cada linha
@@ -140,7 +153,7 @@
   remetente padrão" desligado na caixa de domínio com falha, a edição da caixa padrão, a página da caixa recebendo e
   aguardando o 1º e-mail, a lista de domínios com "Registros no DNS", a página do domínio com falha e o tour em ES.
   Sem erro no console.
-- Prints em `evidencias/proposta-30` a `proposta-53`; os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
+- Prints em `evidencias/proposta-30` a `proposta-56` (sem a 51 e a 52); os prints com o topo antigo das listas e com a página da caixa e do domínio no layout anterior (`proposta-21` a `proposta-29`) saíram, conferidos sem ponteiro. Os prints `proposta-12` a
   `proposta-18` ficam como registro da rodada 3.
 
 ### Em aberto, novas

@@ -12,7 +12,7 @@
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Dominio, EstadoDoDominio, RegistroDns } from './mocks'
-import { caixas, proximaConferencia, remetentePadrao, usosEmFluxos } from './mocks'
+import { caixas, proximaConferencia, remetentePadrao } from './mocks'
 import type { Textos } from './textos'
 import ComoFunciona from './_ComoFunciona.vue'
 import DuasColunas from './_DuasColunas.vue'
@@ -236,18 +236,12 @@ const passosDoTour = computed(() => {
           </div>
           <p v-if="!caixasAqui.length" class="rounded-md border border-dashed border-default py-6 text-center text-sm text-muted">{{ p.caixas.vazio }}</p>
           <ul v-else class="flex flex-col divide-y divide-default rounded-md border border-default">
-            <li v-for="c in caixasAqui" :key="c.id" class="flex flex-col gap-1 px-4 py-3">
+            <li v-for="c in caixasAqui" :key="c.id" class="px-4 py-3">
               <span class="flex flex-wrap items-center gap-2 text-sm">
                 <button type="button" class="font-medium text-highlighted hover:underline" @click="emit('abrirCaixa', c.id)">{{ c.name }}</button>
                 <span class="text-muted">{{ c.email }}</span>
                 <UBadge v-if="c.id === remetentePadrao" color="primary" variant="subtle" size="sm" icon="i-lucide-star">{{ p.caixas.padrao }}</UBadge>
               </span>
-              <ul class="flex flex-col gap-0.5">
-                <li v-for="u in usosEmFluxos[c.id] ?? []" :key="u.no" class="flex items-center gap-1.5 text-xs text-muted">
-                  <UIcon name="i-lucide-workflow" class="size-3.5" />{{ p.caixas.usadaEm(u.no, u.fluxo) }}
-                </li>
-                <li v-if="!(usosEmFluxos[c.id] ?? []).length && c.id !== remetentePadrao" class="text-xs text-dimmed">{{ p.caixas.semUso }}</li>
-              </ul>
             </li>
           </ul>
         </section>
