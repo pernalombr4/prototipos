@@ -838,9 +838,7 @@
       "cena": "gavetaDom",
       "passos": [
         {
-          "pairar": "Dicas por painel de DNS"
-        },
-        {
+          "clicar": "Dicas por painel de DNS",
           "esperar": 900
         }
       ],
@@ -1220,7 +1218,7 @@
       "destacar": [
         "As 3 caixas deste domínio enviam com o próprio endereço.",
         {
-          "regex": "^remetente padrão$"
+          "regex": "^remetente padrão do workspace$"
         }
       ]
     },
