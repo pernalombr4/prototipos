@@ -1014,6 +1014,9 @@
     "RF209": {
       "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
     },
+    "RF210": {
+      "sem": "o comportamento é da execução do fluxo; o protótipo não executa"
+    },
     "RF301": {
       "cena": "planilha",
       "passos": [

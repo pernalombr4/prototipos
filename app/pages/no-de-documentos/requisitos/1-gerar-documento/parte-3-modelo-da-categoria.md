@@ -1,7 +1,7 @@
 # 3. Modelo da categoria
 
 **Objetivo:** quem monta o fluxo gera um PDF ou um DOCX a partir de um Template de Documentos da categoria, preenchido com
-os campos de um item.
+os campos de um item e dos itens ligados a ele.
 
 **Depende de:** 1. O nó e o formulário; 2. Arquivo gerado.
 
@@ -15,6 +15,7 @@ categoria"; a execução do fluxo.
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN201 | Cada variável do modelo que não existe na categoria sai em branco no documento. | `{{data.clausula_de_reajuste}}` sem campo na categoria Contratos deixa o espaço vazio. | Obrigatório |
+| RN202 | O modelo recebe os itens ligados ao item do campo "Item com os dados": o campo do tipo Relação Simples vira o item relacionado, com os campos dele; o campo do tipo Relação Múltipla vira a lista desses itens; os campos de relação do item relacionado seguem esta regra, até 4 níveis. É o que o campo Editor de Documentos já entrega ao modelo hoje. | O expediente liga 3 alvos, e cada alvo liga 1 modelo de resposta: `{{FOR alvo IN data.alvos}} {{= $alvo.data.modelo.data.texto}} {{END-FOR alvo}}` imprime o texto do modelo de cada alvo. | Obrigatório |
 
 ## O modelo (RF)
 
@@ -44,3 +45,4 @@ categoria"; a execução do fluxo.
 |---|---|---|---|---|
 | RF208 | Quando o nó executa com o Formato DOCX, a execução deve preencher o modelo com os campos do item do campo "Item com os dados" e gerar o DOCX. | Exemplo: o DOCX do item CT-0142 traz o cliente "Aurora Logística" e o valor "R$ 18.500,00". | Essencial | Obrigatório |
 | RF209 | Quando o nó executa com o Formato PDF, a execução deve preencher o modelo e converter o resultado em PDF. | Exemplo: o mesmo modelo sai em PDF com o mesmo conteúdo do DOCX. | Essencial | Obrigatório |
+| RF210 | Quando o nó executa, a execução deve entregar ao modelo os itens ligados ao item do campo "Item com os dados" (RN202), por cada campo de relação da categoria, esteja ou não num formulário. | Exemplo: o expediente liga os alvos A1, A2 e A3; o DOCX traz o texto do modelo de cada alvo, na ordem dos alvos, igual ao mesmo modelo gerado no campo Editor de Documentos do item. | Essencial | Obrigatório |

@@ -813,3 +813,75 @@ opções (sem evidência visual: o servidor local recarregou a página antes do 
   que nenhum item usa); RF107 e RF108 ajustados.
 - Épico 1: a proposta e a linha da parte 2 na tabela das partes.
 - `prints.json`: saem RF104 a RF106; entram RF109, com o aviso, e RF110 e RF111, sem tela.
+
+## Caso Argentina · 2026-12-09 · o Template de Documentos dá conta de 30 modelos num documento só
+
+> "imagina que estamos montando para argentina: 1. Temos 30 modelos diferentes 2. Temos 4 Alvos 3. Cada alvo foi
+> efetuado um tipo de modelo 4. Eu preciso enviar tudo em um doc só."
+
+A dúvida: o Template de Documentos de hoje monta esse documento, ou é preciso outra funcionalidade? O receio era 5 IFs na
+introdução, 30 IFs dentro de um FOR para as respostas e nenhum jeito de escolher a finalização.
+
+### O cenário montado no develop (workspace de exploração, pela tela)
+
+| Categoria | Campos | Itens |
+|---|---|---|
+| AR Modelo | Texto, Finalizacao, Peso, Rico (texto rico) | INTRO A, INTRO B, MODELO 1 a 3 |
+| AR Alvo | Valor, Modelo (relação simples com AR Modelo) | 3 alvos: valor 100 com o modelo 1, 50 com o 2, 900 com o 3 |
+| AR Expediente | Introducao (relação simples com AR Modelo), Alvos (relação múltipla com AR Alvo), Documento (Editor de Documentos) | 1 expediente com a INTRO A e os 3 alvos |
+
+O documento saiu pelo campo Documento, em "Usar Template ENSPACE", com 4 modelos de teste.
+
+### O que o teste provou
+
+| Teste | Modelo | Resultado |
+|---|---|---|
+| C, diagnóstico | `{{= typeof data.alvos}}`, as chaves do item e o 1º alvo em JSON | A relação múltipla chega como lista de itens completos, e o modelo de cada alvo chega dentro dele, com o texto |
+| A, introdução e alvos | `{{= data.introducao.data.texto}}` e `{{FOR alvo IN data.alvos}} … {{= $alvo.data.modelo.data.texto}} {{END-FOR alvo}}` | A introdução escolhida e a resposta de cada alvo saem do próprio dado, sem nenhum IF; a quebra de linha do texto fica |
+| B, finalização | 3 regras: o modelo de maior peso, o alvo de maior valor e "existe finalização" | B1 trouxe a finalização do modelo 2 (peso 5), B2 a do modelo 3 (alvo de valor 900) e B3 apareceu; nenhuma precisou de IA |
+| D, texto rico | `{{HTML $alvo.data.modelo.data.rico}}` | Negrito e lista do campo de texto rico chegam ao DOCX; o texto inserido assim sai na fonte padrão, não na do modelo |
+
+Prints: `evidencias/caso-argentina/`.
+
+### Por que os 30 IFs somem
+
+O texto de cada modelo mora num item da categoria de modelos, e cada alvo aponta para o seu. O Template de Documentos
+fica com 1 FOR e 1 linha: imprime o texto do modelo de cada alvo. Modelo novo é item novo, sem mexer no documento. A
+introdução é uma relação no expediente, e a finalização é 1 regra no modelo (maior peso, alvo de maior valor ou "existe
+alguma").
+
+### O caminho da IA roteadora com 1 nó de documento por caminho
+
+O adendo da redatora pede a IA roteadora antes, com 1 nó configurado com um modelo diferente em cada caminho. Pelo
+código do develop, ele custa mais que o template:
+- a IA roteadora escolhe 1 caminho por execução; 4 alvos pedem 4 execuções, e o Iterador está inativo no Spaceflow;
+- 30 modelos viram 30 caminhos, cada um com o seu nó de documento: o mesmo trabalho dos 30 IFs, agora no fluxo;
+- juntar os pedaços num documento só usa a união de PDFs da tarefa antiga, que começa cada parte numa página nova.
+
+**Onde a IA entra bem:** escolher o modelo de cada alvo, e não gerar o documento. Um fluxo disparado no alvo usa a IA
+para escolher o modelo e o Operações CRUD grava a relação "Modelo" no alvo; o template monta tudo no fim. Se a
+finalização precisar ser escrita pela IA, o nó de IA gera o texto, o CRUD grava num campo do expediente e o template o
+imprime. Esses 2 encadeamentos não foram executados neste teste.
+
+### Recomendação
+
+**Manter o Template de Documentos e incrementar o card**, sem funcionalidade nova:
+1. **Épico 1, parte 3:** o nó deve preencher o modelo com os itens relacionados, como o campo Editor de Documentos já faz
+   (relação simples como item, relação múltipla como lista, até 4 níveis). Sem esse requisito, o card não garante no fluxo o que o
+   campo já faz hoje.
+2. **Documentação de suporte:** a página de Templates de Documentos diz que só o Repetidor funciona como lista, e a
+   relação múltipla também funciona; faltam as receitas de texto vindo da relação, de regra de maior valor e de texto
+   rico. Fica como aviso à redatora, porque o en-docs é só leitura aqui.
+3. **A parte 8 (modelo por variável) continua:** ela escolhe o documento inteiro (1 por idioma, por exemplo), e não o
+   texto de cada alvo.
+
+O ponto fraco é quem configura: a regra da finalização é uma expressão escrita no Word. Uma receita pronta na
+documentação resolve o caso; um construtor de regra seria funcionalidade nova, e o teste não mostrou que é preciso.
+
+### Requisito e card · 2026-12-09
+
+- Com o ok da redatora, o épico 1, parte 3, ganhou a RN202 (o modelo recebe os itens ligados, relação simples como item
+  e múltipla como lista, até 4 níveis) e o RF210 (a execução entrega esses itens por cada campo de relação da
+  categoria, esteja ou não num formulário). O objetivo da parte cita os itens ligados.
+- `prints.json`: RF210 sem print, como os outros comportamentos da execução.
+- No ENSPACE, a tarefa "3. Modelo da categoria" do card foi reescrita com os 2 requisitos. A descrição do card não mudou.
