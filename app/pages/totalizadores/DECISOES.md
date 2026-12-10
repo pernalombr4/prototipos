@@ -34,11 +34,16 @@
   - **Kanban:** sem o botão "Totalizador" e sem o modal; tudo se edita no pé da raia, e a mudança vale para todas
     as colunas.
     - Sem cálculo, o pé de cada coluna mostra "+ Adicionar cálculo", sempre à vista.
-    - Com 1 ou 2 cálculos, "Adicionar cálculo" aparece ao passar o mouse na coluna.
+    - Com 1 ou 2 cálculos, "Adicionar cálculo" fica no menu de cada cálculo, entre "Campo" e "Remover cálculo". O pé
+      não guarda linha vazia para ele: a primeira versão reservava a linha para o botão que só aparecia ao passar o
+      mouse, e a redatora reprovou o espaço sobrando.
+  - **Altura da linha de totais da tabela:** a linha ficou mais baixa (de 45 px para 40 px), e a paginação encosta
+    nela (de 16 px para 8 px), porque sobrava espaço embaixo dos totais.
 - **`_ModalDoQuadro.vue` fica no repositório:** o protótipo de Pontos ainda o usa, até receber esta regra.
 - **O menu "Mais opções" é cópia do produto:** Lixeira e Ações em lote, com o mesmo ícone de engrenagem. O rótulo
   "Configurações da tabela" do protótipo vizinho saiu.
-- **Prints:** `evidencias/itens-tabela-menu-calculos.jpg`, `evidencias/itens-engrenagem-mostrar-calculos.jpg`,
+- **Prints:** `evidencias/itens-tabela-com-totais.jpg`, `evidencias/itens-quadro-com-totais.jpg`,
+  `evidencias/itens-quadro-adicionar-no-menu.jpg`, `evidencias/itens-tabela-menu-calculos.jpg`, `evidencias/itens-engrenagem-mostrar-calculos.jpg`,
   `evidencias/itens-quadro-adicionar-calculo.jpg` e `evidencias/tarefas-engrenagem-mostrar-calculos.jpg`.
 
 ## Rodada 3 · 2026-12-10 · editar no pé do kanban

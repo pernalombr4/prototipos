@@ -126,7 +126,7 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
         th: 'relative py-2 px-3 border-y border-default first:border-l first:rounded-l-lg last:border-r last:rounded-r-lg text-sm font-medium text-muted',
         td: 'py-2 px-3 border-b border-default text-sm text-default whitespace-normal',
         tr: 'cursor-pointer',
-        tfoot: 'group/rodape sticky bottom-0 z-1 bg-default [&_th]:!border-x-0 [&_th]:!border-b-0 [&_th]:!rounded-none [&_th]:!border-t-(--ui-border-accented)',
+        tfoot: 'group/rodape sticky bottom-0 z-1 bg-default [&_th]:!border-x-0 [&_th]:!border-b-0 [&_th]:!rounded-none [&_th]:!border-t-(--ui-border-accented) [&_th]:!py-1.5',
         separator: 'h-0',
       }"
     >
@@ -160,7 +160,7 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
         </UDropdownMenu>
       </template>
       <template v-for="c in campos" :key="`f-${c.path}`" #[`${c.path}-footer`]>
-        <div class="flex min-h-7 items-center" :class="c.tipo === 'numero' ? 'justify-end' : 'justify-start'">
+        <div class="flex min-h-6 items-center" :class="c.tipo === 'numero' ? 'justify-end' : 'justify-start'">
           <USkeleton v-if="calculando && resultado(c)" class="h-4 w-16" />
           <template v-else-if="resultado(c)">
             <UDropdownMenu v-if="podeEditar" :items="menuDe(c)" :content="{ align: c.tipo === 'numero' ? 'end' : 'start', side: 'top' }" :ui="{ content: 'w-48' }">
@@ -195,7 +195,7 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
       </template>
     </UTable>
 
-    <div class="mt-4 flex items-center justify-between gap-3 border-t border-default pt-4">
+    <div class="flex items-center justify-between gap-3 border-t border-default pt-4" :class="comRodape ? 'mt-2' : 'mt-4'">
       <span class="text-sm text-muted">{{ t.paginacao.mostrando(linhas.length ? (pagina - 1) * 10 + 1 : 0, Math.min(pagina * 10, linhas.length), linhas.length) }}</span>
       <UPagination v-model:page="pagina" :total="linhas.length" :items-per-page="10" size="sm" />
     </div>

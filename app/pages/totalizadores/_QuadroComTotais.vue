@@ -7,8 +7,8 @@
  * do SDK não tem espaço no pé da coluna; aqui a coluna é montada à mão, com a mesma aparência.
  *
  * PROPOSTA: o pé da coluna com até 3 cálculos, os mesmos em todas as colunas. Quem edita a visualização
- * configura no próprio pé: clicar num cálculo troca a operação, o campo ou remove; "Adicionar cálculo" fica à vista
- * enquanto o quadro não tem cálculo e, com 1 ou 2, aparece ao passar o mouse na coluna. A mudança vale para o quadro.
+ * configura no próprio pé: clicar num cálculo troca a operação, o campo, adiciona outro ou remove; sem cálculo, o pé
+ * mostra "Adicionar cálculo". A mudança vale para o quadro.
  * Com os cálculos desligados (engrenagem › Mostrar cálculos), o pé some. A contagem do topo e os cálculos cobrem todos os cartões da coluna que passam no
  * filtro e na pesquisa, e não só os carregados.
  */
@@ -72,17 +72,19 @@ const menuDoCalculo = (i: number): DropdownMenuItem[][] => {
         onSelect: () => trocar(i, { campo: c.path, operacao: operacoesDo(c).includes(k.operacao) ? k.operacao : operacoesDo(c)[0]! }),
       })),
     }],
+    ...(props.calculos.length < LIMITE ? [[{ label: props.t.totais.adicionar, icon: 'i-lucide-plus', children: camposParaAdicionar.value }]] : []),
     [{ label: props.t.totais.remover, icon: 'i-lucide-trash-2', color: 'error', onSelect: () => salvar(props.calculos.filter((_, j) => j !== i)) }],
   ]
 }
 
+const camposParaAdicionar = computed<DropdownMenuItem[]>(() => props.campos.map(c => ({
+  label: props.rotuloDe(c),
+  icon: iconeDo(c),
+  children: gruposDeOperacao(c, null, op => salvar([...props.calculos, { campo: c.path, operacao: op }])),
+})))
 const menuDeAdicionar = computed<DropdownMenuItem[][]>(() => [
   [{ type: 'label', label: props.t.totais.valeParaTodas }],
-  props.campos.map(c => ({
-    label: props.rotuloDe(c),
-    icon: iconeDo(c),
-    children: gruposDeOperacao(c, null, op => salvar([...props.calculos, { campo: c.path, operacao: op }])),
-  })),
+  camposParaAdicionar.value,
 ])
 
 const porColuna = computed(() => Object.fromEntries(props.colunas.map(c => [c.valor, props.linhas.filter(l => l[props.grupo] === c.valor)])) as Record<string, Linha[]>)
@@ -162,11 +164,10 @@ watch(() => props.linhas.map(l => `${l.id}:${l[props.grupo]}`).join(), () => {
             </UTooltip>
           </div>
         </div>
-        <UDropdownMenu v-if="podeEditar && calculos.length < LIMITE" :items="menuDeAdicionar" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-52' }">
+        <UDropdownMenu v-if="podeEditar && !calculos.length" :items="menuDeAdicionar" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-52' }">
           <button
             type="button"
-            class="flex items-center gap-1 rounded-sm text-xs text-muted transition-opacity duration-150 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
-            :class="calculos.length ? 'opacity-0 group-hover/coluna:opacity-100' : ''"
+            class="flex items-center gap-1 rounded-sm text-xs text-muted transition-colors hover:text-highlighted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted motion-reduce:transition-none"
             :aria-label="t.totais.calcularQuadro"
           >
             <UIcon name="i-lucide-plus" class="size-3.5" aria-hidden="true" />{{ t.totais.adicionar }}
