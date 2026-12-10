@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
- * Estrutura › Categorias › Contratos de prestação › Formulários, o construtor. Cópia do construtor do develop como o
- * protótipo `formulario-anonimo` registrou (seta de voltar, nome, selo de visibilidade, engrenagem; Respostas e
- * Blocos; "Atualizado Em"; Construtor e Preview; "Não Agrupado"; blocos tracejados com "[tipo]").
+ * Estrutura › Categorias › Contratos de prestação › Formulários, o construtor. Cópia do construtor do develop (código do
+ * front, branch develop, lido em 2026-12-10, e o print do protótipo `formulario-anonimo`): seta de voltar, nome, selo
+ * de visibilidade, engrenagem; Respostas e Blocos; "Atualizado Em"; Construtor e Preview; "Não Agrupado"; blocos com
+ * borda tracejada grossa, o nome do campo, "Remover Campo" e a ordenação; o botão no canto do bloco abre o menu Remover
+ * Bloco, Esconder Campo, Largura, Conteúdo Adicional e Configurações; Configurações abre uma janela, não uma lateral.
  *
- * PROPOSTA: o bloco do campo Assinatura mostra o provedor e quem assina, e a engrenagem abre a configuração do campo.
- * O campo deixa de guardar a imagem: ele cria o envelope (da Assinatura ENSPACE ou de um provedor conectado, pedido
- * da redatora) e guarda o status e o PDF assinado.
+ * PROPOSTA: o bloco do campo Assinatura mostra o provedor e quem assina, e a janela de Configurações dele ganha as
+ * seções da assinatura. O campo deixa de guardar a imagem: ele cria o envelope (da Assinatura ENSPACE ou de um provedor
+ * conectado, pedido da redatora) e guarda o status e o PDF assinado.
  */
 import type { TipoDeDocumento } from './mocks'
 import { blocosDoFormulario, modelosDeDocumento, nivelDe, provedorPorId, provedores, tiposDeDocumento } from './mocks'
@@ -49,6 +51,17 @@ function aplicar() {
   toast.add({ title: props.t.geral.salvo, icon: 'i-lucide-check', color: 'success' })
 }
 
+const ordem = reactive(Object.fromEntries(blocosDoFormulario.map((b, i) => [b.id, i + 1])) as Record<string, number>)
+const menuDoBloco = (id: string) => [
+  { label: c.value.menu.remover },
+  { label: c.value.menu.esconder },
+  { label: c.value.menu.largura, children: [{ label: 'w-6/12' }, { label: 'w-full' }] },
+  { label: c.value.menu.conteudo, children: [{ label: c.value.menu.acima }, { label: c.value.menu.abaixo }] },
+  { label: c.value.menu.configuracoes, onSelect: () => { if (id === 'assinatura') painel.value = true } },
+]
+const rotulo = ref('')
+const ajuda = ref('')
+
 const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.campo.provedor), k.value.quemOpcoes[estado.campo.quem]!))
 </script>
 
@@ -84,25 +97,32 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
         <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
           <div v-if="aba === 'construtor'" key="construtor" class="pt-4">
             <USwitch :model-value="false" :label="c.naoAgrupado" size="sm" disabled class="mb-4" />
-            <div class="grid gap-3 md:grid-cols-2">
-              <div
-                v-for="(b, i) in blocosDoFormulario"
-                :key="b.id"
-                class="group relative flex min-h-24 animate-[entrada_.3s_ease-out_both] flex-col justify-center gap-1 rounded-xl border-2 border-dashed border-accented px-4 py-3 transition-colors hover:border-primary/50"
-                :style="{ animationDelay: `${i * 30}ms` }"
-              >
-                <span class="text-sm font-medium text-highlighted">{{ c.nomes[b.id] }}</span>
-                <span class="font-mono text-[11px] text-toned">[{{ b.tipo }}]</span>
-                <span v-if="b.id === 'assinatura'" class="mt-1 flex items-center gap-2 text-xs text-muted">
-                  <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" />
-                  <span class="truncate">{{ k.quemOpcoes[estado.campo.quem] }}</span>
-                </span>
-                <UTooltip :text="c.configurar">
-                  <UButton icon="i-lucide-settings-2" color="neutral" variant="ghost" size="xs" class="absolute right-2 top-2 opacity-60 transition-opacity group-hover:opacity-100" :aria-label="c.configurar" @click="b.id === 'assinatura' ? (painel = true) : undefined" />
-                </UTooltip>
+            <div class="-m-2 flex flex-wrap">
+              <div v-for="(b, i) in blocosDoFormulario" :key="b.id" class="w-full p-2 lg:w-1/2">
+                <div
+                  class="relative flex min-h-[8.7em] animate-[entrada_.3s_ease-out_both] cursor-move flex-col items-center justify-center gap-1 rounded-xl border-4 border-dashed border-accented p-4 text-center transition-colors hover:border-primary/50"
+                  :style="{ animationDelay: `${i * 30}ms` }"
+                >
+                  <span class="text-sm text-highlighted">{{ c.nomes[b.id] }}</span>
+                  <span v-if="b.id === 'assinatura'" class="flex items-center gap-2 text-xs text-muted">
+                    <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" />
+                    <span class="truncate">{{ k.quemOpcoes[estado.campo.quem] }}</span>
+                  </span>
+                  <UButton :label="c.removerCampo" color="neutral" variant="outline" size="xs" />
+                  <div class="my-2 flex flex-col items-center gap-1" :title="c.ordenacao">
+                    <UIcon name="i-lucide-move-horizontal" class="size-4 text-muted" />
+                    <UInputNumber v-model="ordem[b.id]" :min="1" :max="blocosDoFormulario.length" size="xs" class="w-28" :aria-label="c.ordenacao" />
+                  </div>
+                  <UDropdownMenu :items="menuDoBloco(b.id)" :content="{ align: 'start' }">
+                    <UButton icon="i-lucide-satellite-dish" color="neutral" variant="ghost" size="xs" class="absolute right-1 top-1" :aria-label="c.configurar" />
+                  </UDropdownMenu>
+                </div>
               </div>
-              <div class="flex min-h-24 items-center justify-center rounded-xl border-2 border-dashed border-accented px-4 py-3">
-                <span class="text-sm font-medium text-highlighted">{{ c.adicionarBloco }}</span>
+              <div class="w-full p-2 lg:w-1/2">
+                <div class="flex min-h-[8.7em] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-4 border-dashed border-accented px-4 transition-colors duration-500 hover:border-success/70 hover:text-success">
+                  <UIcon name="i-lucide-plus" class="size-8" />
+                  <span class="text-sm font-semibold">{{ c.adicionarBloco }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -125,10 +145,17 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
       </section>
     </div>
 
-    <!-- Configuração do campo Assinatura -->
-    <USlideover v-model:open="painel" :title="k.titulo" :description="k.desc" :ui="{ content: 'sm:max-w-lg' }">
+    <!-- Configurações do bloco: janela, como no produto -->
+    <UModal v-model:open="painel" :title="k.titulo" :description="k.desc" :ui="{ content: 'max-w-3xl' }">
       <template #body>
         <div class="space-y-6">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <UFormField :label="c.rotulo"><UInput v-model="rotulo" :placeholder="c.nomes.assinatura" class="w-full" /></UFormField>
+            <UFormField :label="c.ajuda"><UInput v-model="ajuda" class="w-full" /></UFormField>
+          </div>
+
+          <USeparator />
+
           <section class="space-y-3">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.provedor }}</h3>
             <UFormField :label="k.provedor">
@@ -193,6 +220,6 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
           <UButton :label="k.aplicar" icon="i-lucide-check" :disabled="pedeQualificada" @click="aplicar" />
         </div>
       </template>
-    </USlideover>
+    </UModal>
   </div>
 </template>

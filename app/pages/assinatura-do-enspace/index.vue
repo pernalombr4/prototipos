@@ -81,7 +81,7 @@ const trilha = computed(() => {
   const x = tela.value
   if (x.tipo === 'apps') return [workspace.nome, tr.configuracoes, tr.integracoes, tr.apps]
   if (x.tipo === 'provedor') return [workspace.nome, tr.configuracoes, tr.integracoes, tr.apps, t.value.provedor.titulo]
-  if (x.tipo === 'construtor') return [workspace.nome, tr.configuracoes, tr.estrutura, tr.categorias, 'Contratos de prestação', tr.formularios]
+  if (x.tipo === 'construtor') return [workspace.nome, tr.configuracoes, tr.dados, tr.categorias, 'Contratos de prestação', tr.formularios, 'contrato-de-prestacao', 'builder']
   if (x.tipo === 'item') return [workspace.nome, 'Contratos de prestação', 'CTR-0187']
   if (x.tipo === 'fluxo') return [workspace.nome, tr.spaceflows, 'Integração de terceirizados']
   if (x.tipo === 'tarefa') return [workspace.nome, tr.tarefas, '#2291']

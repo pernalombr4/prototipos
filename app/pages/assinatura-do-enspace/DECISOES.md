@@ -130,11 +130,12 @@ flowchart LR
 | `evidencias/07-quem-assina-codigo.jpg` | Página pública: confirmar identidade |
 | `evidencias/08-quem-assina-adotar.jpg` | Página pública: adotar a assinatura |
 | `evidencias/09-item-editado-depois.jpg` | Item editado depois da assinatura (fase 2) |
-| `evidencias/10-construtor-campo-assinatura.jpg` | Painel do bloco Assinatura (fase 2) |
+| `evidencias/10-construtor-campo-assinatura.jpg` | Janela de Configurações do bloco Assinatura (fase 2, rodada 3) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
 | `evidencias/13-no-do-spaceflow.jpg` | Nó do Spaceflow com a Assinatura ENSPACE (rodada 2) |
 | `evidencias/14-tarefa-integracao-concluida.jpg` | Tarefa Integração concluída sozinha (rodada 2) |
+| `evidencias/15-construtor-menu-do-bloco.jpg` | Menu do bloco no construtor, copiado do produto (rodada 3) |
 
 As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop-novo-envelope-*`) estão citadas no
 `PESQUISA.md` e no `BRIEFING.md`.
@@ -170,3 +171,25 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
 
 - O andaime tem "Simular: Diego Ferraz assina", que conclui o envelope ENV-424 e, com ele, a tarefa #2291.
 - As abas Execuções, Versões, Comentários e Logs do fluxo e a aba Item da tarefa não abrem.
+
+## Rodada 3 · 2026-12-10
+
+- **Pedido (literal):** "olhe como é o nosso construtor de formulários pra simular igual no prototipo com
+  /investigar-codigo pra nao acabar falando rpos devs botarem sidebar em vez de janela... coisas assim fora do padrao".
+- **Fonte:** o código do front, branch develop, lido em 2026-12-10, e o print do construtor vazio do protótipo
+  `formulario-anonimo`. O print do develop não mostra bloco com campo; o bloco vem do código.
+- **O que o produto faz e o protótipo passou a copiar:**
+  - a configuração do bloco abre numa **janela** centralizada, nunca numa lateral. No protótipo, a configuração do campo
+    Assinatura saiu do painel lateral e foi para essa janela;
+  - o botão no canto do bloco abre um menu, sem ícones nem divisórias: Remover Bloco, Esconder Campo, Largura (w-6/12,
+    w-full), Conteúdo Adicional (Ao Topo do Campo, Abaixo do Campo) e Configurações. Só Configurações abre a janela;
+  - o bloco tem borda tracejada grossa, o nome do campo no centro, "Remover Campo" e a ordenação (seta e número com
+    menos e mais). O "[tipo]" que o protótipo mostrava não existe no bloco do produto e saiu;
+  - "Adicionar Novo Bloco." tem o sinal de mais;
+  - a trilha segue o develop: Configurações › Dados › Categorias › <categoria> › Formulários › <identificação> › builder.
+- **Proposta, dentro da janela:** os campos que a janela já tem e valem para o bloco (Rótulo Visível e Ajuda) vêm
+  primeiro; depois, as seções da assinatura (provedor, documento, quem assina, verificação, ao concluir). As outras
+  seções da janela de hoje (condicionais, validações, somente leitura) continuam e não aparecem no protótipo.
+- **Achado da casca:** os rótulos do menu do bloco no produto usam maiúscula em toda palavra ("Remover Bloco") e o
+  botão "Adicionar Novo Bloco." termina com ponto. A casca copia como está.
+

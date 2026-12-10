@@ -12,7 +12,7 @@ const pl = (n: number, um: string, varios: string) => (n === 1 ? um : varios)
 const pt = {
   locale: 'pt-BR',
   casca: { tema: 'Tema', idioma: 'Idioma', voltar: 'Voltar' },
-  trilha: { configuracoes: 'Configurações', integracoes: 'Integrações', apps: 'Apps', modulos: 'Módulos', assinaturas: 'Assinaturas', estrutura: 'Estrutura', categorias: 'Categorias', formularios: 'Formulários', spaceflows: 'Spaceflows', tarefas: 'Tarefas' },
+  trilha: { configuracoes: 'Configurações', dados: 'Dados', integracoes: 'Integrações', apps: 'Apps', modulos: 'Módulos', assinaturas: 'Assinaturas', estrutura: 'Estrutura', categorias: 'Categorias', formularios: 'Formulários', spaceflows: 'Spaceflows', tarefas: 'Tarefas' },
   geral: {
     cancelar: 'Cancelar', salvar: 'Salvar', fechar: 'Fechar', voltar: 'Voltar', copiar: 'Copiar', copiado: 'Copiado', maisAcoes: 'Mais ações', baixar: 'Baixar',
     salvo: 'Alterações salvas',
@@ -168,7 +168,9 @@ const pt = {
   construtor: {
     titulo: 'Construtor de formulário', abaConstrutor: 'Construtor', abaPreview: 'Preview',
     respostas: 'Respostas', blocos: 'Blocos', atualizadoEm: (d: string) => `Atualizado Em ${d}`, naoAgrupado: 'Não Agrupado',
-    adicionarBloco: 'Adicionar Novo Bloco.', configurar: 'Configurar campo',
+    adicionarBloco: 'Adicionar Novo Bloco.', configurar: 'Configurações',
+    menu: { remover: 'Remover Bloco', esconder: 'Esconder Campo', largura: 'Largura', conteudo: 'Conteúdo Adicional', acima: 'Ao Topo do Campo', abaixo: 'Abaixo do Campo', configuracoes: 'Configurações' },
+    removerCampo: 'Remover Campo', ordenacao: 'Ordenação', rotulo: 'Rótulo Visível (Label)', ajuda: 'Ajuda',
     nomes: { cliente: 'Cliente', cnpj: 'CNPJ', servico: 'Serviço contratado', vigencia: 'Vigência', valorMensal: 'Valor mensal', emailCliente: 'E-mail do cliente', assinatura: 'Assinatura do contrato' } as Record<string, string>,
     resumoAssinatura: (p: string, quem: string) => `${p} · ${quem}`,
     campo: {
@@ -353,7 +355,7 @@ export type Textos = typeof pt
 const en: Textos = {
   locale: 'en',
   casca: { tema: 'Theme', idioma: 'Language', voltar: 'Back' },
-  trilha: { configuracoes: 'Settings', integracoes: 'Integrations', apps: 'Apps', modulos: 'Modules', assinaturas: 'Signatures', estrutura: 'Structure', categorias: 'Categories', formularios: 'Forms', spaceflows: 'Spaceflows', tarefas: 'Tasks' },
+  trilha: { configuracoes: 'Settings', dados: 'Data', integracoes: 'Integrations', apps: 'Apps', modulos: 'Modules', assinaturas: 'Signatures', estrutura: 'Structure', categorias: 'Categories', formularios: 'Forms', spaceflows: 'Spaceflows', tarefas: 'Tasks' },
   geral: { cancelar: 'Cancel', salvar: 'Save', fechar: 'Close', voltar: 'Back', copiar: 'Copy', copiado: 'Copied', maisAcoes: 'More actions', baixar: 'Download', salvo: 'Changes saved', foraDoEscopo: 'Out of scope for this prototype', foraDoEscopoDesc: 'This part of the screen stays as it is today.' },
   status: { draft: 'Draft', pending: 'Awaiting signatures', completed: 'Completed', rejected: 'Declined', canceled: 'Canceled', expired: 'Expired' },
   statusParticipante: { queued: 'In queue', sent: 'Sent', opened: 'Viewed', signed: 'Signed', rejected: 'Declined' },
@@ -492,8 +494,10 @@ const en: Textos = {
   },
   construtor: {
     titulo: 'Form builder', abaConstrutor: 'Builder', abaPreview: 'Preview',
-    respostas: 'Responses', blocos: 'Blocks', atualizadoEm: (d: string) => `Updated On ${d}`, naoAgrupado: 'Not Grouped',
-    adicionarBloco: 'Add New Block.', configurar: 'Configure field',
+    respostas: 'Responses', blocos: 'Blocks', atualizadoEm: (d: string) => `Updated on ${d}`, naoAgrupado: 'Ungrouped',
+    adicionarBloco: 'Add New Block', configurar: 'Settings',
+    menu: { remover: 'Remove Block', esconder: 'Hide Field', largura: 'Width', conteudo: 'Additional Content', acima: 'Above Field', abaixo: 'Below Field', configuracoes: 'Settings' },
+    removerCampo: 'Remove Field', ordenacao: 'Sorting', rotulo: 'Label', ajuda: 'Help',
     nomes: { cliente: 'Client', cnpj: 'CNPJ', servico: 'Contracted service', vigencia: 'Term', valorMensal: 'Monthly amount', emailCliente: 'Client email', assinatura: 'Contract signature' },
     resumoAssinatura: (p: string, quem: string) => `${p} · ${quem}`,
     campo: {
@@ -666,7 +670,7 @@ const en: Textos = {
 const es: Textos = {
   locale: 'es',
   casca: { tema: 'Tema', idioma: 'Idioma', voltar: 'Volver' },
-  trilha: { configuracoes: 'Configuración', integracoes: 'Integraciones', apps: 'Apps', modulos: 'Módulos', assinaturas: 'Firmas', estrutura: 'Estructura', categorias: 'Categorías', formularios: 'Formularios', spaceflows: 'Spaceflows', tarefas: 'Tareas' },
+  trilha: { configuracoes: 'Configuración', dados: 'Datos', integracoes: 'Integraciones', apps: 'Apps', modulos: 'Módulos', assinaturas: 'Firmas', estrutura: 'Estructura', categorias: 'Categorías', formularios: 'Formularios', spaceflows: 'Spaceflows', tarefas: 'Tareas' },
   geral: { cancelar: 'Cancelar', salvar: 'Guardar', fechar: 'Cerrar', voltar: 'Volver', copiar: 'Copiar', copiado: 'Copiado', maisAcoes: 'Más acciones', baixar: 'Descargar', salvo: 'Cambios guardados', foraDoEscopo: 'Fuera del alcance de este prototipo', foraDoEscopoDesc: 'Esta parte de la pantalla sigue como es hoy.' },
   status: { draft: 'Borrador', pending: 'Esperando firmas', completed: 'Completado', rejected: 'Rechazado', canceled: 'Cancelado', expired: 'Vencido' },
   statusParticipante: { queued: 'En la fila', sent: 'Enviado', opened: 'Visto', signed: 'Firmó', rejected: 'Rechazó' },
@@ -805,8 +809,10 @@ const es: Textos = {
   },
   construtor: {
     titulo: 'Constructor de formulario', abaConstrutor: 'Constructor', abaPreview: 'Vista previa',
-    respostas: 'Respuestas', blocos: 'Bloques', atualizadoEm: (d: string) => `Actualizado El ${d}`, naoAgrupado: 'No Agrupado',
-    adicionarBloco: 'Agregar Nuevo Bloque.', configurar: 'Configurar campo',
+    respostas: 'Respuestas', blocos: 'Bloques', atualizadoEm: (d: string) => `Actualizado el ${d}`, naoAgrupado: 'No Agrupado',
+    adicionarBloco: 'Agregar Nuevo Bloque', configurar: 'Configuraciones',
+    menu: { remover: 'Eliminar Bloque', esconder: 'Ocultar Campo', largura: 'Ancho', conteudo: 'Contenido Adicional', acima: 'Arriba del Campo', abaixo: 'Abajo del Campo', configuracoes: 'Configuraciones' },
+    removerCampo: 'Eliminar Campo', ordenacao: 'Ordenación', rotulo: 'Label', ajuda: 'Ayuda',
     nomes: { cliente: 'Cliente', cnpj: 'CNPJ', servico: 'Servicio contratado', vigencia: 'Vigencia', valorMensal: 'Valor mensual', emailCliente: 'Correo del cliente', assinatura: 'Firma del contrato' },
     resumoAssinatura: (p: string, quem: string) => `${p} · ${quem}`,
     campo: {
