@@ -340,10 +340,10 @@ const variaveisSaida = computed(() => filtrar([
               </UFormField>
               <UFormField v-if="sig !== 'fixed'" :label="ed.lista" :help="ed.listaAjuda">
                 <UCard variant="outline" :ui="{ body: 'grid grid-cols-2 gap-3 sm:p-4' }">
-                  <UFormField :label="ed.chaveNome" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.nome }}" size="sm" class="w-full font-mono" /></UFormField>
-                  <UFormField :label="ed.chaveEmail" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.email }}" size="sm" class="w-full font-mono" /></UFormField>
-                  <UFormField :label="ed.chavePapel" size="sm"><UInput model-value="" size="sm" class="w-full font-mono" /></UFormField>
-                  <UFormField :label="ed.chaveOrdem" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.ordem }}" size="sm" class="w-full font-mono" /></UFormField>
+                  <UFormField :label="ed.chaveNome" :help="ed.chaveAjuda" required size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.nome }}" size="sm" class="w-full font-mono" /></UFormField>
+                  <UFormField :label="ed.chaveEmail" :help="ed.chaveAjuda" required size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.email }}" size="sm" class="w-full font-mono" /></UFormField>
+                  <UFormField :label="ed.chavePapel" :help="ed.chavePapelAjuda" size="sm"><UInput model-value="" size="sm" class="w-full font-mono" /></UFormField>
+                  <UFormField :label="ed.chaveOrdem" :help="ed.chaveAjuda" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.ordem }}" size="sm" class="w-full font-mono" /></UFormField>
                   <UFormField v-if="enspace && pedeCelular" :label="ed.chaveCelular" :help="ed.celularAjuda" size="sm" class="animate-[entrada_.2s_ease-out_both]">
                     <UInput v-model="celular" size="sm" class="w-full font-mono" />
                   </UFormField>

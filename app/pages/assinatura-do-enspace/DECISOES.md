@@ -279,8 +279,9 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
     dele: papel "configurador" e AutoPlace só no DocuSign, aviso de webhook da conta, limite do PDF unido, recusa só
     onde o provedor permite. A EnspaceSign entra no mesmo formulário.
   - "Quem vai participar" virou **Origem dos signatários**, no par de "Origem do documento". O texto explicativo foi
-    para a ajuda do campo. As opções: **Cadastrados no nó**, **Repetidor do fluxo** e **Cadastrados no nó e repetidor
-    do fluxo**, cada uma com a explicação no "?". Os rótulos novos valem para todos os provedores; no produto de hoje
+    para a ajuda do campo. As opções: **Cadastrados no nó**, **Campo Repetidor** e **Cadastrados no nó e campo
+    Repetidor**, cada uma com a explicação no "?". O bloco que a opção 2 abre, no produto "Lista de signatários", passou a
+    se chamar **Campo Repetidor**, e cada chave ganhou a ajuda do produto. Os rótulos novos valem para todos os provedores; no produto de hoje
     ainda estão os antigos ("Quem vai participar", "Signatários fixos", "Lista do fluxo", "Fixos + lista").
   - Entraram os campos do produto que faltavam na janela: **Unir documentos em um PDF**, a lista **Signatários** (Nome,
     E-mail, Papel, Ordem e "Adicionar participante"), a **Chave do papel** na Lista de signatários e a seção
@@ -288,4 +289,12 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   - Ficam só as particularidades da EnspaceSign: Credencial sem valor ("Não precisa de credencial"), Tipo de
     documento, a seção Verificação de quem assina com o nível, e a Chave do celular quando há código por SMS ou
     WhatsApp. Os avisos de webhook e o AutoPlace não aparecem, porque a EnspaceSign não usa webhook nem é o DocuSign.
+- **Campo Repetidor: o mecanismo continua o do produto.** Pedido (literal): "se for como ta, pode seguir com a, mantendo
+  o mecanismo que já tem pra outros provedores".
+  - "Repetidor do fluxo" foi trocado porque o repetidor não é do fluxo: é qualquer campo Repetidor que chega ao nó como
+    variável, seja o do item da categoria que disparou o fluxo, seja o de um formulário anterior.
+  - Os 2 blocos seguem separados, como no produto. Os cadastrados no nó aceitam variável em cada subcampo, mas cada
+    linha é 1 pessoa. O Campo Repetidor gera 1 signatário por linha da lista. O caminho da lista não se digita: sai
+    dos subcampos arrastados.
+  - No fluxo antigo da categoria, os signatários sempre vêm de um campo Repetidor do item, com o mapa dos subcampos.
 
