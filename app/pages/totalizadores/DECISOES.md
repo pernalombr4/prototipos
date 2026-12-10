@@ -19,8 +19,8 @@
   - ligar e desligar o resumo nas opções da visualização: GitHub ("Field sum"), HubSpot ("Lane summary") e Linear;
   - botão próprio na barra só o NocoDB tem.
 - **Decisão:**
-  - **Tabela:** quem edita a visualização tem o botão "Cálculos", com ícone de calculadora, fixo na coluna dos
-    checkboxes. Ele abre "Cálculos desta visualização":
+  - **Tabela:** quem edita a visualização tem um botão só com o ícone de calculadora, fixo na coluna dos
+    checkboxes e alinhado a eles, com a dica "Cálculos". Ele abre "Cálculos desta visualização":
     - cada coluna, com a operação atual embaixo do nome e as operações num submenu;
     - no fim, "Ocultar cálculos";
     - "Calcular" continua nas células vazias, ao passar o mouse, como atalho.

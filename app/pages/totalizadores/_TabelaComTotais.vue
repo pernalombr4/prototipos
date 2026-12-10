@@ -147,14 +147,16 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
       <!-- PROPOSTA: a linha de totais -->
       <template #select-footer>
         <UDropdownMenu v-if="podeEditar" :items="menuGeral" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-60' }">
-          <UButton
-            :label="t.totais.calculos"
-            icon="i-lucide-calculator"
-            color="neutral"
-            variant="outline"
-            size="xs"
-            class="relative z-1 -ml-1.5 whitespace-nowrap text-muted data-[state=open]:bg-elevated data-[state=open]:text-highlighted"
-          />
+          <UTooltip :text="t.totais.calculos" :content="{ side: 'top' }">
+            <UButton
+              icon="i-lucide-calculator"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              class="-ml-1 text-toned hover:text-highlighted data-[state=open]:bg-elevated data-[state=open]:text-highlighted"
+              :aria-label="t.totais.calculos"
+            />
+          </UTooltip>
         </UDropdownMenu>
       </template>
       <template v-for="c in campos" :key="`f-${c.path}`" #[`${c.path}-footer`]>
