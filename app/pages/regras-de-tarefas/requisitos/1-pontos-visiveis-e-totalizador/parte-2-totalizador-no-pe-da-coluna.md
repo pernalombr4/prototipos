@@ -6,7 +6,10 @@
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas/. No pé de cada coluna, "Adicionar cálculo" e o clique num cálculo configuram a coluna; "Mais opções › Mostrar cálculos" liga e desliga todos. No andaime, "Cálculos" mostra o quadro com cálculos, ligado sem cálculo e desligado. É o mesmo totalizador do protótipo https://pernalombr4.github.io/prototipos/totalizadores/, que leva o recurso às tabelas e ao kanban de itens.
 
-**Depende de:** Mínimo e Máximo dependem da tarefa "3. Linha de totais na tabela de Tarefas Rápidas" do card "Totalizadores nas tabelas e no kanban de itens", que cria as 2 medidas na análise de tarefas. Soma e Média não dependem: a análise já devolve a contagem e a soma dos pontos.
+**Depende de:** 2 tarefas do card "[G10] Totalizadores nas tabelas e no kanban de itens" (https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE640FBDEA2BCF4EB592DA7E278AEF1):
+
+- "1. Linha de totais na tabela de itens", que cria a chave `totais` na configuração da visualização: sem ela, os cálculos de cada coluna e "Mostrar cálculos" não ficam guardados (RF116);
+- "3. Linha de totais na tabela de Tarefas Rápidas", que cria o Mínimo e o Máximo de Pontos na análise de tarefas. Soma e Média não dependem dela: a análise já devolve a contagem e a soma dos pontos.
 
 ## Regras de negócio (RN)
 
@@ -47,4 +50,5 @@
 
 | ID | Rota ou evento | O que deve receber ou devolver | Relevância |
 |---|---|---|---|
-| RI101 | a análise de tarefas (`POST /ws/tasks/analytics`) | A Soma sai da medida `points` e a Média é a soma dividida pela medida `count`, agrupadas pelo status da coluna, com o filtro e a visibilidade da lista. O Mínimo e o Máximo de Pontos usam as 2 medidas novas da tarefa 3 do card "Totalizadores nas tabelas e no kanban de itens". | Obrigatório |
+| RI101 | a análise de tarefas (`POST /ws/tasks/analytics`) | A Soma sai da medida `points` e a Média é a soma dividida pela medida `count`, agrupadas pelo status da coluna, com o filtro e a visibilidade da lista. O Mínimo e o Máximo de Pontos usam as 2 medidas novas da tarefa "3. Linha de totais na tabela de Tarefas Rápidas" do card "[G10] Totalizadores nas tabelas e no kanban de itens". | Obrigatório |
+| RI102 | a configuração da visualização das Tarefas Rápidas (`config.totais` de `c_model_views`, modelo `tasks`) | Deve guardar `mostrar` e `quadro` (a lista de cálculos de cada coluna, com o status como chave: `{ "pending": [{ "campo": "points", "operacao": "soma" }] }`), na chave `totais` que a tarefa "1. Linha de totais na tabela de itens" do card "[G10] Totalizadores nas tabelas e no kanban de itens" cria. Hoje o schema da visualização descarta chave que não conhece. | Obrigatório |

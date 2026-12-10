@@ -17,7 +17,7 @@
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
 | [1. Pontos na tarefa](parte-1-pontos-na-tarefa.md) | O selo de pontos no cartão, o campo Pontos no painel da tarefa e no modal "Nova tarefa" | | É a base: o membro vê e informa o número |
-| [2. Totalizador no pé da coluna](parte-2-totalizador-no-pe-da-coluna.md) | Até 3 cálculos sobre Pontos no pé de cada coluna, configurados no próprio pé, e "Mostrar cálculos" na engrenagem "Mais opções" | Mínimo e Máximo: tarefa 3 do card "Totalizadores nas tabelas e no kanban de itens" | Soma e média pela análise de tarefas que já existe; mínimo e máximo pedem 2 medidas novas nela |
+| [2. Totalizador no pé da coluna](parte-2-totalizador-no-pe-da-coluna.md) | Até 3 cálculos sobre Pontos no pé de cada coluna, configurados no próprio pé, e "Mostrar cálculos" na engrenagem "Mais opções" | Tarefas 1 e 3 do card "[G10] Totalizadores nas tabelas e no kanban de itens" (https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE640FBDEA2BCF4EB592DA7E278AEF1): a chave `totais` da visualização e o Mínimo e o Máximo de Pontos | Soma e média pela análise de tarefas que já existe; mínimo e máximo pedem 2 medidas novas nela |
 | [3. Pontos na tabela e na visualização](parte-3-pontos-na-tabela-e-na-visualizacao.md) | A coluna Pontos na tabela e Pontos na lista de campos e na ordenação da "Nova Visualização" | | Fecha o épico: a visualização que ordena por pontos |
 
 ## Regras de negócio comuns (RN)

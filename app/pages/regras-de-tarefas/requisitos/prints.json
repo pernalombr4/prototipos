@@ -912,6 +912,12 @@
         "regex": "^Soma de \\d+ valor"
       }
     },
+    "RI101": {
+      "sem": "Interface do back-end, sem tela."
+    },
+    "RI102": {
+      "sem": "Interface do back-end, sem tela."
+    },
     "RF201": {
       "cena": "porPontos",
       "passos": [
