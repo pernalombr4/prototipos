@@ -6,6 +6,8 @@
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/regras-de-tarefas/. No pé de cada coluna, "Adicionar cálculo" e o clique num cálculo configuram a coluna; "Mais opções › Mostrar cálculos" liga e desliga todos. No andaime, "Cálculos" mostra o quadro com cálculos, ligado sem cálculo e desligado. É o mesmo totalizador do protótipo https://pernalombr4.github.io/prototipos/totalizadores/, que leva o recurso às tabelas e ao kanban de itens.
 
+**Depende de:** Mínimo e Máximo dependem da tarefa "3. Linha de totais na tabela de Tarefas Rápidas" do card "Totalizadores nas tabelas e no kanban de itens", que cria as 2 medidas na análise de tarefas. Soma e Média não dependem: a análise já devolve a contagem e a soma dos pontos.
+
 ## Regras de negócio (RN)
 
 | ID | Regra | Exemplo | Relevância |
@@ -40,3 +42,9 @@
 | RF113 | O rótulo de cada linha deve ser "<Operação> · Pontos". | Média na coluna: "Média · Pontos". | Importante | Obrigatório |
 | RF114 | O valor deve sair sem símbolo de moeda e sem casas decimais, salvo a Média, com até 2 casas. | Média de 7 pontos em 3 tarefas: "2,33". | Importante | Obrigatório |
 | RF117 | Ao passar o mouse ou focar o valor, uma dica deve dizer sobre quantas tarefas ele foi calculado. | Coluna com 6 tarefas, Soma: "Soma de 6 valores preenchidos.". | Desejável | Desejável |
+
+## Interfaces (RI)
+
+| ID | Rota ou evento | O que deve receber ou devolver | Relevância |
+|---|---|---|---|
+| RI101 | a análise de tarefas (`POST /ws/tasks/analytics`) | A Soma sai da medida `points` e a Média é a soma dividida pela medida `count`, agrupadas pelo status da coluna, com o filtro e a visibilidade da lista. O Mínimo e o Máximo de Pontos usam as 2 medidas novas da tarefa 3 do card "Totalizadores nas tabelas e no kanban de itens". | Obrigatório |
