@@ -67,41 +67,6 @@
         "esperar": 1000
       }
     ],
-    "totalizador": [
-      {
-        "esperar": 1800
-      },
-      {
-        "estado": "Pontos"
-      },
-      {
-        "esperar": 900
-      },
-      {
-        "clicar": "Totalizador"
-      },
-      {
-        "esperar": 900
-      },
-      {
-        "clicar": "Mostrar o total de pontos no pé de cada coluna"
-      },
-      {
-        "esperar": 300
-      },
-      {
-        "clicar": "Salvar"
-      },
-      {
-        "esperar": 1200
-      },
-      {
-        "clicar": "Configurar o totalizador da coluna Pendente"
-      },
-      {
-        "esperar": 900
-      }
-    ],
     "porPontos": [
       {
         "esperar": 1800
@@ -179,35 +144,6 @@
       },
       {
         "esperar": 1500
-      }
-    ],
-    "quadroComTotal": [
-      {
-        "esperar": 1800
-      },
-      {
-        "estado": "Pontos"
-      },
-      {
-        "esperar": 900
-      },
-      {
-        "clicar": "Totalizador"
-      },
-      {
-        "esperar": 900
-      },
-      {
-        "clicar": "Mostrar o total de pontos no pé de cada coluna"
-      },
-      {
-        "esperar": 300
-      },
-      {
-        "clicar": "Salvar"
-      },
-      {
-        "esperar": 1200
       }
     ],
     "bqQuadro": [
@@ -571,6 +507,54 @@
       {
         "esperar": 900
       }
+    ],
+    "quadroSemCalculo": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Ligados, sem cálculo"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "rolar": "Adicionar cálculo na coluna Pendente"
+      },
+      {
+        "esperar": 400
+      }
+    ],
+    "quadroComCalculo": [
+      {
+        "esperar": 1800
+      },
+      {
+        "estado": "Pontos"
+      },
+      {
+        "esperar": 900
+      },
+      {
+        "estado": "Com cálculos"
+      },
+      {
+        "esperar": 600
+      },
+      {
+        "rolar": {
+          "regex": "^Editar o cálculo. Pendente"
+        }
+      },
+      {
+        "esperar": 400
+      }
     ]
   },
   "requisitos": {
@@ -686,14 +670,211 @@
     "RF022": {
       "sem": "Gravação da tarefa criada; o print do campo no modal está no requisito do campo Pontos."
     },
-    "RF101": {
-      "cena": "quadroComTotal",
+    "RF105": {
+      "cena": "quadroSemCalculo",
       "destacar": [
+        "Adicionar cálculo na coluna Pendente",
+        "Adicionar cálculo na coluna Em andamento"
+      ]
+    },
+    "RF106": {
+      "cena": "quadro",
+      "passos": [
         {
-          "regex": "^Soma - Pontos na coluna Pendente"
+          "clicar": "Mais opções"
         },
         {
-          "regex": "^Soma - Pontos na coluna Em andamento"
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        "Mais opções",
+        "Mostrar cálculos"
+      ]
+    },
+    "RF107": {
+      "cena": "quadroSemCalculo",
+      "passos": [
+        {
+          "clicar": "Adicionar cálculo na coluna Bloqueada"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF111": {
+      "cena": "quadroComCalculo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Editar o cálculo. Pendente"
+          }
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF112": {
+      "cena": "quadroComCalculo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Editar o cálculo. Pendente"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "js": "(() => { const g = [...document.querySelectorAll('[role=menu] [role=group]')].find(e => e.textContent.includes('Número')); if (g) g.dataset.print = 'ops' })()"
+        }
+      ],
+      "destacar": {
+        "css": "[data-print=ops]"
+      }
+    },
+    "RF108": {
+      "cena": "quadroComCalculo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Editar o cálculo. Pendente"
+          }
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Remover cálculo"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        "Adicionar cálculo na coluna Pendente",
+        {
+          "regex": "^Cálculo removido da coluna Pendente"
+        }
+      ]
+    },
+    "RF118": {
+      "cena": "quadroSemCalculo",
+      "passos": [
+        {
+          "clicar": "Adicionar cálculo na coluna Concluída"
+        },
+        {
+          "esperar": 700
+        },
+        {
+          "clicar": "Aplicar a todas as colunas"
+        },
+        {
+          "esperar": 300
+        },
+        {
+          "clicar": {
+            "texto": "Média",
+            "exato": true
+          }
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "rolar": {
+            "regex": "^Editar o cálculo. Pendente"
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Editar o cálculo. Pendente"
+        },
+        {
+          "regex": "^Editar o cálculo. Concluída"
+        },
+        {
+          "regex": "^Cálculo salvo em todas as colunas"
+        }
+      ]
+    },
+    "RF109": {
+      "cena": "quadro",
+      "passos": [
+        {
+          "estado": "Com cálculos"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Mais opções"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "clicar": "Mostrar cálculos"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Cálculos ocultos na visualização"
+      }
+    },
+    "RF110": {
+      "cena": "quadroComCalculo",
+      "passos": [
+        {
+          "estado": "Membro"
+        },
+        {
+          "esperar": 600
+        },
+        {
+          "rolar": {
+            "regex": "^Pendente: Soma"
+          }
+        },
+        {
+          "esperar": 300
+        }
+      ],
+      "destacar": [
+        {
+          "regex": "^Pendente: Soma · Pontos"
+        },
+        {
+          "regex": "^Em andamento: Soma · Pontos"
+        }
+      ]
+    },
+    "RF116": {
+      "sem": "Persistência na visualização; o protótipo zera no recarregar."
+    },
+    "RF101": {
+      "cena": "quadroComCalculo",
+      "destacar": [
+        {
+          "regex": "^Editar o cálculo. Pendente"
+        },
+        {
+          "regex": "^Editar o cálculo. Em andamento"
         }
       ]
     },
@@ -703,108 +884,33 @@
     "RF103": {
       "sem": "O quadro do protótipo não tem coluna sem tarefas."
     },
-    "RF104": {
-      "cena": "quadroComTotal",
-      "passos": [
-        {
-          "clicar": "Configurar o totalizador da coluna Concluída"
-        },
-        {
-          "esperar": 900
-        },
-        {
-          "clicar": "Habilitar totalizador"
-        },
-        {
-          "esperar": 300
-        },
-        {
-          "clicar": "Salvar"
-        },
-        {
-          "esperar": 900
-        }
-      ],
-      "destacar": "Configurar totalizador"
-    },
-    "RF111": {
-      "cena": "totalizador",
-      "destacar": [
-        {
-          "texto": "Habilitar totalizador"
-        },
-        {
-          "texto": "Operação"
-        },
-        {
-          "texto": "Prévia"
-        },
-        {
-          "texto": "Redefinir"
-        }
-      ]
-    },
-    "RF112": {
-      "cena": "totalizador",
-      "passos": [
-        {
-          "js": "(() => { const el = [...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim().startsWith('Operação'))?.closest('[data-slot=root]'); if (el) el.dataset.print = 'op' })()"
-        },
-        {
-          "clicar": {
-            "css": "[data-print=op]"
-          }
-        },
-        {
-          "esperar": 700
-        }
-      ],
-      "destacar": {
-        "css": "[role=listbox]"
-      }
-    },
     "RF113": {
-      "cena": "totalizador",
-      "passos": [
-        {
-          "js": "(() => { const el = document.getElementById([...document.querySelector('[role=dialog]').querySelectorAll('label')].find(e => e.textContent.trim() === 'Rótulo personalizado')?.htmlFor); if (el) el.dataset.print = 'rot' })()"
-        },
-        {
-          "focar": {
-            "css": "[data-print=rot]"
-          }
-        },
-        {
-          "digitar": "Carga"
-        },
-        {
-          "esperar": 400
-        }
-      ],
-      "destacar": [
-        {
-          "css": "[data-print=rot]"
-        },
-        {
-          "texto": "Prévia"
-        }
-      ]
+      "junto": "RF101",
+      "destacar": {
+        "regex": "^Editar o cálculo. Bloqueada"
+      }
     },
     "RF114": {
-      "junto": "RF111",
+      "junto": "RF101",
       "destacar": {
-        "texto": "Configurações do totalizador"
+        "regex": "^Editar o cálculo. Concluída"
       }
     },
-    "RF115": {
-      "junto": "RF111",
+    "RF117": {
+      "cena": "quadroComCalculo",
+      "passos": [
+        {
+          "pairar": {
+            "regex": "^Editar o cálculo. Pendente"
+          }
+        },
+        {
+          "esperar": 900
+        }
+      ],
       "destacar": {
-        "texto": "Redefinir",
-        "exato": true
+        "regex": "^Soma de \\d+ valor"
       }
-    },
-    "RF116": {
-      "sem": "Persistência da configuração na visualização; o protótipo zera no recarregar."
     },
     "RF201": {
       "cena": "porPontos",
@@ -1580,71 +1686,6 @@
       "destacar": {
         "regex": "^Número inteiro ou variável do fluxo"
       }
-    },
-    "RF105": {
-      "cena": "quadro",
-      "destacar": {
-        "texto": "Reproduzir no formulário",
-        "ancestral": "article"
-      }
-    },
-    "RF106": {
-      "cena": "quadro",
-      "destacar": {
-        "texto": "Totalizador"
-      }
-    },
-    "RF107": {
-      "cena": "quadro",
-      "passos": [
-        {
-          "clicar": "Totalizador"
-        },
-        {
-          "esperar": 900
-        }
-      ],
-      "destacar": [
-        {
-          "texto": "Totalizador do quadro"
-        },
-        {
-          "texto": "Mostrar o total de pontos no pé de cada coluna"
-        }
-      ]
-    },
-    "RF108": {
-      "cena": "quadroComTotal",
-      "destacar": [
-        {
-          "regex": "^Soma - Pontos na coluna Bloqueada"
-        },
-        {
-          "regex": "^Soma - Pontos na coluna Concluída"
-        }
-      ]
-    },
-    "RF109": {
-      "sem": "Desligar volta o quadro ao estado do print do totalizador desligado."
-    },
-    "RF110": {
-      "cena": "quadroComTotal",
-      "passos": [
-        {
-          "estado": "Membro"
-        },
-        {
-          "esperar": 900
-        }
-      ],
-      "destacar": [
-        {
-          "regex": "^Soma - Pontos na coluna Pendente"
-        },
-        {
-          "regex": "^Soma - Pontos na coluna Em andamento"
-        }
-      ]
     },
     "RF571": {
       "sem": "A tela de permissões do papel é a do produto; o protótipo não a reproduz."
