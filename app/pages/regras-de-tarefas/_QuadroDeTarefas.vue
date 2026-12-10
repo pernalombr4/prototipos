@@ -7,12 +7,12 @@
  * selo de prioridade, criação e vencimento com "Atrasada".
  *
  * PROPOSTA: o selo de pontos ao lado da prioridade (só quando a tarefa tem
- * pontos) e o totalizador no pé de cada raia; a referência do item ligado,
+ * pontos) e os cálculos do quadro no pé de cada raia (desde 2026-12-10, 1 configuração para o quadro); a referência do item ligado,
  * que abre o item (regra de bloqueio, rodada 3).
  */
 import type { Idioma } from '~/composables/useIdioma'
 import type { Situacao, TarefaRapida } from './mocksPontos'
-import type { ConfigDoTotalizador } from './quadro'
+import type { CalculoDoQuadro } from '../totalizadores/mocks'
 import type { Textos } from './textosPontos'
 import { HOJE, membros } from './mocksPontos'
 import { formatarData } from './rotulos'
@@ -26,15 +26,12 @@ const props = defineProps<{
   comRegras: boolean
   /** Sem pontos: o andaime mostra só o épico do bloqueio por tarefas. Some o selo e o totalizador. */
   semPontos?: boolean
-  /** O totalizador ligado na visualização (botão "Totalizador" da barra). */
-  comTotalizador?: boolean
-  /** Quem tem a permissão Configurar das Tarefas Rápidas vê a engrenagem do totalizador. */
-  podeConfigurar?: boolean
+  /** Os cálculos do quadro, guardados na visualização (botão "Totalizador" da barra). Vazio: sem pé. */
+  calculos?: CalculoDoQuadro[]
   /** A referência do item ligado (DEM-4109, CHA-1042), ou null para tarefa sem item. */
   referencia?: (item: number | null) => string | null
 }>()
 const emit = defineEmits<{ abrir: [tarefa: TarefaRapida], abrirItem: [item: number] }>()
-const totalizadores = defineModel<Record<Situacao, ConfigDoTotalizador>>('totalizadores', { required: true })
 
 const raias: { valor: Situacao, icone: string, ponto: string, fundo: string }[] = [
   { valor: 'pending', icone: 'i-lucide-circle-ellipsis', ponto: 'bg-info', fundo: 'from-info/5' },
@@ -118,12 +115,11 @@ const atrasada = (x: TarefaRapida) => x.status !== 'completed' && !!x.due_date &
       </div>
 
       <Totalizador
-        v-if="!semPontos && comTotalizador"
-        v-model="totalizadores[raia.valor]"
-        :pode-configurar="podeConfigurar"
-        :t="t"
+        v-if="!semPontos && calculos?.length"
+        :calculos="calculos"
         :tarefas="porRaia[raia.valor]"
         :raia="t.situacoes[raia.valor]"
+        :rotulo-dos-pontos="t.camposDaTarefa.pontos"
         :idioma="idioma"
       />
     </section>

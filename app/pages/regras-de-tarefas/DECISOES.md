@@ -1,5 +1,25 @@
 # Regras de tarefas: decisões
 
+## Totalizador igual ao do protótipo totalizadores · 2026-12-10
+
+- **Pedido:** a proposta do protótipo `totalizadores`, validada pela redatora em 2026-12-10, com os 4 ajustes na
+  Parte 2 do épico 1 de Pontos.
+- **Fronteira:** muda só o totalizador do quadro (botão, modal e pé da coluna). O resto do protótipo fica igual.
+
+| O que | Antes | Agora |
+|---|---|---|
+| Configuração | engrenagem e modal "Configurações do totalizador" em cada coluna | 1 configuração para o quadro, no modal "Totalizador do quadro", com até 3 cálculos (Campo e Operação) |
+| Modal do botão "Totalizador" | só o interruptor "Mostrar o total de pontos" | o mesmo modal do protótipo `totalizadores` (o componente é importado de lá) |
+| Operações | Soma, Contagem, Média, Mínimo, Máximo | Soma, Média, Mínimo, Máximo; a contagem já está no topo da coluna |
+| Base do cálculo | as tarefas carregadas | todas as tarefas da coluna no filtro e na pesquisa, pela análise de tarefas |
+| Coluna vazia | "--" na Soma | 0 na Soma; "--" na Média, no Mínimo e no Máximo |
+| Casas decimais, rótulo personalizado, Redefinir | no modal da coluna | saem: o rótulo é "<Operação> - Pontos" e a Média tem até 2 casas |
+
+- **Requisitos:** a Parte 2 foi reescrita (RN102, RN103 e RF117 novos; RF104, RF115 e o antigo RF111 saíram; RF111
+  agora é "Adicionar cálculo"). O épico, o critério de aceite e o README dos requisitos acompanham.
+- **Ainda não feito:** os prints da Parte 2 em `evidencias/requisitos/` e a tarefa 2 do card no ENSPACE continuam
+  com o totalizador antigo, até a redatora autorizar a atualização do card.
+
 ## Unificação · 2026-12-07
 
 - **Pedido (literal):** "seu protótipo realmente deve ser o mesmo dos pontos de tarefas. pode unificar tudo. se precisar

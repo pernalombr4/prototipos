@@ -15,10 +15,11 @@
  *  - a referência do item no cartão, que abre o item.
  */
 import type { Textos } from './textos'
-import type { Situacao, TarefaRapida } from './mocksPontos'
+import type { TarefaRapida } from './mocksPontos'
 import { chamados } from './mocksPontos'
-import type { ConfigDoTotalizador } from './quadro'
-import { totalizadorPadrao } from './quadro'
+import type { CalculoDoQuadro, Campo } from '../totalizadores/mocks'
+import { textos as textosTotais } from '../totalizadores/textos'
+import ModalDoQuadro from '../totalizadores/_ModalDoQuadro.vue'
 import { textos } from './textosPontos'
 import { useTarefasPorOpcao } from './estado'
 import QuadroDeTarefas from './_QuadroDeTarefas.vue'
@@ -37,10 +38,6 @@ const { tarefas, demanda, abrirItem, regrasAbertas, regrasDePontos, administra, 
 /* A lista que a tela mostra: as Tarefas Rápidas fora das arquivadas e da lixeira. */
 const rapidas = computed(() => tarefas.value.filter((x): x is TarefaRapida => x.familia === 'rapida' && !x.archived && !x.deleted))
 
-const novosTotalizadores = (): Record<Situacao, ConfigDoTotalizador> => ({
-  pending: totalizadorPadrao(), working: totalizadorPadrao(), blocked: totalizadorPadrao(), completed: totalizadorPadrao(),
-})
-const totalizadores = ref(novosTotalizadores())
 
 type Visao = 'rapidas' | 'porPontos'
 const visao = ref<Visao>('rapidas')
@@ -94,22 +91,16 @@ function criar(x: TarefaRapida) {
 
 const visualizacaoAberta = ref(false)
 
-/* PROPOSTA (épico 1): o totalizador começa desligado. Quem tem a permissão Configurar das Tarefas Rápidas
-   liga no botão "Totalizador" da barra, que só aparece no quadro. Vale para todos que usam a visualização. */
+/* PROPOSTA (épico 1, desde 2026-12-10 igual ao protótipo totalizadores): o quadro começa sem cálculo. Quem tem a
+   permissão Configurar das Tarefas Rápidas abre o botão "Totalizador" da barra, que só aparece no quadro, e escolhe
+   até 3 cálculos sobre Pontos. Valem para todas as colunas e para todos que usam a visualização. */
+const tt = useTextos(textosTotais)
 const totalizadorAberto = ref(false)
-const rascunhoDoTotalizador = ref(false)
-watch(totalizadorAberto, (v) => { if (v) rascunhoDoTotalizador.value = totalizadorNoQuadro.value })
-function salvarTotalizador() {
-  const mudou = rascunhoDoTotalizador.value !== totalizadorNoQuadro.value
-  totalizadorNoQuadro.value = rascunhoDoTotalizador.value
-  totalizadorAberto.value = false
-  if (mudou) {
-    toast.add({
-      title: totalizadorNoQuadro.value ? tp.value.totalizador.ligado : tp.value.totalizador.desligado,
-      icon: 'i-lucide-check',
-      color: 'success',
-    })
-  }
+const PONTOS: Campo = { path: 'points', label: 'pontos', tipo: 'numero', formato: 'decimal', casas: 0 }
+const rotuloDosPontos = () => tp.value.camposDaTarefa.pontos
+function salvarTotalizador(calculos: CalculoDoQuadro[]) {
+  totalizadorNoQuadro.value = calculos
+  toast.add({ title: calculos.length ? tt.value.totais.ligado : tt.value.totais.desligado, icon: 'i-lucide-check', color: 'success' })
 }
 
 const ferramentas = computed(() => [
@@ -217,9 +208,7 @@ const ferramentas = computed(() => [
         <QuadroDeTarefas
           v-if="visao === 'rapidas'"
           key="kanban"
-          v-model:totalizadores="totalizadores"
-          :com-totalizador="totalizadorNoQuadro"
-          :pode-configurar="administra"
+          :calculos="totalizadorNoQuadro"
           :t="tp"
           :idioma="idioma"
           :tarefas="filtradas"
@@ -249,17 +238,18 @@ const ferramentas = computed(() => [
     />
     <ModalNovaTarefa v-model:open="criacaoAberta" :t="tp" :com-regras="comPontos" :sem-pontos="!comPontos" :regras="regrasDePontos" @criar="criar" />
     <NovaVisualizacao v-model:open="visualizacaoAberta" :t="tp" :sem-pontos="!comPontos" />
-    <UModal v-model:open="totalizadorAberto" :title="tp.totalizador.doQuadro" :description="tp.totalizador.vale" :ui="{ content: 'max-w-md' }">
-      <template #body>
-        <USwitch v-model="rascunhoDoTotalizador" :label="tp.totalizador.mostrar" :description="tp.totalizador.ajuda" />
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="tp.cancelar" color="neutral" variant="ghost" @click="totalizadorAberto = false" />
-          <UButton :label="tp.salvar" @click="salvarTotalizador" />
-        </div>
-      </template>
-    </UModal>
+    <ModalDoQuadro
+      v-model:open="totalizadorAberto"
+      :t="tt"
+      :idioma="idioma"
+      :campos="[PONTOS]"
+      :operacoes="['soma', 'media', 'minimo', 'maximo']"
+      :calculos="totalizadorNoQuadro"
+      :rotulo-de="rotuloDosPontos"
+      :previa="(filtradas.filter(x => x.status === 'pending') as unknown as (Record<string, unknown> & { id: number })[])"
+      :coluna-da-previa="tp.situacoes.pending"
+      @salvar="salvarTotalizador"
+    />
     <PainelRegras :t="t" />
   </div>
 </template>

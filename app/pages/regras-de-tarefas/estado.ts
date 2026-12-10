@@ -8,6 +8,7 @@
  */
 import { CAMPOS_CHAMADOS, CAMPOS_INICIAIS, type CampoMock, DEMANDAS_INICIAIS, type Demanda, type Liberacao, REGRAS_INICIAIS, type RegraDeTarefas, type StatusProgramada, type StatusRapida, TAREFAS_INICIAIS, type TarefaMock, type TarefaRapida } from './mocks'
 import { type ConfiguracaoDePontuacao, regrasDoWorkspaceIniciais } from './mocksPontos'
+import type { CalculoDoQuadro } from '../totalizadores/mocks'
 
 /**
  * A regra completa tem Nome, 1 valor em cada condição e 1 status ou ação que libera. A incompleta fica salva
@@ -59,8 +60,8 @@ export function useTarefasPorOpcao() {
   const regrasDePontos = useState<ConfiguracaoDePontuacao>('tco-regras-pontos', () => regrasDoWorkspaceIniciais())
   /** Andaime: quem usa administra o workspace? E a pontuação mostra os 2 épicos ou só o 1? */
   const administra = useState<boolean>('tco-administra', () => true)
-  /** O totalizador no pé das colunas do quadro: começa desligado e se liga pelo botão "Totalizador" da barra. */
-  const totalizadorNoQuadro = useState<boolean>('tco-totalizador', () => false)
+  /** Os cálculos do quadro (até 3, iguais em todas as colunas): começam vazios e se configuram pelo botão "Totalizador" da barra. */
+  const totalizadorNoQuadro = useState<CalculoDoQuadro[]>('tco-totalizador', () => [])
   /** O épico em discussão (andaime): os pontos, o bloqueio por tarefas ou os 2 juntos. */
   const epico = useState<Epico>('tco-epico', () => 'ambos')
   /** A pontuação aparece (selo, coluna, totalizador, campo, aba Pontuação, nó Criar tarefa rápida). */
@@ -187,7 +188,7 @@ export function useTarefasPorOpcao() {
     abaDasRegras.value = 'pontuacao'
     regrasDePontos.value = regrasDoWorkspaceIniciais()
     administra.value = true
-    totalizadorNoQuadro.value = false
+    totalizadorNoQuadro.value = []
     epico.value = 'ambos'
     estadoDaLista.value = 'normal'
     pendente.value = null

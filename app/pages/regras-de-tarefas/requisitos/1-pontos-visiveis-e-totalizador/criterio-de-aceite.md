@@ -1,4 +1,4 @@
 - O cartão da tarefa com pontos mostra o selo de pontos, e o painel e o modal "Nova tarefa" mostram e gravam o número, com a edição só para quem criou a tarefa ou administra o workspace.
-- O totalizador começa desligado. Quem configura as Tarefas Rápidas liga no botão "Totalizador", e o pé de cada coluna passa a mostrar a soma dos pontos para todos. As configurações mudam a operação, as casas e o rótulo de cada coluna.
+- O quadro começa sem cálculo. Quem configura as Tarefas Rápidas escolhe até 3 cálculos sobre Pontos no botão "Totalizador", e o pé de todas as colunas passa a mostrá-los para todos, sobre todas as tarefas do filtro.
 - A tabela tem a coluna Pontos, e a "Nova Visualização" oferece Pontos nos campos da tabela e na ordenação do kanban.
 - Cada requisito Obrigatório das 3 tarefas está marcado.

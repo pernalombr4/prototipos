@@ -1,0 +1,122 @@
+# Totalizadores: decisões
+
+## Rodada 1 · 2026-12-10
+
+- **Pedido:** a proposta validada pela redatora em 2026-12-10 ("validado, pode montar o protótipo"), com o complemento
+  de aproveitar o back-end do totalizador antigo e redesenhar a tela dele.
+- **Fronteira:** muda a linha de totais da tabela, o pé da coluna do kanban e o botão "Totalizador" com o modal dele.
+  Não mudam a casca, a barra de visualizações, a barra de ferramentas, os cartões, as colunas e a paginação.
+
+### Onde ver cada parte
+
+| Parte | Como chegar |
+|---|---|
+| Linha de totais da tabela de itens | abre assim: Contratos › Carteira |
+| Kanban de itens com Soma do valor | a pílula "Funil de contratos" |
+| Modal "Totalizador do quadro" | no kanban, o botão "Totalizador" da barra |
+| Kanban e tabela de Tarefas Rápidas | menu lateral, Tarefas › Rápidas; abas Tarefas Rápidas e Lista |
+| O que quem só usa a visualização vê | andaime, Papel › Só usa |
+
+### Decisões
+
+1. **Tabela: 1 cálculo por coluna, no rodapé.**
+   - A 1ª coluna de dado mostra quantas linhas passam no filtro e na pesquisa ("32 itens"). A dica diz que os
+     cálculos cobrem todas as páginas.
+   - As outras colunas mostram "Calcular" para quem edita a visualização. O menu traz as operações do tipo do campo:
+     - **Número:** Soma, Média, Mínimo e Máximo. Percentual não tem Soma: somar 5% e 3% não dá um número que sirva;
+     - **Contagem:** Preenchidos e Vazios.
+   - Com um cálculo escolhido, a célula mostra a operação e o valor; clicar reabre o menu, com "Nenhum" para tirar.
+   - A dica do valor diz sobre quantos valores ele foi calculado ("Média de 25 valores preenchidos").
+   - Cada mudança salva na visualização, para todas as pessoas, com o aviso "Cálculo salvo na visualização Carteira."
+2. **Kanban: até 3 cálculos, os mesmos em todas as colunas, no pé.**
+   - O botão "Totalizador" da barra abre o modal "Totalizador do quadro", com até 3 linhas de Campo e Operação e a
+     prévia na 1ª coluna.
+   - O pé de cada coluna lista "<Operação> - <Campo>" e o valor.
+   - Sem cálculo, a coluna não tem pé.
+   - Fica no pé, como o kanban antigo e o protótipo de Pontos, porque o topo da coluna já leva ícone, contagem, nome
+     e cor.
+3. **O total cobre todas as páginas do filtro e da pesquisa, e a contagem do topo da coluna também.**
+   - Hoje a contagem do topo do kanban novo conta só os cartões carregados.
+   - A proposta pede a contagem do back-end, que já existe.
+4. **O formato vem do campo:**
+   - moeda com o símbolo do campo;
+   - percentual como percentual;
+   - as casas decimais do campo;
+   - a Média ganha até 2 casas.
+5. **Vazio:**
+   - Soma de nada é 0;
+   - Média, Mínimo e Máximo sem valor mostram "--";
+   - Preenchidos e Vazios contam linhas.
+6. **Quem configura:** quem pode editar a visualização. Nas Tarefas Rápidas, quem tem a permissão de configurar as
+   Tarefas Rápidas, como a redatora decidiu para Pontos (P102). Quem só usa vê os cálculos e não vê "Calcular" nem
+   o botão "Totalizador".
+7. **Permissão:**
+   - o total conta só as linhas que a pessoa vê na lista;
+   - campo que a pessoa não pode ler não entra no menu nem mostra total.
+8. **Ao recalcular** (pesquisa, filtro, novo cálculo), o valor passa por um esqueleto curto: no produto é 1 chamada
+   ao back-end.
+
+### O back-end: o que se aproveita
+
+O totalizador antigo não tem back-end: calcula no navegador e guarda no navegador. Nada dele se aproveita. O que se
+aproveita é a API de hoje:
+
+| Lista | Operação | Como sai |
+|---|---|---|
+| Itens | Preenchidos, Vazios, contagem da coluna | a contagem de itens que já existe, com o filtro da tela |
+| Itens | Soma, Média, Mínimo, Máximo | **novo:** 1 agregação no mesmo construtor de consulta da contagem, com a conversão de número que o filtro já usa; no kanban, agrupada pelo campo da coluna |
+| Tarefas | Soma de Pontos, contagem, por status | a análise de tarefas que já existe (medida `points` ou `count`, quebra `status`) |
+| Tarefas | Média de Pontos | a mesma análise: soma ÷ contagem |
+| Tarefas | Mínimo e Máximo de Pontos | **novo:** 2 medidas na análise |
+| Tarefas | Preenchidos e Vazios de Responsável e Vencimento | a contagem de tarefas que já existe, com o filtro de campo vazio |
+| As 2 | guardar os cálculos | **novo:** a chave `totais` na configuração da visualização |
+| As 2 | mostrar | **novo no SDK:** o rodapé no `EnTable` e o pé da coluna no `EnKanbanBoard` |
+
+### O que muda no protótipo e no card de Pontos
+
+Validado pela redatora em 2026-12-10. Card "Pontos nas Tarefas Rápidas e totalizador no quadro", Parte 2:
+
+| Requisito | Antes | Agora |
+|---|---|---|
+| RF101 | calcula sobre as tarefas carregadas | calcula sobre todas as tarefas do filtro, pela análise de tarefas |
+| RF104, RF111, RF116 | engrenagem e configuração em cada coluna | 1 configuração para o quadro; sai a engrenagem por coluna |
+| RF107 | o modal só tem o interruptor "Mostrar o total de pontos" | o modal "Totalizador do quadro" com Campo e Operação, Pontos e Soma de padrão |
+| RF103 | coluna vazia mostra "--" na Soma | a Soma mostra 0 |
+
+No épico de Pontos, a Operação oferece Soma, Média, Mínimo e Máximo sobre Pontos; as contagens ficam fora, porque
+toda tarefa tem pontos (o padrão é 0). Mínimo e Máximo pedem 2 medidas novas na análise de tarefas; se o épico de
+Pontos entrar antes delas, sai com Soma e Média.
+
+### Ordem de execução
+
+1. Pontos com o totalizador ajustado: dá para fazer hoje, com a análise de tarefas.
+2. Back-end: a agregação de itens, Mínimo e Máximo nas tarefas e a chave `totais` na visualização.
+3. SDK: o rodapé do `EnTable` e o pé da coluna do `EnKanbanBoard`.
+4. Tela: a linha de totais nas tabelas de itens e de tarefas e o kanban de itens.
+5. Regras de peso (épico 2 de Pontos), depois do passo 1, sem mudança.
+
+### Descartado
+
+- **Cálculo diferente em cada coluna do kanban:** é o que confunde hoje, e nenhum dos 17 produtos faz.
+- **Moeda escolhida à mão, casas decimais e rótulo personalizado:** o formato vem do campo, e o rótulo
+  "<Operação> - <Campo>" é o mesmo do protótipo de Pontos.
+- **Total no topo da coluna, como Notion e Twenty:** o topo do kanban do ENSPACE já está cheio.
+- **Total da seleção:** fica para depois.
+
+### Não deu
+
+- Rever o develop nesta rodada: a aprovação do Authenticator expirou. A casca vem dos protótipos vizinhos.
+
+### Perguntas em aberto
+
+- P1. A visualização antiga guarda o totalizador só no navegador. Na migração, ele se perde. Avisar quem usa?
+- P2. Campo calculado (fórmula, campo de outra categoria) entra no menu de número?
+- P3. Data com "Mais antiga" e "Mais recente", como Twenty e ClickUp: entra agora ou depois?
+- P4. No celular, a linha de totais aparece?
+
+### Crítica e acessibilidade
+
+- O rodapé usa a mesma célula de cabeçalho do `EnTable`, então lê como parte da tabela.
+- Cada valor tem nome para leitor de tela ("Valor do contrato: Soma, R$ 1.699.950,00") e recebe foco pelo teclado.
+- O pé da coluna do kanban tem `role="status"`, e o leitor anuncia quando o número muda.
+- Contraste: o rótulo da operação usa `text-muted` sobre `bg-elevated` e o valor usa `text-highlighted`.

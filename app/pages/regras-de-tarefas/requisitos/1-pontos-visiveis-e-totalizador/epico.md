@@ -2,7 +2,7 @@
 
 **Problema:** a tarefa rápida já tem pontos, mas a tela de Tarefas Rápidas não mostra nem edita esse número. Quem acompanha o quadro não vê a carga de cada coluna, e a tarefa criada no quadro nasce com 0 pontos, sem campo para informar outro número.
 
-**Proposta:** os pontos aparecem no cartão do quadro, no painel da tarefa e na criação, e quem criou a tarefa ou administra o workspace altera o número. Cada coluna do quadro ganha um totalizador no pé, com a soma dos pontos, como o kanban de itens já tem. Ele começa desligado, e quem configura as Tarefas Rápidas liga no botão "Totalizador" da barra. A visualização em tabela ganha a coluna Pontos, e o kanban ordena os cartões por pontos. Tudo com o campo de pontos que a tarefa já tem.
+**Proposta:** os pontos aparecem no cartão do quadro, no painel da tarefa e na criação, e quem criou a tarefa ou administra o workspace altera o número. O quadro ganha um totalizador no pé das colunas, com até 3 cálculos sobre Pontos (Soma, Média, Mínimo, Máximo), iguais em todas as colunas e calculados sobre todas as tarefas do filtro. Ele começa sem cálculo, e quem configura as Tarefas Rápidas escolhe os cálculos no botão "Totalizador" da barra. A visualização em tabela ganha a coluna Pontos, e o kanban ordena os cartões por pontos. Tudo com o campo de pontos que a tarefa já tem.
 
 **Onde vale:** Tarefas › Rápidas: o quadro, o painel da tarefa, o modal "Nova tarefa", a visualização em tabela e o modal "Nova Visualização".
 
@@ -17,7 +17,7 @@
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
 | [1. Pontos na tarefa](parte-1-pontos-na-tarefa.md) | O selo de pontos no cartão, o campo Pontos no painel da tarefa e no modal "Nova tarefa" | | É a base: o membro vê e informa o número |
-| [2. Totalizador no pé da coluna](parte-2-totalizador-no-pe-da-coluna.md) | O botão "Totalizador", que liga a soma dos pontos no pé de cada coluna do quadro, e as configurações de cada coluna | | Só lê os pontos que a lista já devolve |
+| [2. Totalizador no pé da coluna](parte-2-totalizador-no-pe-da-coluna.md) | O botão "Totalizador" e o modal "Totalizador do quadro", com até 3 cálculos sobre Pontos no pé de todas as colunas | | Soma e média pela análise de tarefas que já existe; mínimo e máximo pedem 2 medidas novas nela |
 | [3. Pontos na tabela e na visualização](parte-3-pontos-na-tabela-e-na-visualizacao.md) | A coluna Pontos na tabela e Pontos na lista de campos e na ordenação da "Nova Visualização" | | Fecha o épico: a visualização que ordena por pontos |
 
 ## Regras de negócio comuns (RN)

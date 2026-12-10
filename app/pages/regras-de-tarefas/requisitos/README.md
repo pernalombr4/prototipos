@@ -4,7 +4,7 @@
 
 | Ordem | Épico | O que entrega | Lado | Depende de |
 |---|---|---|---|---|
-| 1 | [Pontos nas Tarefas Rápidas e totalizador no quadro](1-pontos-visiveis-e-totalizador/epico.md) | O selo de pontos no cartão, o campo Pontos no painel e no modal "Nova tarefa", o totalizador no pé da coluna e Pontos na tabela e na "Nova Visualização" | Só tela, com o campo de pontos que a tarefa já tem | |
+| 1 | [Pontos nas Tarefas Rápidas e totalizador no quadro](1-pontos-visiveis-e-totalizador/epico.md) | O selo de pontos no cartão, o campo Pontos no painel e no modal "Nova tarefa", o totalizador no pé da coluna e Pontos na tabela e na "Nova Visualização" | Tela, com o campo de pontos que a tarefa já tem; Mínimo e Máximo do totalizador pedem 2 medidas novas na análise de tarefas | |
 | 2 | [Pontuação de tarefas por lista de regras de peso](2-regras-de-peso/epico.md) | A aba Pontuação no painel de regras, o cálculo e a explicação na tarefa, e "Como pontuar" no nó Criar tarefa rápida | Novo: regras guardadas por workspace e cálculo na criação | 1 |
 | 3 | [Referência do item no cartão da Tarefa Rápida](3-referencia-do-item-no-cartao/REQUISITOS.md) | A referência do item ligado no cartão do quadro, que abre o item | Só tela | |
 | 4 | [Bloqueio por tarefas](4-bloqueio-por-tarefas/epico.md) | As regras de bloqueio, a cobrança na gravação do item, a janela no quadro e na tela do item, a mudança pendente e o nó Atualizar | Novo: regras, cobrança no servidor e nó | |
