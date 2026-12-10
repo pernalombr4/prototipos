@@ -6,7 +6,7 @@
  *   1. Categorias › Contratos: a visualização Carteira (tabela) e Funil de contratos (kanban);
  *   2. Tarefas › Rápidas: Tarefas Rápidas (kanban) e Lista (tabela).
  *
- * O que muda: a linha de totais da tabela, o pé da coluna do kanban e o modal "Totalizador do quadro".
+ * O que muda: a linha de totais da tabela, o pé da coluna do kanban e "Mostrar cálculos" na engrenagem (Mais opções).
  * O que não muda: a casca, a barra de visualizações, a barra de ferramentas, os cartões e a paginação.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -17,7 +17,6 @@ import { textos } from './textos'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import TabelaComTotais from './_TabelaComTotais.vue'
 import QuadroComTotais from './_QuadroComTotais.vue'
-import ModalDoQuadro from './_ModalDoQuadro.vue'
 
 import briefingMd from './BRIEFING.md?raw'
 import pesquisaMd from './PESQUISA.md?raw'
@@ -46,7 +45,6 @@ const ativaDasTarefas = ref('rapidas')
 const podeEditar = ref(true)
 const buscaDosItens = ref('')
 const buscaDasTarefas = ref('')
-const modalAberto = ref(false)
 
 const ativa = computed(() => visualizacoes.value.find(v => v.reference === (secao.value === 'categorias' ? ativaDosItens.value : ativaDasTarefas.value))!)
 const nomeDa = (v: Visualizacao) => v.modelo === 'tarefas' ? t.value.tarefas.abas[v.name ?? ''] ?? '' : v.name ?? ''
@@ -99,6 +97,25 @@ const totaisDaTabela = computed({
 function aoMudarNaTabela(_c: Campo, op: Operacao | null) {
   toast.add({ title: op ? t.value.totais.salvo(nomeDa(ativa.value)) : t.value.totais.tirado(nomeDa(ativa.value)), icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
 }
+function alternarCalculos(mostrar: boolean) {
+  ativa.value.config.totais.mostrar = mostrar
+  toast.add({ title: mostrar ? t.value.totais.visiveis(nomeDa(ativa.value)) : t.value.totais.ocultos(nomeDa(ativa.value)), icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
+}
+const itemDosCalculos = computed<DropdownMenuItem>(() => ({
+  label: t.value.totais.mostrarCalculos,
+  icon: 'i-lucide-calculator',
+  type: 'checkbox',
+  checked: ativa.value.config.totais.mostrar,
+  onUpdateChecked: (v: boolean) => alternarCalculos(v),
+}))
+/* CÓPIA: o menu "Mais opções" da engrenagem do produto (Lixeira, Ações em lote). PROPOSTA: o grupo "Mostrar cálculos". */
+const maisOpcoesDosItens = computed<DropdownMenuItem[][]>(() => [
+  [{ label: t.value.itens.lixeira, icon: 'i-lucide-trash-2' }, { label: t.value.itens.acoesEmLote, icon: 'i-lucide-upload' }],
+  ...(podeEditar.value ? [[itemDosCalculos.value]] : []),
+])
+const engrenagemAberta = ref(false)
+const engrenagemDasTarefasAberta = ref(false)
+
 function salvarQuadro(calculos: CalculoDoQuadro[]) {
   ativa.value.config.totais.quadro = calculos
   toast.add({ title: calculos.length ? t.value.totais.ligado : t.value.totais.desligado, icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
@@ -178,7 +195,7 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
             </UTooltip>
           </div>
 
-          <!-- Barra de ferramentas: CÓPIA; o botão Totalizador é PROPOSTA e só aparece no kanban, para quem edita a visualização -->
+          <!-- Barra de ferramentas: CÓPIA; dentro da engrenagem, "Mostrar cálculos" é PROPOSTA -->
           <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-2">
             <UInput v-model="buscaDosItens" :placeholder="t.itens.buscar" icon="i-lucide-search" size="sm" variant="none" class="w-56" :aria-label="t.itens.buscar" />
             <UButton :label="t.itens.criadoEm" icon="i-lucide-calendar" size="xs" color="neutral" variant="ghost" />
@@ -187,17 +204,18 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
               <UButton icon="i-lucide-file-down" size="xs" color="neutral" variant="ghost" :aria-label="t.itens.exportar" />
               <UButton icon="i-lucide-columns-2" size="xs" color="neutral" variant="ghost" :aria-label="t.itens.colunas" />
               <UButton icon="i-lucide-sliders-horizontal" size="xs" color="neutral" variant="ghost" :aria-label="t.itens.filtros" />
-              <UButton icon="i-lucide-settings" size="xs" color="neutral" variant="ghost" :aria-label="t.itens.configurar" />
-              <UButton
-                v-if="ativa.model_type === 'kanban' && podeEditar"
-                :label="t.totais.botao"
-                icon="i-lucide-sigma"
-                size="xs"
-                color="neutral"
-                variant="outline"
-                class="transition-transform hover:-translate-y-0.5"
-                @click="modalAberto = true"
-              />
+              <UDropdownMenu v-model:open="engrenagemAberta" :items="maisOpcoesDosItens" :content="{ align: 'end' }" :ui="{ content: 'w-56' }">
+                <UTooltip :text="t.itens.configurar">
+                  <UButton
+                    icon="i-lucide-settings"
+                    size="xs"
+                    color="neutral"
+                    :variant="engrenagemAberta ? 'soft' : 'ghost'"
+                    :ui="{ leadingIcon: `transition-transform duration-200 ${engrenagemAberta ? 'rotate-90' : 'rotate-0'}` }"
+                    :aria-label="t.itens.configurar"
+                  />
+                </UTooltip>
+              </UDropdownMenu>
               <UButton :label="t.itens.novoRegistro" icon="i-lucide-plus" size="xs" color="primary" variant="outline" />
             </span>
           </div>
@@ -221,6 +239,7 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :campos="CAMPOS_DO_ITEM"
                 :calculos="ativa.config.totais.quadro"
                 :pode-editar="podeEditar"
+                :mostrar="ativa.config.totais.mostrar"
                 @salvar="salvarQuadro"
                 :vazio="t.itens.nenhum"
                 :rotulo-de="rotuloDoItem"
@@ -249,6 +268,8 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :linhas="(contratos as unknown as (Record<string, unknown> & { id: number })[])"
                 modelo="itens"
                 :pode-editar="podeEditar"
+                :mostrar="ativa.config.totais.mostrar"
+                @ocultar="alternarCalculos(false)"
                 :rotulo-de="rotuloDoItem"
                 @mudou="aoMudarNaTabela"
               >
@@ -290,7 +311,7 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
             <UButton :label="t.tarefas.abas.visualizar" icon="i-lucide-plus" color="neutral" variant="ghost" size="sm" class="ml-1" />
           </div>
 
-          <!-- Barra: CÓPIA; o botão Totalizador é PROPOSTA -->
+          <!-- Barra: CÓPIA; a engrenagem "Mais opções" com "Mostrar cálculos" é PROPOSTA, para quem configura as Tarefas Rápidas -->
           <div class="flex flex-wrap items-center gap-2">
             <UInput v-model="buscaDasTarefas" icon="i-lucide-search" :placeholder="t.tarefas.pesquisar" class="w-64" :aria-label="t.tarefas.pesquisar" />
             <USelect model-value="criado" :items="[{ label: t.tarefas.criadoEm, value: 'criado' }]" icon="i-lucide-calendar" class="w-36" :aria-label="t.tarefas.criadoEm" />
@@ -299,15 +320,17 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
               <UTooltip v-for="f in ferramentasDasTarefas" :key="f.icone" :text="f.rotulo">
                 <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" />
               </UTooltip>
-              <UButton
-                v-if="ativa.model_type === 'kanban' && podeEditar"
-                :label="t.totais.botao"
-                icon="i-lucide-sigma"
-                color="neutral"
-                variant="outline"
-                class="transition-transform hover:-translate-y-0.5"
-                @click="modalAberto = true"
-              />
+              <UDropdownMenu v-if="podeEditar" v-model:open="engrenagemDasTarefasAberta" :items="[[itemDosCalculos]]" :content="{ align: 'end' }" :ui="{ content: 'w-56' }">
+                <UTooltip :text="t.itens.configurar">
+                  <UButton
+                    icon="i-lucide-settings"
+                    color="neutral"
+                    :variant="engrenagemDasTarefasAberta ? 'soft' : 'ghost'"
+                    :ui="{ leadingIcon: `transition-transform duration-200 ${engrenagemDasTarefasAberta ? 'rotate-90' : 'rotate-0'}` }"
+                    :aria-label="t.itens.configurar"
+                  />
+                </UTooltip>
+              </UDropdownMenu>
               <UFieldGroup>
                 <UButton :label="t.tarefas.novaTarefa" icon="i-lucide-plus" />
                 <UButton icon="i-lucide-chevron-down" :aria-label="t.tarefas.maisAcoes" />
@@ -335,6 +358,7 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :campos="CAMPOS_DA_TAREFA"
                 :calculos="ativa.config.totais.quadro"
                 :pode-editar="podeEditar"
+                :mostrar="ativa.config.totais.mostrar"
                 @salvar="salvarQuadro"
                 :vazio="t.tarefas.nenhuma"
                 :rotulo-de="rotuloDaTarefa"
@@ -369,6 +393,8 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
               :linhas="(tarefas as unknown as (Record<string, unknown> & { id: number })[])"
               modelo="tarefas"
               :pode-editar="podeEditar"
+              :mostrar="ativa.config.totais.mostrar"
+              @ocultar="alternarCalculos(false)"
               :rotulo-de="rotuloDaTarefa"
               @mudou="aoMudarNaTabela"
             >
@@ -388,18 +414,6 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
         </section>
       </Transition>
     </CascaDoEnspace>
-
-    <ModalDoQuadro
-      v-model:open="modalAberto"
-      :t="t"
-      :idioma="idioma"
-      :campos="secao === 'categorias' ? CAMPOS_DO_ITEM : CAMPOS_DA_TAREFA"
-      :calculos="ativa.config.totais.quadro"
-      :rotulo-de="secao === 'categorias' ? rotuloDoItem : rotuloDaTarefa"
-      :previa="(secao === 'categorias' ? contratos.filter(c => c.status === FASES[0]) : tarefas.filter(x => x.status === 'pending')) as unknown as (Record<string, unknown> & { id: number })[]"
-      :coluna-da-previa="secao === 'categorias' ? FASES[0] : t.tarefas.situacoes.pending"
-      @salvar="salvarQuadro"
-    />
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
     <div class="fixed inset-x-0 bottom-0 z-[60] border-t border-default bg-elevated/95 backdrop-blur">

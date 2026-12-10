@@ -1,10 +1,51 @@
 # Totalizadores: decisões
 
+## Rodada 4 · 2026-12-10 · estado vazio, engrenagem e kanban sem botão na barra
+
+- **Pedido:** o rodapé vazio da tabela parecia espaço em branco. A redatora pediu:
+  - uma entrada sempre visível na coluna dos checkboxes;
+  - que quem configura possa desligar os cálculos na engrenagem que já existe;
+  - que o kanban se edite na própria raia, sem botão extra na barra.
+
+  Validou a proposta ("Sim, aplique"), só neste protótipo; o de Pontos recebe a mesma regra depois que este for
+  validado.
+- **Fronteira:**
+  - muda o rodapé da tabela, o pé da coluna do kanban e a engrenagem "Mais opções";
+  - sai o botão "Totalizador" da barra do kanban, com o modal;
+  - a barra de ferramentas continua igual.
+- **Referência:**
+  - editar na própria coluna, com a escolha valendo para o quadro: Notion, Twenty e Attio ("+ Add calculation"
+    sempre à vista no fim da etapa);
+  - ligar e desligar o resumo nas opções da visualização: GitHub ("Field sum"), HubSpot ("Lane summary") e Linear;
+  - botão próprio na barra só o NocoDB tem.
+- **Decisão:**
+  - **Tabela:** quem edita a visualização tem o botão "Cálculos", com ícone de calculadora, fixo na coluna dos
+    checkboxes. Ele abre "Cálculos desta visualização":
+    - cada coluna, com a operação atual embaixo do nome e as operações num submenu;
+    - no fim, "Ocultar cálculos";
+    - "Calcular" continua nas células vazias, ao passar o mouse, como atalho.
+  - **Quem só usa a visualização:** sem nenhum cálculo, não vê a linha de totais.
+  - **Engrenagem:** "Mostrar cálculos" entra como opção de marcar no menu "Mais opções" da tabela e do kanban de
+    itens, ligada por padrão e só para quem edita a visualização.
+    - Desligada, somem a linha de totais, o pé das colunas, o botão "Cálculos" e o "Calcular", para todos.
+    - Os cálculos escolhidos ficam guardados na visualização e voltam ao religar.
+  - **Tarefas Rápidas:** ganham a engrenagem "Mais opções", por enquanto só com "Mostrar cálculos", para quem
+    configura as Tarefas Rápidas. Arquivadas e Lixeira continuam como botões soltos na barra, como no produto.
+  - **Kanban:** sem o botão "Totalizador" e sem o modal; tudo se edita no pé da raia, e a mudança vale para todas
+    as colunas.
+    - Sem cálculo, o pé de cada coluna mostra "+ Adicionar cálculo", sempre à vista.
+    - Com 1 ou 2 cálculos, "Adicionar cálculo" aparece ao passar o mouse na coluna.
+- **`_ModalDoQuadro.vue` fica no repositório:** o protótipo de Pontos ainda o usa, até receber esta regra.
+- **O menu "Mais opções" é cópia do produto:** Lixeira e Ações em lote, com o mesmo ícone de engrenagem. O rótulo
+  "Configurações da tabela" do protótipo vizinho saiu.
+- **Prints:** `evidencias/itens-tabela-menu-calculos.jpg`, `evidencias/itens-engrenagem-mostrar-calculos.jpg`,
+  `evidencias/itens-quadro-adicionar-calculo.jpg` e `evidencias/tarefas-engrenagem-mostrar-calculos.jpg`.
+
 ## Rodada 3 · 2026-12-10 · editar no pé do kanban
 
 - **Pedido:** "mesmo com o papel de quem edita nao consigo editar no kanban. libere o editor ali tambem".
 - **Fronteira:** muda só o pé da coluna do kanban, para quem edita a visualização. O botão "Totalizador" e o modal
-  continuam, para montar os 3 cálculos de uma vez.
+  continuaram nesta rodada e saíram na rodada 4.
 - **Decisão:**
   - clicar num cálculo do pé abre o menu com as operações do campo (Número e Contagem), "Campo", para trocar o campo,
     e "Remover cálculo";
@@ -49,7 +90,7 @@
 |---|---|
 | Linha de totais da tabela de itens | abre assim: Contratos › Carteira |
 | Kanban de itens com Soma do valor | a pílula "Funil de contratos" |
-| Modal "Totalizador do quadro" | no kanban, o botão "Totalizador" da barra |
+| Modal "Totalizador do quadro" | saiu na rodada 4; o kanban se edita no pé da coluna |
 | Kanban e tabela de Tarefas Rápidas | menu lateral, Tarefas › Rápidas; abas Tarefas Rápidas e Lista |
 | O que quem só usa a visualização vê | andaime, Papel › Só usa |
 

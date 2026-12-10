@@ -9,7 +9,9 @@
  * PROPOSTA: a linha de totais.
  *  - parece uma linha da tabela: sem fundo próprio, separada da última linha por uma borda mais forte;
  *  - cada coluna tem 1 cálculo, escolhido na própria célula, no padrão "Operação valor" (12px cinza e 14px);
- *  - "Calcular" só aparece ao passar o mouse na linha ou com o foco do teclado, e só para quem edita;
+ *  - quem edita tem o botão de cálculos fixo na coluna dos checkboxes, com todas as colunas e "Ocultar cálculos";
+ *  - "Calcular" aparece nas células vazias ao passar o mouse na linha ou com o foco do teclado, e só para quem edita;
+ *  - com os cálculos desligados (engrenagem › Mostrar cálculos), a linha some; sem cálculo, quem só usa não a vê;
  *  - o número cobre todas as páginas, não só a página aberta.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
@@ -27,9 +29,10 @@ const props = defineProps<{
   modelo: 'itens' | 'tarefas'
   podeEditar: boolean
   rotuloDe: (campo: Campo) => string
+  mostrar: boolean
 }>()
 const totais = defineModel<Record<string, Operacao>>('totais', { required: true })
-const emit = defineEmits<{ mudou: [campo: Campo, operacao: Operacao | null] }>()
+const emit = defineEmits<{ mudou: [campo: Campo, operacao: Operacao | null], ocultar: [] }>()
 
 const POR_PAGINA = 10
 const pagina = ref(1)
@@ -39,14 +42,16 @@ const daPagina = computed(() => props.linhas.slice((pagina.value - 1) * POR_PAGI
 const selecionadas = ref<number[]>([])
 
 const primeiro = computed(() => props.campos[0]!)
+const comRodape = computed(() => props.mostrar && (props.podeEditar || Object.keys(totais.value).length > 0))
+const rodape = computed(() => comRodape.value ? { footer: '' } : {})
 const colunas = computed<TableColumn<Linha>[]>(() => [
-  { id: 'select', header: '', footer: '', meta: { class: { th: 'w-10', td: 'w-10' } } },
-  { id: 'acoes', header: '', footer: '', meta: { class: { th: 'w-12', td: 'w-12' } } },
+  { id: 'select', header: '', ...rodape.value, meta: { class: { th: 'w-10', td: 'w-10' } } },
+  { id: 'acoes', header: '', ...rodape.value, meta: { class: { th: 'w-12', td: 'w-12' } } },
   ...props.campos.map(c => ({
     id: c.path,
     accessorKey: c.path,
     header: props.rotuloDe(c),
-    footer: '',
+    ...rodape.value,
     meta: { class: c.tipo === 'numero' ? { th: 'text-right', td: 'text-right' } : {} },
   })),
 ])
@@ -97,6 +102,17 @@ const menuDe = (c: Campo): DropdownMenuItem[][] => {
   return grupos
 }
 
+const menuGeral = computed<DropdownMenuItem[][]>(() => [
+  [{ type: 'label', label: props.t.totais.calculosDaVisualizacao }],
+  props.campos.map(c => ({
+    label: props.rotuloDe(c),
+    description: totais.value[c.path] ? props.t.totais.operacoes[totais.value[c.path]!] : undefined,
+    icon: c.tipo === 'numero' ? 'i-lucide-hash' : 'i-lucide-type',
+    children: menuDe(c),
+  })),
+  [{ label: props.t.totais.ocultarCalculos, icon: 'i-lucide-eye-off', onSelect: () => emit('ocultar') }],
+])
+
 </script>
 
 <template>
@@ -129,6 +145,18 @@ const menuDe = (c: Campo): DropdownMenuItem[][] => {
       </template>
 
       <!-- PROPOSTA: a linha de totais -->
+      <template #select-footer>
+        <UDropdownMenu v-if="podeEditar" :items="menuGeral" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-60' }">
+          <UButton
+            :label="t.totais.calculos"
+            icon="i-lucide-calculator"
+            color="neutral"
+            variant="outline"
+            size="xs"
+            class="relative z-1 -ml-1.5 whitespace-nowrap text-muted data-[state=open]:bg-elevated data-[state=open]:text-highlighted"
+          />
+        </UDropdownMenu>
+      </template>
       <template v-for="c in campos" :key="`f-${c.path}`" #[`${c.path}-footer`]>
         <div class="flex min-h-7 items-center" :class="c.tipo === 'numero' ? 'justify-end' : 'justify-start'">
           <USkeleton v-if="calculando && resultado(c)" class="h-4 w-16" />

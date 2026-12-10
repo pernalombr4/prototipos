@@ -7,8 +7,9 @@
  * do SDK não tem espaço no pé da coluna; aqui a coluna é montada à mão, com a mesma aparência.
  *
  * PROPOSTA: o pé da coluna com até 3 cálculos, os mesmos em todas as colunas. Quem edita a visualização
- * configura no botão "Totalizador" da barra ou no próprio pé: clicar num cálculo troca a operação, o campo ou
- * remove; "Calcular" aparece ao passar o mouse na coluna e adiciona um cálculo. A mudança vale para o quadro. A contagem do topo e os cálculos cobrem todos os cartões da coluna que passam no
+ * configura no próprio pé: clicar num cálculo troca a operação, o campo ou remove; "Adicionar cálculo" fica à vista
+ * enquanto o quadro não tem cálculo e, com 1 ou 2, aparece ao passar o mouse na coluna. A mudança vale para o quadro.
+ * Com os cálculos desligados (engrenagem › Mostrar cálculos), o pé some. A contagem do topo e os cálculos cobrem todos os cartões da coluna que passam no
  * filtro e na pesquisa, e não só os carregados.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
@@ -30,6 +31,7 @@ const props = defineProps<{
   vazio: string
   rotuloDe: (campo: Campo) => string
   podeEditar: boolean
+  mostrar: boolean
 }>()
 const emit = defineEmits<{ salvar: [calculos: CalculoDoQuadro[]] }>()
 
@@ -130,7 +132,7 @@ watch(() => props.linhas.map(l => `${l.id}:${l[props.grupo]}`).join(), () => {
       </div>
 
       <!-- PROPOSTA: o pé da coluna -->
-      <footer v-if="calculos.length || podeEditar" class="mx-3 space-y-1.5 py-2.5" :class="calculos.length ? 'border-t border-accented' : 'pt-0'">
+      <footer v-if="mostrar && (calculos.length || podeEditar)" class="mx-3 space-y-1.5 py-2.5" :class="calculos.length ? 'border-t border-accented' : 'pt-0'">
         <div v-for="(p, i) in linhasDoPe(coluna.valor)" :key="p.chave">
           <UDropdownMenu v-if="podeEditar" :items="menuDoCalculo(i)" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-52' }">
             <UTooltip :text="p.dica" :content="{ side: 'right' }">
@@ -163,10 +165,11 @@ watch(() => props.linhas.map(l => `${l.id}:${l[props.grupo]}`).join(), () => {
         <UDropdownMenu v-if="podeEditar && calculos.length < LIMITE" :items="menuDeAdicionar" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'w-52' }">
           <button
             type="button"
-            class="rounded-sm text-xs text-dimmed opacity-0 transition-opacity duration-150 group-hover/coluna:opacity-100 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
+            class="flex items-center gap-1 rounded-sm text-xs text-muted transition-opacity duration-150 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
+            :class="calculos.length ? 'opacity-0 group-hover/coluna:opacity-100' : ''"
             :aria-label="t.totais.calcularQuadro"
           >
-            {{ t.totais.calcular }}
+            <UIcon name="i-lucide-plus" class="size-3.5" aria-hidden="true" />{{ t.totais.adicionar }}
           </button>
         </UDropdownMenu>
       </footer>

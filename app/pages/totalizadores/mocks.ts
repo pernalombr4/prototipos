@@ -130,7 +130,8 @@ export type Operacao = 'soma' | 'media' | 'minimo' | 'maximo' | 'preenchidos' | 
 export interface CalculoDoQuadro { campo: string, operacao: Operacao }
 
 /** INVENTADO: a visualização guarda os cálculos. Tabela: 1 por coluna. Quadro: até 3, iguais em todas as colunas. */
-export interface Totais { tabela: Record<string, Operacao>, quadro: CalculoDoQuadro[] }
+/** mostrar: os cálculos ligados na visualização (engrenagem › Mostrar cálculos); desligado, os cálculos ficam guardados. */
+export interface Totais { mostrar: boolean, tabela: Record<string, Operacao>, quadro: CalculoDoQuadro[] }
 
 export type Visualizacao = Pick<ModelView, 'reference' | 'name' | 'model_type'> & {
   modelo: 'itens' | 'tarefas'
@@ -138,9 +139,9 @@ export type Visualizacao = Pick<ModelView, 'reference' | 'name' | 'model_type'> 
 }
 
 export const visualizacoesIniciais = (): Visualizacao[] => [
-  { reference: 'default', name: 'Todos', model_type: 'table', modelo: 'itens', config: { totais: { tabela: {}, quadro: [] } } },
-  { reference: 'carteira', name: 'Carteira', model_type: 'table', modelo: 'itens', config: { totais: { tabela: { valor: 'soma', desconto: 'media', responsavel: 'vazios' }, quadro: [] } } },
-  { reference: 'funil', name: 'Funil de contratos', model_type: 'kanban', modelo: 'itens', config: { groupBy: 'status', totais: { tabela: {}, quadro: [{ campo: 'valor', operacao: 'soma' }] } } },
-  { reference: 'rapidas', name: 'rapidas', model_type: 'kanban', modelo: 'tarefas', config: { groupBy: 'status', totais: { tabela: {}, quadro: [{ campo: 'points', operacao: 'soma' }] } } },
-  { reference: 'lista', name: 'lista', model_type: 'table', modelo: 'tarefas', config: { totais: { tabela: { points: 'soma' }, quadro: [] } } },
+  { reference: 'default', name: 'Todos', model_type: 'table', modelo: 'itens', config: { totais: { mostrar: true, tabela: {}, quadro: [] } } },
+  { reference: 'carteira', name: 'Carteira', model_type: 'table', modelo: 'itens', config: { totais: { mostrar: true, tabela: { valor: 'soma', desconto: 'media', responsavel: 'vazios' }, quadro: [] } } },
+  { reference: 'funil', name: 'Funil de contratos', model_type: 'kanban', modelo: 'itens', config: { groupBy: 'status', totais: { mostrar: true, tabela: {}, quadro: [{ campo: 'valor', operacao: 'soma' }] } } },
+  { reference: 'rapidas', name: 'rapidas', model_type: 'kanban', modelo: 'tarefas', config: { groupBy: 'status', totais: { mostrar: true, tabela: {}, quadro: [{ campo: 'points', operacao: 'soma' }] } } },
+  { reference: 'lista', name: 'lista', model_type: 'table', modelo: 'tarefas', config: { totais: { mostrar: true, tabela: { points: 'soma' }, quadro: [] } } },
 ]
