@@ -295,13 +295,13 @@ const variaveisSaida = computed(() => filtrar([
               <UFormField :label="ed.titulo" :help="ed.tituloAjuda"><UInput v-model="titulo" class="w-full font-mono" /></UFormField>
               <UFormField :label="ed.mensagem" :help="ed.mensagemAjuda"><UTextarea v-model="mensagem" :rows="2" autoresize class="w-full" /></UFormField>
               <UFormField :label="ed.origem">
-                <URadioGroup
-                  v-model="doc"
-                  :items="[{ value: 'variable', label: ed.docFluxo, description: ed.docFluxoDesc }, { value: 'fixed', label: ed.docFixo, description: ed.docFixoDesc }]"
-                  variant="card"
-                  class="w-full"
-                  :ui="{ fieldset: 'grid grid-cols-2 gap-2' }"
-                />
+                <USelect v-model="doc" :items="[{ value: 'variable', label: ed.docFluxo, ajuda: ed.docFluxoDesc }, { value: 'fixed', label: ed.docFixo, ajuda: ed.docFixoDesc }]" value-key="value" class="w-full">
+                  <template #item-trailing="{ item }">
+                    <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                      <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="t.construtor.ajuda" />
+                    </UTooltip>
+                  </template>
+                </USelect>
               </UFormField>
               <UFormField v-if="doc === 'variable'" :label="ed.documento" :help="ed.documentoAjuda">
                 <UInput model-value="{{ gerar_arquivo.file }}" class="w-full font-mono" />
@@ -313,13 +313,13 @@ const variaveisSaida = computed(() => filtrar([
 
               <USeparator :label="ed.secSignatarios" icon="i-lucide-users" />
               <UFormField :label="ed.quem">
-                <URadioGroup
-                  v-model="sig"
-                  :items="[{ value: 'fixed', label: ed.sigFixos, description: ed.sigFixosDesc }, { value: 'list', label: ed.sigLista, description: ed.sigListaDesc }, { value: 'both', label: ed.sigAmbos, description: ed.sigAmbosDesc }]"
-                  variant="card"
-                  class="w-full"
-                  :ui="{ fieldset: 'grid grid-cols-3 gap-2' }"
-                />
+                <USelect v-model="sig" :items="[{ value: 'fixed', label: ed.sigFixos, ajuda: ed.sigFixosDesc }, { value: 'list', label: ed.sigLista, ajuda: ed.sigListaDesc }, { value: 'both', label: ed.sigAmbos, ajuda: ed.sigAmbosDesc }]" value-key="value" class="w-full">
+                  <template #item-trailing="{ item }">
+                    <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                      <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="t.construtor.ajuda" />
+                    </UTooltip>
+                  </template>
+                </USelect>
               </UFormField>
               <UFormField v-if="sig !== 'fixed'" :label="ed.lista" :help="ed.listaAjuda">
                 <UCard variant="outline" :ui="{ body: 'grid grid-cols-2 gap-3 sm:p-4' }">
@@ -368,13 +368,13 @@ const variaveisSaida = computed(() => filtrar([
               </div>
               <USwitch v-model="aguardar" :label="ed.aguardar" :description="ed.aguardarAjuda" />
               <UFormField v-if="aguardar" :label="ed.recusa">
-                <URadioGroup
-                  v-model="recusa"
-                  :items="[{ value: 'continue', label: ed.recusaSeguir, description: ed.recusaSeguirDesc }, { value: 'stop', label: ed.recusaParar, description: ed.recusaPararDesc }]"
-                  variant="card"
-                  class="w-full"
-                  :ui="{ fieldset: 'grid grid-cols-2 gap-2' }"
-                />
+                <USelect v-model="recusa" :items="[{ value: 'continue', label: ed.recusaSeguir, ajuda: ed.recusaSeguirDesc }, { value: 'stop', label: ed.recusaParar, ajuda: ed.recusaPararDesc }]" value-key="value" class="w-full">
+                  <template #item-trailing="{ item }">
+                    <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                      <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="t.construtor.ajuda" />
+                    </UTooltip>
+                  </template>
+                </USelect>
               </UFormField>
             </div>
 

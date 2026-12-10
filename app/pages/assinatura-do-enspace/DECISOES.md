@@ -134,6 +134,7 @@ flowchart LR
 | `evidencias/20-construtor-assinatura-ao-enviar.jpg` | Cartão fixo "Assinatura ao enviar" no fim do construtor (rodada 6) |
 | `evidencias/21-preview-etapa-de-assinatura.jpg` | Aba Preview com a etapa final de assinatura (rodada 6) |
 | `evidencias/22-documento-em-dropdown.jpg` | "O que vai ser assinado" em dropdown, com o "?" de cada opção (rodada 6) |
+| `evidencias/23-no-quem-vai-participar-em-dropdown.jpg` | Janela do nó: "Quem vai participar" em dropdown, com o "?" de cada opção (rodada 6) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
 | `evidencias/13-no-do-spaceflow.jpg` | Janela do nó Assinatura eletrônica com a EnspaceSign (rodada 5) |
@@ -267,4 +268,7 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   - **formulário externo e item:** sem mudança de comportamento; o quadro do item passa a se chamar "Assinatura".
 - **Em aberto, sem travar o protótipo:** se a categoria precisar filtrar itens por "assinado ou não" na tabela ou no
   kanban, o status do envelope entra como coluna do sistema, só de leitura.
+- **Janela do nó do Spaceflow:** Origem do documento, Quem vai participar e Se alguém recusar trocaram os cartões pelo
+  mesmo dropdown com "?" por opção (a redatora aprovou com "Sim, troque"). Os rótulos e as opções continuam os do
+  produto.
 
