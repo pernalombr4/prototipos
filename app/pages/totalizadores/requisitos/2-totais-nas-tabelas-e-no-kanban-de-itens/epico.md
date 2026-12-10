@@ -20,10 +20,8 @@ as visualizações com cálculos, ligadas sem cálculo ou desligadas; o seletor 
 inglês e espanhol.
 
 **Fora do escopo:**
-- os cálculos no pé do quadro de Tarefas Rápidas, que vêm do épico "Pontos nas Tarefas Rápidas e totalizador no quadro"
-  (Pontos) e do épico "Paginação da tabela de itens e contagens no quadro de Tarefas Rápidas" (os outros campos);
-- a paginação encostada na tabela de itens, do épico "Paginação da tabela de itens e contagens no quadro de Tarefas
-  Rápidas";
+- os cálculos no pé do quadro de Tarefas Rápidas, que vêm do épico "Pontos nas Tarefas Rápidas e totalizador no quadro" (Pontos) e do épico "Paginação da tabela de itens e contagens no quadro de Tarefas Rápidas" (os outros campos);
+- a paginação encostada na tabela de itens, do épico "Paginação da tabela de itens e contagens no quadro de Tarefas Rápidas";
 - o kanban antigo de itens e o totalizador dele, que ficam como estão;
 - o total das linhas selecionadas e as operações de data ("Mais antiga", "Mais recente").
 
