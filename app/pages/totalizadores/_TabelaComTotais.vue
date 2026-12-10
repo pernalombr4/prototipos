@@ -7,9 +7,9 @@
  * O `EnTable` não tem rodapé; aqui se usa o `UTable` com as classes dele e o rodapé de colunas do Nuxt UI.
  *
  * PROPOSTA: a linha de totais.
- *  - a 1ª coluna de dado mostra quantas linhas passam no filtro e na pesquisa, em todas as páginas;
- *  - cada outra coluna tem 1 cálculo, escolhido na própria célula ("Calcular"), pelo tipo do campo;
- *  - quem só usa a visualização vê os cálculos salvos e não vê "Calcular";
+ *  - parece uma linha da tabela: sem fundo próprio, separada da última linha por uma borda mais forte;
+ *  - cada coluna tem 1 cálculo, escolhido na própria célula, no padrão "Operação valor" (12px cinza e 14px);
+ *  - "Calcular" só aparece ao passar o mouse na linha ou com o foco do teclado, e só para quem edita;
  *  - o número cobre todas as páginas, não só a página aberta.
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
@@ -97,7 +97,6 @@ const menuDe = (c: Campo): DropdownMenuItem[][] => {
   return grupos
 }
 
-const calculaveis = computed(() => props.campos.slice(1))
 </script>
 
 <template>
@@ -111,7 +110,7 @@ const calculaveis = computed(() => props.campos.slice(1))
         th: 'relative py-2 px-3 border-y border-default first:border-l first:rounded-l-lg last:border-r last:rounded-r-lg text-sm font-medium text-muted',
         td: 'py-2 px-3 border-b border-default text-sm text-default whitespace-normal',
         tr: 'cursor-pointer',
-        tfoot: 'sticky bottom-0 z-1 bg-elevated/80 backdrop-blur-sm',
+        tfoot: 'group/rodape sticky bottom-0 z-1 bg-default [&_th]:!border-x-0 [&_th]:!border-b-0 [&_th]:!rounded-none [&_th]:!border-t-(--ui-border-accented)',
         separator: 'h-0',
       }"
     >
@@ -130,47 +129,37 @@ const calculaveis = computed(() => props.campos.slice(1))
       </template>
 
       <!-- PROPOSTA: a linha de totais -->
-      <template #[`${primeiro.path}-footer`]>
-        <UTooltip :text="t.totais.sobreOFiltro(t.totais.linhas(linhas.length, modelo))" :content="{ side: 'top' }">
-          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-toned" tabindex="0">
-            <UIcon name="i-lucide-sigma" class="size-3.5 text-muted" aria-hidden="true" />
-            <span class="tabular-nums">{{ t.totais.linhas(linhas.length, modelo) }}</span>
-          </span>
-        </UTooltip>
-      </template>
-      <template v-for="c in calculaveis" :key="`f-${c.path}`" #[`${c.path}-footer`]>
+      <template v-for="c in campos" :key="`f-${c.path}`" #[`${c.path}-footer`]>
         <div class="flex min-h-7 items-center" :class="c.tipo === 'numero' ? 'justify-end' : 'justify-start'">
-          <USkeleton v-if="calculando && resultado(c)" class="h-4 w-20" />
+          <USkeleton v-if="calculando && resultado(c)" class="h-4 w-16" />
           <template v-else-if="resultado(c)">
             <UDropdownMenu v-if="podeEditar" :items="menuDe(c)" :content="{ align: c.tipo === 'numero' ? 'end' : 'start', side: 'top' }" :ui="{ content: 'w-48' }">
               <UTooltip :text="dica(c)" :content="{ side: 'top' }">
                 <button
                   type="button"
-                  class="-mx-1.5 flex items-baseline gap-1.5 rounded-md px-1.5 py-0.5 transition-colors hover:bg-accented/60 focus-visible:outline-2 focus-visible:outline-primary"
+                  class="-mx-1.5 flex items-baseline gap-1.5 rounded-md px-1.5 py-0.5 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary data-[state=open]:bg-elevated"
                   :aria-label="t.totais.lido(rotuloDe(c), t.totais.operacoes[resultado(c)!.op], resultado(c)!.texto)"
                 >
-                  <span class="text-[11px] font-normal text-muted">{{ t.totais.operacoes[resultado(c)!.op] }}</span>
-                  <span class="text-sm font-semibold tabular-nums text-highlighted [animation:entrada_.25s_ease-out_both]">{{ resultado(c)!.texto }}</span>
+                  <span class="text-xs text-muted">{{ t.totais.operacoes[resultado(c)!.op] }}</span>
+                  <span class="text-sm font-medium tabular-nums text-highlighted [animation:entrada_.25s_ease-out_both]">{{ resultado(c)!.texto }}</span>
                 </button>
               </UTooltip>
             </UDropdownMenu>
             <UTooltip v-else :text="dica(c)" :content="{ side: 'top' }">
               <span class="flex items-baseline gap-1.5" tabindex="0" :aria-label="t.totais.lido(rotuloDe(c), t.totais.operacoes[resultado(c)!.op], resultado(c)!.texto)">
-                <span class="text-[11px] font-normal text-muted">{{ t.totais.operacoes[resultado(c)!.op] }}</span>
-                <span class="text-sm font-semibold tabular-nums text-highlighted">{{ resultado(c)!.texto }}</span>
+                <span class="text-xs text-muted">{{ t.totais.operacoes[resultado(c)!.op] }}</span>
+                <span class="text-sm font-medium tabular-nums text-highlighted">{{ resultado(c)!.texto }}</span>
               </span>
             </UTooltip>
           </template>
           <UDropdownMenu v-else-if="podeEditar" :items="menuDe(c)" :content="{ align: c.tipo === 'numero' ? 'end' : 'start', side: 'top' }" :ui="{ content: 'w-48' }">
-            <UButton
-              :label="t.totais.calcular"
-              trailing-icon="i-lucide-chevron-down"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              class="text-dimmed hover:text-highlighted"
+            <button
+              type="button"
+              class="rounded-sm text-xs text-dimmed opacity-0 transition-opacity duration-150 group-hover/rodape:opacity-100 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
               :aria-label="t.totais.calcularColuna(rotuloDe(c))"
-            />
+            >
+              {{ t.totais.calcular }}
+            </button>
           </UDropdownMenu>
         </div>
       </template>

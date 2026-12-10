@@ -1,5 +1,25 @@
 # Totalizadores: decisões
 
+## Rodada 2 · 2026-12-10 · acabamento visual
+
+- **Pedido:** a redatora aprovou o funcionamento e achou a tela "feia": textos de tamanhos diferentes, o Σ numa
+  coluna e a operação escrita nas outras, e o rodapé igual ao cabeçalho da tabela. Validou a proposta visual
+  ("Sim, aplique").
+- **Fronteira:** muda só a aparência da linha de totais e do pé da coluna, aqui e no protótipo de Pontos. O
+  funcionamento da rodada 1 fica igual.
+- **Referência:** ClickUp (imagem da ajuda oficial: o total na última linha do grupo, sem fundo, na letra das
+  células), Notion (print `ref-notion-01`), Twenty, Baserow e NocoDB: rodapé sem fundo, operação em cinza antes do
+  valor, "Calcular" só ao passar o mouse.
+
+| O que | Rodada 1 | Rodada 2 |
+|---|---|---|
+| Fundo do rodapé da tabela | o do cabeçalho, em caixa arredondada | o das linhas, com borda superior mais forte |
+| Tamanhos de texto | 4 (11px, 12px, 14px semibold e o botão "Calcular") | 2: operação em 12px cinza e valor em 14px médio |
+| 1ª coluna | Σ e "32 itens" | aceita cálculo como as outras; a contagem fica na paginação |
+| "Calcular" | botão sempre visível, com seta e margem própria | texto em 12px, alinhado à coluna, só ao passar o mouse na linha ou com o foco do teclado |
+| Pé da coluna do kanban | faixa clara com o rótulo quebrando em 2 linhas | linha fina dentro da coluna; rótulo numa linha, com reticências e o nome inteiro na dica |
+| Separador do rótulo | "Soma - Valor do contrato" | "Soma · Valor do contrato" |
+
 ## Rodada 1 · 2026-12-10
 
 - **Pedido:** a proposta validada pela redatora em 2026-12-10 ("validado, pode montar o protótipo"), com o complemento
@@ -20,9 +40,9 @@
 ### Decisões
 
 1. **Tabela: 1 cálculo por coluna, no rodapé.**
-   - A 1ª coluna de dado mostra quantas linhas passam no filtro e na pesquisa ("32 itens"). A dica diz que os
-     cálculos cobrem todas as páginas.
-   - As outras colunas mostram "Calcular" para quem edita a visualização. O menu traz as operações do tipo do campo:
+   - Toda coluna aceita 1 cálculo, a 1ª também. A contagem de linhas fica em "Mostrando 1 a 10 de 32 resultados"
+     (rodada 2).
+   - Quem edita a visualização vê "Calcular" nas colunas sem cálculo, ao passar o mouse na linha (rodada 2). O menu traz as operações do tipo do campo:
      - **Número:** Soma, Média, Mínimo e Máximo. Percentual não tem Soma: somar 5% e 3% não dá um número que sirva;
      - **Contagem:** Preenchidos e Vazios.
    - Com um cálculo escolhido, a célula mostra a operação e o valor; clicar reabre o menu, com "Nenhum" para tirar.
@@ -31,7 +51,7 @@
 2. **Kanban: até 3 cálculos, os mesmos em todas as colunas, no pé.**
    - O botão "Totalizador" da barra abre o modal "Totalizador do quadro", com até 3 linhas de Campo e Operação e a
      prévia na 1ª coluna.
-   - O pé de cada coluna lista "<Operação> - <Campo>" e o valor.
+   - O pé de cada coluna lista "<Operação> · <Campo>" e o valor (rodada 2).
    - Sem cálculo, a coluna não tem pé.
    - Fica no pé, como o kanban antigo e o protótipo de Pontos, porque o topo da coluna já leva ícone, contagem, nome
      e cor.

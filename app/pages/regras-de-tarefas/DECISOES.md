@@ -17,6 +17,8 @@
 
 - **Requisitos:** a Parte 2 foi reescrita (RN102, RN103 e RF117 novos; RF104, RF115 e o antigo RF111 saíram; RF111
   agora é "Adicionar cálculo"). O épico, o critério de aceite e o README dos requisitos acompanham.
+- **Acabamento visual (mesmo dia):** o pé da raia segue a rodada 2 do protótipo `totalizadores`: linha fina dentro
+  da raia, rótulo "Soma · Pontos" em 12px cinza e valor em 14px médio. A Parte 2 e o épico usam "·" no rótulo.
 - **Ainda não feito:** os prints da Parte 2 em `evidencias/requisitos/` e a tarefa 2 do card no ENSPACE continuam
   com o totalizador antigo, até a redatora autorizar a atualização do card.
 

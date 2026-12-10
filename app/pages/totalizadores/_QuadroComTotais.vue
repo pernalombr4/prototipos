@@ -76,13 +76,15 @@ watch(() => props.linhas.map(l => `${l.id}:${l[props.grupo]}`).join(), () => {
       </div>
 
       <!-- PROPOSTA: o pé da coluna -->
-      <footer v-if="calculos.length" class="space-y-1 rounded-b-xl border-t border-default/70 bg-default/60 px-3 py-2 backdrop-blur-sm">
-        <div v-for="p in linhasDoPe(coluna.valor)" :key="p.chave" class="flex items-center gap-2">
-          <span class="min-w-0 flex-1 text-xs leading-tight text-toned">{{ p.rotulo }}</span>
+      <footer v-if="calculos.length" class="mx-3 space-y-1.5 border-t border-accented py-2.5">
+        <div v-for="p in linhasDoPe(coluna.valor)" :key="p.chave" class="flex items-baseline gap-2">
+          <UTooltip :text="p.rotulo" :content="{ side: 'top' }">
+            <span class="min-w-0 flex-1 truncate text-xs text-muted">{{ p.rotulo }}</span>
+          </UTooltip>
           <USkeleton v-if="calculando" class="h-4 w-16" />
           <UTooltip v-else :text="p.dica" :content="{ side: 'top' }">
             <span
-              class="text-sm font-semibold tabular-nums text-highlighted [animation:entrada_.25s_ease-out_both]"
+              class="text-sm font-medium tabular-nums text-highlighted [animation:entrada_.25s_ease-out_both]"
               tabindex="0"
               role="status"
               :aria-label="t.totais.lido(coluna.rotulo, p.rotulo, p.texto)"
