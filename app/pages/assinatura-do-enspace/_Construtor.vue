@@ -37,8 +37,8 @@ const itensCredencial = computed(() => (provedorPorId.get(f.provedor)?.credencia
 watch(() => f.provedor, () => { f.credencial = itensCredencial.value[0]?.value ?? '' })
 const itensTipo = computed(() => tiposDeDocumento.map(x => ({ label: props.t.tiposDoc[x.id]!, value: x.id as TipoDeDocumento })))
 const itensDoc = computed(() => [
-  { label: k.value.docModelo, value: 'modelo', description: k.value.docModeloDesc },
-  { label: k.value.docRespostas, value: 'respostas', description: k.value.docRespostasDesc },
+  { label: k.value.docModelo, value: 'modelo', ajuda: k.value.docModeloDesc },
+  { label: k.value.docRespostas, value: 'respostas', ajuda: k.value.docRespostasDesc },
 ])
 const itensQuem = computed(() => (['quemPreenche', 'emailDoCampo', 'membro'] as const).map(x => ({ label: k.value.quemOpcoes[x]!, value: x })))
 
@@ -201,7 +201,13 @@ const resumo = computed(() => c.value.resumoAssinatura(k.value.quemOpcoes[estado
           <section class="space-y-3">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.documento }}</h3>
             <UFormField :label="k.documento">
-              <URadioGroup v-model="f.documento" :items="itensDoc" variant="card" />
+              <USelect v-model="f.documento" :items="itensDoc" value-key="value" class="w-full">
+                <template #item-trailing="{ item }">
+                  <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                    <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="c.ajuda" />
+                  </UTooltip>
+                </template>
+              </USelect>
             </UFormField>
             <UFormField v-if="f.documento === 'modelo'" :label="k.modelo">
               <USelect v-model="f.modelo" :items="modelosDeDocumento" class="w-full" />

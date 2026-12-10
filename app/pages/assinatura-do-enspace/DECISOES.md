@@ -133,6 +133,7 @@ flowchart LR
 | `evidencias/10-construtor-campo-assinatura.jpg` | Janela de configuração da assinatura do formulário (fase 2, rodada 6) |
 | `evidencias/20-construtor-assinatura-ao-enviar.jpg` | Cartão fixo "Assinatura ao enviar" no fim do construtor (rodada 6) |
 | `evidencias/21-preview-etapa-de-assinatura.jpg` | Aba Preview com a etapa final de assinatura (rodada 6) |
+| `evidencias/22-documento-em-dropdown.jpg` | "O que vai ser assinado" em dropdown, com o "?" de cada opção (rodada 6) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
 | `evidencias/13-no-do-spaceflow.jpg` | Janela do nó Assinatura eletrônica com a EnspaceSign (rodada 5) |
@@ -258,7 +259,9 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   - **construtor:** depois dos blocos e de "Adicionar Novo Bloco.", um cartão fixo "Assinatura ao enviar", com o selo
     "Fixo no fim", a chave liga e desliga e o botão Configurações. Ligado, mostra provedor, quem assina e tipo de
     documento. Não se arrasta e não tem ordenação, menu de bloco nem "Remover Campo";
-  - **janela de configuração:** a mesma de antes, sem Rótulo e Ajuda, que são de campo;
+  - **janela de configuração:** a mesma de antes, sem Rótulo e Ajuda, que são de campo. "O que vai ser assinado"
+    virou dropdown, com a explicação de cada opção no "?" (pedido: "essas 2 opçoes que estao em 2 cards rosas pode ser
+    simplificado pra ser simplesmente um campo de seleçao unica. um dropdown simples");
   - **Preview:** depois dos campos, a etapa final com os 3 passos (revisar o documento, confirmar a identidade, assinar)
     e o botão "Enviar e assinar". Desligada, o botão volta a "Enviar";
   - **formulário externo e item:** sem mudança de comportamento; o quadro do item passa a se chamar "Assinatura".
