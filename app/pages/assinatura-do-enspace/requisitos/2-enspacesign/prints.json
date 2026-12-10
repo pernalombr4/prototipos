@@ -1498,6 +1498,24 @@
     },
     "RF604": {
       "sem": "retirada no código, sem tela no protótipo"
+    },
+    "RI001": {
+      "sem": "interface do servidor, sem tela"
+    },
+    "RI002": {
+      "sem": "interface do servidor, sem tela"
+    },
+    "RI101": {
+      "sem": "interface do servidor, sem tela"
+    },
+    "RS201": {
+      "sem": "restrição do servidor, sem tela própria"
+    },
+    "RI401": {
+      "sem": "interface do servidor, sem tela"
+    },
+    "RI501": {
+      "sem": "interface do servidor, sem tela"
     }
   }
 }

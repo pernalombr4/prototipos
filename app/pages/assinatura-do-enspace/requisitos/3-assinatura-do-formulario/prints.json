@@ -564,6 +564,12 @@
     },
     "RF208": {
       "sem": "regra de comparação dos campos, sem tela própria"
+    },
+    "RS001": {
+      "sem": "restrição do servidor, sem tela própria"
+    },
+    "RI101": {
+      "sem": "interface do servidor, sem tela"
     }
   }
 }
