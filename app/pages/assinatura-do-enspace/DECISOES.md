@@ -1,0 +1,139 @@
+# Assinatura do ENSPACE: decisões
+
+## Rodada 1 · 2026-12-10
+
+- **Pedido (literal, trecho):** "Precisamos pensar em como a gente pode reformular toda essa funcionalidade e pode ser
+  mantendo ela como um campo ou criando uma nova forma de aplicar essa assinatura [...] que [...] tenha boa UX e boa UI.
+  Se adeque perfeitamente aos termos legais do Brasil e dos Estados Unidos. Tenha lógica com o que fazemos hoje no
+  Enspace, no módulo de assinaturas". O pedido inteiro está no `BRIEFING.md`, seção 1.
+- **Correção da redatora:** o exemplo era o Jotform, não o QuickBooks ("o produto que eu queria dizer é o jotform!!! que
+  tem signature field aberto pra teste").
+- **Modelo escolhido (decisão da redatora em 2026-12-10):** C na fase 1, D na fase 2. Pergunta dela: "ou c como fase 1 o
+  d como fase 2, só complementando com o campo?". Resposta: "sim, escreve assim".
+  - **Fase 1:** a Assinatura ENSPACE entra como 6º provedor do módulo de assinaturas (modelo C), e o campo de
+    assinatura de hoje sai do produto. Antes de apagar o campo, os devs confirmam que nenhum workspace de produção tem
+    dado nele; se tiver, o campo fica só para leitura.
+  - **Fase 2:** o bloco Assinatura no formulário e no Gerar Arquivo (o que faz o C virar D). Ele só cria um envelope do
+    mesmo provedor e abre a assinatura na mesma sessão, como o Jotform. Nada da fase 1 muda.
+- **Base:** pesquisa em `pesquisa-de-mercado/runs/2026-12-10-assinatura-eletronica-propria/RELATORIO.md` (lei do Brasil e
+  dos EUA, 11 concorrentes, código e tela do develop). O resumo de cada referência está no `PESQUISA.md`.
+
+### Fronteira
+
+- **Muda:**
+  - Integrações › Apps: o card Assinatura ENSPACE, primeiro da seção, "Pronto para usar";
+  - a página do provedor (Padrão dos envelopes, Prova e validade, Uso);
+  - Módulos › Assinaturas: Provedor ganha "Assinatura ENSPACE", e Origem ganha "Formulário";
+  - Novo envelope: tipo de documento, prazo, verificação por participante, nível e avisos;
+  - o detalhe do envelope: verificações, documento original e assinado, prova, trilha com IP e canal;
+  - as páginas públicas: e-mail, confirmar identidade, ler, assinar, recusar, comprovante, link expirado, validação;
+  - fase 2: o bloco Assinatura no construtor de formulário e no formulário de Acesso Externo, e o campo na tela do item.
+- **Não muda:** a casca do ENSPACE (menu, barra do topo, trilha), reaproveitada do protótipo
+  `modulo-de-assinaturas`, e a casca pública de Acesso Externo, reaproveitada do `formulario-anonimo`. A lista, o
+  modal e o detalhe seguem a base daquele protótipo (B4 a B6); só o que é deste provedor está descrito abaixo.
+
+### Jornada
+
+```mermaid
+flowchart LR
+  A[Quem envia] -->|Novo envelope, Spaceflow ou fluxo da categoria| E[Envelope da Assinatura ENSPACE]
+  F[Formulário com o bloco Assinatura · fase 2] -->|gera o PDF com as respostas| E
+  E -->|e-mail com link único| P[Página pública]
+  P --> V[Confirmar identidade<br>código por e-mail, SMS ou WhatsApp]
+  V --> L[Ler até o fim]
+  L --> S[Adotar a assinatura e aceitar]
+  L -.-> R[Recusar com motivo]
+  S --> C{Todos assinaram?}
+  C -->|não| E
+  C -->|sim| Z[PDF selado + certificado de conclusão]
+  Z --> I[Item: status e PDF assinado]
+  Z --> W[Spaceflow: evento Envelope concluído]
+  Z --> Q[Validação pública pelo código]
+```
+
+### O que a proposta decide
+
+- **D1. A assinatura própria é um provedor, não um campo.** O campo grava a assinatura como valor editável do item, com
+  hora e IP do navegador; isso não se sustenta numa contestação no Brasil (Lei 14.063, art. 4º, II, "c": qualquer
+  alteração posterior precisa ser detectável) nem nos EUA (ESIGN, retenção exata). Como provedor, reaproveita envelope,
+  participantes, eventos, o nó do Spaceflow e a tarefa Integração.
+- **D2. Sem credencial.** O card já vem "Pronto para usar", e o campo Credencial fica desligado no Novo envelope, com
+  "A Assinatura ENSPACE não pede credencial." Para o back-end, isso solta 4 travas que hoje valem para todo provedor
+  (credencial obrigatória, webhook externo, download do arquivo assinado e a lista fixa de 5 provedores na tarefa
+  Integração). O protótipo não mostra o back-end; elas estão no relatório da pesquisa.
+- **D3. Verificação por participante, com padrão na página do provedor.** Canais: código por e-mail (padrão), SMS,
+  WhatsApp, selfie com documento, ou só o link (exclusivo). SMS e WhatsApp pedem o celular na linha.
+- **D4. O nível jurídico aparece ao vivo.** Simples, Avançada ou Qualificada (ICP-Brasil), com o mínimo do tipo de
+  documento marcado. Alguém só com link deixa o envelope simples.
+  - Tipo que pede avançada (procuração) com alguém só com link: aviso amarelo, "Exigir código por e-mail de todos", e
+    Enviar bloqueado.
+  - Tipo que pede ICP-Brasil (imóvel, NR): aviso vermelho, "Usar a Certisign", e Enviar bloqueado. A Assinatura ENSPACE
+    não emite certificado ICP-Brasil.
+- **D5. O envelope sai ao clicar em Enviar.** Com provedor externo continua o rascunho de hoje; com a Assinatura ENSPACE
+  não há portal externo para esperar.
+- **D6. A prova fica no envelope e é somente leitura.** SHA-256 do original e do assinado, código de validação,
+  certificado de conclusão na última página do PDF, selo com o certificado do ENSPACE, trilha com hora e IP do servidor,
+  canal usado e tentativas erradas. "Exportar pacote de prova" junta PDF, certificado e trilha num ZIP. Ninguém altera,
+  nem quem administra.
+- **D7. Quem assina não cria conta.** Link único por pessoa; código de 6 dígitos com 5 tentativas e reenvio em 30 s; ler
+  até o fim libera Continuar; desenhar ou digitar; CPF opcional (liga na página do provedor); aceite que cobre o
+  consentimento dos EUA e a base legal da LGPD no mesmo texto; recusa com motivo obrigatório.
+- **D8. Validação pública.** Qualquer pessoa confere o documento pelo código do rodapé ou pelo PDF.
+- **D9 (fase 2). O bloco Assinatura escolhe o provedor.** Pedido da redatora: a assinatura "passaria a ser algo que dá
+  para você configurar para cada uma das assinaturas". O painel do bloco escolhe o provedor (ENSPACE ou um externo
+  conectado), o documento (modelo do Gerar Arquivo ou as respostas), quem assina, a contra-assinatura e a verificação.
+  Com a Assinatura ENSPACE, quem preenche assina na mesma tela; com provedor externo, recebe o e-mail dele depois.
+- **D10 (fase 2). O item guarda o resultado, não a assinatura.** O campo mostra status, participantes, "Ver documento
+  assinado" e "Ver envelope". Se um dado usado no documento muda depois, o aviso fica abaixo das abas, diz o valor antigo
+  e o novo, e oferece "Enviar nova versão para assinatura". O documento assinado não muda.
+
+### Descartado
+
+- **Manter o campo e só melhorar a tela (modelo A).** Continua editável e fora do módulo; para ficar válido, viraria um
+  envelope.
+- **Bloco no formulário sozinho (modelo B).** Duplicaria envelope, evento e trilha fora do módulo.
+- **Cartões grandes para os canais de verificação.** Decisão anterior da redatora: escolha compacta; ficou a lista com
+  caixas de marcar.
+
+### Maquete
+
+- O documento é desenhado em HTML. O texto do contrato é dado do cliente e fica em português nos 3 idiomas.
+- O Spaceflow e a tarefa Integração não foram prototipados: o nó já aceita qualquer provedor pelo identificador, e a
+  tarefa precisa só incluir a Assinatura ENSPACE na lista. Estão descritos no relatório da pesquisa.
+- Baixar e Exportar pacote mostram uma notificação no lugar do arquivo; Abrir e Validar por arquivo não abrem nada (o arraste valida o código digitado). Salvar rascunho abre o aviso de
+  fora do escopo: funciona como no protótipo do módulo.
+- O código de teste é 482915; os códigos de validação que existem são K7QM-28XD-41PL e R3TX-90KD-57MA.
+
+### Em aberto
+
+- **O nível avançado precisa da validação de um advogado** antes do lançamento, assim como os termos de uso da
+  assinatura e o texto do aceite.
+- **Selfie com documento** aparece como canal, mas a pesquisa a deixa para a fase 3, com o carimbo do tempo ICP-Brasil.
+- **Cobrança:** por envelope, no modelo de créditos, com a prova em todo plano. Não aparece na tela.
+
+### Achados da conferência
+
+- O seletor de provedor com o logo dentro do campo sobrepunha o texto: o campo ficou só com o nome.
+- O indicador de nível cortava os rótulos nas colunas estreitas: ali só o nível atual mostra o nome, e os outros ficam
+  no ícone, com o nome ao passar o mouse.
+- A tabela de participantes rolava para o lado: a ordem ficou com as setas na vertical e as colunas mais estreitas.
+
+### Evidências
+
+| Print | Tela |
+|---|---|
+| `evidencias/01-apps-com-assinatura-enspace.jpg` | Integrações › Apps |
+| `evidencias/02-pagina-do-provedor.jpg` | Página da Assinatura ENSPACE |
+| `evidencias/03-lista-de-envelopes.jpg` | Módulos › Assinaturas |
+| `evidencias/04-envelope-concluido-com-prova.jpg` | Envelope concluído, com a prova |
+| `evidencias/05-certificado-de-conclusao.jpg` | Última página do PDF assinado |
+| `evidencias/06-novo-envelope-aviso-de-nivel.jpg` | Novo envelope: procuração com alguém só com link |
+| `evidencias/07-quem-assina-codigo.jpg` | Página pública: confirmar identidade |
+| `evidencias/08-quem-assina-adotar.jpg` | Página pública: adotar a assinatura |
+| `evidencias/09-item-editado-depois.jpg` | Item editado depois da assinatura (fase 2) |
+| `evidencias/10-construtor-campo-assinatura.jpg` | Painel do bloco Assinatura (fase 2) |
+| `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
+| `evidencias/12-validacao-publica.jpg` | Validação pública |
+
+As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop-novo-envelope-*`) estão citadas no
+`PESQUISA.md` e no `BRIEFING.md`.

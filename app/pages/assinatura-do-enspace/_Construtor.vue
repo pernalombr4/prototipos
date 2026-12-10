@@ -1,0 +1,198 @@
+<script setup lang="ts">
+/**
+ * Estrutura › Categorias › Contratos de prestação › Formulários, o construtor. Cópia do construtor do develop como o
+ * protótipo `formulario-anonimo` registrou (seta de voltar, nome, selo de visibilidade, engrenagem; Respostas e
+ * Blocos; "Atualizado Em"; Construtor e Preview; "Não Agrupado"; blocos tracejados com "[tipo]").
+ *
+ * PROPOSTA: o bloco do campo Assinatura mostra o provedor e quem assina, e a engrenagem abre a configuração do campo.
+ * O campo deixa de guardar a imagem: ele cria o envelope (da Assinatura ENSPACE ou de um provedor conectado, pedido
+ * da redatora) e guarda o status e o PDF assinado.
+ */
+import type { TipoDeDocumento } from './mocks'
+import { blocosDoFormulario, modelosDeDocumento, nivelDe, provedorPorId, provedores, tiposDeDocumento } from './mocks'
+import { estado } from './estado'
+import type { Textos } from './textos'
+import LogoDoProvedor from './_LogoDoProvedor.vue'
+import Nivel from './_Nivel.vue'
+import Verificacoes from './_Verificacoes.vue'
+
+const props = defineProps<{ t: Textos }>()
+const emit = defineEmits<{ abrirFormulario: [] }>()
+const toast = useToast()
+const c = computed(() => props.t.construtor)
+const k = computed(() => props.t.construtor.campo)
+
+const aba = ref<'construtor' | 'preview'>('construtor')
+const painel = ref(false)
+const f = reactive(JSON.parse(JSON.stringify(estado.campo)) as typeof estado.campo)
+watch(painel, (a) => { if (a) Object.assign(f, JSON.parse(JSON.stringify(estado.campo))) })
+
+const enspace = computed(() => f.provedor === 'enspace')
+const nomeDoProvedor = (id: string) => id === 'enspace' ? props.t.provedor.titulo : provedorPorId.get(id as never)!.nome
+const itensProvedor = computed(() => provedores.map(p => ({ label: nomeDoProvedor(p.id), value: p.id })))
+const itensCredencial = computed(() => (provedorPorId.get(f.provedor)?.credenciais ?? []).map(x => ({ label: x, value: x })))
+watch(() => f.provedor, () => { f.credencial = itensCredencial.value[0]?.value ?? '' })
+const itensTipo = computed(() => tiposDeDocumento.map(x => ({ label: props.t.tiposDoc[x.id]!, value: x.id as TipoDeDocumento })))
+const itensDoc = computed(() => [
+  { label: k.value.docModelo, value: 'modelo', description: k.value.docModeloDesc },
+  { label: k.value.docRespostas, value: 'respostas', description: k.value.docRespostasDesc },
+])
+const itensQuem = computed(() => (['quemPreenche', 'emailDoCampo', 'membro'] as const).map(x => ({ label: k.value.quemOpcoes[x]!, value: x })))
+
+const nivel = computed(() => nivelDe([f.verificacao]))
+const minimo = computed(() => tiposDeDocumento.find(x => x.id === f.tipo)!.minimo)
+const pedeQualificada = computed(() => enspace.value && minimo.value === 'qualificada')
+
+function aplicar() {
+  Object.assign(estado.campo, JSON.parse(JSON.stringify(f)))
+  painel.value = false
+  toast.add({ title: props.t.geral.salvo, icon: 'i-lucide-check', color: 'success' })
+}
+
+const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.campo.provedor), k.value.quemOpcoes[estado.campo.quem]!))
+</script>
+
+<template>
+  <div class="min-h-0 flex-1 overflow-y-auto">
+    <div class="px-4 py-3">
+      <div class="mb-3 flex items-center gap-3">
+        <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" :aria-label="t.geral.voltar" />
+        <h1 class="text-xl font-bold text-highlighted">Contratos de prestação</h1>
+      </div>
+
+      <section class="mb-4 rounded-lg border border-default bg-default p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="xs" :aria-label="t.geral.voltar" />
+          <h2 class="text-lg font-semibold text-highlighted">Contrato de prestação</h2>
+          <UBadge label="Público" color="warning" variant="subtle" size="sm" />
+          <UIcon name="i-lucide-settings" class="ml-auto size-4 text-muted" />
+        </div>
+        <div class="mt-4 grid max-w-xl grid-cols-2 gap-4">
+          <div><p class="text-sm text-toned">{{ c.respostas }}</p><p class="text-2xl text-highlighted">12</p></div>
+          <div><p class="text-sm text-toned">{{ c.blocos }}</p><p class="text-2xl text-highlighted">{{ blocosDoFormulario.length }}</p></div>
+        </div>
+        <p class="mt-3 text-xs text-toned">{{ c.atualizadoEm('08/12/2026 09:20') }}</p>
+      </section>
+
+      <section class="rounded-lg border border-default bg-default p-4">
+        <h2 class="text-lg font-semibold text-highlighted">{{ c.titulo }}</h2>
+        <div class="mt-3 flex gap-6 border-b border-default text-sm">
+          <button type="button" class="-mb-px border-b-2 pb-2 transition-colors" :class="aba === 'construtor' ? 'border-primary text-primary' : 'border-transparent text-toned hover:text-highlighted'" @click="aba = 'construtor'">{{ c.abaConstrutor }}</button>
+          <button type="button" class="-mb-px border-b-2 pb-2 transition-colors" :class="aba === 'preview' ? 'border-primary text-primary' : 'border-transparent text-toned hover:text-highlighted'" @click="aba = 'preview'">{{ c.abaPreview }}</button>
+        </div>
+
+        <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
+          <div v-if="aba === 'construtor'" key="construtor" class="pt-4">
+            <USwitch :model-value="false" :label="c.naoAgrupado" size="sm" disabled class="mb-4" />
+            <div class="grid gap-3 md:grid-cols-2">
+              <div
+                v-for="(b, i) in blocosDoFormulario"
+                :key="b.id"
+                class="group relative flex min-h-24 animate-[entrada_.3s_ease-out_both] flex-col justify-center gap-1 rounded-xl border-2 border-dashed border-accented px-4 py-3 transition-colors hover:border-primary/50"
+                :style="{ animationDelay: `${i * 30}ms` }"
+              >
+                <span class="text-sm font-medium text-highlighted">{{ c.nomes[b.id] }}</span>
+                <span class="font-mono text-[11px] text-toned">[{{ b.tipo }}]</span>
+                <span v-if="b.id === 'assinatura'" class="mt-1 flex items-center gap-2 text-xs text-muted">
+                  <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" />
+                  <span class="truncate">{{ k.quemOpcoes[estado.campo.quem] }}</span>
+                </span>
+                <UTooltip :text="c.configurar">
+                  <UButton icon="i-lucide-settings-2" color="neutral" variant="ghost" size="xs" class="absolute right-2 top-2 opacity-60 transition-opacity group-hover:opacity-100" :aria-label="c.configurar" @click="b.id === 'assinatura' ? (painel = true) : undefined" />
+                </UTooltip>
+              </div>
+              <div class="flex min-h-24 items-center justify-center rounded-xl border-2 border-dashed border-accented px-4 py-3">
+                <span class="text-sm font-medium text-highlighted">{{ c.adicionarBloco }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div v-else key="preview" class="flex flex-col gap-3 pt-4">
+            <div class="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-lg border border-default p-4">
+              <p class="text-center font-semibold text-highlighted">Contrato de prestação</p>
+              <div v-for="b in blocosDoFormulario.filter(x => x.id !== 'assinatura')" :key="b.id" class="flex flex-col gap-1">
+                <span class="text-xs text-toned">{{ c.nomes[b.id] }}</span>
+                <span class="h-8 rounded-md border border-default bg-elevated/40" :class="b.tipo === 'EnTextArea' ? 'h-16' : ''" />
+              </div>
+              <div class="rounded-lg border border-default bg-elevated/40 p-3">
+                <p class="flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-signature" class="size-4 text-primary" />{{ c.nomes.assinatura }}</p>
+                <p class="mt-1 text-xs text-muted">{{ resumo }}</p>
+              </div>
+            </div>
+            <UButton icon="i-lucide-external-link" label="Abrir como respondente" color="neutral" variant="outline" class="self-center" @click="emit('abrirFormulario')" />
+          </div>
+        </Transition>
+      </section>
+    </div>
+
+    <!-- Configuração do campo Assinatura -->
+    <USlideover v-model:open="painel" :title="k.titulo" :description="k.desc" :ui="{ content: 'sm:max-w-lg' }">
+      <template #body>
+        <div class="space-y-6">
+          <section class="space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.provedor }}</h3>
+            <UFormField :label="k.provedor">
+              <USelect v-model="f.provedor" :items="itensProvedor" value-key="value" class="w-full" />
+            </UFormField>
+            <UFormField v-if="!enspace" :label="k.credencial">
+              <USelect v-model="f.credencial" :items="itensCredencial" value-key="value" class="w-full" />
+            </UFormField>
+            <UAlert :color="enspace ? 'info' : 'neutral'" variant="subtle" :icon="enspace ? 'i-lucide-zap' : 'i-lucide-mail'" :description="enspace ? k.enspaceAviso : k.externoAviso(nomeDoProvedor(f.provedor))" />
+          </section>
+
+          <USeparator />
+
+          <section class="space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.documento }}</h3>
+            <UFormField :label="k.documento">
+              <URadioGroup v-model="f.documento" :items="itensDoc" variant="card" />
+            </UFormField>
+            <UFormField v-if="f.documento === 'modelo'" :label="k.modelo">
+              <USelect v-model="f.modelo" :items="modelosDeDocumento" class="w-full" />
+            </UFormField>
+            <UFormField :label="k.tipo" :help="t.novo.tipoAjuda">
+              <USelect v-model="f.tipo" :items="itensTipo" value-key="value" class="w-full" />
+            </UFormField>
+          </section>
+
+          <USeparator />
+
+          <section class="space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.quem }}</h3>
+            <URadioGroup v-model="f.quem" :items="itensQuem" />
+            <USwitch v-model="f.contraAssinatura" :label="k.contra" />
+          </section>
+
+          <template v-if="enspace">
+            <USeparator />
+            <section class="space-y-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.verificacao }}</h3>
+              <Verificacoes v-model="f.verificacao" :t="t" compacto />
+              <Nivel :t="t" :nivel="nivel" :minimo="minimo" />
+              <UAlert
+                v-if="pedeQualificada"
+                color="error"
+                variant="subtle"
+                icon="i-lucide-badge-alert"
+                :description="t.novo.precisaQualificada(t.tiposDoc[f.tipo]!)"
+                :actions="[{ label: t.novo.usarCertisign, color: 'error', variant: 'outline', onClick: () => { f.provedor = 'certisign' } }]"
+              />
+            </section>
+          </template>
+
+          <USeparator />
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.depois }}</h3>
+            <p class="text-sm text-toned">{{ k.depoisTexto }}</p>
+          </section>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="t.geral.cancelar" color="neutral" variant="ghost" @click="painel = false" />
+          <UButton :label="k.aplicar" icon="i-lucide-check" :disabled="pedeQualificada" @click="aplicar" />
+        </div>
+      </template>
+    </USlideover>
+  </div>
+</template>
