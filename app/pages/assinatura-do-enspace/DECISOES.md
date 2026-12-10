@@ -318,3 +318,11 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
 - **Prints dos requisitos:** 1 pasta por documento em `evidencias/requisitos/`, cada uma com o próprio `prints.json` em
   `requisitos/<pasta>/`. O `ferramentas/prints-de-requisito.mjs` lê `requisitos/prints.json` da pasta que recebe;
   rodou 1 vez por documento, numa pasta de rascunho com junções para a pasta do documento e a de evidências.
+- **Cards no desenvolvimento-enlighten2** (pedido da redatora: "Sim, crie"), com prioridade Média, status To Do e
+  aprovação do PO:
+  - [Janela do nó Assinatura eletrônica com termos técnicos e seleção única](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE9BDCF944EF1D4FC5931B762CFEA47):
+    Melhoria, Simples, sem tarefas;
+  - [EnspaceSign: assinatura eletrônica própria](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE5515FBE7FDB44AF391A6507B2833A):
+    Inovação, Muito complexa, 7 tarefas;
+  - [Assinatura ao enviar o formulário](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEB8E0A4E2543F47DFA7C4F353D113D):
+    Inovação, Complexa, 3 tarefas.
