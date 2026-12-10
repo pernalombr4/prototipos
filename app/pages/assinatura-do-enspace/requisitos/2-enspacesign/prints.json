@@ -1,0 +1,1503 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/assinatura-do-enspace/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "apps": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Integrações > Apps",
+        "esperar": 1500
+      }
+    ],
+    "provedor": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Página da EnspaceSign",
+        "esperar": 1500
+      }
+    ],
+    "prova": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Página da EnspaceSign",
+        "esperar": 1500
+      },
+      {
+        "clicar": "Prova e validade",
+        "esperar": 900
+      }
+    ],
+    "uso": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Página da EnspaceSign",
+        "esperar": 1500
+      },
+      {
+        "clicar": {
+          "texto": "Uso",
+          "exato": true
+        },
+        "esperar": 900
+      }
+    ],
+    "lista": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Lista de envelopes",
+        "esperar": 1500
+      }
+    ],
+    "novo": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Novo envelope com a EnspaceSign",
+        "esperar": 1800
+      }
+    ],
+    "novoPart": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Novo envelope com a EnspaceSign",
+        "esperar": 1800
+      },
+      {
+        "clicar": "Participantes",
+        "esperar": 900
+      }
+    ],
+    "email": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "E-mail com o link",
+        "esperar": 1500
+      }
+    ],
+    "codigo": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Confirmar identidade por código",
+        "esperar": 1500
+      }
+    ],
+    "ler": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Ler o documento",
+        "esperar": 1500
+      }
+    ],
+    "adotar": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Adotar a assinatura",
+        "esperar": 1500
+      }
+    ],
+    "expirado": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Link expirado",
+        "esperar": 1500
+      }
+    ],
+    "concluido": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Envelope concluído, com a prova",
+        "esperar": 1500
+      }
+    ],
+    "aguardando": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Envelope aguardando, na fila",
+        "esperar": 1500
+      }
+    ],
+    "recusado": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Envelope recusado, com o motivo",
+        "esperar": 1500
+      }
+    ],
+    "simples": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Envelope simples (só o link)",
+        "esperar": 1500
+      }
+    ],
+    "validar": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Validar documento",
+        "esperar": 1500
+      }
+    ],
+    "no": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Nó do Spaceflow com a EnspaceSign",
+        "esperar": 2000
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "apps",
+      "destacar": [
+        {
+          "texto": "Assinatura eletrônica",
+          "ancestral": "section"
+        },
+        {
+          "texto": "Assinatura do próprio ENSPACE, sem conta em outro serviço.",
+          "ancestral": "button"
+        }
+      ]
+    },
+    "RF002": {
+      "cena": "apps",
+      "destacar": [
+        {
+          "texto": "Assinatura do próprio ENSPACE, sem conta em outro serviço."
+        },
+        {
+          "texto": "Ver detalhes",
+          "n": 0
+        }
+      ]
+    },
+    "RF003": {
+      "cena": "provedor",
+      "destacar": [
+        {
+          "texto": "Assinatura eletrônica do próprio ENSPACE. Não pede credencial"
+        },
+        {
+          "texto": "Incluída no plano"
+        },
+        {
+          "texto": "Sem credencial"
+        },
+        {
+          "texto": "Pronto para usar",
+          "n": 0
+        }
+      ]
+    },
+    "RF004": {
+      "cena": "provedor",
+      "destacar": {
+        "css": "[role=tablist]"
+      }
+    },
+    "RF005": {
+      "cena": "provedor",
+      "destacar": {
+        "texto": "Pelo menos 1 canal por pessoa para a assinatura ser avançada.",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF006": {
+      "cena": "provedor",
+      "destacar": {
+        "texto": "Código por e-mail",
+        "n": 0,
+        "ancestral": "label"
+      }
+    },
+    "RF007": {
+      "cena": "provedor",
+      "passos": [
+        {
+          "clicar": "7 dias",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF008": {
+      "cena": "provedor",
+      "destacar": [
+        {
+          "texto": "Enviar lembretes a quem ainda não assinou"
+        },
+        {
+          "texto": "A cada 2 dias"
+        }
+      ]
+    },
+    "RF009": {
+      "cena": "provedor",
+      "destacar": {
+        "texto": "Pausar o envelope quando alguém recusar"
+      }
+    },
+    "RF010": {
+      "cena": "provedor",
+      "destacar": [
+        {
+          "texto": "Pedir o CPF de quem assina"
+        },
+        {
+          "texto": "O CPF sai no certificado de conclusão."
+        }
+      ]
+    },
+    "RF011": {
+      "cena": "provedor",
+      "passos": [
+        {
+          "clicar": "Somente o link do e-mail",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "texto": "Nível com este padrão",
+        "ancestral": "aside"
+      }
+    },
+    "RF012": {
+      "cena": "provedor",
+      "destacar": {
+        "texto": "Salvar",
+        "exato": true
+      }
+    },
+    "RF013": {
+      "cena": "prova",
+      "destacar": {
+        "texto": "Documentos que pedem certificado ICP-Brasil",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF014": {
+      "cena": "prova",
+      "destacar": {
+        "texto": "O que o ENSPACE guarda de cada envelope",
+        "ancestral": "section"
+      }
+    },
+    "RF015": {
+      "cena": "prova",
+      "destacar": {
+        "texto": "No Brasil, a assinatura avançada atende",
+        "ancestral": "section"
+      }
+    },
+    "RF016": {
+      "cena": "uso",
+      "destacar": {
+        "texto": "Onde usar a EnspaceSign",
+        "ancestral": "section"
+      }
+    },
+    "RF017": {
+      "cena": "uso",
+      "destacar": {
+        "texto": "Envelopes neste mês",
+        "ancestral": "section"
+      }
+    },
+    "RF018": {
+      "sem": "regra do servidor, sem tela própria"
+    },
+    "RF019": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Provedor",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox], [role=menu]"
+      }
+    },
+    "RF020": {
+      "sem": "o fluxo da categoria continua como é hoje e fica fora do protótipo"
+    },
+    "RF101": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF102": {
+      "cena": "novo",
+      "destacar": {
+        "texto": "A EnspaceSign não pede credencial.",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF103": {
+      "cena": "novo",
+      "destacar": {
+        "texto": "Com a EnspaceSign, o envelope sai assim que você clicar em Enviar."
+      }
+    },
+    "RF104": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 2,
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF105": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 3,
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF106": {
+      "cena": "novoPart",
+      "destacar": {
+        "css": "[role=dialog] table"
+      }
+    },
+    "RF107": {
+      "cena": "novoPart",
+      "passos": [
+        {
+          "clicar": "Adicionar participante",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] tbody tr",
+        "n": 2
+      }
+    },
+    "RF108": {
+      "cena": "novoPart",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Verificação",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF109": {
+      "cena": "novoPart",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Papel",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Observador",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] tbody tr",
+        "n": 1
+      }
+    },
+    "RF110": {
+      "cena": "novoPart",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Verificação",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "WhatsApp",
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape",
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Celular"
+      }
+    },
+    "RF111": {
+      "cena": "novoPart",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Verificação",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "WhatsApp",
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape",
+          "esperar": 600
+        }
+      ],
+      "destacar": {
+        "texto": "Informe o celular para enviar o código."
+      }
+    },
+    "RF112": {
+      "cena": "novo",
+      "destacar": {
+        "texto": "Nível da assinatura",
+        "ancestral": ".grid"
+      }
+    },
+    "RF113": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Escritura ou contrato de imóvel",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "pede assinatura qualificada",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF114": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Escritura ou contrato de imóvel",
+          "esperar": 900
+        },
+        {
+          "clicar": "Usar a Certisign",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] button[role=combobox]",
+        "n": 0,
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF115": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Procuração",
+          "esperar": 700
+        },
+        {
+          "clicar": "Participantes",
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Verificação",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Link",
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "texto": "pede assinatura avançada",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF116": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Procuração",
+          "esperar": 700
+        },
+        {
+          "clicar": "Participantes",
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Verificação",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Link",
+          "esperar": 500
+        },
+        {
+          "tecla": "Escape",
+          "esperar": 700
+        },
+        {
+          "clicar": "Exigir código por e-mail de todos",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] table"
+        },
+        {
+          "texto": "Nível da assinatura",
+          "ancestral": ".grid"
+        }
+      ]
+    },
+    "RF117": {
+      "cena": "novo",
+      "passos": [
+        {
+          "js": "(()=>{const i=document.querySelector('[role=dialog] input');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()",
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=dialog] input",
+          "n": 0,
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "texto": "Enviar para assinatura"
+        }
+      ]
+    },
+    "RF118": {
+      "cena": "novo",
+      "passos": [
+        {
+          "clicar": "Enviar para assinatura",
+          "esperar": 2500
+        }
+      ],
+      "destacar": {
+        "texto": "Envelope enviado",
+        "ancestral": "li"
+      }
+    },
+    "RF119": {
+      "cena": "novo",
+      "destacar": {
+        "texto": "Salvar rascunho"
+      }
+    },
+    "RF201": {
+      "cena": "email",
+      "destacar": [
+        {
+          "texto": "De: ENSPACE Assinaturas"
+        },
+        {
+          "texto": "enviou um documento para você assinar",
+          "n": 0
+        },
+        {
+          "texto": "Revisar e assinar"
+        }
+      ]
+    },
+    "RF202": {
+      "cena": "email",
+      "destacar": {
+        "texto": "Este link é só seu. Não encaminhe este e-mail."
+      }
+    },
+    "RF203": {
+      "sem": "regra do servidor, sem tela própria"
+    },
+    "RF204": {
+      "sem": "regra do servidor, sem tela própria"
+    },
+    "RF205": {
+      "cena": "codigo",
+      "destacar": [
+        {
+          "texto": "Enviamos um código de 6 dígitos"
+        },
+        {
+          "texto": "Confirmar",
+          "exato": true
+        }
+      ]
+    },
+    "RF206": {
+      "sem": "no protótipo, a pessoa da página tem 1 canal só; o texto do próximo canal é \"Próximo: código por WhatsApp\""
+    },
+    "RF207": {
+      "cena": "codigo",
+      "passos": [
+        {
+          "focar": {
+            "css": "input",
+            "n": 0
+          }
+        },
+        {
+          "digitar": "111111"
+        },
+        {
+          "clicar": {
+            "texto": "Confirmar",
+            "exato": true
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Código incorreto."
+      }
+    },
+    "RF225": {
+      "cena": "concluido",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-trilha]"
+      }
+    },
+    "RF208": {
+      "cena": "codigo",
+      "destacar": {
+        "regex": "^Enviar outro código em \\d+ s$"
+      }
+    },
+    "RF209": {
+      "sem": "no protótipo, a pessoa só com o link entra pela jornada \"Spaceflow\", passo \"Ler\""
+    },
+    "RF210": {
+      "cena": "ler",
+      "destacar": [
+        {
+          "regex": "^Página \\d+ de \\d+$"
+        },
+        {
+          "texto": "Baixar PDF"
+        }
+      ]
+    },
+    "RF211": {
+      "cena": "ler",
+      "destacar": [
+        {
+          "texto": "Role até o fim do documento para continuar."
+        },
+        {
+          "texto": "Continuar",
+          "exato": true
+        }
+      ]
+    },
+    "RF212": {
+      "cena": "adotar",
+      "destacar": {
+        "texto": "Nome completo",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF213": {
+      "cena": "adotar",
+      "destacar": {
+        "texto": "Sai no certificado de conclusão. Fora do Brasil",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF214": {
+      "cena": "adotar",
+      "destacar": [
+        {
+          "texto": "Desenhar",
+          "exato": true
+        },
+        {
+          "texto": "Digitar",
+          "exato": true
+        },
+        {
+          "texto": "Desenhe a sua assinatura aqui"
+        }
+      ]
+    },
+    "RF215": {
+      "cena": "adotar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Consentimento para documentos eletrônicos",
+            "n": 0
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF216": {
+      "cena": "adotar",
+      "destacar": [
+        {
+          "texto": "Assinar documento"
+        },
+        {
+          "texto": "Desenhe ou digite a assinatura e marque o aceite."
+        }
+      ]
+    },
+    "RF217": {
+      "cena": "concluido",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-trilha]"
+      }
+    },
+    "RF218": {
+      "cena": "ler",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Recusar",
+            "exato": true
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF219": {
+      "cena": "recusado",
+      "destacar": {
+        "texto": "recusou",
+        "n": 0,
+        "ancestral": "div"
+      }
+    },
+    "RF220": {
+      "cena": "adotar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Digitar",
+            "exato": true
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "css": "[role=checkbox]",
+            "n": 0
+          },
+          "esperar": 400
+        },
+        {
+          "clicar": "Assinar documento",
+          "esperar": 3000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Documento assinado",
+          "exato": true
+        },
+        {
+          "texto": "Você já pode fechar esta página."
+        }
+      ]
+    },
+    "RF221": {
+      "cena": "adotar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Digitar",
+            "exato": true
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "css": "[role=checkbox]",
+            "n": 0
+          },
+          "esperar": 400
+        },
+        {
+          "clicar": "Assinar documento",
+          "esperar": 3000
+        }
+      ],
+      "destacar": {
+        "texto": "Quando todos assinarem"
+      }
+    },
+    "RF222": {
+      "sem": "no protótipo, a assinatura pela página pública não conclui o envelope; o código aparece no detalhe do envelope concluído"
+    },
+    "RF223": {
+      "cena": "expirado",
+      "destacar": [
+        {
+          "texto": "Este link expirou"
+        },
+        {
+          "texto": "Peça um novo link a"
+        }
+      ]
+    },
+    "RF224": {
+      "cena": "codigo",
+      "destacar": [
+        {
+          "texto": "Confirmar identidade",
+          "n": 0
+        },
+        {
+          "texto": "Ler o documento",
+          "n": 0
+        }
+      ]
+    },
+    "RF301": {
+      "cena": "concluido",
+      "destacar": {
+        "texto": "Documento assinado por todos",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF302": {
+      "cena": "concluido",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Assinado",
+            "exato": true
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": "Mostrar",
+          "esperar": 900
+        },
+        {
+          "rolar": "Certificado de conclusão"
+        }
+      ],
+      "destacar": {
+        "texto": "Selado com o certificado digital do ENSPACE",
+        "n": 0,
+        "ancestral": "article"
+      }
+    },
+    "RF303": {
+      "cena": "concluido",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Assinado",
+            "exato": true
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": "Mostrar",
+          "esperar": 900
+        },
+        {
+          "rolar": "Certificado de conclusão"
+        }
+      ],
+      "destacar": {
+        "css": "article table"
+      }
+    },
+    "RF304": {
+      "cena": "concluido",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Assinado",
+            "exato": true
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": "Mostrar",
+          "esperar": 900
+        },
+        {
+          "rolar": "Certificado de conclusão"
+        }
+      ],
+      "destacar": {
+        "regex": "^Código de validação: .+ · \\d+/\\d+$"
+      }
+    },
+    "RF305": {
+      "cena": "concluido",
+      "destacar": [
+        {
+          "texto": "SHA-256 do original"
+        },
+        {
+          "texto": "SHA-256 do assinado"
+        }
+      ]
+    },
+    "RF306": {
+      "sem": "regra do servidor, sem tela própria"
+    },
+    "RF307": {
+      "cena": "concluido",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-participantes]"
+      }
+    },
+    "RF308": {
+      "cena": "aguardando",
+      "destacar": {
+        "texto": "Copiar link de assinatura",
+        "n": 0
+      }
+    },
+    "RF309": {
+      "cena": "concluido",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-documento]"
+      }
+    },
+    "RF310": {
+      "cena": "concluido",
+      "destacar": [
+        {
+          "css": "section[aria-labelledby=titulo-trilha]"
+        },
+        {
+          "texto": "Horário de Brasília (UTC-3), registrado pelo servidor."
+        }
+      ]
+    },
+    "RF311": {
+      "cena": "concluido",
+      "passos": [
+        {
+          "clicar": "Marcos",
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-trilha]"
+      }
+    },
+    "RF312": {
+      "cena": "simples",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-detalhes]"
+      }
+    },
+    "RF313": {
+      "cena": "concluido",
+      "destacar": {
+        "css": "section[aria-labelledby=titulo-prova]"
+      }
+    },
+    "RF314": {
+      "cena": "aguardando",
+      "destacar": {
+        "texto": "O PDF é selado e o certificado de conclusão é gerado quando todos assinarem."
+      },
+      "passos": [
+        {
+          "pairar": {
+            "texto": "O PDF é selado e o certificado de conclusão é gerado quando todos assinarem."
+          },
+          "esperar": 500
+        }
+      ]
+    },
+    "RF315": {
+      "cena": "aguardando",
+      "destacar": [
+        {
+          "texto": "Enviar lembrete"
+        },
+        {
+          "texto": "Mais ações"
+        }
+      ]
+    },
+    "RF316": {
+      "cena": "concluido",
+      "passos": [
+        {
+          "clicar": "Exportar pacote de prova",
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "texto": "Pacote de prova gerado",
+        "ancestral": "li"
+      }
+    },
+    "RF317": {
+      "cena": "aguardando",
+      "passos": [
+        {
+          "clicar": "Mais ações",
+          "esperar": 700
+        },
+        {
+          "clicar": "Cancelar envelope",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF318": {
+      "sem": "o protótipo não tem envelope de provedor externo aberto; o texto é \"A prova deste envelope fica com a <provedor>. O documento assinado e o log vêm de lá.\""
+    },
+    "RF401": {
+      "cena": "validar",
+      "destacar": [
+        {
+          "texto": "Código de validação",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "texto": "Validar",
+          "exato": true
+        }
+      ]
+    },
+    "RF402": {
+      "cena": "validar",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Validar",
+            "exato": true
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "texto": "Documento íntegro",
+        "ancestral": "section"
+      }
+    },
+    "RF403": {
+      "cena": "validar",
+      "passos": [
+        {
+          "focar": {
+            "css": "input",
+            "n": 0
+          }
+        },
+        {
+          "digitar": "AAAA-BBBB-CCCC"
+        },
+        {
+          "clicar": {
+            "texto": "Validar",
+            "exato": true
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "texto": "Nenhum documento com este código",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF404": {
+      "cena": "validar",
+      "destacar": {
+        "texto": "Ou arraste o PDF assinado aqui"
+      }
+    },
+    "RF405": {
+      "sem": "o protótipo não mostra o resultado de PDF alterado; o texto está em aberto"
+    },
+    "RF406": {
+      "cena": "prova",
+      "destacar": {
+        "texto": "Qualquer pessoa confere um documento assinado pelo código impresso no rodapé.",
+        "ancestral": "section"
+      }
+    },
+    "RF407": {
+      "cena": "concluido",
+      "destacar": {
+        "texto": "Validar documento",
+        "n": 0
+      }
+    },
+    "RF501": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 2
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF502": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Credencial",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF503": {
+      "cena": "no",
+      "destacar": {
+        "texto": "A EnspaceSign já vem pronta no workspace.",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF504": {
+      "sem": "o AutoPlace e os avisos de webhook continuam como são hoje para os provedores externos"
+    },
+    "RF505": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 4
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "texto": "Tipo de documento",
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF506": {
+      "cena": "no",
+      "passos": [
+        {
+          "pairar": {
+            "texto": "Vale para todos os signatários deste nó."
+          },
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "texto": "Vale para todos os signatários deste nó."
+      }
+    },
+    "RF507": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Vale para todos os signatários deste nó."
+        }
+      ],
+      "destacar": {
+        "texto": "Simples",
+        "exato": true,
+        "n": 0
+      }
+    },
+    "RF508": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 4
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Procuração",
+          "esperar": 900
+        },
+        {
+          "rolar": "pede assinatura avançada"
+        }
+      ],
+      "destacar": {
+        "texto": "pede assinatura avançada",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF509": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 4
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Procuração",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Corrija o nível para salvar."
+      }
+    },
+    "RF510": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Vale para todos os signatários deste nó."
+        },
+        {
+          "clicar": "Código por SMS",
+          "esperar": 700
+        },
+        {
+          "rolar": "Chave do celular"
+        }
+      ],
+      "destacar": {
+        "texto": "Chave do celular",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF511": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Expira em (dias)"
+        }
+      ],
+      "destacar": {
+        "texto": "Expira em (dias)",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF512": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "validation_code"
+      }
+    },
+    "RF513": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Modo de execução",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF601": {
+      "sem": "retirada no código, sem tela no protótipo"
+    },
+    "RF602": {
+      "sem": "retirada no código, sem tela no protótipo"
+    },
+    "RF603": {
+      "sem": "retirada no código, sem tela no protótipo"
+    },
+    "RF604": {
+      "sem": "retirada no código, sem tela no protótipo"
+    }
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/assinatura-do-enspace/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "construtor": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Construtor com a assinatura do formulário",
+        "esperar": 1500
+      },
+      {
+        "rolar": "Assinatura ao enviar"
+      }
+    ],
+    "janela": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Construtor com a assinatura do formulário",
+        "esperar": 1500
+      },
+      {
+        "js": "[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Configurações').click()",
+        "esperar": 1000
+      }
+    ],
+    "form": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Formulário de acesso externo",
+        "esperar": 1500
+      }
+    ],
+    "lista": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Lista de envelopes",
+        "esperar": 1500
+      }
+    ],
+    "concluido": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Envelope concluído, com a prova",
+        "esperar": 1500
+      }
+    ],
+    "item": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Item assinado e editado depois",
+        "esperar": 1500
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "construtor",
+      "destacar": {
+        "texto": "Assinatura ao enviar",
+        "exato": true,
+        "ancestral": ".border-2"
+      }
+    },
+    "RF002": {
+      "cena": "construtor",
+      "destacar": [
+        {
+          "texto": "Fixo no fim"
+        },
+        {
+          "texto": "Adicionar Novo Bloco."
+        }
+      ]
+    },
+    "RF003": {
+      "cena": "construtor",
+      "destacar": {
+        "texto": "Quem preenche o formulário",
+        "n": 0,
+        "ancestral": "p"
+      }
+    },
+    "RF004": {
+      "cena": "construtor",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Pedir assinatura ao enviar"
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "texto": "Desligada. O formulário termina no botão Enviar.",
+        "ancestral": ".border-2"
+      }
+    },
+    "RF005": {
+      "cena": "janela",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF006": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox]"
+      }
+    },
+    "RF007": {
+      "cena": "janela",
+      "destacar": {
+        "texto": "Quem preenche assina na mesma tela, logo depois de enviar.",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF008": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "ClickSign",
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Quem preenche recebe o e-mail da",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 1,
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF009": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=Ajuda]",
+            "n": 1
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "texto": "O PDF lista as perguntas e as respostas"
+        }
+      ]
+    },
+    "RF010": {
+      "cena": "janela",
+      "destacar": {
+        "css": "[role=dialog] button[role=combobox]",
+        "n": 2,
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF011": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "css": "[role=dialog] button[role=combobox]",
+          "n": 3,
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF012": {
+      "cena": "janela",
+      "passos": [
+        {
+          "pairar": {
+            "texto": "Depois, o responsável pelo item assina como aprovador"
+          },
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog] [role=radiogroup]"
+      }
+    },
+    "RF013": {
+      "cena": "janela",
+      "passos": [
+        {
+          "pairar": {
+            "texto": "Depois, o responsável pelo item assina como aprovador"
+          },
+          "esperar": 500
+        }
+      ],
+      "destacar": {
+        "texto": "Depois, o responsável pelo item assina como aprovador"
+      }
+    },
+    "RF014": {
+      "cena": "janela",
+      "passos": [
+        {
+          "rolar": "Ao concluir"
+        }
+      ],
+      "destacar": {
+        "texto": "Verificação",
+        "exato": true,
+        "ancestral": "section"
+      }
+    },
+    "RF015": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Escritura ou contrato de imóvel",
+          "esperar": 900
+        },
+        {
+          "rolar": "pede assinatura qualificada"
+        }
+      ],
+      "destacar": {
+        "texto": "pede assinatura qualificada",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF019": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Escritura ou contrato de imóvel",
+          "esperar": 900
+        },
+        {
+          "rolar": "pede assinatura qualificada"
+        }
+      ],
+      "destacar": {
+        "texto": "Aplicar",
+        "exato": true
+      }
+    },
+    "RF016": {
+      "cena": "janela",
+      "passos": [
+        {
+          "rolar": "Ao concluir"
+        }
+      ],
+      "destacar": {
+        "texto": "Ao concluir",
+        "ancestral": "section"
+      }
+    },
+    "RF017": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "ClickSign",
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "texto": "Aplicar",
+            "exato": true
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "texto": "Quem preenche o formulário",
+        "n": 0,
+        "ancestral": "p"
+      }
+    },
+    "RF020": {
+      "cena": "janela",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "ClickSign",
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "css": "[role=dialog] [data-slot=footer] button",
+            "n": 0
+          },
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "texto": "Quem preenche o formulário",
+        "n": 0,
+        "ancestral": "p"
+      }
+    },
+    "RF018": {
+      "cena": "construtor",
+      "passos": [
+        {
+          "clicar": "Preview",
+          "esperar": 1000
+        },
+        {
+          "rolar": "Última etapa: assinatura"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Última etapa: assinatura",
+          "ancestral": ".rounded-lg"
+        },
+        {
+          "texto": "Enviar e assinar"
+        }
+      ]
+    },
+    "RF101": {
+      "cena": "form",
+      "destacar": [
+        {
+          "texto": "Ao continuar, o ENSPACE gera o documento",
+          "ancestral": ".rounded-lg"
+        },
+        {
+          "texto": "Continuar para a assinatura"
+        }
+      ]
+    },
+    "RF102": {
+      "cena": "form",
+      "passos": [
+        {
+          "clicar": "Continuar para a assinatura",
+          "esperar": 300
+        }
+      ],
+      "destacar": {
+        "css": "[role=status]"
+      }
+    },
+    "RF103": {
+      "cena": "form",
+      "passos": [
+        {
+          "js": "(()=>{const i=document.querySelector('input[type=email]');i.value='juliana@';i.dispatchEvent(new Event('input',{bubbles:true}))})()",
+          "esperar": 500
+        },
+        {
+          "clicar": "Continuar para a assinatura",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "texto": "Informe um e-mail válido.",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF104": {
+      "cena": "form",
+      "passos": [
+        {
+          "clicar": "Continuar para a assinatura",
+          "esperar": 4000
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Confirme que é você"
+        },
+        {
+          "texto": "Enviamos um código de 6 dígitos"
+        }
+      ]
+    },
+    "RF105": {
+      "sem": "no protótipo, a assinatura do formulário usa o código por e-mail"
+    },
+    "RF106": {
+      "sem": "com provedor externo, a assinatura acontece no e-mail e na página do provedor"
+    },
+    "RF107": {
+      "sem": "regra do servidor, sem tela própria"
+    },
+    "RF108": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Origem",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=listbox], [role=menu]"
+      }
+    },
+    "RF109": {
+      "cena": "lista",
+      "destacar": {
+        "texto": "Contrato de prestação",
+        "exato": true,
+        "n": 0
+      }
+    },
+    "RF110": {
+      "cena": "concluido",
+      "destacar": {
+        "texto": "Formulário \"Contrato de prestação\"",
+        "ancestral": "button"
+      }
+    },
+    "RF201": {
+      "cena": "item",
+      "destacar": {
+        "css": "section[aria-labelledby=campo-assinatura]"
+      }
+    },
+    "RF202": {
+      "cena": "item",
+      "destacar": {
+        "texto": "Ver documento assinado"
+      }
+    },
+    "RF203": {
+      "cena": "item",
+      "destacar": {
+        "texto": "Ver envelope"
+      }
+    },
+    "RF204": {
+      "sem": "o protótipo só tem o item com envelope"
+    },
+    "RF205": {
+      "cena": "item",
+      "destacar": {
+        "texto": "O item mudou depois da assinatura",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF206": {
+      "cena": "item",
+      "destacar": {
+        "texto": "No documento assinado:"
+      }
+    },
+    "RF207": {
+      "cena": "item",
+      "passos": [
+        {
+          "clicar": "Enviar nova versão para assinatura",
+          "esperar": 1800
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Nova versão enviada",
+          "ancestral": "li"
+        },
+        {
+          "css": "section[aria-labelledby=campo-assinatura]"
+        }
+      ]
+    },
+    "RF208": {
+      "sem": "regra de comparação dos campos, sem tela própria"
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/assinatura-do-enspace/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "no": [
+      {
+        "estado": "Ir para"
+      },
+      {
+        "esperar": 500
+      },
+      {
+        "clicar": "Nó do Spaceflow com a EnspaceSign",
+        "esperar": 2000
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Origem do documento",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF002": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 3
+          },
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=Ajuda]",
+            "n": 1
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "texto": "Anexe um único arquivo usado em toda execução."
+        }
+      ]
+    },
+    "RF003": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Origem dos signatários",
+        "exato": true
+      }
+    },
+    "RF004": {
+      "cena": "no",
+      "destacar": {
+        "texto": "Define de onde vêm os signatários do envelope"
+      }
+    },
+    "RF005": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 5
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Origem dos signatários",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "css": "[role=listbox]"
+        }
+      ]
+    },
+    "RF006": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 5
+          },
+          "esperar": 700
+        },
+        {
+          "pairar": {
+            "css": "[role=listbox] [aria-label=Ajuda]",
+            "n": 1
+          },
+          "esperar": 900
+        }
+      ],
+      "destacar": [
+        {
+          "css": "[role=listbox]"
+        },
+        {
+          "texto": "Gera 1 signatário para cada linha"
+        }
+      ]
+    },
+    "RF007": {
+      "cena": "no",
+      "passos": [
+        {
+          "clicar": {
+            "css": "button[role=combobox]",
+            "n": 5
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Cadastrados no nó e campo Repetidor",
+          "esperar": 900
+        },
+        {
+          "rolar": "Adicionar participante"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Adicione um ou mais participantes",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "texto": "Arraste os subcampos de um mesmo campo Repetidor",
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    },
+    "RF008": {
+      "sem": "o protótipo não tem nó salvo antes da mudança; a regra vale para os nós que já existem no produto"
+    },
+    "RF009": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Chave do nome"
+        }
+      ],
+      "destacar": {
+        "texto": "Arraste os subcampos de um mesmo campo Repetidor",
+        "ancestral": "[data-slot=root]"
+      }
+    },
+    "RF010": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Chave do nome"
+        }
+      ],
+      "destacar": {
+        "texto": "Arraste os subcampos de um mesmo campo Repetidor",
+        "exato": true
+      }
+    },
+    "RF011": {
+      "cena": "no",
+      "passos": [
+        {
+          "rolar": "Chave do nome"
+        }
+      ],
+      "destacar": [
+        {
+          "texto": "Chave do nome",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "texto": "Chave do e-mail",
+          "ancestral": "[data-slot=root]"
+        },
+        {
+          "texto": "Chave da ordem",
+          "ancestral": "[data-slot=root]"
+        }
+      ]
+    }
+  }
+}

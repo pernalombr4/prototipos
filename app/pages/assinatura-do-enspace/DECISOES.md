@@ -298,3 +298,23 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
     dos subcampos arrastados.
   - No fluxo antigo da categoria, os signatários sempre vêm de um campo Repetidor do item, com o mapa dos subcampos.
 
+
+## Requisitos · 2026-12-10
+
+- **Divisão aprovada pela redatora** ("Sim, escreva"): 1 documento avulso e 2 épicos, em `requisitos/`, com o índice
+  no `requisitos/README.md`.
+  - **1. Janela do nó com termos técnicos e seleção única:** só tela, para os 5 provedores. Vira 1 card sem tarefas.
+  - **2. EnspaceSign:** 7 partes, da página do provedor à retirada do campo de assinatura antigo (parte 7).
+  - **3. Assinatura ao enviar o formulário:** 3 partes, construtor, formulário de Acesso Externo e quadro no item.
+- **Fora dos requisitos:** a selfie com documento, que o protótipo mostra entre os canais, fica para depois, com o
+  carimbo do tempo ICP-Brasil. A assinatura qualificada continua com a Certisign.
+- **O que o protótipo deixou em aberto virou pergunta** em cada parte, entre elas:
+  - as tentativas esgotadas do código;
+  - a página do link de envelope cancelado;
+  - o celular dos signatários cadastrados no nó;
+  - o rótulo do botão do fim do formulário ("Continuar para a assinatura" no formulário, "Enviar e assinar" no
+    Preview);
+  - se a avançada bloqueia o "Aplicar" no construtor.
+- **Prints dos requisitos:** 1 pasta por documento em `evidencias/requisitos/`, cada uma com o próprio `prints.json` em
+  `requisitos/<pasta>/`. O `ferramentas/prints-de-requisito.mjs` lê `requisitos/prints.json` da pasta que recebe;
+  rodou 1 vez por documento, numa pasta de rascunho com junções para a pasta do documento e a de evidências.
