@@ -114,7 +114,7 @@
       mouse, e a redatora reprovou o espaço sobrando.
   - **Altura da linha de totais da tabela:** a mesma de uma linha da tabela, 44 px, com o mesmo espaçamento interno.
     A paginação encosta nela (de 16 px para 8 px), porque sobrava espaço embaixo dos totais.
-- **`_ModalDoQuadro.vue` fica no repositório:** o protótipo de Pontos ainda o usa, até receber esta regra.
+- **`_ModalDoQuadro.vue`:** saiu em 2026-12-10, quando o protótipo de Pontos recebeu esta regra.
 - **O menu "Mais opções" é cópia do produto:** Lixeira e Ações em lote, com o mesmo ícone de engrenagem. O rótulo
   "Configurações da tabela" do protótipo vizinho saiu.
 - **Prints:** `evidencias/itens-tabela-com-totais.jpg`, `evidencias/itens-quadro-com-totais.jpg`,
@@ -254,7 +254,8 @@ Pontos entrar antes delas, sai com Soma e Média.
 
 ### Descartado
 
-- **Cálculo diferente em cada coluna do kanban:** é o que confunde hoje, e nenhum dos 17 produtos faz.
+- **Cálculo diferente em cada coluna do kanban:** é o que confunde hoje, e nenhum dos 17 produtos faz. Revisto na
+  rodada 5: cada coluna tem os seus cálculos, com "Aplicar a todas as colunas". Vale a rodada 5.
 - **Moeda escolhida à mão, casas decimais e rótulo personalizado:** o formato vem do campo, e o rótulo
   "<Operação> - <Campo>" é o mesmo do protótipo de Pontos.
 - **Total no topo da coluna, como Notion e Twenty:** o topo do kanban do ENSPACE já está cheio.

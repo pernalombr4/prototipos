@@ -1,0 +1,251 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/totalizadores/",
+  "andaime": "Protótipo",
+  "cenas": {
+    "tabela": [{ "esperar": 1800 }],
+    "tabelaSo": [{ "esperar": 1800 }, { "estado": "Só usa" }, { "esperar": 600 }],
+    "tabelaSem": [{ "esperar": 1800 }, { "estado": "Ligados, sem cálculo" }, { "esperar": 600 }],
+    "tabelaSemSo": [{ "esperar": 1800 }, { "estado": "Ligados, sem cálculo" }, { "estado": "Só usa" }, { "esperar": 600 }],
+    "tabelaDesligada": [{ "esperar": 1800 }, { "estado": "Desligados" }, { "esperar": 600 }],
+    "funil": [{ "esperar": 1800 }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Contratos · Funil (kanban)" }, { "esperar": 1200 }],
+    "funilSo": [{ "esperar": 1800 }, { "estado": "Só usa" }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Contratos · Funil (kanban)" }, { "esperar": 1200 }],
+    "funilDesligado": [{ "esperar": 1800 }, { "estado": "Desligados" }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Contratos · Funil (kanban)" }, { "esperar": 1200 }],
+    "quadroTarefas": [{ "esperar": 1800 }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Tarefas Rápidas (kanban)" }, { "esperar": 1200 }],
+    "vaziosNoQuadro": [
+      { "esperar": 1800 }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Tarefas Rápidas (kanban)" }, { "esperar": 1200 },
+      { "clicar": { "regex": "^Editar o cálculo. Pendente" } }, { "esperar": 700 },
+      { "pairar": "Adicionar cálculo" }, { "esperar": 600 }, { "pairar": "Responsável" }, { "esperar": 600 },
+      { "clicar": "Vazios" }, { "esperar": 1200 }
+    ],
+    "lista": [{ "esperar": 1800 }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Tarefas Rápidas · Lista (tabela)" }, { "esperar": 1200 }],
+    "listaSo": [{ "esperar": 1800 }, { "estado": "Só usa" }, { "estado": "Ir para" }, { "esperar": 500 }, { "clicar": "Tarefas Rápidas · Lista (tabela)" }, { "esperar": 1200 }]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "tabelaDesligada",
+      "passos": [{ "js": "(() => { const el = [...document.querySelectorAll('span')].find(e => e.textContent.trim().startsWith('Mostrando 1 a 10'))?.parentElement; if (el) el.dataset.print = 'pag' })()" }],
+      "destacar": { "css": "[data-print=pag]" }
+    },
+    "RF002": {
+      "cena": "tabelaDesligada",
+      "passos": [{ "js": "(() => { const el = [...document.querySelectorAll('span')].find(e => e.textContent.trim().startsWith('Mostrando 1 a 10'))?.parentElement; if (el) el.dataset.print = 'pag' })()" }, { "rolar": { "regex": "^Mostrando 1 a 10" } }, { "esperar": 400 }],
+      "destacar": [{ "css": "tbody tr:last-child" }, { "css": "[data-print=pag]" }]
+    },
+
+    "RF101": {
+      "cena": "quadroTarefas",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Pendente" } }, { "esperar": 700 }, { "pairar": "Adicionar cálculo" }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Responsável" }, { "texto": "Vencimento" }]
+    },
+    "RF102": {
+      "cena": "quadroTarefas",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Pendente" } }, { "esperar": 700 }, { "pairar": "Adicionar cálculo" }, { "esperar": 600 }, { "pairar": "Responsável" }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Preenchidos" }, { "texto": "Vazios" }]
+    },
+    "RF103": { "cena": "vaziosNoQuadro", "destacar": { "regex": "^Editar o cálculo. Pendente: Vazios" } },
+    "RF104": {
+      "cena": "quadroTarefas",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Pendente" } }, { "esperar": 700 }, { "pairar": "Campo" }, { "esperar": 700 }, { "clicar": "Responsável" }, { "esperar": 1200 }],
+      "destacar": { "regex": "^Editar o cálculo. Pendente: Preenchidos" }
+    },
+    "RF105": { "sem": "o protótipo não atribui responsável nem muda o vencimento no quadro; o recálculo se confere no produto" },
+    "RF106": {
+      "cena": "vaziosNoQuadro",
+      "passos": [{ "pairar": { "regex": "^Editar o cálculo. Pendente: Vazios" } }, { "esperar": 900 }],
+      "destacar": { "regex": "^Contado sobre" }
+    },
+    "RF107": {
+      "cena": "vaziosNoQuadro",
+      "passos": [{ "estado": "Só usa" }, { "esperar": 900 }],
+      "destacar": { "regex": "^Pendente: Vazios" }
+    },
+    "RI101": { "sem": "a contagem de tarefas é do back-end" },
+
+    "RF201": { "cena": "tabela", "passos": [{ "clicar": "Mais opções" }, { "esperar": 700 }], "destacar": "Mostrar cálculos" },
+    "RF202": {
+      "cena": "tabela",
+      "passos": [{ "clicar": { "texto": "Todos", "n": 1 } }, { "esperar": 1000 }],
+      "destacar": [{ "regex": "^Calcular a coluna Referência" }, { "regex": "^Calcular a coluna Valor do contrato" }]
+    },
+    "RF203": { "cena": "tabelaDesligada", "passos": [{ "rolar": { "regex": "^Mostrando 1 a 10" } }, { "esperar": 400 }], "destacar": { "css": "tbody tr:last-child" } },
+    "RF204": { "cena": "tabela", "destacar": { "regex": "^Valor do contrato: Soma" } },
+    "RF205": { "cena": "tabela", "destacar": { "css": "tfoot" } },
+    "RF206": { "cena": "tabelaSem", "destacar": [{ "regex": "^Calcular a coluna Cliente" }, { "regex": "^Calcular a coluna Valor do contrato" }] },
+    "RF207": { "cena": "tabelaSemSo", "passos": [{ "rolar": { "regex": "^Mostrando 1 a 10" } }, { "esperar": 400 }], "destacar": { "css": "tbody tr:last-child" } },
+    "RF208": {
+      "cena": "tabela",
+      "passos": [{ "pairar": { "css": "tfoot" } }, { "esperar": 400 }, { "clicar": { "regex": "^Calcular a coluna Referência" } }, { "esperar": 700 }, { "clicar": "Preenchidos" }, { "esperar": 1200 }],
+      "destacar": [{ "regex": "^Referência: Preenchidos" }, { "regex": "^Valor do contrato: Soma" }]
+    },
+    "RF209": { "cena": "tabela", "destacar": [{ "regex": "^Responsável: Vazios" }, { "regex": "^Desconto: Média" }] },
+    "RF210": {
+      "cena": "tabela",
+      "passos": [{ "pairar": { "regex": "^Desconto: Média" } }, { "esperar": 900 }],
+      "destacar": { "regex": "^Média de \\d+ valores" }
+    },
+    "RF211": {
+      "cena": "tabela",
+      "passos": [{ "clicar": "Pesquisar registros" }, { "digitar": "Transportes Lima" }, { "esperar": 1000 }],
+      "destacar": [{ "regex": "^Valor do contrato: Soma" }, { "regex": "^Mostrando" }]
+    },
+    "RF212": { "cena": "tabela", "destacar": { "regex": "^Mostrando 1 a 10" } },
+    "RF213": {
+      "cena": "tabela",
+      "passos": [{ "pairar": { "css": "tfoot" } }, { "esperar": 600 }],
+      "destacar": [{ "regex": "^Calcular a coluna Cliente" }, { "regex": "^Calcular a coluna Parcelas" }]
+    },
+    "RF214": {
+      "cena": "tabela",
+      "passos": [{ "clicar": { "regex": "^Desconto: Média" } }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Número" }, { "texto": "Contagem" }]
+    },
+    "RF215": {
+      "cena": "tabela",
+      "passos": [{ "clicar": { "regex": "^Valor do contrato: Soma" } }, { "esperar": 700 }],
+      "destacar": "Nenhum"
+    },
+    "RF216": { "cena": "tabela", "destacar": { "css": "tfoot button[aria-label=\"Cálculos\"]" } },
+    "RF217": {
+      "cena": "tabela",
+      "passos": [{ "clicar": { "css": "tfoot button[aria-label=\"Cálculos\"]" } }, { "esperar": 700 }],
+      "destacar": "Cálculos desta visualização"
+    },
+    "RF218": {
+      "cena": "tabela",
+      "passos": [{ "clicar": { "css": "tfoot button[aria-label=\"Cálculos\"]" } }, { "esperar": 700 }],
+      "destacar": "Ocultar cálculos"
+    },
+    "RF219": {
+      "cena": "tabela",
+      "passos": [{ "pairar": { "css": "tfoot" } }, { "esperar": 400 }, { "clicar": { "regex": "^Calcular a coluna Parcelas" } }, { "esperar": 700 }, { "clicar": { "css": "[role=menu] [role=menuitemcheckbox]", "n": 1 } }, { "esperar": 900 }],
+      "destacar": [{ "regex": "^Parcelas: Média" }, { "regex": "^Cálculo salvo na visualização" }]
+    },
+    "RF220": { "cena": "tabelaSo", "destacar": { "regex": "^Valor do contrato: Soma" } },
+    "RI201": { "sem": "a configuração da visualização é do back-end" },
+    "RI202": { "sem": "a contagem de itens é do back-end" },
+    "RI203": { "sem": "a agregação de itens é do back-end" },
+    "RI204": { "sem": "o rodapé é do componente do SDK" },
+    "RI205": { "sem": "a agregação de itens é do back-end" },
+
+    "RF301": { "cena": "funil", "destacar": { "regex": "^\\d+ Assinado$" } },
+    "RF302": { "cena": "funil", "destacar": { "regex": "^Editar o cálculo. Assinado" } },
+    "RF303": { "cena": "funil", "destacar": { "regex": "^Editar o cálculo. Em negociação" } },
+    "RF304": { "sem": "o protótipo não tem rótulo mais largo que a coluna; o corte se confere no produto" },
+    "RF305": {
+      "cena": "funil",
+      "passos": [{ "pairar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 900 }],
+      "destacar": { "regex": "^Soma de \\d+ valores" }
+    },
+    "RF306": { "cena": "funil", "destacar": { "regex": "^Adicionar cálculo na coluna Encerrado" } },
+    "RF307": { "cena": "funilSo", "destacar": { "css": "section[aria-label=\"Encerrado\"]" } },
+    "RF308": { "cena": "funilDesligado", "destacar": { "css": "section[aria-label=\"Assinado\"]" } },
+    "RF309": { "sem": "o protótipo não move cartão; o recálculo se confere no produto" },
+    "RF310": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }],
+      "destacar": [{ "regex": "^Coluna Assinado" }, { "texto": "Remover cálculo" }]
+    },
+    "RF311": { "sem": "o menu sem \"Adicionar cálculo\" aparece com 3 cálculos na coluna; o protótipo começa com 1" },
+    "RF312": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Adicionar cálculo na coluna Encerrado" } }, { "esperar": 700 }],
+      "destacar": [{ "regex": "^Coluna Encerrado" }, { "texto": "Valor do contrato" }]
+    },
+    "RF313": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }],
+      "destacar": "Aplicar a todas as colunas"
+    },
+    "RF314": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }, { "clicar": "Remover cálculo" }, { "esperar": 900 }],
+      "destacar": [{ "regex": "^Cálculo removido da coluna" }, { "regex": "^Adicionar cálculo na coluna Assinado" }]
+    },
+    "RF315": {
+      "cena": "funil",
+      "passos": [
+        { "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }, { "clicar": "Aplicar a todas as colunas" }, { "esperar": 400 },
+        { "clicar": { "css": "[role=menu] [aria-haspopup=menu]", "n": 1 } }, { "esperar": 600 }, { "pairar": "Parcelas" }, { "esperar": 600 }, { "clicar": "Média" }, { "esperar": 1200 }
+      ],
+      "destacar": [{ "regex": "^Cálculo salvo em todas" }, { "regex": "^Editar o cálculo. Encerrado: Média" }]
+    },
+    "RF316": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }, { "clicar": "Aplicar a todas as colunas" }, { "esperar": 400 }, { "clicar": "Média" }, { "esperar": 1200 }],
+      "destacar": [{ "regex": "^Editar o cálculo. Em negociação: Média" }, { "regex": "^Editar o cálculo. Encerrado: Média" }]
+    },
+    "RF317": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }, { "clicar": "Aplicar a todas as colunas" }, { "esperar": 400 }, { "clicar": "Remover cálculo" }, { "esperar": 1200 }],
+      "destacar": [{ "regex": "^Cálculo removido de todas" }, { "regex": "^Adicionar cálculo na coluna Em negociação" }]
+    },
+    "RF318": {
+      "cena": "funil",
+      "passos": [{ "clicar": { "regex": "^Editar o cálculo. Assinado" } }, { "esperar": 700 }, { "pairar": "Campo" }, { "esperar": 700 }, { "clicar": "Cliente" }, { "esperar": 1200 }],
+      "destacar": { "regex": "^Editar o cálculo. Assinado: Preenchidos" }
+    },
+    "RF319": { "sem": "o protótipo não cria opção no campo que agrupa o kanban" },
+    "RF320": { "cena": "funilSo", "destacar": { "regex": "^Assinado: Soma" } },
+    "RF321": { "sem": "o protótipo volta ao começo ao recarregar; a gravação se confere no produto" },
+    "RI301": { "sem": "a configuração da visualização é do back-end" },
+    "RI302": { "sem": "a agregação de itens é do back-end" },
+    "RI303": { "sem": "a contagem de itens é do back-end" },
+    "RI304": { "sem": "o pé da coluna é do componente do SDK" },
+    "RI305": { "sem": "a limpeza da configuração é do back-end" },
+
+    "RF401": { "cena": "lista", "passos": [{ "clicar": "Mais opções" }, { "esperar": 700 }], "destacar": "Mostrar cálculos" },
+    "RF402": { "cena": "lista", "passos": [{ "estado": "Desligados" }, { "esperar": 700 }], "destacar": { "css": "tbody tr:last-child" } },
+    "RF403": { "cena": "lista", "destacar": { "regex": "^Pontos: Soma" } },
+    "RF404": {
+      "cena": "lista",
+      "passos": [{ "estado": "Ligados, sem cálculo" }, { "esperar": 700 }],
+      "destacar": [{ "regex": "^Calcular a coluna Pontos" }, { "regex": "^Calcular a coluna Responsável" }]
+    },
+    "RF413": {
+      "cena": "lista",
+      "passos": [{ "estado": "Ligados, sem cálculo" }, { "estado": "Só usa" }, { "esperar": 700 }],
+      "destacar": { "css": "tbody tr:last-child" }
+    },
+    "RF405": {
+      "cena": "lista",
+      "passos": [{ "pairar": { "css": "tfoot" } }, { "esperar": 600 }],
+      "destacar": { "regex": "^Calcular a coluna Responsável" }
+    },
+    "RF406": {
+      "cena": "lista",
+      "passos": [{ "clicar": { "regex": "^Calcular a coluna Responsável" } }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Preenchidos" }, { "texto": "Vazios" }]
+    },
+    "RF407": {
+      "cena": "lista",
+      "passos": [{ "clicar": { "regex": "^Pontos: Soma" } }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Média" }, { "texto": "Máximo" }]
+    },
+    "RF408": {
+      "cena": "lista",
+      "passos": [{ "clicar": { "css": "tfoot button[aria-label=\"Cálculos\"]" } }, { "esperar": 700 }],
+      "destacar": [{ "texto": "Cálculos desta visualização" }, { "texto": "Ocultar cálculos" }]
+    },
+    "RF409": { "cena": "lista", "destacar": [{ "regex": "^Pontos: Soma" }, { "regex": "^Mostrando 1 a 10" }] },
+    "RF414": {
+      "cena": "lista",
+      "passos": [{ "clicar": "Pesquisar tarefas..." }, { "digitar": "Revisar" }, { "esperar": 1000 }],
+      "destacar": { "regex": "^Pontos: Soma" }
+    },
+    "RF410": {
+      "cena": "lista",
+      "passos": [{ "pairar": { "regex": "^Pontos: Soma" } }, { "esperar": 900 }],
+      "destacar": { "regex": "^Soma de \\d+ valores" }
+    },
+    "RF411": {
+      "cena": "lista",
+      "passos": [{ "clicar": { "regex": "^Pontos: Soma" } }, { "esperar": 700 }, { "clicar": "Máximo" }, { "esperar": 900 }],
+      "destacar": [{ "regex": "^Pontos: Máximo" }, { "regex": "^Cálculo salvo na visualização" }]
+    },
+    "RF412": { "cena": "listaSo", "destacar": { "regex": "^Pontos: Soma" } },
+    "RI401": { "sem": "a análise de tarefas é do back-end" },
+    "RI402": { "sem": "a análise de tarefas é do back-end" },
+    "RI403": { "sem": "a contagem de tarefas é do back-end" },
+    "RI404": { "sem": "a configuração da visualização é do back-end" }
+  }
+}

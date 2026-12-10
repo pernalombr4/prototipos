@@ -1,0 +1,5 @@
+- A tabela de itens e a de Tarefas Rápidas mostram a linha de totais, com 1 cálculo por coluna, guardado na visualização para todas as pessoas que a usam.
+- O kanban de itens mostra até 3 cálculos no pé de cada coluna, numa coluna ou em todas com "Aplicar a todas as colunas", e o topo de cada coluna conta todos os itens do filtro.
+- Cada total cobre todos os itens ou tarefas do filtro, do período e da pesquisa, em todas as páginas, com as operações e o formato do tipo do campo.
+- "Mais opções › Mostrar cálculos" esconde e mostra os cálculos da visualização, sem guardar espaço quando estão escondidos.
+- Cada requisito Obrigatório das 3 tarefas está marcado.

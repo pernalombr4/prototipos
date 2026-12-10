@@ -1,0 +1,3 @@
+- A paginação da tabela de itens encosta na última linha da tabela, sem tira vazia e com 1 borda só entre as 2.
+- No pé de cada coluna do quadro de Tarefas Rápidas, "Adicionar cálculo" e "Campo" trazem os outros campos da tarefa, com Preenchidos e Vazios, contados sobre todas as tarefas da coluna que passam no filtro.
+- Cada requisito Obrigatório das 2 tarefas está marcado.
