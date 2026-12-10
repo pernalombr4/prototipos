@@ -4,7 +4,7 @@
  * (o envelope avulso e o campo Assinatura do formulário) e 1 motor (envelope, verificação, PDF selado, trilha).
  *
  * Telas por dentro, numa porta só: Apps e a página do provedor; Assinaturas (lista, Novo envelope, detalhe); o nó do
- * Spaceflow e a tarefa Integração do fluxo da categoria; o construtor do formulário com o campo Assinatura; a tela do item; e as páginas públicas (quem assina, o formulário de
+ * Spaceflow; o construtor do formulário com o campo Assinatura; a tela do item; e as páginas públicas (quem assina, o formulário de
  * acesso externo e a validação).
  *
  * Tudo em memória. Recarregar volta ao começo.
@@ -30,7 +30,6 @@ import Assinar from './_Assinar.vue'
 import FormularioExterno from './_FormularioExterno.vue'
 import Validar from './_Validar.vue'
 import Fluxo from './_Fluxo.vue'
-import TarefaIntegracao from './_TarefaIntegracao.vue'
 import { registrarAssinatura } from './estado'
 
 definePageMeta({
@@ -38,7 +37,7 @@ definePageMeta({
   descricao: 'A assinatura própria do ENSPACE sai do campo do item e vira o 6º provedor do módulo de assinaturas, sem credencial (fase 1). Na fase 2, o bloco Assinatura do formulário gera o documento e abre a assinatura na mesma tela, como o Jotform. Quem assina confirma a identidade por código, lê o documento e assina sem conta; o PDF sai selado, com certificado de conclusão, trilha do servidor e página pública de validação. Na configuração, o nível jurídico (simples ou avançada) e o aviso dos documentos que pedem ICP-Brasil.',
   status: 'em-revisao',
   atualizado: '2026-12-10',
-  tela: 'Integrações › Apps; Módulos › Assinaturas; Spaceflow; Tarefas; Estrutura › Formulários; tela do item; páginas públicas de assinatura e validação',
+  tela: 'Integrações › Apps; Módulos › Assinaturas; Spaceflow; Estrutura › Formulários; tela do item; páginas públicas de assinatura e validação',
 })
 
 const t = useTextos(textos)
@@ -46,7 +45,7 @@ const tm = useTextos(textosDoModulo)
 
 type Tela =
   | { tipo: 'provedor', aba?: 'padrao' | 'prova' | 'uso' }
-  | { tipo: 'apps' | 'envelopes' | 'construtor' | 'item' | 'formulario' | 'validar' | 'fluxo' | 'tarefa' }
+  | { tipo: 'apps' | 'envelopes' | 'construtor' | 'item' | 'formulario' | 'validar' | 'fluxo' }
   | { tipo: 'envelope', id: number }
   | { tipo: 'assinar', id: number, participante: number, passo?: 'email' | 'codigo' | 'ler' | 'assinar' | 'expirado' }
 const tela = ref<Tela>({ tipo: 'provedor' })
@@ -62,7 +61,6 @@ function irDaCasca(d: Destino) {
   if (d === 'assinaturas') ir({ tipo: 'envelopes' })
   else if (d === 'apps') ir({ tipo: 'apps' })
   else if (d === 'spaceflows') ir({ tipo: 'fluxo' })
-  else if (d === 'tarefas') ir({ tipo: 'tarefa' })
 }
 
 const publica = computed(() => ['assinar', 'formulario', 'validar'].includes(tela.value.tipo))
@@ -73,7 +71,6 @@ const ativo = computed(() => {
   if (x === 'construtor') return 'estrutura'
   if (x === 'item') return 'categorias'
   if (x === 'fluxo') return 'spaceflows'
-  if (x === 'tarefa') return 'tarefas'
   return 'assinaturas'
 })
 
@@ -85,7 +82,6 @@ const trilha = computed(() => {
   if (x.tipo === 'construtor') return [workspace.nome, tr.configuracoes, tr.dados, tr.categorias, 'Contratos de prestação', tr.formularios, 'contrato-de-prestacao', 'builder']
   if (x.tipo === 'item') return [workspace.nome, 'Contratos de prestação', 'CTR-0187']
   if (x.tipo === 'fluxo') return [workspace.nome, tr.spaceflows, 'Integração de terceirizados']
-  if (x.tipo === 'tarefa') return [workspace.nome, tr.tarefas, '#2291']
   if (x.tipo === 'envelope') return [workspace.nome, tr.modulos, tr.assinaturas, estado.envelopes.find(e => e.id === x.id)?.reference ?? '']
   return [workspace.nome, tr.modulos, tr.assinaturas]
 })
@@ -110,7 +106,6 @@ const atalhos = computed(() => [
   [
     { type: 'label' as const, label: 'Fluxos (fase 1)' },
     { label: 'Nó do Spaceflow com a EnspaceSign', icon: 'i-lucide-workflow', onSelect: () => ir({ tipo: 'fluxo' }) },
-    { label: 'Tarefa Integração do fluxo da categoria', icon: 'i-lucide-list-checks', onSelect: () => ir({ tipo: 'tarefa' }) },
   ],
   [
     { type: 'label' as const, label: 'Porta do formulário (fase 2)' },
@@ -151,12 +146,6 @@ const jornadas: { id: string, nome: string, passos: Passo[] }[] = [
     { rotulo: 'Ler', tela: { tipo: 'assinar', id: P.termoObra, participante: 2, passo: 'ler' } },
     { rotulo: 'Envelope', tela: { tipo: 'envelope', id: P.termoObra } },
   ] },
-  { id: 'categoria', nome: 'Fluxo da categoria', passos: [
-    { rotulo: 'Tarefa Integração', tela: { tipo: 'tarefa' } },
-    { rotulo: 'Código', tela: { tipo: 'assinar', id: P.fornecimentoFerro, participante: 2, passo: 'codigo' } },
-    { rotulo: 'Assinar', tela: { tipo: 'assinar', id: P.fornecimentoFerro, participante: 2, passo: 'assinar' } },
-    { rotulo: 'Envelope', tela: { tipo: 'envelope', id: P.fornecimentoFerro } },
-  ] },
   { id: 'formulario', nome: 'Formulário (fase 2)', passos: [
     { rotulo: 'Construtor', tela: { tipo: 'construtor' } },
     { rotulo: 'Formulário externo', tela: { tipo: 'formulario' } },
@@ -194,11 +183,6 @@ onBeforeUnmount(() => {
   document.documentElement.style.removeProperty('--altura-do-andaime')
 })
 
-const diegoAssinou = computed(() => estado.envelopes.find(e => e.id === ENVELOPE.fornecimentoFerro)?.status === 'completed')
-function simularAssinatura() {
-  registrarAssinatura(ENVELOPE.fornecimentoFerro, 2, { verificacao: ['codigoEmail', 'codigoSms'], ip: '179.104.33.7', navegador: 'Chrome 131 · Android' })
-}
-
 function reiniciar() {
   reiniciarEstado()
   ir({ tipo: 'provedor' })
@@ -232,7 +216,6 @@ const chave = computed(() => `${JSON.stringify(tela.value)}-${n.value}`)
               @validar="ir({ tipo: 'validar' })"
               @novo="() => { ir({ tipo: 'envelopes' }); novoAberto = true }"
               @fluxo="ir({ tipo: 'fluxo' })"
-              @tarefa="ir({ tipo: 'tarefa' })"
               @construtor="ir({ tipo: 'construtor' })"
             />
             <Envelopes v-else-if="tela.tipo === 'envelopes'" :key="chave" :t="t" @abrir="(id) => ir({ tipo: 'envelope', id })" @novo="novoAberto = true" />
@@ -245,12 +228,10 @@ const chave = computed(() => `${JSON.stringify(tela.value)}-${n.value}`)
               @item="ir({ tipo: 'item' })"
               @validar="ir({ tipo: 'validar' })"
               @fluxo="ir({ tipo: 'fluxo' })"
-              @tarefa="ir({ tipo: 'tarefa' })"
             />
             <Construtor v-else-if="tela.tipo === 'construtor'" :key="chave" :t="t" @abrir-formulario="ir({ tipo: 'formulario' })" />
             <Item v-else-if="tela.tipo === 'item'" :key="chave" :t="t" @envelope="(id) => ir({ tipo: 'envelope', id })" />
-            <Fluxo v-else-if="tela.tipo === 'fluxo'" :key="chave" :t="t" @envelope="(id) => ir({ tipo: 'envelope', id })" />
-            <TarefaIntegracao v-else-if="tela.tipo === 'tarefa'" :key="chave" :t="t" @envelope="(id) => ir({ tipo: 'envelope', id })" />
+            <Fluxo v-else-if="tela.tipo === 'fluxo'" :key="chave" :t="t" />
           </Transition>
         </div>
       </CascaDoEnspace>
@@ -282,7 +263,6 @@ const chave = computed(() => `${JSON.stringify(tela.value)}-${n.value}`)
           <UButton label="Ir para" icon="i-lucide-map" trailing-icon="i-lucide-chevron-up" size="xs" color="primary" variant="solid" />
         </UDropdownMenu>
         <UButton v-if="publica" label="Voltar ao ENSPACE" icon="i-lucide-arrow-left" size="xs" color="neutral" variant="outline" @click="ir({ tipo: 'envelopes' })" />
-        <UButton v-if="tela.tipo === 'tarefa' && !diegoAssinou" label="Simular: Diego Ferraz assina" icon="i-lucide-pen-line" size="xs" color="neutral" variant="outline" @click="simularAssinatura" />
         <USwitch v-if="tela.tipo === 'item'" v-model="estado.itemEditado" label="Item editado depois da assinatura" size="xs" />
         <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
         <ControlesDePrototipo class="ml-auto" />

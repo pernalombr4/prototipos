@@ -36,7 +36,7 @@
 
 ```mermaid
 flowchart LR
-  A[Quem envia] -->|Novo envelope, Spaceflow ou fluxo da categoria| E[Envelope da EnspaceSign]
+  A[Quem envia] -->|Novo envelope ou Spaceflow| E[Envelope da EnspaceSign]
   F[Formulário com o bloco Assinatura · fase 2] -->|gera o PDF com as respostas| E
   E -->|e-mail com link único| P[Página pública]
   P --> V[Confirmar identidade<br>código por e-mail, SMS ou WhatsApp]
@@ -56,7 +56,7 @@ flowchart LR
 - **D1. A assinatura própria é um provedor, não um campo.** O campo grava a assinatura como valor editável do item, com
   hora e IP do navegador; isso não se sustenta numa contestação no Brasil (Lei 14.063, art. 4º, II, "c": qualquer
   alteração posterior precisa ser detectável) nem nos EUA (ESIGN, retenção exata). Como provedor, reaproveita envelope,
-  participantes, eventos, o nó do Spaceflow e a tarefa Integração.
+  participantes, eventos e o nó do Spaceflow.
 - **D2. Sem credencial.** O card já vem "Pronto para usar", e o campo Credencial fica desligado no Novo envelope, com
   "A EnspaceSign não pede credencial." Para o back-end, isso solta 4 travas que hoje valem para todo provedor
   (credencial obrigatória, webhook externo, download do arquivo assinado e a lista fixa de 5 provedores na tarefa
@@ -98,7 +98,7 @@ flowchart LR
 ### Maquete
 
 - O documento é desenhado em HTML. O texto do contrato é dado do cliente e fica em português nos 3 idiomas.
-- O Spaceflow e a tarefa Integração entraram na rodada 2.
+- O Spaceflow entrou na rodada 2.
 - Baixar e Exportar pacote mostram uma notificação no lugar do arquivo; Abrir e Validar por arquivo não abrem nada (o arraste valida o código digitado). Salvar rascunho abre o aviso de
   fora do escopo: funciona como no protótipo do módulo.
 - O código de teste é 482915; os códigos de validação que existem são K7QM-28XD-41PL e R3TX-90KD-57MA.
@@ -133,12 +133,12 @@ flowchart LR
 | `evidencias/10-construtor-campo-assinatura.jpg` | Janela de Configurações do bloco Assinatura (fase 2, rodada 3) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
-| `evidencias/13-no-do-spaceflow.jpg` | Nó do Spaceflow com a EnspaceSign (rodada 2) |
-| `evidencias/14-tarefa-integracao-concluida.jpg` | Tarefa Integração concluída sozinha (rodada 2) |
+| `evidencias/13-no-do-spaceflow.jpg` | Janela do nó Assinatura eletrônica com a EnspaceSign (rodada 5) |
 | `evidencias/15-construtor-menu-do-bloco.jpg` | Menu do bloco no construtor, copiado do produto (rodada 3) |
 | `evidencias/16-provedor-prova-aviso-no-topo.jpg` | Aba Prova e validade com o aviso ICP-Brasil abaixo das abas (rodada 4) |
-| `evidencias/17-provedor-onde-usar.jpg` | Aba Uso com os 4 lugares onde a EnspaceSign entra (rodada 4) |
-| `evidencias/18-jornada-no-do-spaceflow.jpg` | Nó do Spaceflow aberto pela barra de jornada do andaime (rodada 4) |
+| `evidencias/17-provedor-onde-usar.jpg` | Aba Uso com os 3 lugares onde a EnspaceSign entra (rodada 5) |
+| `evidencias/18-jornada-no-do-spaceflow.jpg` | Canvas do Spaceflow com o nó selecionado e a barra Editar, Duplicar e Excluir (rodada 5) |
+| `evidencias/19-no-do-spaceflow-saida.jpg` | Janela do nó com SAÍDA aberta e o código de validação em Dados de Saída (rodada 5) |
 
 As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop-novo-envelope-*`) estão citadas no
 `PESQUISA.md` e no `BRIEFING.md`.
@@ -161,12 +161,12 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   - a chave do celular na lista, só quando há SMS ou WhatsApp;
   - a saída do nó: status, PDF assinado, código de validação e signatários, para o próximo nó usar (no exemplo,
     "Atualizar item" anexa o PDF).
-- **D12. A tarefa Integração conclui sozinha.** O bloco "Integração: EnspaceSign" lista cada pessoa com o status
+- ~~**D12. A tarefa Integração conclui sozinha.**~~ Retirada na rodada 5. O bloco "Integração: EnspaceSign" lista cada pessoa com o status
   e a verificação, com "Lembrar" só para quem está na vez. Quando todos assinam, a tarefa vai para Concluída e o PDF
   assinado vai para o item. "Concluir Tarefa" sai, porque não há portal externo para conferir. Recusa, cancelamento e
   prazo vencido levam a tarefa a erro, como no protótipo do módulo (M35, C48).
-- **D13. A origem diz de onde o envelope veio e leva até lá.** "Spaceflow" abre o fluxo; "Fluxo da categoria" abre a
-  tarefa.
+- **D13. A origem diz de onde o envelope veio e leva até lá.** "Spaceflow" abre o fluxo. (A origem "Fluxo da categoria"
+  saiu na rodada 5.)
 - **Campo antigo:** nada na tela. O tipo de campo nunca entrou na lista de tipos do develop; a fase 1 só o tira do
   código, depois de os devs confirmarem que nenhum workspace de produção tem dado nele.
 
@@ -215,4 +215,28 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
 - **Barra de jornada (andaime, não é proposta):** acima da barra do protótipo, escolhe-se a jornada (Envelope avulso,
   Spaceflow, Fluxo da categoria, Formulário fase 2) e os passos aparecem em ordem, com anterior e próximo. O passo da tela
   aberta fica marcado, e a jornada troca sozinha quando a tela pertence a outra.
+
+## Rodada 5 · 2026-12-10
+
+- **Pedido (literal):** "voce nao seguiu o codigo do configurador do spaceflow. ta abrindo sidebar e era pra ser a
+  interface do nó. ajuste isso. e pode tirar o que fez pra fluxos de categorias. nao atualizaremos esse fluxo. pode
+  deletar tudo em relaçao a ele. ele seguirá somente com as integrações."
+- **Fonte:** o código do front, branch develop, lido em 2026-12-10: o editor do Spaceflow, a janela do nó, o cartão do
+  nó e o formulário do nó Assinatura eletrônica que já existe hoje.
+- **O nó no canvas, como no produto:** cartão com ícone, nome, descrição e "OK". 1 clique seleciona e mostra a barra
+  Editar, Duplicar e Excluir; 2 cliques ou Editar abrem a janela do nó.
+- **A janela do nó, como no produto:** no meio da tela, sem lateral. À esquerda, a aba ENTRADA abre Variáveis de
+  Entrada; à direita, SAÍDA abre Dados de Saída; a janela desliza para dar espaço. No rodapé, "Modificado", Cancelar e
+  "Salvar e fechar" (ou "Fechar", sem mudança). O X pede confirmação antes de descartar.
+- **O formulário, com os rótulos do produto:** Modo de execução; Provedor e Credencial lado a lado; Envelope (Título,
+  Mensagem, Origem do documento, Documento); Signatários (Quem vai participar, Lista de signatários); Configurações
+  (Expira em, Aguardar assinatura, Se alguém recusar). O D11 da rodada 2 juntava provedor e credencial num campo só,
+  copiado do protótipo do módulo; agora são 2 campos, como no produto.
+- **Proposta, dentro da janela:** EnspaceSign é a 1ª opção de Provedor, e Credencial mostra "Não precisa de
+  credencial", desligado. Com ela entram tipo de documento, a seção Verificação de quem assina com o nível ao vivo, a
+  chave do celular na lista (só com SMS ou WhatsApp) e o código de validação em Dados de Saída.
+- **Fluxo da categoria fora:** ele continua só com as integrações externas. Saíram a tarefa Integração, o envelope
+  ENV-424, a origem "Fluxo da categoria" na lista e no detalhe do envelope, o cartão em Onde usar, a jornada e o atalho
+  do andaime, e o botão "Simular". D12 está retirada.
+- **Fora do escopo:** abrir os outros nós mostra o aviso de fora do escopo. Duplicar e Excluir não fazem nada.
 

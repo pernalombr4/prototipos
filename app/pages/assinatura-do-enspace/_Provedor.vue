@@ -13,7 +13,7 @@ import Nivel from './_Nivel.vue'
 import Verificacoes from './_Verificacoes.vue'
 
 const props = defineProps<{ t: Textos }>()
-const emit = defineEmits<{ voltar: [], validar: [], novo: [], fluxo: [], tarefa: [], construtor: [] }>()
+const emit = defineEmits<{ voltar: [], validar: [], novo: [], fluxo: [], construtor: [] }>()
 const toast = useToast()
 const p = computed(() => props.t.provedor)
 
@@ -43,7 +43,6 @@ function salvar() {
 const ondeUsar = [
   { chave: 'envelope', icone: 'i-lucide-file-plus-2', ir: () => emit('novo') },
   { chave: 'fluxo', icone: 'i-lucide-workflow', ir: () => emit('fluxo') },
-  { chave: 'categoria', icone: 'i-lucide-list-checks', ir: () => emit('tarefa') },
   { chave: 'formulario', icone: 'i-lucide-text-cursor-input', ir: () => emit('construtor') },
 ] as const
 
@@ -150,7 +149,7 @@ const uso = [
         <div v-else key="uso" class="space-y-5">
           <section class="rounded-lg border border-default bg-default p-5">
             <h2 class="font-semibold text-highlighted">{{ p.ondeUsar.titulo }}</h2>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-4 grid gap-3 sm:grid-cols-3">
               <button
                 v-for="(o, i) in ondeUsar"
                 :key="o.chave"
