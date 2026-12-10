@@ -41,6 +41,10 @@ const verificacao = ref<Verificacao[]>(['link'])
 const expira = ref<number | null>(7)
 const aguardar = ref(true)
 const recusa = ref<'continue' | 'stop'>('stop')
+const unir = ref(false)
+const chancela = ref(false)
+const fixos = ref([{ nome: 'Ana Ribeiro', email: 'ana.ribeiro@vertice.example', papel: 'approver', ordem: '2' }])
+const itensPapel = computed(() => Object.entries(props.t.papeis).map(([value, label]) => ({ value, label })))
 
 const itensProvedor = computed(() => provedores.map(p => ({ label: p.nome, value: p.id })))
 const itensCredencial = computed(() => provedores.find(p => p.id === provedor.value)?.credenciais.map(c => ({ label: c, value: c })) ?? [])
@@ -55,10 +59,10 @@ const pedeQualificada = computed(() => enspace.value && minimo.value === 'qualif
 const pedeAvancada = computed(() => enspace.value && minimo.value === 'avancada' && nivel.value === 'simples')
 const bloqueado = computed(() => pedeQualificada.value || pedeAvancada.value)
 
-const retrato = () => JSON.stringify([modo.value, provedor.value, titulo.value, mensagem.value, doc.value, sig.value, celular.value, tipo.value, verificacao.value, expira.value, aguardar.value, recusa.value])
+const retrato = () => JSON.stringify([modo.value, provedor.value, titulo.value, mensagem.value, doc.value, sig.value, celular.value, tipo.value, verificacao.value, expira.value, aguardar.value, recusa.value, unir.value, chancela.value, fixos.value])
 let foto = retrato()
 const modificado = ref(false)
-watch([modo, provedor, titulo, mensagem, doc, sig, celular, tipo, verificacao, expira, aguardar, recusa], () => { modificado.value = retrato() !== foto }, { deep: true })
+watch([modo, provedor, titulo, mensagem, doc, sig, celular, tipo, verificacao, expira, aguardar, recusa, unir, chancela, fixos], () => { modificado.value = retrato() !== foto }, { deep: true })
 
 const nos = computed(() => [
   { id: 'gatilho', nome: f.value.nos.gatilho, desc: f.value.nosDesc.gatilho, icone: 'i-lucide-zap' },
@@ -307,12 +311,13 @@ const variaveisSaida = computed(() => filtrar([
                 <UInput model-value="{{ gerar_arquivo.file }}" class="w-full font-mono" />
               </UFormField>
               <UFileUpload v-else :label="ed.docFixo" :description="ed.soltar" accept=".pdf,.docx" class="min-h-28 w-full" />
+              <USwitch v-model="unir" :label="ed.unir" :description="ed.unirAjuda" />
               <UFormField v-if="enspace" :label="t.novo.tipo" :help="t.novo.tipoAjuda">
                 <USelect v-model="tipo" :items="itensTipo" value-key="value" class="w-full" />
               </UFormField>
 
               <USeparator :label="ed.secSignatarios" icon="i-lucide-users" />
-              <UFormField :label="ed.quem">
+              <UFormField :label="ed.quem" :help="ed.quemAjuda">
                 <USelect v-model="sig" :items="[{ value: 'fixed', label: ed.sigFixos, ajuda: ed.sigFixosDesc }, { value: 'list', label: ed.sigLista, ajuda: ed.sigListaDesc }, { value: 'both', label: ed.sigAmbos, ajuda: ed.sigAmbosDesc }]" value-key="value" class="w-full">
                   <template #item-trailing="{ item }">
                     <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
@@ -321,19 +326,29 @@ const variaveisSaida = computed(() => filtrar([
                   </template>
                 </USelect>
               </UFormField>
+              <UFormField v-if="sig !== 'list'" :label="ed.signatarios" :help="ed.signatariosAjuda" class="animate-[entrada_.2s_ease-out_both]">
+                <div class="space-y-2">
+                  <UCard v-for="(p, n) in fixos" :key="n" variant="outline" :ui="{ body: 'grid grid-cols-[1fr_1fr_auto] items-end gap-3 sm:p-3' }">
+                    <UFormField :label="ed.nome" size="sm"><UInput v-model="p.nome" size="sm" class="w-full" /></UFormField>
+                    <UFormField :label="ed.email" size="sm"><UInput v-model="p.email" size="sm" class="w-full" /></UFormField>
+                    <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" size="sm" :aria-label="ed.remover" @click="fixos.splice(n, 1)" />
+                    <UFormField :label="ed.papel" size="sm"><USelect v-model="p.papel" :items="itensPapel" value-key="value" size="sm" class="w-full" /></UFormField>
+                    <UFormField :label="ed.ordem" size="sm"><UInput v-model="p.ordem" size="sm" class="w-full" /></UFormField>
+                  </UCard>
+                  <UButton :label="ed.adicionar" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" @click="fixos.push({ nome: '', email: '', papel: 'signer', ordem: '' })" />
+                </div>
+              </UFormField>
               <UFormField v-if="sig !== 'fixed'" :label="ed.lista" :help="ed.listaAjuda">
                 <UCard variant="outline" :ui="{ body: 'grid grid-cols-2 gap-3 sm:p-4' }">
                   <UFormField :label="ed.chaveNome" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.nome }}" size="sm" class="w-full font-mono" /></UFormField>
                   <UFormField :label="ed.chaveEmail" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.email }}" size="sm" class="w-full font-mono" /></UFormField>
+                  <UFormField :label="ed.chavePapel" size="sm"><UInput model-value="" size="sm" class="w-full font-mono" /></UFormField>
                   <UFormField :label="ed.chaveOrdem" size="sm"><UInput model-value="{{ workflow_input.input.terceirizados.ordem }}" size="sm" class="w-full font-mono" /></UFormField>
                   <UFormField v-if="enspace && pedeCelular" :label="ed.chaveCelular" :help="ed.celularAjuda" size="sm" class="animate-[entrada_.2s_ease-out_both]">
                     <UInput v-model="celular" size="sm" class="w-full font-mono" />
                   </UFormField>
                 </UCard>
               </UFormField>
-              <div v-if="sig !== 'list'" class="rounded-md border border-default px-3 py-2.5 text-sm text-toned">
-                Ana Ribeiro · ana.ribeiro@vertice.example
-              </div>
 
               <template v-if="enspace">
                 <USeparator :label="ed.secVerificacao" icon="i-lucide-shield-check" />
@@ -368,7 +383,7 @@ const variaveisSaida = computed(() => filtrar([
               </div>
               <USwitch v-model="aguardar" :label="ed.aguardar" :description="ed.aguardarAjuda" />
               <UFormField v-if="aguardar" :label="ed.recusa">
-                <USelect v-model="recusa" :items="[{ value: 'continue', label: ed.recusaSeguir, ajuda: ed.recusaSeguirDesc }, { value: 'stop', label: ed.recusaParar, ajuda: ed.recusaPararDesc }]" value-key="value" class="w-full">
+                <USelect v-model="recusa" :items="[{ value: 'stop', label: ed.recusaParar, ajuda: ed.recusaPararDesc }, { value: 'continue', label: ed.recusaSeguir, ajuda: ed.recusaSeguirDesc }]" value-key="value" class="w-full">
                   <template #item-trailing="{ item }">
                     <UTooltip :text="item.ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
                       <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="t.construtor.ajuda" />
@@ -376,6 +391,9 @@ const variaveisSaida = computed(() => filtrar([
                   </template>
                 </USelect>
               </UFormField>
+
+              <USeparator :label="ed.secChancela" icon="i-lucide-stamp" />
+              <USwitch v-model="chancela" :label="ed.chancela" :description="ed.chancelaAjuda" />
             </div>
 
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-default bg-elevated px-5 py-3">

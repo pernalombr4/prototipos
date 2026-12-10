@@ -271,4 +271,20 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
 - **Janela do nó do Spaceflow:** Origem do documento, Quem vai participar e Se alguém recusar trocaram os cartões pelo
   mesmo dropdown com "?" por opção (a redatora aprovou com "Sim, troque"). Os rótulos e as opções continuam os do
   produto.
+- **Janela do nó alinhada ao formulário do produto.** Pedido (literal): "o nome dele estar como quem vai participar é
+  simplesmente uma simplificação ridícula de linguagem [...] Coloque o termo técnico ali [...] manter o padrão entre a
+  configuração dos outros assinadores no nó do SpaceFlow com esse assinador agora".
+  - O nó de assinatura do produto é um formulário só para os 5 provedores. O que muda por provedor vem da capacidade
+    dele: papel "configurador" e AutoPlace só no DocuSign, aviso de webhook da conta, limite do PDF unido, recusa só
+    onde o provedor permite. A EnspaceSign entra no mesmo formulário.
+  - "Quem vai participar" virou **Origem dos signatários**, no par de "Origem do documento". O texto explicativo foi
+    para a ajuda do campo. As opções: **Cadastrados no nó**, **Repetidor do fluxo** e **Cadastrados no nó e repetidor
+    do fluxo**, cada uma com a explicação no "?". Os rótulos novos valem para todos os provedores; no produto de hoje
+    ainda estão os antigos ("Quem vai participar", "Signatários fixos", "Lista do fluxo", "Fixos + lista").
+  - Entraram os campos do produto que faltavam na janela: **Unir documentos em um PDF**, a lista **Signatários** (Nome,
+    E-mail, Papel, Ordem e "Adicionar participante"), a **Chave do papel** na Lista de signatários e a seção
+    **Chancela** com "Inserir chancela". "Se alguém recusar" segue a ordem do produto: Interromper o fluxo primeiro.
+  - Ficam só as particularidades da EnspaceSign: Credencial sem valor ("Não precisa de credencial"), Tipo de
+    documento, a seção Verificação de quem assina com o nível, e a Chave do celular quando há código por SMS ou
+    WhatsApp. Os avisos de webhook e o AutoPlace não aparecem, porque a EnspaceSign não usa webhook nem é o DocuSign.
 
