@@ -124,9 +124,9 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
         base: 'w-full table-fixed border-separate border-spacing-0',
         thead: 'bg-elevated/50',
         th: 'relative py-2 px-3 border-y border-default first:border-l first:rounded-l-lg last:border-r last:rounded-r-lg text-sm font-medium text-muted',
-        td: 'py-2 px-3 border-b border-default text-sm text-default whitespace-normal',
+        td: 'h-11 py-2 px-3 border-b border-default text-sm text-default whitespace-normal',
         tr: 'cursor-pointer',
-        tfoot: 'group/rodape sticky bottom-0 z-1 bg-default [&_th]:!border-x-0 [&_th]:!border-b-0 [&_th]:!rounded-none [&_th]:!border-t-(--ui-border-accented) [&_th]:!py-1.5',
+        tfoot: 'group/rodape sticky bottom-0 z-1 bg-default [&_th]:!border-x-0 [&_th]:!border-b-0 [&_th]:!rounded-none [&_th]:!border-t-(--ui-border-accented) [&_th]:!h-11 [&_th]:!py-2',
         separator: 'h-0',
       }"
     >
