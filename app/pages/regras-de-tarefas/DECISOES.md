@@ -18,8 +18,9 @@
 - **Andaime:** "Cálculos: Com cálculos · Ligados, sem cálculo · Desligados", só na tela das Tarefas Rápidas.
 - **Requisitos:** a Parte 2 do épico 1 foi reescrita (RN102 e RN104, RF105 a RF111, RF118 novo, RF116); o épico e
   o critério de aceite acompanham.
-- **Ainda não feito:** os prints da Parte 2 em `evidencias/requisitos/` (o `prints.json` ainda descreve o totalizador
-  antigo) e a tarefa 2 do card no ENSPACE, até a redatora autorizar a atualização do card.
+- **Card no ENSPACE (2026-12-10, com o sim da redatora):** os prints da Parte 2 saíram de novo pelo `prints.json`
+  (9 prints para 16 requisitos; RF102, RF103 e RF116 sem print, com o motivo) e a tarefa 2 do card de Pontos foi
+  reescrita com os requisitos novos. A descrição e o critério de aceite do card ainda falam do botão "Totalizador".
 - **Prints:** `evidencias/totalizador-01-menu-da-coluna.jpg`, `evidencias/totalizador-02-aplicar-em-todas.jpg` e
   `evidencias/totalizador-03-engrenagem.jpg`.
 
@@ -42,8 +43,7 @@
   agora é "Adicionar cálculo"). O épico, o critério de aceite e o README dos requisitos acompanham.
 - **Acabamento visual (mesmo dia):** o pé da raia segue a rodada 2 do protótipo `totalizadores`: linha fina dentro
   da raia, rótulo "Soma · Pontos" em 12px cinza e valor em 14px médio. A Parte 2 e o épico usam "·" no rótulo.
-- **Ainda não feito:** os prints da Parte 2 em `evidencias/requisitos/` e a tarefa 2 do card no ENSPACE continuam
-  com o totalizador antigo, até a redatora autorizar a atualização do card.
+- **Card:** superado pela seção de cima.
 
 ## Unificação · 2026-12-07
 
