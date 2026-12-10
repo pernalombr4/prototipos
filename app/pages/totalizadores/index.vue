@@ -12,7 +12,7 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { CalculosPorColuna, Campo, Contrato, Fase, Operacao, Situacao, Tarefa, Visualizacao } from './mocks'
 import type { ColunaDoQuadro } from './_QuadroComTotais.vue'
-import { CAMPOS_DA_TAREFA, CAMPOS_DO_ITEM, CONTRATOS, FASES, HOJE, SITUACOES, TAREFAS, categoria, membro, visualizacoesIniciais, workspace } from './mocks'
+import { CAMPOS_DA_TAREFA, CAMPOS_DO_ITEM, CAMPOS_DO_QUADRO_DE_TAREFAS, CONTRATOS, FASES, HOJE, SITUACOES, TAREFAS, categoria, membro, visualizacoesIniciais, workspace } from './mocks'
 import { textos } from './textos'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import TabelaComTotais from './_TabelaComTotais.vue'
@@ -373,7 +373,7 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :colunas="colunasDasTarefas"
                 grupo="status"
                 :linhas="(tarefas as unknown as (Record<string, unknown> & { id: number })[])"
-                :campos="CAMPOS_DA_TAREFA"
+                :campos="CAMPOS_DO_QUADRO_DE_TAREFAS"
                 :calculos="ativa.config.totais.quadro"
                 :pode-editar="podeEditar"
                 :mostrar="ativa.config.totais.mostrar"

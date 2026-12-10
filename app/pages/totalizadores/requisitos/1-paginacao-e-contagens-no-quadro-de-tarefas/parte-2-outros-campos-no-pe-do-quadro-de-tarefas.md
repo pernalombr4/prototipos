@@ -24,7 +24,7 @@ Rápidas (kanban)"; clicar num cálculo do pé ou em "Adicionar cálculo" abre a
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF101 | A lista de campos de "Adicionar cálculo" e o submenu "Campo" do menu de cada cálculo devem trazer, além de Pontos, cada campo da tarefa que o quadro mostra. | Exemplo: clicar em "Adicionar cálculo" na coluna Pendente mostra Nome, Status, Responsável, Prioridade, Pontos e Vencimento, cada um com as operações dele. | Essencial | Obrigatório |
+| RF101 | A lista de campos de "Adicionar cálculo" e o submenu "Campo" do menu de cada cálculo devem trazer, além de Pontos, cada campo da tarefa que o quadro mostra, menos Status e Nome. | Exemplo: clicar em "Adicionar cálculo" na coluna Pendente mostra Responsável, Prioridade, Pontos e Vencimento, cada um com as operações dele. | Essencial | Obrigatório |
 | RF102 | Cada campo que não é Pontos deve oferecer só as operações do grupo Contagem: Preenchidos e Vazios (RN102). | Exemplo: o submenu de Responsável mostra "Contagem" com Preenchidos e Vazios, sem Soma e sem Média. | Essencial | Obrigatório |
 | RF103 | O pé deve mostrar o cálculo de contagem com o rótulo "<Operação> · <Campo>" e o valor em número inteiro. | Exemplo: "Vazios · Responsável" e "2". | Essencial | Obrigatório |
 | RF104 | Quando a pessoa troca o campo de um cálculo e a operação atual não vale para o campo novo, o sistema deve usar a 1ª operação do campo novo. | Exemplo: "Soma · Pontos", Campo › Responsável: vira "Preenchidos · Responsável". | Importante | Obrigatório |
@@ -42,5 +42,4 @@ Rápidas (kanban)"; clicar num cálculo do pé ou em "Adicionar cálculo" abre a
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P101 | Status e Nome entram na lista? Status é o campo da coluna (Vazios dá sempre 0), e Nome é obrigatório. | redatora | Sim: a lista fica como no protótipo. Não: a lista leva só os campos que podem ficar vazios |
 | S101 | A contagem de tarefas aceita o filtro de campo vazio em cada campo da tarefa. Confirmado para Responsável e Vencimento. | o dev, na contagem de tarefas | Campo sem o filtro sai da lista de RF101 até a contagem aceitar |

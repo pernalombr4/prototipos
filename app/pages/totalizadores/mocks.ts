@@ -58,6 +58,8 @@ export const CAMPOS_DA_TAREFA: Campo[] = [
   { path: 'due_date', label: 'vencimento', tipo: 'data' },
 ]
 
+export const CAMPOS_DO_QUADRO_DE_TAREFAS = CAMPOS_DA_TAREFA.filter(c => c.path !== 'name' && c.path !== 'status')
+
 /* ---------- itens ---------- */
 
 export const FASES = ['Em negociação', 'Aguardando assinatura', 'Assinado', 'Encerrado'] as const

@@ -1,5 +1,13 @@
 # Totalizadores: decisões
 
+## Status e Nome fora do pé do quadro de Tarefas Rápidas · 2026-12-10
+
+- **Pedido:** "Não, ficam fora", em resposta à pergunta se Status e Nome entram na lista de campos do pé do quadro.
+- **Por quê:** Status é o campo da coluna (Vazios dá sempre 0) e Nome é obrigatório.
+- **O que mudou:** no quadro de Tarefas Rápidas, "Adicionar cálculo" e o submenu Campo oferecem Responsável,
+  Prioridade, Pontos e Vencimento. A tabela de Tarefas Rápidas continua com todas as colunas. No requisito, a pergunta
+  saiu e o RF101 da parte 2 do épico 1 diz "menos Status e Nome".
+
 ## Rodada 5 · 2026-12-10 · cálculos ligados, sem nenhum cálculo
 
 - **Pedido:** "tá ligado o cálculo, mas está vazio, nenhuma coluna configurada. Como que fica esse espaço separado ali
