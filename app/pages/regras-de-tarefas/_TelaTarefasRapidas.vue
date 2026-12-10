@@ -17,9 +17,9 @@
 import type { Textos } from './textos'
 import type { TarefaRapida } from './mocksPontos'
 import { chamados } from './mocksPontos'
-import type { CalculoDoQuadro, Campo } from '../totalizadores/mocks'
+import type { DropdownMenuItem } from '@nuxt/ui'
+import type { CalculosPorColuna } from '../totalizadores/mocks'
 import { textos as textosTotais } from '../totalizadores/textos'
-import ModalDoQuadro from '../totalizadores/_ModalDoQuadro.vue'
 import { textos } from './textosPontos'
 import { useTarefasPorOpcao } from './estado'
 import QuadroDeTarefas from './_QuadroDeTarefas.vue'
@@ -33,7 +33,7 @@ const props = defineProps<{ t: Textos }>()
 const tp = useTextos(textos)
 const idioma = useIdioma()
 const toast = useToast()
-const { tarefas, demanda, abrirItem, regrasAbertas, regrasDePontos, administra, totalizadorNoQuadro, comPontos, estadoDaLista } = useTarefasPorOpcao()
+const { tarefas, demanda, abrirItem, regrasAbertas, regrasDePontos, administra, totalizadorNoQuadro, mostrarCalculos, comPontos, estadoDaLista } = useTarefasPorOpcao()
 
 /* A lista que a tela mostra: as Tarefas Rápidas fora das arquivadas e da lixeira. */
 const rapidas = computed(() => tarefas.value.filter((x): x is TarefaRapida => x.familia === 'rapida' && !x.archived && !x.deleted))
@@ -91,17 +91,27 @@ function criar(x: TarefaRapida) {
 
 const visualizacaoAberta = ref(false)
 
-/* PROPOSTA (épico 1, desde 2026-12-10 igual ao protótipo totalizadores): o quadro começa sem cálculo. Quem tem a
-   permissão Configurar das Tarefas Rápidas abre o botão "Totalizador" da barra, que só aparece no quadro, e escolhe
-   até 3 cálculos sobre Pontos. Valem para todas as colunas e para todos que usam a visualização. */
+/* PROPOSTA (épico 1, igual ao protótipo totalizadores): o quadro começa sem cálculo. Quem tem a permissão Configurar
+   das Tarefas Rápidas adiciona, troca e remove cálculos sobre Pontos no pé de cada coluna, e liga ou desliga todos
+   na engrenagem "Mais opções", que só aparece no quadro e só para quem configura. */
 const tt = useTextos(textosTotais)
-const totalizadorAberto = ref(false)
-const PONTOS: Campo = { path: 'points', label: 'pontos', tipo: 'numero', formato: 'decimal', casas: 0 }
-const rotuloDosPontos = () => tp.value.camposDaTarefa.pontos
-function salvarTotalizador(calculos: CalculoDoQuadro[]) {
+function salvarCalculos(calculos: CalculosPorColuna, aviso: string) {
   totalizadorNoQuadro.value = calculos
-  toast.add({ title: calculos.length ? tt.value.totais.ligado : tt.value.totais.desligado, icon: 'i-lucide-check', color: 'success' })
+  toast.add({ title: aviso, icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
 }
+function alternarCalculos(mostrar: boolean) {
+  mostrarCalculos.value = mostrar
+  const nome = tp.value.abas.rapidas
+  toast.add({ title: mostrar ? tt.value.totais.visiveis(nome) : tt.value.totais.ocultos(nome), icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
+}
+const maisOpcoes = computed<DropdownMenuItem[][]>(() => [[{
+  label: tt.value.totais.mostrarCalculos,
+  icon: 'i-lucide-calculator',
+  type: 'checkbox',
+  checked: mostrarCalculos.value,
+  onUpdateChecked: (v: boolean) => alternarCalculos(v),
+}]])
+const engrenagemAberta = ref(false)
 
 const ferramentas = computed(() => [
   { icone: 'i-lucide-download', rotulo: tp.value.barra.exportar },
@@ -140,16 +150,18 @@ const ferramentas = computed(() => [
         <UTooltip v-for="f in ferramentas" :key="f.icone" :text="f.rotulo">
           <UButton :icon="f.icone" color="neutral" variant="ghost" :aria-label="f.rotulo" />
         </UTooltip>
-        <!-- PROPOSTA: o totalizador do quadro, para quem configura as Tarefas Rápidas -->
-        <UButton
-          v-if="comPontos && administra && visao === 'rapidas'"
-          :label="tp.totalizador.botao"
-          icon="i-lucide-sigma"
-          color="neutral"
-          variant="outline"
-          class="transition-transform hover:-translate-y-0.5"
-          @click="totalizadorAberto = true"
-        />
+        <!-- PROPOSTA: Mais opções, com Mostrar cálculos, para quem configura as Tarefas Rápidas -->
+        <UDropdownMenu v-if="comPontos && administra && visao === 'rapidas'" v-model:open="engrenagemAberta" :items="maisOpcoes" :content="{ align: 'end' }" :ui="{ content: 'w-56' }">
+          <UTooltip :text="tt.itens.configurar">
+            <UButton
+              icon="i-lucide-settings"
+              color="neutral"
+              :variant="engrenagemAberta ? 'soft' : 'ghost'"
+              :ui="{ leadingIcon: `transition-transform duration-200 ${engrenagemAberta ? 'rotate-90' : 'rotate-0'}` }"
+              :aria-label="tt.itens.configurar"
+            />
+          </UTooltip>
+        </UDropdownMenu>
         <!-- PROPOSTA: as regras de bloqueio e de pontuação -->
         <UButton
           :label="tp.barra.regras"
@@ -209,6 +221,8 @@ const ferramentas = computed(() => [
           v-if="visao === 'rapidas'"
           key="kanban"
           :calculos="totalizadorNoQuadro"
+          :mostrar="mostrarCalculos"
+          :pode-editar="administra"
           :t="tp"
           :idioma="idioma"
           :tarefas="filtradas"
@@ -217,6 +231,7 @@ const ferramentas = computed(() => [
           :referencia="referencia"
           @abrir="abrir"
           @abrir-item="irParaItem"
+          @salvar-calculos="salvarCalculos"
         />
         <TabelaDeTarefas v-else key="tabela" :t="tp" :idioma="idioma" :tarefas="filtradas" :com-regras="comPontos" :sem-pontos="!comPontos" @abrir="abrir" />
       </Transition>
@@ -238,18 +253,6 @@ const ferramentas = computed(() => [
     />
     <ModalNovaTarefa v-model:open="criacaoAberta" :t="tp" :com-regras="comPontos" :sem-pontos="!comPontos" :regras="regrasDePontos" @criar="criar" />
     <NovaVisualizacao v-model:open="visualizacaoAberta" :t="tp" :sem-pontos="!comPontos" />
-    <ModalDoQuadro
-      v-model:open="totalizadorAberto"
-      :t="tt"
-      :idioma="idioma"
-      :campos="[PONTOS]"
-      :operacoes="['soma', 'media', 'minimo', 'maximo']"
-      :calculos="totalizadorNoQuadro"
-      :rotulo-de="rotuloDosPontos"
-      :previa="(filtradas.filter(x => x.status === 'pending') as unknown as (Record<string, unknown> & { id: number })[])"
-      :coluna-da-previa="tp.situacoes.pending"
-      @salvar="salvarTotalizador"
-    />
     <PainelRegras :t="t" />
   </div>
 </template>

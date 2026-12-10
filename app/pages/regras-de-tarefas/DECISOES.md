@@ -1,5 +1,28 @@
 # Regras de tarefas: decisões
 
+## Totalizador por coluna, igual às rodadas 4 e 5 do protótipo totalizadores · 2026-12-10
+
+- **Pedido:** "validado. pode atualizar o prototipo de pontos tambem."
+- **Fronteira:** muda só o totalizador do quadro. O cartão, a tabela "Por pontos", o painel e as regras ficam iguais.
+
+| O que | Antes | Agora |
+|---|---|---|
+| Onde se configura | botão "Totalizador" da barra e modal "Totalizador do quadro" | no pé de cada coluna: "+ Adicionar cálculo" e o clique no cálculo |
+| De quem são os cálculos | do quadro, iguais em todas as colunas | de cada coluna, até 3; "Aplicar a todas as colunas" (desligado a cada abertura do menu) leva a ação ao quadro |
+| Ligar e desligar | remover o último cálculo no modal | engrenagem "Mais opções › Mostrar cálculos", só no quadro e só para quem configura; desligado, nenhum pé e nenhum espaço |
+| Ligado, sem cálculo | sem pé | quem configura vê "+ Adicionar cálculo" em cada coluna; quem só usa não vê pé |
+| Quem só usa | via os totais de todas as colunas | vê os totais só das colunas com cálculo, sem menu e sem engrenagem |
+
+- **Engrenagem nova:** a barra das Tarefas Rápidas não tem engrenagem no produto; ela entra igual à da tela de itens,
+  como no protótipo `totalizadores`.
+- **Andaime:** "Cálculos: Com cálculos · Ligados, sem cálculo · Desligados", só na tela das Tarefas Rápidas.
+- **Requisitos:** a Parte 2 do épico 1 foi reescrita (RN102 e RN104, RF105 a RF111, RF118 novo, RF116); o épico e
+  o critério de aceite acompanham.
+- **Ainda não feito:** os prints da Parte 2 em `evidencias/requisitos/` (o `prints.json` ainda descreve o totalizador
+  antigo) e a tarefa 2 do card no ENSPACE, até a redatora autorizar a atualização do card.
+- **Prints:** `evidencias/totalizador-01-menu-da-coluna.jpg`, `evidencias/totalizador-02-aplicar-em-todas.jpg` e
+  `evidencias/totalizador-03-engrenagem.jpg`.
+
 ## Totalizador igual ao do protótipo totalizadores · 2026-12-10
 
 - **Pedido:** a proposta do protótipo `totalizadores`, validada pela redatora em 2026-12-10, com os 4 ajustes na

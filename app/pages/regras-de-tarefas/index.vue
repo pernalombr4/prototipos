@@ -50,8 +50,16 @@ const tp = useTextos(textosPontos)
 useHead({ title: () => t.value.andaime.titulo })
 const {
   tela, regrasAbertas, regraAberta, abaDasRegras, regrasDePontos, administra, epico, comPontos, comBloqueio, estadoDaLista,
-  demanda, itemAberto, abrirItem, restaurar,
+  demanda, itemAberto, abrirItem, restaurar, totalizadorNoQuadro, mostrarCalculos,
 } = useTarefasPorOpcao()
+
+type EstadoDosCalculos = 'com' | 'sem' | 'desligados'
+const estadoDosCalculos = computed<EstadoDosCalculos>(() => !mostrarCalculos.value ? 'desligados' : Object.values(totalizadorNoQuadro.value).some(l => l.length) ? 'com' : 'sem')
+function definirCalculos(estado: EstadoDosCalculos) {
+  mostrarCalculos.value = estado !== 'desligados'
+  if (estado === 'com') totalizadorNoQuadro.value = Object.fromEntries(['pending', 'working', 'blocked', 'completed'].map(c => [c, [{ campo: 'points', operacao: 'soma' as const }]]))
+  if (estado === 'sem') totalizadorNoQuadro.value = {}
+}
 
 const telas: Record<Exclude<Tela, 'spaceflow' | 'spaceflowPontos'>, Component> = { tarefas: TelaTarefasRapidas, quadro: TelaQuadro, item: TelaDoItem }
 
@@ -160,6 +168,19 @@ function trocarEpico(e: Epico) {
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.papel }}</span>
         <UButton :label="t.andaime.administra" size="xs" :color="administra ? 'primary' : 'neutral'" :variant="administra ? 'solid' : 'subtle'" @click="administra = true" />
         <UButton :label="t.andaime.membro" size="xs" :color="!administra ? 'primary' : 'neutral'" :variant="!administra ? 'solid' : 'subtle'" @click="administra = false" />
+        <template v-if="tela === 'tarefas' && comPontos">
+          <USeparator orientation="vertical" class="mx-1 h-5" />
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.calculos }}</span>
+          <UButton
+            v-for="e in (['com', 'sem', 'desligados'] as const)"
+            :key="e"
+            :label="t.andaime.estadosDosCalculos[e]"
+            size="xs"
+            :color="estadoDosCalculos === e ? 'primary' : 'neutral'"
+            :variant="estadoDosCalculos === e ? 'solid' : 'subtle'"
+            @click="definirCalculos(e)"
+          />
+        </template>
         <template v-if="tela === 'tarefas'">
           <USeparator orientation="vertical" class="mx-1 h-5" />
           <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.lista }}</span>

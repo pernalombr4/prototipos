@@ -7,12 +7,12 @@
  * selo de prioridade, criação e vencimento com "Atrasada".
  *
  * PROPOSTA: o selo de pontos ao lado da prioridade (só quando a tarefa tem
- * pontos) e os cálculos do quadro no pé de cada raia (desde 2026-12-10, 1 configuração para o quadro); a referência do item ligado,
+ * pontos) e os cálculos de cada raia no pé dela (igual ao protótipo totalizadores); a referência do item ligado,
  * que abre o item (regra de bloqueio, rodada 3).
  */
 import type { Idioma } from '~/composables/useIdioma'
 import type { Situacao, TarefaRapida } from './mocksPontos'
-import type { CalculoDoQuadro } from '../totalizadores/mocks'
+import type { CalculosPorColuna } from '../totalizadores/mocks'
 import type { Textos } from './textosPontos'
 import { HOJE, membros } from './mocksPontos'
 import { formatarData } from './rotulos'
@@ -26,12 +26,16 @@ const props = defineProps<{
   comRegras: boolean
   /** Sem pontos: o andaime mostra só o épico do bloqueio por tarefas. Some o selo e o totalizador. */
   semPontos?: boolean
-  /** Os cálculos do quadro, guardados na visualização (botão "Totalizador" da barra). Vazio: sem pé. */
-  calculos?: CalculoDoQuadro[]
+  /** Os cálculos de cada coluna, guardados na visualização. */
+  calculos?: CalculosPorColuna
+  /** Engrenagem › Mostrar cálculos. */
+  mostrar?: boolean
+  /** Quem configura as Tarefas Rápidas mexe nos cálculos no pé da coluna. */
+  podeEditar?: boolean
   /** A referência do item ligado (DEM-4109, CHA-1042), ou null para tarefa sem item. */
   referencia?: (item: number | null) => string | null
 }>()
-const emit = defineEmits<{ abrir: [tarefa: TarefaRapida], abrirItem: [item: number] }>()
+const emit = defineEmits<{ abrir: [tarefa: TarefaRapida], abrirItem: [item: number], salvarCalculos: [calculos: CalculosPorColuna, aviso: string] }>()
 
 const raias: { valor: Situacao, icone: string, ponto: string, fundo: string }[] = [
   { valor: 'pending', icone: 'i-lucide-circle-ellipsis', ponto: 'bg-info', fundo: 'from-info/5' },
@@ -39,6 +43,7 @@ const raias: { valor: Situacao, icone: string, ponto: string, fundo: string }[] 
   { valor: 'blocked', icone: 'i-lucide-circle-pause', ponto: 'bg-error', fundo: 'from-error/10' },
   { valor: 'completed', icone: 'i-lucide-circle-check', ponto: 'bg-success', fundo: 'from-success/10' },
 ]
+const colunas = computed(() => raias.map(r => ({ valor: r.valor, rotulo: props.t.situacoes[r.valor] })))
 const porRaia = computed(() => Object.fromEntries(raias.map(r => [r.valor, props.tarefas.filter(x => x.status === r.valor)])) as Record<Situacao, TarefaRapida[]>)
 
 const corDaPrioridade = { low: 'info', normal: 'neutral', high: 'warning', urgent: 'error' } as const
@@ -115,12 +120,15 @@ const atrasada = (x: TarefaRapida) => x.status !== 'completed' && !!x.due_date &
       </div>
 
       <Totalizador
-        v-if="!semPontos && calculos?.length"
-        :calculos="calculos"
+        v-if="!semPontos && mostrar"
+        :calculos="calculos ?? {}"
+        :coluna="raia.valor"
+        :colunas="colunas"
         :tarefas="porRaia[raia.valor]"
-        :raia="t.situacoes[raia.valor]"
         :rotulo-dos-pontos="t.camposDaTarefa.pontos"
         :idioma="idioma"
+        :pode-editar="!!podeEditar"
+        @salvar="(c, aviso) => emit('salvarCalculos', c, aviso)"
       />
     </section>
   </div>
