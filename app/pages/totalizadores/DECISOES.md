@@ -1,5 +1,21 @@
 # Totalizadores: decisões
 
+## Rodada 3 · 2026-12-10 · editar no pé do kanban
+
+- **Pedido:** "mesmo com o papel de quem edita nao consigo editar no kanban. libere o editor ali tambem".
+- **Fronteira:** muda só o pé da coluna do kanban, para quem edita a visualização. O botão "Totalizador" e o modal
+  continuam, para montar os 3 cálculos de uma vez.
+- **Decisão:**
+  - clicar num cálculo do pé abre o menu com as operações do campo (Número e Contagem), "Campo", para trocar o campo,
+    e "Remover cálculo";
+  - "Calcular" aparece ao passar o mouse na coluna, enquanto o quadro tem menos de 3 cálculos, e abre a lista de
+    campos com as operações de cada um;
+  - o menu começa por "Vale para todas as colunas": a mudança vale para o quadro, e todas as colunas mudam juntas,
+    com o aviso "Totalizador salvo no quadro.";
+  - o mesmo cálculo (campo e operação) não entra 2 vezes;
+  - quem só usa a visualização vê os valores, sem menu e sem "Calcular".
+- **Print:** `evidencias/itens-quadro-editar-no-pe.jpg`.
+
 ## Rodada 2 · 2026-12-10 · acabamento visual
 
 - **Pedido:** a redatora aprovou o funcionamento e achou a tela "feia": textos de tamanhos diferentes, o Σ numa

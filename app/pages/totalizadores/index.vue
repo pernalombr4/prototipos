@@ -220,6 +220,8 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :linhas="(contratos as unknown as (Record<string, unknown> & { id: number })[])"
                 :campos="CAMPOS_DO_ITEM"
                 :calculos="ativa.config.totais.quadro"
+                :pode-editar="podeEditar"
+                @salvar="salvarQuadro"
                 :vazio="t.itens.nenhum"
                 :rotulo-de="rotuloDoItem"
               >
@@ -332,6 +334,8 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
                 :linhas="(tarefas as unknown as (Record<string, unknown> & { id: number })[])"
                 :campos="CAMPOS_DA_TAREFA"
                 :calculos="ativa.config.totais.quadro"
+                :pode-editar="podeEditar"
+                @salvar="salvarQuadro"
                 :vazio="t.tarefas.nenhuma"
                 :rotulo-de="rotuloDaTarefa"
               >
