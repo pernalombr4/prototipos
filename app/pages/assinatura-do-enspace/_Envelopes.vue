@@ -30,7 +30,7 @@ function limpar() { busca.value = ''; status.value = []; provedor.value = []; or
 
 const itensStatus = computed(() => ['pending', 'completed', 'rejected', 'canceled'].map(v => ({ label: props.t.status[v]!, value: v })))
 const itensProvedor = computed(() => provedores.map(p => ({ label: p.id === 'enspace' ? props.t.provedor.titulo : p.nome, value: p.id })))
-const itensOrigem = computed(() => ['standalone', 'form', 'workflow'].map(v => ({ label: props.t.origens[v]!, value: v })))
+const itensOrigem = computed(() => ['standalone', 'form', 'workflow', 'categoria'].map(v => ({ label: props.t.origens[v]!, value: v })))
 
 const linhas = computed(() => estado.envelopes.filter((e) => {
   const q = busca.value.trim().toLowerCase()
@@ -52,8 +52,8 @@ const colunas = computed<EnTableColumn[]>(() => [
   { key: 'criado', label: l.value.colunas.criado },
   { key: 'concluido', label: l.value.colunas.concluido },
 ])
-const iconeDaOrigem: Record<string, string> = { standalone: 'i-lucide-file-signature', form: 'i-lucide-text-cursor-input', workflow: 'i-lucide-workflow' }
-const textoDaOrigem = (e: Envelope) => e.origem.tipo === 'form' ? e.origem.formulario : e.origem.tipo === 'workflow' ? e.origem.fluxo : ''
+const iconeDaOrigem: Record<string, string> = { standalone: 'i-lucide-file-signature', form: 'i-lucide-text-cursor-input', workflow: 'i-lucide-workflow', categoria: 'i-lucide-list-checks' }
+const textoDaOrigem = (e: Envelope) => e.origem.tipo === 'form' ? e.origem.formulario : e.origem.tipo === 'workflow' ? e.origem.fluxo : e.origem.tipo === 'categoria' ? e.origem.categoria : ''
 
 function menuDo(e: Envelope) {
   return [[

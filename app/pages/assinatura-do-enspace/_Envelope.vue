@@ -22,7 +22,7 @@ import Nivel from './_Nivel.vue'
 import Documento from './_Documento.vue'
 
 const props = defineProps<{ t: Textos, id: number }>()
-const emit = defineEmits<{ voltar: [], item: [], validar: [] }>()
+const emit = defineEmits<{ voltar: [], item: [], validar: [], fluxo: [], tarefa: [] }>()
 const toast = useToast()
 
 const e = computed(() => envelopePorId(props.id)!)
@@ -35,7 +35,8 @@ const nivel = computed(() => nivelDe(signatarios(e.value).map(p => p.verificacao
 const origem = computed(() => {
   const o = e.value.origem
   if (o.tipo === 'form') return { texto: v.value.origemForm(o.formulario), extra: v.value.item(o.item), icone: 'i-lucide-text-cursor-input', ir: () => emit('item') }
-  if (o.tipo === 'workflow') return { texto: v.value.origemFluxo(o.fluxo), extra: '', icone: 'i-lucide-workflow', ir: null }
+  if (o.tipo === 'workflow') return { texto: v.value.origemFluxo(o.fluxo), extra: '', icone: 'i-lucide-workflow', ir: () => emit('fluxo') }
+  if (o.tipo === 'categoria') return { texto: v.value.origemCategoria(o.categoria), extra: v.value.tarefaN(o.tarefa), icone: 'i-lucide-list-checks', ir: () => emit('tarefa') }
   return { texto: props.t.origens.standalone, extra: '', icone: 'i-lucide-file-signature', ir: null }
 })
 

@@ -108,6 +108,7 @@ export type Origem =
   | { tipo: 'standalone' }
   | { tipo: 'form', formulario: string, item: number }
   | { tipo: 'workflow', fluxo: string }
+  | { tipo: 'categoria', categoria: string, tarefa: number }
 
 export interface Envelope {
   id: number
@@ -130,7 +131,7 @@ export interface Envelope {
 const CHROME = 'Chrome 131 · Windows'
 const SAFARI = 'Safari 18 · iPhone'
 
-export const ENVELOPE = { contratoLima: 412, propostaPrado: 418, termoObra: 421, aditivoSouza: 409, clicksignNda: 405 } as const
+export const ENVELOPE = { contratoLima: 412, propostaPrado: 418, fornecimentoFerro: 424, termoObra: 421, aditivoSouza: 409, clicksignNda: 405 } as const
 
 export const envelopesIniciais: Envelope[] = [
   {
@@ -193,6 +194,31 @@ export const envelopesIniciais: Envelope[] = [
       { tipo: 'created', em: '2026-12-10T14:05:00-03:00', ip: '189.40.77.12', navegador: CHROME },
       { tipo: 'sent', em: '2026-12-10T14:05:03-03:00', participante: 1 },
       { tipo: 'opened', em: '2026-12-10T16:12:44-03:00', participante: 1, ip: '189.40.77.12', navegador: CHROME },
+    ],
+  },
+  {
+    id: ENVELOPE.fornecimentoFerro,
+    reference: 'ENV-424',
+    title: 'Contrato de fornecimento · Ferro Forte Aços',
+    provider: 'enspace',
+    status: 'pending',
+    origem: { tipo: 'categoria', categoria: 'Contratos de fornecimento', tarefa: 2291 },
+    tipoDeDocumento: 'contrato',
+    created_at: '2026-12-10T09:40:00-03:00',
+    expires_at: '2026-12-17T09:40:00-03:00',
+    documento: { nome: 'contrato-fornecimento-ferro-forte.pdf', paginas: 3, sha256: 'e4b2d8f6a1c9037b5e2d8a4f6c1b9e3d7a0f5c2e8b4d6a1f3c9e7b5d2a0f8c46' },
+    participantes: [
+      { id: 1, nome: 'Bruno Tavares', email: 'bruno.tavares@vertice.example', papel: 'signer', ordem: 1, status: 'signed', verificacao: ['codigoEmail'], membro: 12, em: '2026-12-10T10:05:00-03:00', cpf: '***.482.***-07' },
+      { id: 2, nome: 'Diego Ferraz', email: 'diego.ferraz@ferroforte.example', telefone: '+55 31 9****-2207', papel: 'signer', ordem: 2, status: 'sent', verificacao: ['codigoEmail', 'codigoSms'] },
+    ],
+    eventos: [
+      { tipo: 'created', em: '2026-12-10T09:40:00-03:00' },
+      { tipo: 'sent', em: '2026-12-10T09:40:02-03:00', participante: 1 },
+      { tipo: 'opened', em: '2026-12-10T10:02:31-03:00', participante: 1, ip: '200.155.18.41', navegador: CHROME },
+      { tipo: 'verified', em: '2026-12-10T10:03:10-03:00', participante: 1, ip: '200.155.18.41', verificacao: 'codigoEmail' },
+      { tipo: 'consented', em: '2026-12-10T10:04:40-03:00', participante: 1, ip: '200.155.18.41' },
+      { tipo: 'signed', em: '2026-12-10T10:05:00-03:00', participante: 1, ip: '200.155.18.41', navegador: CHROME },
+      { tipo: 'sent', em: '2026-12-10T10:05:02-03:00', participante: 2 },
     ],
   },
   {

@@ -98,8 +98,7 @@ flowchart LR
 ### Maquete
 
 - O documento é desenhado em HTML. O texto do contrato é dado do cliente e fica em português nos 3 idiomas.
-- O Spaceflow e a tarefa Integração não foram prototipados: o nó já aceita qualquer provedor pelo identificador, e a
-  tarefa precisa só incluir a Assinatura ENSPACE na lista. Estão descritos no relatório da pesquisa.
+- O Spaceflow e a tarefa Integração entraram na rodada 2.
 - Baixar e Exportar pacote mostram uma notificação no lugar do arquivo; Abrir e Validar por arquivo não abrem nada (o arraste valida o código digitado). Salvar rascunho abre o aviso de
   fora do escopo: funciona como no protótipo do módulo.
 - O código de teste é 482915; os códigos de validação que existem são K7QM-28XD-41PL e R3TX-90KD-57MA.
@@ -134,6 +133,40 @@ flowchart LR
 | `evidencias/10-construtor-campo-assinatura.jpg` | Painel do bloco Assinatura (fase 2) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
+| `evidencias/13-no-do-spaceflow.jpg` | Nó do Spaceflow com a Assinatura ENSPACE (rodada 2) |
+| `evidencias/14-tarefa-integracao-concluida.jpg` | Tarefa Integração concluída sozinha (rodada 2) |
 
 As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop-novo-envelope-*`) estão citadas no
 `PESQUISA.md` e no `BRIEFING.md`.
+
+## Rodada 2 · 2026-12-10
+
+- **Pedido (literal):** "sim, escreve assim e segue para o commit" e "pode continuar construindo o prototipo".
+- **O que entrou:** as 2 portas de fluxo da fase 1, que a rodada 1 só descrevia.
+- **Fronteira:** muda o painel do nó Assinatura eletrônica e o bloco da tarefa Integração; a lista e o detalhe do
+  envelope ganham a origem "Fluxo da categoria". O resto do Spaceflow (canvas, abas, execução) segue o protótipo
+  `modulo-de-assinaturas`.
+
+### O que a proposta decide
+
+- **D11. O nó do Spaceflow usa a Assinatura ENSPACE como qualquer provedor.** "Assinatura ENSPACE · Sem credencial" é o
+  1º valor de Provedor e credencial. Com ela, o painel ganha:
+  - o aviso "O envelope sai assim que o nó executa. Não há rascunho.";
+  - tipo de documento, verificação de quem assina (vale para todos os signatários do nó) e o nível ao vivo, com os
+    mesmos avisos do Novo envelope; Salvar fica desligado quando o nível não atende o tipo;
+  - a chave do celular na lista, só quando há SMS ou WhatsApp;
+  - a saída do nó: status, PDF assinado, código de validação e signatários, para o próximo nó usar (no exemplo,
+    "Atualizar item" anexa o PDF).
+- **D12. A tarefa Integração conclui sozinha.** O bloco "Integração: Assinatura ENSPACE" lista cada pessoa com o status
+  e a verificação, com "Lembrar" só para quem está na vez. Quando todos assinam, a tarefa vai para Concluída e o PDF
+  assinado vai para o item. "Concluir Tarefa" sai, porque não há portal externo para conferir. Recusa, cancelamento e
+  prazo vencido levam a tarefa a erro, como no protótipo do módulo (M35, C48).
+- **D13. A origem diz de onde o envelope veio e leva até lá.** "Spaceflow" abre o fluxo; "Fluxo da categoria" abre a
+  tarefa.
+- **Campo antigo:** nada na tela. O tipo de campo nunca entrou na lista de tipos do develop; a fase 1 só o tira do
+  código, depois de os devs confirmarem que nenhum workspace de produção tem dado nele.
+
+### Maquete
+
+- O andaime tem "Simular: Diego Ferraz assina", que conclui o envelope ENV-424 e, com ele, a tarefa #2291.
+- As abas Execuções, Versões, Comentários e Logs do fluxo e a aba Item da tarefa não abrem.
