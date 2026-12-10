@@ -195,7 +195,7 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
       </template>
     </UTable>
 
-    <div class="flex items-center justify-between gap-3 border-t border-default pt-4" :class="comRodape ? 'mt-2' : 'mt-4'">
+    <div class="flex items-center justify-between gap-3 pt-4" :class="comRodape ? 'border-t border-default' : ''">
       <span class="text-sm text-muted">{{ t.paginacao.mostrando(linhas.length ? (pagina - 1) * 10 + 1 : 0, Math.min(pagina * 10, linhas.length), linhas.length) }}</span>
       <UPagination v-model:page="pagina" :total="linhas.length" :items-per-page="10" size="sm" />
     </div>

@@ -1,5 +1,24 @@
 # Totalizadores: decisões
 
+## Achado da casca · 2026-12-10 · espaço acima da paginação
+
+- **Pedido:** "no nosso prototipo pode eliminar esse espaço desnecessario ok? e pode incluir pra tirarem ele dali
+  tambem, como parte do desenvolvimento ou um card a parte bem simples".
+- **No produto:** a paginação da tabela de itens é uma faixa com fundo e bordas próprias, com 8 px de margem acima.
+  Entre a última linha da tabela e a faixa fica uma tira vazia.
+- **No protótipo:** a cópia tinha 16 px. A paginação agora encosta na tabela:
+  - com os cálculos ligados, a borda da paginação separa a linha de totais da paginação;
+  - com os cálculos desligados, a borda da última linha da tabela faz a separação, sem linha dupla.
+- **Para o produto:** a correção é independente desta demanda e pode entrar antes ou depois dela. Vai nos requisitos
+  como parte própria, no épico do que dá para fazer hoje, ou num card à parte:
+  - **Problema:** entre a última linha da tabela de itens e a paginação sobra uma tira vazia de 8 px, que parece
+    espaço reservado;
+  - **Proposta:** a paginação encosta na tabela, sem a margem de cima, e mantém a borda que separa as 2;
+  - **Critério de aceite:** na tabela de itens, com 1 página ou mais, a borda de cima da paginação fica colada à
+    borda de baixo da última linha, sem linha dupla, no tema claro e no escuro.
+  - O kanban usa a mesma paginação, com borda e cantos arredondados; ali o espaço separa o quadro da paginação e
+    fica como está.
+
 ## Rodada 5 · 2026-12-10 · cálculos próprios de cada coluna do kanban
 
 - **Pedido:** "quando eu coloco pra remover calculo em uma raia, removo em todas. isso nao deveria acontecer. posso
@@ -36,7 +55,7 @@
   - a tabela termina na última linha, sem linha de totais;
   - as colunas do kanban terminam no último cartão, sem pé;
   - nada guarda espaço para os cálculos.
-  - O espaço de 16 px entre a tabela e a paginação vem da tela copiada e existe com os cálculos ligados ou desligados.
+  - O espaço acima da paginação saiu: ver "Achado da casca" abaixo.
 - **Andaime:** "Cálculos: Ligados · Desligados" liga e desliga os cálculos em todas as visualizações, para comparar a
   tela nos 2 estados. Prints: `evidencias/itens-tabela-calculos-desligados.jpg` e
   `evidencias/itens-quadro-calculos-desligados.jpg`.
