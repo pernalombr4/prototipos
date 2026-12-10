@@ -10,7 +10,7 @@
  * O que não muda: a casca, a barra de visualizações, a barra de ferramentas, os cartões e a paginação.
  */
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { CalculoDoQuadro, Campo, Contrato, Fase, Operacao, Situacao, Tarefa, Visualizacao } from './mocks'
+import type { CalculosPorColuna, Campo, Contrato, Fase, Operacao, Situacao, Tarefa, Visualizacao } from './mocks'
 import type { ColunaDoQuadro } from './_QuadroComTotais.vue'
 import { CAMPOS_DA_TAREFA, CAMPOS_DO_ITEM, CONTRATOS, FASES, HOJE, SITUACOES, TAREFAS, categoria, membro, visualizacoesIniciais, workspace } from './mocks'
 import { textos } from './textos'
@@ -24,7 +24,7 @@ import decisoesMd from './DECISOES.md?raw'
 
 definePageMeta({
   titulo: 'Totalizadores',
-  descricao: 'Soma, média, mínimo, máximo e contagem nas tabelas e nos kanbans de itens e de Tarefas Rápidas. Na tabela, 1 cálculo por coluna numa linha de totais; no kanban, até 3 cálculos no pé de todas as colunas. O total cobre todas as páginas do filtro e fica salvo na visualização.',
+  descricao: 'Soma, média, mínimo, máximo e contagem nas tabelas e nos kanbans de itens e de Tarefas Rápidas. Na tabela, 1 cálculo por coluna numa linha de totais; no kanban, até 3 cálculos no pé de cada coluna, próprios da coluna ou aplicados a todas. O total cobre todas as páginas do filtro e fica salvo na visualização.',
   status: 'em-revisao',
   atualizado: '2026-12-10',
   tela: 'Categoria Contratos (tabela e kanban) e Tarefas Rápidas (kanban e tabela)',
@@ -116,9 +116,9 @@ const maisOpcoesDosItens = computed<DropdownMenuItem[][]>(() => [
 const engrenagemAberta = ref(false)
 const engrenagemDasTarefasAberta = ref(false)
 
-function salvarQuadro(calculos: CalculoDoQuadro[]) {
+function salvarQuadro(calculos: CalculosPorColuna, aviso: string) {
   ativa.value.config.totais.quadro = calculos
-  toast.add({ title: calculos.length ? t.value.totais.ligado : t.value.totais.desligado, icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
+  toast.add({ title: aviso, icon: 'i-lucide-circle-check', color: 'success', duration: 2500 })
 }
 
 /* ---------- formato ---------- */

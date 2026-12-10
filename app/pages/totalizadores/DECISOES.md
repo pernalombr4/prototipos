@@ -1,5 +1,38 @@
 # Totalizadores: decisões
 
+## Rodada 5 · 2026-12-10 · cálculos próprios de cada coluna do kanban
+
+- **Pedido:** "quando eu coloco pra remover calculo em uma raia, removo em todas. isso nao deveria acontecer. posso
+  querar uma com calculo e outra sem".
+- **Fronteira:** muda só o pé da coluna do kanban (itens e Tarefas Rápidas). A tabela, a engrenagem e o protótipo de
+  Pontos ficam iguais.
+- **Decisão:**
+  - cada coluna tem os seus cálculos, até 3; uma coluna pode ter cálculo e a vizinha não;
+  - o menu do cálculo e o de "Adicionar cálculo" começam pelo nome da coluna ("Coluna Assinado") e pela opção
+    "Aplicar a todas as colunas", desligada a cada vez que o menu abre;
+  - **desligada:** trocar a operação, trocar o campo, adicionar e remover valem só para a coluna clicada, com o aviso
+    "Cálculo salvo na coluna Assinado." ou "Cálculo removido da coluna Assinado.";
+  - **ligada:** a mesma ação vale para o quadro inteiro:
+    - adicionar põe o cálculo em toda coluna que ainda não o tem e tem espaço;
+    - trocar substitui aquele cálculo (mesmo campo e operação) em todas as colunas, e o põe nas que não o tinham;
+    - remover tira aquele cálculo de todas as colunas;
+  - coluna sem cálculo mostra "+ Adicionar cálculo" a quem edita; quem só usa não vê pé nessa coluna;
+  - a coluna Encerrado do Funil de contratos começa sem cálculo, para mostrar o caso.
+- **Por que a opção começa desligada:** a redatora esperava que remover numa raia mexesse só nela. Ligada por padrão,
+  o erro relatado continuaria acontecendo.
+- **Impacto na solução:**
+  - **o que se guarda:** a chave `totais.quadro` da visualização passa de 1 lista para 1 lista por coluna, com o valor
+    da coluna como chave (`{ "Assinado": [{ campo, operacao }] }`);
+  - **coluna nova** (opção nova no campo que agrupa) nasce sem cálculo; quem edita adiciona nela ou usa "Aplicar a
+    todas as colunas";
+  - **coluna apagada:** a chave dela fica na configuração e não aparece; o back-end pode limpar ao salvar;
+  - **cálculo no back-end:** continua 1 chamada por quadro. A consulta agrupada pelo campo da coluna pede a união dos
+    cálculos de todas as colunas, e cada coluna mostra os seus;
+  - **Pontos (regras-de-tarefas, épico 1, parte 2):** os requisitos dizem "1 configuração para o quadro". Mudam quando
+    esta regra for levada para lá, depois da validação deste protótipo.
+- **Prints:** `evidencias/itens-quadro-com-totais.jpg`, `evidencias/itens-quadro-menu-da-coluna.jpg` e
+  `evidencias/itens-quadro-aplicar-em-todas.jpg`.
+
 ## Rodada 4 · 2026-12-10 · estado vazio, engrenagem e kanban sem botão na barra
 
 - **Pedido:** o rodapé vazio da tabela parecia espaço em branco. A redatora pediu:
@@ -43,7 +76,7 @@
 - **O menu "Mais opções" é cópia do produto:** Lixeira e Ações em lote, com o mesmo ícone de engrenagem. O rótulo
   "Configurações da tabela" do protótipo vizinho saiu.
 - **Prints:** `evidencias/itens-tabela-com-totais.jpg`, `evidencias/itens-quadro-com-totais.jpg`,
-  `evidencias/itens-quadro-adicionar-no-menu.jpg`, `evidencias/itens-tabela-menu-calculos.jpg`, `evidencias/itens-engrenagem-mostrar-calculos.jpg`,
+  `evidencias/itens-tabela-menu-calculos.jpg`, `evidencias/itens-engrenagem-mostrar-calculos.jpg`,
   `evidencias/itens-quadro-adicionar-calculo.jpg` e `evidencias/tarefas-engrenagem-mostrar-calculos.jpg`.
 
 ## Rodada 3 · 2026-12-10 · editar no pé do kanban
@@ -110,7 +143,7 @@
    - Com um cálculo escolhido, a célula mostra a operação e o valor; clicar reabre o menu, com "Nenhum" para tirar.
    - A dica do valor diz sobre quantos valores ele foi calculado ("Média de 25 valores preenchidos").
    - Cada mudança salva na visualização, para todas as pessoas, com o aviso "Cálculo salvo na visualização Carteira."
-2. **Kanban: até 3 cálculos, os mesmos em todas as colunas, no pé.**
+2. **Kanban: até 3 cálculos, os mesmos em todas as colunas, no pé.** Desde a rodada 5, cada coluna tem os seus.
    - O botão "Totalizador" da barra abre o modal "Totalizador do quadro", com até 3 linhas de Campo e Operação e a
      prévia na 1ª coluna.
    - O pé de cada coluna lista "<Operação> · <Campo>" e o valor (rodada 2).
