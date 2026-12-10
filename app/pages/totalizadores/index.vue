@@ -144,6 +144,8 @@ const trilha = computed(() => secao.value === 'categorias'
 
 /* ---------- andaime ---------- */
 
+const mostrarEmTodas = (mostrar: boolean) => visualizacoes.value.forEach((v) => { v.config.totais.mostrar = mostrar })
+
 const irPara = computed<DropdownMenuItem[][]>(() => {
   const a = t.value.andaime.telas
   const ir = (s: Secao, ref: string) => () => {
@@ -427,6 +429,10 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.papel }}</span>
         <UButton :label="t.andaime.configura" size="xs" :color="podeEditar ? 'primary' : 'neutral'" :variant="podeEditar ? 'solid' : 'subtle'" @click="podeEditar = true" />
         <UButton :label="t.andaime.membro" size="xs" :color="!podeEditar ? 'primary' : 'neutral'" :variant="!podeEditar ? 'solid' : 'subtle'" @click="podeEditar = false" />
+        <USeparator orientation="vertical" class="mx-1 h-5" />
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.calculos }}</span>
+        <UButton :label="t.andaime.ligados" size="xs" :color="ativa.config.totais.mostrar ? 'primary' : 'neutral'" :variant="ativa.config.totais.mostrar ? 'solid' : 'subtle'" @click="mostrarEmTodas(true)" />
+        <UButton :label="t.andaime.desligados" size="xs" :color="!ativa.config.totais.mostrar ? 'primary' : 'neutral'" :variant="!ativa.config.totais.mostrar ? 'solid' : 'subtle'" @click="mostrarEmTodas(false)" />
 
         <ControlesDePrototipo class="ml-auto" />
 

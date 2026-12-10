@@ -32,6 +32,14 @@
     esta regra for levada para lá, depois da validação deste protótipo.
 - **Prints:** `evidencias/itens-quadro-com-totais.jpg`, `evidencias/itens-quadro-menu-da-coluna.jpg` e
   `evidencias/itens-quadro-aplicar-em-todas.jpg`.
+- **Cálculos desligados (engrenagem › Mostrar cálculos):**
+  - a tabela termina na última linha, sem linha de totais;
+  - as colunas do kanban terminam no último cartão, sem pé;
+  - nada guarda espaço para os cálculos.
+  - O espaço de 16 px entre a tabela e a paginação vem da tela copiada e existe com os cálculos ligados ou desligados.
+- **Andaime:** "Cálculos: Ligados · Desligados" liga e desliga os cálculos em todas as visualizações, para comparar a
+  tela nos 2 estados. Prints: `evidencias/itens-tabela-calculos-desligados.jpg` e
+  `evidencias/itens-quadro-calculos-desligados.jpg`.
 
 ## Rodada 4 · 2026-12-10 · estado vazio, engrenagem e kanban sem botão na barra
 
