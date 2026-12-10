@@ -144,7 +144,23 @@ const trilha = computed(() => secao.value === 'categorias'
 
 /* ---------- andaime ---------- */
 
-const mostrarEmTodas = (mostrar: boolean) => visualizacoes.value.forEach((v) => { v.config.totais.mostrar = mostrar })
+type EstadoDosCalculos = 'com' | 'sem' | 'desligados'
+const estadoDosCalculos = computed<EstadoDosCalculos>(() => {
+  const k = ativa.value.config.totais
+  if (!k.mostrar) return 'desligados'
+  return Object.keys(k.tabela).length || Object.values(k.quadro).some(l => l.length) ? 'com' : 'sem'
+})
+function definirCalculos(estado: EstadoDosCalculos) {
+  const iniciais = visualizacoesIniciais()
+  for (const v of visualizacoes.value) {
+    if (estado === 'desligados') {
+      v.config.totais.mostrar = false
+      continue
+    }
+    const inicial = iniciais.find(i => i.reference === v.reference)!.config.totais
+    v.config.totais = estado === 'com' ? inicial : { mostrar: true, tabela: {}, quadro: {} }
+  }
+}
 
 const irPara = computed<DropdownMenuItem[][]>(() => {
   const a = t.value.andaime.telas
@@ -431,8 +447,15 @@ const visualizacoesDasTarefas = computed(() => visualizacoes.value.filter(v => v
         <UButton :label="t.andaime.membro" size="xs" :color="!podeEditar ? 'primary' : 'neutral'" :variant="!podeEditar ? 'solid' : 'subtle'" @click="podeEditar = false" />
         <USeparator orientation="vertical" class="mx-1 h-5" />
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.andaime.calculos }}</span>
-        <UButton :label="t.andaime.ligados" size="xs" :color="ativa.config.totais.mostrar ? 'primary' : 'neutral'" :variant="ativa.config.totais.mostrar ? 'solid' : 'subtle'" @click="mostrarEmTodas(true)" />
-        <UButton :label="t.andaime.desligados" size="xs" :color="!ativa.config.totais.mostrar ? 'primary' : 'neutral'" :variant="!ativa.config.totais.mostrar ? 'solid' : 'subtle'" @click="mostrarEmTodas(false)" />
+        <UButton
+          v-for="e in (['com', 'sem', 'desligados'] as const)"
+          :key="e"
+          :label="{ com: t.andaime.comCalculos, sem: t.andaime.semCalculos, desligados: t.andaime.desligados }[e]"
+          size="xs"
+          :color="estadoDosCalculos === e ? 'primary' : 'neutral'"
+          :variant="estadoDosCalculos === e ? 'solid' : 'subtle'"
+          @click="definirCalculos(e)"
+        />
 
         <ControlesDePrototipo class="ml-auto" />
 

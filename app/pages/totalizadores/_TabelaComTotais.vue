@@ -43,6 +43,7 @@ const selecionadas = ref<number[]>([])
 
 const primeiro = computed(() => props.campos[0]!)
 const comRodape = computed(() => props.mostrar && (props.podeEditar || Object.keys(totais.value).length > 0))
+const semCalculo = computed(() => Object.keys(totais.value).length === 0)
 const rodape = computed(() => comRodape.value ? { footer: '' } : {})
 const colunas = computed<TableColumn<Linha>[]>(() => [
   { id: 'select', header: '', ...rodape.value, meta: { class: { th: 'w-10', td: 'w-10' } } },
@@ -185,7 +186,8 @@ const menuGeral = computed<DropdownMenuItem[][]>(() => [
           <UDropdownMenu v-else-if="podeEditar" :items="menuDe(c)" :content="{ align: c.tipo === 'numero' ? 'end' : 'start', side: 'top' }" :ui="{ content: 'w-48' }">
             <button
               type="button"
-              class="rounded-sm text-xs text-dimmed opacity-0 transition-opacity duration-150 group-hover/rodape:opacity-100 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
+              :class="semCalculo ? 'opacity-100' : 'opacity-0'"
+              class="rounded-sm text-xs text-dimmed transition-opacity duration-150 group-hover/rodape:opacity-100 hover:text-highlighted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=open]:text-highlighted data-[state=open]:opacity-100 motion-reduce:transition-none"
               :aria-label="t.totais.calcularColuna(rotuloDe(c))"
             >
               {{ t.totais.calcular }}

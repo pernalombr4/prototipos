@@ -1,5 +1,20 @@
 # Totalizadores: decisões
 
+## Rodada 5 · 2026-12-10 · cálculos ligados, sem nenhum cálculo
+
+- **Pedido:** "tá ligado o cálculo, mas está vazio, nenhuma coluna configurada. Como que fica esse espaço separado ali
+  na raia do Kanban? E isso também lá nas tabelas precisa ser prototipado."
+- **Quem só usa:** não vê nada. A tabela termina na última linha e a coluna do kanban no último cartão, igual aos
+  cálculos desligados.
+- **Quem edita a visualização:**
+  - tabela: a linha de totais aparece, com a altura de uma linha, o botão da calculadora e "Calcular" em cada coluna,
+    sempre visível. Antes, "Calcular" só aparecia ao passar o mouse, e a linha vazia parecia espaço sobrando;
+  - com 1 cálculo ou mais, "Calcular" volta a aparecer só ao passar o mouse nas colunas sem cálculo;
+  - kanban: cada coluna termina em "+ Adicionar cálculo", numa linha de texto pequeno. É a única porta para o
+    primeiro cálculo da coluna, por isso fica visível.
+- **Prints:** `evidencias/itens-tabela-sem-calculo.jpg`, `evidencias/itens-tabela-sem-calculo-so-usa.jpg`,
+  `evidencias/itens-quadro-sem-calculo.jpg` e `evidencias/itens-quadro-sem-calculo-so-usa.jpg`.
+
 ## Achado da casca · 2026-12-10 · espaço acima da paginação
 
 - **Pedido:** "no nosso prototipo pode eliminar esse espaço desnecessario ok? e pode incluir pra tirarem ele dali
@@ -56,8 +71,8 @@
   - as colunas do kanban terminam no último cartão, sem pé;
   - nada guarda espaço para os cálculos.
   - O espaço acima da paginação saiu: ver "Achado da casca" abaixo.
-- **Andaime:** "Cálculos: Ligados · Desligados" liga e desliga os cálculos em todas as visualizações, para comparar a
-  tela nos 2 estados. Prints: `evidencias/itens-tabela-calculos-desligados.jpg` e
+- **Andaime:** "Cálculos: Com cálculos · Ligados, sem cálculo · Desligados" põe todas as visualizações num dos 3
+  estados, para comparar a tela. Prints: `evidencias/itens-tabela-calculos-desligados.jpg` e
   `evidencias/itens-quadro-calculos-desligados.jpg`.
 
 ## Rodada 4 · 2026-12-10 · estado vazio, engrenagem e kanban sem botão na barra
