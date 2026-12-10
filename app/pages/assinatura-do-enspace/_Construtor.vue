@@ -7,7 +7,7 @@
  * Bloco, Esconder Campo, Largura, Conteúdo Adicional e Configurações; Configurações abre uma janela, não uma lateral.
  *
  * PROPOSTA: o bloco do campo Assinatura mostra o provedor e quem assina, e a janela de Configurações dele ganha as
- * seções da assinatura. O campo deixa de guardar a imagem: ele cria o envelope (da Assinatura ENSPACE ou de um provedor
+ * seções da assinatura. O campo deixa de guardar a imagem: ele cria o envelope (da EnspaceSign ou de um provedor
  * conectado, pedido da redatora) e guarda o status e o PDF assinado.
  */
 import type { TipoDeDocumento } from './mocks'

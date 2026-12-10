@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A tarefa Integração do fluxo da categoria, com a Assinatura ENSPACE.
+ * A tarefa Integração do fluxo da categoria, com a EnspaceSign.
  *
  * A casca segue o protótipo do módulo (cópia do print do QA de 18/11/2026): "#<n> - Integração", abas Tarefa, Item e
  * Histórico, Detalhes da Tarefa e o bloco "Integração: <provedor>". PROPOSTA desta demanda:

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Integrações › Apps › Assinatura ENSPACE. PROPOSTA inteira: a página que hoje não existe.
+ * Integrações › Apps › EnspaceSign. PROPOSTA inteira: a página que hoje não existe.
  *
  * Segue a página de provedor do protótipo do módulo (logo, nome, estado e abas), sem a parte de credencial: o provedor
  * ENSPACE já vem pronto. As abas dizem o padrão dos envelopes, a prova que o ENSPACE guarda e o uso no mês.
@@ -13,11 +13,11 @@ import Nivel from './_Nivel.vue'
 import Verificacoes from './_Verificacoes.vue'
 
 const props = defineProps<{ t: Textos }>()
-const emit = defineEmits<{ voltar: [], validar: [] }>()
+const emit = defineEmits<{ voltar: [], validar: [], novo: [], fluxo: [], tarefa: [], construtor: [] }>()
 const toast = useToast()
 const p = computed(() => props.t.provedor)
 
-const aba = ref<'padrao' | 'prova' | 'uso'>('padrao')
+const aba = defineModel<'padrao' | 'prova' | 'uso'>('aba', { default: 'padrao' })
 const abas = computed(() => [
   { label: p.value.abas.padrao, value: 'padrao', icon: 'i-lucide-sliders-horizontal' },
   { label: p.value.abas.prova, value: 'prova', icon: 'i-lucide-shield-check' },
@@ -39,6 +39,13 @@ function salvar() {
     toast.add({ title: props.t.geral.salvo, icon: 'i-lucide-check', color: 'success' })
   }, 600)
 }
+
+const ondeUsar = [
+  { chave: 'envelope', icone: 'i-lucide-file-plus-2', ir: () => emit('novo') },
+  { chave: 'fluxo', icone: 'i-lucide-workflow', ir: () => emit('fluxo') },
+  { chave: 'categoria', icone: 'i-lucide-list-checks', ir: () => emit('tarefa') },
+  { chave: 'formulario', icone: 'i-lucide-text-cursor-input', ir: () => emit('construtor') },
+] as const
 
 const uso = [
   { chave: 'concluidos', n: 38, cor: 'text-success', icone: 'i-lucide-check-circle' },
@@ -107,6 +114,13 @@ const uso = [
 
         <!-- Prova e validade -->
         <div v-else-if="aba === 'prova'" key="prova" class="space-y-5">
+          <UAlert
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-badge-alert"
+            :title="p.prova.icp"
+            :description="p.prova.icpTexto"
+          />
           <section class="rounded-lg border border-default bg-default p-5">
             <h2 class="font-semibold text-highlighted">{{ p.prova.titulo }}</h2>
             <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,28 +134,48 @@ const uso = [
             </ul>
           </section>
           <div class="grid gap-5 lg:grid-cols-2">
-            <section class="space-y-3 rounded-lg border border-default bg-default p-5">
+            <section class="space-y-2 rounded-lg border border-default bg-default p-5">
               <h2 class="flex items-center gap-2 font-semibold text-highlighted"><UIcon name="i-lucide-scale" class="size-4 text-muted" />{{ p.prova.leis }}</h2>
               <p class="text-sm text-toned">{{ p.prova.leisTexto }}</p>
-              <USeparator />
-              <h3 class="text-sm font-medium text-highlighted">{{ p.prova.validar }}</h3>
-              <p class="text-sm text-muted">{{ p.prova.validarDesc }}</p>
-              <UButton :label="p.prova.abrirValidar" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" @click="emit('validar')" />
             </section>
-            <UAlert color="warning" variant="subtle" icon="i-lucide-badge-alert" :title="p.prova.icp" :description="p.prova.icpTexto" />
+            <section class="flex flex-col items-start gap-2 rounded-lg border border-default bg-default p-5">
+              <h2 class="flex items-center gap-2 font-semibold text-highlighted"><UIcon name="i-lucide-badge-check" class="size-4 text-muted" />{{ p.prova.validar }}</h2>
+              <p class="text-sm text-muted">{{ p.prova.validarDesc }}</p>
+              <UButton :label="p.prova.abrirValidar" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" class="mt-auto" @click="emit('validar')" />
+            </section>
           </div>
         </div>
 
         <!-- Uso -->
-        <section v-else key="uso" class="rounded-lg border border-default bg-default p-5">
-          <h2 class="font-semibold text-highlighted">{{ p.uso.titulo }}</h2>
-          <div class="mt-4 grid gap-4 sm:grid-cols-3">
-            <div v-for="u in uso" :key="u.chave" class="rounded-lg bg-elevated/50 p-4">
-              <p class="flex items-center gap-1.5 text-sm text-muted"><UIcon :name="u.icone" class="size-4" :class="u.cor" />{{ p.uso[u.chave] }}</p>
-              <p class="mt-1 text-2xl font-semibold tabular-nums text-highlighted">{{ u.n }}</p>
+        <div v-else key="uso" class="space-y-5">
+          <section class="rounded-lg border border-default bg-default p-5">
+            <h2 class="font-semibold text-highlighted">{{ p.ondeUsar.titulo }}</h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <button
+                v-for="(o, i) in ondeUsar"
+                :key="o.chave"
+                type="button"
+                class="group flex animate-[entrada_.3s_ease-out_both] flex-col items-start gap-2 rounded-lg border border-default p-4 text-left transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary"
+                :style="{ animationDelay: `${i * 40}ms` }"
+                @click="o.ir()"
+              >
+                <span class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><UIcon :name="o.icone" class="size-4" /></span>
+                <span class="text-sm font-medium text-highlighted">{{ p.ondeUsar.itens[o.chave]!.titulo }}</span>
+                <span class="text-sm text-muted">{{ p.ondeUsar.itens[o.chave]!.texto }}</span>
+                <span class="mt-auto flex items-center gap-1 pt-1 text-xs font-medium text-primary">{{ p.ondeUsar.abrir }}<UIcon name="i-lucide-arrow-right" class="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+              </button>
             </div>
-          </div>
-        </section>
+          </section>
+          <section class="rounded-lg border border-default bg-default p-5">
+            <h2 class="font-semibold text-highlighted">{{ p.uso.titulo }}</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+              <div v-for="u in uso" :key="u.chave" class="rounded-lg bg-elevated/50 p-4">
+                <p class="flex items-center gap-1.5 text-sm text-muted"><UIcon :name="u.icone" class="size-4" :class="u.cor" />{{ p.uso[u.chave] }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums text-highlighted">{{ u.n }}</p>
+              </div>
+            </div>
+          </section>
+        </div>
       </Transition>
     </div>
   </div>

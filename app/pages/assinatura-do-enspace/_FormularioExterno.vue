@@ -4,7 +4,7 @@
  * `formulario-anonimo` (título, "de <workspace>", campos, botão), que já propõe o link sem login.
  *
  * PROPOSTA, como no Jotform: o campo Assinatura não desenha nada no formulário. Ele avisa o que vem depois, e o botão
- * "Continuar para a assinatura" gera o documento com as respostas, cria o envelope da Assinatura ENSPACE e abre a
+ * "Continuar para a assinatura" gera o documento com as respostas, cria o envelope da EnspaceSign e abre a
  * assinatura na mesma página, começando pelo código no e-mail que a pessoa digitou.
  */
 import { workspace } from './mocks'

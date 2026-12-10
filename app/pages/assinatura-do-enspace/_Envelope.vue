@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * O detalhe do envelope da Assinatura ENSPACE. A base é a do protótipo do módulo (topo com até 2 ações e "Mais ações",
+ * O detalhe do envelope da EnspaceSign. A base é a do protótipo do módulo (topo com até 2 ações e "Mais ações",
  * 1 faixa de estado, Participantes, Documento e Trilha à esquerda, Detalhes à direita).
  *
  * PROPOSTA, só neste provedor:

@@ -2,7 +2,7 @@
 /**
  * Novo envelope. Cópia do modal do develop (3 abas: Envelope, Documento, Participantes; Ordem, Nome, E-mail e Papel).
  *
- * PROPOSTA, só com a Assinatura ENSPACE:
+ * PROPOSTA, só com a EnspaceSign:
  * - Credencial some do caminho: o provedor não pede;
  * - "Tipo de documento" e "Prazo para assinar" na aba Envelope;
  * - a coluna Verificação por participante, com o padrão da página do provedor, e o Celular quando o canal pede;
@@ -234,7 +234,7 @@ const abas = computed(() => [
         </div>
       </Transition>
 
-      <!-- Nível e avisos (só Assinatura ENSPACE) -->
+      <!-- Nível e avisos (só EnspaceSign) -->
       <Transition enter-active-class="transition-[opacity,transform] duration-200" enter-from-class="opacity-0 translate-y-1">
         <div v-if="enspace" class="mt-5 space-y-3 border-t border-default pt-4">
           <div class="grid items-center gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">

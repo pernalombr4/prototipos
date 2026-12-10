@@ -10,7 +10,7 @@
   tem signature field aberto pra teste").
 - **Modelo escolhido (decisão da redatora em 2026-12-10):** C na fase 1, D na fase 2. Pergunta dela: "ou c como fase 1 o
   d como fase 2, só complementando com o campo?". Resposta: "sim, escreve assim".
-  - **Fase 1:** a Assinatura ENSPACE entra como 6º provedor do módulo de assinaturas (modelo C), e o campo de
+  - **Fase 1:** a EnspaceSign entra como 6º provedor do módulo de assinaturas (modelo C), e o campo de
     assinatura de hoje sai do produto. Antes de apagar o campo, os devs confirmam que nenhum workspace de produção tem
     dado nele; se tiver, o campo fica só para leitura.
   - **Fase 2:** o bloco Assinatura no formulário e no Gerar Arquivo (o que faz o C virar D). Ele só cria um envelope do
@@ -21,9 +21,9 @@
 ### Fronteira
 
 - **Muda:**
-  - Integrações › Apps: o card Assinatura ENSPACE, primeiro da seção, "Pronto para usar";
+  - Integrações › Apps: o card EnspaceSign, primeiro da seção, "Pronto para usar";
   - a página do provedor (Padrão dos envelopes, Prova e validade, Uso);
-  - Módulos › Assinaturas: Provedor ganha "Assinatura ENSPACE", e Origem ganha "Formulário";
+  - Módulos › Assinaturas: Provedor ganha "EnspaceSign", e Origem ganha "Formulário";
   - Novo envelope: tipo de documento, prazo, verificação por participante, nível e avisos;
   - o detalhe do envelope: verificações, documento original e assinado, prova, trilha com IP e canal;
   - as páginas públicas: e-mail, confirmar identidade, ler, assinar, recusar, comprovante, link expirado, validação;
@@ -36,7 +36,7 @@
 
 ```mermaid
 flowchart LR
-  A[Quem envia] -->|Novo envelope, Spaceflow ou fluxo da categoria| E[Envelope da Assinatura ENSPACE]
+  A[Quem envia] -->|Novo envelope, Spaceflow ou fluxo da categoria| E[Envelope da EnspaceSign]
   F[Formulário com o bloco Assinatura · fase 2] -->|gera o PDF com as respostas| E
   E -->|e-mail com link único| P[Página pública]
   P --> V[Confirmar identidade<br>código por e-mail, SMS ou WhatsApp]
@@ -58,7 +58,7 @@ flowchart LR
   alteração posterior precisa ser detectável) nem nos EUA (ESIGN, retenção exata). Como provedor, reaproveita envelope,
   participantes, eventos, o nó do Spaceflow e a tarefa Integração.
 - **D2. Sem credencial.** O card já vem "Pronto para usar", e o campo Credencial fica desligado no Novo envelope, com
-  "A Assinatura ENSPACE não pede credencial." Para o back-end, isso solta 4 travas que hoje valem para todo provedor
+  "A EnspaceSign não pede credencial." Para o back-end, isso solta 4 travas que hoje valem para todo provedor
   (credencial obrigatória, webhook externo, download do arquivo assinado e a lista fixa de 5 provedores na tarefa
   Integração). O protótipo não mostra o back-end; elas estão no relatório da pesquisa.
 - **D3. Verificação por participante, com padrão na página do provedor.** Canais: código por e-mail (padrão), SMS,
@@ -67,9 +67,9 @@ flowchart LR
   documento marcado. Alguém só com link deixa o envelope simples.
   - Tipo que pede avançada (procuração) com alguém só com link: aviso amarelo, "Exigir código por e-mail de todos", e
     Enviar bloqueado.
-  - Tipo que pede ICP-Brasil (imóvel, NR): aviso vermelho, "Usar a Certisign", e Enviar bloqueado. A Assinatura ENSPACE
+  - Tipo que pede ICP-Brasil (imóvel, NR): aviso vermelho, "Usar a Certisign", e Enviar bloqueado. A EnspaceSign
     não emite certificado ICP-Brasil.
-- **D5. O envelope sai ao clicar em Enviar.** Com provedor externo continua o rascunho de hoje; com a Assinatura ENSPACE
+- **D5. O envelope sai ao clicar em Enviar.** Com provedor externo continua o rascunho de hoje; com a EnspaceSign
   não há portal externo para esperar.
 - **D6. A prova fica no envelope e é somente leitura.** SHA-256 do original e do assinado, código de validação,
   certificado de conclusão na última página do PDF, selo com o certificado do ENSPACE, trilha com hora e IP do servidor,
@@ -82,7 +82,7 @@ flowchart LR
 - **D9 (fase 2). O bloco Assinatura escolhe o provedor.** Pedido da redatora: a assinatura "passaria a ser algo que dá
   para você configurar para cada uma das assinaturas". O painel do bloco escolhe o provedor (ENSPACE ou um externo
   conectado), o documento (modelo do Gerar Arquivo ou as respostas), quem assina, a contra-assinatura e a verificação.
-  Com a Assinatura ENSPACE, quem preenche assina na mesma tela; com provedor externo, recebe o e-mail dele depois.
+  Com a EnspaceSign, quem preenche assina na mesma tela; com provedor externo, recebe o e-mail dele depois.
 - **D10 (fase 2). O item guarda o resultado, não a assinatura.** O campo mostra status, participantes, "Ver documento
   assinado" e "Ver envelope". Se um dado usado no documento muda depois, o aviso fica abaixo das abas, diz o valor antigo
   e o novo, e oferece "Enviar nova versão para assinatura". O documento assinado não muda.
@@ -122,7 +122,7 @@ flowchart LR
 | Print | Tela |
 |---|---|
 | `evidencias/01-apps-com-assinatura-enspace.jpg` | Integrações › Apps |
-| `evidencias/02-pagina-do-provedor.jpg` | Página da Assinatura ENSPACE |
+| `evidencias/02-pagina-do-provedor.jpg` | Página da EnspaceSign |
 | `evidencias/03-lista-de-envelopes.jpg` | Módulos › Assinaturas |
 | `evidencias/04-envelope-concluido-com-prova.jpg` | Envelope concluído, com a prova |
 | `evidencias/05-certificado-de-conclusao.jpg` | Última página do PDF assinado |
@@ -133,9 +133,12 @@ flowchart LR
 | `evidencias/10-construtor-campo-assinatura.jpg` | Janela de Configurações do bloco Assinatura (fase 2, rodada 3) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
-| `evidencias/13-no-do-spaceflow.jpg` | Nó do Spaceflow com a Assinatura ENSPACE (rodada 2) |
+| `evidencias/13-no-do-spaceflow.jpg` | Nó do Spaceflow com a EnspaceSign (rodada 2) |
 | `evidencias/14-tarefa-integracao-concluida.jpg` | Tarefa Integração concluída sozinha (rodada 2) |
 | `evidencias/15-construtor-menu-do-bloco.jpg` | Menu do bloco no construtor, copiado do produto (rodada 3) |
+| `evidencias/16-provedor-prova-aviso-no-topo.jpg` | Aba Prova e validade com o aviso ICP-Brasil abaixo das abas (rodada 4) |
+| `evidencias/17-provedor-onde-usar.jpg` | Aba Uso com os 4 lugares onde a EnspaceSign entra (rodada 4) |
+| `evidencias/18-jornada-no-do-spaceflow.jpg` | Nó do Spaceflow aberto pela barra de jornada do andaime (rodada 4) |
 
 As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop-novo-envelope-*`) estão citadas no
 `PESQUISA.md` e no `BRIEFING.md`.
@@ -150,7 +153,7 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
 
 ### O que a proposta decide
 
-- **D11. O nó do Spaceflow usa a Assinatura ENSPACE como qualquer provedor.** "Assinatura ENSPACE · Sem credencial" é o
+- **D11. O nó do Spaceflow usa a EnspaceSign como qualquer provedor.** "EnspaceSign · Sem credencial" é o
   1º valor de Provedor e credencial. Com ela, o painel ganha:
   - o aviso "O envelope sai assim que o nó executa. Não há rascunho.";
   - tipo de documento, verificação de quem assina (vale para todos os signatários do nó) e o nível ao vivo, com os
@@ -158,7 +161,7 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   - a chave do celular na lista, só quando há SMS ou WhatsApp;
   - a saída do nó: status, PDF assinado, código de validação e signatários, para o próximo nó usar (no exemplo,
     "Atualizar item" anexa o PDF).
-- **D12. A tarefa Integração conclui sozinha.** O bloco "Integração: Assinatura ENSPACE" lista cada pessoa com o status
+- **D12. A tarefa Integração conclui sozinha.** O bloco "Integração: EnspaceSign" lista cada pessoa com o status
   e a verificação, com "Lembrar" só para quem está na vez. Quando todos assinam, a tarefa vai para Concluída e o PDF
   assinado vai para o item. "Concluir Tarefa" sai, porque não há portal externo para conferir. Recusa, cancelamento e
   prazo vencido levam a tarefa a erro, como no protótipo do módulo (M35, C48).
@@ -192,4 +195,24 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   seções da janela de hoje (condicionais, validações, somente leitura) continuam e não aparecem no protótipo.
 - **Achado da casca:** os rótulos do menu do bloco no produto usam maiúscula em toda palavra ("Remover Bloco") e o
   botão "Adicionar Novo Bloco." termina com ponto. A casca copia como está.
+
+## Rodada 4 · 2026-12-10
+
+- **Pedido (literal):** "voce botou todos os atalhos do dropdown do "ir para" / tente fazer atalhos dos principais pontos de
+  contato pra ajudar o dev a navegar pelo fluxo alem desse botao na base. / esse blockquote ta horrivel. ele deveria estar no
+  topo logo abaixo das abas pra pegar a largura inteira / faltou prototipar o nó do spaceflow pr isso tambem. nao encontrei. /
+  assinatura enspace deve se chamar EnspaceSign".
+- **Nome:** o provedor próprio passa a se chamar **EnspaceSign** em toda tela, nos 3 idiomas, e no logo do provedor (nome
+  escrito, com "Sign" na cor primária). O `BRIEFING.md` e o `PESQUISA.md` guardam o nome antigo, porque registram a
+  pesquisa como foi feita.
+- **Aviso ICP-Brasil:** sai da coluna ao lado de Validade e fica logo abaixo das abas, na largura inteira da página (mesma
+  regra do protótipo: aviso fica abaixo das abas). Validade e Página pública de validação viram 2 cartões lado a lado.
+- **Onde usar:** a aba Uso ganha a seção "Onde usar a EnspaceSign", com os 4 lugares e um atalho para cada: envelope avulso,
+  nó do Spaceflow, fluxo da categoria e formulário. É proposta: mostra a quem administra que o provedor não depende de uma
+  integração para cada uso.
+- **Nó do Spaceflow:** já existia desde a rodada 2, mas só se chegava a ele pelo menu "Ir para". Agora entra por 3 caminhos:
+  a barra de jornada, o cartão de Onde usar e o menu.
+- **Barra de jornada (andaime, não é proposta):** acima da barra do protótipo, escolhe-se a jornada (Envelope avulso,
+  Spaceflow, Fluxo da categoria, Formulário fase 2) e os passos aparecem em ordem, com anterior e próximo. O passo da tela
+  aberta fica marcado, e a jornada troca sozinha quando a tela pertence a outra.
 

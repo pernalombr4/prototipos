@@ -45,7 +45,8 @@ const t = useTextos(textos)
 const tm = useTextos(textosDoModulo)
 
 type Tela =
-  | { tipo: 'apps' | 'provedor' | 'envelopes' | 'construtor' | 'item' | 'formulario' | 'validar' | 'fluxo' | 'tarefa' }
+  | { tipo: 'provedor', aba?: 'padrao' | 'prova' | 'uso' }
+  | { tipo: 'apps' | 'envelopes' | 'construtor' | 'item' | 'formulario' | 'validar' | 'fluxo' | 'tarefa' }
   | { tipo: 'envelope', id: number }
   | { tipo: 'assinar', id: number, participante: number, passo?: 'email' | 'codigo' | 'ler' | 'assinar' | 'expirado' }
 const tela = ref<Tela>({ tipo: 'provedor' })
@@ -98,9 +99,9 @@ const atalhos = computed(() => [
   [
     { type: 'label' as const, label: 'Quem envia' },
     { label: 'Integrações > Apps', icon: 'i-lucide-layout-grid', onSelect: () => ir({ tipo: 'apps' }) },
-    { label: 'Página da Assinatura ENSPACE', icon: 'i-lucide-signature', onSelect: () => ir({ tipo: 'provedor' }) },
+    { label: 'Página da EnspaceSign', icon: 'i-lucide-signature', onSelect: () => ir({ tipo: 'provedor' }) },
     { label: 'Lista de envelopes', icon: 'i-lucide-list', onSelect: () => ir({ tipo: 'envelopes' }) },
-    { label: 'Novo envelope com a Assinatura ENSPACE', icon: 'i-lucide-file-plus-2', onSelect: () => { ir({ tipo: 'envelopes' }); novoAberto.value = true } },
+    { label: 'Novo envelope com a EnspaceSign', icon: 'i-lucide-file-plus-2', onSelect: () => { ir({ tipo: 'envelopes' }); novoAberto.value = true } },
     { label: 'Envelope concluído, com a prova', icon: 'i-lucide-file-check', onSelect: () => ir({ tipo: 'envelope', id: ENVELOPE.contratoLima }) },
     { label: 'Envelope aguardando, na fila', icon: 'i-lucide-clock', onSelect: () => ir({ tipo: 'envelope', id: ENVELOPE.propostaPrado }) },
     { label: 'Envelope simples (só o link)', icon: 'i-lucide-shield', onSelect: () => ir({ tipo: 'envelope', id: ENVELOPE.termoObra }) },
@@ -108,7 +109,7 @@ const atalhos = computed(() => [
   ],
   [
     { type: 'label' as const, label: 'Fluxos (fase 1)' },
-    { label: 'Nó do Spaceflow com a Assinatura ENSPACE', icon: 'i-lucide-workflow', onSelect: () => ir({ tipo: 'fluxo' }) },
+    { label: 'Nó do Spaceflow com a EnspaceSign', icon: 'i-lucide-workflow', onSelect: () => ir({ tipo: 'fluxo' }) },
     { label: 'Tarefa Integração do fluxo da categoria', icon: 'i-lucide-list-checks', onSelect: () => ir({ tipo: 'tarefa' }) },
   ],
   [
@@ -127,6 +128,58 @@ const atalhos = computed(() => [
     { label: 'Validar documento', icon: 'i-lucide-badge-check', onSelect: () => ir({ tipo: 'validar' }) },
   ],
 ])
+
+/* ANDAIME: a jornada, passo a passo. Não é proposta. */
+type Passo = { rotulo: string, tela?: Tela, novo?: boolean }
+const P = ENVELOPE
+const jornadas: { id: string, nome: string, passos: Passo[] }[] = [
+  { id: 'avulso', nome: 'Envelope avulso', passos: [
+    { rotulo: 'Apps', tela: { tipo: 'apps' } },
+    { rotulo: 'EnspaceSign', tela: { tipo: 'provedor' } },
+    { rotulo: 'Novo envelope', tela: { tipo: 'envelopes' }, novo: true },
+    { rotulo: 'E-mail', tela: { tipo: 'assinar', id: P.propostaPrado, participante: 1, passo: 'email' } },
+    { rotulo: 'Código', tela: { tipo: 'assinar', id: P.propostaPrado, participante: 1, passo: 'codigo' } },
+    { rotulo: 'Ler', tela: { tipo: 'assinar', id: P.propostaPrado, participante: 1, passo: 'ler' } },
+    { rotulo: 'Assinar', tela: { tipo: 'assinar', id: P.propostaPrado, participante: 1, passo: 'assinar' } },
+    { rotulo: 'Envelope concluído', tela: { tipo: 'envelope', id: P.contratoLima } },
+    { rotulo: 'Validar', tela: { tipo: 'validar' } },
+  ] },
+  { id: 'spaceflow', nome: 'Spaceflow', passos: [
+    { rotulo: 'Onde usar', tela: { tipo: 'provedor', aba: 'uso' } },
+    { rotulo: 'Nó do Spaceflow', tela: { tipo: 'fluxo' } },
+    { rotulo: 'E-mail', tela: { tipo: 'assinar', id: P.termoObra, participante: 2, passo: 'email' } },
+    { rotulo: 'Ler', tela: { tipo: 'assinar', id: P.termoObra, participante: 2, passo: 'ler' } },
+    { rotulo: 'Envelope', tela: { tipo: 'envelope', id: P.termoObra } },
+  ] },
+  { id: 'categoria', nome: 'Fluxo da categoria', passos: [
+    { rotulo: 'Tarefa Integração', tela: { tipo: 'tarefa' } },
+    { rotulo: 'Código', tela: { tipo: 'assinar', id: P.fornecimentoFerro, participante: 2, passo: 'codigo' } },
+    { rotulo: 'Assinar', tela: { tipo: 'assinar', id: P.fornecimentoFerro, participante: 2, passo: 'assinar' } },
+    { rotulo: 'Envelope', tela: { tipo: 'envelope', id: P.fornecimentoFerro } },
+  ] },
+  { id: 'formulario', nome: 'Formulário (fase 2)', passos: [
+    { rotulo: 'Construtor', tela: { tipo: 'construtor' } },
+    { rotulo: 'Formulário externo', tela: { tipo: 'formulario' } },
+    { rotulo: 'Item', tela: { tipo: 'item' } },
+    { rotulo: 'Envelope', tela: { tipo: 'envelope', id: P.contratoLima } },
+  ] },
+]
+const jornada = ref('avulso')
+const passos = computed(() => jornadas.find(j => j.id === jornada.value)!.passos)
+const igual = (a: Tela, b: Tela) => JSON.stringify({ ...a, passo: undefined }) === JSON.stringify({ ...b, passo: undefined }) && (!('passo' in b) || (a as { passo?: string }).passo === b.passo)
+const atual = computed(() => passos.value.findIndex(x => x.tela && igual(tela.value, x.tela) && !!x.novo === novoAberto.value))
+function irPasso(i: number) {
+  const x = passos.value[i]
+  if (!x?.tela) return
+  novoAberto.value = false
+  ir(JSON.parse(JSON.stringify(x.tela)))
+  if (x.novo) novoAberto.value = true
+}
+watch(tela, (x) => {
+  if (atual.value >= 0) return
+  const j = jornadas.find(jj => jj.passos.some(pp => pp.tela && igual(x, pp.tela)))
+  if (j) jornada.value = j.id
+})
 
 const andaime = ref<HTMLElement | null>(null)
 let observador: ResizeObserver | undefined
@@ -170,7 +223,18 @@ const chave = computed(() => `${JSON.stringify(tela.value)}-${n.value}`)
         <div class="flex min-h-0 flex-1 flex-col pb-(--altura-do-andaime)">
           <Transition mode="out-in" enter-active-class="transition-[opacity,transform] duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition-opacity duration-100" leave-to-class="opacity-0">
             <Apps v-if="tela.tipo === 'apps'" :key="chave" :t="t" @abrir="ir({ tipo: 'provedor' })" />
-            <Provedor v-else-if="tela.tipo === 'provedor'" :key="chave" :t="t" @voltar="ir({ tipo: 'apps' })" @validar="ir({ tipo: 'validar' })" />
+            <Provedor
+              v-else-if="tela.tipo === 'provedor'"
+              :key="chave"
+              :t="t"
+              :aba="tela.aba ?? 'padrao'"
+              @voltar="ir({ tipo: 'apps' })"
+              @validar="ir({ tipo: 'validar' })"
+              @novo="() => { ir({ tipo: 'envelopes' }); novoAberto = true }"
+              @fluxo="ir({ tipo: 'fluxo' })"
+              @tarefa="ir({ tipo: 'tarefa' })"
+              @construtor="ir({ tipo: 'construtor' })"
+            />
             <Envelopes v-else-if="tela.tipo === 'envelopes'" :key="chave" :t="t" @abrir="(id) => ir({ tipo: 'envelope', id })" @novo="novoAberto = true" />
             <Envelope
               v-else-if="tela.tipo === 'envelope'"
@@ -196,6 +260,22 @@ const chave = computed(() => `${JSON.stringify(tela.value)}-${n.value}`)
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
     <div ref="andaime" class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
+      <div class="flex flex-wrap items-center gap-1 border-b border-default px-4 py-2">
+        <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Jornada</span>
+        <USelect v-model="jornada" :items="jornadas.map(j => ({ label: j.nome, value: j.id }))" value-key="value" size="xs" class="mr-2 w-44" @update:model-value="nextTick(() => irPasso(0))" />
+        <UButton icon="i-lucide-chevron-left" size="xs" color="neutral" variant="ghost" :disabled="atual <= 0" aria-label="Passo anterior" @click="irPasso(atual - 1)" />
+        <template v-for="(x, i) in passos" :key="`${jornada}-${i}`">
+          <UIcon v-if="i > 0" name="i-lucide-chevron-right" class="size-3 text-dimmed" />
+          <UButton
+            :label="`${i + 1}. ${x.rotulo}`"
+            size="xs"
+            :color="i === atual ? 'primary' : 'neutral'"
+            :variant="i === atual ? 'soft' : 'ghost'"
+            @click="irPasso(i)"
+          />
+        </template>
+        <UButton icon="i-lucide-chevron-right" size="xs" color="neutral" variant="ghost" :disabled="atual >= passos.length - 1" aria-label="Próximo passo" @click="irPasso(atual + 1)" />
+      </div>
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Protótipo</span>
         <UDropdownMenu :items="atalhos" :content="{ align: 'start', side: 'top' }" :ui="{ content: 'max-h-[70vh] w-80' }">

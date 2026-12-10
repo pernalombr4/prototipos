@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Spaceflow > Editor: o fluxo "Integração de terceirizados" com o nó Assinatura eletrônica usando a Assinatura ENSPACE.
+ * Spaceflow > Editor: o fluxo "Integração de terceirizados" com o nó Assinatura eletrônica usando a EnspaceSign.
  *
  * O canvas e o painel seguem o protótipo do módulo (B7: provedor e credencial num campo só, documento e signatários por
  * escolha, a dica do caminho da lista). PROPOSTA desta demanda:
- * - "Assinatura ENSPACE · Sem credencial" é o 1º valor de Provedor e credencial;
+ * - "EnspaceSign · Sem credencial" é o 1º valor de Provedor e credencial;
  * - com ela, o painel ganha tipo de documento, verificação de quem assina, a chave do celular na lista e o nível ao
  *   vivo, com os mesmos avisos do Novo envelope; Salvar fica desligado se o nível não atende o tipo;
  * - a saída do nó lista o PDF assinado, o código de validação e os signatários, para o próximo nó usar.

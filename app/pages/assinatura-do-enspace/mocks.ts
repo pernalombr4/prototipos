@@ -32,7 +32,7 @@ export const EU = 11
 export type ProvedorId = 'enspace' | 'clicksign' | 'certisign' | 'd4sign' | 'docusign' | 'adobesign'
 
 export const provedores: { id: ProvedorId, nome: string, credenciais: string[], icp?: boolean }[] = [
-  { id: 'enspace', nome: 'Assinatura ENSPACE', credenciais: [] },
+  { id: 'enspace', nome: 'EnspaceSign', credenciais: [] },
   { id: 'clicksign', nome: 'ClickSign', credenciais: ['ClickSign Jurídico'] },
   { id: 'certisign', nome: 'Certisign', credenciais: ['Certisign Contratos'], icp: true },
   { id: 'd4sign', nome: 'D4Sign', credenciais: ['D4Sign Compras'] },

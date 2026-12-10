@@ -3,7 +3,7 @@
  * Módulos › Assinaturas, a lista de envelopes. Cópia da tela do develop (busca, filtros Status, Provedor e Origem,
  * Novo envelope, colunas) com a lista do protótipo do módulo.
  *
- * PROPOSTA: a Assinatura ENSPACE entra como mais um valor de Provedor; a origem ganha "Formulário".
+ * PROPOSTA: a EnspaceSign entra como mais um valor de Provedor; a origem ganha "Formulário".
  */
 import type { EnTableColumn } from '@be-enlighten/enspace-sdk-ui/base'
 import type { Envelope } from './mocks'

@@ -2,7 +2,7 @@
 /**
  * Integrações › Apps, só a seção Assinatura eletrônica. O resto da tela é a base do protótipo `modulo-de-assinaturas`.
  *
- * PROPOSTA: a Assinatura ENSPACE é o 1º card da seção, "Pronta para usar", sem credencial. Os 5 provedores externos
+ * PROPOSTA: a EnspaceSign é o 1º card da seção, "Pronta para usar", sem credencial. Os 5 provedores externos
  * ficam como estão.
  */
 import { provedores } from './mocks'
