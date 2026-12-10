@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * A tela do item com o campo Assinatura. A base é a tela dedicada do item (nome, referência, abas, campos em 2 colunas).
+ * A tela do item criado pelo formulário com assinatura. A base é a tela dedicada do item (nome, referência, abas, campos em 2 colunas).
  *
- * PROPOSTA: o campo deixa de ser o quadro de desenhar. Ele mostra o envelope: status, quem assinou, o PDF assinado e o
+ * PROPOSTA: no lugar do campo de desenhar, um quadro ao lado dos campos mostra o envelope ligado ao item: status, quem assinou, o PDF assinado e o
  * link para o envelope. Quando um campo usado no documento muda depois da assinatura, o aviso fica logo abaixo das abas
  * e oferece enviar uma nova versão. O documento assinado não muda.
  */
@@ -86,7 +86,7 @@ function novaVersao() {
           </div>
         </section>
 
-        <!-- O campo Assinatura -->
+        <!-- O envelope ligado ao item -->
         <section class="rounded-lg border border-default bg-default" aria-labelledby="campo-assinatura">
           <header class="flex flex-wrap items-center justify-between gap-2 border-b border-default px-4 py-3">
             <h2 id="campo-assinatura" class="flex items-center gap-2 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-signature" class="size-4 text-primary" />{{ i.campoAssinatura }}</h2>

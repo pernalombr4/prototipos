@@ -262,7 +262,7 @@ export const envelopesIniciais: Envelope[] = [
 ]
 
 /* ------------------------------------------------------------------ *
- * O item e o formulário que levam o campo Assinatura                  *
+ * O item e o formulário com a assinatura ligada                       *
  * ------------------------------------------------------------------ */
 
 export const categoria = { id: 1204, nome: 'Contratos de prestação' }
@@ -302,7 +302,6 @@ export const blocosDoFormulario = [
   { id: 'vigencia', tipo: 'EnDateRange' },
   { id: 'valorMensal', tipo: 'EnCurrency' },
   { id: 'emailCliente', tipo: 'EnEmail' },
-  { id: 'assinatura', tipo: 'EnESign' },
 ]
 
 /** Os modelos do Gerar Arquivo da categoria. */

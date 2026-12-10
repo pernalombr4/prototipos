@@ -6,9 +6,10 @@
  * borda tracejada grossa, o nome do campo, "Remover Campo" e a ordenação; o botão no canto do bloco abre o menu Remover
  * Bloco, Esconder Campo, Largura, Conteúdo Adicional e Configurações; Configurações abre uma janela, não uma lateral.
  *
- * PROPOSTA: o bloco do campo Assinatura mostra o provedor e quem assina, e a janela de Configurações dele ganha as
- * seções da assinatura. O campo deixa de guardar a imagem: ele cria o envelope (da EnspaceSign ou de um provedor
- * conectado, pedido da redatora) e guarda o status e o PDF assinado.
+ * PROPOSTA: a assinatura deixa de ser campo e vira recurso do formulário. Um cartão fixo depois dos blocos liga ou
+ * desliga "Assinatura ao enviar"; ele não se arrasta, não tem ordenação nem "Remover Campo". Configurações abre a
+ * janela com as seções da assinatura. O Preview mostra a etapa final. O envelope (da EnspaceSign ou de um provedor
+ * conectado) fica ligado ao item criado.
  */
 import type { TipoDeDocumento } from './mocks'
 import { blocosDoFormulario, modelosDeDocumento, nivelDe, provedorPorId, provedores, tiposDeDocumento } from './mocks'
@@ -57,12 +58,10 @@ const menuDoBloco = (id: string) => [
   { label: c.value.menu.esconder },
   { label: c.value.menu.largura, children: [{ label: 'w-6/12' }, { label: 'w-full' }] },
   { label: c.value.menu.conteudo, children: [{ label: c.value.menu.acima }, { label: c.value.menu.abaixo }] },
-  { label: c.value.menu.configuracoes, onSelect: () => { if (id === 'assinatura') painel.value = true } },
+  { label: c.value.menu.configuracoes, onSelect: () => toast.add({ title: c.value.nomes[id], description: props.t.geral.foraDoEscopoDesc, icon: 'i-lucide-info', color: 'neutral' }) },
 ]
-const rotulo = ref('')
-const ajuda = ref('')
 
-const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.campo.provedor), k.value.quemOpcoes[estado.campo.quem]!))
+const resumo = computed(() => c.value.resumoAssinatura(k.value.quemOpcoes[estado.campo.quem]!, props.t.tiposDoc[estado.campo.tipo]!))
 </script>
 
 <template>
@@ -104,10 +103,6 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
                   :style="{ animationDelay: `${i * 30}ms` }"
                 >
                   <span class="text-sm text-highlighted">{{ c.nomes[b.id] }}</span>
-                  <span v-if="b.id === 'assinatura'" class="flex items-center gap-2 text-xs text-muted">
-                    <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" />
-                    <span class="truncate">{{ k.quemOpcoes[estado.campo.quem] }}</span>
-                  </span>
                   <UButton :label="c.removerCampo" color="neutral" variant="outline" size="xs" />
                   <div class="my-2 flex flex-col items-center gap-1" :title="c.ordenacao">
                     <UIcon name="i-lucide-move-horizontal" class="size-4 text-muted" />
@@ -125,21 +120,62 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
                 </div>
               </div>
             </div>
+
+            <div
+              class="mt-4 flex animate-[entrada_.3s_ease-out_both] flex-wrap items-center gap-4 rounded-xl border-2 p-4 transition-colors duration-300"
+              :class="estado.campo.ativa ? 'border-primary/40 bg-primary/5' : 'border-default bg-elevated/40'"
+            >
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors" :class="estado.campo.ativa ? 'bg-primary/10 text-primary' : 'bg-elevated text-muted'">
+                <UIcon name="i-lucide-signature" class="size-5" />
+              </span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-semibold text-highlighted">{{ c.assinatura.titulo }}</h3>
+                  <UBadge :label="c.assinatura.fixo" icon="i-lucide-lock" color="neutral" variant="outline" size="sm" />
+                </div>
+                <p class="text-sm text-muted">{{ c.assinatura.desc }}</p>
+                <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+                  <p v-if="estado.campo.ativa" key="on" class="flex flex-wrap items-center gap-2 text-xs text-toned">
+                    <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" />
+                    <span>·</span><span>{{ k.quemOpcoes[estado.campo.quem] }}</span>
+                    <span>·</span><span>{{ t.tiposDoc[estado.campo.tipo] }}</span>
+                  </p>
+                  <p v-else key="off" class="text-xs text-muted">{{ c.assinatura.desligada }}</p>
+                </Transition>
+              </div>
+              <div class="flex shrink-0 items-center gap-3">
+                <USwitch v-model="estado.campo.ativa" :aria-label="c.assinatura.ligar" />
+                <UButton :label="c.configurar" icon="i-lucide-settings-2" color="neutral" variant="outline" size="sm" :disabled="!estado.campo.ativa" @click="painel = true" />
+              </div>
+            </div>
           </div>
 
           <div v-else key="preview" class="flex flex-col gap-3 pt-4">
             <div class="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-lg border border-default p-4">
               <p class="text-center font-semibold text-highlighted">Contrato de prestação</p>
-              <div v-for="b in blocosDoFormulario.filter(x => x.id !== 'assinatura')" :key="b.id" class="flex flex-col gap-1">
+              <div v-for="b in blocosDoFormulario" :key="b.id" class="flex flex-col gap-1">
                 <span class="text-xs text-toned">{{ c.nomes[b.id] }}</span>
                 <span class="h-8 rounded-md border border-default bg-elevated/40" :class="b.tipo === 'EnTextArea' ? 'h-16' : ''" />
               </div>
-              <div class="rounded-lg border border-default bg-elevated/40 p-3">
-                <p class="flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-signature" class="size-4 text-primary" />{{ c.nomes.assinatura }}</p>
-                <p class="mt-1 text-xs text-muted">{{ resumo }}</p>
-              </div>
+              <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+                <div v-if="estado.campo.ativa" class="space-y-3 rounded-lg border border-default bg-elevated/40 p-3">
+                  <div>
+                    <p class="flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-signature" class="size-4 text-primary" />{{ c.preview.etapa }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ c.preview.etapaDesc }}</p>
+                  </div>
+                  <ol class="space-y-2">
+                    <li v-for="(p, n) in c.preview.passos" :key="p" class="flex items-center gap-2 text-sm text-toned">
+                      <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{{ n + 1 }}</span>{{ p }}
+                    </li>
+                  </ol>
+                  <p class="flex flex-wrap items-center gap-2 border-t border-default pt-2 text-xs text-muted">
+                    <LogoDoProvedor :id="estado.campo.provedor" tamanho="sm" /><span>·</span><span>{{ resumo }}</span>
+                  </p>
+                </div>
+              </Transition>
+              <UButton :label="estado.campo.ativa ? c.preview.enviarEAssinar : c.preview.enviar" :icon="estado.campo.ativa ? 'i-lucide-signature' : undefined" block class="pointer-events-none justify-center" />
             </div>
-            <UButton icon="i-lucide-external-link" label="Abrir como respondente" color="neutral" variant="outline" class="self-center" @click="emit('abrirFormulario')" />
+            <UButton icon="i-lucide-external-link" :label="c.preview.abrir" color="neutral" variant="outline" class="self-center" @click="emit('abrirFormulario')" />
           </div>
         </Transition>
       </section>
@@ -149,13 +185,6 @@ const resumo = computed(() => c.value.resumoAssinatura(nomeDoProvedor(estado.cam
     <UModal v-model:open="painel" :title="k.titulo" :description="k.desc" :ui="{ content: 'max-w-3xl' }">
       <template #body>
         <div class="space-y-6">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField :label="c.rotulo"><UInput v-model="rotulo" :placeholder="c.nomes.assinatura" class="w-full" /></UFormField>
-            <UFormField :label="c.ajuda"><UInput v-model="ajuda" class="w-full" /></UFormField>
-          </div>
-
-          <USeparator />
-
           <section class="space-y-3">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">{{ k.secoes.provedor }}</h3>
             <UFormField :label="k.provedor">

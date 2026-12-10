@@ -13,7 +13,7 @@
   - **Fase 1:** a EnspaceSign entra como 6º provedor do módulo de assinaturas (modelo C), e o campo de
     assinatura de hoje sai do produto. Antes de apagar o campo, os devs confirmam que nenhum workspace de produção tem
     dado nele; se tiver, o campo fica só para leitura.
-  - **Fase 2:** o bloco Assinatura no formulário e no Gerar Arquivo (o que faz o C virar D). Ele só cria um envelope do
+  - **Fase 2:** a assinatura do formulário (recurso do formulário, não campo) e o Gerar Arquivo (o que faz o C virar D). Ele só cria um envelope do
     mesmo provedor e abre a assinatura na mesma sessão, como o Jotform. Nada da fase 1 muda.
 - **Base:** pesquisa em `pesquisa-de-mercado/runs/2026-12-10-assinatura-eletronica-propria/RELATORIO.md` (lei do Brasil e
   dos EUA, 11 concorrentes, código e tela do develop). O resumo de cada referência está no `PESQUISA.md`.
@@ -27,7 +27,7 @@
   - Novo envelope: tipo de documento, prazo, verificação por participante, nível e avisos;
   - o detalhe do envelope: verificações, documento original e assinado, prova, trilha com IP e canal;
   - as páginas públicas: e-mail, confirmar identidade, ler, assinar, recusar, comprovante, link expirado, validação;
-  - fase 2: o bloco Assinatura no construtor de formulário e no formulário de Acesso Externo, e o campo na tela do item.
+  - fase 2: a assinatura do formulário no construtor e no formulário de Acesso Externo, e o quadro do envelope na tela do item.
 - **Não muda:** a casca do ENSPACE (menu, barra do topo, trilha), reaproveitada do protótipo
   `modulo-de-assinaturas`, e a casca pública de Acesso Externo, reaproveitada do `formulario-anonimo`. A lista, o
   modal e o detalhe seguem a base daquele protótipo (B4 a B6); só o que é deste provedor está descrito abaixo.
@@ -37,7 +37,7 @@
 ```mermaid
 flowchart LR
   A[Quem envia] -->|Novo envelope ou Spaceflow| E[Envelope da EnspaceSign]
-  F[Formulário com o bloco Assinatura · fase 2] -->|gera o PDF com as respostas| E
+  F[Formulário com a assinatura ligada · fase 2] -->|gera o PDF com as respostas| E
   E -->|e-mail com link único| P[Página pública]
   P --> V[Confirmar identidade<br>código por e-mail, SMS ou WhatsApp]
   V --> L[Ler até o fim]
@@ -79,11 +79,11 @@ flowchart LR
   até o fim libera Continuar; desenhar ou digitar; CPF opcional (liga na página do provedor); aceite que cobre o
   consentimento dos EUA e a base legal da LGPD no mesmo texto; recusa com motivo obrigatório.
 - **D8. Validação pública.** Qualquer pessoa confere o documento pelo código do rodapé ou pelo PDF.
-- **D9 (fase 2). O bloco Assinatura escolhe o provedor.** Pedido da redatora: a assinatura "passaria a ser algo que dá
-  para você configurar para cada uma das assinaturas". O painel do bloco escolhe o provedor (ENSPACE ou um externo
+- **D9 (fase 2). A assinatura do formulário escolhe o provedor.** Pedido da redatora: a assinatura "passaria a ser algo que dá
+  para você configurar para cada uma das assinaturas". A janela de configuração escolhe o provedor (ENSPACE ou um externo
   conectado), o documento (modelo do Gerar Arquivo ou as respostas), quem assina, a contra-assinatura e a verificação.
   Com a EnspaceSign, quem preenche assina na mesma tela; com provedor externo, recebe o e-mail dele depois.
-- **D10 (fase 2). O item guarda o resultado, não a assinatura.** O campo mostra status, participantes, "Ver documento
+- **D10 (fase 2). O item guarda o resultado, não a assinatura.** Um quadro ao lado dos campos mostra status, participantes, "Ver documento
   assinado" e "Ver envelope". Se um dado usado no documento muda depois, o aviso fica abaixo das abas, diz o valor antigo
   e o novo, e oferece "Enviar nova versão para assinatura". O documento assinado não muda.
 
@@ -130,7 +130,9 @@ flowchart LR
 | `evidencias/07-quem-assina-codigo.jpg` | Página pública: confirmar identidade |
 | `evidencias/08-quem-assina-adotar.jpg` | Página pública: adotar a assinatura |
 | `evidencias/09-item-editado-depois.jpg` | Item editado depois da assinatura (fase 2) |
-| `evidencias/10-construtor-campo-assinatura.jpg` | Janela de Configurações do bloco Assinatura (fase 2, rodada 3) |
+| `evidencias/10-construtor-campo-assinatura.jpg` | Janela de configuração da assinatura do formulário (fase 2, rodada 6) |
+| `evidencias/20-construtor-assinatura-ao-enviar.jpg` | Cartão fixo "Assinatura ao enviar" no fim do construtor (rodada 6) |
+| `evidencias/21-preview-etapa-de-assinatura.jpg` | Aba Preview com a etapa final de assinatura (rodada 6) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
 | `evidencias/13-no-do-spaceflow.jpg` | Janela do nó Assinatura eletrônica com a EnspaceSign (rodada 5) |
@@ -239,4 +241,27 @@ As referências de concorrentes (`ref-jotform-*`) e do develop de hoje (`develop
   ENV-424, a origem "Fluxo da categoria" na lista e no detalhe do envelope, o cartão em Onde usar, a jornada e o atalho
   do andaime, e o botão "Simular". D12 está retirada.
 - **Fora do escopo:** abrir os outros nós mostra o aviso de fora do escopo. Duplicar e Excluir não fazem nada.
+
+## Rodada 6 · 2026-12-10
+
+- **Pedido (literal):** "essa configuraçao do campo no formulario é a configuraçao do proprio campo na hora de criar o
+  campo também. ou ele vai funcionar diferente não como um campo, e sim algo que pode ser ativado ou desativado dentro
+  de um formulário. [...] é uma decisao importantissima." A recomendação foi aprovada com "Sim, aplique".
+- **D14 (fase 2). A assinatura é recurso do formulário, não campo.**
+  - O que se assina é o documento gerado com todas as respostas, depois do Enviar. Uma posição entre os campos não tem
+    sentido.
+  - Campo é reaproveitado em outros formulários, na edição do item, na tabela, nos filtros e na API, onde a assinatura
+    não funciona. E campo guarda valor editável, o problema que a fase 1 resolve (D1).
+  - A configuração fica num lugar só, e cada formulário tem o seu modelo de documento e os seus signatários.
+  - Nenhum tipo de campo novo entra na lista de Campos da categoria.
+- **Como fica:**
+  - **construtor:** depois dos blocos e de "Adicionar Novo Bloco.", um cartão fixo "Assinatura ao enviar", com o selo
+    "Fixo no fim", a chave liga e desliga e o botão Configurações. Ligado, mostra provedor, quem assina e tipo de
+    documento. Não se arrasta e não tem ordenação, menu de bloco nem "Remover Campo";
+  - **janela de configuração:** a mesma de antes, sem Rótulo e Ajuda, que são de campo;
+  - **Preview:** depois dos campos, a etapa final com os 3 passos (revisar o documento, confirmar a identidade, assinar)
+    e o botão "Enviar e assinar". Desligada, o botão volta a "Enviar";
+  - **formulário externo e item:** sem mudança de comportamento; o quadro do item passa a se chamar "Assinatura".
+- **Em aberto, sem travar o protótipo:** se a categoria precisar filtrar itens por "assinado ou não" na tabela ou no
+  kanban, o status do envelope entra como coluna do sistema, só de leitura.
 

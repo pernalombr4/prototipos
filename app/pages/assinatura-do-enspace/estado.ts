@@ -17,8 +17,9 @@ export const estado = reactive({
     pausarNaRecusa: true,
     pedirCpf: true,
   },
-  /** O campo Assinatura do formulário "Contrato de prestação". */
+  /** A assinatura do formulário "Contrato de prestação": recurso do formulário, não campo. */
   campo: {
+    ativa: true,
     provedor: 'enspace' as ProvedorId,
     credencial: '',
     documento: 'modelo' as 'modelo' | 'respostas',

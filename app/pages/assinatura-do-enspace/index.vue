@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
  * Assinatura do ENSPACE: a assinatura própria reformulada como o 6º provedor do módulo de assinaturas, com 2 portas
- * (o envelope avulso e o campo Assinatura do formulário) e 1 motor (envelope, verificação, PDF selado, trilha).
+ * (o envelope avulso e a assinatura do formulário) e 1 motor (envelope, verificação, PDF selado, trilha).
  *
  * Telas por dentro, numa porta só: Apps e a página do provedor; Assinaturas (lista, Novo envelope, detalhe); o nó do
- * Spaceflow; o construtor do formulário com o campo Assinatura; a tela do item; e as páginas públicas (quem assina, o formulário de
+ * Spaceflow; o construtor do formulário com a assinatura ao enviar; a tela do item; e as páginas públicas (quem assina, o formulário de
  * acesso externo e a validação).
  *
  * Tudo em memória. Recarregar volta ao começo.
@@ -34,7 +34,7 @@ import { registrarAssinatura } from './estado'
 
 definePageMeta({
   titulo: 'Assinatura do ENSPACE',
-  descricao: 'A assinatura própria do ENSPACE sai do campo do item e vira o 6º provedor do módulo de assinaturas, sem credencial (fase 1). Na fase 2, o bloco Assinatura do formulário gera o documento e abre a assinatura na mesma tela, como o Jotform. Quem assina confirma a identidade por código, lê o documento e assina sem conta; o PDF sai selado, com certificado de conclusão, trilha do servidor e página pública de validação. Na configuração, o nível jurídico (simples ou avançada) e o aviso dos documentos que pedem ICP-Brasil.',
+  descricao: 'A assinatura própria do ENSPACE sai do campo do item e vira o 6º provedor do módulo de assinaturas, sem credencial (fase 1). Na fase 2, a assinatura do formulário, ligada no construtor, gera o documento e abre a assinatura na mesma tela, como o Jotform. Quem assina confirma a identidade por código, lê o documento e assina sem conta; o PDF sai selado, com certificado de conclusão, trilha do servidor e página pública de validação. Na configuração, o nível jurídico (simples ou avançada) e o aviso dos documentos que pedem ICP-Brasil.',
   status: 'em-revisao',
   atualizado: '2026-12-10',
   tela: 'Integrações › Apps; Módulos › Assinaturas; Spaceflow; Estrutura › Formulários; tela do item; páginas públicas de assinatura e validação',
@@ -109,7 +109,7 @@ const atalhos = computed(() => [
   ],
   [
     { type: 'label' as const, label: 'Porta do formulário (fase 2)' },
-    { label: 'Construtor com o campo Assinatura', icon: 'i-lucide-text-cursor-input', onSelect: () => ir({ tipo: 'construtor' }) },
+    { label: 'Construtor com a assinatura do formulário', icon: 'i-lucide-text-cursor-input', onSelect: () => ir({ tipo: 'construtor' }) },
     { label: 'Item assinado e editado depois', icon: 'i-lucide-file-diff', onSelect: () => { estado.itemEditado = true; ir({ tipo: 'item' }) } },
     { label: 'Formulário de acesso externo', icon: 'i-lucide-globe', onSelect: () => ir({ tipo: 'formulario' }) },
   ],

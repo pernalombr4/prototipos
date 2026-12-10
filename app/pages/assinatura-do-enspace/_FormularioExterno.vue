@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * A porta do formulário: o formulário de Acesso Externo com o campo Assinatura. O cartão segue o do protótipo
+ * A porta do formulário: o formulário de Acesso Externo com a assinatura ligada. O cartão segue o do protótipo
  * `formulario-anonimo` (título, "de <workspace>", campos, botão), que já propõe o link sem login.
  *
- * PROPOSTA, como no Jotform: o campo Assinatura não desenha nada no formulário. Ele avisa o que vem depois, e o botão
+ * PROPOSTA: a assinatura é recurso do formulário, não campo. A etapa fica sempre no fim, avisa o que vem depois, e o botão
  * "Continuar para a assinatura" gera o documento com as respostas, cria o envelope da EnspaceSign e abre a
  * assinatura na mesma página, começando pelo código no e-mail que a pessoa digitou.
  */
@@ -73,7 +73,7 @@ function continuar() {
           </UFormField>
         </div>
 
-        <!-- O campo Assinatura -->
+        <!-- Etapa final: assinatura do formulário -->
         <div class="rounded-lg border border-default bg-elevated/40 p-4">
           <p class="flex items-center gap-2 text-sm font-medium text-highlighted"><UIcon name="i-lucide-signature" class="size-4 text-primary" />{{ f.assinatura }}</p>
           <p class="mt-1 text-sm text-muted">{{ f.assinaturaTexto }}</p>
