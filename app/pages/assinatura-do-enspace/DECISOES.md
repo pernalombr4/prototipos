@@ -134,7 +134,8 @@ flowchart LR
 | `evidencias/20-construtor-assinatura-ao-enviar.jpg` | Cartão fixo "Assinatura ao enviar" no fim do construtor (rodada 6) |
 | `evidencias/21-preview-etapa-de-assinatura.jpg` | Aba Preview com a etapa final de assinatura (rodada 6) |
 | `evidencias/22-documento-em-dropdown.jpg` | "O que vai ser assinado" em dropdown, com o "?" de cada opção (rodada 6) |
-| `evidencias/23-no-quem-vai-participar-em-dropdown.jpg` | Janela do nó: "Quem vai participar" em dropdown, com o "?" de cada opção (rodada 6) |
+| `evidencias/23-no-origem-dos-signatarios.jpg` | Janela do nó: "Origem dos signatários" em dropdown, com as opções novas e o "?" de cada uma (rodada 6) |
+| `evidencias/24-no-signatarios-cadastrados-e-repetidor.jpg` | Janela do nó: lista Signatários e Lista de signatários com "Cadastrados no nó e repetidor do fluxo" (rodada 6) |
 | `evidencias/11-formulario-externo.jpg` | Formulário de Acesso Externo com o bloco (fase 2) |
 | `evidencias/12-validacao-publica.jpg` | Validação pública |
 | `evidencias/13-no-do-spaceflow.jpg` | Janela do nó Assinatura eletrônica com a EnspaceSign (rodada 5) |
