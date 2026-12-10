@@ -30,7 +30,7 @@ para o ganho.
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
 | [1. Paginação encostada na tabela de itens](parte-1-paginacao-encostada-na-tabela-de-itens.md) | A paginação colada na última linha da tabela de itens, sem a tira vazia | | Independente: entra antes ou depois de qualquer outra parte |
-| [2. Outros campos no pé do quadro de Tarefas Rápidas](parte-2-outros-campos-no-pe-do-quadro-de-tarefas.md) | Preenchidos e Vazios de cada campo da tarefa no pé da coluna do quadro | | Entra depois do totalizador no pé da coluna do épico "Pontos nas Tarefas Rápidas e totalizador no quadro" |
+| [2. Outros campos no pé do quadro de Tarefas Rápidas](parte-2-outros-campos-no-pe-do-quadro-de-tarefas.md) | Preenchidos e Vazios de cada campo da tarefa no pé da coluna do quadro | Tarefa "2. Totalizador no pé da coluna" do card "Pontos nas Tarefas Rápidas e totalizador no quadro" (https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE28D2535D28D84AB6815003B5C6736) | Usa o pé da coluna que essa tarefa entrega |
 
 ## Padrão de qualidade
 

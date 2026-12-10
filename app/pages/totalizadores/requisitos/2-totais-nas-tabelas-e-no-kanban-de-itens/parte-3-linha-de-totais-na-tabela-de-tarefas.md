@@ -40,7 +40,7 @@ Rápidas · Lista (tabela)"; "Papel › Só usa" mostra o que vê quem não conf
 | ID | Rota ou evento | O que deve receber ou devolver | Relevância |
 |---|---|---|---|
 | RI401 | a análise de tarefas (`POST /ws/tasks/analytics`) | A Soma de Pontos sai da medida `points`, e a Média é a soma dividida pela contagem (medida `count`), com o `_where` e a visibilidade da lista. | Obrigatório |
-| RI402 | a análise de tarefas (`POST /ws/tasks/analytics`) | Deve ganhar 2 medidas: o Mínimo e o Máximo de Pontos, com o `_where` e a visibilidade da lista. As 2 servem também ao pé do quadro de Tarefas Rápidas. | Obrigatório |
+| RI402 | a análise de tarefas (`POST /ws/tasks/analytics`) | Deve ganhar 2 medidas: o Mínimo e o Máximo de Pontos, com o `_where` e a visibilidade da lista. A tarefa "2. Totalizador no pé da coluna" do card "Pontos nas Tarefas Rápidas e totalizador no quadro" (https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE28D2535D28D84AB6815003B5C6736) depende das 2 para o Mínimo e o Máximo de Pontos no pé do quadro. | Obrigatório |
 | RI403 | a contagem de tarefas que já existe | Preenchidos e Vazios de cada campo saem dela, com o filtro da tela e o filtro de campo vazio. | Obrigatório |
 | RI404 | a configuração da visualização das Tarefas Rápidas (`config.totais` de `c_model_views`, modelo `tasks`) | Deve guardar `mostrar` e `tabela`, como na visualização de itens. | Obrigatório |
 

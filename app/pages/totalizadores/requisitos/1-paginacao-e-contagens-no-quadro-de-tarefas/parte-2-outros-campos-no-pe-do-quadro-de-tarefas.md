@@ -3,9 +3,8 @@
 **Objetivo:** quem acompanha o quadro de Tarefas Rápidas conta, no pé de cada coluna, quantas tarefas têm ou não
 responsável e vencimento, junto com os cálculos sobre Pontos.
 
-**Depende de:** o totalizador no pé da coluna do quadro de Tarefas Rápidas, do épico "Pontos nas Tarefas Rápidas e
-totalizador no quadro": o pé, o menu de cada cálculo, "Adicionar cálculo", "Aplicar a todas as colunas" e a
-configuração guardada por coluna.
+**Depende de:** a tarefa "2. Totalizador no pé da coluna" do card "Pontos nas Tarefas Rápidas e totalizador no quadro" (https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE28D2535D28D84AB6815003B5C6736): o pé, o menu de cada cálculo, "Adicionar cálculo", "Aplicar a todas as colunas" e a configuração guardada
+por coluna.
 
 **Onde vale:** Tarefas › Rápidas, visualização em quadro (kanban): o pé de cada coluna, o menu de cada cálculo e o menu
 "Adicionar cálculo".
