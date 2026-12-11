@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A configuração do nó "Base de conhecimento" e do gatilho "Entrada venceu", no formato do modal de nó do
+ * PROPOSTA. A configuração do nó "Base de conhecimento" e do gatilho "Entrada da base de conhecimento", no formato do modal de nó do
  * develop (faixas ENTRADA e SAÍDA dos lados, campos com o "?", Cancelar e Salvar e fechar), copiado do protótipo
  * `caixas-com-dominio-proprio`. Os campos mudam com a operação; a SAÍDA diz o que o próximo nó recebe.
  */
@@ -14,11 +14,12 @@ const no = defineModel<ConfigDoNo>('no', { required: true })
 const gatilho = defineModel<ConfigDoGatilho>('gatilho', { required: true })
 const emit = defineEmits<{ salvar: [] }>()
 
-const rNo = ref<ConfigDoNo>(structuredClone(toRaw(no.value)))
+const comNome = (c: ConfigDoNo): ConfigDoNo => ({ ...structuredClone(toRaw(c)), nome: c.nome || props.t.noKb.titulo })
+const rNo = ref<ConfigDoNo>(comNome(no.value))
 const rGatilho = ref<ConfigDoGatilho>(structuredClone(toRaw(gatilho.value)))
 watch(aberto, (v) => {
   if (!v) return
-  rNo.value = structuredClone(toRaw(no.value))
+  rNo.value = comNome(no.value)
   rGatilho.value = structuredClone(toRaw(gatilho.value))
 })
 
@@ -40,7 +41,7 @@ const saida = computed(() => {
   const o = rNo.value.operacao
   return o.startsWith('buscar') ? props.t.noKb.saidaCampos.busca : o === 'ler' ? props.t.noKb.saidaCampos.ler : props.t.noKb.saidaCampos.grava
 })
-const modificado = computed(() => props.modo === 'no' ? JSON.stringify(rNo.value) !== JSON.stringify(no.value) : JSON.stringify(rGatilho.value) !== JSON.stringify(gatilho.value))
+const modificado = computed(() => props.modo === 'no' ? JSON.stringify(rNo.value) !== JSON.stringify(comNome(no.value)) : JSON.stringify(rGatilho.value) !== JSON.stringify(gatilho.value))
 </script>
 
 <template>
@@ -133,11 +134,11 @@ const modificado = computed(() => props.modo === 'no' ? JSON.stringify(rNo.value
           </Transition>
         </template>
 
-        <!-- Gatilho Entrada venceu -->
+        <!-- Gatilho Entrada da base de conhecimento -->
         <template v-else>
           <UFormField :label="t.gatilho.base" required><USelect v-model="rGatilho.baseId" :items="opcoesDeBase" class="w-full" /></UFormField>
           <UFormField :label="t.gatilho.quando" required>
-            <USelect v-model="rGatilho.evento" :items="(['criada', 'publicada', 'venceu', 'arquivada'] as const).map(e => ({ value: e, label: t.gatilho.eventos[e]! }))" class="w-full" />
+            <USelect v-model="rGatilho.evento" :items="(['criada', 'atualizada', 'excluida', 'venceu'] as const).map(e => ({ value: e, label: t.gatilho.eventos[e]! }))" class="w-full" />
           </UFormField>
           <UFormField v-if="rGatilho.evento === 'venceu'" :label="t.gatilho.antecedencia">
             <USelect v-model="rGatilho.dias" :items="[0, 7, 15, 30].map(d => ({ value: d, label: d ? t.gatilho.diasAntes(d) : t.gatilho.noDia }))" class="w-full" />

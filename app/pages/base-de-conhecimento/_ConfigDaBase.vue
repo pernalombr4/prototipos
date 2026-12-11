@@ -1,12 +1,10 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A configuração da base, em camadas: Geral (nome, dono, validade e aviso), Campos, Permissões por cargo,
- * grupo ou membro, na base inteira ou numa coleção, e Uso pela IA (ligar, só publicadas e válidas, ler anexos, quais
- * agentes). Só quem administra a base abre. Trabalha numa cópia; Salvar grava.
- * Maquete: a contagem "prontos para a IA" sai do estado dos anexos dos mocks.
+ * PROPOSTA. A configuração da base: Geral (nome, dono, validade e aviso) e Campos. Quem acessa a base se define na
+ * tela de permissões do cargo; quais bases um agente lê, na tela do agente. Trabalha numa cópia; Salvar grava.
  */
-import type { Base, CampoDaBase, Permissao } from './mocks'
-import { agentes, cargos, entradas, grupos, iaLe, membros, novoId } from './mocks'
+import type { Base, CampoDaBase } from './mocks'
+import { membros, novoId } from './mocks'
 import type { Textos } from './textos'
 
 const props = defineProps<{ t: Textos, base: Base | null }>()
@@ -16,7 +14,7 @@ const toast = useToast()
 
 const r = ref<Base | null>(null)
 watch(aberto, (v) => { if (v && props.base) { r.value = structuredClone(toRaw(props.base)); aba.value = 'geral' } })
-const aba = ref<'geral' | 'campos' | 'permissoes' | 'ia'>('geral')
+const aba = ref<'geral' | 'campos'>('geral')
 
 function salvar() {
   if (!props.base || !r.value) return
@@ -35,41 +33,9 @@ function mudarTipo(c: CampoDaBase, tipo: CampoDaBase['tipo']) {
   if (tipo === 'lista' && !c.opcoes) c.opcoes = []
 }
 
-/* ---------- Permissões ---------- */
-
-function novaRegra() {
-  r.value?.permissoes.push({ id: novoId(), tipo: 'cargo', quem: cargos[1]!, nivel: 'ver', colecaoId: null })
-}
-const opcoesDeQuem = (p: Permissao) => p.tipo === 'cargo' ? cargos.filter(c => c !== 'Owner') : p.tipo === 'grupo' ? grupos : membros
-const iconeDoTipo = { cargo: 'i-lucide-id-card', grupo: 'i-lucide-users', membro: 'i-lucide-user' } as const
-function trocarTipo(p: Permissao, tipo: Permissao['tipo']) {
-  p.tipo = tipo
-  p.quem = opcoesDeQuem(p)[0]!
-}
-const onde = computed(() => [{ value: null, label: props.t.config.baseInteira }, ...(r.value?.colecoes ?? []).map(c => ({ value: c.id, label: c.nome }))])
-
-/* ---------- Uso pela IA ---------- */
-
-const escolhaDeAgentes = computed({
-  get: () => r.value?.ia.agentes === 'todos' ? 'todos' : 'escolhidos',
-  set: (v: string) => { if (r.value) r.value.ia.agentes = v === 'todos' ? 'todos' : [] },
-})
-const agentesEscolhidos = computed({
-  get: () => Array.isArray(r.value?.ia.agentes) ? r.value!.ia.agentes : [],
-  set: (ids: number[]) => { if (r.value) r.value.ia.agentes = ids },
-})
-const pronto = computed(() => {
-  if (!r.value) return { n: 0, a: 0, preparando: 0 }
-  const doBase = entradas.value.filter(e => e.baseId === r.value!.id && iaLe(e, r.value!))
-  const anexos = doBase.flatMap(e => e.anexos)
-  return { n: doBase.length, a: anexos.filter(a => a.status === 'pronto').length, preparando: anexos.filter(a => a.status === 'fila' || a.status === 'indexando').length }
-})
-
 const abas = computed(() => [
   { label: props.t.config.abas.geral, value: 'geral', icon: 'i-lucide-sliders-horizontal' },
   { label: props.t.config.abas.campos, value: 'campos', icon: 'i-lucide-list-tree' },
-  { label: props.t.config.abas.permissoes, value: 'permissoes', icon: 'i-lucide-shield' },
-  { label: props.t.config.abas.ia, value: 'ia', icon: 'i-lucide-bot' },
 ])
 const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: props.t.validade.opcoes[v]! })))
 const avisos = computed(() => [0, 7, 15, 30, 60].map(v => ({ value: v, label: props.t.config.avisoDias(v) })))
@@ -122,71 +88,6 @@ const avisos = computed(() => [0, 7, 15, 30, 60].map(v => ({ value: v, label: pr
           </template>
 
           <!-- Permissões -->
-          <template v-else-if="aba === 'permissoes'">
-            <p class="text-sm text-muted">{{ t.config.permissoesTexto }}</p>
-            <UAlert color="info" variant="subtle" icon="i-lucide-crown" :description="t.config.ownerSempre" />
-            <div class="overflow-x-auto rounded-md border border-default">
-              <table class="w-full text-sm">
-                <thead class="bg-elevated/40 text-xs text-muted">
-                  <tr>
-                    <th scope="col" class="px-3 py-2 text-left font-medium">{{ t.config.quem }}</th>
-                    <th scope="col" class="px-3 py-2 text-left font-medium">
-                      <span class="flex items-center gap-1">{{ t.config.nivel }}
-                        <UPopover mode="hover" :open-delay="150"><UButton icon="i-lucide-info" color="neutral" variant="link" size="xs" class="p-0 text-dimmed" :aria-label="t.lista.sobreColuna(t.config.nivel)" />
-                          <template #content><p class="max-w-xs p-3 text-xs text-default">{{ t.config.niveisAjuda }}</p></template>
-                        </UPopover>
-                      </span>
-                    </th>
-                    <th scope="col" class="px-3 py-2 text-left font-medium">{{ t.config.onde }}</th>
-                    <th scope="col" class="w-10" />
-                  </tr>
-                </thead>
-                <TransitionGroup tag="tbody" class="divide-y divide-default" enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-                  <tr v-for="p in r.permissoes" :key="p.id">
-                    <td class="px-3 py-2">
-                      <div class="flex items-center gap-1.5">
-                        <USelect :model-value="p.tipo" :items="(['cargo', 'grupo', 'membro'] as const).map(x => ({ value: x, label: t.config.tipoQuem[x], icon: iconeDoTipo[x] }))" :icon="iconeDoTipo[p.tipo]" size="sm" class="w-32" :aria-label="t.config.quem" @update:model-value="(v: any) => trocarTipo(p, v)" />
-                        <USelect v-model="p.quem" :items="opcoesDeQuem(p)" size="sm" class="w-40" :aria-label="t.config.quem" />
-                      </div>
-                    </td>
-                    <td class="px-3 py-2"><USelect v-model="p.nivel" :items="(['ver', 'editar', 'administrar'] as const).map(x => ({ value: x, label: t.config.niveis[x] }))" size="sm" class="w-36" :aria-label="t.config.nivel" /></td>
-                    <td class="px-3 py-2"><USelect v-model="p.colecaoId" :items="onde" size="sm" class="w-36" :aria-label="t.config.onde" /></td>
-                    <td class="px-1 py-2"><UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" :aria-label="t.config.removerRegra" @click="r.permissoes = r.permissoes.filter(x => x.id !== p.id)" /></td>
-                  </tr>
-                </TransitionGroup>
-              </table>
-            </div>
-            <UButton :label="t.config.adicionarRegra" icon="i-lucide-plus" color="neutral" variant="outline" size="sm" class="self-start" @click="novaRegra" />
-          </template>
-
-          <!-- Uso pela IA -->
-          <template v-else>
-            <USwitch v-model="r.ia.ativa" :label="t.config.iaAtiva" :description="t.config.iaAtivaAjuda" />
-            <div class="flex flex-col gap-4 border-l-2 border-default pl-4 transition-opacity" :class="!r.ia.ativa && 'pointer-events-none opacity-50'" :aria-disabled="!r.ia.ativa">
-              <USwitch v-model="r.ia.soValidas" :label="t.config.soValidas" :description="t.config.soValidasAjuda" :disabled="!r.ia.ativa" />
-              <USwitch v-model="r.ia.lerAnexos" :label="t.config.lerAnexos" :description="t.config.lerAnexosAjuda" :disabled="!r.ia.ativa" />
-              <UFormField :label="t.config.quaisAgentes">
-                <URadioGroup v-model="escolhaDeAgentes" :items="[{ value: 'todos', label: t.config.todosAgentes }, { value: 'escolhidos', label: t.config.agentesEscolhidos }]" :disabled="!r.ia.ativa" />
-              </UFormField>
-              <USelectMenu
-                v-if="escolhaDeAgentes === 'escolhidos'"
-                v-model="agentesEscolhidos"
-                :items="agentes.map(a => ({ value: a.id, label: a.name, icon: 'i-lucide-bot' }))"
-                value-key="value"
-                multiple
-                :disabled="!r.ia.ativa"
-                class="w-full"
-                :aria-label="t.config.quaisAgentes"
-              />
-              <div class="flex items-start gap-2 rounded-md bg-elevated/50 p-3 text-sm">
-                <UIcon name="i-lucide-database-zap" class="mt-0.5 size-4 shrink-0 text-primary" />
-                <span>
-                  <span class="block text-default">{{ t.config.prontoParaIa(pronto.n, pronto.a) }}</span>
-                  <span v-if="pronto.preparando" class="block text-xs text-muted">{{ t.config.preparando(pronto.preparando) }}</span>
-                </span>
-              </div>
-            </div>
-          </template>
         </div>
       </div>
     </template>

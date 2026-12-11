@@ -4,7 +4,9 @@
  * lado do rótulo da coluna, com o ponto colorido quando há filtro aplicado, e o balão "Filtrar <coluna>".
  *  - texto: operador (contém, não contém, é igual a) e valor, com o botão de aplicar e o de remover;
  *  - opções: busca, Todos, Limpar e a lista para marcar;
- *  - data: a partir de e até.
+ *  - data: cópia do seletor de período do produto (`SharedDateRangePicker`): os atalhos à esquerda no modo
+ *    Intervalo, o calendário e a troca entre Dia único e Intervalo. PROPOSTA: usar esse seletor dentro do filtro da
+ *    coluna; no produto, coluna de data não tem filtro no cabeçalho.
  */
 import type { Textos } from './textos'
 
@@ -57,12 +59,34 @@ function alternarTexto() {
     valor.value = { ...texto }
   }
 }
-function alternarData() {
-  if (data.aplicado) valor.value = undefined
-  else if (data.de || data.ate) {
-    data.aplicado = true
-    valor.value = { ...data }
-  }
+const modo = ref<'dia' | 'intervalo'>('dia')
+const escolhido = shallowRef<any>(undefined)
+const dia = (d: Date) => d.toISOString().slice(0, 10)
+function aplicarData(de: string, ate: string) {
+  Object.assign(data, { de, ate, aplicado: true })
+  valor.value = { ...data }
+}
+function limparData() {
+  escolhido.value = undefined
+  valor.value = undefined
+}
+function atalho(dias: number | null) {
+  escolhido.value = undefined
+  if (dias === null) return limparData()
+  const hoje = new Date()
+  const inicio = new Date(hoje)
+  inicio.setDate(hoje.getDate() - dias)
+  aplicarData(dia(inicio), dia(hoje))
+}
+function escolher(v: any) {
+  escolhido.value = v
+  if (!v) return
+  if (modo.value === 'dia') aplicarData(v.toString(), v.toString())
+  else if (v.start && v.end) aplicarData(v.start.toString(), v.end.toString())
+}
+function trocarModo(m: 'dia' | 'intervalo') {
+  modo.value = m
+  escolhido.value = undefined
 }
 </script>
 
@@ -124,27 +148,39 @@ function alternarData() {
           </ul>
         </div>
 
-        <div v-else class="flex items-end justify-between gap-2 text-xs">
-          <div class="flex flex-col gap-2">
-            <label class="flex items-center gap-2">
-              <span class="w-16 text-muted">{{ f.aPartirDe }}</span>
-              <UInput v-model="data.de" type="date" size="xs" :disabled="data.aplicado" />
-            </label>
-            <label class="flex items-center gap-2">
-              <span class="w-16 text-muted">{{ f.ate }}</span>
-              <UInput v-model="data.ate" type="date" size="xs" :disabled="data.aplicado" />
-            </label>
+        <div v-else class="flex flex-col gap-2">
+          <div class="flex divide-x divide-default">
+            <div v-if="modo === 'intervalo'" class="flex flex-col py-1 pr-2">
+              <UButton
+                v-for="a in f.atalhos"
+                :key="a.rotulo"
+                :label="a.rotulo"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="rounded-none px-4"
+                @click="atalho(a.dias)"
+              />
+            </div>
+            <div :class="modo === 'intervalo' && 'pl-2'">
+              <UCalendar
+                :key="modo"
+                :model-value="escolhido"
+                :range="modo === 'intervalo'"
+                :number-of-months="modo === 'intervalo' ? 2 : 1"
+                size="sm"
+                @update:model-value="escolher"
+              />
+            </div>
           </div>
-          <UTooltip :text="data.aplicado ? f.remover : f.aplicar" arrow>
-            <UButton
-              size="xs"
-              variant="soft"
-              :color="data.aplicado ? 'error' : 'info'"
-              :icon="data.aplicado ? 'i-lucide-trash-2' : 'i-lucide-check'"
-              :aria-label="data.aplicado ? f.remover : f.aplicar"
-              @click="alternarData"
-            />
-          </UTooltip>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1">
+              <UButton :label="f.diaUnico" icon="i-lucide-calendar-days" size="xs" :color="modo === 'dia' ? 'primary' : 'neutral'" :variant="modo === 'dia' ? 'soft' : 'ghost'" @click="trocarModo('dia')" />
+              <UButton :label="f.intervalo" icon="i-lucide-calendar-range" size="xs" :color="modo === 'intervalo' ? 'primary' : 'neutral'" :variant="modo === 'intervalo' ? 'soft' : 'ghost'" @click="trocarModo('intervalo')" />
+            </div>
+            <UButton v-if="data.aplicado" :label="f.limparData" icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="limparData" />
+          </div>
+          <p v-if="data.aplicado" class="text-xs text-muted">{{ data.de === data.ate ? data.de.split('-').reverse().join('/') : `${data.de.split('-').reverse().join('/')} - ${data.ate.split('-').reverse().join('/')}` }}</p>
         </div>
       </div>
     </template>

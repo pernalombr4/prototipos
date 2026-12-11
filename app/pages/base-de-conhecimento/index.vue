@@ -20,12 +20,12 @@ import GavetaLateral from './_GavetaLateral.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoNo from './_ModalDoNo.vue'
 import type { Base, ConfigDoGatilho, ConfigDoNo, Entrada as TipoEntrada, Perfil } from './mocks'
-import { agentes, bases, entradas, nivelDe, novoId, perfis, reiniciarDados, usos, workspace } from './mocks'
+import { bases, entradas, nivelDe, novoId, perfis, reiniciarDados, usos, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Base de conhecimento universal',
-  descricao: 'Várias bases por workspace, com coleções, campos, anexos, validade, versões e permissões; criar, ler, atualizar e excluir pela tela, pelo agente de IA, pelo Spaceflow, pela API e pelo MCP; busca da base com Perguntar ao BENI; importação de categoria, planilha, arquivos e da tela antiga de perguntas.',
+  descricao: 'Várias bases por workspace, com coleções, campos, anexos, validade e versões; a entrada na tela do item do produto; a base usada pelos agentes de IA e pelo Spaceflow, com nó e gatilho próprios; busca da base com Perguntar ao BENI; importação de categoria, planilha, arquivos e da tela antiga de perguntas.',
   status: 'em-revisao',
   atualizado: '2026-12-11',
   tela: 'Membro › Knowledge › Knowledge Base, e o nó Base de conhecimento no Spaceflow',
@@ -39,7 +39,7 @@ const toast = useToast()
  * Não é proposta.                                                      *
  * ------------------------------------------------------------------ */
 type Tela = 'bases' | 'spaceflow'
-type Estado = 'cheio' | 'vazio' | 'carregando' | 'erro'
+type Estado = 'cheio' | 'vazio' | 'primeiro' | 'carregando' | 'erro'
 
 const tela = ref<Tela>('bases')
 const estado = ref<Estado>('cheio')
@@ -47,6 +47,7 @@ const perfil = ref<Perfil>('owner')
 const estados: { value: Estado, label: string }[] = [
   { value: 'cheio', label: 'Com dados' },
   { value: 'vazio', label: 'Vazio' },
+  { value: 'primeiro', label: 'Primeiro acesso' },
   { value: 'carregando', label: 'Carregando' },
   { value: 'erro', label: 'Erro ao carregar' },
 ]
@@ -64,16 +65,20 @@ const aba = ref<'entradas' | 'uso'>('entradas')
 const baseAberta = computed(() => bases.value.find(b => b.id === baseAbertaId.value) ?? null)
 const carregandoBase = ref(false)
 
-function abrirBase(b: Base, abaInicial: 'entradas' | 'uso' = 'entradas') {
+const filtroInicial = ref<string | undefined>()
+function abrirBase(b: Base, abaInicial: 'entradas' | 'uso' = 'entradas', filtro?: string) {
+  filtroInicial.value = filtro
   tela.value = 'bases'
   baseAbertaId.value = b.id
   aba.value = abaInicial
+  entradaEmPagina.value = null
   carregandoBase.value = true
   setTimeout(() => { carregandoBase.value = false }, 450)
 }
 function voltarParaBases() {
   baseAbertaId.value = null
   gavetaAberta.value = false
+  entradaEmPagina.value = null
 }
 watch(perfil, () => {
   const b = baseAberta.value
@@ -94,6 +99,12 @@ function abrirEntrada(e: TipoEntrada | null, colecaoId: number | null, base = ba
   entradaAberta.value = e
   colecaoInicial.value = colecaoId
   gavetaAberta.value = true
+}
+const entradaEmPagina = ref<TipoEntrada | null>(null)
+function editarEntrada(e: TipoEntrada) {
+  gavetaAberta.value = false
+  baseDaEntrada.value = baseAberta.value
+  entradaEmPagina.value = e
 }
 function entradaSalva(id: number) {
   entradaAberta.value = entradas.value.find(e => e.id === id) ?? null
@@ -163,7 +174,7 @@ function criarBase() {
   bases.value.push(b)
   const depois = importarDepois.value
   novaBaseAberta.value = false
-  if (estado.value === 'vazio') estado.value = 'cheio'
+  if (estado.value === 'vazio' || estado.value === 'primeiro') estado.value = 'cheio'
   toast.add({ title: t.value.novaBase.criada(nome), color: 'success', icon: 'i-lucide-library-big' })
   abrirBase(b)
   if (depois) nextTick(() => importar(b))
@@ -188,36 +199,32 @@ function excluirBase() {
   toast.add({ title: t.value.bases.excluida, color: 'success', icon: 'i-lucide-trash-2' })
 }
 
-/* ---------- Ligar a um agente ---------- */
-
-const ligarAberto = ref(false)
-const agenteEscolhido = ref<number | undefined>()
-const agentesLivres = computed(() => agentes.filter(a => !usos.value.some(u => u.baseId === baseAberta.value?.id && u.tipo === 'agente' && u.nome === a.name)))
-watch(ligarAberto, (v) => { if (v) agenteEscolhido.value = agentesLivres.value[0]?.id })
-function ligar() {
-  const b = baseAberta.value
-  const a = agentes.find(x => x.id === agenteEscolhido.value)
-  if (!b || !a) return
-  usos.value.push({ id: novoId(), baseId: b.id, tipo: 'agente', nome: a.name, operacoes: ['buscarSignificado', 'ler'] })
-  if (Array.isArray(b.ia.agentes) && !b.ia.agentes.includes(a.id)) b.ia.agentes.push(a.id)
-  ligarAberto.value = false
-  toast.add({ title: t.value.uso.ligado(a.name), color: 'success', icon: 'i-lucide-plug' })
-}
-
 /* ---------- Spaceflow ---------- */
 
 const fluxoId = ref(701)
 const configsIniciais = (): Record<number, ConfigDoNo> => {
   const base = { nome: '', pergunta: '', limite: 3, soValidas: true, entradaId: '', lerAnexos: true, titulo: '', corpo: '', colecaoId: null, statusNovo: 'rascunho' as const }
   return {
-    701: { ...base, nome: 'Buscar o modelo do ofício', baseId: 1, operacao: 'buscarCampos', filtros: [{ campo: 'pais', valor: '{{item.pais}}' }, { campo: 'tipo', valor: '{{item.tipo_de_oficio}}' }] },
-    702: { ...base, nome: 'Voltar o procedimento para revisão', baseId: 3, operacao: 'atualizar', filtros: [], entradaId: '{{gatilho.entrada.id}}', statusNovo: 'rascunho' },
-    703: { ...base, nome: 'Guardar a solução do chamado', baseId: 3, operacao: 'criar', filtros: [], titulo: '{{item.assunto}}', corpo: '{{item.solucao}}', colecaoId: 31 },
+    701: { ...base, baseId: 1, operacao: 'buscarCampos', filtros: [{ campo: 'pais', valor: '{{item.pais}}' }, { campo: 'tipo', valor: '{{item.tipo_de_oficio}}' }] },
+    702: { ...base, baseId: 3, operacao: 'atualizar', filtros: [], entradaId: '{{gatilho.entrada.id}}', statusNovo: 'rascunho' },
+    703: { ...base, baseId: 3, operacao: 'criar', filtros: [], titulo: '{{item.assunto}}', corpo: '{{item.solucao}}', colecaoId: 31 },
   }
 }
 const configs = ref(configsIniciais())
-const gatilho = ref<ConfigDoGatilho>({ baseId: 3, evento: 'venceu', dias: 15, colecoes: [] })
-const noAtual = computed({ get: () => configs.value[fluxoId.value]!, set: (v: ConfigDoNo) => { configs.value[fluxoId.value] = v } })
+const gatilhoCheio = ref<ConfigDoGatilho>({ baseId: 3, evento: 'venceu', dias: 15, colecoes: [] })
+const gatilhoNovo = ref<ConfigDoGatilho>({ baseId: 0, evento: 'criada', dias: 0, colecoes: [] })
+watch(estado, () => { gatilhoNovo.value = { baseId: 0, evento: 'criada', dias: 0, colecoes: [] } })
+const gatilho = computed({
+  get: () => estado.value === 'cheio' ? gatilhoCheio.value : gatilhoNovo.value,
+  set: (v: ConfigDoGatilho) => { if (estado.value === 'cheio') gatilhoCheio.value = v; else gatilhoNovo.value = v },
+})
+const noEmBranco = (): ConfigDoNo => ({ ...configsIniciais()[701]!, baseId: 0, filtros: [] })
+const noNovo = ref(noEmBranco())
+watch(estado, () => { noNovo.value = noEmBranco() })
+const noAtual = computed({
+  get: () => estado.value === 'cheio' ? configs.value[fluxoId.value]! : noNovo.value,
+  set: (v: ConfigDoNo) => { if (estado.value === 'cheio') configs.value[fluxoId.value] = v; else noNovo.value = v },
+})
 const modificados = ref<number[]>([])
 const modalNoAberto = ref(false)
 const modoDoModal = ref<'no' | 'gatilho'>('no')
@@ -247,7 +254,7 @@ function irPara(destino: 'bases' | 'oficios' | 'spaceflow') {
 function reiniciar() {
   reiniciarDados()
   configs.value = configsIniciais()
-  gatilho.value = { baseId: 3, evento: 'venceu', dias: 15, colecoes: [] }
+  gatilhoCheio.value = { baseId: 3, evento: 'venceu', dias: 15, colecoes: [] }
   modificados.value = []
   estado.value = 'cheio'
   perfil.value = 'owner'
@@ -257,6 +264,7 @@ function reiniciar() {
 const trilha = computed(() => {
   const r = t.value.trilha
   if (tela.value === 'spaceflow') return [r.configuracoes, r.dados, r.spaceflows, fluxoId.value]
+  if (baseAberta.value && entradaEmPagina.value) return [r.knowledge, baseAberta.value.nome, entradaEmPagina.value.titulo]
   return baseAberta.value ? [r.knowledge, baseAberta.value.nome] : [r.knowledge]
 })
 const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.value.validade.opcoes[v]! })))
@@ -274,22 +282,38 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
       @ir="irPeloMenu"
     >
       <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+        <Entrada
+          v-if="tela === 'bases' && baseAberta && entradaEmPagina"
+          :key="`pagina-${entradaEmPagina.id}-${perfil}`"
+          modo="pagina"
+          class="mb-[90px] min-h-0 flex-1"
+          :t="t"
+          :base="baseAberta"
+          :entrada="entradaEmPagina"
+          :colecao-inicial="entradaEmPagina.colecaoId"
+          :perfil="perfil"
+          @fechar="entradaEmPagina = null"
+          @salva="id => entradaEmPagina = entradas.find(e => e.id === id) ?? null"
+        />
         <TelaDaBase
-          v-if="tela === 'bases' && baseAberta"
+          v-else-if="tela === 'bases' && baseAberta"
           :key="`base-${baseAberta.id}-${perfil}`"
           v-model:aba="aba"
           :t="t"
           :base="baseAberta"
           :perfil="perfil"
           :carregando="carregandoBase"
+          :estado="estado"
+          :filtro-inicial="filtroInicial"
+          @recarregar="recarregar"
           @voltar="voltarParaBases"
           @abrir-entrada="(e, c) => abrirEntrada(e, c)"
+          @editar-entrada="editarEntrada"
           @configurar="configurar()"
           @perguntar="perguntar()"
           @buscar="buscaAberta = true"
           @importar="importar()"
           @abrir-fluxo="abrirFluxo"
-          @ligar-agente="ligarAberto = true"
         />
         <TelaBases
           v-else-if="tela === 'bases'"
@@ -297,7 +321,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
           :t="t"
           :perfil="perfil"
           :estado="estado"
-          @abrir="b => abrirBase(b)"
+          @abrir="(b, f) => abrirBase(b, 'entradas', f)"
           @nova="novaBaseAberta = true"
           @configurar="configurar"
           @perguntar="perguntar"
@@ -362,20 +386,6 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
       </template>
     </UModal>
 
-    <UModal v-model:open="ligarAberto" :title="t.uso.ligarTitulo" :description="t.uso.ligarTexto" :close="{ 'aria-label': t.entrada.fechar }" :ui="{ content: 'sm:max-w-md' }">
-      <template #body>
-        <UFormField :label="t.uso.escolherAgente">
-          <USelect v-model="agenteEscolhido" :items="agentesLivres.map(a => ({ value: a.id, label: a.name, icon: 'i-lucide-bot' }))" class="w-full" />
-        </UFormField>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="t.bases.cancelar" color="neutral" variant="outline" @click="ligarAberto = false" />
-          <UButton :label="t.uso.ligar" icon="i-lucide-plug" :disabled="!agenteEscolhido" @click="ligar" />
-        </div>
-      </template>
-    </UModal>
-
     <UModal v-model:open="excluirAberto" :title="baseAExcluir ? t.bases.excluirTitulo(baseAExcluir.nome) : ''" :description="t.bases.excluirTexto" :close="{ 'aria-label': t.entrada.fechar }" :ui="{ content: 'sm:max-w-md' }">
       <template #footer>
         <div class="flex w-full justify-end gap-2">
@@ -400,7 +410,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
           @click="irPara(o.v)"
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
-        <USelect v-if="tela === 'bases' && !baseAberta" v-model="estado" :items="estados" size="xs" class="w-40" aria-label="Estado da lista" />
+        <USelect v-model="estado" :items="estados" size="xs" class="w-40" aria-label="Estado da tela" />
         <USelect
           v-if="tela === 'spaceflow'"
           v-model="fluxoId"

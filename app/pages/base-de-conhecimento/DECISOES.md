@@ -1,5 +1,115 @@
 # Decisões: Base de conhecimento universal
 
+## Rodada 3 · 2026-12-11 · permissão no cargo, IA no agente, gatilho do Spaceflow e tela do item do produto
+
+- **Pedido (literal, em trechos):**
+  - "Eu não sei se faz sentido a gente ter esse permissionamento aí, ou só na própria tela de permissões."
+  - "se essa aba de uso pela IA deveria realmente estar dentro da base de conhecimento ou dentro dos próprios agentes
+    de IA ou as duas coisas"
+  - "A gente só precisa dos 2 cards, de agente de IA e dos fluxos do Spaceflow."
+  - "Vale a gente criar um gatilho novo para os fluxos de Spaceflow que olhe para a base de conhecimento"
+  - "quais avisos teremos na coluna de pede atenção?"
+  - "É mais fácil ter um campo antes, simplesmente perguntando se é para ter validade ou não"
+  - "o aviso de que a ia nao le é inutil. ta só sujando a tela."
+  - "o modo como você fez a sidebar não é a sidebar do nosso código"
+  - "as opções que você colocou dentro dos menus de ação, elas precisam estar padronizadas"
+  - "todas as colunas precisam ter um filtro, e a coluna de validade está sem um filtro"
+  - "badge de \"pronto pra ia\" é inutil"
+  - "na aba de versões os botoes de restaurar e ver devem ser só ícones sem texto e tooltip"
+  - "o nome do nó você deve deixar exatamente qual seria o nome original dele"
+  - "O estado vazio e o estado inicial, de primeiro acesso daquela tela. São dois modos diferentes"
+- **Base:** lido no código do front (en-space, develop, commit e0aa6c771) e do back (enlighten-api, develop, commit
+  99eb068e0).
+
+### O que o produto faz hoje (lido no código)
+
+| Assunto | O que o código faz | Onde |
+|---|---|---|
+| Permissão | Por cargo, numa lista fixa de recursos; só a categoria tem permissão por registro. O plugin da base (`en-knowledge`) não confere permissão | front: tela de permissões do cargo; back: `plugins/en-knowledge/` |
+| Base e IA | O agente guarda as bases que consulta (`knowledge_base_ids`); a base não sabe quais agentes a usam | `plugins/en-ai/schemas/agents.ts:49`, `plugins/en-ai/services/agents/resolver.ts:258` |
+| Gaveta do item | Gaveta sem cabeçalho; dentro, 2 colunas: à esquerda a visão rápida (recolhida por padrão, título só leitura, status, menu ⋮, seções com rótulo em maiúsculas); à direita as pastas (Visão Geral, Comentários, Logs, Tarefas) e o formulário, com o título como campo comum e o rodapé Sair sem salvar, Salvar como rascunho e Salvar | `src/components/shared/SharedResizableDrawer.vue`, `src/components/entity/items/view/one/EntityItemsViewOnePage.vue`, `src/components/shared/SharedTwoCols.vue`, `src/components/entity/shared/EntitySharedDetailSidebarRenderer.vue` |
+| Página inteira do item | Abre só pelo "Editar" do menu da linha; o clique na linha abre a gaveta | mesma tela do item, rota do item |
+| Menu da linha | 1 grupo, coluna Ações fixa à esquerda. Itens: Editar, Duplicar, Enviar para Lixeira, Copiar Link. Tarefas: Editar, Duplicar, Alterar status (submenu), Arquivar, Enviar para Lixeira, Copiar Link Externo | tabela de itens e de tarefas rápidas |
+| Filtro de data | Na barra, ao lado da busca: atalhos (Todo o período, Últimos 7, 14 e 30 dias, 3 e 6 meses, Último ano), calendário de 2 meses, Dia único ou Intervalo, Limpar data. Coluna de data não tem filtro no cabeçalho | `src/components/tables/parts/TablesPartsDateRangeFilter.vue`, `src/components/shared/SharedDateRangePicker.vue` |
+| Campo de arquivo | Área "Clique ou arraste um arquivo...", lista com ícone, nome, tamanho e data, e os botões ver, baixar e remover; a prévia abre num modal | `src/assets/fkCustom/inputs/EnlFile/EnlFileV2.vue` |
+| Spaceflow | O gatilho se identifica por tipo, escopo e ação, e já existe gatilho fora de item (caixa de e-mail, agenda, tarefa, assinatura). A base não emite evento e nenhum nó fala com ela | `plugins/en-workflows/nodes/triggers/trigger.ts`, `plugins/en-workflows/docs/pt-BR/nodes/` |
+| Documento da base | Tem status de indexação (pendente, indexando, indexado, falhou); não tem validade, rascunho nem origem | `plugins/en-knowledge/schemas/knowledge-document.ts` |
+
+### Decisões
+
+| # | Pergunta | Decisão da redatora |
+|---|---|---|
+| D1 | Permissão dentro da base ou na tela de permissões | Só na tela do cargo: "Bases de conhecimento" com criar, ver, editar e excluir, e ação por base, como a categoria. A aba Permissões e o cadeado de coleção saíram |
+| D2 | Uso pela IA na base, no agente ou nos 2 | No agente; a base só mostra. A aba Uso pela IA saiu. A regra "só publicadas e dentro da validade" vale sempre. Onde é usada lista os agentes e abre cada um |
+| D3 | Ponto de contato com o Spaceflow | Gatilho "Entrada da base de conhecimento" com 4 eventos (criada, atualizada, excluída, venceu), filtro por base e coleção. O nó faz buscar, ler, criar, atualizar e arquivar; não exclui |
+| D4 | Avisos da coluna Pede atenção | Vencidas, Vencem em breve e Rascunhos para revisar (os que a IA ou um fluxo propôs). Cada aviso abre a base já filtrada |
+
+### O que mudou
+
+| Onde | Rodada 2 | Rodada 3 |
+|---|---|---|
+| Validade da entrada | Data, botões +6 e +12 meses e o seletor Sem validade embaixo | "Tem validade" primeiro; a data aparece só com ele ligado. O padrão vem da configuração da base |
+| Avisos de IA na entrada | "A IA não lê: é rascunho" e o selo "Pronto para a IA" no anexo | Fora |
+| Entrada | Gaveta própria, com o título no cabeçalho | Tela do item do produto: visão rápida à esquerda, pastas Visão Geral e Versões, título como campo, rodapé do produto. Clique na linha abre a gaveta; "Editar" abre a página inteira |
+| Menu da linha da entrada | Abrir, Duplicar, Arquivar, Excluir | Editar, Duplicar, Alterar status, Arquivar, Enviar para Lixeira, Copiar Link |
+| Menu da linha da base | Abrir, Configurar, Excluir | Editar, Perguntar ao BENI, Enviar para Lixeira, Copiar Link |
+| Filtro da coluna Validade e Atualizada em | Sem filtro de data | O seletor de data do produto dentro do filtro da coluna |
+| Anexos | Lista própria, com leitura simulada | Campo de arquivo do produto |
+| Versões | Botões com texto | Só ícone, com dica |
+| Onde é usada | Agentes, fluxos e o quadro dos canais (tela, IA, Spaceflow, API, MCP) | Só os 2 cartões; o agente abre por "Abrir agente" |
+| Configurar a base | Geral, Campos, Permissões, Uso pela IA | Geral e Campos |
+| Nó e gatilho no Spaceflow | Nome simulando a configuração | Nome original ("Base de conhecimento", "Entrada da base de conhecimento") e "Configure o nó para começar" quando está em branco |
+| Andaime | Com dados, Vazio, Carregando, Erro | Mais "Primeiro acesso", em toda tela: lista, base, Onde é usada e Spaceflow |
+
+- **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
+  ações); primeiro acesso explica o que é a tela e lista os 3 passos para começar.
+- **Gatilho e nó em branco:** no Vazio e no Primeiro acesso, o nó e o gatilho abrem sem base nem filtro.
+
+### Fronteira
+
+- A casca não mudou. A gaveta e a página da entrada copiam a tela do item do produto; o que é proposta dentro dela
+  é a validade, a pasta Versões e os campos da base.
+- O filtro de data dentro do filtro da coluna é proposta: no produto, o filtro de data fica só na barra.
+
+### Não deu
+
+- A tela de permissões do cargo e a tela do agente não estão prototipadas: as decisões D1 e D2 mudam essas telas,
+  e o protótipo só mostra o lado da base.
+- 2 suspeitas, lidas só no código e sem prova na tela: as bases escolhidas no agente parecem não chegar à busca da
+  IA, e a ferramenta de busca parece consultar todas as bases quando o agente não escolhe nenhuma. Para confirmar,
+  é preciso um teste em develop.
+- A checagem de tipos (`vue-tsc`) parou por falta de memória antes de ler o código; a conferência foi pela tela, em
+  PT, ES, claro e escuro, sem erro no console.
+
+### Crítica e acessibilidade
+
+- O rodapé da página inteira ficava atrás da barra do andaime: ganhou margem.
+- "Alterações não salvas" aparecia ao abrir a entrada sem editar, porque o editor reescreve o HTML ao montar;
+  corrigido.
+- O "Nome do Nó" abria vazio e obrigatório; agora abre com o nome original, como o produto faz.
+- Os botões só de ícone (versões, anexos, recolher a visão rápida) têm nome para leitor de tela e dica.
+- O submenu Alterar status abre pelo teclado (seta para a direita).
+- CSS próprio: nenhum.
+
+### Ver
+
+| Print | O que mostra |
+|---|---|
+| `evidencias/proposta-01-lista-de-bases.jpg` | A coluna Pede atenção com Vencidas, Vencem em breve e Rascunhos para revisar |
+| `evidencias/proposta-02-tela-da-base.jpg` | O menu da entrada com Alterar status aberto |
+| `evidencias/proposta-03-rascunho-da-ia.jpg` | A gaveta: visão rápida, pastas e o rodapé de um rascunho proposto pela IA |
+| `evidencias/proposta-12-entrada-em-pagina.jpg` | A entrada em página inteira, aberta por Editar |
+| `evidencias/proposta-13-filtro-de-validade.jpg` | O filtro da coluna Validade com o seletor de data em Intervalo |
+| `evidencias/proposta-07-onde-e-usada.jpg` | Onde é usada com os 2 cartões e "Abrir agente" |
+| `evidencias/proposta-17-onde-e-usada-no-primeiro-acesso.jpg` | Onde é usada no Primeiro acesso |
+| `evidencias/proposta-16-base-no-primeiro-acesso.jpg` | A base no Primeiro acesso, com os 3 passos |
+| `evidencias/proposta-08-fluxo-com-o-no.jpg` | O fluxo 701 com o nó pelo nome original |
+| `evidencias/proposta-09-no-base-de-conhecimento.jpg` | A janela do nó |
+| `evidencias/proposta-14-gatilho-da-base.jpg` | A janela do gatilho, com o evento Entrada venceu |
+| `evidencias/proposta-15-nos-em-branco.jpg` | O gatilho e o nó em branco no Primeiro acesso |
+
+O print `proposta-05-permissoes.jpg`, citado na rodada 1, saiu com a aba Permissões; está no git até o commit fbad5c23.
+
 ## Rodada 2 · 2026-12-11 · cabeçalho no padrão do produto, busca da base e Perguntar ao BENI
 
 - **Pedido (literal):**

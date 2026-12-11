@@ -25,7 +25,7 @@ const props = defineProps<{
   t: Textos
   colunas: ColunaPadrao[]
   linhas: L[]
-  valor: (linha: L, key: string) => string | number | Date
+  valor: (linha: L, key: string) => string | number | Date | string[]
   carregando?: boolean
   vazio: string
   selecao?: boolean
@@ -48,7 +48,7 @@ function passa(linha: L, c: ColunaPadrao): boolean {
   const f = filtros.value[c.key]
   if (!f) return true
   const v = props.valor(linha, c.key)
-  if (Array.isArray(f)) return f.includes(String(v))
+  if (Array.isArray(f)) return Array.isArray(v) ? v.some(x => f.includes(x)) : f.includes(String(v))
   if (c.filtro === 'data') {
     const { de, ate } = f as FiltroDeData
     const d = dia(v as Date)

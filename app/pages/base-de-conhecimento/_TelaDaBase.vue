@@ -16,16 +16,17 @@ import RodapeDaLista from './_RodapeDaLista.vue'
 import OndeEUsada from './_OndeEUsada.vue'
 import AvatarDoBeni from './_AvatarDoBeni.vue'
 
-const props = defineProps<{ t: Textos, base: Base, perfil: Perfil, carregando?: boolean }>()
+const props = defineProps<{ t: Textos, base: Base, perfil: Perfil, carregando?: boolean, estado?: 'cheio' | 'vazio' | 'primeiro' | 'carregando' | 'erro', filtroInicial?: string }>()
 const emit = defineEmits<{
   voltar: []
   abrirEntrada: [entrada: Entrada | null, colecaoId: number | null]
+  editarEntrada: [entrada: Entrada]
   configurar: []
   perguntar: []
   importar: []
   abrirFluxo: [id: number]
-  ligarAgente: []
   buscar: []
+  recarregar: []
 }>()
 const aba = defineModel<'entradas' | 'uso'>('aba', { default: 'entradas' })
 const toast = useToast()
@@ -36,12 +37,12 @@ const podeAdministrar = computed(() => pode(nivelBase.value, 'administrar'))
 
 /* ---------- Coleções ---------- */
 
-const colecoesVisiveis = computed(() => props.base.colecoes.filter(c => nivelDe(props.perfil, props.base, c.id)))
+const semDados = computed(() => props.estado === 'vazio' || props.estado === 'primeiro')
+const colecoesVisiveis = computed(() => props.estado === 'primeiro' ? [] : props.base.colecoes.filter(c => nivelDe(props.perfil, props.base, c.id)))
 const colecaoAtiva = ref<number | 'todas' | 'sem'>('todas')
 watch(() => props.base.id, () => { colecaoAtiva.value = 'todas'; selecionadas.value = [] })
-const restrita = (id: number) => props.base.permissoes.some(r => r.colecaoId === id)
 
-const daBase = computed(() => entradas.value.filter((e) => {
+const daBase = computed(() => semDados.value ? [] : entradas.value.filter((e) => {
   if (e.baseId !== props.base.id) return false
   const n = nivelDe(props.perfil, props.base, e.colecaoId)
   if (!n) return false
@@ -64,7 +65,7 @@ function criarColecao() {
 
 /* ---------- Busca e filtros ---------- */
 
-const rapido = ref<Rapido>('todas')
+const rapido = ref<Rapido>((props.filtroInicial as Rapido) || 'todas')
 const filtros = ref<Record<string, any>>({})
 
 const daColecao = computed(() => daBase.value.filter(e => colecaoAtiva.value === 'todas' ? true : colecaoAtiva.value === 'sem' ? e.colecaoId === null : e.colecaoId === colecaoAtiva.value))
@@ -98,7 +99,7 @@ const colunas = computed(() => {
     ...(colecaoAtiva.value === 'todas' && props.base.colecoes.length ? [{ key: 'colecao', label: c.colecao, ordenavel: true, filtro: 'opcoes' as const, opcoes: colecoesVisiveis.value.map(x => ({ valor: x.nome, rotulo: x.nome })) }] : []),
     ...camposNaTabela.value.filter(f => !(f.id === 'pais' && colecaoAtiva.value !== 'todas')).map(f => ({ key: `campo:${f.id}`, label: f.nome, ordenavel: true, filtro: 'opcoes' as const, opcoes: (f.opcoes ?? []).map(o => ({ valor: o, rotulo: o })) })),
     { key: 'status', label: c.status, ordenavel: true, filtro: 'opcoes' as const, opcoes: (['rascunho', 'publicada', 'arquivada'] as const).map(s => ({ valor: s, rotulo: props.t.status[s]! })) },
-    { key: 'validade', label: c.validade, ordenavel: true, ajuda: props.t.base.ajudaValidade },
+    { key: 'validade', label: c.validade, ordenavel: true, filtro: 'data' as const, ajuda: props.t.base.ajudaValidade },
     { key: 'atualizada', label: c.atualizada, ordenavel: true, filtro: 'data' as const },
   ]
 })
@@ -145,13 +146,19 @@ const varianteDoStatus = { rascunho: 'outline', publicada: 'soft', arquivada: 's
 function menuDe(e: Entrada) {
   const t = props.t.base.menu
   const edita = pode(nivelDe(props.perfil, props.base, e.colecaoId), 'editar')
+  const copiar = { label: t.copiarLink, icon: 'i-lucide-link', onSelect: () => toast.add({ title: t.linkCopiado, color: 'success', icon: 'i-lucide-link' }) }
+  if (!edita) return [[copiar]]
+  const status = (['publicada', 'rascunho'] as const).filter(s => s !== e.status)
   return [[
-    { label: t.abrir, icon: 'i-lucide-arrow-up-right', onSelect: () => emit('abrirEntrada', e, e.colecaoId) },
-    ...(edita ? [{ label: t.duplicar, icon: 'i-lucide-copy', onSelect: () => duplicar(e) }] : []),
-    ...(edita ? [e.status === 'arquivada'
+    { label: t.editar, icon: 'i-lucide-pencil', onSelect: () => emit('editarEntrada', e) },
+    { label: t.duplicar, icon: 'i-lucide-copy', onSelect: () => duplicar(e) },
+    { label: t.alterarStatus, icon: 'i-lucide-move-right', children: [status.map(s => ({ label: props.t.status[s], onSelect: () => mudarStatus([e.id], s, props.t.entrada.salva) }))] },
+    e.status === 'arquivada'
       ? { label: t.restaurar, icon: 'i-lucide-archive-restore', onSelect: () => mudarStatus([e.id], 'publicada', props.t.base.restauradaUma) }
-      : { label: t.arquivar, icon: 'i-lucide-archive', onSelect: () => mudarStatus([e.id], 'arquivada', props.t.base.arquivadaUma) }] : []),
-  ], ...(edita ? [[{ label: t.excluir, icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => pedirExclusao([e.id]) }]] : [])]
+      : { label: t.arquivar, icon: 'i-lucide-archive', onSelect: () => mudarStatus([e.id], 'arquivada', props.t.base.arquivadaUma) },
+    { label: t.lixeira, icon: 'i-lucide-trash-2', onSelect: () => pedirExclusao([e.id]) },
+    copiar,
+  ]]
 }
 
 function duplicar(e: Entrada) {
@@ -221,11 +228,11 @@ const abas = computed(() => [
     </div>
 
     <!-- Onde é usada -->
-    <OndeEUsada v-if="aba === 'uso'" :t="t" :base="base" :pode-administrar="podeAdministrar" @abrir-fluxo="id => emit('abrirFluxo', id)" @ligar-agente="emit('ligarAgente')" />
+    <OndeEUsada v-if="aba === 'uso'" :t="t" :base="base" :pode-administrar="podeAdministrar" :estado="estado" @abrir-fluxo="id => emit('abrirFluxo', id)" />
 
     <div v-else class="flex min-h-0 flex-1">
       <!-- Coleções -->
-      <nav v-if="base.colecoes.length || podeEditar" class="hidden w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-default p-3 md:flex" :aria-label="t.base.colecoes">
+      <nav v-if="colecoesVisiveis.length || podeEditar" class="hidden w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-default p-3 md:flex" :aria-label="t.base.colecoes">
         <p class="px-2 pb-1 text-xs font-medium text-muted">{{ t.base.colecoes }}</p>
         <button
           v-for="c in [{ id: 'todas' as const, nome: t.base.todas, n: daBase.length }, ...colecoesVisiveis.map(x => ({ id: x.id, nome: x.nome, n: contagem(x.id) })), ...(contagem('sem') ? [{ id: 'sem' as const, nome: t.base.semColecao, n: contagem('sem') }] : [])]"
@@ -238,9 +245,6 @@ const abas = computed(() => [
         >
           <UIcon :name="c.id === 'todas' ? 'i-lucide-layers' : c.id === 'sem' ? 'i-lucide-folder-x' : 'i-lucide-folder'" class="size-4 shrink-0" />
           <span class="min-w-0 flex-1 truncate">{{ c.nome }}</span>
-          <UTooltip v-if="typeof c.id === 'number' && restrita(c.id)" :text="t.base.colecaoRestrita">
-            <UIcon name="i-lucide-lock" class="size-3.5 text-muted" /><span class="sr-only">{{ t.base.colecaoRestrita }}</span>
-          </UTooltip>
           <span class="text-xs tabular-nums text-muted">{{ c.n }}</span>
         </button>
         <UPopover v-if="podeEditar" v-model:open="novaColecaoAberta" :content="{ side: 'right', align: 'start' }">
@@ -301,14 +305,43 @@ const abas = computed(() => [
           <UAlert v-if="base.legada" color="info" variant="subtle" icon="i-lucide-history" :description="t.base.legadaAviso" />
           <UAlert v-if="!podeEditar && nivelBase" color="neutral" variant="subtle" icon="i-lucide-eye" :description="t.base.somenteVer(base.dono)" />
 
+          <UEmpty
+            v-if="semDados"
+            variant="naked"
+            class="my-auto"
+            :icon="estado === 'primeiro' ? 'i-lucide-library-big' : 'i-lucide-file-text'"
+            :title="estado === 'primeiro' ? t.estados.basePrimeiroTitulo(base.nome) : t.estados.baseVazioTitulo"
+            :description="estado === 'primeiro' ? t.estados.basePrimeiroTexto : t.estados.baseVazioTexto"
+            :actions="podeEditar ? [
+              { label: t.base.novaEntrada, icon: 'i-lucide-plus', onClick: () => emit('abrirEntrada', null, null) },
+              { label: t.base.importarEntradas, icon: 'i-lucide-upload', color: 'neutral', variant: 'outline', onClick: () => emit('importar') },
+            ] : undefined"
+          >
+            <template v-if="estado === 'primeiro'" #description>
+              <p>{{ t.estados.basePrimeiroTexto }}</p>
+              <ol class="mx-auto mt-3 flex max-w-md list-decimal flex-col gap-1.5 pl-5 text-left text-toned">
+                <li v-for="p in t.estados.passosBase" :key="p">{{ p }}</li>
+              </ol>
+            </template>
+          </UEmpty>
+          <UEmpty
+            v-else-if="estado === 'erro'"
+            variant="naked"
+            class="my-auto"
+            icon="i-lucide-cloud-off"
+            :title="t.estados.baseErroTitulo"
+            :description="t.bases.erroTexto"
+            :actions="[{ label: t.bases.tentarDeNovo, icon: 'i-lucide-rotate-cw', color: 'neutral', variant: 'outline', onClick: () => emit('recarregar') }]"
+          />
           <TabelaPadrao
+            v-else
             v-model:filtros="filtros"
             v-model:selecionadas="selecionadas"
             :t="t"
             :colunas="colunas"
             :linhas="linhas"
             :valor="valor"
-            :carregando="carregando"
+            :carregando="carregando || estado === 'carregando'"
             :selecao="podeEditar"
             :rotulo-da-linha="(e: Entrada) => e.titulo"
             :vazio="temFiltro ? t.base.vazioBusca : colecaoAtiva === 'todas' ? t.base.vazio : t.base.vazioColecao"
@@ -325,7 +358,6 @@ const abas = computed(() => [
                 <span class="truncate font-medium text-highlighted">{{ row.titulo }}</span>
                 <span v-if="row.anexos.length" class="flex items-center gap-1 text-xs text-muted">
                   <UIcon name="i-lucide-paperclip" class="size-3" />{{ row.anexos.length }}
-                  <UIcon v-if="row.anexos.some((a: any) => a.status === 'falhou')" name="i-lucide-file-warning" class="size-3 text-warning" />
                 </span>
               </span>
             </template>

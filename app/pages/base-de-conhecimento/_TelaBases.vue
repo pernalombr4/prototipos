@@ -12,14 +12,15 @@ import BarraDaLista from './_BarraDaLista.vue'
 import TabelaPadrao from './_TabelaPadrao.vue'
 import RodapeDaLista from './_RodapeDaLista.vue'
 
-const props = defineProps<{ t: Textos, perfil: Perfil, estado: 'cheio' | 'vazio' | 'carregando' | 'erro' }>()
-const emit = defineEmits<{ abrir: [base: Base], nova: [], configurar: [base: Base], perguntar: [base: Base], importar: [], excluir: [base: Base], recarregar: [], buscar: [] }>()
+const props = defineProps<{ t: Textos, perfil: Perfil, estado: 'cheio' | 'vazio' | 'primeiro' | 'carregando' | 'erro' }>()
+const toast = useToast()
+const emit = defineEmits<{ abrir: [base: Base, filtro?: string], nova: [], configurar: [base: Base], perguntar: [base: Base], importar: [], excluir: [base: Base], recarregar: [], buscar: [] }>()
 
-const visiveis = computed(() => props.estado === 'vazio' ? [] : bases.value.filter(b => nivelDe(props.perfil, b) || temColecaoVisivel(b)))
+const visiveis = computed(() => props.estado === 'vazio' || props.estado === 'primeiro' ? [] : bases.value.filter(b => nivelDe(props.perfil, b) || temColecaoVisivel(b)))
 function temColecaoVisivel(b: Base) {
   return b.colecoes.some(c => nivelDe(props.perfil, b, c.id))
 }
-const escondidas = computed(() => props.estado === 'vazio' ? 0 : bases.value.length - visiveis.value.length)
+const escondidas = computed(() => props.estado === 'vazio' || props.estado === 'primeiro' ? 0 : bases.value.length - visiveis.value.length)
 const linhas = visiveis
 
 function resumo(b: Base) {
@@ -27,8 +28,8 @@ function resumo(b: Base) {
   return {
     total: doBase.length,
     vencidas: doBase.filter(e => e.status === 'publicada' && validadeDe(e, b).estado === 'vencida').length,
-    rascunhosIa: doBase.filter(e => e.status === 'rascunho' && e.origem === 'ia').length,
-    erros: doBase.flatMap(e => e.anexos).filter(a => a.status === 'falhou').length,
+    vencem: doBase.filter(e => e.status === 'publicada' && validadeDe(e, b).estado === 'vence').length,
+    revisar: doBase.filter(e => e.status === 'rascunho' && (e.origem === 'ia' || e.origem === 'spaceflow')).length,
     atualizada: doBase.reduce((m, e) => e.atualizadaEm > m ? e.atualizadaEm : m, new Date(0)),
   }
 }
@@ -36,13 +37,19 @@ function resumo(b: Base) {
 const colunas = computed(() => [
   { key: 'acoes', label: props.t.bases.colunas.acoes },
   { key: 'nome', label: props.t.bases.colunas.nome, ordenavel: true, filtro: 'texto' as const },
-  { key: 'entradas', label: props.t.bases.colunas.entradas, ordenavel: true },
-  { key: 'atencao', label: props.t.bases.colunas.atencao, ajuda: props.t.bases.ajudaAtencao },
+  { key: 'entradas', label: props.t.bases.colunas.entradas, ordenavel: true, filtro: 'texto' as const },
+  { key: 'atencao', label: props.t.bases.colunas.atencao, ajuda: props.t.bases.ajudaAtencao, filtro: 'opcoes' as const, opcoes: Object.entries(props.t.bases.atencaoOpcoes).map(([valor, rotulo]) => ({ valor, rotulo })) },
   { key: 'dono', label: props.t.bases.colunas.dono, ordenavel: true, filtro: 'texto' as const },
   { key: 'atualizada', label: props.t.bases.colunas.atualizada, ordenavel: true, filtro: 'data' as const },
 ])
 
-function valor(b: Base, key: string): string | number | Date {
+function avisos(b: Base) {
+  const r = resumo(b)
+  const lista = (['vencidas', 'vencem', 'revisar'] as const).filter(k => r[k])
+  return lista.length ? lista : ['emDia']
+}
+function valor(b: Base, key: string): string | number | Date | string[] {
+  if (key === 'atencao') return avisos(b)
   if (key === 'nome') return b.nome
   if (key === 'entradas') return resumo(b).total
   if (key === 'dono') return b.dono
@@ -52,11 +59,14 @@ function valor(b: Base, key: string): string | number | Date {
 
 function menuDe(b: Base) {
   const n = nivelDe(props.perfil, b)
+  const m = props.t.base.menu
+  const admin = pode(n, 'administrar')
   return [[
-    { label: props.t.bases.abrir, icon: 'i-lucide-arrow-up-right', onSelect: () => emit('abrir', b) },
+    ...(admin ? [{ label: m.editar, icon: 'i-lucide-pencil', onSelect: () => emit('configurar', b) }] : []),
     { label: props.t.bases.perguntar, icon: 'i-lucide-sparkles', onSelect: () => emit('perguntar', b) },
-    ...(pode(n, 'administrar') ? [{ label: props.t.bases.configurar, icon: 'i-lucide-settings-2', onSelect: () => emit('configurar', b) }] : []),
-  ], ...(pode(n, 'administrar') ? [[{ label: props.t.bases.excluir, icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('excluir', b) }]] : [])]
+    ...(admin ? [{ label: m.lixeira, icon: 'i-lucide-trash-2', onSelect: () => emit('excluir', b) }] : []),
+    { label: m.copiarLink, icon: 'i-lucide-link', onSelect: () => toast.add({ title: m.linkCopiado, color: 'success', icon: 'i-lucide-link' }) },
+  ]]
 }
 
 const filtradas = ref(linhas.value.length)
@@ -76,16 +86,25 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
         <UButton :label="t.bases.tentarDeNovo" icon="i-lucide-rotate-cw" color="neutral" variant="outline" @click="emit('recarregar')" />
       </div>
 
-      <!-- Vazio -->
-      <div v-else-if="estado === 'vazio'" class="mx-auto mt-16 flex max-w-lg flex-col items-center gap-3 text-center">
-        <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><UIcon name="i-lucide-library-big" class="size-6" /></span>
-        <p class="font-medium text-highlighted">{{ t.bases.vazioTitulo }}</p>
-        <p class="text-sm text-muted">{{ t.bases.vazioTexto }}</p>
-        <div class="flex flex-wrap justify-center gap-2">
-          <UButton :label="t.bases.nova" icon="i-lucide-plus" @click="emit('nova')" />
-          <UButton :label="t.bases.vazioImportar" icon="i-lucide-import" color="neutral" variant="outline" @click="emit('importar')" />
-        </div>
-      </div>
+      <UEmpty
+        v-else-if="estado === 'vazio' || estado === 'primeiro'"
+        variant="naked"
+        class="mt-10"
+        icon="i-lucide-library-big"
+        :title="estado === 'primeiro' ? t.estados.basesPrimeiroTitulo : t.bases.vazioTitulo"
+        :description="estado === 'primeiro' ? t.estados.basesPrimeiroTexto : t.bases.vazioTexto"
+        :actions="perfil === 'owner' ? [
+          { label: t.bases.nova, icon: 'i-lucide-plus', onClick: () => emit('nova') },
+          { label: t.bases.vazioImportar, icon: 'i-lucide-upload', color: 'neutral', variant: 'outline', onClick: () => emit('importar') },
+        ] : undefined"
+      >
+        <template v-if="estado === 'primeiro'" #description>
+          <p>{{ t.estados.basesPrimeiroTexto }}</p>
+          <ol class="mx-auto mt-3 flex max-w-md list-decimal flex-col gap-1.5 pl-5 text-left text-toned">
+            <li v-for="p in t.estados.passosBases" :key="p">{{ p }}</li>
+          </ol>
+        </template>
+      </UEmpty>
 
       <div v-else class="flex flex-col gap-3">
         <TabelaPadrao
@@ -119,10 +138,10 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
           <template #cell-entradas="{ row }"><span class="tabular-nums">{{ resumo(row).total }}</span></template>
           <template #cell-atencao="{ row }">
             <div class="flex flex-wrap gap-1">
-              <UBadge v-if="resumo(row).vencidas" :label="t.bases.vencidas(resumo(row).vencidas)" color="error" variant="soft" size="sm" icon="i-lucide-calendar-x" />
-              <UBadge v-if="resumo(row).rascunhosIa" :label="t.bases.rascunhosIa(resumo(row).rascunhosIa)" color="primary" variant="soft" size="sm" icon="i-lucide-sparkles" />
-              <UBadge v-if="resumo(row).erros" :label="t.bases.arquivosComErro(resumo(row).erros)" color="warning" variant="soft" size="sm" icon="i-lucide-file-warning" />
-              <span v-if="!resumo(row).vencidas && !resumo(row).rascunhosIa && !resumo(row).erros" class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-check" class="size-3.5 text-success" />{{ t.bases.emDia }}</span>
+              <UButton v-if="resumo(row).vencidas" :label="t.bases.vencidas(resumo(row).vencidas)" color="error" variant="soft" size="xs" icon="i-lucide-calendar-x" @click.stop="emit('abrir', row, 'vencidas')" />
+              <UButton v-if="resumo(row).vencem" :label="t.bases.vencem(resumo(row).vencem)" color="warning" variant="soft" size="xs" icon="i-lucide-calendar-clock" @click.stop="emit('abrir', row, 'vencem')" />
+              <UButton v-if="resumo(row).revisar" :label="t.bases.revisar(resumo(row).revisar)" color="primary" variant="soft" size="xs" icon="i-lucide-file-pen-line" @click.stop="emit('abrir', row, 'rascunhos')" />
+              <span v-if="!resumo(row).vencidas && !resumo(row).vencem && !resumo(row).revisar" class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-check" class="size-3.5 text-success" />{{ t.bases.emDia }}</span>
             </div>
           </template>
           <template #cell-dono="{ row }">

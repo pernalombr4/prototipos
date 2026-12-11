@@ -57,14 +57,14 @@ const novo = (tipo: Tipo) => tipo === 'kb' || tipo === 'gatilhoVenceu'
 function tituloDo(tipo: Tipo) {
   const n = props.t.nos
   if (tipo === 'kb') return props.no.nome || n.kb.titulo
-  if (tipo === 'gatilhoVenceu') return props.t.gatilho.eventos[props.gatilho.evento]!
+  if (tipo === 'gatilhoVenceu') return n.gatilhoVenceu.titulo
   if (tipo === 'manual') return 'Start'
   return n[tipo].titulo
 }
 function descricaoDo(tipo: Tipo) {
   const n = props.t.nos
-  if (tipo === 'kb') return n.kb.descricao[props.no.operacao]!(nomeDaBase(props.no.baseId))
-  if (tipo === 'gatilhoVenceu') return n.gatilhoVenceu.descricao(nomeDaBase(props.gatilho.baseId), props.gatilho.evento === 'venceu' ? props.gatilho.dias : 0)
+  if (tipo === 'kb') return props.no.baseId ? n.kb.descricao[props.no.operacao]!(nomeDaBase(props.no.baseId)) : n.semConfig
+  if (tipo === 'gatilhoVenceu') return props.gatilho.baseId ? n.gatilhoVenceu.descricao(nomeDaBase(props.gatilho.baseId), props.t.gatilho.eventos[props.gatilho.evento]!, props.gatilho.evento === 'venceu' ? props.gatilho.dias : 0) : n.semConfig
   if (tipo === 'manual') return props.t.editor.manual
   return n[tipo].descricao
 }

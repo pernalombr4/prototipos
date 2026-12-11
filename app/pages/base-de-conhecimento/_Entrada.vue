@@ -1,16 +1,15 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A entrada da base, aberta na gaveta das listas: título, texto rico (UEditor, TipTap como no produto),
- * campos da base, coleção, dono, validade, anexos com o status da leitura pela IA, status e versões.
- *
- * Trabalha numa cópia: Salvar grava a versão nova; Publicar grava e muda o status. Entrada nova nasce rascunho.
- * Maquete: a leitura dos anexos pela IA (Na fila, Preparando, Pronto) anda sozinha em alguns segundos.
+ * A entrada da base, no formato da tela do item do produto (en-space develop, 2026-12-11): 2 colunas, a visão rápida
+ * à esquerda (recolhida por padrão) e as pastas à direita, com o formulário e o rodapé Salvar. O mesmo componente
+ * abre na gaveta (clique na linha) e na página inteira (Editar, no menu da linha).
+ * PROPOSTA: os campos da entrada (título, conteúdo, coleção, campos da base, dono, validade e anexos) e a pasta Versões.
  */
 import type { Anexo, Base, Entrada, Perfil } from './mocks'
-import { HOJE, daqui, entradas, iaLe, membros, nivelDe, novoId, perfis, pode, validadeDe } from './mocks'
+import { daqui, entradas, membros, nivelDe, novoId, perfis, pode, validadeDe } from './mocks'
 import type { Textos } from './textos'
 
-const props = defineProps<{ t: Textos, base: Base, entrada: Entrada | null, colecaoInicial: number | null, perfil: Perfil }>()
+const props = withDefaults(defineProps<{ t: Textos, base: Base, entrada: Entrada | null, colecaoInicial: number | null, perfil: Perfil, modo?: 'gaveta' | 'pagina' }>(), { modo: 'gaveta' })
 const emit = defineEmits<{ fechar: [], salva: [id: number] }>()
 const toast = useToast()
 
@@ -26,87 +25,64 @@ function rascunhoDe(e: Entrada | null): Entrada {
   }
 }
 const r = ref<Entrada>(rascunhoDe(props.entrada))
-watch(() => props.entrada?.id, () => { r.value = rascunhoDe(props.entrada); aba.value = 'conteudo'; erroTitulo.value = '' })
+const original = ref(JSON.stringify(r.value))
+watch(() => props.entrada?.id, () => {
+  r.value = rascunhoDe(props.entrada)
+  original.value = JSON.stringify(r.value)
+  pasta.value = 'visao'
+  erroTitulo.value = ''
+  corpoTocado.value = false
+})
+const alterada = computed(() => JSON.stringify(r.value) !== original.value)
+const corpoTocado = ref(false)
+function corpoNormalizado(html: unknown) {
+  if (corpoTocado.value) return
+  const antes = JSON.parse(original.value)
+  antes.corpo = html
+  original.value = JSON.stringify({ ...antes })
+}
 
 const edita = computed(() => pode(nivelDe(props.perfil, props.base, r.value.colecaoId), 'editar'))
-const aba = ref<'conteudo' | 'versoes'>('conteudo')
+const pasta = ref<'visao' | 'versoes'>('visao')
+const recolhida = ref(true)
 
 /* ---------- Validade ---------- */
 
-const semValidade = computed({
-  get: () => !r.value.validaAte,
-  set: (v: boolean) => { r.value.validaAte = v ? null : daqui((props.base.validadePadrao || 12) * 30) },
+const temValidade = computed({
+  get: () => !!r.value.validaAte,
+  set: (v: boolean) => { r.value.validaAte = v ? daqui((props.base.validadePadrao || 12) * 30) : null },
 })
 const dataTexto = computed({
   get: () => r.value.validaAte ? r.value.validaAte.toISOString().slice(0, 10) : '',
   set: (v: string) => { r.value.validaAte = v ? new Date(`${v}T12:00:00`) : null },
 })
-function somar(meses: number) {
-  const de = r.value.validaAte && r.value.validaAte > HOJE ? r.value.validaAte : HOJE
-  const d = new Date(de)
-  d.setMonth(d.getMonth() + meses)
-  r.value.validaAte = d
-}
 const estadoDaValidade = computed(() => validadeDe(r.value, props.base))
 
-/* ---------- Leitura pela IA ---------- */
-
-const leitura = computed(() => {
-  const l = props.t.entrada.leitura
-  if (!props.base.ia.ativa) return { texto: l.desligada, cor: 'text-muted', icone: 'i-lucide-bot-off' }
-  if (r.value.status === 'rascunho') return { texto: l.rascunho, cor: 'text-muted', icone: 'i-lucide-bot-off' }
-  if (r.value.status === 'arquivada') return { texto: l.arquivada, cor: 'text-muted', icone: 'i-lucide-bot-off' }
-  if (!iaLe(r.value, props.base)) return { texto: l.vencida, cor: 'text-error', icone: 'i-lucide-bot-off' }
-  return { texto: l.sim, cor: 'text-success', icone: 'i-lucide-bot' }
-})
-
-/* ---------- Anexos (maquete da leitura) ---------- */
+/* ---------- Anexos, como o campo de arquivo do produto ---------- */
 
 const arquivos = ref<File[] | null>(null)
 watch(arquivos, (lista) => {
   if (!lista?.length) return
   for (const f of lista) {
-    const a: Anexo = { id: novoId(), nome: f.name, tamanhoKb: Math.max(1, Math.round(f.size / 1024)), status: 'fila' }
+    const a: Anexo = { id: novoId(), nome: f.name, tamanhoKb: Math.max(1, Math.round(f.size / 1024)), status: 'pronto' }
     r.value.anexos.push(a)
-    prepararLeitura(a.id)
   }
   arquivos.value = null
 })
-function prepararLeitura(id: number) {
-  const achar = () => r.value.anexos.find(a => a.id === id)
-  setTimeout(() => {
-    const a = achar()
-    if (!a) return
-    a.status = 'indexando'
-    a.progresso = 10
-    const passo = setInterval(() => {
-      const b = achar()
-      if (!b) return clearInterval(passo)
-      b.progresso = Math.min(100, (b.progresso ?? 0) + 30)
-      if (b.progresso >= 100) {
-        clearInterval(passo)
-        b.status = 'pronto'
-        b.trechos = Math.max(1, Math.round(b.tamanhoKb / 40))
-        b.motivo = undefined
-      }
-    }, 700)
-  }, 900)
-}
-function tentarDeNovo(a: Anexo) {
-  a.status = 'fila'
-  a.motivo = undefined
-  prepararLeitura(a.id)
-}
 const tamanho = (kb: number) => kb >= 1024 ? `${(kb / 1024).toLocaleString(props.t.locale, { maximumFractionDigits: 1 })} MB` : `${kb} KB`
-const corDoAnexo = { fila: 'neutral', indexando: 'info', pronto: 'success', falhou: 'warning' } as const
+const iconeDoArquivo = (nome: string) => nome.toLowerCase().endsWith('.pdf') ? 'i-lucide-file-text' : 'i-lucide-file'
+const previa = ref<Anexo | null>(null)
+function baixar(a: Anexo) {
+  toast.add({ title: a.nome, description: props.t.entrada.baixarArquivo, color: 'neutral', icon: 'i-lucide-download' })
+}
 
-/* ---------- Salvar e publicar ---------- */
+/* ---------- Salvar ---------- */
 
 const erroTitulo = ref('')
 function gravar(status?: Entrada['status']) {
   if (!r.value.titulo.trim()) {
     erroTitulo.value = props.t.entrada.tituloObrigatorio
-    aba.value = 'conteudo'
+    pasta.value = 'visao'
     return
   }
   erroTitulo.value = ''
@@ -117,8 +93,15 @@ function gravar(status?: Entrada['status']) {
   const i = entradas.value.findIndex(x => x.id === e.id)
   if (i >= 0) entradas.value.splice(i, 1, structuredClone(toRaw(e)))
   else entradas.value.unshift(structuredClone(toRaw(e)))
+  original.value = JSON.stringify(e)
   toast.add({ title: status === 'publicada' ? props.t.entrada.publicada : nova.value ? props.t.entrada.criada : props.t.entrada.salva, color: 'success', icon: status === 'publicada' ? 'i-lucide-send' : 'i-lucide-check' })
   emit('salva', e.id)
+  if (props.modo === 'gaveta') emit('fechar')
+}
+function sairSemSalvar() {
+  r.value = rascunhoDe(props.entrada)
+  original.value = JSON.stringify(r.value)
+  emit('fechar')
 }
 
 /* ---------- Versões ---------- */
@@ -133,20 +116,26 @@ function restaurar(n: number) {
 }
 const versoesInvertidas = computed(() => [...r.value.versoes].reverse())
 
-/* ---------- Mais ações ---------- */
+/* ---------- Visão rápida ---------- */
 
-const excluirAberto = ref(false)
-const maisAcoes = computed(() => [[
-  r.value.status === 'arquivada'
-    ? { label: props.t.base.menu.restaurar, icon: 'i-lucide-archive-restore', onSelect: () => gravar('publicada') }
-    : { label: props.t.base.menu.arquivar, icon: 'i-lucide-archive', onSelect: () => gravar('arquivada') },
-], [{ label: props.t.base.menu.excluir, icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => { excluirAberto.value = true } }]])
-function excluir() {
-  entradas.value = entradas.value.filter(e => e.id !== r.value.id)
-  excluirAberto.value = false
-  toast.add({ title: props.t.base.excluidaUma, color: 'success', icon: 'i-lucide-trash-2' })
-  emit('fechar')
-}
+const nomeDaColecao = computed(() => props.base.colecoes.find(c => c.id === r.value.colecaoId)?.nome ?? props.t.entrada.semColecao)
+const textoDaValidade = computed(() => r.value.validaAte ? props.t.data(r.value.validaAte) : props.t.entrada.semValidade)
+const secoes = computed(() => [
+  {
+    id: 'info', rotulo: props.t.entrada.informacoes, icone: 'i-lucide-info',
+    linhas: [
+      { icone: 'i-lucide-folder', rotulo: props.t.entrada.colecao, valor: nomeDaColecao.value },
+      { icone: 'i-lucide-user', rotulo: props.t.entrada.dono, valor: r.value.dono },
+      { icone: 'i-lucide-calendar-clock', rotulo: props.t.entrada.validade, valor: textoDaValidade.value, cor: estadoDaValidade.value.estado === 'vencida' ? 'text-error' : estadoDaValidade.value.estado === 'vence' ? 'text-warning' : '' },
+      { icone: 'i-lucide-clock', rotulo: props.t.entrada.atualizada('').trim(), valor: props.t.data(r.value.atualizadaEm) },
+    ],
+  },
+  {
+    id: 'campos', rotulo: props.t.entrada.camposDaBase, icone: 'i-lucide-list-tree',
+    linhas: props.base.campos.map(c => ({ icone: 'i-lucide-tag', rotulo: c.nome, valor: String(r.value.campos[c.id] ?? '-'), cor: '' })),
+  },
+])
+const menuDaVisao = computed(() => [[{ label: props.t.entrada.imprimir, icon: 'i-lucide-printer', onSelect: () => toast.add({ title: props.t.entrada.imprimir, color: 'neutral', icon: 'i-lucide-printer' }) }]])
 
 const ferramentas = [
   [{ kind: 'undo', icon: 'i-lucide-undo-2' }, { kind: 'redo', icon: 'i-lucide-redo-2' }],
@@ -160,169 +149,215 @@ const ferramentas = [
 ] as const
 
 const colecoes = computed(() => [{ value: null, label: props.t.entrada.semColecao }, ...props.base.colecoes.map(c => ({ value: c.id, label: c.nome }))])
-const mostrarOrigem = computed(() => !nova.value && r.value.origem)
-const textoDaOrigem = computed(() => {
-  const f = props.t.entrada.origem[r.value.origem]
-  return f ? f(r.value.origemDetalhe ?? r.value.dono) : ''
-})
+const pastas = computed(() => [
+  { value: 'visao' as const, label: props.t.entrada.visaoGeral, icon: 'i-lucide-layout-dashboard' },
+  { value: 'versoes' as const, label: props.t.entrada.abas.versoes, icon: 'i-lucide-history' },
+])
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col bg-default">
-    <!-- Cabeçalho -->
-    <div class="flex shrink-0 items-start gap-2 border-b border-default px-5 py-3">
-      <div class="min-w-0 flex-1">
-        <UFormField :error="erroTitulo || undefined" :ui="{ error: 'text-xs' }">
-          <UInput
-            v-model="r.titulo"
-            :placeholder="t.entrada.tituloPh"
-            :disabled="!edita"
-            variant="ghost"
-            size="xl"
-            class="w-full"
-            :ui="{ base: 'px-0 text-lg font-semibold text-highlighted disabled:opacity-100' }"
-            :aria-label="t.entrada.tituloPh"
-          />
-        </UFormField>
-        <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
-          <UBadge :label="t.status[r.status]" :color="r.status === 'publicada' ? 'success' : 'neutral'" :variant="r.status === 'rascunho' ? 'outline' : 'soft'" size="sm" />
-          <UBadge v-if="r.status === 'rascunho' && r.origem === 'ia'" :label="t.base.seloIa" color="primary" variant="soft" size="sm" icon="i-lucide-sparkles" />
-          <span class="flex items-center gap-1" :class="leitura.cor"><UIcon :name="leitura.icone" class="size-3.5" />{{ leitura.texto }}</span>
-          <span v-if="mostrarOrigem" class="text-muted">· {{ textoDaOrigem }}</span>
-        </div>
-      </div>
-      <div class="flex shrink-0 items-center gap-1.5">
-        <template v-if="edita">
-          <UButton v-if="r.status !== 'publicada'" :label="t.entrada.publicar" icon="i-lucide-send" size="sm" @click="gravar('publicada')" />
-          <UButton :label="t.entrada.salvar" size="sm" :color="r.status === 'publicada' ? 'primary' : 'neutral'" :variant="r.status === 'publicada' ? 'solid' : 'outline'" @click="gravar()" />
-          <UDropdownMenu v-if="!nova" :items="maisAcoes" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="sm" :aria-label="t.entrada.mais" />
+  <div class="flex h-full min-h-0 bg-default">
+    <!-- Visão rápida -->
+    <aside class="relative flex shrink-0 flex-col border-r border-default bg-muted transition-[width] duration-200" :class="recolhida ? 'w-14' : 'w-70'">
+      <div v-if="!recolhida" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <div class="flex items-start gap-3">
+          <div class="relative shrink-0">
+            <span class="absolute inset-0 rounded-full bg-primary/20 blur-md" />
+            <UAvatar icon="i-lucide-book-open-text" size="md" class="relative ring-2 ring-primary/40" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="line-clamp-2 text-sm font-semibold text-highlighted">{{ r.titulo || t.entrada.nova }}</h3>
+            <p class="font-mono text-xs text-toned">#{{ r.id }}</p>
+            <UBadge :label="t.status[r.status]" :color="r.status === 'publicada' ? 'success' : 'neutral'" variant="subtle" size="sm" class="mt-1.5" />
+          </div>
+          <UDropdownMenu :items="menuDaVisao" :content="{ align: 'end' }">
+            <UButton icon="i-lucide-more-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.entrada.mais" />
           </UDropdownMenu>
-        </template>
-        <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="sm" :aria-label="t.entrada.fechar" @click="emit('fechar')" />
+        </div>
+        <span class="flex w-fit items-center gap-1.5 rounded-full border border-default bg-elevated/60 px-2.5 py-1 text-xs text-toned">
+          <UIcon name="i-lucide-library-big" class="size-3.5" />{{ base.nome }}
+        </span>
+        <section v-for="s in secoes" :key="s.id" class="flex flex-col gap-2">
+          <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted"><span class="size-1 rounded-full bg-primary/60" />{{ s.rotulo }}</p>
+          <div class="flex flex-col divide-y divide-default/30 rounded-lg border border-default/30 bg-elevated/20">
+            <div v-for="l in s.linhas" :key="l.rotulo" class="flex items-start gap-2.5 px-3 py-2">
+              <UIcon :name="l.icone" class="mt-0.5 size-3.5 shrink-0 text-muted" />
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase text-muted">{{ l.rotulo }}</p>
+                <p class="truncate text-sm font-medium" :class="l.cor || 'text-default'">{{ l.valor }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
-
-    <UAlert v-if="r.status === 'rascunho' && r.origem === 'ia'" color="primary" variant="subtle" icon="i-lucide-sparkles" :description="t.entrada.iaPropos(r.origemDetalhe ?? '')" class="mx-5 mt-3 w-auto" />
-    <UAlert v-if="!edita" color="neutral" variant="subtle" icon="i-lucide-eye" :description="t.entrada.somenteLeitura" class="mx-5 mt-3 w-auto" />
-
-    <UTabs
-      v-model="aba"
-      :items="[{ label: t.entrada.abas.conteudo, value: 'conteudo', icon: 'i-lucide-file-text' }, { label: t.entrada.abas.versoes, value: 'versoes', icon: 'i-lucide-history', badge: r.versoes.length || undefined }]"
-      :content="false"
-      variant="link"
-      size="sm"
-      class="shrink-0 px-5 pt-2"
-    />
-
-    <div class="min-h-0 flex-1 overflow-auto">
-      <!-- Conteúdo -->
-      <div v-if="aba === 'conteudo'" class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div class="flex min-w-0 flex-col gap-4">
-          <ClientOnly>
-            <div class="rounded-md border border-accented bg-default focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15" :class="!edita && 'opacity-90'">
-              <UEditor v-slot="{ editor }" v-model="r.corpo" content-type="html" :editable="edita" :placeholder="t.entrada.corpoPh" :ui="{ base: 'min-h-64 px-4 py-3 text-sm *:my-1.5 focus:outline-none' }">
-                <div v-if="edita" class="flex items-center gap-1 border-b border-default px-1 py-0.5">
-                  <UEditorToolbar :editor="editor" :items="ferramentas as any" size="xs" />
-                </div>
-              </UEditor>
+      <div v-else class="flex flex-col items-center gap-3 py-4">
+        <UAvatar icon="i-lucide-book-open-text" size="sm" class="ring-2 ring-primary/40" />
+        <UPopover v-for="s in secoes" :key="s.id" mode="hover" :content="{ side: 'right', align: 'start' }">
+          <UButton :icon="s.icone" color="neutral" variant="ghost" size="sm" :aria-label="s.rotulo" />
+          <template #content>
+            <div class="flex w-60 flex-col gap-2 p-3">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-muted">{{ s.rotulo }}</p>
+              <div v-for="l in s.linhas" :key="l.rotulo">
+                <p class="text-[10px] uppercase text-muted">{{ l.rotulo }}</p>
+                <p class="text-sm font-medium" :class="l.cor || 'text-default'">{{ l.valor }}</p>
+              </div>
             </div>
-            <template #fallback><USkeleton class="h-72 w-full" /></template>
-          </ClientOnly>
+          </template>
+        </UPopover>
+      </div>
+      <UTooltip :text="recolhida ? t.entrada.expandir : t.entrada.recolher">
+        <UButton
+          :icon="recolhida ? 'i-lucide-chevrons-right' : 'i-lucide-chevrons-left'"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          class="absolute -right-1 bottom-10 z-10 rounded-l-full rounded-r-none"
+          :aria-label="recolhida ? t.entrada.expandir : t.entrada.recolher"
+          :aria-expanded="!recolhida"
+          @click="recolhida = !recolhida"
+        />
+      </UTooltip>
+    </aside>
 
-          <section class="flex flex-col gap-2">
-            <div>
-              <p class="text-sm font-medium text-highlighted">{{ t.entrada.anexos }}</p>
-              <p class="text-xs text-muted">{{ t.entrada.anexosAjuda }}</p>
-            </div>
-            <ul v-if="r.anexos.length" class="flex flex-col divide-y divide-default rounded-md border border-default">
-              <li v-for="a in r.anexos" :key="a.id" class="flex items-center gap-3 px-3 py-2">
-                <UIcon :name="a.nome.endsWith('.pdf') ? 'i-lucide-file-text' : 'i-lucide-file'" class="size-5 shrink-0 text-muted" />
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm text-default">{{ a.nome }}</p>
-                  <p class="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                    <span>{{ tamanho(a.tamanhoKb) }}</span>
-                    <span v-if="a.status === 'pronto' && a.trechos">· {{ t.entrada.trechos(a.trechos) }}</span>
-                    <span v-if="a.motivo" class="text-warning">· {{ a.motivo }}</span>
-                  </p>
-                  <UProgress v-if="a.status === 'indexando'" :model-value="a.progresso ?? 0" size="2xs" class="mt-1 w-40" aria-hidden="true" />
+    <!-- Pastas -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="flex h-10 shrink-0 items-center gap-1 border-b border-default bg-default px-1" role="tablist">
+        <button
+          v-for="p in pastas"
+          :key="p.value"
+          type="button"
+          role="tab"
+          :aria-selected="pasta === p.value"
+          class="flex h-full items-center gap-1.5 border-b-2 px-3 text-sm transition-colors"
+          :class="pasta === p.value ? 'border-primary font-medium text-highlighted' : 'border-transparent text-muted hover:text-default'"
+          @click="pasta = p.value"
+        >
+          <UIcon :name="p.icon" class="size-4" />{{ p.label }}
+          <UBadge v-if="p.value === 'versoes' && r.versoes.length" :label="String(r.versoes.length)" color="neutral" variant="soft" size="sm" />
+        </button>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto">
+        <!-- Visão Geral -->
+        <div v-if="pasta === 'visao'" class="flex flex-col gap-4 p-4 pb-8 sm:p-6">
+          <UAlert v-if="r.status === 'rascunho' && r.origem === 'ia'" color="primary" variant="subtle" icon="i-lucide-sparkles" :description="t.entrada.iaPropos(r.origemDetalhe ?? '')" />
+          <UAlert v-if="!edita" color="neutral" variant="subtle" icon="i-lucide-eye" :description="t.entrada.somenteLeitura" />
+
+          <div class="grid grid-cols-12 gap-4">
+            <UFormField :label="t.entrada.titulo" required :error="erroTitulo || undefined" class="col-span-12">
+              <UInput v-model="r.titulo" :placeholder="t.entrada.tituloPh" :disabled="!edita" class="w-full" />
+            </UFormField>
+
+            <UFormField :label="t.entrada.conteudo" class="col-span-12">
+              <ClientOnly>
+                <div class="rounded-md border border-accented bg-default focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15" :class="!edita && 'opacity-90'">
+                  <UEditor v-slot="{ editor }" v-model="r.corpo" content-type="html" @update:model-value="corpoNormalizado" @focusin="corpoTocado = true" :editable="edita" :placeholder="t.entrada.corpoPh" :ui="{ base: 'min-h-56 px-4 py-3 text-sm *:my-1.5 focus:outline-none' }">
+                    <div v-if="edita" class="flex items-center gap-1 border-b border-default px-1 py-0.5">
+                      <UEditorToolbar :editor="editor" :items="ferramentas as any" size="xs" />
+                    </div>
+                  </UEditor>
                 </div>
-                <UBadge :label="t.entrada.statusAnexo[a.status]" :color="corDoAnexo[a.status]" variant="soft" size="sm" :icon="a.status === 'indexando' ? 'i-lucide-loader-circle' : undefined" :ui="{ leadingIcon: 'animate-spin' }" />
-                <UButton v-if="a.status === 'falhou' && edita" :label="t.entrada.tentarDeNovo" icon="i-lucide-rotate-cw" size="xs" color="neutral" variant="outline" @click="tentarDeNovo(a)" />
-                <UButton v-if="edita" icon="i-lucide-trash-2" size="xs" color="neutral" variant="ghost" :aria-label="t.entrada.removerAnexo(a.nome)" @click="r.anexos = r.anexos.filter(x => x.id !== a.id)" />
-              </li>
-            </ul>
-            <UFileUpload
-              v-if="edita"
-              v-model="arquivos"
-              multiple
-              variant="area"
-              :label="t.entrada.soltar"
-              :interactive="false"
-              accept=".pdf,.docx,.txt,.md"
-              icon="i-lucide-upload"
-              class="min-h-28 w-full"
-              :preview="false"
-            >
-              <template #actions="{ open }">
-                <UButton :label="t.entrada.escolher" icon="i-lucide-folder-open" size="xs" color="neutral" variant="outline" @click="open()" />
-              </template>
-            </UFileUpload>
-          </section>
+                <template #fallback><USkeleton class="h-64 w-full" /></template>
+              </ClientOnly>
+            </UFormField>
+
+            <UFormField :label="t.entrada.colecao" class="col-span-12 md:col-span-6">
+              <USelect v-model="r.colecaoId" :items="colecoes" :disabled="!edita" class="w-full" />
+            </UFormField>
+            <UFormField :label="t.entrada.dono" class="col-span-12 md:col-span-6">
+              <USelect v-model="r.dono" :items="membros" :disabled="!edita" class="w-full" />
+            </UFormField>
+            <UFormField v-for="c in base.campos" :key="c.id" :label="c.nome" class="col-span-12 md:col-span-6">
+              <USelect v-if="c.tipo === 'lista'" v-model="r.campos[c.id]" :items="c.opcoes ?? []" :disabled="!edita" class="w-full" />
+              <UInput v-else v-model="r.campos[c.id]" :type="c.tipo === 'numero' ? 'number' : c.tipo === 'data' ? 'date' : 'text'" :disabled="!edita" class="w-full" />
+            </UFormField>
+
+            <UFormField :label="t.entrada.temValidade" class="col-span-12 md:col-span-6">
+              <USwitch v-model="temValidade" :disabled="!edita" :aria-label="t.entrada.temValidade" />
+            </UFormField>
+            <UFormField v-if="temValidade" :label="t.entrada.validaAte" :help="t.entrada.validadeAjuda(base.avisoDias)" class="col-span-12 md:col-span-6">
+              <UInput v-model="dataTexto" type="date" :disabled="!edita" class="w-full" :color="estadoDaValidade.estado === 'vencida' ? 'error' : undefined" :highlight="estadoDaValidade.estado === 'vencida'" />
+            </UFormField>
+
+            <UFormField :label="t.entrada.anexos" :help="t.entrada.anexosAjuda" class="col-span-12">
+              <UFileUpload
+                v-if="edita"
+                v-model="arquivos"
+                multiple
+                variant="area"
+                layout="list"
+                :label="t.entrada.arquivoArea"
+                :description="t.entrada.arquivoAreaAjuda"
+                accept=".pdf,.docx,.txt,.md"
+                icon="i-lucide-cloud-upload"
+                class="w-full"
+                :preview="false"
+              />
+              <ul v-if="r.anexos.length" class="mt-4 space-y-2">
+                <li v-for="a in r.anexos" :key="a.id" class="flex items-center gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
+                  <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-accented"><UIcon :name="iconeDoArquivo(a.nome)" class="size-6 text-muted" /></span>
+                  <div class="min-w-0 flex-1">
+                    <button type="button" class="line-clamp-1 text-left text-sm font-medium text-highlighted hover:underline" @click="previa = a">{{ a.nome }}</button>
+                    <p class="text-xs text-muted">{{ tamanho(a.tamanhoKb) }} · {{ t.data(r.atualizadaEm) }}</p>
+                  </div>
+                  <UTooltip :text="t.entrada.verArquivo">
+                    <UButton icon="i-lucide-eye" color="neutral" variant="ghost" size="xs" :aria-label="t.entrada.verArquivo" @click="previa = a" />
+                  </UTooltip>
+                  <UTooltip :text="t.entrada.baixarArquivo">
+                    <UButton icon="i-lucide-download" color="neutral" variant="ghost" size="xs" :aria-label="t.entrada.baixarArquivo" @click="baixar(a)" />
+                  </UTooltip>
+                  <UTooltip v-if="edita" :text="t.entrada.removerAnexo(a.nome)">
+                    <UButton icon="i-lucide-x" color="error" variant="ghost" size="xs" :aria-label="t.entrada.removerAnexo(a.nome)" @click="r.anexos = r.anexos.filter(x => x.id !== a.id)" />
+                  </UTooltip>
+                </li>
+              </ul>
+            </UFormField>
+          </div>
         </div>
 
-        <aside class="flex flex-col gap-4">
-          <UFormField :label="t.entrada.colecao">
-            <USelect v-model="r.colecaoId" :items="colecoes" :disabled="!edita" class="w-full" />
-          </UFormField>
-          <UFormField v-for="c in base.campos" :key="c.id" :label="c.nome">
-            <USelect v-if="c.tipo === 'lista'" v-model="r.campos[c.id]" :items="c.opcoes ?? []" :disabled="!edita" class="w-full" />
-            <UInput v-else v-model="r.campos[c.id]" :type="c.tipo === 'numero' ? 'number' : c.tipo === 'data' ? 'date' : 'text'" :disabled="!edita" class="w-full" />
-          </UFormField>
-          <UFormField :label="t.entrada.dono">
-            <USelect v-model="r.dono" :items="membros" :disabled="!edita" class="w-full" />
-          </UFormField>
-          <UFormField :label="t.entrada.validade" :help="t.entrada.validadeAjuda(base.avisoDias)">
-            <div class="flex flex-col gap-2">
-              <UInput v-model="dataTexto" type="date" :disabled="!edita || semValidade" class="w-full" :color="estadoDaValidade.estado === 'vencida' ? 'error' : undefined" :highlight="estadoDaValidade.estado === 'vencida'" />
-              <div class="flex flex-wrap items-center gap-1.5">
-                <UButton :label="t.entrada.mais6" size="xs" color="neutral" variant="outline" :disabled="!edita" @click="somar(6)" />
-                <UButton :label="t.entrada.mais12" size="xs" color="neutral" variant="outline" :disabled="!edita" @click="somar(12)" />
+        <!-- Versões -->
+        <div v-else class="p-4 sm:p-6">
+          <ol class="flex max-w-2xl flex-col gap-3">
+            <li v-for="(v, i) in versoesInvertidas" :key="v.n" class="rounded-md border border-default p-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-highlighted">{{ t.entrada.versao(v.n) }}</span>
+                <UBadge v-if="i === 0" :label="t.entrada.versaoAtual" color="primary" variant="soft" size="sm" />
+                <span class="text-xs text-muted">{{ t.entrada.por(v.por, t.data(v.em)) }} · {{ v.resumo }}</span>
+                <span class="ml-auto flex gap-1">
+                  <UTooltip :text="versaoAberta === v.n ? t.entrada.ocultarVersao : t.entrada.verVersao">
+                    <UButton :icon="versaoAberta === v.n ? 'i-lucide-eye-off' : 'i-lucide-eye'" size="xs" color="neutral" variant="ghost" :aria-label="versaoAberta === v.n ? t.entrada.ocultarVersao : t.entrada.verVersao" :aria-expanded="versaoAberta === v.n" @click="versaoAberta = versaoAberta === v.n ? null : v.n" />
+                  </UTooltip>
+                  <UTooltip v-if="i > 0 && edita && v.corpo" :text="t.entrada.restaurar">
+                    <UButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" :aria-label="t.entrada.restaurar" @click="restaurar(v.n)" />
+                  </UTooltip>
+                </span>
               </div>
-              <USwitch v-model="semValidade" :label="t.entrada.semValidade" size="sm" :disabled="!edita" />
-            </div>
-          </UFormField>
-          <p v-if="!nova" class="text-xs text-muted">{{ t.entrada.atualizada(t.data(r.atualizadaEm)) }}</p>
-        </aside>
+              <div v-if="versaoAberta === v.n" class="mt-2 rounded bg-elevated/50 p-3 text-sm text-default">
+                <div v-if="v.corpo" class="*:my-1" v-html="v.corpo" />
+                <p v-else class="text-muted">{{ t.entrada.semConteudoAntigo }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
       </div>
 
-      <!-- Versões -->
-      <div v-else class="p-5">
-        <ol class="flex max-w-2xl flex-col gap-3">
-          <li v-for="(v, i) in versoesInvertidas" :key="v.n" class="rounded-md border border-default p-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-medium text-highlighted">{{ t.entrada.versao(v.n) }}</span>
-              <UBadge v-if="i === 0" :label="t.entrada.versaoAtual" color="primary" variant="soft" size="sm" />
-              <span class="text-xs text-muted">{{ t.entrada.por(v.por, t.data(v.em)) }} · {{ v.resumo }}</span>
-              <span class="ml-auto flex gap-1">
-                <UButton :label="versaoAberta === v.n ? t.entrada.ocultarVersao : t.entrada.verVersao" size="xs" color="neutral" variant="ghost" :aria-expanded="versaoAberta === v.n" @click="versaoAberta = versaoAberta === v.n ? null : v.n" />
-                <UButton v-if="i > 0 && edita && v.corpo" :label="t.entrada.restaurar" icon="i-lucide-history" size="xs" color="neutral" variant="outline" @click="restaurar(v.n)" />
-              </span>
-            </div>
-            <div v-if="versaoAberta === v.n" class="mt-2 rounded bg-elevated/50 p-3 text-sm text-default">
-              <div v-if="v.corpo" class="*:my-1" v-html="v.corpo" />
-              <p v-else class="text-muted">{{ t.entrada.semConteudoAntigo }}</p>
-            </div>
-          </li>
-        </ol>
+      <!-- Rodapé -->
+      <div v-if="edita && pasta === 'visao'" class="flex shrink-0 items-center justify-end gap-3 border-t border-default bg-default px-4 py-3 shadow-[0_-4px_12px_-6px_rgb(0_0_0/0.12)]">
+        <span v-if="alterada" class="mr-auto flex items-center gap-2 text-xs text-muted"><span class="size-2 rounded-full bg-warning" />{{ t.entrada.naoSalvas }}</span>
+        <UButton :label="t.entrada.sairSemSalvar" icon="i-lucide-undo-2" color="neutral" variant="ghost" size="sm" @click="sairSemSalvar" />
+        <template v-if="r.status !== 'publicada'">
+          <UButton :label="t.entrada.salvarRascunho" color="neutral" variant="outline" size="sm" @click="gravar('rascunho')" />
+          <UButton :label="t.entrada.publicar" icon="i-lucide-send" size="sm" @click="gravar('publicada')" />
+        </template>
+        <UButton v-else :label="t.entrada.salvar" icon="i-lucide-save" size="sm" :variant="alterada ? 'solid' : 'soft'" :disabled="!alterada" @click="gravar()" />
       </div>
     </div>
 
-    <UModal v-model:open="excluirAberto" :title="t.entrada.excluirTitulo" :description="t.base.lote.excluirTexto" :ui="{ content: 'sm:max-w-md' }">
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="t.bases.cancelar" color="neutral" variant="outline" @click="excluirAberto = false" />
-          <UButton :label="t.base.lote.excluir" color="error" icon="i-lucide-trash-2" @click="excluir" />
+    <UModal :open="!!previa" :title="previa?.nome" :ui="{ content: 'sm:max-w-3xl' }" @update:open="v => { if (!v) previa = null }">
+      <template #body>
+        <div class="flex h-96 flex-col items-center justify-center gap-2 rounded-md bg-elevated/50 text-muted">
+          <UIcon :name="iconeDoArquivo(previa?.nome ?? '')" class="size-10" />
+          <p class="text-sm">{{ t.entrada.previa(previa?.nome ?? '') }}</p>
         </div>
       </template>
     </UModal>

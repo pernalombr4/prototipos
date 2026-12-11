@@ -82,7 +82,7 @@ export interface ConfigDoNo {
   colecaoId: number | null
   statusNovo: 'rascunho' | 'publicada'
 }
-export interface ConfigDoGatilho { baseId: number, evento: 'criada' | 'publicada' | 'venceu' | 'arquivada', dias: number, colecoes: number[] }
+export interface ConfigDoGatilho { baseId: number, evento: 'criada' | 'atualizada' | 'excluida' | 'venceu', dias: number, colecoes: number[] }
 
 export type Agente = Pick<Agent, 'id' | 'name' | 'description' | 'knowledge_base_ids' | 'status'>
 
@@ -109,10 +109,8 @@ const ordemDoNivel: Record<Nivel, number> = { ver: 1, editar: 2, administrar: 3 
 export function nivelDe(perfil: Perfil, base: Base, colecaoId: number | null = null): Nivel | null {
   const p = perfis[perfil]
   if (p.cargo === 'Owner') return 'administrar'
-  const valem = base.permissoes.filter(r =>
-    (r.colecaoId === null || r.colecaoId === colecaoId)
-    && ((r.tipo === 'cargo' && r.quem === p.cargo) || (r.tipo === 'grupo' && (p.grupos.includes(r.quem) || r.quem === 'Todos os membros')) || (r.tipo === 'membro' && r.quem === p.nome)),
-  )
+  void colecaoId
+  const valem = base.permissoes.filter(r => r.tipo === 'cargo' && r.quem === p.cargo)
   if (!valem.length) return null
   return valem.reduce<Nivel>((m, r) => ordemDoNivel[r.nivel] > ordemDoNivel[m] ? r.nivel : m, 'ver')
 }
@@ -151,8 +149,7 @@ const bases0: Base[] = [
     colecoes: PAISES.map((nome, i) => ({ id: 11 + i, nome })),
     permissoes: [
       { id: 1, tipo: 'cargo', quem: 'Analista jurídico', nivel: 'editar', colecaoId: null },
-      { id: 2, tipo: 'membro', quem: 'Rafael Monteiro', nivel: 'administrar', colecaoId: null },
-      { id: 3, tipo: 'grupo', quem: 'Atendimento N2', nivel: 'ver', colecaoId: 14 },
+      { id: 3, tipo: 'cargo', quem: 'Atendente', nivel: 'ver', colecaoId: null },
     ],
     ia: { ativa: true, soValidas: true, lerAnexos: true, agentes: [101, 103] },
   },
@@ -171,8 +168,8 @@ const bases0: Base[] = [
     colecoes: [{ id: 21, nome: 'Benefícios' }, { id: 22, nome: 'Férias e ausências' }, { id: 23, nome: 'Conduta' }],
     permissoes: [
       { id: 4, tipo: 'cargo', quem: 'Coordenação de RH', nivel: 'administrar', colecaoId: null },
-      { id: 5, tipo: 'grupo', quem: 'Todos os membros', nivel: 'ver', colecaoId: 21 },
-      { id: 6, tipo: 'grupo', quem: 'Todos os membros', nivel: 'ver', colecaoId: 22 },
+      { id: 5, tipo: 'cargo', quem: 'Analista jurídico', nivel: 'ver', colecaoId: null },
+      { id: 6, tipo: 'cargo', quem: 'Atendente', nivel: 'ver', colecaoId: null },
     ],
     ia: { ativa: true, soValidas: true, lerAnexos: true, agentes: 'todos' },
   },
@@ -190,8 +187,7 @@ const bases0: Base[] = [
     ],
     colecoes: [{ id: 31, nome: 'Acesso e senha' }, { id: 32, nome: 'Cobrança' }],
     permissoes: [
-      { id: 7, tipo: 'grupo', quem: 'Atendimento N1', nivel: 'ver', colecaoId: null },
-      { id: 8, tipo: 'grupo', quem: 'Atendimento N2', nivel: 'editar', colecaoId: null },
+      { id: 7, tipo: 'cargo', quem: 'Atendente', nivel: 'editar', colecaoId: null },
       { id: 9, tipo: 'cargo', quem: 'Analista jurídico', nivel: 'ver', colecaoId: null },
       { id: 10, tipo: 'cargo', quem: 'Supervisão do atendimento', nivel: 'administrar', colecaoId: null },
     ],
@@ -207,7 +203,7 @@ const bases0: Base[] = [
     avisoDias: 0,
     campos: [{ id: 'categoria', nome: 'Categoria de origem', tipo: 'texto' }],
     colecoes: [],
-    permissoes: [{ id: 11, tipo: 'grupo', quem: 'Todos os membros', nivel: 'ver', colecaoId: null }],
+    permissoes: [{ id: 11, tipo: 'cargo', quem: 'Analista jurídico', nivel: 'ver', colecaoId: null }, { id: 12, tipo: 'cargo', quem: 'Atendente', nivel: 'ver', colecaoId: null }],
     ia: { ativa: false, soValidas: true, lerAnexos: false, agentes: 'todos' },
     legada: true,
   },
