@@ -1,0 +1,414 @@
+<script setup lang="ts">
+/**
+ * Protótipo: base de conhecimento universal do workspace.
+ *
+ * Telas: lista de bases, tela da base (entradas e Onde é usada), entrada na gaveta, Configurar, Perguntar à base,
+ * Importar e o Spaceflow com o nó Base de conhecimento e o gatilho de entrada. Tudo em memória; nada vai ao ENSPACE.
+ */
+import briefingMd from './BRIEFING.md?raw'
+import pesquisaMd from './PESQUISA.md?raw'
+import decisoesMd from './DECISOES.md?raw'
+import CascaDoEnspace from './_CascaDoEnspace.vue'
+import TelaBases from './_TelaBases.vue'
+import TelaDaBase from './_TelaDaBase.vue'
+import Entrada from './_Entrada.vue'
+import ConfigDaBase from './_ConfigDaBase.vue'
+import Perguntar from './_Perguntar.vue'
+import Importar from './_Importar.vue'
+import GavetaLateral from './_GavetaLateral.vue'
+import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
+import ModalDoNo from './_ModalDoNo.vue'
+import type { Base, ConfigDoGatilho, ConfigDoNo, Entrada as TipoEntrada, Perfil } from './mocks'
+import { agentes, bases, entradas, nivelDe, novoId, perfis, reiniciarDados, usos, workspace } from './mocks'
+import { textos } from './textos'
+
+definePageMeta({
+  titulo: 'Base de conhecimento universal',
+  descricao: 'Várias bases por workspace, com coleções, campos, anexos, validade, versões e permissões; criar, ler, atualizar e excluir pela tela, pelo agente de IA, pelo Spaceflow, pela API e pelo MCP; busca por palavra e por significado; importação de categoria, planilha, arquivos e da tela antiga de perguntas.',
+  status: 'em-revisao',
+  atualizado: '2026-12-11',
+  tela: 'Membro › Knowledge › Knowledge Base, e o nó Base de conhecimento no Spaceflow',
+})
+
+const t = useTextos(textos)
+const toast = useToast()
+
+/* ------------------------------------------------------------------ *
+ * ANDAIME: tela, estado da lista e perfil de quem está logado.         *
+ * Não é proposta.                                                      *
+ * ------------------------------------------------------------------ */
+type Tela = 'bases' | 'spaceflow'
+type Estado = 'cheio' | 'vazio' | 'carregando' | 'erro'
+
+const tela = ref<Tela>('bases')
+const estado = ref<Estado>('cheio')
+const perfil = ref<Perfil>('owner')
+const estados: { value: Estado, label: string }[] = [
+  { value: 'cheio', label: 'Com dados' },
+  { value: 'vazio', label: 'Vazio' },
+  { value: 'carregando', label: 'Carregando' },
+  { value: 'erro', label: 'Erro ao carregar' },
+]
+const opcoesDePerfil = (Object.keys(perfis) as Perfil[]).map(p => ({ value: p, label: `${perfis[p].nome} · ${perfis[p].cargo}` }))
+
+function recarregar() {
+  estado.value = 'carregando'
+  setTimeout(() => { estado.value = 'cheio' }, 900)
+}
+
+/* ---------- Base aberta ---------- */
+
+const baseAbertaId = ref<number | null>(null)
+const aba = ref<'entradas' | 'uso'>('entradas')
+const baseAberta = computed(() => bases.value.find(b => b.id === baseAbertaId.value) ?? null)
+const carregandoBase = ref(false)
+
+function abrirBase(b: Base, abaInicial: 'entradas' | 'uso' = 'entradas') {
+  tela.value = 'bases'
+  baseAbertaId.value = b.id
+  aba.value = abaInicial
+  carregandoBase.value = true
+  setTimeout(() => { carregandoBase.value = false }, 450)
+}
+function voltarParaBases() {
+  baseAbertaId.value = null
+  gavetaAberta.value = false
+}
+watch(perfil, () => {
+  const b = baseAberta.value
+  if (b && !nivelDe(perfil.value, b) && !b.colecoes.some(c => nivelDe(perfil.value, b, c.id))) voltarParaBases()
+  gavetaAberta.value = false
+})
+
+/* ---------- Entrada na gaveta ---------- */
+
+const gavetaAberta = ref(false)
+const entradaAberta = ref<TipoEntrada | null>(null)
+const colecaoInicial = ref<number | null>(null)
+const baseDaEntrada = ref<Base | null>(null)
+
+function abrirEntrada(e: TipoEntrada | null, colecaoId: number | null, base = baseAberta.value) {
+  if (!base) return
+  baseDaEntrada.value = base
+  entradaAberta.value = e
+  colecaoInicial.value = colecaoId
+  gavetaAberta.value = true
+}
+function entradaSalva(id: number) {
+  entradaAberta.value = entradas.value.find(e => e.id === id) ?? null
+}
+
+/* ---------- Configurar, Perguntar e Importar ---------- */
+
+const configAberta = ref(false)
+const baseDaConfig = ref<Base | null>(null)
+function configurar(b: Base | null = baseAberta.value) {
+  baseDaConfig.value = b
+  configAberta.value = true
+}
+
+const perguntarAberto = ref(false)
+const baseDoPerguntar = ref<Base | null>(null)
+function perguntar(b: Base | null = baseAberta.value) {
+  baseDoPerguntar.value = b
+  perguntarAberto.value = true
+}
+function lerInteira(e: TipoEntrada) {
+  perguntarAberto.value = false
+  const b = bases.value.find(x => x.id === e.baseId)
+  if (b) abrirEntrada(e, e.colecaoId, b)
+}
+
+const importarAberto = ref(false)
+const baseDoImportar = ref<Base | null>(null)
+const importarDepois = ref(false)
+function importar(b: Base | null = baseAberta.value) {
+  if (!b) {
+    importarDepois.value = true
+    novaBaseAberta.value = true
+    return
+  }
+  baseDoImportar.value = b
+  importarAberto.value = true
+}
+
+/* ---------- Nova base ---------- */
+
+const novaBaseAberta = ref(false)
+const novaBase = ref({ nome: '', descricao: '', validade: 12 as 0 | 6 | 12 | 24 })
+const erroDaNovaBase = ref('')
+watch(novaBaseAberta, (v) => {
+  if (v) { novaBase.value = { nome: '', descricao: '', validade: 12 }; erroDaNovaBase.value = '' }
+  else importarDepois.value = false
+})
+function criarBase() {
+  const nome = novaBase.value.nome.trim()
+  if (!nome) { erroDaNovaBase.value = t.value.novaBase.nomeObrigatorio; return }
+  if (bases.value.some(b => b.nome.toLowerCase() === nome.toLowerCase())) { erroDaNovaBase.value = t.value.novaBase.nomeRepetido; return }
+  const b: Base = {
+    id: novoId(), nome, descricao: novaBase.value.descricao.trim(), icone: 'i-lucide-library-big', dono: perfis[perfil.value].nome,
+    validadePadrao: novaBase.value.validade, avisoDias: novaBase.value.validade ? 30 : 0, campos: [], colecoes: [], permissoes: [],
+    ia: { ativa: true, soValidas: true, lerAnexos: true, agentes: 'todos' },
+  }
+  bases.value.push(b)
+  const depois = importarDepois.value
+  novaBaseAberta.value = false
+  if (estado.value === 'vazio') estado.value = 'cheio'
+  toast.add({ title: t.value.novaBase.criada(nome), color: 'success', icon: 'i-lucide-library-big' })
+  abrirBase(b)
+  if (depois) nextTick(() => importar(b))
+}
+
+/* ---------- Excluir base ---------- */
+
+const baseAExcluir = ref<Base | null>(null)
+const excluirAberto = computed({ get: () => !!baseAExcluir.value, set: (v: boolean) => { if (!v) baseAExcluir.value = null } })
+function pedirExclusao(b: Base) {
+  configAberta.value = false
+  baseAExcluir.value = b
+}
+function excluirBase() {
+  const b = baseAExcluir.value
+  if (!b) return
+  bases.value = bases.value.filter(x => x.id !== b.id)
+  entradas.value = entradas.value.filter(e => e.baseId !== b.id)
+  usos.value = usos.value.filter(u => u.baseId !== b.id)
+  if (baseAbertaId.value === b.id) voltarParaBases()
+  baseAExcluir.value = null
+  toast.add({ title: t.value.bases.excluida, color: 'success', icon: 'i-lucide-trash-2' })
+}
+
+/* ---------- Ligar a um agente ---------- */
+
+const ligarAberto = ref(false)
+const agenteEscolhido = ref<number | undefined>()
+const agentesLivres = computed(() => agentes.filter(a => !usos.value.some(u => u.baseId === baseAberta.value?.id && u.tipo === 'agente' && u.nome === a.name)))
+watch(ligarAberto, (v) => { if (v) agenteEscolhido.value = agentesLivres.value[0]?.id })
+function ligar() {
+  const b = baseAberta.value
+  const a = agentes.find(x => x.id === agenteEscolhido.value)
+  if (!b || !a) return
+  usos.value.push({ id: novoId(), baseId: b.id, tipo: 'agente', nome: a.name, operacoes: ['buscarSignificado', 'ler'] })
+  if (Array.isArray(b.ia.agentes) && !b.ia.agentes.includes(a.id)) b.ia.agentes.push(a.id)
+  ligarAberto.value = false
+  toast.add({ title: t.value.uso.ligado(a.name), color: 'success', icon: 'i-lucide-plug' })
+}
+
+/* ---------- Spaceflow ---------- */
+
+const fluxoId = ref(701)
+const configsIniciais = (): Record<number, ConfigDoNo> => {
+  const base = { nome: '', pergunta: '', limite: 3, soValidas: true, entradaId: '', lerAnexos: true, titulo: '', corpo: '', colecaoId: null, statusNovo: 'rascunho' as const }
+  return {
+    701: { ...base, nome: 'Buscar o modelo do ofício', baseId: 1, operacao: 'buscarCampos', filtros: [{ campo: 'pais', valor: '{{item.pais}}' }, { campo: 'tipo', valor: '{{item.tipo_de_oficio}}' }] },
+    702: { ...base, nome: 'Voltar o procedimento para revisão', baseId: 3, operacao: 'atualizar', filtros: [], entradaId: '{{gatilho.entrada.id}}', statusNovo: 'rascunho' },
+    703: { ...base, nome: 'Guardar a solução do chamado', baseId: 3, operacao: 'criar', filtros: [], titulo: '{{item.assunto}}', corpo: '{{item.solucao}}', colecaoId: 31 },
+  }
+}
+const configs = ref(configsIniciais())
+const gatilho = ref<ConfigDoGatilho>({ baseId: 3, evento: 'venceu', dias: 15, colecoes: [] })
+const noAtual = computed({ get: () => configs.value[fluxoId.value]!, set: (v: ConfigDoNo) => { configs.value[fluxoId.value] = v } })
+const modificados = ref<number[]>([])
+const modalNoAberto = ref(false)
+const modoDoModal = ref<'no' | 'gatilho'>('no')
+
+function abrirFluxo(id: number) {
+  fluxoId.value = id
+  tela.value = 'spaceflow'
+  gavetaAberta.value = false
+}
+function abrirModal(modo: 'no' | 'gatilho') {
+  modoDoModal.value = modo
+  modalNoAberto.value = true
+}
+
+/* ---------- Menu, trilha e reiniciar ---------- */
+
+function irPeloMenu(chave: string) {
+  if (chave === 'knowledgeBase') { tela.value = 'bases'; voltarParaBases() }
+  if (chave === 'spaceflow') tela.value = 'spaceflow'
+}
+function irPara(destino: 'bases' | 'oficios' | 'spaceflow') {
+  if (destino === 'bases') { tela.value = 'bases'; voltarParaBases() }
+  else if (destino === 'oficios') { const b = bases.value.find(x => x.id === 1); if (b) abrirBase(b) }
+  else abrirFluxo(fluxoId.value)
+}
+
+function reiniciar() {
+  reiniciarDados()
+  configs.value = configsIniciais()
+  gatilho.value = { baseId: 3, evento: 'venceu', dias: 15, colecoes: [] }
+  modificados.value = []
+  estado.value = 'cheio'
+  perfil.value = 'owner'
+  irPara('bases')
+}
+
+const trilha = computed(() => {
+  const r = t.value.trilha
+  if (tela.value === 'spaceflow') return [r.configuracoes, r.dados, r.spaceflows, fluxoId.value]
+  return baseAberta.value ? [r.knowledge, baseAberta.value.nome] : [r.knowledge]
+})
+const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.value.validade.opcoes[v]! })))
+</script>
+
+<template>
+  <div>
+    <CascaDoEnspace
+      :t="t"
+      :workspace="workspace.nome"
+      :slug="workspace.slug"
+      :ativo="tela === 'spaceflow' ? 'spaceflow' : 'knowledgeBase'"
+      :trilha="trilha"
+      :iniciais="perfis[perfil].iniciais"
+      @ir="irPeloMenu"
+    >
+      <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+        <TelaDaBase
+          v-if="tela === 'bases' && baseAberta"
+          :key="`base-${baseAberta.id}-${perfil}`"
+          v-model:aba="aba"
+          :t="t"
+          :base="baseAberta"
+          :perfil="perfil"
+          :carregando="carregandoBase"
+          @voltar="voltarParaBases"
+          @abrir-entrada="(e, c) => abrirEntrada(e, c)"
+          @configurar="configurar()"
+          @perguntar="perguntar()"
+          @importar="importar()"
+          @abrir-fluxo="abrirFluxo"
+          @ligar-agente="ligarAberto = true"
+        />
+        <TelaBases
+          v-else-if="tela === 'bases'"
+          key="bases"
+          :t="t"
+          :perfil="perfil"
+          :estado="estado"
+          @abrir="b => abrirBase(b)"
+          @nova="novaBaseAberta = true"
+          @configurar="configurar"
+          @perguntar="perguntar"
+          @importar="importar(null)"
+          @excluir="pedirExclusao"
+          @recarregar="recarregar"
+        />
+        <EditorDoSpaceflow
+          v-else
+          :key="`fluxo-${fluxoId}`"
+          :t="t"
+          :fluxo-id="fluxoId"
+          :no="noAtual"
+          :gatilho="gatilho"
+          :modificado="modificados.includes(fluxoId)"
+          @abrir-no="abrirModal('no')"
+          @abrir-gatilho="abrirModal('gatilho')"
+        />
+      </Transition>
+    </CascaDoEnspace>
+
+    <GavetaLateral v-model:open="gavetaAberta" :rotulo-alca="t.lista.redimensionar" :largura-inicial="920">
+      <Entrada
+        v-if="baseDaEntrada"
+        :key="`entrada-${entradaAberta?.id ?? 'nova'}-${perfil}`"
+        :t="t"
+        :base="baseDaEntrada"
+        :entrada="entradaAberta"
+        :colecao-inicial="colecaoInicial"
+        :perfil="perfil"
+        @fechar="gavetaAberta = false"
+        @salva="entradaSalva"
+      />
+    </GavetaLateral>
+
+    <ConfigDaBase v-model:open="configAberta" :t="t" :base="baseDaConfig" @excluir="pedirExclusao" />
+    <Perguntar v-model:open="perguntarAberto" :t="t" :base="baseDoPerguntar" :perfil="perfil" @ler-inteira="lerInteira" />
+    <Importar v-model:open="importarAberto" :t="t" :base="baseDoImportar" />
+    <ModalDoNo v-model:open="modalNoAberto" v-model:no="noAtual" v-model:gatilho="gatilho" :t="t" :modo="modoDoModal" @salvar="modificados.includes(fluxoId) || modificados.push(fluxoId)" />
+
+    <UModal v-model:open="novaBaseAberta" :title="t.novaBase.titulo" :close="{ 'aria-label': t.entrada.fechar }" :ui="{ content: 'sm:max-w-md' }">
+      <template #body>
+        <form class="flex flex-col gap-4" @submit.prevent="criarBase">
+          <UFormField :label="t.novaBase.nome" :error="erroDaNovaBase || undefined" required>
+            <UInput v-model="novaBase.nome" :placeholder="t.novaBase.nomePh" class="w-full" autofocus />
+          </UFormField>
+          <UFormField :label="t.novaBase.descricao">
+            <UTextarea v-model="novaBase.descricao" :placeholder="t.novaBase.descricaoPh" :rows="2" autoresize class="w-full" />
+          </UFormField>
+          <UFormField :label="t.novaBase.validade" :help="t.novaBase.validadeAjuda">
+            <USelect v-model="novaBase.validade" :items="validades" class="w-full" />
+          </UFormField>
+        </form>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="t.novaBase.cancelar" color="neutral" variant="outline" @click="novaBaseAberta = false" />
+          <UButton :label="t.novaBase.criar" icon="i-lucide-plus" @click="criarBase" />
+        </div>
+      </template>
+    </UModal>
+
+    <UModal v-model:open="ligarAberto" :title="t.uso.ligarTitulo" :description="t.uso.ligarTexto" :close="{ 'aria-label': t.entrada.fechar }" :ui="{ content: 'sm:max-w-md' }">
+      <template #body>
+        <UFormField :label="t.uso.escolherAgente">
+          <USelect v-model="agenteEscolhido" :items="agentesLivres.map(a => ({ value: a.id, label: a.name, icon: 'i-lucide-bot' }))" class="w-full" />
+        </UFormField>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="t.bases.cancelar" color="neutral" variant="outline" @click="ligarAberto = false" />
+          <UButton :label="t.uso.ligar" icon="i-lucide-plug" :disabled="!agenteEscolhido" @click="ligar" />
+        </div>
+      </template>
+    </UModal>
+
+    <UModal v-model:open="excluirAberto" :title="baseAExcluir ? t.bases.excluirTitulo(baseAExcluir.nome) : ''" :description="t.bases.excluirTexto" :close="{ 'aria-label': t.entrada.fechar }" :ui="{ content: 'sm:max-w-md' }">
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="t.bases.cancelar" color="neutral" variant="outline" @click="baseAExcluir = null" />
+          <UButton :label="t.bases.excluir" color="error" icon="i-lucide-trash-2" @click="excluirBase" />
+        </div>
+      </template>
+    </UModal>
+
+    <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
+    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
+      <div class="flex flex-wrap items-center gap-2 px-4 py-3">
+        <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Protótipo · tela</span>
+        <UButton
+          v-for="o in ([{ v: 'bases', r: 'Lista de bases' }, { v: 'oficios', r: 'Base de ofícios' }, { v: 'spaceflow', r: 'Spaceflow' }] as const)"
+          :key="o.v"
+          :label="o.r"
+          size="xs"
+          class="transition-transform hover:-translate-y-0.5"
+          :color="(o.v === 'spaceflow' ? tela === 'spaceflow' : o.v === 'oficios' ? tela === 'bases' && baseAbertaId === 1 : tela === 'bases' && !baseAbertaId) ? 'primary' : 'neutral'"
+          :variant="(o.v === 'spaceflow' ? tela === 'spaceflow' : o.v === 'oficios' ? tela === 'bases' && baseAbertaId === 1 : tela === 'bases' && !baseAbertaId) ? 'solid' : 'subtle'"
+          @click="irPara(o.v)"
+        />
+        <USeparator orientation="vertical" class="mx-1 h-5" />
+        <USelect v-if="tela === 'bases' && !baseAberta" v-model="estado" :items="estados" size="xs" class="w-40" aria-label="Estado da lista" />
+        <USelect
+          v-if="tela === 'spaceflow'"
+          v-model="fluxoId"
+          :items="[701, 702, 703].map(id => ({ value: id, label: t.fluxos[id] }))"
+          size="xs"
+          class="w-56"
+          aria-label="Fluxo"
+        />
+        <USelect v-model="perfil" :items="opcoesDePerfil" size="xs" class="w-64" icon="i-lucide-user-round" aria-label="Quem está logado" />
+        <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
+        <ControlesDePrototipo class="ml-auto" />
+        <span class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Por trás</span>
+          <PainelDeContexto
+            :briefing="briefingMd"
+            :pesquisa="pesquisaMd"
+            :decisoes="decisoesMd"
+            repositorio="https://github.com/pernalombr4/prototipos/tree/main/app/pages/base-de-conhecimento"
+          />
+        </span>
+      </div>
+    </div>
+  </div>
+</template>
