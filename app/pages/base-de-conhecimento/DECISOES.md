@@ -144,8 +144,10 @@
   - Desligar pede confirmação com a lista de onde as bases são usadas (agentes de IA e fluxos). O conteúdo fica
     guardado; o menu perde o item e a lista mostra o estado de módulo desligado, com "Abrir Sistema" para quem
     administra.
-  - Nova base ganha Dono (começa em quem cria) e Como começar: em branco, importar de uma categoria, de uma planilha ou
-    arquivos, cada opção com "?". Quando não é em branco, a base nasce e a importação abre já na origem escolhida.
+  - Nova base ganha Dono (começa em quem cria) e Como começar: em branco, importar de uma categoria ou de uma
+    planilha, cada opção com "?". Quando não é em branco, a base nasce e a importação abre já na origem escolhida.
+    Importar arquivos saiu da criação a pedido da redatora ("importar arquivos nao deve existir aqui"); ele continua
+    no Importar de dentro da base.
   - Quem vê cada base continua sendo o cargo (D1).
 - **Menu na largura do develop:** o menu da casca tinha 208 px e o do develop tem 240 px; com a largura certa, o nome
   Bases de conhecimento cabe inteiro.
@@ -190,7 +192,7 @@
 | `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base, com Bases de conhecimento em Módulos no menu |
 | `evidencias/proposta-32-modulo-em-sistema.jpg` | Configurações › Sistema com o interruptor Base de conhecimento ligado e o aviso com "Abrir as bases" |
 | `evidencias/proposta-33-aviso-ao-desligar.jpg` | A confirmação ao desligar o módulo, com os agentes e fluxos que usam as bases |
-| `evidencias/proposta-34-nova-base-como-comecar.jpg` | Nova base com Dono e as 4 formas de começar |
+| `evidencias/proposta-34-nova-base-como-comecar.jpg` | Nova base com Dono e as 3 formas de começar |
 | `evidencias/dev-04-modulos-em-sistema.jpg` | O quadro Módulos como está hoje no develop |
 | `evidencias/proposta-04-perguntar-ao-beni.jpg` | O chat do BENI ao lado da base, com a resposta e as fontes |
 | `evidencias/proposta-31-beni-escuro-es.jpg` | O chat do BENI no escuro e em espanhol, com as perguntas de exemplo |

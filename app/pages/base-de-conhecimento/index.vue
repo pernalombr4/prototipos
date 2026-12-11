@@ -160,8 +160,8 @@ function lerInteira(e: TipoEntrada) {
 const importarAberto = ref(false)
 const baseDoImportar = ref<Base | null>(null)
 const importarDepois = ref(false)
-const origemDoImportar = ref<'categoria' | 'planilha' | 'arquivos' | undefined>()
-function importar(b: Base | null = baseAberta.value, origem?: 'categoria' | 'planilha' | 'arquivos') {
+const origemDoImportar = ref<'categoria' | 'planilha' | undefined>()
+function importar(b: Base | null = baseAberta.value, origem?: 'categoria' | 'planilha') {
   if (!b) {
     importarDepois.value = true
     novaBaseAberta.value = true
@@ -175,7 +175,7 @@ function importar(b: Base | null = baseAberta.value, origem?: 'categoria' | 'pla
 /* ---------- Nova base ---------- */
 
 const novaBaseAberta = ref(false)
-type Comeco = 'branco' | 'categoria' | 'planilha' | 'arquivos'
+type Comeco = 'branco' | 'categoria' | 'planilha'
 const novaBaseVazia = () => ({ nome: '', descricao: '', dono: perfis[perfil.value].nome, comeco: (importarDepois.value ? 'categoria' : 'branco') as Comeco, validade: 12 as 0 | 6 | 12 | 24 })
 const novaBase = ref(novaBaseVazia())
 const erroDaNovaBase = ref('')
@@ -295,7 +295,7 @@ const trilha = computed(() => {
 })
 const telaDoBotao = (v: 'bases' | 'oficios' | 'spaceflow' | 'sistema') =>
   v === 'spaceflow' || v === 'sistema' ? tela.value === v : v === 'oficios' ? tela.value === 'bases' && baseAbertaId.value === 1 : tela.value === 'bases' && !baseAbertaId.value
-const comecos = computed(() => (['branco', 'categoria', 'planilha', 'arquivos'] as const).map(value => ({ value, label: t.value.novaBase.comecos[value]!, ajuda: t.value.novaBase.comecosAjuda[value]! })))
+const comecos = computed(() => (['branco', 'categoria', 'planilha'] as const).map(value => ({ value, label: t.value.novaBase.comecos[value]!, ajuda: t.value.novaBase.comecosAjuda[value]! })))
 const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.value.validade.opcoes[v]! })))
 </script>
 

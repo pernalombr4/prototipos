@@ -136,12 +136,11 @@ const pt = {
     donoAjuda: 'Quem responde pela base: recebe os avisos de validade e as entradas propostas para revisar.',
     comecar: 'Como começar',
     comecarAjuda: 'O que se abre depois de criar a base.',
-    comecos: { branco: 'Em branco', categoria: 'Importar de uma categoria', planilha: 'Importar de uma planilha', arquivos: 'Importar arquivos' } as Record<string, string>,
+    comecos: { branco: 'Em branco', categoria: 'Importar de uma categoria', planilha: 'Importar de uma planilha' } as Record<string, string>,
     comecosAjuda: {
       branco: 'A base abre vazia, pronta para as primeiras coleções e entradas.',
       categoria: 'Os itens de uma categoria viram entradas, com os campos mapeados.',
       planilha: 'Cada linha da planilha vira uma entrada.',
-      arquivos: 'Cada arquivo vira uma entrada, com o texto lido do documento.',
     } as Record<string, string>,
   },
   base: {
@@ -582,12 +581,11 @@ const en: Textos = {
     donoAjuda: 'The person responsible for the base: receives the expiry alerts and the proposed entries to review.',
     comecar: 'How to start',
     comecarAjuda: 'What opens after the base is created.',
-    comecos: { branco: 'Blank', categoria: 'Import from a category', planilha: 'Import from a spreadsheet', arquivos: 'Import files' } as Record<string, string>,
+    comecos: { branco: 'Blank', categoria: 'Import from a category', planilha: 'Import from a spreadsheet' } as Record<string, string>,
     comecosAjuda: {
       branco: 'The base opens empty, ready for the first collections and entries.',
       categoria: 'The items of a category become entries, with the fields mapped.',
       planilha: 'Each row of the spreadsheet becomes an entry.',
-      arquivos: 'Each file becomes an entry, with the text read from the document.',
     } as Record<string, string>,
   },
   base: {
@@ -1026,12 +1024,11 @@ const es: Textos = {
     donoAjuda: 'Quien responde por la base: recibe los avisos de vigencia y las entradas propuestas para revisar.',
     comecar: 'Cómo empezar',
     comecarAjuda: 'Lo que se abre después de crear la base.',
-    comecos: { branco: 'En blanco', categoria: 'Importar de una categoría', planilha: 'Importar de una hoja de cálculo', arquivos: 'Importar archivos' } as Record<string, string>,
+    comecos: { branco: 'En blanco', categoria: 'Importar de una categoría', planilha: 'Importar de una hoja de cálculo' } as Record<string, string>,
     comecosAjuda: {
       branco: 'La base se abre vacía, lista para las primeras colecciones y entradas.',
       categoria: 'Los ítems de una categoría se convierten en entradas, con los campos mapeados.',
       planilha: 'Cada fila de la hoja de cálculo se convierte en una entrada.',
-      arquivos: 'Cada archivo se convierte en una entrada, con el texto leído del documento.',
     } as Record<string, string>,
   },
   base: {
