@@ -13,7 +13,7 @@ import TelaBases from './_TelaBases.vue'
 import TelaDaBase from './_TelaDaBase.vue'
 import Entrada from './_Entrada.vue'
 import ConfigDaBase from './_ConfigDaBase.vue'
-import Perguntar from './_Perguntar.vue'
+import PainelDoBeni from './_PainelDoBeni.vue'
 import BuscaDaBase from './_BuscaDaBase.vue'
 import Importar from './_Importar.vue'
 import GavetaLateral from './_GavetaLateral.vue'
@@ -119,6 +119,15 @@ function configurar(b: Base | null = baseAberta.value) {
   configAberta.value = true
 }
 
+const andaime = ref<HTMLElement | null>(null)
+const alturaDoAndaime = ref(0)
+onMounted(() => {
+  if (!andaime.value) return
+  const medir = () => { alturaDoAndaime.value = andaime.value?.offsetHeight ?? 0 }
+  medir()
+  new ResizeObserver(medir).observe(andaime.value)
+})
+
 const perguntarAberto = ref(false)
 const baseDoPerguntar = ref<Base | null>(null)
 const perguntaInicial = ref('')
@@ -135,7 +144,6 @@ function abrirDaBusca(e: TipoEntrada) {
   if (b) abrirEntrada(e, e.colecaoId, b)
 }
 function lerInteira(e: TipoEntrada) {
-  perguntarAberto.value = false
   const b = bases.value.find(x => x.id === e.baseId)
   if (b) abrirEntrada(e, e.colecaoId, b)
 }
@@ -271,7 +279,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
 </script>
 
 <template>
-  <div>
+  <div :style="{ '--altura-do-andaime': `${alturaDoAndaime}px` }">
     <CascaDoEnspace
       :t="t"
       :workspace="workspace.nome"
@@ -281,12 +289,14 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
       :iniciais="perfis[perfil].iniciais"
       @ir="irPeloMenu"
     >
+      <div class="flex min-h-0 flex-1">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
       <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
         <Entrada
           v-if="tela === 'bases' && baseAberta && entradaEmPagina"
           :key="`pagina-${entradaEmPagina.id}-${perfil}`"
           modo="pagina"
-          class="mb-[90px] min-h-0 flex-1"
+          class="min-h-0 flex-1"
           :t="t"
           :base="baseAberta"
           :entrada="entradaEmPagina"
@@ -342,6 +352,9 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
           @abrir-gatilho="abrirModal('gatilho')"
         />
       </Transition>
+      </div>
+      <PainelDoBeni v-model:open="perguntarAberto" :t="t" :base="baseDoPerguntar" :perfil="perfil" :pergunta-inicial="perguntaInicial" @ler-inteira="lerInteira" />
+      </div>
     </CascaDoEnspace>
 
     <GavetaLateral v-model:open="gavetaAberta" :rotulo-alca="t.lista.redimensionar" :largura-inicial="920">
@@ -359,7 +372,6 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
     </GavetaLateral>
 
     <ConfigDaBase v-model:open="configAberta" :t="t" :base="baseDaConfig" @excluir="pedirExclusao" />
-    <Perguntar v-model:open="perguntarAberto" :t="t" :base="baseDoPerguntar" :perfil="perfil" :pergunta-inicial="perguntaInicial" @ler-inteira="lerInteira" />
     <BuscaDaBase v-if="tela === 'bases' && estado === 'cheio'" v-model:open="buscaAberta" :t="t" :bases="basesDaBusca" :perfil="perfil" @abrir-entrada="abrirDaBusca" @perguntar="termo => perguntar(baseAberta, termo)" />
     <Importar v-model:open="importarAberto" :t="t" :base="baseDoImportar" />
     <ModalDoNo v-model:open="modalNoAberto" v-model:no="noAtual" v-model:gatilho="gatilho" :t="t" :modo="modoDoModal" @salvar="modificados.includes(fluxoId) || modificados.push(fluxoId)" />
@@ -396,7 +408,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
     </UModal>
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
-    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
+    <div ref="andaime" class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Protótipo · tela</span>
         <UButton

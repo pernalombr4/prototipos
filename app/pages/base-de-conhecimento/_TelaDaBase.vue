@@ -11,6 +11,7 @@ import type { Base, Entrada, Perfil } from './mocks'
 import { daqui, entradas, nivelDe, novoId, pode, validadeDe } from './mocks'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
+import PassosDoPrimeiroAcesso from './_PassosDoPrimeiroAcesso.vue'
 import TabelaPadrao from './_TabelaPadrao.vue'
 import RodapeDaLista from './_RodapeDaLista.vue'
 import OndeEUsada from './_OndeEUsada.vue'
@@ -240,13 +241,13 @@ const abas = computed(() => [
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="flex shrink-0 items-start gap-2 px-3 pt-3 sm:px-4">
+    <div class="flex shrink-0 items-start gap-2 px-3 pb-2 pt-5 sm:px-4">
       <UTooltip :text="t.base.voltarPara">
         <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" class="mt-0.5" :aria-label="t.base.voltarPara" @click="emit('voltar')" />
       </UTooltip>
       <div class="min-w-0 flex-1">
         <h1 class="truncate text-2xl font-bold tracking-tight text-highlighted">{{ base.nome }}</h1>
-        <p v-if="base.descricao" class="line-clamp-1 text-sm text-muted">{{ base.descricao }}</p>
+        <p v-if="base.descricao" class="mt-1 line-clamp-1 text-sm text-muted">{{ base.descricao }}</p>
       </div>
     </div>
     <div class="shrink-0 px-3 sm:px-4">
@@ -351,6 +352,7 @@ const abas = computed(() => [
             variant="naked"
             size="sm"
             class="my-auto"
+            :ui="{ header: 'max-w-md', description: 'text-pretty' }"
             :icon="estado === 'primeiro' ? 'i-lucide-library-big' : 'i-lucide-file-text'"
             :title="estado === 'primeiro' ? t.estados.basePrimeiroTitulo(base.nome) : t.estados.baseVazioTitulo"
             :description="estado === 'primeiro' ? t.estados.basePrimeiroTexto : t.estados.baseVazioTexto"
@@ -360,10 +362,7 @@ const abas = computed(() => [
             ] : undefined"
           >
             <template v-if="estado === 'primeiro'" #description>
-              <p>{{ t.estados.basePrimeiroTexto }}</p>
-              <ol class="mx-auto mt-3 flex max-w-md list-decimal flex-col gap-1.5 pl-5 text-left text-toned">
-                <li v-for="p in t.estados.passosBase" :key="p">{{ p }}</li>
-              </ol>
+              <PassosDoPrimeiroAcesso :texto="t.estados.basePrimeiroTexto" :passos="t.estados.passosBase" />
             </template>
           </UEmpty>
           <UEmpty
@@ -439,7 +438,7 @@ const abas = computed(() => [
             <template #cell-atualizada="{ row }"><span class="text-muted">{{ t.data(row.atualizadaEm) }}</span></template>
           </TabelaPadrao>
 
-          <RodapeDaLista :t="t" :total="filtradas" />
+          <RodapeDaLista :t="t" :total="filtradas" :carregando="carregando || estado === 'carregando'" />
         </div>
       </div>
     </div>

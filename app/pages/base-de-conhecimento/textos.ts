@@ -258,6 +258,12 @@ const pt = {
     comoFunciona: 'O BENI busca os trechos mais próximos, escolhe a entrada e lê o texto inteiro antes de responder.',
     relevancia: (n: number) => `${n}% de relevância`,
     buscando: 'Buscando...',
+    emQual: (base: string) => `Em ${base}`, emTodas: 'Em todas as bases que você vê',
+    saudacao: (base: string | null) => base ? `Pergunte sobre ${base}. Eu respondo com as entradas que a IA pode ler e mostro de onde tirei cada resposta.` : 'Pergunte sobre qualquer base que você vê. Eu respondo com as entradas que a IA pode ler e mostro de onde tirei cada resposta.',
+    resposta: (n: number, titulo: string) => n === 1 ? `Encontrei 1 entrada que responde à pergunta: "${titulo}".` : `Encontrei ${n} entradas que respondem à pergunta. A mais próxima é "${titulo}".`,
+    fontes: 'Fontes', procurando: 'Procurando nas entradas',
+    historico: 'Conversas recentes', conversaAtual: 'Conversa atual', conversasAnteriores: ['Prazo de resposta no Peru', 'Modelo de desbloqueio parcial'],
+    telaCheia: 'A conversa abre na tela do BENI, com o histórico.',
   },
   busca: {
     phBase: (n: string) => `Buscar em ${n}...`, phTodas: 'Buscar em todas as bases...',
@@ -398,7 +404,7 @@ const pt = {
     } as Record<string, string>,
     antecedencia: 'Quando iniciar', antecedenciaAjuda: 'No dia em que a validade termina ou alguns dias antes, para dar tempo de revisar.',
     noDia: 'No dia do vencimento', diasAntes: (n: number) => `${n} dias antes do vencimento`,
-    colecoes: 'Coleções', colecoesAjuda: 'Só entradas destas coleções iniciam o fluxo.', colecoesInstrucao: 'Vazio: todas as coleções da base.', todasColecoes: 'Todas as coleções',
+    colecoes: 'Coleções', colecoesAjuda: 'Só entradas destas coleções iniciam o fluxo.', colecoesInstrucao: 'Se nenhuma coleção for selecionada, o fluxo considera todas as coleções da base.', todasColecoes: 'Todas as coleções',
   },
 }
 
@@ -652,6 +658,12 @@ const en: Textos = {
     comoFunciona: 'BENI finds the closest chunks, picks the entry and reads the whole text before answering.',
     relevancia: (n: number) => `${n}% relevance`,
     buscando: 'Searching...',
+    emQual: (base: string) => `In ${base}`, emTodas: 'In all bases you can see',
+    saudacao: (base: string | null) => base ? `Ask about ${base}. I answer with the entries the AI can read and show where each answer came from.` : 'Ask about any base you can see. I answer with the entries the AI can read and show where each answer came from.',
+    resposta: (n: number, titulo: string) => n === 1 ? `I found 1 entry that answers the question: "${titulo}".` : `I found ${n} entries that answer the question. The closest is "${titulo}".`,
+    fontes: 'Sources', procurando: 'Searching the entries',
+    historico: 'Recent chats', conversaAtual: 'Current chat', conversasAnteriores: ['Response deadline in Peru', 'Partial unblocking template'],
+    telaCheia: 'The chat opens on the BENI screen, with the history.',
   },
   busca: {
     phBase: (n: string) => `Search ${n}...`, phTodas: 'Search all bases...',
@@ -792,7 +804,7 @@ const en: Textos = {
     },
     antecedencia: 'When to start', antecedenciaAjuda: 'On the day the expiry ends or a few days before, to allow time for review.',
     noDia: 'On the expiry day', diasAntes: (n: number) => `${n} days before expiry`,
-    colecoes: 'Collections', colecoesAjuda: 'Only entries in these collections start the flow.', colecoesInstrucao: 'Empty: all collections of the base.', todasColecoes: 'All collections',
+    colecoes: 'Collections', colecoesAjuda: 'Only entries in these collections start the flow.', colecoesInstrucao: 'If no collection is selected, the flow considers all collections of the base.', todasColecoes: 'All collections',
   },
 }
 
@@ -1044,6 +1056,12 @@ const es: Textos = {
     comoFunciona: 'BENI busca los fragmentos más cercanos, elige la entrada y lee el texto completo antes de responder.',
     relevancia: (n: number) => `${n}% de relevancia`,
     buscando: 'Buscando...',
+    emQual: (base: string) => `En ${base}`, emTodas: 'En todas las bases que usted ve',
+    saudacao: (base: string | null) => base ? `Pregunte sobre ${base}. Respondo con las entradas que la IA puede leer y muestro de dónde saqué cada respuesta.` : 'Pregunte sobre cualquier base que usted ve. Respondo con las entradas que la IA puede leer y muestro de dónde saqué cada respuesta.',
+    resposta: (n: number, titulo: string) => n === 1 ? `Encontré 1 entrada que responde a la pregunta: "${titulo}".` : `Encontré ${n} entradas que responden a la pregunta. La más cercana es "${titulo}".`,
+    fontes: 'Fuentes', procurando: 'Buscando en las entradas',
+    historico: 'Conversaciones recientes', conversaAtual: 'Conversación actual', conversasAnteriores: ['Plazo de respuesta en Perú', 'Modelo de desbloqueo parcial'],
+    telaCheia: 'La conversación se abre en la pantalla del BENI, con el historial.',
   },
   busca: {
     phBase: (n: string) => `Buscar en ${n}...`, phTodas: 'Buscar en todas las bases...',
@@ -1184,7 +1202,7 @@ const es: Textos = {
     },
     antecedencia: 'Cuándo iniciar', antecedenciaAjuda: 'El día en que termina el vencimiento o algunos días antes, para dar tiempo de revisar.',
     noDia: 'El día del vencimiento', diasAntes: (n: number) => `${n} días antes del vencimiento`,
-    colecoes: 'Colecciones', colecoesAjuda: 'Solo las entradas de estas colecciones inician el flujo.', colecoesInstrucao: 'Vacío: todas las colecciones de la base.', todasColecoes: 'Todas las colecciones',
+    colecoes: 'Colecciones', colecoesAjuda: 'Solo las entradas de estas colecciones inician el flujo.', colecoesInstrucao: 'Si no se selecciona ninguna colección, el flujo considera todas las colecciones de la base.', todasColecoes: 'Todas las colecciones',
   },
 }
 

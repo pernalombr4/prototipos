@@ -32,7 +32,14 @@ function abrirAgente(nome: string) {
             <p class="mt-0.5 text-sm text-muted">{{ t.uso.agentesTexto }}</p>
           </div>
         </header>
-        <TransitionGroup tag="ul" class="flex flex-col divide-y divide-default" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
+        <div v-if="estado === 'carregando'" class="flex flex-col gap-4 py-1.5" aria-busy="true">
+          <div v-for="i in 3" :key="i" class="flex items-center gap-3">
+            <USkeleton class="size-8 shrink-0 rounded-full" />
+            <div class="flex flex-1 flex-col gap-1.5"><USkeleton class="h-4 w-44" /><USkeleton class="h-3 w-24" /></div>
+            <USkeleton class="h-6 w-24" />
+          </div>
+        </div>
+        <TransitionGroup v-else tag="ul" class="flex flex-col divide-y divide-default" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
           <li v-for="u in agentesDaBase" :key="u.id" class="flex items-center gap-3 py-2.5">
             <UAvatar icon="i-lucide-bot" size="sm" />
             <div class="min-w-0 flex-1">
@@ -44,7 +51,7 @@ function abrirAgente(nome: string) {
             <UButton :label="t.uso.abrirAgente" icon="i-lucide-arrow-up-right" size="xs" color="neutral" variant="outline" @click="abrirAgente(u.nome)" />
           </li>
         </TransitionGroup>
-        <p v-if="!agentesDaBase.length" class="text-sm text-muted">{{ estado === 'primeiro' ? t.estados.usoPrimeiroAgentes : t.uso.nenhumAgente }}</p>
+        <p v-if="!agentesDaBase.length && estado !== 'carregando'" class="text-sm text-muted">{{ estado === 'primeiro' ? t.estados.usoPrimeiroAgentes : t.uso.nenhumAgente }}</p>
       </section>
 
       <section class="flex flex-col gap-3 rounded-lg border border-default p-4">
@@ -52,7 +59,14 @@ function abrirAgente(nome: string) {
           <h2 class="flex items-center gap-2 font-semibold text-highlighted"><UIcon name="i-lucide-network" class="size-4 text-primary" />{{ t.uso.fluxosTitulo }}</h2>
           <p class="mt-0.5 text-sm text-muted">{{ t.uso.fluxosTexto }}</p>
         </header>
-        <ul class="flex flex-col divide-y divide-default">
+        <div v-if="estado === 'carregando'" class="flex flex-col gap-4 py-1.5" aria-busy="true">
+          <div v-for="i in 3" :key="i" class="flex items-center gap-3">
+            <USkeleton class="size-8 shrink-0 rounded-full" />
+            <div class="flex flex-1 flex-col gap-1.5"><USkeleton class="h-4 w-44" /><USkeleton class="h-3 w-24" /></div>
+            <USkeleton class="h-6 w-24" />
+          </div>
+        </div>
+        <ul v-else class="flex flex-col divide-y divide-default">
           <li v-for="u in fluxosDaBase" :key="u.id" class="flex items-center gap-3 py-2.5">
             <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-elevated text-primary"><UIcon name="i-lucide-workflow" class="size-4" /></span>
             <div class="min-w-0 flex-1">
@@ -64,7 +78,7 @@ function abrirAgente(nome: string) {
             <UButton :label="t.uso.abrirFluxo" icon="i-lucide-arrow-up-right" size="xs" color="neutral" variant="outline" @click="emit('abrirFluxo', u.fluxoId!)" />
           </li>
         </ul>
-        <template v-if="!fluxosDaBase.length">
+        <template v-if="!fluxosDaBase.length && estado !== 'carregando'">
           <p class="text-sm text-muted">{{ estado === 'primeiro' ? t.estados.usoPrimeiroFluxos : t.uso.nenhumFluxo }}</p>
           <UButton v-if="estado === 'primeiro'" :label="t.estados.abrirSpaceflow" icon="i-lucide-arrow-up-right" size="xs" color="neutral" variant="outline" class="self-start" @click="emit('abrirFluxo', 701)" />
         </template>

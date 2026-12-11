@@ -88,23 +88,27 @@ function marcar(id: number, v: boolean | 'indeterminate') {
   selecionadas.value = v === true ? [...selecionadas.value, id] : selecionadas.value.filter(x => x !== id)
 }
 
+const LARGURAS = ['w-32', 'w-20', 'w-40', 'w-16', 'w-24']
+const esqueleto = Array.from({ length: 8 }, (_, i) => ({ id: -1 - i })) as unknown as L[]
+
 const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow-up-down' : ordem.value.dir === 'asc' ? 'i-lucide-arrow-up-narrow-wide' : 'i-lucide-arrow-down-wide-narrow'
 </script>
 
 <template>
   <div class="overflow-hidden rounded-md border border-default">
     <UTable
-      :data="visiveis"
+      :data="carregando ? esqueleto : visiveis"
       :columns="colunasDoUTable"
-      :loading="carregando"
-      :on-select="(_e: Event, row: { original: L }) => emit('linha', row.original)"
+      :aria-busy="carregando || undefined"
+      :on-select="(_e: Event, row: { original: L }) => carregando || emit('linha', row.original)"
       :ui="{ th: 'py-2.5 text-xs font-medium text-muted bg-elevated/40', td: 'py-2 text-sm', tr: 'data-[selectable=true]:cursor-pointer' }"
     >
       <template v-if="selecao" #sel-header>
         <UCheckbox :model-value="todasMarcadas ? true : algumaMarcada ? 'indeterminate' : false" :aria-label="t.lista.selecionarTodas" @update:model-value="marcarTodas" />
       </template>
       <template v-if="selecao" #sel-cell="{ row }">
-        <UCheckbox :model-value="selecionadas.includes(row.original.id)" :aria-label="t.lista.selecionar(rotuloDaLinha?.(row.original) ?? String(row.original.id))" @click.stop @update:model-value="v => marcar(row.original.id, v)" />
+        <USkeleton v-if="carregando" class="size-4 rounded" />
+        <UCheckbox v-else :model-value="selecionadas.includes(row.original.id)" :aria-label="t.lista.selecionar(rotuloDaLinha?.(row.original) ?? String(row.original.id))" @click.stop @update:model-value="v => marcar(row.original.id, v)" />
       </template>
       <template v-for="c in colunas" :key="`h-${c.key}`" #[`${c.key}-header`]>
         <div class="flex w-full items-center justify-start gap-1">
@@ -121,8 +125,9 @@ const iconeDaOrdem = (key: string) => ordem.value?.key !== key ? 'i-lucide-arrow
           <FiltroDaColuna v-if="c.filtro" :model-value="filtros[c.key]" @update:model-value="v => filtros = { ...filtros, [c.key]: v }" :t="t" :rotulo="c.label" :tipo="c.filtro" :opcoes="c.opcoes" class="ml-2" />
         </div>
       </template>
-      <template v-for="c in colunas" :key="`c-${c.key}`" #[`${c.key}-cell`]="{ row }">
-        <slot :name="`cell-${c.key}`" :row="row.original" />
+      <template v-for="(c, ci) in colunas" :key="`c-${c.key}`" #[`${c.key}-cell`]="{ row }">
+        <USkeleton v-if="carregando" class="h-4" :class="c.key === 'acoes' ? 'w-4' : LARGURAS[(ci + row.index) % LARGURAS.length]" />
+        <slot v-else :name="`cell-${c.key}`" :row="row.original" />
       </template>
       <template #empty>
         <div class="flex flex-col items-center gap-2 py-8 text-sm text-muted">

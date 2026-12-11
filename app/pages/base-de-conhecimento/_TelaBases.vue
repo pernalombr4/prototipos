@@ -9,6 +9,7 @@ import type { Base, Perfil } from './mocks'
 import { bases, entradas, nivelDe, pode, validadeDe } from './mocks'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
+import PassosDoPrimeiroAcesso from './_PassosDoPrimeiroAcesso.vue'
 import TabelaPadrao from './_TabelaPadrao.vue'
 import RodapeDaLista from './_RodapeDaLista.vue'
 
@@ -95,9 +96,9 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="shrink-0 px-3 pt-3 sm:px-4">
+    <div class="shrink-0 px-3 pb-3 pt-5 sm:px-4">
       <h1 class="truncate text-2xl font-bold tracking-tight text-highlighted">{{ t.bases.titulo }}</h1>
-      <p class="line-clamp-1 text-sm text-muted">{{ t.bases.descricao }}</p>
+      <p class="mt-1 line-clamp-1 text-sm text-muted">{{ t.bases.descricao }}</p>
     </div>
     <BarraDaLista :t="t" :rotulo-busca="estado === 'cheio' ? t.bases.buscar : undefined" :rotulo-criar="perfil === 'owner' ? t.bases.nova : undefined" :menu="menuDaBarra" @buscar="emit('buscar')" @criar="emit('nova')" />
 
@@ -113,7 +114,8 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
       <UEmpty
         v-else-if="estado === 'vazio' || estado === 'primeiro'"
         variant="naked"
-        class="mt-10"
+        :class="estado === 'primeiro' ? 'mt-4' : 'mt-10'"
+        :ui="{ header: 'max-w-md', description: 'text-pretty' }"
         icon="i-lucide-library-big"
         :title="estado === 'primeiro' ? t.estados.basesPrimeiroTitulo : t.bases.vazioTitulo"
         :description="estado === 'primeiro' ? t.estados.basesPrimeiroTexto : t.bases.vazioTexto"
@@ -123,10 +125,7 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
         ] : undefined"
       >
         <template v-if="estado === 'primeiro'" #description>
-          <p>{{ t.estados.basesPrimeiroTexto }}</p>
-          <ol class="mx-auto mt-3 flex max-w-md list-decimal flex-col gap-1.5 pl-5 text-left text-toned">
-            <li v-for="p in t.estados.passosBases" :key="p">{{ p }}</li>
-          </ol>
+          <PassosDoPrimeiroAcesso :texto="t.estados.basesPrimeiroTexto" :passos="t.estados.passosBases" />
         </template>
       </UEmpty>
 
@@ -208,7 +207,7 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
           <template #cell-atualizada="{ row }"><span class="text-muted">{{ t.data(resumo(row).atualizada) }}</span></template>
         </TabelaPadrao>
 
-        <RodapeDaLista :t="t" :total="filtradas" />
+        <RodapeDaLista :t="t" :total="filtradas" :carregando="estado === 'carregando'" />
 
         <p v-if="escondidas" class="flex items-center gap-2 text-xs text-muted">
           <UIcon name="i-lucide-lock" class="size-3.5" />{{ t.bases.semAcesso(escondidas) }}

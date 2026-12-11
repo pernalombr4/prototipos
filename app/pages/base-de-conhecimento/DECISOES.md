@@ -113,6 +113,24 @@
   evento, a base e a entrada, com o dono e os campos da base; "Vencida" soma os dias para vencer, e "Atualizada" soma
   os valores anteriores.
 - **Gatilho e nó em branco:** no Vazio e no Primeiro acesso, o nó e o gatilho abrem sem base nem filtro.
+- **BENI no chat do SDK:** pedido da redatora depois do 5º envio: "Na nossa SDK, a gente tem todo o benoi, o front
+  dele construído. Você deve usar esse front padrão, não inventar um ... numa sidebarzinha ali do lado, que só jogue a
+  tela para o lado". O painel do lado direito empurra a tela, sem cobrir nada, e usa as peças do chat do
+  `@be-enlighten/enspace-sdk-ui`: o cabeçalho do painel (histórico, nova conversa, tela cheia, fechar), o cabeçalho com
+  o BENI e o campo da pergunta. As mensagens usam o `UChatMessages` com a mesma configuração da sessão do SDK. A
+  sessão inteira do SDK (`EnAiChatsViewOneSession`) busca o chat no servidor e pede o pacote `ai`, então o protótipo
+  monta as peças sem dados e simula a resposta com as entradas da base, as fontes e "Ler entrada inteira". As peças
+  vêm do arquivo de cada uma, porque o índice do SDK carrega também a sessão. O antigo `_Perguntar.vue` saiu.
+- **Espaçamento do título:** pedido da redatora depois do 5º envio ("melhorar o espaçamento entre título, subtítulo e
+  o campo de busca"): mais espaço acima do título e entre o título e a descrição, nas 2 telas.
+- **Coleções no Início:** a instrução virou frase ("Se nenhuma coleção for selecionada, o fluxo considera todas as
+  coleções da base"), a pedido da redatora ("Não é vazio, todas as coleções da base ... Pode colocar um texto mais
+  corrido").
+- **Primeiro acesso:** pedido da redatora ("Tá muito torto esse texto, tem que melhorar o alinhamento disso"): o texto
+  fica centrado numa largura maior e os 3 passos viram um cartão com número em círculo, um passo por linha.
+- **Carregando:** pedido da redatora ("Deve ser skeleton. A gente, por padrão, usa skeleton"): a tabela mostra 8
+  linhas de `USkeleton` com as colunas de verdade, o rodapé esconde a contagem e Onde é usada mostra 3 linhas de
+  esqueleto em cada cartão.
 
 ### Fronteira
 
@@ -140,13 +158,19 @@
 - O "Nome do Nó" abria vazio e obrigatório; agora abre com o nome original, como o produto faz.
 - Os botões só de ícone (versões, anexos, recolher a visão rápida) têm nome para leitor de tela e dica.
 - O submenu Alterar status abre pelo teclado (seta para a direita).
+- A barra do andaime cobria o fim da tela no primeiro acesso: a tela agora mede a barra e termina acima dela, e o
+  painel do BENI também.
 - CSS próprio: nenhum.
 
 ### Ver
 
 | Print | O que mostra |
 |---|---|
-| `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base |
+| `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base, com o espaçamento novo |
+| `evidencias/proposta-04-perguntar-ao-beni.jpg` | O chat do BENI ao lado da base, com a resposta e as fontes |
+| `evidencias/proposta-31-beni-escuro-es.jpg` | O chat do BENI no escuro e em espanhol, com as perguntas de exemplo |
+| `evidencias/proposta-29-lista-no-primeiro-acesso.jpg` | A lista no Primeiro acesso, com o texto centrado e o cartão dos 3 passos |
+| `evidencias/proposta-30-carregando-em-skeleton.jpg` | A base no Carregando, com a tabela em skeleton |
 | `evidencias/proposta-19-o-que-pede-atencao.jpg` | O quadro do aviso de atenção, com cada pendência e a ação que ela pede |
 | `evidencias/proposta-20-cartao-da-base.jpg` | O cartão do nome da base: descrição inteira, dono, coleções e data de criação |
 | `evidencias/proposta-21-lista-escuro-es.jpg` | A lista no escuro e em espanhol, com Creada el e Actualizada el |
@@ -160,7 +184,7 @@
 | `evidencias/proposta-08-fluxo-com-o-no.jpg` | O fluxo 701 com o nó pelo nome original |
 | `evidencias/proposta-09-no-base-de-conhecimento.jpg` | O nó com ajuda em todo campo e os Dados de Saída da busca abertos |
 | `evidencias/proposta-14-gatilho-da-base.jpg` | O Início com a base como entidade, "Vencida" e 15 dias antes |
-| `evidencias/proposta-25-inicio-com-a-base-como-entidade.jpg` | A lista de entidades do Início: Membros, Tarefas, os itens e as bases |
+| `evidencias/proposta-25-inicio-com-a-base-como-entidade.jpg` | O Início com uma base como entidade e a instrução nova de Coleções |
 | `evidencias/proposta-26-quando-a-entrada-for.jpg` | Os 4 eventos da entrada, com a descrição de cada um |
 | `evidencias/proposta-27-saida-do-inicio.jpg` | Os Dados de Saída do Início: evento, base e entrada |
 | `evidencias/proposta-28-inicio-escuro-es.jpg` | O Início com os Dados de Saída, no escuro e em espanhol |
