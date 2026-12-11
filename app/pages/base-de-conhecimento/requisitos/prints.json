@@ -1856,6 +1856,12 @@
       "cena": "base",
       "passos": [
         {
+          "rolar": "Filtrar Validade"
+        },
+        {
+          "esperar": 400
+        },
+        {
           "clicar": "Filtrar Validade",
           "esperar": 900
         }

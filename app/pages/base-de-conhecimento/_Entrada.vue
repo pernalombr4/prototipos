@@ -91,8 +91,8 @@ function gravar(status?: Entrada['status']) {
   e.atualizadaEm = new Date()
   e.versoes = [...e.versoes, { n: e.versoes.length + 1, em: new Date(), por: pessoa.value, resumo: status === 'publicada' ? 'Publicada' : nova.value ? 'Criada' : 'Editada', corpo: e.corpo }]
   const i = entradas.value.findIndex(x => x.id === e.id)
-  if (i >= 0) entradas.value.splice(i, 1, structuredClone(toRaw(e)))
-  else entradas.value.unshift(structuredClone(toRaw(e)))
+  if (i >= 0) entradas.value.splice(i, 1, copia(e))
+  else entradas.value.unshift(copia(e))
   original.value = JSON.stringify(e)
   toast.add({ title: status === 'publicada' ? props.t.entrada.publicada : nova.value ? props.t.entrada.criada : props.t.entrada.salva, color: 'success', icon: status === 'publicada' ? 'i-lucide-send' : 'i-lucide-check' })
   emit('salva', e.id)
@@ -104,14 +104,29 @@ function sairSemSalvar() {
   emit('fechar')
 }
 
+function copia<T>(v: T): T {
+  const cru = (x: unknown): unknown => {
+    const r = toRaw(x)
+    if (Array.isArray(r)) return r.map(cru)
+    if (r && typeof r === 'object' && !(r instanceof Date) && !(r instanceof File)) return Object.fromEntries(Object.entries(r).map(([k, y]) => [k, cru(y)]))
+    return r
+  }
+  return structuredClone(cru(v)) as T
+}
+
 /* ---------- Versões ---------- */
 
 const versaoAberta = ref<number | null>(null)
 function restaurar(n: number) {
   const v = r.value.versoes.find(x => x.n === n)
-  if (!v?.corpo) return
-  r.value.corpo = v.corpo
-  gravar()
+  if (!v) return
+  const e = r.value
+  if (v.corpo) e.corpo = v.corpo
+  e.atualizadaEm = new Date()
+  e.versoes = [...e.versoes, { n: e.versoes.length + 1, em: new Date(), por: pessoa.value, resumo: props.t.entrada.restauradaDe(n), corpo: e.corpo }]
+  const i = entradas.value.findIndex(x => x.id === e.id)
+  if (i >= 0) entradas.value.splice(i, 1, copia(e))
+  original.value = JSON.stringify(e)
   toast.add({ title: props.t.entrada.restaurada(n), color: 'success', icon: 'i-lucide-history' })
 }
 const versoesInvertidas = computed(() => [...r.value.versoes].reverse())

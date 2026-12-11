@@ -154,6 +154,8 @@
   o painel deixou de mostrar rascunho e vencida em base nenhuma.
 - **Busca sem resultado:** a paleta mostrava sempre a linha "Perguntar ao BENI", e o aviso "Nenhuma entrada contém" nunca
   aparecia. Quando nenhuma entrada contém o termo, a paleta mostra o aviso, com o botão do BENI embaixo (RF179).
+- **Restaurar versão e salvar a entrada:** os 2 quebravam ao copiar a entrada com as versões. Agora restaurar grava a
+  versão nova "Restaurada da versão N", mostra o toast e deixa a gaveta aberta na linha do tempo (RF276).
 - **Menu na largura do develop:** o menu da casca tinha 208 px e o do develop tem 240 px; com a largura certa, o nome
   Bases de conhecimento cabe inteiro.
 
