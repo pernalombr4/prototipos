@@ -14,6 +14,8 @@
 ## A tela e a jornada
 
 A porta é o item de menu que já existe: **Membro › Knowledge › Knowledge Base**.
+Na rodada 3, a porta passa a ser o módulo: Configurações › Sistema › Módulos liga a base, e o item Bases de
+conhecimento aparece em Módulos no menu (DECISOES, rodada 3).
 
 | # | Tela | O que a pessoa faz |
 |---|---|---|
@@ -68,7 +70,7 @@ Copiada do develop em 2026-12-11 (dev-01 e dev-03) e da casca do protótipo `cai
 
 | Parte | O que foi copiado |
 |---|---|
-| Menu lateral | Workspace e slug no topo; Buscar com Ctrl K; grupos Membro (Início, Spaceflows, Categorias, Tarefas, Agenda, Relatórios, Knowledge com o filho Knowledge Base), Módulos (Assinaturas), Configurações (Visão Geral, Sistema, Estrutura com Categorias, Listas e Spaceflow, Gestão de Membros, Interface, E-mails, Integrações, Agentes de IA, Logs) e Ajuda (Releases, Documentação); seta para recolher |
+| Menu lateral | Workspace e slug no topo; Buscar com Ctrl K; grupos Membro (Início, Spaceflows, Categorias, Tarefas, Agenda, Relatórios, Knowledge com o filho Knowledge Base), Módulos (Assinaturas), Configurações (Visão Geral, Sistema, Estrutura com Categorias, Listas e Spaceflow, Gestão de Membros, Interface, E-mails, Integrações, Agentes de IA, Logs) e Ajuda (Releases, Documentação); seta para recolher. Largura de 240 px, medida no develop em 2026-12-11 |
 | Barra do topo | Recolher, voltar, avançar, recarregar, início; a trilha com Ctrl B e a estrela; idioma, tema, Suporte, sino com 99+ e o avatar |
 | Trilha | "KnowledgeBase" como no develop, também em português |
 | Listas | A barra (busca suave, colunas visíveis, criar, recolher filtros), a tabela com ordenar e filtrar no cabeçalho e Ações em 1º, o rodapé com total e páginas e a gaveta redimensionável: cópias de `caixas-com-dominio-proprio` |

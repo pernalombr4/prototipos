@@ -131,10 +131,31 @@
 - **Carregando:** pedido da redatora ("Deve ser skeleton. A gente, por padrão, usa skeleton"): a tabela mostra 8
   linhas de `USkeleton` com as colunas de verdade, o rodapé esconde a contagem e Onde é usada mostra 3 linhas de
   esqueleto em cada cartão.
+- **A base como módulo do workspace:** pedido da redatora ("ela deixa de ser uma tela específica para o usuário criar
+  pelo caminho de interface, telas, colocar ela dentro de um menu, ela passa a estar sempre disponível, ela é ativável
+  nas configurações"), com a jornada aprovada depois da pesquisa ("Yes, apply it"). A pesquisa de como a concorrência
+  liga e cria a base está em `pesquisa-de-mercado\runs\2026-12-11-base-de-conhecimento-ativacao\RELATORIO.md`.
+  - Em Configurações › Sistema, o quadro Módulos (Correção Monetária, Comparações, Juridico, o mesmo do produto) ganha
+    o interruptor Base de conhecimento, com "?". Só quem administra o workspace muda; os outros veem desligado para
+    edição.
+  - Ligado e salvo, o item Bases de conhecimento aparece em Módulos no menu, ao lado de Assinaturas. Ninguém monta
+    tela em Interface › Telas: a entrada Knowledge › Knowledge Base, que o teste-ux montou com a tela nativa, sai.
+  - O aviso de sucesso é o do produto ("Dados alterados com sucesso!") e traz "Abrir as bases".
+  - Desligar pede confirmação com a lista de onde as bases são usadas (agentes de IA e fluxos). O conteúdo fica
+    guardado; o menu perde o item e a lista mostra o estado de módulo desligado, com "Abrir Sistema" para quem
+    administra.
+  - Nova base ganha Dono (começa em quem cria) e Como começar: em branco, importar de uma categoria, de uma planilha ou
+    arquivos, cada opção com "?". Quando não é em branco, a base nasce e a importação abre já na origem escolhida.
+  - Quem vê cada base continua sendo o cargo (D1).
+- **Menu na largura do develop:** o menu da casca tinha 208 px e o do develop tem 240 px; com a largura certa, o nome
+  Bases de conhecimento cabe inteiro.
 
 ### Fronteira
 
-- A casca não mudou. A gaveta e a página da entrada copiam a tela do item do produto; o que é proposta dentro dela
+- A casca muda só no menu, porque a demanda é o menu: sai Knowledge › Knowledge Base e entra Bases de conhecimento
+  em Módulos, quando o módulo está ligado. A tela Sistema copia a do develop (`dev-04-modulos-em-sistema.jpg`); o que
+  é proposta nela é o interruptor Base de conhecimento e o aviso ao desligar.
+- A gaveta e a página da entrada copiam a tela do item do produto; o que é proposta dentro dela
   é a validade, a pasta Versões e os campos da base.
 - O filtro de data dentro do filtro da coluna é proposta: no produto, o filtro de data fica só na barra.
 - No Início, o que é proposta é a base na lista de entidades, "Quando a entrada for", "Quando iniciar" e Coleções.
@@ -166,7 +187,11 @@
 
 | Print | O que mostra |
 |---|---|
-| `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base, com o espaçamento novo |
+| `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base, com Bases de conhecimento em Módulos no menu |
+| `evidencias/proposta-32-modulo-em-sistema.jpg` | Configurações › Sistema com o interruptor Base de conhecimento ligado e o aviso com "Abrir as bases" |
+| `evidencias/proposta-33-aviso-ao-desligar.jpg` | A confirmação ao desligar o módulo, com os agentes e fluxos que usam as bases |
+| `evidencias/proposta-34-nova-base-como-comecar.jpg` | Nova base com Dono e as 4 formas de começar |
+| `evidencias/dev-04-modulos-em-sistema.jpg` | O quadro Módulos como está hoje no develop |
 | `evidencias/proposta-04-perguntar-ao-beni.jpg` | O chat do BENI ao lado da base, com a resposta e as fontes |
 | `evidencias/proposta-31-beni-escuro-es.jpg` | O chat do BENI no escuro e em espanhol, com as perguntas de exemplo |
 | `evidencias/proposta-29-lista-no-primeiro-acesso.jpg` | A lista no Primeiro acesso, com o texto centrado e o cartão dos 3 passos |

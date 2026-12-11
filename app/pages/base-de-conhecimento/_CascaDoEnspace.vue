@@ -9,6 +9,9 @@
  * (prints dev-01 a dev-03), e o editor do Spaceflow da cópia do protótipo `caixas-com-dominio-proprio` (09/12/2026).
  * Partiu da casca desse protótipo, sem a entrada Domínios. Item por item no BRIEFING.md.
  *
+ * Exceção desta rodada, porque a demanda é o menu: Membro › Knowledge › Knowledge Base (a tela nativa que o teste-ux montou
+ * em Interface › Telas) sai, e Módulos ganha Bases de conhecimento quando o módulo está ligado em Configurações › Sistema.
+ *
  * Na implementação isto é o `EnLayout` com os slots `sidebar-header`, `sidebar-default`, `navbar-leading`,
  * `navbar-title` e `navbar-trailing`.
  */
@@ -18,14 +21,14 @@ const props = defineProps<{
   t: Textos
   workspace: string
   slug: string
-  /** Entrada acesa: Knowledge Base (Membro › Knowledge) ou Spaceflow (Configurações › Estrutura). */
-  ativo: 'knowledgeBase' | 'spaceflow'
+  ativo: 'basesDeConhecimento' | 'spaceflow' | 'sistema'
+  moduloDaBase: boolean
   /** A trilha depois do nome do workspace; o último é a página aberta. */
   trilha: (string | number)[]
   iniciais: string
 }>()
 
-/** O protótipo navega pelo menu entre a Knowledge Base e o Spaceflow; as outras entradas não fazem nada. */
+/** O protótipo navega pelo menu entre as bases, Sistema e o Spaceflow; as outras entradas não fazem nada. */
 const emit = defineEmits<{ ir: [chave: string] }>()
 
 interface ItemDeMenu {
@@ -43,10 +46,12 @@ const membro: ItemDeMenu[] = [
   { chave: 'tarefas', icone: 'i-lucide-file-text', expansivel: true },
   { chave: 'agenda', icone: 'i-lucide-calendar-days' },
   { chave: 'relatorios', icone: 'i-lucide-file-chart-column' },
-  { chave: 'knowledge', icone: 'i-lucide-table-2', expansivel: true, filhos: [{ chave: 'knowledgeBase', icone: 'i-lucide-table-2' }] },
 ]
 
-const modulos: ItemDeMenu[] = [{ chave: 'assinaturas', icone: 'i-lucide-signature' }]
+const modulos = computed<ItemDeMenu[]>(() => [
+  { chave: 'assinaturas', icone: 'i-lucide-signature' },
+  ...(props.moduloDaBase ? [{ chave: 'basesDeConhecimento', icone: 'i-lucide-library-big' }] : []),
+])
 
 const configuracoes: ItemDeMenu[] = [
   { chave: 'visaoGeral', icone: 'i-lucide-circle-gauge' },
@@ -74,13 +79,13 @@ const ajuda: ItemDeMenu[] = [
 
 const grupos = computed(() => [
   { titulo: props.t.casca.membro, itens: membro },
-  { titulo: props.t.casca.modulos, itens: modulos },
+  { titulo: props.t.casca.modulos, itens: modulos.value },
   { titulo: props.t.casca.configuracoes, itens: configuracoes },
   { titulo: props.t.casca.ajuda, itens: ajuda },
 ])
 
 /** O produto abre a seção da tela que está aberta. */
-const abertoDe = (a: string) => a === 'spaceflow' ? ['estrutura'] : ['knowledge']
+const abertoDe = (a: string) => a === 'spaceflow' ? ['estrutura'] : []
 const abertos = ref<string[]>(abertoDe(props.ativo))
 watch(() => props.ativo, a => { abertos.value = abertoDe(a) })
 
@@ -96,7 +101,7 @@ const menuRecolhido = ref(false)
     <!-- Menu lateral (cópia do develop) -->
     <aside
       class="relative hidden shrink-0 flex-col border-r border-default bg-elevated/40 transition-[width] duration-200 lg:flex"
-      :class="menuRecolhido ? 'w-14' : 'w-52'"
+      :class="menuRecolhido ? 'w-14' : 'w-60'"
       :aria-label="t.casca.menuLateral"
     >
       <button type="button" class="flex items-center gap-2 px-3 py-3 text-left transition-colors hover:bg-elevated">

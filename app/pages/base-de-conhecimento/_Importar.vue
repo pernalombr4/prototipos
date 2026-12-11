@@ -9,7 +9,7 @@ import type { Base, Entrada } from './mocks'
 import { categoriasParaImportar, daqui, entradas, novoId } from './mocks'
 import type { Textos } from './textos'
 
-const props = defineProps<{ t: Textos, base: Base | null, origemInicial?: 'categoria' | 'antiga' }>()
+const props = defineProps<{ t: Textos, base: Base | null, origemInicial?: 'categoria' | 'planilha' | 'arquivos' | 'antiga' }>()
 const aberto = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ importadas: [n: number] }>()
 const toast = useToast()
