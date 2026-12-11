@@ -1,5 +1,21 @@
 # Decisões: Base de conhecimento universal
 
+## Cards no ENSPACE · 2026-12-11
+
+7 cards `user_story` no `desenvolvimento-enlighten2`, 1 por épico, na ordem de execução. Cada parte do épico é 1 tarefa do
+card, com os requisitos em caixas de marcar e o print de cada grupo. Campos: status To Do, prioridade Média, branch develop
+e aprovação do PO.
+
+| Épico | Card | Tipo | Tarefas |
+|---|---|---|---|
+| 1 | [Ligar o módulo Base de conhecimento e criar as bases](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEEA65A1C17F08453C9B0BD55E81FCC) | Melhoria | 2 |
+| 2 | [Permissão das bases de conhecimento no cargo](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE08294BBF00364DC1A677F15A43B61) | Inovação | 2 |
+| 3 | [Entradas, coleções e campos da base](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE45FF03A64C4044A69AC5DFB71CE21) | Inovação | 6 |
+| 4 | [Importar entradas e aposentar a tela antiga de perguntas](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE7B28542D80B142468927A84E6BED3) | Inovação | 3 |
+| 5 | [Validade, versões e o que pede atenção](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEDC629A578BF94FB2804BDC96016B0) | Inovação | 3 |
+| 6 | [A base nos agentes de IA, no BENI e no MCP](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE496471BB22124E349C2C3C85E5D62) | Inovação | 6 |
+| 7 | [A base no Spaceflow](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC87D30697B084CB99146BBAB81986) | Inovação | 3 |
+
 ## Rodada 3 · 2026-12-11 · permissão no cargo, IA no agente, gatilho do Spaceflow e tela do item do produto
 
 - **Pedido (literal, em trechos):**
