@@ -149,6 +149,9 @@
     Importar arquivos saiu da criação a pedido da redatora ("importar arquivos nao deve existir aqui"); ele continua
     no Importar de dentro da base.
   - Quem vê cada base continua sendo o cargo (D1).
+- **Cabeçalho do BENI sem "Uso pela IA":** a pedido da redatora ("pode tirar do prototipo tambem"), o painel diz
+  "Lê só entradas publicadas e dentro da validade." A aba Uso pela IA saiu na decisão D2, e a regra vale sempre:
+  o painel deixou de mostrar rascunho e vencida em base nenhuma.
 - **Menu na largura do develop:** o menu da casca tinha 208 px e o do develop tem 240 px; com a largura certa, o nome
   Bases de conhecimento cabe inteiro.
 

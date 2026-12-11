@@ -7,7 +7,7 @@
  * do SDK carrega também a sessão, que pede o pacote `ai`, ausente aqui. Maquete: a relevância vem de `mocks.ts`.
  */
 import type { Base, Entrada, Perfil } from './mocks'
-import { bases, buscarSignificado, entradas, iaLe, nivelDe, pode } from './mocks'
+import { bases, buscarSignificado, entradas, iaLe, nivelDe } from './mocks'
 import type { Textos } from './textos'
 import CabecalhoDoPainel from '../../../node_modules/@be-enlighten/enspace-sdk-ui/dist/components/ai/chats/AiChatsSharedDockHeader.js'
 import CabecalhoDoBeni from '../../../node_modules/@be-enlighten/enspace-sdk-ui/dist/components/ai/chats/AiChatsSharedHeader.js'
@@ -52,8 +52,7 @@ const alvo = computed(() => props.base ? [props.base] : bases.value)
 const universo = computed(() => entradas.value.filter((e) => {
   const b = alvo.value.find(x => x.id === e.baseId)
   if (!b || !nivelDe(props.perfil, b, e.colecaoId)) return false
-  if (!b.ia.soValidas) return e.status !== 'arquivada' && (e.status === 'publicada' || pode(nivelDe(props.perfil, b, e.colecaoId), 'editar'))
-  return iaLe(e, { ...b, ia: { ...b.ia, ativa: true } })
+  return iaLe(e, { ...b, ia: { ...b.ia, ativa: true, soValidas: true } })
 }))
 
 let n = 0
@@ -127,7 +126,7 @@ const usuario = { variant: 'soft', side: 'right', ui: { root: 'flex flex-col ite
             <template #header-center>
               <div class="flex min-w-0 flex-col">
                 <span class="text-sm font-semibold text-highlighted">BENI</span>
-                <span class="line-clamp-2 text-xs text-muted">{{ !base || base.ia.soValidas ? t.perguntar.soValidas : t.perguntar.todas }}</span>
+                <span class="line-clamp-2 text-xs text-muted">{{ t.perguntar.soValidas }}</span>
               </div>
             </template>
           </CabecalhoDoBeni>
