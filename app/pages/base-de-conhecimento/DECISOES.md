@@ -152,6 +152,8 @@
 - **Cabeçalho do BENI sem "Uso pela IA":** a pedido da redatora ("pode tirar do prototipo tambem"), o painel diz
   "Lê só entradas publicadas e dentro da validade." A aba Uso pela IA saiu na decisão D2, e a regra vale sempre:
   o painel deixou de mostrar rascunho e vencida em base nenhuma.
+- **Busca sem resultado:** a paleta mostrava sempre a linha "Perguntar ao BENI", e o aviso "Nenhuma entrada contém" nunca
+  aparecia. Quando nenhuma entrada contém o termo, a paleta mostra o aviso, com o botão do BENI embaixo (RF179).
 - **Menu na largura do develop:** o menu da casca tinha 208 px e o do develop tem 240 px; com a largura certa, o nome
   Bases de conhecimento cabe inteiro.
 

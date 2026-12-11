@@ -37,7 +37,14 @@ function item(e: Entrada): CommandPaletteItem {
   }
 }
 
+const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const algumaContem = computed(() => {
+  const q = semAcento(termo.value.trim())
+  return !q || visiveis.value.some(e => [e.titulo, ...Object.values(e.campos).filter(Boolean).map(String), textoSimples(e.corpo)].some(c => semAcento(c ?? '').includes(q)))
+})
+
 const grupos = computed<CommandPaletteGroup[]>(() => {
+  if (!algumaContem.value) return []
   const beni: CommandPaletteGroup = {
     id: 'beni',
     ignoreFilter: true,

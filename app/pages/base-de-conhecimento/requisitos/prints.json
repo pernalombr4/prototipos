@@ -168,8 +168,11 @@
         "esperar": 1200
       },
       {
+        "esperar": 1500
+      },
+      {
         "clicar": "Ações de Embargo de conta: Argentina",
-        "esperar": 700
+        "esperar": 900
       }
     ],
     "lote": [
@@ -348,7 +351,7 @@
         "esperar": 900
       },
       {
-        "digitar": "bloqueio"
+        "digitar": "embargo"
       },
       {
         "esperar": 1200
@@ -421,6 +424,19 @@
       },
       {
         "esperar": 1200
+      },
+      {
+        "clicar": "Onde é usada",
+        "esperar": 1500
+      }
+    ],
+    "usoProc": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Procedimentos do atendimento",
+        "esperar": 1800
       },
       {
         "clicar": "Onde é usada",
@@ -567,9 +583,7 @@
     },
     "RF010": {
       "cena": "lista",
-      "destacar": {
-        "css": "aside button[aria-label='Bases de conhecimento'], aside a[aria-label='Bases de conhecimento']"
-      }
+      "destacar": "Bases de conhecimento"
     },
     "RF011": {
       "cena": "desligado",
@@ -645,26 +659,16 @@
     },
     "RF024": {
       "cena": "lista",
-      "passos": [
-        {
-          "clicar": {
-            "css": "thead th",
-            "n": 1
-          },
-          "esperar": 700
-        }
-      ],
-      "destacar": "Ordenar por"
+      "destacar": {
+        "css": "thead tr"
+      }
     },
     "RF025": {
       "cena": "lista",
       "passos": [
         {
-          "clicar": {
-            "css": "thead th",
-            "n": 6
-          },
-          "esperar": 700
+          "clicar": "Filtrar Criada em",
+          "esperar": 900
         }
       ],
       "destacar": "Dia único"
@@ -1022,11 +1026,11 @@
       "passos": [
         {
           "pairar": {
-            "css": "tbody tr td:nth-child(3) [data-state]"
+            "css": "tbody tr td:nth-child(4) span"
           }
         },
         {
-          "esperar": 1000
+          "esperar": 1200
         }
       ],
       "destacar": "Pronto para a IA"
@@ -1040,16 +1044,9 @@
     },
     "RF101": {
       "cena": "base",
-      "passos": [
-        {
-          "clicar": {
-            "css": "thead th",
-            "n": 1
-          },
-          "esperar": 700
-        }
-      ],
-      "destacar": "Ordenar por"
+      "destacar": {
+        "css": "thead tr"
+      }
     },
     "RF102": {
       "cena": "entradaPub",
@@ -1168,8 +1165,29 @@
       "destacar": "Nenhuma entrada nesta base"
     },
     "RF116": {
-      "cena": "buscaNada",
-      "destacar": "Nenhuma entrada contém \"zzqx\"."
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Filtrar Título",
+          "esperar": 900
+        },
+        {
+          "digitar": "zzqx"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 900
+        },
+        {
+          "tecla": "Escape"
+        },
+        {
+          "esperar": 700
+        }
+      ],
+      "destacar": "Nenhuma entrada encontrada. Troque a busca ou limpe os filtros."
     },
     "RF117": {
       "antes": [
@@ -1317,10 +1335,18 @@
       "sem": "leitura dos anexos pelo back-end"
     },
     "RF141": {
-      "cena": "entradaPub",
-      "destacar": {
-        "regex": "Pronto para a IA|Preparando para a IA|Na fila"
-      }
+      "cena": "base",
+      "passos": [
+        {
+          "pairar": {
+            "css": "tbody tr td:nth-child(4) span"
+          }
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Pronto para a IA"
     },
     "RF142": {
       "cena": "entradaRasc",
@@ -1376,16 +1402,7 @@
       "destacar": "Sair sem salvar"
     },
     "RF149": {
-      "cena": "entradaPub",
-      "passos": [
-        {
-          "clicar": "Expandir painel",
-          "esperar": 900
-        }
-      ],
-      "destacar": {
-        "regex": "^Criada na tela por|^Importada de"
-      }
+      "sem": "gravação no back-end; a tela da entrada não mostra a origem"
     },
     "RF150": {
       "cena": "atendenteBase",
@@ -1428,23 +1445,24 @@
     },
     "RF165": {
       "cena": "lista",
+      "passos": [
+        {
+          "rolar": {
+            "css": "thead th",
+            "n": 7
+          }
+        }
+      ],
       "destacar": {
         "css": "thead th",
-        "n": 8
+        "n": 7
       }
     },
     "RF166": {
       "cena": "lista",
-      "passos": [
-        {
-          "clicar": {
-            "css": "thead th",
-            "n": 3
-          },
-          "esperar": 700
-        }
-      ],
-      "destacar": "Ordenar por"
+      "destacar": {
+        "css": "thead tr"
+      }
     },
     "RF167": {
       "cena": "lista",
@@ -1453,11 +1471,11 @@
           "pairar": "Políticas de RH"
         },
         {
-          "esperar": 1300
+          "esperar": 1500
         }
       ],
       "destacar": {
-        "css": "[role=dialog]"
+        "css": "[data-slot=content]"
       }
     },
     "RF168": {
@@ -1814,27 +1832,32 @@
       "cena": "base",
       "passos": [
         {
+          "rolar": {
+            "css": "tbody tr td:nth-child(9) span"
+          }
+        },
+        {
+          "esperar": 400
+        },
+        {
           "pairar": {
             "css": "tbody tr td:nth-child(9) span"
           }
         },
         {
-          "esperar": 1000
+          "esperar": 1200
         }
       ],
       "destacar": {
-        "css": "[role=tooltip]"
+        "css": "[data-slot=content]"
       }
     },
     "RF253": {
       "cena": "base",
       "passos": [
         {
-          "clicar": {
-            "css": "thead th",
-            "n": 8
-          },
-          "esperar": 700
+          "clicar": "Filtrar Validade",
+          "esperar": 900
         }
       ],
       "destacar": "Dia único"
@@ -1875,11 +1898,8 @@
       "cena": "lista",
       "passos": [
         {
-          "clicar": {
-            "css": "thead th",
-            "n": 4
-          },
-          "esperar": 700
+          "clicar": "Filtrar Pede atenção",
+          "esperar": 900
         }
       ],
       "destacar": "Vencidas"
@@ -1923,7 +1943,7 @@
     "RF272": {
       "cena": "versoes",
       "destacar": {
-        "css": "[data-slot=root][class*=timeline], ol"
+        "css": "[role=dialog] [data-slot=root]:has(> [data-slot=item])"
       }
     },
     "RF273": {
@@ -1952,7 +1972,7 @@
             "texto": "Restaurar esta versão",
             "n": 0
           },
-          "esperar": 700
+          "esperar": 1200
         }
       ],
       "destacar": {
@@ -2378,7 +2398,7 @@
       "destacar": "Fluxos do Spaceflow"
     },
     "RF392": {
-      "cena": "uso",
+      "cena": "usoProc",
       "destacar": "Começa quando uma entrada vence"
     },
     "RF393": {
