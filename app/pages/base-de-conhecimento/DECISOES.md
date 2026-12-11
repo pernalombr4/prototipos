@@ -41,7 +41,7 @@
 |---|---|---|
 | D1 | Permissão dentro da base ou na tela de permissões | Só na tela do cargo: "Bases de conhecimento" com criar, ver, editar e excluir, e ação por base, como a categoria. A aba Permissões e o cadeado de coleção saíram |
 | D2 | Uso pela IA na base, no agente ou nos 2 | No agente; a base só mostra. A aba Uso pela IA saiu. A regra "só publicadas e dentro da validade" vale sempre. Onde é usada lista os agentes e abre cada um |
-| D3 | Ponto de contato com o Spaceflow | Gatilho "Entrada da base de conhecimento" com 4 eventos (criada, atualizada, excluída, venceu), filtro por base e coleção. O nó faz buscar, ler, criar, atualizar e arquivar; não exclui |
+| D3 | Ponto de contato com o Spaceflow | O nó de Início de hoje, com a base de conhecimento como mais uma entidade do evento e 4 eventos (criada, atualizada, excluída, vencida), filtro por coleção. O nó faz buscar, ler, criar, atualizar e arquivar; não exclui. Os 2 mostram os Dados de Saída (ajustado depois do 4º envio; antes era um gatilho próprio) |
 | D4 | Avisos da coluna Pede atenção | Vencidas, Vencem em breve e Rascunhos para revisar (os que a IA ou um fluxo propôs). Cada aviso abre a base já filtrada |
 
 ### O que mudou
@@ -71,6 +71,10 @@
 | Colunas das entradas | Sem data de criação | Criada em, antes de Atualizada em (a data da versão 1) |
 | Versões da entrada | Cartões empilhados numa faixa de 672 px | Linha do tempo (`UTimeline`) na largura da gaveta, da versão atual para a primeira; ver e restaurar ficam na linha de cada versão |
 | Onde é usada | 2 cartões numa grade com largura máxima, sobrando espaço à direita | Os 2 cartões dividem a largura toda |
+| Gatilho do fluxo | Um nó próprio, "Entrada da base de conhecimento", com Base, Quando, antecedência e coleções | O nó de Início do produto: Iniciar por, Entidade do Evento e "Quando a entrada for". A base entra na lista de entidades como "(Base de conhecimento) <base>", depois de Tarefas e dos itens; os eventos têm a descrição de cada um, como "Quando o item for" |
+| Nome do gatilho no fluxo | "Entrada da base de conhecimento" | O evento, como "Item criado" no produto: "Entrada vencida", "Entrada criada". A descrição diz quando: "15 dias antes de uma entrada vencer em <base>" |
+| Campos do nó da base | "?" sem texto; o seletor "Só publicadas" ao lado do limite, desalinhado; um quadro SAÍDA no fim do formulário | Todo campo com "?" e texto de ajuda, e instrução embaixo onde ajuda a decidir; 1 campo por linha, o seletor embaixo do rótulo; o quadro saiu |
+| Saída dos nós | Faixa SAÍDA parada | A faixa abre os Dados de Saída, como no produto: busca e a árvore de variáveis com nome, tipo e chave. Muda com a operação (buscar, ler, criar, atualizar, arquivar) e com o evento do Início |
 | Perguntar ao BENI no topo da base | Botão com o BENI e o texto, do lado de Nova entrada | Só o rosto do BENI, na largura de um botão de ícone, com a dica "Perguntar ao BENI". A cada 12 s, dá um pulinho de 2 s; com o mouse em cima, fala. Quem pede menos movimento no sistema não vê o pulo |
 
 - **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
@@ -96,6 +100,18 @@
   das abas"). O Início do produto abre com título em `text-2xl` e negrito e uma linha de descrição embaixo
   (en-space, develop, commit e0aa6c771, `src/components/common/WelcomeCard.vue`); a base copia esse formato. A lista
   de bases continua sem título, como Credenciais, Logs e Assinaturas (rodada 2).
+- **Spaceflow:** pedido da redatora depois do 4º envio: "help e/ou instruction em TODOS os campos" do nó, o
+  alinhamento do seletor, sem "esse blockquote de saída"; no gatilho, "não ta semantico ... Quando? Entrada venceu",
+  e "Seria exatamente o nosso nó de início de hoje, mas é um gatilho a mais para ele"; e "em todos os nós do
+  Spaceflow ... prototipar também a aba de saída, para a gente ver exatamente as variáveis de saída". O Início copia os
+  campos, os textos e as descrições do formulário do gatilho do produto (en-space, develop, commit 17e896ca4,
+  `src/components/workflow/nodes/triggers/WorkflowNodeTriggerForm.vue`); o painel copia os Dados de Saída do modal do
+  nó e a árvore de variáveis (`src/components/workflow/editor/WorkflowNodeEditorModal.vue`,
+  `WorkflowVariableTree.vue`). A árvore usa o `UTree` do Nuxt UI. A busca devolve `data.total` e `data.entradas[]`; ler
+  devolve `data.entrada` com conteúdo, campos e anexos (o texto do anexo só com "Ler o texto dos anexos" ligado);
+  criar e atualizar devolvem id, título, coleção, status, versão e link; arquivar, id e status. O Início devolve o
+  evento, a base e a entrada, com o dono e os campos da base; "Vencida" soma os dias para vencer, e "Atualizada" soma
+  os valores anteriores.
 - **Gatilho e nó em branco:** no Vazio e no Primeiro acesso, o nó e o gatilho abrem sem base nem filtro.
 
 ### Fronteira
@@ -103,6 +119,8 @@
 - A casca não mudou. A gaveta e a página da entrada copiam a tela do item do produto; o que é proposta dentro dela
   é a validade, a pasta Versões e os campos da base.
 - O filtro de data dentro do filtro da coluna é proposta: no produto, o filtro de data fica só na barra.
+- No Início, o que é proposta é a base na lista de entidades, "Quando a entrada for", "Quando iniciar" e Coleções.
+  Os outros tipos de início, Tarefas, os itens e as condicionais continuam como hoje e não estão desenhados aqui.
 
 ### Não deu
 
@@ -140,9 +158,13 @@
 | `evidencias/proposta-17-onde-e-usada-no-primeiro-acesso.jpg` | Onde é usada no Primeiro acesso |
 | `evidencias/proposta-16-base-no-primeiro-acesso.jpg` | A base no Primeiro acesso, com os 3 passos |
 | `evidencias/proposta-08-fluxo-com-o-no.jpg` | O fluxo 701 com o nó pelo nome original |
-| `evidencias/proposta-09-no-base-de-conhecimento.jpg` | A janela do nó |
-| `evidencias/proposta-14-gatilho-da-base.jpg` | A janela do gatilho, com o evento Entrada venceu |
-| `evidencias/proposta-15-nos-em-branco.jpg` | O gatilho e o nó em branco no Primeiro acesso |
+| `evidencias/proposta-09-no-base-de-conhecimento.jpg` | O nó com ajuda em todo campo e os Dados de Saída da busca abertos |
+| `evidencias/proposta-14-gatilho-da-base.jpg` | O Início com a base como entidade, "Vencida" e 15 dias antes |
+| `evidencias/proposta-25-inicio-com-a-base-como-entidade.jpg` | A lista de entidades do Início: Membros, Tarefas, os itens e as bases |
+| `evidencias/proposta-26-quando-a-entrada-for.jpg` | Os 4 eventos da entrada, com a descrição de cada um |
+| `evidencias/proposta-27-saida-do-inicio.jpg` | Os Dados de Saída do Início: evento, base e entrada |
+| `evidencias/proposta-28-inicio-escuro-es.jpg` | O Início com os Dados de Saída, no escuro e em espanhol |
+| `evidencias/proposta-15-nos-em-branco.jpg` | O Início e o nó em branco no Primeiro acesso |
 | `evidencias/proposta-22-validade-so-com-a-data.jpg` | A coluna Validade só com a data, nas 3 cores, e a coluna Criada em |
 | `evidencias/proposta-23-arquivos-e-filtros-com-contagem.jpg` | Os filtros com a quantidade e o quadro da coluna Arquivos |
 | `evidencias/proposta-24-versoes-em-linha-do-tempo.jpg` | As versões em linha do tempo, com o conteúdo da versão 1 aberto |

@@ -211,9 +211,9 @@ const configsIniciais = (): Record<number, ConfigDoNo> => {
   }
 }
 const configs = ref(configsIniciais())
-const gatilhoCheio = ref<ConfigDoGatilho>({ baseId: 3, evento: 'venceu', dias: 15, colecoes: [] })
-const gatilhoNovo = ref<ConfigDoGatilho>({ baseId: 0, evento: 'criada', dias: 0, colecoes: [] })
-watch(estado, () => { gatilhoNovo.value = { baseId: 0, evento: 'criada', dias: 0, colecoes: [] } })
+const gatilhoCheio = ref<ConfigDoGatilho>({ tipo: 'events', entidade: 'kb:3', baseId: 3, evento: 'venceu', dias: 15, colecoes: [] })
+const gatilhoNovo = ref<ConfigDoGatilho>({ tipo: 'events', entidade: '', baseId: 0, evento: 'criada', dias: 0, colecoes: [] })
+watch(estado, () => { gatilhoNovo.value = { tipo: 'events', entidade: '', baseId: 0, evento: 'criada', dias: 0, colecoes: [] } })
 const gatilho = computed({
   get: () => estado.value === 'cheio' ? gatilhoCheio.value : gatilhoNovo.value,
   set: (v: ConfigDoGatilho) => { if (estado.value === 'cheio') gatilhoCheio.value = v; else gatilhoNovo.value = v },
@@ -254,7 +254,7 @@ function irPara(destino: 'bases' | 'oficios' | 'spaceflow') {
 function reiniciar() {
   reiniciarDados()
   configs.value = configsIniciais()
-  gatilhoCheio.value = { baseId: 3, evento: 'venceu', dias: 15, colecoes: [] }
+  gatilhoCheio.value = { tipo: 'events', entidade: 'kb:3', baseId: 3, evento: 'venceu', dias: 15, colecoes: [] }
   modificados.value = []
   estado.value = 'cheio'
   perfil.value = 'owner'

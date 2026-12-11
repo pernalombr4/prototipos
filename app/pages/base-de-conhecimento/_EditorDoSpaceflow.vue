@@ -57,14 +57,14 @@ const novo = (tipo: Tipo) => tipo === 'kb' || tipo === 'gatilhoVenceu'
 function tituloDo(tipo: Tipo) {
   const n = props.t.nos
   if (tipo === 'kb') return props.no.nome || n.kb.titulo
-  if (tipo === 'gatilhoVenceu') return n.gatilhoVenceu.titulo
+  if (tipo === 'gatilhoVenceu') return props.gatilho.baseId ? n.gatilhoVenceu.titulo[props.gatilho.evento]! : props.t.gatilho.titulo
   if (tipo === 'manual') return 'Start'
   return n[tipo].titulo
 }
 function descricaoDo(tipo: Tipo) {
   const n = props.t.nos
   if (tipo === 'kb') return props.no.baseId ? n.kb.descricao[props.no.operacao]!(nomeDaBase(props.no.baseId)) : n.semConfig
-  if (tipo === 'gatilhoVenceu') return props.gatilho.baseId ? n.gatilhoVenceu.descricao(nomeDaBase(props.gatilho.baseId), props.t.gatilho.eventos[props.gatilho.evento]!, props.gatilho.evento === 'venceu' ? props.gatilho.dias : 0) : n.semConfig
+  if (tipo === 'gatilhoVenceu') return props.gatilho.baseId ? n.gatilhoVenceu.descricao(props.gatilho.evento, nomeDaBase(props.gatilho.baseId), props.gatilho.evento === 'venceu' ? props.gatilho.dias : 0) : n.semConfig
   if (tipo === 'manual') return props.t.editor.manual
   return n[tipo].descricao
 }
@@ -75,7 +75,7 @@ function clicar(tipo: Tipo) {
 
 const detalhes = computed(() => {
   const e = props.t.editor
-  const gatilho = props.fluxoId === 702 ? props.t.gatilho.eventos[props.gatilho.evento]! : props.fluxoId === 701 ? props.t.nos.itemCriado.titulo : e.manual
+  const gatilho = props.fluxoId === 702 ? (props.gatilho.baseId ? props.t.nos.gatilhoVenceu.titulo[props.gatilho.evento]! : props.t.gatilho.titulo) : props.fluxoId === 701 ? props.t.nos.itemCriado.titulo : e.manual
   return [
     { titulo: e.identificacao, linhas: [{ rotulo: e.referencia, valor: String(props.fluxoId) }] },
     { titulo: e.detalhes, linhas: [{ rotulo: e.gatilho, valor: gatilho }] },

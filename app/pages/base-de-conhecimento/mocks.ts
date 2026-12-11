@@ -83,7 +83,8 @@ export interface ConfigDoNo {
   colecaoId: number | null
   statusNovo: 'rascunho' | 'publicada'
 }
-export interface ConfigDoGatilho { baseId: number, evento: 'criada' | 'atualizada' | 'excluida' | 'venceu', dias: number, colecoes: number[] }
+/** Inventado: o nó de Início do Spaceflow com a base de conhecimento como entidade do evento. */
+export interface ConfigDoGatilho { tipo: 'manual' | 'events' | 'webhook' | 'cron' | 'mailbox', entidade: string, baseId: number, evento: 'criada' | 'atualizada' | 'excluida' | 'venceu', dias: number, colecoes: number[] }
 
 export type Agente = Pick<Agent, 'id' | 'name' | 'description' | 'knowledge_base_ids' | 'status'>
 
