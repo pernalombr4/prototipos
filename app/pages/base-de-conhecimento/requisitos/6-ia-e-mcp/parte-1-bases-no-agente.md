@@ -11,20 +11,20 @@ a aba Onde é usada da base de ofícios mostra o resultado: os agentes Respostas
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF001 | Enquanto o módulo está ligado, a tela do agente deve ter o campo "Bases de conhecimento", com as bases do workspace, para escolher 0 ou mais. | O agente Respostas a ofícios mostra o campo com as 4 bases. | Essencial | Obrigatório |
-| RF002 | O campo deve gravar as bases escolhidas no agente. | Respostas a ofícios salvo com a base de ofícios: reaberto, o campo mostra a base. | Essencial | Obrigatório |
-| RF003 | Quando uma base é excluída, a base deve sair da escolha de cada agente. | Base de ofícios excluída: o campo do agente Respostas a ofícios fica sem ela. | Importante | Obrigatório |
+| RF281 | Enquanto o módulo está ligado, a tela do agente deve ter o campo "Bases de conhecimento", com as bases do workspace, para escolher 0 ou mais. | O agente Respostas a ofícios mostra o campo com as 4 bases. | Essencial | Obrigatório |
+| RF282 | O campo deve gravar as bases escolhidas no agente. | Respostas a ofícios salvo com a base de ofícios: reaberto, o campo mostra a base. | Essencial | Obrigatório |
+| RF283 | Quando uma base é excluída, a base deve sair da escolha de cada agente. | Base de ofícios excluída: o campo do agente Respostas a ofícios fica sem ela. | Importante | Obrigatório |
 
 ## O chat (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF004 | O chat do agente deve passar para a busca da base as bases escolhidas na tela do agente. | Pergunta ao agente Respostas a ofícios: a busca recebe só a base de ofícios. | Essencial | Obrigatório |
-| RF005 | O agente sem base escolhida não deve ter a busca da base. | Agente sem base escolhida: a conversa não chama a busca. | Importante | Obrigatório |
+| RF284 | O chat do agente deve passar para a busca da base as bases escolhidas na tela do agente. | Pergunta ao agente Respostas a ofícios: a busca recebe só a base de ofícios. | Essencial | Obrigatório |
+| RF285 | O agente sem base escolhida não deve ter a busca da base. | Agente sem base escolhida: a conversa não chama a busca. | Importante | Obrigatório |
 
 ## Em aberto
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P001 | O BENI, que não tem tela de agente como os outros, consulta quais bases? Suposição S001: cada base que quem pergunta vê. | produto | Com uma escolha própria, o BENI ganha o campo em algum lugar |
-| P002 | O agente guarda as bases hoje, mas o chat não passa essa lista para a busca: a correção entra aqui ou antes, como bug? | dev do back | Como bug, a RF004 sai desta parte |
+| P281 | O BENI, que não tem tela de agente como os outros, consulta quais bases? Suposição S281: cada base que quem pergunta vê. | produto | Com uma escolha própria, o BENI ganha o campo em algum lugar |
+| P282 | O agente guarda as bases hoje, mas o chat não passa essa lista para a busca: a correção entra aqui ou antes, como bug? | dev do back | Como bug, a RF284 sai desta parte |

@@ -35,8 +35,8 @@ tela Bases de conhecimento com o módulo desligado.
 | RF011 | Enquanto o módulo está desligado, o menu não deve mostrar o item. | Módulo desligado: Módulos mostra só Assinaturas. | Essencial | Obrigatório |
 | RF012 | Se alguém abre a tela Bases de conhecimento pelo endereço com o módulo desligado, a tela deve mostrar "O módulo Base de conhecimento está desligado", sem a lista. | O endereço da lista, com o módulo desligado, mostra o estado de módulo desligado. | Essencial | Obrigatório |
 | RF013 | No estado de módulo desligado, quem pode alterar os módulos deve ver o texto que aponta para Configurações › Sistema e o botão "Abrir Sistema", que abre Sistema. | Helena vê "Abrir Sistema"; o clique abre Sistema. | Importante | Obrigatório |
-| RF015 | No estado de módulo desligado, quem não pode alterar os módulos deve ver "Peça a quem administra o workspace para ligar o módulo.", sem botão. | Joana vê só o pedido. | Importante | Obrigatório |
-| RF014 | A trilha da tela deve mostrar "Bases de conhecimento", no idioma da pessoa. | Em espanhol, a trilha mostra "Bases de conocimiento". | Importante | Obrigatório |
+| RF014 | No estado de módulo desligado, quem não pode alterar os módulos deve ver "Peça a quem administra o workspace para ligar o módulo.", sem botão. | Joana vê só o pedido. | Importante | Obrigatório |
+| RF015 | A trilha da tela deve mostrar "Bases de conhecimento", no idioma da pessoa. | Em espanhol, a trilha mostra "Bases de conocimiento". | Importante | Obrigatório |
 
 ## Não funcionais, restrições e transição (RNF, RS, RT)
 

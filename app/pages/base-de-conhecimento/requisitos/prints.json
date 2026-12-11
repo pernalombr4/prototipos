@@ -1,0 +1,2399 @@
+{
+  "url": "https://pernalombr4.github.io/prototipos/base-de-conhecimento/",
+  "andaime": "Protótipo · tela",
+  "largura": 1600,
+  "altura": 900,
+  "cenas": {
+    "lista": [
+      {
+        "esperar": 1500
+      }
+    ],
+    "base": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "sistema": [
+      {
+        "estado": "Sistema"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "desligar": [
+      {
+        "estado": "Sistema"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "[role=switch][aria-label='Base de conhecimento']"
+        },
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "texto": "Salvar",
+          "n": 2
+        },
+        "esperar": 900
+      }
+    ],
+    "desligado": [
+      {
+        "estado": "Sistema"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "css": "[role=switch][aria-label='Base de conhecimento']"
+        },
+        "esperar": 400
+      },
+      {
+        "clicar": {
+          "texto": "Salvar",
+          "n": 2
+        },
+        "esperar": 900
+      },
+      {
+        "clicar": "Desligar",
+        "esperar": 1200
+      }
+    ],
+    "novaBase": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Nova base",
+        "esperar": 900
+      }
+    ],
+    "menuRH": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Ações de Políticas de RH",
+        "esperar": 700
+      }
+    ],
+    "configRH": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Ações de Políticas de RH",
+        "esperar": 700
+      },
+      {
+        "clicar": "Editar",
+        "esperar": 1000
+      }
+    ],
+    "atendenteLista": [
+      {
+        "estado": "Helena Prado · Owner"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": "Joana Freitas · Atendente"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "atendenteBase": [
+      {
+        "estado": "Helena Prado · Owner"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": "Joana Freitas · Atendente"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "entradaPub": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Embargo de conta: Argentina",
+        "esperar": 1500
+      }
+    ],
+    "entradaRasc": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Pedido de extrato (sem saldo): Argentina",
+        "esperar": 1500
+      }
+    ],
+    "menuEntrada": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Ações de Embargo de conta: Argentina",
+        "esperar": 700
+      }
+    ],
+    "lote": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Selecionar Embargo de conta: Argentina",
+        "esperar": 300
+      },
+      {
+        "clicar": "Selecionar Desembargo: Argentina",
+        "esperar": 600
+      }
+    ],
+    "loteMais": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Selecionar Embargo de conta: Argentina",
+        "esperar": 300
+      },
+      {
+        "clicar": "Selecionar Desembargo: Argentina",
+        "esperar": 600
+      },
+      {
+        "clicar": "Mais ações",
+        "esperar": 700
+      }
+    ],
+    "configBase": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Configurar a base",
+        "esperar": 1000
+      }
+    ],
+    "importar": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Importar entradas",
+        "esperar": 1000
+      }
+    ],
+    "importarMapa": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Importar entradas",
+        "esperar": 1000
+      },
+      {
+        "clicar": "Continuar",
+        "esperar": 800
+      }
+    ],
+    "importarRevisar": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Importar entradas",
+        "esperar": 1000
+      },
+      {
+        "clicar": "Continuar",
+        "esperar": 800
+      },
+      {
+        "clicar": "Continuar",
+        "esperar": 800
+      }
+    ],
+    "importarPlanilha": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Importar entradas",
+        "esperar": 1000
+      },
+      {
+        "clicar": "De uma planilha",
+        "esperar": 800
+      }
+    ],
+    "importarArquivos": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Mais opções",
+        "esperar": 600
+      },
+      {
+        "clicar": "Importar entradas",
+        "esperar": 1000
+      },
+      {
+        "clicar": "De arquivos",
+        "esperar": 800
+      }
+    ],
+    "busca": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Buscar entradas...",
+        "esperar": 900
+      }
+    ],
+    "buscaTermo": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Buscar entradas...",
+        "esperar": 900
+      },
+      {
+        "digitar": "bloqueio"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "buscaNada": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Buscar entradas...",
+        "esperar": 900
+      },
+      {
+        "digitar": "zzqx"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "buscaLista": [
+      {
+        "esperar": 1500
+      },
+      {
+        "clicar": "Buscar entradas...",
+        "esperar": 900
+      },
+      {
+        "digitar": "férias"
+      },
+      {
+        "esperar": 1200
+      }
+    ],
+    "beniBase": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Perguntar ao BENI",
+        "esperar": 1500
+      }
+    ],
+    "beniResposta": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Perguntar ao BENI",
+        "esperar": 1500
+      },
+      {
+        "clicar": "bloqueio sem saldo no Chile",
+        "esperar": 3500
+      }
+    ],
+    "uso": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Onde é usada",
+        "esperar": 1500
+      }
+    ],
+    "versoes": [
+      {
+        "estado": "Base de ofícios"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": "Embargo de conta: Argentina",
+        "esperar": 1500
+      },
+      {
+        "clicar": "Versões",
+        "esperar": 1000
+      }
+    ],
+    "fluxo701": [
+      {
+        "estado": "Spaceflow"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "esperar": 800
+      }
+    ],
+    "no701": [
+      {
+        "estado": "Spaceflow"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^Editar nó: Base"
+        },
+        "esperar": 1200
+      }
+    ],
+    "gatilho702": [
+      {
+        "estado": "Spaceflow"
+      },
+      {
+        "esperar": 1200
+      },
+      {
+        "estado": "Responder ofício recebido"
+      },
+      {
+        "esperar": 400
+      },
+      {
+        "clicar": "Revisar procedimentos vencidos",
+        "esperar": 1200
+      },
+      {
+        "clicar": {
+          "regex": "^Editar nó: Entrada"
+        },
+        "esperar": 1200
+      }
+    ]
+  },
+  "requisitos": {
+    "RF001": {
+      "cena": "sistema",
+      "destacar": {
+        "css": "[role=switch][aria-label='Base de conhecimento']"
+      }
+    },
+    "RF002": {
+      "cena": "sistema",
+      "destacar": {
+        "texto": "Salvar",
+        "n": 2
+      }
+    },
+    "RF003": {
+      "antes": [
+        {
+          "estado": "Helena Prado · Owner"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Rafael Monteiro · Analista jurídico"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "cena": "sistema",
+      "destacar": {
+        "css": "[role=switch][aria-label='Base de conhecimento']"
+      }
+    },
+    "RF004": {
+      "cena": "desligado",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=switch][aria-label='Base de conhecimento']"
+          },
+          "esperar": 400
+        },
+        {
+          "clicar": {
+            "texto": "Salvar",
+            "n": 2
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": "Abrir as bases"
+    },
+    "RF005": {
+      "cena": "desligar",
+      "destacar": "Desligar a Base de conhecimento?"
+    },
+    "RF006": {
+      "cena": "desligar",
+      "destacar": "Onde as bases são usadas hoje"
+    },
+    "RF007": {
+      "cena": "desligar",
+      "destacar": "Cancelar"
+    },
+    "RF008": {
+      "cena": "desligar",
+      "destacar": "Desligar"
+    },
+    "RF009": {
+      "sem": "o protótipo tem bases em todos os estados; sem base, o Salvar grava direto, sem tela nova"
+    },
+    "RF010": {
+      "cena": "lista",
+      "destacar": {
+        "css": "aside button[aria-label='Bases de conhecimento'], aside a[aria-label='Bases de conhecimento']"
+      }
+    },
+    "RF011": {
+      "cena": "desligado",
+      "destacar": "Assinaturas"
+    },
+    "RF012": {
+      "cena": "desligado",
+      "passos": [
+        {
+          "estado": "Lista de bases"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "O módulo Base de conhecimento está desligado"
+    },
+    "RF013": {
+      "cena": "desligado",
+      "passos": [
+        {
+          "estado": "Lista de bases"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Abrir Sistema"
+    },
+    "RF014": {
+      "cena": "desligado",
+      "passos": [
+        {
+          "estado": "Helena Prado · Owner"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Rafael Monteiro · Analista jurídico"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "estado": "Lista de bases"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Peça a quem administra o workspace para ligar o módulo."
+    },
+    "RF015": {
+      "cena": "lista",
+      "destacar": {
+        "css": "nav[aria-label='Trilha']"
+      }
+    },
+    "RF021": {
+      "cena": "lista",
+      "destacar": "O que pessoas, agentes de IA e fluxos consultam no workspace. Cada base tem dono, permissões, campos e validade."
+    },
+    "RF022": {
+      "cena": "lista",
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF023": {
+      "cena": "lista",
+      "destacar": "Benefícios, férias e conduta. Os PDFs oficiais ficam anexados a cada política."
+    },
+    "RF024": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 1
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Ordenar por"
+    },
+    "RF025": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 6
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Dia único"
+    },
+    "RF026": {
+      "cena": "lista",
+      "destacar": "25 por página"
+    },
+    "RF027": {
+      "cena": "novaBase",
+      "destacar": "Nome"
+    },
+    "RF028": {
+      "cena": "novaBase",
+      "destacar": "Criar base"
+    },
+    "RF029": {
+      "cena": "novaBase",
+      "passos": [
+        {
+          "clicar": "Criar base",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Escreva o nome da base."
+    },
+    "RF030": {
+      "cena": "novaBase",
+      "passos": [
+        {
+          "clicar": "Ex.: Políticas de RH",
+          "esperar": 300
+        },
+        {
+          "digitar": "Políticas de RH"
+        },
+        {
+          "clicar": "Criar base",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Já existe uma base com esse nome."
+    },
+    "RF031": {
+      "cena": "menuRH",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF032": {
+      "cena": "configRH",
+      "destacar": "Configurar Políticas de RH"
+    },
+    "RF033": {
+      "cena": "configRH",
+      "destacar": "Salvar"
+    },
+    "RF034": {
+      "cena": "menuRH",
+      "passos": [
+        {
+          "clicar": "Enviar para Lixeira",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Excluir a base Políticas de RH?"
+    },
+    "RF035": {
+      "cena": "menuRH",
+      "passos": [
+        {
+          "clicar": "Enviar para Lixeira",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Excluir base"
+    },
+    "RF036": {
+      "cena": "menuRH",
+      "passos": [
+        {
+          "clicar": "Copiar Link",
+          "esperar": 500
+        }
+      ],
+      "destacar": "Link copiado."
+    },
+    "RF037": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Primeiro acesso"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Crie uma base e defina os campos das entradas."
+    },
+    "RF038": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Vazio"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Nenhuma base de conhecimento ainda"
+    },
+    "RF039": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Erro ao carregar"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Não foi possível carregar as bases."
+    },
+    "RF041": {
+      "sem": "a tela de permissões do cargo já existe no produto e o protótipo não a reproduz"
+    },
+    "RF042": {
+      "sem": "a tela de permissões do cargo já existe no produto e o protótipo não a reproduz"
+    },
+    "RF043": {
+      "sem": "a tela de permissões do cargo já existe no produto e o protótipo não a reproduz"
+    },
+    "RF044": {
+      "sem": "a tela de permissões do cargo já existe no produto e o protótipo não a reproduz"
+    },
+    "RF045": {
+      "sem": "a tela de permissões do cargo já existe no produto e o protótipo não a reproduz"
+    },
+    "RI041": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF051": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF052": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF053": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF054": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF055": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF056": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF057": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF058": {
+      "sem": "no protótipo, cada perfil vê ao menos 1 base"
+    },
+    "RF059": {
+      "cena": "atendenteLista",
+      "destacar": "Buscar entradas..."
+    },
+    "RF060": {
+      "cena": "atendenteLista",
+      "passos": [
+        {
+          "clicar": "Ações de Respostas a ofícios judiciais",
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF061": {
+      "cena": "atendenteLista",
+      "destacar": {
+        "regex": "^Há \\d+ bases? que você não vê"
+      }
+    },
+    "RF062": {
+      "sem": "o protótipo não abre base pelo endereço"
+    },
+    "RF071": {
+      "cena": "novaBase",
+      "destacar": "Dono"
+    },
+    "RF072": {
+      "cena": "novaBase",
+      "junto": "RF071",
+      "destacar": "Criar base"
+    },
+    "RF073": {
+      "cena": "configBase",
+      "destacar": {
+        "css": "[role=dialog] [role=tablist]"
+      }
+    },
+    "RF074": {
+      "cena": "configBase",
+      "destacar": {
+        "texto": "Dono",
+        "n": 0
+      }
+    },
+    "RF075": {
+      "cena": "configBase",
+      "destacar": "Excluir a base"
+    },
+    "RF076": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF077": {
+      "cena": "configBase",
+      "destacar": "Salvar"
+    },
+    "RF078": {
+      "cena": "configBase",
+      "destacar": "Cancelar"
+    },
+    "RF079": {
+      "cena": "configBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=tab]",
+            "n": 1
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": "Nome do campo"
+    },
+    "RF080": {
+      "cena": "configBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=tab]",
+            "n": 1
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": "Novo campo"
+    },
+    "RF081": {
+      "cena": "configBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=tab]",
+            "n": 1
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": "Remover o campo País"
+    },
+    "RF091": {
+      "cena": "base",
+      "destacar": "Voltar para Bases de conhecimento"
+    },
+    "RF092": {
+      "cena": "base",
+      "destacar": "Nova entrada"
+    },
+    "RF093": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Nova entrada",
+          "esperar": 1500
+        }
+      ],
+      "destacar": "Título"
+    },
+    "RF094": {
+      "cena": "base",
+      "destacar": {
+        "regex": "^Publicadas \\(\\d+\\)$"
+      }
+    },
+    "RF095": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rascunhos \\(\\d+\\)$"
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Rascunhos \\(\\d+\\)$"
+      }
+    },
+    "RF096": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Rascunhos \\(\\d+\\)$"
+          },
+          "esperar": 600
+        },
+        {
+          "clicar": {
+            "regex": "^Rascunhos \\(\\d+\\)$"
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Rascunhos \\(\\d+\\)$"
+      }
+    },
+    "RF097": {
+      "cena": "base",
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF098": {
+      "cena": "base",
+      "destacar": {
+        "css": "tbody tr td",
+        "n": 2
+      }
+    },
+    "RF099": {
+      "cena": "base",
+      "passos": [
+        {
+          "pairar": {
+            "css": "tbody tr td:nth-child(3) [data-state]"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": "Pronto para a IA"
+    },
+    "RF100": {
+      "cena": "base",
+      "destacar": {
+        "css": "thead th",
+        "n": 8
+      }
+    },
+    "RF101": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 1
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Ordenar por"
+    },
+    "RF102": {
+      "cena": "entradaPub",
+      "destacar": "Visão Geral"
+    },
+    "RF103": {
+      "cena": "menuEntrada",
+      "destacar": {
+        "css": "[role=menu]"
+      }
+    },
+    "RF104": {
+      "cena": "menuEntrada",
+      "destacar": "Editar"
+    },
+    "RF105": {
+      "cena": "menuEntrada",
+      "destacar": "Duplicar"
+    },
+    "RF106": {
+      "cena": "menuEntrada",
+      "passos": [
+        {
+          "clicar": "Alterar status",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Rascunho"
+    },
+    "RF107": {
+      "cena": "menuEntrada",
+      "passos": [
+        {
+          "clicar": "Alterar status",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Publicada"
+    },
+    "RF108": {
+      "cena": "menuEntrada",
+      "destacar": "Arquivar"
+    },
+    "RF109": {
+      "cena": "menuEntrada",
+      "destacar": "Enviar para Lixeira"
+    },
+    "RF110": {
+      "cena": "lote",
+      "destacar": "2 Selecionadas"
+    },
+    "RF111": {
+      "cena": "lote",
+      "destacar": "Publicar"
+    },
+    "RF112": {
+      "cena": "loteMais",
+      "destacar": "Arquivar"
+    },
+    "RF113": {
+      "cena": "lote",
+      "passos": [
+        {
+          "clicar": "Excluir",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Excluir 2 entradas?"
+    },
+    "RF114": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Primeiro acesso"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "estado": "Base de ofícios"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "regex": "^A base .* está pronta para receber entradas$"
+      }
+    },
+    "RF115": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Vazio"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "estado": "Base de ofícios"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Nenhuma entrada nesta base"
+    },
+    "RF116": {
+      "cena": "buscaNada",
+      "destacar": "Nenhuma entrada contém \"zzqx\"."
+    },
+    "RF117": {
+      "antes": [
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Erro ao carregar"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "estado": "Base de ofícios"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Não foi possível carregar as entradas."
+    },
+    "RF118": {
+      "cena": "atendenteBase",
+      "destacar": {
+        "regex": "^Seu cargo pode ver esta base"
+      }
+    },
+    "RF121": {
+      "cena": "base",
+      "destacar": {
+        "css": "nav[aria-label='Coleções']"
+      }
+    },
+    "RF122": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Peru",
+          "esperar": 1000
+        }
+      ],
+      "destacar": "Peru"
+    },
+    "RF123": {
+      "sem": "a base de ofícios não tem entrada sem coleção; a lateral mostra Sem coleção só quando há"
+    },
+    "RF124": {
+      "sem": "toda coleção do protótipo tem entradas"
+    },
+    "RF125": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Nova coleção",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Nome da coleção"
+    },
+    "RF126": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Nova coleção",
+          "esperar": 700
+        }
+      ],
+      "junto": "RF125",
+      "destacar": "Criar"
+    },
+    "RF127": {
+      "cena": "loteMais",
+      "passos": [
+        {
+          "clicar": "Mover para coleção",
+          "esperar": 700
+        }
+      ],
+      "destacar": "Mover para coleção"
+    },
+    "RF128": {
+      "cena": "loteMais",
+      "junto": "RF127",
+      "destacar": "Mover para coleção"
+    },
+    "RF131": {
+      "cena": "entradaPub",
+      "destacar": "Expandir painel"
+    },
+    "RF132": {
+      "cena": "entradaPub",
+      "passos": [
+        {
+          "clicar": "Expandir painel",
+          "esperar": 800
+        },
+        {
+          "clicar": "Mais ações",
+          "esperar": 600
+        }
+      ],
+      "destacar": "Imprimir PDF"
+    },
+    "RF133": {
+      "cena": "menuEntrada",
+      "passos": [
+        {
+          "clicar": "Editar",
+          "esperar": 1500
+        }
+      ],
+      "destacar": "Título"
+    },
+    "RF134": {
+      "cena": "entradaPub",
+      "destacar": {
+        "texto": "Título",
+        "n": 0
+      }
+    },
+    "RF135": {
+      "cena": "entradaPub",
+      "destacar": "Conteúdo"
+    },
+    "RF136": {
+      "cena": "entradaPub",
+      "destacar": "Coleção"
+    },
+    "RF137": {
+      "cena": "entradaPub",
+      "destacar": "País"
+    },
+    "RF138": {
+      "cena": "entradaPub",
+      "destacar": "Anexos"
+    },
+    "RF139": {
+      "cena": "entradaPub",
+      "destacar": "Clique ou arraste um arquivo para esta área para fazer upload"
+    },
+    "RF140": {
+      "sem": "leitura dos anexos pelo back-end"
+    },
+    "RF141": {
+      "cena": "entradaPub",
+      "destacar": {
+        "regex": "Pronto para a IA|Preparando para a IA|Na fila"
+      }
+    },
+    "RF142": {
+      "cena": "entradaRasc",
+      "destacar": "Salvar como rascunho"
+    },
+    "RF143": {
+      "cena": "entradaPub",
+      "destacar": "Salvar"
+    },
+    "RF144": {
+      "cena": "entradaPub",
+      "passos": [
+        {
+          "clicar": {
+            "css": "input[placeholder='Título da entrada']"
+          },
+          "esperar": 300
+        },
+        {
+          "digitar": " (revisado)"
+        },
+        {
+          "esperar": 600
+        }
+      ],
+      "destacar": "Alterações não salvas"
+    },
+    "RF145": {
+      "cena": "entradaRasc",
+      "junto": "RF142",
+      "destacar": "Salvar como rascunho"
+    },
+    "RF146": {
+      "cena": "entradaRasc",
+      "destacar": "Publicar"
+    },
+    "RF147": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Nova entrada",
+          "esperar": 1500
+        },
+        {
+          "clicar": "Publicar",
+          "esperar": 800
+        }
+      ],
+      "destacar": "Escreva um título."
+    },
+    "RF148": {
+      "cena": "entradaPub",
+      "destacar": "Sair sem salvar"
+    },
+    "RF149": {
+      "cena": "entradaPub",
+      "passos": [
+        {
+          "clicar": "Expandir painel",
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^Criada na tela por|^Importada de"
+      }
+    },
+    "RF150": {
+      "cena": "atendenteBase",
+      "passos": [
+        {
+          "clicar": "Embargo de conta: Argentina",
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "regex": "^Seu cargo pode ver esta entrada"
+      }
+    },
+    "RI131": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF161": {
+      "cena": "lista",
+      "destacar": {
+        "css": "thead"
+      }
+    },
+    "RF162": {
+      "cena": "lista",
+      "destacar": {
+        "css": "thead th",
+        "n": 2
+      }
+    },
+    "RF163": {
+      "cena": "lista",
+      "destacar": {
+        "css": "thead th",
+        "n": 3
+      }
+    },
+    "RF164": {
+      "cena": "lista",
+      "destacar": "Rafael Monteiro"
+    },
+    "RF165": {
+      "cena": "lista",
+      "destacar": {
+        "css": "thead th",
+        "n": 8
+      }
+    },
+    "RF166": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 3
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Ordenar por"
+    },
+    "RF167": {
+      "cena": "lista",
+      "passos": [
+        {
+          "pairar": "Políticas de RH"
+        },
+        {
+          "esperar": 1300
+        }
+      ],
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF168": {
+      "cena": "lista",
+      "destacar": "Respostas a ofícios judiciais"
+    },
+    "RF171": {
+      "cena": "base",
+      "destacar": "Buscar entradas..."
+    },
+    "RF172": {
+      "cena": "busca",
+      "destacar": {
+        "css": "[role=dialog]"
+      }
+    },
+    "RF173": {
+      "cena": "busca",
+      "destacar": {
+        "css": "[role=dialog] input"
+      }
+    },
+    "RF174": {
+      "cena": "buscaLista",
+      "destacar": {
+        "css": "[role=dialog] input"
+      }
+    },
+    "RF175": {
+      "cena": "buscaTermo",
+      "destacar": {
+        "css": "[role=dialog] [role=option]",
+        "n": 1
+      }
+    },
+    "RF176": {
+      "cena": "buscaTermo",
+      "destacar": {
+        "css": "[role=dialog] [role=group]",
+        "n": 1
+      }
+    },
+    "RF177": {
+      "cena": "buscaTermo",
+      "destacar": {
+        "css": "[role=dialog] [role=option]",
+        "n": 2
+      }
+    },
+    "RF178": {
+      "cena": "buscaTermo",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=option]",
+            "n": 1
+          },
+          "esperar": 1500
+        }
+      ],
+      "destacar": "Visão Geral"
+    },
+    "RF179": {
+      "cena": "buscaNada",
+      "destacar": "Nenhuma entrada contém \"zzqx\"."
+    },
+    "RF180": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF191": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": "Mais opções",
+          "esperar": 600
+        }
+      ],
+      "destacar": "Importar entradas"
+    },
+    "RF192": {
+      "cena": "importar",
+      "destacar": {
+        "css": "[role=dialog] [data-slot=root]"
+      }
+    },
+    "RF193": {
+      "cena": "importar",
+      "destacar": "Continuar"
+    },
+    "RF194": {
+      "cena": "importarMapa",
+      "destacar": "Voltar"
+    },
+    "RF195": {
+      "cena": "importar",
+      "destacar": "De uma categoria"
+    },
+    "RF196": {
+      "cena": "importar",
+      "destacar": "Categoria"
+    },
+    "RF197": {
+      "cena": "importarMapa",
+      "destacar": "Na origem"
+    },
+    "RF198": {
+      "cena": "importarMapa",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Não importar"
+    },
+    "RF199": {
+      "cena": "importarMapa",
+      "destacar": "Na base"
+    },
+    "RF200": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF201": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF202": {
+      "cena": "importarMapa",
+      "destacar": "Coleção de destino"
+    },
+    "RF203": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF204": {
+      "cena": "importarRevisar",
+      "destacar": "Entram como"
+    },
+    "RF205": {
+      "cena": "importarRevisar",
+      "destacar": "Rascunho"
+    },
+    "RF206": {
+      "cena": "importarRevisar",
+      "destacar": {
+        "regex": "^Importar \\d+ entradas?$"
+      }
+    },
+    "RF207": {
+      "cena": "importarRevisar",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Importar \\d+ entradas?$"
+          },
+          "esperar": 300
+        }
+      ],
+      "destacar": "Importando..."
+    },
+    "RF208": {
+      "cena": "novaBase",
+      "destacar": "Como começar"
+    },
+    "RF209": {
+      "cena": "novaBase",
+      "junto": "RF208",
+      "destacar": "Criar base"
+    },
+    "RF211": {
+      "cena": "importar",
+      "destacar": "De uma planilha"
+    },
+    "RF212": {
+      "cena": "importarPlanilha",
+      "destacar": "modelos-de-resposta.xlsx · 3 colunas · 24 linhas"
+    },
+    "RF213": {
+      "cena": "importarPlanilha",
+      "passos": [
+        {
+          "clicar": "Continuar",
+          "esperar": 800
+        }
+      ],
+      "destacar": "Na origem"
+    },
+    "RF214": {
+      "cena": "importarPlanilha",
+      "passos": [
+        {
+          "clicar": "Continuar",
+          "esperar": 800
+        },
+        {
+          "clicar": "Continuar",
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Importar \\d+ entradas?$"
+      }
+    },
+    "RF215": {
+      "cena": "novaBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Importar de uma planilha"
+    },
+    "RF216": {
+      "cena": "importar",
+      "destacar": "De arquivos"
+    },
+    "RF217": {
+      "cena": "importarArquivos",
+      "destacar": "Solte os arquivos aqui"
+    },
+    "RF218": {
+      "cena": "importarArquivos",
+      "destacar": "Continuar"
+    },
+    "RF219": {
+      "sem": "no protótipo, a área de arquivos não recebe arquivo de verdade"
+    },
+    "RF220": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF221": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF231": {
+      "cena": "importar",
+      "destacar": "Da tela antiga de perguntas"
+    },
+    "RF232": {
+      "cena": "importar",
+      "passos": [
+        {
+          "clicar": "Da tela antiga de perguntas",
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^\\d+ perguntas públicas respondidas"
+      }
+    },
+    "RF233": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF234": {
+      "cena": "importar",
+      "passos": [
+        {
+          "clicar": "Da tela antiga de perguntas",
+          "esperar": 800
+        },
+        {
+          "clicar": "Continuar",
+          "esperar": 800
+        },
+        {
+          "clicar": "Continuar",
+          "esperar": 800
+        }
+      ],
+      "destacar": "Publicada"
+    },
+    "RF235": {
+      "cena": "lista",
+      "destacar": "Perguntas respondidas"
+    },
+    "RF236": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": "Perguntas respondidas",
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "regex": "^Estas são as perguntas respondidas da tela antiga"
+      }
+    },
+    "RF241": {
+      "cena": "novaBase",
+      "destacar": "Validade das entradas"
+    },
+    "RF242": {
+      "cena": "configBase",
+      "destacar": "Avisar o dono antes de vencer"
+    },
+    "RF243": {
+      "cena": "configRH",
+      "destacar": "Avisar o dono antes de vencer"
+    },
+    "RF244": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF245": {
+      "cena": "entradaPub",
+      "destacar": "Tem validade"
+    },
+    "RF246": {
+      "cena": "entradaPub",
+      "destacar": "Válida até"
+    },
+    "RF247": {
+      "cena": "entradaPub",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=switch][aria-label='Tem validade']"
+          },
+          "esperar": 600
+        }
+      ],
+      "destacar": "Tem validade"
+    },
+    "RF248": {
+      "cena": "entradaPub",
+      "junto": "RF246",
+      "destacar": "Válida até"
+    },
+    "RF249": {
+      "cena": "entradaPub",
+      "passos": [
+        {
+          "clicar": "Expandir painel",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Validade"
+    },
+    "RF250": {
+      "cena": "base",
+      "destacar": "Sobre a coluna Validade"
+    },
+    "RF251": {
+      "cena": "base",
+      "destacar": {
+        "css": "tbody tr td",
+        "n": 8
+      }
+    },
+    "RF252": {
+      "cena": "base",
+      "passos": [
+        {
+          "pairar": {
+            "css": "tbody tr td:nth-child(9) span"
+          }
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": {
+        "css": "[role=tooltip]"
+      }
+    },
+    "RF253": {
+      "cena": "base",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 8
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Dia único"
+    },
+    "RF254": {
+      "cena": "base",
+      "destacar": {
+        "regex": "^Vencidas \\(\\d+\\)$"
+      }
+    },
+    "RF255": {
+      "cena": "loteMais",
+      "destacar": "Renovar validade"
+    },
+    "RF256": {
+      "cena": "importarRevisar",
+      "destacar": {
+        "regex": "^Validade: "
+      }
+    },
+    "RF261": {
+      "cena": "lista",
+      "destacar": "Sobre a coluna Pede atenção"
+    },
+    "RF262": {
+      "cena": "lista",
+      "destacar": "11 entradas pedem atenção"
+    },
+    "RF263": {
+      "cena": "lista",
+      "destacar": "2 entradas pedem atenção"
+    },
+    "RF264": {
+      "cena": "lista",
+      "destacar": "Em dia"
+    },
+    "RF265": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": {
+            "css": "thead th",
+            "n": 4
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Vencidas"
+    },
+    "RF266": {
+      "cena": "lista",
+      "passos": [
+        {
+          "pairar": "11 entradas pedem atenção"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": "O que pede atenção"
+    },
+    "RF267": {
+      "cena": "lista",
+      "passos": [
+        {
+          "pairar": "11 entradas pedem atenção"
+        },
+        {
+          "esperar": 900
+        }
+      ],
+      "destacar": {
+        "regex": "^\\d+ vencidas?$"
+      }
+    },
+    "RF268": {
+      "sem": "notificação enviada pelo back-end"
+    },
+    "RF269": {
+      "sem": "notificação enviada pelo back-end"
+    },
+    "RF271": {
+      "cena": "entradaPub",
+      "destacar": "Versões"
+    },
+    "RF272": {
+      "cena": "versoes",
+      "destacar": {
+        "css": "[data-slot=root][class*=timeline], ol"
+      }
+    },
+    "RF273": {
+      "cena": "versoes",
+      "destacar": "Atual"
+    },
+    "RF274": {
+      "cena": "versoes",
+      "destacar": {
+        "texto": "Ver versão",
+        "n": 0
+      }
+    },
+    "RF275": {
+      "cena": "versoes",
+      "destacar": {
+        "texto": "Restaurar esta versão",
+        "n": 0
+      }
+    },
+    "RF276": {
+      "cena": "versoes",
+      "passos": [
+        {
+          "clicar": {
+            "texto": "Restaurar esta versão",
+            "n": 0
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": {
+        "regex": "^Versão \\d+ restaurada como versão nova\\.$"
+      }
+    },
+    "RF277": {
+      "cena": "versoes",
+      "destacar": "Versões"
+    },
+    "RF281": {
+      "sem": "a tela do agente de IA já existe no produto e o protótipo não a reproduz"
+    },
+    "RF282": {
+      "sem": "a tela do agente de IA já existe no produto e o protótipo não a reproduz"
+    },
+    "RF283": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF284": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF285": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF291": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF292": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF293": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF294": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF295": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF296": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF297": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF298": {
+      "sem": "comportamento da IA no back-end; o painel do BENI mostra o resultado"
+    },
+    "RF301": {
+      "cena": "base",
+      "destacar": "Perguntar ao BENI"
+    },
+    "RF302": {
+      "cena": "menuRH",
+      "destacar": "Perguntar ao BENI"
+    },
+    "RF303": {
+      "cena": "buscaTermo",
+      "destacar": {
+        "regex": "^Perguntar ao BENI: "
+      }
+    },
+    "RF304": {
+      "cena": "buscaTermo",
+      "passos": [
+        {
+          "clicar": {
+            "regex": "^Perguntar ao BENI: "
+          },
+          "esperar": 3500
+        }
+      ],
+      "destacar": "Fontes"
+    },
+    "RF305": {
+      "cena": "buscaNada",
+      "destacar": "Perguntar ao BENI"
+    },
+    "RF306": {
+      "cena": "beniBase",
+      "destacar": {
+        "css": "aside[aria-label='Perguntar ao BENI']"
+      }
+    },
+    "RF307": {
+      "cena": "beniBase",
+      "destacar": "Em Respostas a ofícios judiciais"
+    },
+    "RF308": {
+      "cena": "beniBase",
+      "destacar": "Experimente"
+    },
+    "RF309": {
+      "cena": "beniBase",
+      "destacar": "bloqueio sem saldo no Chile"
+    },
+    "RF310": {
+      "cena": "beniBase",
+      "passos": [
+        {
+          "clicar": "bloqueio sem saldo no Chile",
+          "esperar": 400
+        }
+      ],
+      "destacar": "Procurando nas entradas"
+    },
+    "RF311": {
+      "cena": "beniResposta",
+      "destacar": "Fontes"
+    },
+    "RF312": {
+      "cena": "beniResposta",
+      "destacar": {
+        "texto": "Ler entrada inteira",
+        "n": 0
+      }
+    },
+    "RF313": {
+      "cena": "beniBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "aside[aria-label='Perguntar ao BENI'] textarea"
+          },
+          "esperar": 300
+        },
+        {
+          "digitar": "zzqx"
+        },
+        {
+          "tecla": "Enter"
+        },
+        {
+          "esperar": 3500
+        }
+      ],
+      "destacar": {
+        "regex": "^Nada com esse sentido acima de 60%"
+      }
+    },
+    "RF314": {
+      "cena": "beniBase",
+      "passos": [
+        {
+          "clicar": "Histórico",
+          "esperar": 800
+        }
+      ],
+      "destacar": "Conversas recentes"
+    },
+    "RF315": {
+      "sem": "troca de base com o painel aberto; o print seria igual ao do painel na base nova"
+    },
+    "RF321": {
+      "cena": "base",
+      "destacar": "Onde é usada"
+    },
+    "RF322": {
+      "cena": "uso",
+      "destacar": "Agentes de IA que consultam esta base. Cada agente escolhe as bases que consulta na tela dele, em Agentes de IA."
+    },
+    "RF323": {
+      "cena": "uso",
+      "destacar": "Busca por significado"
+    },
+    "RF324": {
+      "cena": "uso",
+      "destacar": {
+        "texto": "Abrir agente",
+        "n": 0
+      }
+    },
+    "RF325": {
+      "sem": "toda base do protótipo que abre a aba tem agente"
+    },
+    "RF326": {
+      "antes": [
+        {
+          "estado": "Base de ofícios"
+        },
+        {
+          "esperar": 1200
+        },
+        {
+          "clicar": "Onde é usada",
+          "esperar": 400
+        },
+        {
+          "estado": "Com dados"
+        },
+        {
+          "esperar": 400
+        },
+        {
+          "clicar": "Carregando"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": {
+        "css": "[data-slot=root].animate-pulse, .animate-pulse"
+      }
+    },
+    "RI321": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF331": {
+      "sem": "ferramentas do MCP, sem tela"
+    },
+    "RF332": {
+      "sem": "ferramentas do MCP, sem tela"
+    },
+    "RF333": {
+      "sem": "ferramentas do MCP, sem tela"
+    },
+    "RF334": {
+      "sem": "ferramentas do MCP, sem tela"
+    },
+    "RF335": {
+      "sem": "ferramentas do MCP, sem tela"
+    },
+    "RF341": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF342": {
+      "cena": "lista",
+      "passos": [
+        {
+          "clicar": "Procedimentos do atendimento",
+          "esperar": 1500
+        },
+        {
+          "clicar": "Cliente pede nota fiscal de meses anteriores",
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "regex": "^O agente .* propôs esta entrada"
+      }
+    },
+    "RF343": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF351": {
+      "cena": "gatilho702",
+      "destacar": "Entidade do Evento"
+    },
+    "RF352": {
+      "cena": "gatilho702",
+      "destacar": "Quando a entrada for"
+    },
+    "RF353": {
+      "cena": "gatilho702",
+      "destacar": "Quando iniciar"
+    },
+    "RF354": {
+      "cena": "gatilho702",
+      "destacar": "Coleções"
+    },
+    "RF355": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF356": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF357": {
+      "cena": "gatilho702",
+      "passos": [
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Dados de Saída"
+    },
+    "RF358": {
+      "cena": "gatilho702",
+      "passos": [
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Dias para vencer"
+    },
+    "RF359": {
+      "sem": "o print mostra o evento Vencida; Atualizada muda só a saída"
+    },
+    "RF360": {
+      "sem": "o print mostra o evento Vencida; Excluída muda só a saída"
+    },
+    "RF371": {
+      "sem": "o protótipo não abre o catálogo de Adicionar Nó; o nó já está no fluxo Responder ofício recebido"
+    },
+    "RF372": {
+      "cena": "no701",
+      "destacar": "Operação"
+    },
+    "RF373": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        }
+      ],
+      "destacar": "Operação"
+    },
+    "RF374": {
+      "cena": "no701",
+      "destacar": "Filtros"
+    },
+    "RF375": {
+      "cena": "no701",
+      "destacar": "Digite {{ para usar um valor do item ou de um nó anterior."
+    },
+    "RF376": {
+      "cena": "no701",
+      "destacar": "Adicionar filtro"
+    },
+    "RF377": {
+      "cena": "no701",
+      "destacar": "Só publicadas e dentro da validade"
+    },
+    "RF378": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Criar entrada",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Grava como"
+    },
+    "RF379": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF380": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RF381": {
+      "cena": "fluxo701",
+      "destacar": {
+        "regex": "^Busca em .* pel"
+      }
+    },
+    "RF382": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Total encontrado"
+    },
+    "RF383": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Ler entrada inteira",
+          "esperar": 900
+        },
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Conteúdo"
+    },
+    "RF384": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] button[role=combobox]",
+            "n": 1
+          },
+          "esperar": 700
+        },
+        {
+          "clicar": "Criar entrada",
+          "esperar": 900
+        },
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Status"
+    },
+    "RF385": {
+      "cena": "no701",
+      "passos": [
+        {
+          "clicar": "Dados de Saída",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Filtrar por nome ou chave…"
+    },
+    "RF391": {
+      "cena": "uso",
+      "destacar": "Fluxos do Spaceflow"
+    },
+    "RF392": {
+      "cena": "uso",
+      "destacar": "Começa quando uma entrada vence"
+    },
+    "RF393": {
+      "cena": "uso",
+      "destacar": {
+        "texto": "Abrir no Spaceflow",
+        "n": 0
+      }
+    },
+    "RF394": {
+      "sem": "toda base do protótipo que abre a aba tem fluxo"
+    },
+    "RF395": {
+      "cena": "desligar",
+      "destacar": "Fluxo do Spaceflow"
+    }
+  }
+}

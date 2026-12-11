@@ -172,8 +172,6 @@ const bases0: Base[] = [
     colecoes: [{ id: 21, nome: 'Benefícios' }, { id: 22, nome: 'Férias e ausências' }, { id: 23, nome: 'Conduta' }],
     permissoes: [
       { id: 4, tipo: 'cargo', quem: 'Coordenação de RH', nivel: 'administrar', colecaoId: null },
-      { id: 5, tipo: 'cargo', quem: 'Analista jurídico', nivel: 'ver', colecaoId: null },
-      { id: 6, tipo: 'cargo', quem: 'Atendente', nivel: 'ver', colecaoId: null },
     ],
     ia: { ativa: true, soValidas: true, lerAnexos: true, agentes: 'todos' },
   },

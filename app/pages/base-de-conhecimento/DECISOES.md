@@ -354,7 +354,8 @@ O print `proposta-05-permissoes.jpg`, citado na rodada 1, saiu com a aba Permiss
 - **Rascunho da IA:** o agente e o fluxo gravam rascunho por padrão; uma pessoa publica. Na tabela de canais, o agente
   atualiza e arquiva só com aprovação, e não exclui.
 - **3 perfis no andaime** para ver a permissão funcionando: o Owner administra tudo; o Analista jurídico edita a base de
-  ofícios; a Atendente não vê essa base e lê as outras. A coleção México tem regra própria, que dá ao grupo
+  ofícios e não vê Políticas de RH; a Atendente lê a base de ofícios, edita a do atendimento e também não vê
+  Políticas de RH. A coleção México tem regra própria, que dá ao grupo
   Atendimento N2 só a leitura dela.
 - **A tela antiga vira base:** "Perguntas respondidas" chega pela importação, com a IA desligada até alguém ligar.
 - **Excluir:** base e entrada vão para a lixeira por 30 dias, como Notion e monday.

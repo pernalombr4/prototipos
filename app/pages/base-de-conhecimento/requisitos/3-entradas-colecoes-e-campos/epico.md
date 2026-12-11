@@ -36,7 +36,7 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN901 | Cada entrada pertence a 1 base e a 0 ou 1 coleção dessa base. | "Embargo de conta (Peru)" está em Respostas a ofícios judiciais, na coleção Peru. | Obrigatório |
-| RN902 | A tabela a seguir define quem vê cada status de entrada. Política: Única. | Linha 1: Joana, só com Ver, não vê os rascunhos de Procedimentos do atendimento. | Obrigatório |
+| RN902 | A tabela a seguir define quem vê cada status de entrada. Política: Única. | Linha 1: Joana, só com Ver, não vê os rascunhos de Respostas a ofícios judiciais. | Obrigatório |
 
 | Linha | Status | Quem vê |
 |---|---|---|
