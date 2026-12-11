@@ -16,6 +16,18 @@ import RodapeDaLista from './_RodapeDaLista.vue'
 import OndeEUsada from './_OndeEUsada.vue'
 import AvatarDoBeni from './_AvatarDoBeni.vue'
 
+const beniPerto = ref(false)
+const beniChamando = ref(false)
+const estadoDoBeni = computed(() => beniPerto.value ? 'speaking' : beniChamando.value ? 'celebrate' : 'idle')
+let chamada: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const chamar = () => { beniChamando.value = true; setTimeout(() => { beniChamando.value = false }, 2000) }
+  setTimeout(chamar, 1200)
+  chamada = setInterval(chamar, 12000)
+})
+onBeforeUnmount(() => clearInterval(chamada))
+
 const props = defineProps<{ t: Textos, base: Base, perfil: Perfil, carregando?: boolean, estado?: 'cheio' | 'vazio' | 'primeiro' | 'carregando' | 'erro', filtroInicial?: string }>()
 const emit = defineEmits<{
   voltar: []
@@ -282,9 +294,24 @@ const abas = computed(() => [
               </UTooltip>
             </div>
           </template>
-          <UButton :label="t.base.perguntar" color="neutral" variant="outline" size="sm" @click="emit('perguntar')">
-            <template #leading><AvatarDoBeni tamanho="sm" /></template>
-          </UButton>
+          <UTooltip :text="t.base.perguntar">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              square
+              class="overflow-visible rounded-full p-0"
+              :class="{ 'motion-safe:animate-bounce': beniChamando && !beniPerto }"
+              :aria-label="t.base.perguntar"
+              @click="emit('perguntar')"
+              @mouseenter="beniPerto = true"
+              @mouseleave="beniPerto = false"
+              @focus="beniPerto = true"
+              @blur="beniPerto = false"
+            >
+              <AvatarDoBeni tamanho="lg" class="-m-3" :estado="estadoDoBeni" />
+            </UButton>
+          </UTooltip>
           <template #filtros>
             <UButton
               v-for="f in rapidos"

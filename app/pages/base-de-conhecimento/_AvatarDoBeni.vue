@@ -6,8 +6,8 @@
 import { Beni } from '@be-enlighten/beni-avatar'
 import '@be-enlighten/beni-avatar/style.css'
 
-const props = withDefaults(defineProps<{ tamanho?: 'xs' | 'sm' | 'md', estado?: 'idle' | 'working' }>(), { tamanho: 'sm', estado: 'idle' })
-const classe = computed(() => ({ xs: 'size-4', sm: 'size-5', md: 'size-7' })[props.tamanho])
+const props = withDefaults(defineProps<{ tamanho?: 'xs' | 'sm' | 'md' | 'lg', estado?: 'idle' | 'working' | 'speaking' | 'celebrate' }>(), { tamanho: 'sm', estado: 'idle' })
+const classe = computed(() => ({ xs: 'size-4', sm: 'size-5', md: 'size-7', lg: 'size-14' })[props.tamanho])
 </script>
 
 <template>

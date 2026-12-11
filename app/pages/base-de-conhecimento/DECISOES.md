@@ -60,9 +60,13 @@
 | Configurar a base | Geral, Campos, Permissões, Uso pela IA | Geral e Campos |
 | Nó e gatilho no Spaceflow | Nome simulando a configuração | Nome original ("Base de conhecimento", "Entrada da base de conhecimento") e "Configure o nó para começar" quando está em branco |
 | Andaime | Com dados, Vazio, Carregando, Erro | Mais "Primeiro acesso", em toda tela: lista, base, Onde é usada e Spaceflow |
+| Perguntar ao BENI no topo da base | Botão com o BENI e o texto, do lado de Nova entrada | Só o rosto do BENI, na largura de um botão de ícone, com a dica "Perguntar ao BENI". A cada 12 s, dá um pulinho de 2 s; com o mouse em cima, fala. Quem pede menos movimento no sistema não vê o pulo |
 
 - **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
   ações); primeiro acesso explica o que é a tela e lista os 3 passos para começar.
+- **Perguntar ao BENI:** pedido da redatora depois do 1º envio da rodada ("pode ser só a carinha do beni com uma
+  animaçao que chame atençao, mas com menor largura"). O desenho do BENI ocupa só o meio do quadro, então o
+  avatar passa um pouco da borda do botão, e a barra mantém a altura.
 - **Gatilho e nó em branco:** no Vazio e no Primeiro acesso, o nó e o gatilho abrem sem base nem filtro.
 
 ### Fronteira
@@ -107,6 +111,7 @@
 | `evidencias/proposta-09-no-base-de-conhecimento.jpg` | A janela do nó |
 | `evidencias/proposta-14-gatilho-da-base.jpg` | A janela do gatilho, com o evento Entrada venceu |
 | `evidencias/proposta-15-nos-em-branco.jpg` | O gatilho e o nó em branco no Primeiro acesso |
+| `evidencias/proposta-18-beni-no-topo.jpg` | O BENI no topo da base, com a dica aberta pelo teclado |
 
 O print `proposta-05-permissoes.jpg`, citado na rodada 1, saiu com a aba Permissões; está no git até o commit fbad5c23.
 
