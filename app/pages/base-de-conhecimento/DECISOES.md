@@ -65,6 +65,12 @@
 | Pede atenção na lista | Até 3 avisos lado a lado (vencidas, vencem em breve, rascunhos para revisar) | 1 aviso só, "N entradas pedem atenção", na cor do mais grave. Com o mouse em cima, um quadro lista cada pendência com a ação que ela pede; clicar numa abre a base filtrada |
 | Nome da base na lista | Nome, descrição cortada, o número de coleções e o selo "Veio da tela antiga" | Nome e descrição. Com o mouse em cima, um cartão mostra a descrição inteira, o dono, as coleções e a data de criação, como o membro na tela de Logs. O selo da tela antiga saiu |
 | Colunas da lista | Ações, Nome, Entradas, Pede atenção, Dono, Atualizada em | Mais Coleções (depois de Nome) e Criada em (antes de Atualizada em) |
+| Arquivos da entrada | O clipe e a quantidade embaixo do título | Coluna Arquivos com o clipe e a quantidade; com o mouse em cima, um quadro lista cada arquivo com tamanho e se a IA já leu |
+| Filtros rápidos da base | Só o nome (Publicadas, Rascunhos...) | O nome com a quantidade da coleção aberta: "Publicadas (73)" |
+| Validade na tabela | Texto que mudava de tamanho: "Válida até 06/12/2027", "Vence em 4 dias", "Vencida há 6 dias" | Só a data, do mesmo tamanho em toda linha; a cor e o ícone dizem o estado (cinza válida, amarelo vence em breve, vermelho vencida). Com o mouse em cima, a dica diz "Vence em N dias" ou "Vencida há N dias". Sem data: "Sem validade" |
+| Colunas das entradas | Sem data de criação | Criada em, antes de Atualizada em (a data da versão 1) |
+| Versões da entrada | Cartões empilhados numa faixa de 672 px | Linha do tempo (`UTimeline`) na largura da gaveta, da versão atual para a primeira; ver e restaurar ficam na linha de cada versão |
+| Onde é usada | 2 cartões numa grade com largura máxima, sobrando espaço à direita | Os 2 cartões dividem a largura toda |
 | Perguntar ao BENI no topo da base | Botão com o BENI e o texto, do lado de Nova entrada | Só o rosto do BENI, na largura de um botão de ícone, com a dica "Perguntar ao BENI". A cada 12 s, dá um pulinho de 2 s; com o mouse em cima, fala. Quem pede menos movimento no sistema não vê o pulo |
 
 - **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
@@ -72,6 +78,11 @@
 - **Perguntar ao BENI:** pedido da redatora depois do 1º envio da rodada ("pode ser só a carinha do beni com uma
   animaçao que chame atençao, mas com menor largura"). O desenho do BENI ocupa só o meio do quadro, então o
   avatar passa um pouco da borda do botão, e a barra mantém a altura.
+- **Entradas, versões e Onde é usada:** pedido da redatora depois do 3º envio: arquivos "numa coluna a mais chamada
+  arquivos ... com um popover"; a quantidade de volta "dentro do título mesmo do filtro"; a validade "deveria simplesmente
+  ser a data"; "um campo de criado em"; nas versões "um componente que vá fazendo uma linha do tempo" na largura certa; e
+  Onde é usada sem a coluna vazia. Na validade, segui o padrão de data de prazo do Linear, do Jira e do ClickUp: a data
+  fixa, a cor pelo estado e o tempo relativo na dica, sem estudo novo nesta rodada.
 - **Lista de bases:** pedido da redatora depois do 2º envio: título e subtítulo também na lista; "o que pede atenção,
   você precisa resumir ... em uma badge única que com hover tem um popover mostrando exatamente quais são as ações";
   coleções em outra coluna; um popover na descrição "como acontece na tela de logs, com a coluna que mostra o membro";
@@ -132,6 +143,9 @@
 | `evidencias/proposta-09-no-base-de-conhecimento.jpg` | A janela do nó |
 | `evidencias/proposta-14-gatilho-da-base.jpg` | A janela do gatilho, com o evento Entrada venceu |
 | `evidencias/proposta-15-nos-em-branco.jpg` | O gatilho e o nó em branco no Primeiro acesso |
+| `evidencias/proposta-22-validade-so-com-a-data.jpg` | A coluna Validade só com a data, nas 3 cores, e a coluna Criada em |
+| `evidencias/proposta-23-arquivos-e-filtros-com-contagem.jpg` | Os filtros com a quantidade e o quadro da coluna Arquivos |
+| `evidencias/proposta-24-versoes-em-linha-do-tempo.jpg` | As versões em linha do tempo, com o conteúdo da versão 1 aberto |
 | `evidencias/proposta-18-beni-no-topo.jpg` | O BENI no topo da base, com a dica aberta pelo teclado |
 
 O print `proposta-05-permissoes.jpg`, citado na rodada 1, saiu com a aba Permissões; está no git até o commit fbad5c23.

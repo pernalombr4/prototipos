@@ -97,7 +97,7 @@ function passa(e: Entrada, f: Rapido) {
 const ICONES: Record<Rapido, string> = { todas: 'i-lucide-layers', publicadas: 'i-lucide-circle-check', rascunhos: 'i-lucide-pencil-line', arquivadas: 'i-lucide-archive', vencidas: 'i-lucide-calendar-x', vencem: 'i-lucide-calendar-clock' }
 const rapidos = computed(() => (['publicadas', 'rascunhos', 'arquivadas', 'vencidas', 'vencem'] as const)
   .filter(f => podeEditar.value || f === 'vencidas' || f === 'vencem')
-  .map(f => ({ valor: f, rotulo: props.t.base.filtros[f]!, icone: ICONES[f], cor: f === 'vencidas' ? 'error' as const : f === 'vencem' ? 'warning' as const : 'primary' as const })))
+  .map(f => ({ valor: f, rotulo: `${props.t.base.filtros[f]!} (${daColecao.value.filter(e => passa(e, f)).length})`, icone: ICONES[f], cor: f === 'vencidas' ? 'error' as const : f === 'vencem' ? 'warning' as const : 'primary' as const })))
 
 const linhas = computed(() => daColecao.value.filter(e => passa(e, rapido.value)))
 
@@ -108,18 +108,24 @@ const colunas = computed(() => {
   return [
     { key: 'acoes', label: c.acoes },
     { key: 'titulo', label: c.titulo, ordenavel: true, filtro: 'texto' as const },
+    { key: 'arquivos', label: c.arquivos, ordenavel: true, filtro: 'texto' as const },
     ...(colecaoAtiva.value === 'todas' && props.base.colecoes.length ? [{ key: 'colecao', label: c.colecao, ordenavel: true, filtro: 'opcoes' as const, opcoes: colecoesVisiveis.value.map(x => ({ valor: x.nome, rotulo: x.nome })) }] : []),
     ...camposNaTabela.value.filter(f => !(f.id === 'pais' && colecaoAtiva.value !== 'todas')).map(f => ({ key: `campo:${f.id}`, label: f.nome, ordenavel: true, filtro: 'opcoes' as const, opcoes: (f.opcoes ?? []).map(o => ({ valor: o, rotulo: o })) })),
     { key: 'status', label: c.status, ordenavel: true, filtro: 'opcoes' as const, opcoes: (['rascunho', 'publicada', 'arquivada'] as const).map(s => ({ valor: s, rotulo: props.t.status[s]! })) },
     { key: 'validade', label: c.validade, ordenavel: true, filtro: 'data' as const, ajuda: props.t.base.ajudaValidade },
+    { key: 'criada', label: c.criada, ordenavel: true, filtro: 'data' as const },
     { key: 'atualizada', label: c.atualizada, ordenavel: true, filtro: 'data' as const },
   ]
 })
+
+const criadaEm = (e: Entrada) => e.versoes[0]?.em ?? e.atualizadaEm
 
 const nomeDaColecao = (id: number | null) => props.base.colecoes.find(c => c.id === id)?.nome ?? props.t.base.semColecao
 
 function valor(e: Entrada, key: string): string | number | Date {
   if (key === 'titulo') return e.titulo
+  if (key === 'arquivos') return e.anexos.length
+  if (key === 'criada') return criadaEm(e)
   if (key === 'colecao') return nomeDaColecao(e.colecaoId)
   if (key.startsWith('campo:')) return e.campos[key.slice(6)] ?? ''
   if (key === 'status') return e.status
@@ -145,11 +151,13 @@ const menuDaBarra = computed(() => [[
 function chipDaValidade(e: Entrada) {
   const v = validadeDe(e, props.base)
   const t = props.t.validade
-  if (v.estado === 'sem') return { rotulo: t.sem, cor: 'neutral' as const, icone: 'i-lucide-infinity' }
-  if (v.estado === 'vencida') return { rotulo: t.vencida(v.dias), cor: 'error' as const, icone: 'i-lucide-calendar-x' }
-  if (v.estado === 'vence') return { rotulo: t.vence(v.dias), cor: 'warning' as const, icone: 'i-lucide-calendar-clock' }
-  return { rotulo: t.valida(props.t.data(e.validaAte!)), cor: 'neutral' as const, icone: 'i-lucide-calendar-check' }
+  if (v.estado === 'sem') return { rotulo: t.sem, dica: '', cor: 'neutral' as const, icone: 'i-lucide-infinity' }
+  const rotulo = props.t.data(e.validaAte!)
+  if (v.estado === 'vencida') return { rotulo, dica: t.vencida(v.dias), cor: 'error' as const, icone: 'i-lucide-calendar-x' }
+  if (v.estado === 'vence') return { rotulo, dica: t.vence(v.dias), cor: 'warning' as const, icone: 'i-lucide-calendar-clock' }
+  return { rotulo, dica: t.vence(v.dias), cor: 'neutral' as const, icone: 'i-lucide-calendar-check' }
 }
+const corDoArquivo = { fila: 'text-muted', indexando: 'text-info', pronto: 'text-success', falhou: 'text-error' } as const
 const corDoStatus = { rascunho: 'neutral', publicada: 'success', arquivada: 'neutral' } as const
 const varianteDoStatus = { rascunho: 'outline', publicada: 'soft', arquivada: 'soft' } as const
 
@@ -388,12 +396,28 @@ const abas = computed(() => [
               </UDropdownMenu>
             </template>
             <template #cell-titulo="{ row }">
-              <span class="flex min-w-0 max-w-md flex-col gap-0.5">
-                <span class="truncate font-medium text-highlighted">{{ row.titulo }}</span>
-                <span v-if="row.anexos.length" class="flex items-center gap-1 text-xs text-muted">
-                  <UIcon name="i-lucide-paperclip" class="size-3" />{{ row.anexos.length }}
+              <span class="block min-w-0 max-w-md truncate font-medium text-highlighted">{{ row.titulo }}</span>
+            </template>
+            <template #cell-arquivos="{ row }">
+              <UPopover v-if="row.anexos.length" mode="hover" :open-delay="300" :content="{ align: 'start', side: 'bottom' }">
+                <span class="-mx-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-muted transition-colors hover:bg-primary/20" @click.stop>
+                  <UIcon name="i-lucide-paperclip" class="size-3.5" /><span class="tabular-nums">{{ row.anexos.length }}</span>
                 </span>
-              </span>
+                <template #content>
+                  <div class="w-80 p-2 text-sm">
+                    <p class="px-2 pb-1 pt-1 text-xs font-medium text-muted">{{ t.base.arquivosTitulo(row.anexos.length) }}</p>
+                    <ul>
+                      <li v-for="a in row.anexos" :key="a.id" class="flex items-start gap-2.5 rounded-md px-2 py-1.5">
+                        <UIcon :name="a.nome.toLowerCase().endsWith('.pdf') ? 'i-lucide-file-text' : 'i-lucide-file'" class="mt-0.5 size-4 shrink-0 text-muted" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block break-words text-highlighted">{{ a.nome }}</span>
+                          <span class="block text-xs text-muted">{{ a.tamanhoKb }} KB · <span :class="corDoArquivo[a.status as keyof typeof corDoArquivo]">{{ t.base.statusDoArquivo[a.status] }}</span></span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </UPopover>
             </template>
             <template #cell-colecao="{ row }"><span class="text-muted">{{ nomeDaColecao(row.colecaoId) }}</span></template>
             <template v-for="f in camposNaTabela" :key="f.id" #[`cell-campo:${f.id}`]="{ row }">
@@ -406,9 +430,12 @@ const abas = computed(() => [
               </span>
             </template>
             <template #cell-validade="{ row }">
-              <UBadge v-if="row.status !== 'arquivada'" :label="chipDaValidade(row).rotulo" :color="chipDaValidade(row).cor" :icon="chipDaValidade(row).icone" variant="subtle" size="sm" />
-              <span v-else class="text-xs text-dimmed">{{ chipDaValidade(row).rotulo }}</span>
+              <UTooltip v-if="row.status !== 'arquivada'" :text="chipDaValidade(row).dica" :disabled="!chipDaValidade(row).dica">
+                <UBadge :label="chipDaValidade(row).rotulo" :color="chipDaValidade(row).cor" :icon="chipDaValidade(row).icone" variant="subtle" size="sm" class="tabular-nums" />
+              </UTooltip>
+              <span v-else class="text-xs tabular-nums text-dimmed">{{ chipDaValidade(row).rotulo }}</span>
             </template>
+            <template #cell-criada="{ row }"><span class="text-muted">{{ t.data(criadaEm(row)) }}</span></template>
             <template #cell-atualizada="{ row }"><span class="text-muted">{{ t.data(row.atualizadaEm) }}</span></template>
           </TabelaPadrao>
 

@@ -24,7 +24,7 @@ function abrirAgente(nome: string) {
 
 <template>
   <div class="min-h-0 flex-1 overflow-auto px-4 py-4">
-    <div class="grid max-w-6xl gap-4 lg:grid-cols-2">
+    <div class="grid gap-4 lg:grid-cols-2">
       <section class="flex flex-col gap-3 rounded-lg border border-default p-4">
         <header class="flex items-start justify-between gap-3">
           <div>

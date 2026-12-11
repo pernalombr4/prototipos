@@ -115,6 +115,12 @@ function restaurar(n: number) {
   toast.add({ title: props.t.entrada.restaurada(n), color: 'success', icon: 'i-lucide-history' })
 }
 const versoesInvertidas = computed(() => [...r.value.versoes].reverse())
+const itensDaLinhaDoTempo = computed(() => versoesInvertidas.value.map((v, i) => ({
+  value: i,
+  v,
+  date: props.t.entrada.por(v.por, props.t.data(v.em)),
+  icon: i === 0 ? 'i-lucide-file-check' : 'i-lucide-file-clock',
+})))
 
 /* ---------- Visão rápida ---------- */
 
@@ -317,27 +323,29 @@ const pastas = computed(() => [
 
         <!-- Versões -->
         <div v-else class="p-4 sm:p-6">
-          <ol class="flex max-w-2xl flex-col gap-3">
-            <li v-for="(v, i) in versoesInvertidas" :key="v.n" class="rounded-md border border-default p-3">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-medium text-highlighted">{{ t.entrada.versao(v.n) }}</span>
-                <UBadge v-if="i === 0" :label="t.entrada.versaoAtual" color="primary" variant="soft" size="sm" />
-                <span class="text-xs text-muted">{{ t.entrada.por(v.por, t.data(v.em)) }} · {{ v.resumo }}</span>
+          <UTimeline :items="itensDaLinhaDoTempo" :default-value="0" size="sm" :ui="{ wrapper: 'w-full min-w-0', item: 'w-full', description: 'w-full' }">
+            <template #title="{ item }">
+              <span class="flex w-full flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-highlighted">{{ t.entrada.versao(item.v.n) }}</span>
+                <UBadge v-if="item.value === 0" :label="t.entrada.versaoAtual" color="primary" variant="soft" size="sm" />
                 <span class="ml-auto flex gap-1">
-                  <UTooltip :text="versaoAberta === v.n ? t.entrada.ocultarVersao : t.entrada.verVersao">
-                    <UButton :icon="versaoAberta === v.n ? 'i-lucide-eye-off' : 'i-lucide-eye'" size="xs" color="neutral" variant="ghost" :aria-label="versaoAberta === v.n ? t.entrada.ocultarVersao : t.entrada.verVersao" :aria-expanded="versaoAberta === v.n" @click="versaoAberta = versaoAberta === v.n ? null : v.n" />
+                  <UTooltip :text="versaoAberta === item.v.n ? t.entrada.ocultarVersao : t.entrada.verVersao">
+                    <UButton :icon="versaoAberta === item.v.n ? 'i-lucide-eye-off' : 'i-lucide-eye'" size="xs" color="neutral" variant="ghost" :aria-label="versaoAberta === item.v.n ? t.entrada.ocultarVersao : t.entrada.verVersao" :aria-expanded="versaoAberta === item.v.n" @click="versaoAberta = versaoAberta === item.v.n ? null : item.v.n" />
                   </UTooltip>
-                  <UTooltip v-if="i > 0 && edita && v.corpo" :text="t.entrada.restaurar">
-                    <UButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" :aria-label="t.entrada.restaurar" @click="restaurar(v.n)" />
+                  <UTooltip v-if="item.value > 0 && edita && item.v.corpo" :text="t.entrada.restaurar">
+                    <UButton icon="i-lucide-history" size="xs" color="neutral" variant="ghost" :aria-label="t.entrada.restaurar" @click="restaurar(item.v.n)" />
                   </UTooltip>
                 </span>
-              </div>
-              <div v-if="versaoAberta === v.n" class="mt-2 rounded bg-elevated/50 p-3 text-sm text-default">
-                <div v-if="v.corpo" class="*:my-1" v-html="v.corpo" />
+              </span>
+            </template>
+            <template #description="{ item }">
+              <span class="block text-sm text-toned">{{ item.v.resumo }}</span>
+              <div v-if="versaoAberta === item.v.n" class="mt-2 rounded-md border border-default bg-elevated/50 p-3 text-sm text-default">
+                <div v-if="item.v.corpo" class="*:my-1" v-html="item.v.corpo" />
                 <p v-else class="text-muted">{{ t.entrada.semConteudoAntigo }}</p>
               </div>
-            </li>
-          </ol>
+            </template>
+          </UTimeline>
         </div>
       </div>
 
