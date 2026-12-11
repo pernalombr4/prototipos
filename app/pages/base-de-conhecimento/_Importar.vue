@@ -170,7 +170,13 @@ const origens = computed(() => (['categoria', 'planilha', 'arquivos', 'antiga'] 
         <div v-else class="flex flex-col gap-4">
           <p class="flex items-center gap-2 text-base font-medium text-highlighted"><UIcon name="i-lucide-files" class="size-5 text-primary" />{{ t.importar.revisarTexto(quantas) }}</p>
           <UFormField :label="t.importar.statusInicial">
-            <URadioGroup v-model="status" variant="card" :items="[{ value: 'rascunho', label: t.importar.comoRascunho, description: t.importar.comoRascunhoAjuda }, { value: 'publicada', label: t.importar.comoPublicada, description: t.importar.comoPublicadaAjuda }]" :ui="{ fieldset: 'grid gap-2 sm:grid-cols-2' }" />
+            <USelect v-model="status" :items="[{ value: 'rascunho', label: t.importar.comoRascunho, ajuda: t.importar.comoRascunhoAjuda }, { value: 'publicada', label: t.importar.comoPublicada, ajuda: t.importar.comoPublicadaAjuda }]" class="w-full">
+              <template #item-trailing="{ item }">
+                <UTooltip :text="(item as any).ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                  <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="(item as any).ajuda" />
+                </UTooltip>
+              </template>
+            </USelect>
           </UFormField>
           <p v-if="base" class="text-xs text-muted">{{ t.importar.validadeDaImportacao(t.validade.opcoes[base.validadePadrao]!) }}</p>
         </div>

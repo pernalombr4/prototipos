@@ -2,7 +2,7 @@
 /**
  * Protótipo: base de conhecimento universal do workspace.
  *
- * Telas: lista de bases, tela da base (entradas e Onde é usada), entrada na gaveta, Configurar, Perguntar à base,
+ * Telas: lista de bases, tela da base (entradas e Onde é usada), entrada na gaveta, Configurar, busca da base, Perguntar ao BENI,
  * Importar e o Spaceflow com o nó Base de conhecimento e o gatilho de entrada. Tudo em memória; nada vai ao ENSPACE.
  */
 import briefingMd from './BRIEFING.md?raw'
@@ -14,6 +14,7 @@ import TelaDaBase from './_TelaDaBase.vue'
 import Entrada from './_Entrada.vue'
 import ConfigDaBase from './_ConfigDaBase.vue'
 import Perguntar from './_Perguntar.vue'
+import BuscaDaBase from './_BuscaDaBase.vue'
 import Importar from './_Importar.vue'
 import GavetaLateral from './_GavetaLateral.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
@@ -24,7 +25,7 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Base de conhecimento universal',
-  descricao: 'Várias bases por workspace, com coleções, campos, anexos, validade, versões e permissões; criar, ler, atualizar e excluir pela tela, pelo agente de IA, pelo Spaceflow, pela API e pelo MCP; busca por palavra e por significado; importação de categoria, planilha, arquivos e da tela antiga de perguntas.',
+  descricao: 'Várias bases por workspace, com coleções, campos, anexos, validade, versões e permissões; criar, ler, atualizar e excluir pela tela, pelo agente de IA, pelo Spaceflow, pela API e pelo MCP; busca da base com Perguntar ao BENI; importação de categoria, planilha, arquivos e da tela antiga de perguntas.',
   status: 'em-revisao',
   atualizado: '2026-12-11',
   tela: 'Membro › Knowledge › Knowledge Base, e o nó Base de conhecimento no Spaceflow',
@@ -109,9 +110,18 @@ function configurar(b: Base | null = baseAberta.value) {
 
 const perguntarAberto = ref(false)
 const baseDoPerguntar = ref<Base | null>(null)
-function perguntar(b: Base | null = baseAberta.value) {
+const perguntaInicial = ref('')
+function perguntar(b: Base | null = baseAberta.value, termo = '') {
   baseDoPerguntar.value = b
+  perguntaInicial.value = termo
   perguntarAberto.value = true
+}
+
+const buscaAberta = ref(false)
+const basesDaBusca = computed(() => baseAberta.value ? [baseAberta.value] : bases.value)
+function abrirDaBusca(e: TipoEntrada) {
+  const b = bases.value.find(x => x.id === e.baseId)
+  if (b) abrirEntrada(e, e.colecaoId, b)
 }
 function lerInteira(e: TipoEntrada) {
   perguntarAberto.value = false
@@ -276,6 +286,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
           @abrir-entrada="(e, c) => abrirEntrada(e, c)"
           @configurar="configurar()"
           @perguntar="perguntar()"
+          @buscar="buscaAberta = true"
           @importar="importar()"
           @abrir-fluxo="abrirFluxo"
           @ligar-agente="ligarAberto = true"
@@ -290,6 +301,7 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
           @nova="novaBaseAberta = true"
           @configurar="configurar"
           @perguntar="perguntar"
+          @buscar="buscaAberta = true"
           @importar="importar(null)"
           @excluir="pedirExclusao"
           @recarregar="recarregar"
@@ -323,7 +335,8 @@ const validades = computed(() => [0, 6, 12, 24].map(v => ({ value: v, label: t.v
     </GavetaLateral>
 
     <ConfigDaBase v-model:open="configAberta" :t="t" :base="baseDaConfig" @excluir="pedirExclusao" />
-    <Perguntar v-model:open="perguntarAberto" :t="t" :base="baseDoPerguntar" :perfil="perfil" @ler-inteira="lerInteira" />
+    <Perguntar v-model:open="perguntarAberto" :t="t" :base="baseDoPerguntar" :perfil="perfil" :pergunta-inicial="perguntaInicial" @ler-inteira="lerInteira" />
+    <BuscaDaBase v-if="tela === 'bases' && estado === 'cheio'" v-model:open="buscaAberta" :t="t" :bases="basesDaBusca" :perfil="perfil" @abrir-entrada="abrirDaBusca" @perguntar="termo => perguntar(baseAberta, termo)" />
     <Importar v-model:open="importarAberto" :t="t" :base="baseDoImportar" />
     <ModalDoNo v-model:open="modalNoAberto" v-model:no="noAtual" v-model:gatilho="gatilho" :t="t" :modo="modoDoModal" @salvar="modificados.includes(fluxoId) || modificados.push(fluxoId)" />
 

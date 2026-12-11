@@ -18,10 +18,10 @@ A porta é o item de menu que já existe: **Membro › Knowledge › Knowledge B
 | # | Tela | O que a pessoa faz |
 |---|---|---|
 | 1 | Lista de bases | Vê as bases que pode ver, o que pede atenção (vencidas, rascunhos da IA, arquivos com erro) e quanto a IA lê |
-| 2 | Tela da base | Navega por coleção, busca por palavra ou por significado, filtra por status, validade e campo, age em lote |
+| 2 | Tela da base | Navega por coleção, acha a entrada pela busca da base, filtra por status, validade e campo, age em lote |
 | 3 | Entrada | Escreve em texto rico, preenche os campos, anexa arquivos, define validade, publica, vê e restaura versões |
 | 4 | Configurar | Geral, Campos, Permissões (cargo, grupo, membro × Ver, Editar, Administrar; base inteira ou coleção) e Uso pela IA |
-| 5 | Perguntar à base | Vê o que o agente encontra: candidatas com trecho e relevância, depois a entrada inteira |
+| 5 | Perguntar ao BENI | Vê o que o BENI encontra: candidatas com trecho e relevância, depois a entrada inteira |
 | 6 | Importar | De uma categoria (com o mapa de campos), de planilha, de arquivos em lote ou da tela antiga |
 | 7 | Onde é usada e Spaceflow | Vê agentes e fluxos que usam a base; abre o fluxo com o nó "Base de conhecimento" e o gatilho "Entrada venceu" |
 
@@ -40,7 +40,7 @@ Consultado `../enspace-ux-research`, tema `temas/base-de-conhecimento/` (Sessão
 |---|---|---|
 | S2-F1 | A tela nasce invisível: só aparece se alguém a põe no menu pelo editor de menus | Fora do escopo: a porta continua o item de menu. Fica como pergunta para o épico |
 | S2-F2 | A tela inteira é um campo de busca: sem título, sem explicação, sem estado vazio, sem listagem | A tela vira lista de bases com título, descrição, estado vazio com ação e listagem |
-| S2-F3 | A busca não devolve nada, nem "nenhum resultado" | Busca por palavra e por significado, com o "nenhum resultado" de cada modo |
+| S2-F3 | A busca não devolve nada, nem "nenhum resultado" | Busca da base que acha enquanto se digita, com "Nenhuma entrada contém..." e a passagem para o BENI |
 | S2-F4 | O único caminho de publicar está a 6 níveis, dentro da tarefa do fluxo da categoria | Criar e publicar na própria base; pelo Spaceflow, o nó novo |
 | S2-F5 | Português vazando na interface em inglês | O texto novo existe nos 3 idiomas |
 | S2-F6 | A trilha mostra o segmento da rota ("KnowledgeBase") | Achado da casca, mantido como está (regra 37) |

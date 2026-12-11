@@ -31,7 +31,7 @@ function salvar() {
 
 const base = computed(() => bases.value.find(b => b.id === (props.modo === 'no' ? rNo.value.baseId : rGatilho.value.baseId)))
 const opcoesDeBase = computed(() => bases.value.map(b => ({ value: b.id, label: b.nome, icon: b.icone })))
-const operacoes = computed(() => (['buscarCampos', 'buscarSignificado', 'ler', 'criar', 'atualizar', 'arquivar'] as const).map(o => ({ value: o, label: props.t.noKb.operacoes[o]!, description: props.t.noKb.operacoesAjuda[o]! })))
+const operacoes = computed(() => (['buscarCampos', 'buscarSignificado', 'ler', 'criar', 'atualizar', 'arquivar'] as const).map(o => ({ value: o, label: props.t.noKb.operacoes[o]!, ajuda: props.t.noKb.operacoesAjuda[o]! })))
 const camposDaBase = computed(() => (base.value?.campos ?? []).map(c => ({ value: c.id, label: c.nome })))
 const colecoes = computed(() => [{ value: null, label: props.t.entrada.semColecao }, ...(base.value?.colecoes ?? []).map(c => ({ value: c.id, label: c.nome }))])
 
@@ -53,7 +53,6 @@ const modificado = computed(() => props.modo === 'no' ? JSON.stringify(rNo.value
       <span class="flex items-center gap-2">
         <UIcon :name="modo === 'no' ? 'i-lucide-library-big' : 'i-lucide-calendar-x'" class="size-4 text-muted" />
         {{ modo === 'no' ? (rNo.nome || t.noKb.titulo) : t.gatilho.titulo }}
-        <UBadge :label="t.nos.novo" color="primary" variant="soft" size="sm" />
       </span>
     </template>
     <template #description><span class="text-xs text-muted">{{ modo === 'no' ? t.noKb.subtitulo : t.gatilho.subtitulo }}</span></template>
@@ -79,7 +78,13 @@ const modificado = computed(() => props.modo === 'no' ? JSON.stringify(rNo.value
             <USelect v-model="rNo.baseId" :items="opcoesDeBase" class="w-full" />
           </UFormField>
           <UFormField :label="t.noKb.operacao" required>
-            <URadioGroup v-model="rNo.operacao" :items="operacoes" variant="card" :ui="{ fieldset: 'grid gap-2 sm:grid-cols-2', description: 'text-xs' }" />
+            <USelect v-model="rNo.operacao" :items="operacoes" class="w-full">
+              <template #item-trailing="{ item }">
+                <UTooltip :text="(item as any).ajuda" :content="{ side: 'right', sideOffset: 12 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                  <UIcon name="i-lucide-circle-help" class="size-4 text-muted" :aria-label="(item as any).ajuda" />
+                </UTooltip>
+              </template>
+            </USelect>
           </UFormField>
 
           <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">

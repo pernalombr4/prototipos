@@ -2,8 +2,8 @@
 /**
  * O editor do Spaceflow com os fluxos que usam a base de conhecimento.
  *
- * ⚠️ NADA AQUI É PROPOSTA, com 2 exceções: o nó "Base de conhecimento" e o gatilho "Entrada venceu", que têm o selo
- * NOVO, abrem a configuração ao clicar e descrevem a operação escolhida.
+ * ⚠️ NADA AQUI É PROPOSTA, com 2 exceções: o nó "Base de conhecimento" e o gatilho "Entrada venceu", que abrem a
+ * configuração ao clicar e descrevem a operação escolhida. Eles têm a aparência dos outros nós, sem selo nem cor.
  *
  * O resto é a cópia do editor do develop feita no protótipo `caixas-com-dominio-proprio` em 2026-12-09, que veio do
  * `email-em-arquivo` (2026-12-08): abas Editor, Execuções, Versões, Comentários e Logs; o painel do fluxo; a grade; os
@@ -137,14 +137,13 @@ const detalhes = computed(() => {
             :key="`${fluxoId}-${no.id}`"
             :type="novo(no.tipo) ? 'button' : undefined"
             class="absolute flex flex-col rounded-xl border bg-default px-4 pb-3 pt-4 text-left shadow-sm transition-[box-shadow,transform] duration-300"
-            :class="novo(no.tipo) ? 'cursor-pointer border-primary/50 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary' : 'border-default'"
+            :class="novo(no.tipo) ? 'cursor-pointer border-default hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary' : 'border-default'"
             :style="{ left: `${no.x}px`, top: `${no.y}px`, width: `${LARGURA}px`, minHeight: '124px', animation: `entrada .36s ease-out ${i * 70}ms backwards` }"
             :aria-label="novo(no.tipo) ? `${t.nos.editar}: ${tituloDo(no.tipo)}` : undefined"
             @click="clicar(no.tipo)"
           >
             <span v-if="i > 0" class="absolute -left-2 top-[46px] size-4 rounded-full bg-primary/70" />
             <span v-if="no.tipo !== 'end'" class="absolute -right-2 top-[46px] size-4 rounded-full bg-primary/70" />
-            <UBadge v-if="novo(no.tipo)" :label="t.nos.novo" color="primary" variant="solid" size="sm" class="absolute -top-2.5 right-3" />
             <span class="flex items-start gap-3">
               <span class="flex size-10 shrink-0 items-center justify-center rounded-lg" :class="no.cheio ? 'bg-primary text-inverted' : 'bg-elevated text-primary'">
                 <UIcon :name="no.icone" class="size-5" />

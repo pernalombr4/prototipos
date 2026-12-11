@@ -1,29 +1,26 @@
 <script setup lang="ts">
 /**
  * PROPOSTA. A porta da base de conhecimento: a lista de bases do workspace, no lugar do campo "Buscar Pergunta" da
- * tela de hoje. Usa a barra, a tabela e o rodapé das listas novas do develop; cada linha abre a base.
+ * tela de hoje. Usa a barra, a tabela e o rodapé das listas do develop, sem título acima da barra (como Credenciais,
+ * Logs e Assinaturas); cada linha abre a base. A busca da barra acha entradas em todas as bases que o perfil vê.
  * Só aparecem as bases que o perfil vê; as outras viram 1 linha de aviso, sem nome.
  */
 import type { Base, Perfil } from './mocks'
-import { bases, entradas, iaLe, nivelDe, pode, validadeDe } from './mocks'
+import { bases, entradas, nivelDe, pode, validadeDe } from './mocks'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
 import TabelaPadrao from './_TabelaPadrao.vue'
 import RodapeDaLista from './_RodapeDaLista.vue'
 
 const props = defineProps<{ t: Textos, perfil: Perfil, estado: 'cheio' | 'vazio' | 'carregando' | 'erro' }>()
-const emit = defineEmits<{ abrir: [base: Base], nova: [], configurar: [base: Base], perguntar: [base: Base], importar: [], excluir: [base: Base], recarregar: [] }>()
+const emit = defineEmits<{ abrir: [base: Base], nova: [], configurar: [base: Base], perguntar: [base: Base], importar: [], excluir: [base: Base], recarregar: [], buscar: [] }>()
 
-const busca = ref('')
 const visiveis = computed(() => props.estado === 'vazio' ? [] : bases.value.filter(b => nivelDe(props.perfil, b) || temColecaoVisivel(b)))
 function temColecaoVisivel(b: Base) {
   return b.colecoes.some(c => nivelDe(props.perfil, b, c.id))
 }
 const escondidas = computed(() => props.estado === 'vazio' ? 0 : bases.value.length - visiveis.value.length)
-const linhas = computed(() => {
-  const q = busca.value.trim().toLowerCase()
-  return visiveis.value.filter(b => !q || `${b.nome} ${b.descricao}`.toLowerCase().includes(q))
-})
+const linhas = visiveis
 
 function resumo(b: Base) {
   const doBase = entradas.value.filter(e => e.baseId === b.id)
@@ -32,7 +29,6 @@ function resumo(b: Base) {
     vencidas: doBase.filter(e => e.status === 'publicada' && validadeDe(e, b).estado === 'vencida').length,
     rascunhosIa: doBase.filter(e => e.status === 'rascunho' && e.origem === 'ia').length,
     erros: doBase.flatMap(e => e.anexos).filter(a => a.status === 'falhou').length,
-    ia: doBase.filter(e => iaLe(e, b)).length,
     atualizada: doBase.reduce((m, e) => e.atualizadaEm > m ? e.atualizadaEm : m, new Date(0)),
   }
 }
@@ -42,7 +38,6 @@ const colunas = computed(() => [
   { key: 'nome', label: props.t.bases.colunas.nome, ordenavel: true, filtro: 'texto' as const },
   { key: 'entradas', label: props.t.bases.colunas.entradas, ordenavel: true },
   { key: 'atencao', label: props.t.bases.colunas.atencao, ajuda: props.t.bases.ajudaAtencao },
-  { key: 'ia', label: props.t.bases.colunas.ia, ajuda: props.t.bases.ajudaIa },
   { key: 'dono', label: props.t.bases.colunas.dono, ordenavel: true, filtro: 'texto' as const },
   { key: 'atualizada', label: props.t.bases.colunas.atualizada, ordenavel: true, filtro: 'data' as const },
 ])
@@ -65,18 +60,12 @@ function menuDe(b: Base) {
 }
 
 const filtradas = ref(linhas.value.length)
+const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t.base.importarEntradas, icon: 'i-lucide-upload', onSelect: () => emit('importar') }]] : [])
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="flex shrink-0 items-start justify-between gap-4 px-4 pb-3 pt-4">
-      <div class="min-w-0">
-        <h1 class="text-lg font-semibold text-highlighted">{{ t.bases.titulo }}</h1>
-        <p class="mt-0.5 max-w-2xl text-sm text-muted">{{ t.bases.descricao }}</p>
-      </div>
-    </div>
-
-    <BarraDaLista v-model:busca="busca" :t="t" :placeholder="t.bases.buscar" :rotulo-criar="perfil === 'owner' ? t.bases.nova : undefined" @criar="emit('nova')" />
+    <BarraDaLista :t="t" :rotulo-busca="estado === 'cheio' ? t.bases.buscar : undefined" :rotulo-criar="perfil === 'owner' ? t.bases.nova : undefined" :menu="menuDaBarra" @buscar="emit('buscar')" @criar="emit('nova')" />
 
     <div class="min-h-0 flex-1 overflow-auto px-3 py-3 sm:px-4">
       <!-- Erro ao carregar -->
@@ -135,10 +124,6 @@ const filtradas = ref(linhas.value.length)
               <UBadge v-if="resumo(row).erros" :label="t.bases.arquivosComErro(resumo(row).erros)" color="warning" variant="soft" size="sm" icon="i-lucide-file-warning" />
               <span v-if="!resumo(row).vencidas && !resumo(row).rascunhosIa && !resumo(row).erros" class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-check" class="size-3.5 text-success" />{{ t.bases.emDia }}</span>
             </div>
-          </template>
-          <template #cell-ia="{ row }">
-            <span v-if="row.ia.ativa" class="flex items-center gap-1.5 text-sm tabular-nums"><UIcon name="i-lucide-bot" class="size-4 text-primary" />{{ t.bases.iaLe(resumo(row).ia, resumo(row).total) }}</span>
-            <span v-else class="text-sm text-muted">{{ t.bases.iaDesligada }}</span>
           </template>
           <template #cell-dono="{ row }">
             <span class="flex items-center gap-2"><UAvatar :text="row.dono.split(' ').map((p: string) => p[0]).join('')" size="2xs" />{{ row.dono }}</span>

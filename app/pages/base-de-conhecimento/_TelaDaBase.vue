@@ -1,20 +1,20 @@
 <script setup lang="ts">
 /**
- * PROPOSTA. A tela de 1 base: as coleções à esquerda, a busca por palavra ou por significado, os filtros rápidos de
- * status e validade, a tabela das entradas com o chip de validade e a ação em lote; na aba "Onde é usada", os
- * agentes e os fluxos que usam a base.
+ * PROPOSTA. A tela de 1 base: voltar e as abas no topo (sem bloco de título, como Agentes de IA); na aba Entradas, a
+ * barra das listas do produto (busca da base, seleção, engrenagem com Configurar e Importar, Perguntar ao BENI e
+ * Nova entrada, filtros rápidos na 2ª linha), as coleções à esquerda e a tabela; na aba "Onde é usada", os agentes e
+ * os fluxos que usam a base.
  *
  * Quem só vê a base enxerga só as entradas publicadas e não tem as ações de escrita.
- * A busca por significado é simulada (sinônimos e pontuação em `mocks.ts`); no produto, é a busca semântica do
- * en-knowledge, a mesma que o agente usa.
  */
 import type { Base, Entrada, Perfil } from './mocks'
-import { buscarPalavra, buscarSignificado, daqui, entradas, iaLe, nivelDe, novoId, pode, validadeDe } from './mocks'
+import { daqui, entradas, nivelDe, novoId, pode, validadeDe } from './mocks'
 import type { Textos } from './textos'
 import BarraDaLista from './_BarraDaLista.vue'
 import TabelaPadrao from './_TabelaPadrao.vue'
 import RodapeDaLista from './_RodapeDaLista.vue'
 import OndeEUsada from './_OndeEUsada.vue'
+import AvatarDoBeni from './_AvatarDoBeni.vue'
 
 const props = defineProps<{ t: Textos, base: Base, perfil: Perfil, carregando?: boolean }>()
 const emit = defineEmits<{
@@ -25,6 +25,7 @@ const emit = defineEmits<{
   importar: []
   abrirFluxo: [id: number]
   ligarAgente: []
+  buscar: []
 }>()
 const aba = defineModel<'entradas' | 'uso'>('aba', { default: 'entradas' })
 const toast = useToast()
@@ -63,8 +64,6 @@ function criarColecao() {
 
 /* ---------- Busca e filtros ---------- */
 
-const modo = ref<'palavra' | 'significado'>('palavra')
-const busca = ref('')
 const rapido = ref<Rapido>('todas')
 const filtros = ref<Record<string, any>>({})
 
@@ -82,29 +81,25 @@ function passa(e: Entrada, f: Rapido) {
     default: return true
   }
 }
-const rapidos = computed(() => (['todas', 'publicadas', 'rascunhos', 'arquivadas', 'vencidas', 'vencem'] as const)
-  .filter(f => podeEditar.value || f === 'todas' || f === 'vencidas' || f === 'vencem')
-  .map(f => ({ valor: f, rotulo: props.t.base.filtros[f]!, n: daColecao.value.filter(e => passa(e, f)).length })))
+const ICONES: Record<Rapido, string> = { todas: 'i-lucide-layers', publicadas: 'i-lucide-circle-check', rascunhos: 'i-lucide-pencil-line', arquivadas: 'i-lucide-archive', vencidas: 'i-lucide-calendar-x', vencem: 'i-lucide-calendar-clock' }
+const rapidos = computed(() => (['publicadas', 'rascunhos', 'arquivadas', 'vencidas', 'vencem'] as const)
+  .filter(f => podeEditar.value || f === 'vencidas' || f === 'vencem')
+  .map(f => ({ valor: f, rotulo: props.t.base.filtros[f]!, icone: ICONES[f], cor: f === 'vencidas' ? 'error' as const : f === 'vencem' ? 'warning' as const : 'primary' as const })))
 
-const doRapido = computed(() => daColecao.value.filter(e => passa(e, rapido.value)))
-const candidatas = computed(() => modo.value === 'significado' && busca.value.trim() ? buscarSignificado(doRapido.value, busca.value) : null)
-const relevancias = computed(() => new Map((candidatas.value ?? []).map(c => [c.entrada.id, c.score])))
-const linhas = computed(() => candidatas.value ? candidatas.value.map(c => c.entrada) : buscarPalavra(doRapido.value, busca.value))
+const linhas = computed(() => daColecao.value.filter(e => passa(e, rapido.value)))
 
 const camposNaTabela = computed(() => props.base.campos.filter(c => c.tipo === 'lista').slice(0, 2))
 
 const colunas = computed(() => {
   const c = props.t.base.colunas
-  const significado = modo.value === 'significado' && !!busca.value.trim()
   return [
     { key: 'acoes', label: c.acoes },
-    ...(significado ? [{ key: 'relevancia', label: c.relevancia, ajuda: props.t.base.ajudaRelevancia }] : []),
-    { key: 'titulo', label: c.titulo, ordenavel: !significado, filtro: 'texto' as const },
-    ...(colecaoAtiva.value === 'todas' && props.base.colecoes.length ? [{ key: 'colecao', label: c.colecao, ordenavel: !significado, filtro: 'opcoes' as const, opcoes: colecoesVisiveis.value.map(x => ({ valor: x.nome, rotulo: x.nome })) }] : []),
-    ...camposNaTabela.value.filter(f => !(f.id === 'pais' && colecaoAtiva.value !== 'todas')).map(f => ({ key: `campo:${f.id}`, label: f.nome, ordenavel: !significado, filtro: 'opcoes' as const, opcoes: (f.opcoes ?? []).map(o => ({ valor: o, rotulo: o })) })),
-    { key: 'status', label: c.status, ordenavel: !significado, filtro: 'opcoes' as const, opcoes: (['rascunho', 'publicada', 'arquivada'] as const).map(s => ({ valor: s, rotulo: props.t.status[s]! })) },
-    { key: 'validade', label: c.validade, ordenavel: !significado, ajuda: props.t.base.ajudaValidade },
-    { key: 'atualizada', label: c.atualizada, ordenavel: !significado, filtro: 'data' as const },
+    { key: 'titulo', label: c.titulo, ordenavel: true, filtro: 'texto' as const },
+    ...(colecaoAtiva.value === 'todas' && props.base.colecoes.length ? [{ key: 'colecao', label: c.colecao, ordenavel: true, filtro: 'opcoes' as const, opcoes: colecoesVisiveis.value.map(x => ({ valor: x.nome, rotulo: x.nome })) }] : []),
+    ...camposNaTabela.value.filter(f => !(f.id === 'pais' && colecaoAtiva.value !== 'todas')).map(f => ({ key: `campo:${f.id}`, label: f.nome, ordenavel: true, filtro: 'opcoes' as const, opcoes: (f.opcoes ?? []).map(o => ({ valor: o, rotulo: o })) })),
+    { key: 'status', label: c.status, ordenavel: true, filtro: 'opcoes' as const, opcoes: (['rascunho', 'publicada', 'arquivada'] as const).map(s => ({ valor: s, rotulo: props.t.status[s]! })) },
+    { key: 'validade', label: c.validade, ordenavel: true, ajuda: props.t.base.ajudaValidade },
+    { key: 'atualizada', label: c.atualizada, ordenavel: true, filtro: 'data' as const },
   ]
 })
 
@@ -127,7 +122,10 @@ function limparFiltros() {
 }
 
 const filtradas = ref(0)
-const iaConta = computed(() => daBase.value.filter(e => iaLe(e, props.base)).length)
+const menuDaBarra = computed(() => [[
+  ...(podeAdministrar.value ? [{ label: props.t.base.configurarBase, icon: 'i-lucide-settings-2', onSelect: () => emit('configurar') }] : []),
+  ...(podeEditar.value ? [{ label: props.t.base.importarEntradas, icon: 'i-lucide-upload', onSelect: () => emit('importar') }] : []),
+]])
 
 /* ---------- Validade e status na tabela ---------- */
 
@@ -165,7 +163,7 @@ function duplicar(e: Entrada) {
 /* ---------- Ação em lote ---------- */
 
 const selecionadas = ref<number[]>([])
-watch([colecaoAtiva, rapido, modo], () => { selecionadas.value = [] })
+watch([colecaoAtiva, rapido], () => { selecionadas.value = [] })
 
 function mudarStatus(ids: number[], status: Entrada['status'], msg: string) {
   for (const e of entradas.value) if (ids.includes(e.id)) { e.status = status; e.atualizadaEm = new Date() }
@@ -184,9 +182,13 @@ function mover(id: number | null) {
   selecionadas.value = []
   toast.add({ title: props.t.base.lote.feito.mover(n, nomeDaColecao(id)), color: 'success', icon: 'i-lucide-folder-input' })
 }
-const menuMover = computed(() => [[
-  ...props.base.colecoes.map(c => ({ label: c.nome, icon: 'i-lucide-folder', onSelect: () => mover(c.id) })),
-  { label: props.t.base.semColecao, icon: 'i-lucide-folder-x', onSelect: () => mover(null) },
+const menuDoLote = computed(() => [[
+  { label: props.t.base.lote.mover, icon: 'i-lucide-folder-input', children: [[
+    ...props.base.colecoes.map(c => ({ label: c.nome, icon: 'i-lucide-folder', onSelect: () => mover(c.id) })),
+    { label: props.t.base.semColecao, icon: 'i-lucide-folder-x', onSelect: () => mover(null) },
+  ]] },
+  { label: props.t.base.lote.renovar, icon: 'i-lucide-calendar-plus', onSelect: renovar },
+  { label: props.t.base.lote.arquivar, icon: 'i-lucide-archive', onSelect: () => mudarStatus(selecionadas.value, 'arquivada', props.t.base.lote.feito.arquivar(selecionadas.value.length)) },
 ]])
 
 const aExcluir = ref<number[]>([])
@@ -211,33 +213,11 @@ const abas = computed(() => [
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <!-- Cabeçalho da base -->
-    <div class="shrink-0 px-4 pt-3">
-      <UButton :label="t.base.voltar" icon="i-lucide-arrow-left" color="neutral" variant="link" size="xs" class="-ml-1 px-1" @click="emit('voltar')" />
-      <div class="mt-1 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div class="flex min-w-0 flex-1 items-start gap-3">
-          <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><UIcon :name="base.icone" class="size-5" /></span>
-          <div class="min-w-0">
-            <h1 class="text-lg font-semibold leading-tight text-highlighted">{{ base.nome }}</h1>
-            <p class="mt-0.5 line-clamp-2 max-w-2xl text-sm text-muted">{{ base.descricao }}</p>
-            <UTooltip :text="base.ia.ativa ? t.base.iaResumoAjuda : undefined">
-              <span class="mt-1.5 inline-flex items-center gap-1.5 text-xs" :class="base.ia.ativa ? 'text-primary' : 'text-muted'">
-                <UIcon :name="base.ia.ativa ? 'i-lucide-bot' : 'i-lucide-bot-off'" class="size-3.5" />
-                {{ base.ia.ativa ? t.base.iaResumo(iaConta, daBase.length) : t.base.iaDesligada }}
-              </span>
-            </UTooltip>
-          </div>
-        </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
-          <UButton :label="t.base.perguntar" icon="i-lucide-sparkles" color="neutral" variant="outline" size="sm" @click="emit('perguntar')" />
-          <UButton v-if="podeEditar" :label="t.base.importar" icon="i-lucide-import" color="neutral" variant="outline" size="sm" @click="emit('importar')" />
-          <UTooltip v-if="podeAdministrar" :text="t.base.configurar">
-            <UButton icon="i-lucide-settings-2" color="neutral" variant="outline" size="sm" :aria-label="t.base.configurar" @click="emit('configurar')" />
-          </UTooltip>
-          <UButton v-if="podeEditar" :label="t.base.novaEntrada" icon="i-lucide-plus" size="sm" class="transition-transform hover:-translate-y-0.5" @click="emit('abrirEntrada', null, typeof colecaoAtiva === 'number' ? colecaoAtiva : null)" />
-        </div>
-      </div>
-      <UTabs v-model="aba" :items="abas" :content="false" variant="link" size="sm" class="mt-3" />
+    <div class="flex shrink-0 items-center gap-2 px-3 sm:px-4">
+      <UTooltip :text="t.base.voltarPara">
+        <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" :aria-label="t.base.voltarPara" @click="emit('voltar')" />
+      </UTooltip>
+      <UTabs v-model="aba" :items="abas" :content="false" variant="link" class="min-w-0 flex-1" />
     </div>
 
     <!-- Onde é usada -->
@@ -277,56 +257,49 @@ const abas = computed(() => [
       </nav>
 
       <div class="flex min-w-0 flex-1 flex-col">
-        <BarraDaLista v-model:busca="busca" :t="t" :placeholder="modo === 'palavra' ? t.base.buscar : t.base.buscarSignificado" :tem-filtro="temFiltro" @limpar-filtros="limparFiltros">
-          <template #busca>
-            <UTooltip :text="t.base.modoAjuda">
-              <UTabs
-                v-model="modo"
-                :items="[{ label: t.base.modoPalavra, value: 'palavra', icon: 'i-lucide-text-search' }, { label: t.base.modoSignificado, value: 'significado', icon: 'i-lucide-sparkles' }]"
-                :content="false"
-                size="xs"
-                variant="pill"
-                :ui="{ list: 'p-0.5' }"
-              />
-            </UTooltip>
+        <BarraDaLista :t="t" :rotulo-busca="t.base.buscar" :rotulo-criar="podeEditar ? t.base.novaEntrada : undefined" :tem-filtro="temFiltro" :menu="menuDaBarra" @buscar="emit('buscar')" @criar="emit('abrirEntrada', null, typeof colecaoAtiva === 'number' ? colecaoAtiva : null)" @limpar-filtros="limparFiltros">
+          <template v-if="selecionadas.length" #esquerda>
+            <div class="flex flex-wrap items-center justify-center rounded-md bg-muted p-1">
+              <span class="text-nowrap px-1 text-xs font-medium text-success">{{ t.base.lote.selecionadas(selecionadas.length) }}</span>
+              <USeparator orientation="vertical" class="h-5 px-2" />
+              <UTooltip :text="t.base.lote.publicar">
+                <UButton icon="i-lucide-send" size="sm" color="neutral" variant="ghost" :aria-label="t.base.lote.publicar" @click="mudarStatus(selecionadas, 'publicada', t.base.lote.feito.publicar(selecionadas.length))" />
+              </UTooltip>
+              <UDropdownMenu :items="menuDoLote">
+                <UTooltip :text="t.base.lote.mais">
+                  <UButton icon="i-lucide-ellipsis" size="sm" color="neutral" variant="ghost" :aria-label="t.base.lote.mais" />
+                </UTooltip>
+              </UDropdownMenu>
+              <UTooltip :text="t.base.lote.excluir">
+                <UButton icon="i-lucide-trash-2" size="sm" color="error" variant="ghost" :aria-label="t.base.lote.excluir" @click="pedirExclusao([...selecionadas])" />
+              </UTooltip>
+              <UTooltip :text="t.base.lote.limpar">
+                <UButton icon="i-lucide-x" size="sm" color="neutral" variant="ghost" :aria-label="t.base.lote.limpar" @click="selecionadas = []" />
+              </UTooltip>
+            </div>
+          </template>
+          <UButton :label="t.base.perguntar" color="neutral" variant="outline" size="sm" @click="emit('perguntar')">
+            <template #leading><AvatarDoBeni tamanho="sm" /></template>
+          </UButton>
+          <template #filtros>
+            <UButton
+              v-for="f in rapidos"
+              :key="f.valor"
+              size="sm"
+              :icon="f.icone"
+              :label="f.rotulo"
+              :color="rapido === f.valor ? f.cor : 'neutral'"
+              :variant="rapido === f.valor ? 'subtle' : 'soft'"
+              :aria-pressed="rapido === f.valor"
+              class="shrink-0"
+              @click="rapido = rapido === f.valor ? 'todas' : f.valor"
+            />
           </template>
         </BarraDaLista>
 
         <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-3 py-3 sm:px-4">
           <UAlert v-if="base.legada" color="info" variant="subtle" icon="i-lucide-history" :description="t.base.legadaAviso" />
           <UAlert v-if="!podeEditar && nivelBase" color="neutral" variant="subtle" icon="i-lucide-eye" :description="t.base.somenteVer(base.dono)" />
-
-          <!-- Filtros rápidos -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <UButton
-              v-for="f in rapidos"
-              :key="f.valor"
-              size="xs"
-              :color="rapido === f.valor ? 'primary' : 'neutral'"
-              :variant="rapido === f.valor ? 'soft' : 'ghost'"
-              :aria-pressed="rapido === f.valor"
-              @click="rapido = f.valor"
-            >
-              {{ f.rotulo }}
-              <span class="tabular-nums" :class="rapido === f.valor ? 'text-primary' : 'text-muted'">{{ f.n }}</span>
-            </UButton>
-          </div>
-
-          <!-- Selecionadas (cópia do bloco da tabela de itens, com as ações da base) -->
-          <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="-translate-y-1 opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-            <div v-if="selecionadas.length" class="flex flex-wrap items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
-              <span class="text-sm font-medium text-primary">{{ t.base.lote.selecionadas(selecionadas.length) }}</span>
-              <USeparator orientation="vertical" class="mx-1 h-5" />
-              <UButton :label="t.base.lote.publicar" icon="i-lucide-send" size="xs" color="neutral" variant="outline" @click="mudarStatus(selecionadas, 'publicada', t.base.lote.feito.publicar(selecionadas.length))" />
-              <UDropdownMenu :items="menuMover">
-                <UButton :label="t.base.lote.mover" icon="i-lucide-folder-input" trailing-icon="i-lucide-chevron-down" size="xs" color="neutral" variant="outline" />
-              </UDropdownMenu>
-              <UButton :label="t.base.lote.renovar" icon="i-lucide-calendar-plus" size="xs" color="neutral" variant="outline" @click="renovar" />
-              <UButton :label="t.base.lote.arquivar" icon="i-lucide-archive" size="xs" color="neutral" variant="outline" @click="mudarStatus(selecionadas, 'arquivada', t.base.lote.feito.arquivar(selecionadas.length))" />
-              <UButton :label="t.base.lote.excluir" icon="i-lucide-trash-2" size="xs" color="error" variant="outline" @click="pedirExclusao([...selecionadas])" />
-              <UButton :label="t.base.lote.limpar" size="xs" color="neutral" variant="link" class="ml-auto" @click="selecionadas = []" />
-            </div>
-          </Transition>
 
           <TabelaPadrao
             v-model:filtros="filtros"
@@ -338,7 +311,7 @@ const abas = computed(() => [
             :carregando="carregando"
             :selecao="podeEditar"
             :rotulo-da-linha="(e: Entrada) => e.titulo"
-            :vazio="busca.trim() ? (modo === 'significado' ? t.base.vazioSignificado : t.base.vazioBusca) : colecaoAtiva === 'todas' ? t.base.vazio : t.base.vazioColecao"
+            :vazio="temFiltro ? t.base.vazioBusca : colecaoAtiva === 'todas' ? t.base.vazio : t.base.vazioColecao"
             @filtradas="n => filtradas = n"
             @linha="e => emit('abrirEntrada', e, e.colecaoId)"
           >
@@ -347,20 +320,9 @@ const abas = computed(() => [
                 <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" size="xs" :aria-label="t.lista.acoesDe(row.titulo)" @click.stop />
               </UDropdownMenu>
             </template>
-            <template #cell-relevancia="{ row }">
-              <span class="flex w-20 items-center gap-2">
-                <UProgress :model-value="Math.round((relevancias.get(row.id) ?? 0) * 100)" size="xs" class="w-10" aria-hidden="true" />
-                <span class="text-xs tabular-nums text-muted">{{ t.base.relevancia(Math.round((relevancias.get(row.id) ?? 0) * 100)) }}</span>
-              </span>
-            </template>
             <template #cell-titulo="{ row }">
               <span class="flex min-w-0 max-w-md flex-col gap-0.5">
-                <span class="flex items-center gap-1.5">
-                  <span class="truncate font-medium text-highlighted">{{ row.titulo }}</span>
-                  <UTooltip v-if="!iaLe(row, base) && base.ia.ativa && row.status === 'publicada'" :text="t.base.iaNaoLe">
-                    <UIcon name="i-lucide-bot-off" class="size-3.5 shrink-0 text-dimmed" />
-                  </UTooltip>
-                </span>
+                <span class="truncate font-medium text-highlighted">{{ row.titulo }}</span>
                 <span v-if="row.anexos.length" class="flex items-center gap-1 text-xs text-muted">
                   <UIcon name="i-lucide-paperclip" class="size-3" />{{ row.anexos.length }}
                   <UIcon v-if="row.anexos.some((a: any) => a.status === 'falhou')" name="i-lucide-file-warning" class="size-3 text-warning" />
