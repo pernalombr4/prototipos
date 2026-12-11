@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * PROPOSTA. A porta da base de conhecimento: a lista de bases do workspace, no lugar do campo "Buscar Pergunta" da
- * tela de hoje. Usa a barra, a tabela e o rodapé das listas do develop, sem título acima da barra (como Credenciais,
- * Logs e Assinaturas); cada linha abre a base. A busca da barra acha entradas em todas as bases que o perfil vê.
+ * tela de hoje. Título e descrição no padrão do Início, depois a barra, a tabela e o rodapé das listas do develop;
+ * cada linha abre a base. O nome abre um cartão ao passar o mouse, como o membro na tela de Logs. A busca da barra acha entradas em todas as bases que o perfil vê.
  * Só aparecem as bases que o perfil vê; as outras viram 1 linha de aviso, sem nome.
  */
 import type { Base, Perfil } from './mocks'
@@ -37,11 +37,29 @@ function resumo(b: Base) {
 const colunas = computed(() => [
   { key: 'acoes', label: props.t.bases.colunas.acoes },
   { key: 'nome', label: props.t.bases.colunas.nome, ordenavel: true, filtro: 'texto' as const },
+  { key: 'colecoes', label: props.t.bases.colunas.colecoes, ordenavel: true, filtro: 'texto' as const },
   { key: 'entradas', label: props.t.bases.colunas.entradas, ordenavel: true, filtro: 'texto' as const },
   { key: 'atencao', label: props.t.bases.colunas.atencao, ajuda: props.t.bases.ajudaAtencao, filtro: 'opcoes' as const, opcoes: Object.entries(props.t.bases.atencaoOpcoes).map(([valor, rotulo]) => ({ valor, rotulo })) },
   { key: 'dono', label: props.t.bases.colunas.dono, ordenavel: true, filtro: 'texto' as const },
+  { key: 'criada', label: props.t.bases.colunas.criada, ordenavel: true, filtro: 'data' as const },
   { key: 'atualizada', label: props.t.bases.colunas.atualizada, ordenavel: true, filtro: 'data' as const },
 ])
+
+const pendencias = [
+  { chave: 'vencidas', filtro: 'vencidas', icone: 'i-lucide-calendar-x', cor: 'text-error' },
+  { chave: 'vencem', filtro: 'vencem', icone: 'i-lucide-calendar-clock', cor: 'text-warning' },
+  { chave: 'revisar', filtro: 'rascunhos', icone: 'i-lucide-file-pen-line', cor: 'text-primary' },
+] as const
+function rotuloDa(chave: 'vencidas' | 'vencem' | 'revisar', n: number) {
+  return chave === 'vencidas' ? props.t.bases.vencidas(n) : chave === 'vencem' ? props.t.bases.vencem(n) : props.t.bases.revisar(n)
+}
+function atencaoDe(b: Base) {
+  const r = resumo(b)
+  const itens = pendencias.filter(p => r[p.chave]).map(p => ({ ...p, n: r[p.chave] }))
+  const total = itens.reduce((s, i) => s + i.n, 0)
+  const cor = r.vencidas ? 'error' as const : r.vencem ? 'warning' as const : 'primary' as const
+  return { itens, total, cor }
+}
 
 function avisos(b: Base) {
   const r = resumo(b)
@@ -51,7 +69,9 @@ function avisos(b: Base) {
 function valor(b: Base, key: string): string | number | Date | string[] {
   if (key === 'atencao') return avisos(b)
   if (key === 'nome') return b.nome
+  if (key === 'colecoes') return b.colecoes.length
   if (key === 'entradas') return resumo(b).total
+  if (key === 'criada') return b.criadaEm
   if (key === 'dono') return b.dono
   if (key === 'atualizada') return resumo(b).atualizada
   return ''
@@ -75,6 +95,10 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
+    <div class="shrink-0 px-3 pt-3 sm:px-4">
+      <h1 class="truncate text-2xl font-bold tracking-tight text-highlighted">{{ t.bases.titulo }}</h1>
+      <p class="line-clamp-1 text-sm text-muted">{{ t.bases.descricao }}</p>
+    </div>
     <BarraDaLista :t="t" :rotulo-busca="estado === 'cheio' ? t.bases.buscar : undefined" :rotulo-criar="perfil === 'owner' ? t.bases.nova : undefined" :menu="menuDaBarra" @buscar="emit('buscar')" @criar="emit('nova')" />
 
     <div class="min-h-0 flex-1 overflow-auto px-3 py-3 sm:px-4">
@@ -123,30 +147,64 @@ const menuDaBarra = computed(() => props.perfil === 'owner' ? [[{ label: props.t
             </UDropdownMenu>
           </template>
           <template #cell-nome="{ row }">
-            <div class="flex min-w-0 max-w-md items-start gap-2.5 py-1">
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><UIcon :name="row.icone" class="size-4" /></span>
-              <span class="min-w-0">
-                <span class="block truncate font-medium text-highlighted">{{ row.nome }}</span>
-                <span class="block truncate text-xs text-muted">{{ row.descricao }}</span>
-                <span class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-dimmed">
-                  <span v-if="row.colecoes.length">{{ t.bases.colecoes(row.colecoes.length) }}</span>
-                  <UBadge v-if="row.legada" :label="t.bases.legada" color="neutral" variant="soft" size="sm" />
+            <UPopover mode="hover" :open-delay="500" :content="{ align: 'start', side: 'bottom' }">
+              <div class="-mx-2 flex min-w-0 max-w-md items-center gap-2.5 rounded-md p-2 transition-colors hover:bg-primary/20">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><UIcon :name="row.icone" class="size-4" /></span>
+                <span class="min-w-0">
+                  <span class="block truncate font-medium text-highlighted">{{ row.nome }}</span>
+                  <span class="block truncate text-xs text-muted">{{ row.descricao }}</span>
                 </span>
-              </span>
-            </div>
+              </div>
+              <template #content>
+                <div class="w-80 text-sm">
+                  <div class="flex items-start gap-3 p-4">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><UIcon :name="row.icone" class="size-5" /></span>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-highlighted">{{ row.nome }}</p>
+                      <p class="mt-0.5 text-muted">{{ row.descricao }}</p>
+                    </div>
+                  </div>
+                  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-default px-4 py-3 text-xs">
+                    <dt class="text-muted">{{ t.bases.colunas.dono }}</dt><dd class="text-highlighted">{{ row.dono }}</dd>
+                    <dt class="text-muted">{{ t.bases.colunas.colecoes }}</dt>
+                    <dd class="text-highlighted">{{ row.colecoes.length ? row.colecoes.map((c: { nome: string }) => c.nome).join(', ') : t.bases.semColecoes }}</dd>
+                    <dt class="text-muted">{{ t.bases.colunas.criada }}</dt><dd class="text-highlighted">{{ t.data(row.criadaEm) }}</dd>
+                  </dl>
+                </div>
+              </template>
+            </UPopover>
           </template>
+          <template #cell-colecoes="{ row }"><span class="tabular-nums">{{ row.colecoes.length }}</span></template>
           <template #cell-entradas="{ row }"><span class="tabular-nums">{{ resumo(row).total }}</span></template>
           <template #cell-atencao="{ row }">
-            <div class="flex flex-wrap gap-1">
-              <UButton v-if="resumo(row).vencidas" :label="t.bases.vencidas(resumo(row).vencidas)" color="error" variant="soft" size="xs" icon="i-lucide-calendar-x" @click.stop="emit('abrir', row, 'vencidas')" />
-              <UButton v-if="resumo(row).vencem" :label="t.bases.vencem(resumo(row).vencem)" color="warning" variant="soft" size="xs" icon="i-lucide-calendar-clock" @click.stop="emit('abrir', row, 'vencem')" />
-              <UButton v-if="resumo(row).revisar" :label="t.bases.revisar(resumo(row).revisar)" color="primary" variant="soft" size="xs" icon="i-lucide-file-pen-line" @click.stop="emit('abrir', row, 'rascunhos')" />
-              <span v-if="!resumo(row).vencidas && !resumo(row).vencem && !resumo(row).revisar" class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-check" class="size-3.5 text-success" />{{ t.bases.emDia }}</span>
-            </div>
+            <UPopover v-if="atencaoDe(row).total" mode="hover" :open-delay="200" :content="{ align: 'start', side: 'bottom' }">
+              <UBadge :label="t.bases.pedemAtencao(atencaoDe(row).total)" :color="atencaoDe(row).cor" variant="soft" icon="i-lucide-circle-alert" class="cursor-default" />
+              <template #content>
+                <div class="w-80 p-2 text-sm">
+                  <p class="px-2 pb-1 pt-1 text-xs font-medium text-muted">{{ t.bases.atencaoTitulo }}</p>
+                  <button
+                    v-for="i in atencaoDe(row).itens"
+                    :key="i.chave"
+                    type="button"
+                    class="flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:bg-elevated"
+                    @click.stop="emit('abrir', row, i.filtro)"
+                  >
+                    <UIcon :name="i.icone" class="mt-0.5 size-4 shrink-0" :class="i.cor" />
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-medium text-highlighted">{{ rotuloDa(i.chave, i.n) }}</span>
+                      <span class="block text-xs text-muted">{{ t.bases.atencaoAcao[i.chave] }}</span>
+                    </span>
+                    <UIcon name="i-lucide-chevron-right" class="mt-0.5 size-4 shrink-0 text-dimmed" />
+                  </button>
+                </div>
+              </template>
+            </UPopover>
+            <span v-else class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-check" class="size-3.5 text-success" />{{ t.bases.emDia }}</span>
           </template>
           <template #cell-dono="{ row }">
             <span class="flex items-center gap-2"><UAvatar :text="row.dono.split(' ').map((p: string) => p[0]).join('')" size="2xs" />{{ row.dono }}</span>
           </template>
+          <template #cell-criada="{ row }"><span class="text-muted">{{ t.data(row.criadaEm) }}</span></template>
           <template #cell-atualizada="{ row }"><span class="text-muted">{{ t.data(resumo(row).atualizada) }}</span></template>
         </TabelaPadrao>
 

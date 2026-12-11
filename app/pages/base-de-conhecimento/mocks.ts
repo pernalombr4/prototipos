@@ -55,6 +55,7 @@ export interface Base {
   descricao: string
   icone: string
   dono: string
+  criadaEm: Date
   validadePadrao: 0 | 6 | 12 | 24
   avisoDias: number
   campos: CampoDaBase[]
@@ -138,6 +139,7 @@ const bases0: Base[] = [
     descricao: 'Modelos aprovados para responder ofícios de bloqueio, desbloqueio e pedido de informação, por país.',
     icone: 'i-lucide-scale',
     dono: 'Rafael Monteiro',
+    criadaEm: daqui(-640),
     validadePadrao: 12,
     avisoDias: 30,
     campos: [
@@ -159,6 +161,7 @@ const bases0: Base[] = [
     descricao: 'Benefícios, férias e conduta. Os PDFs oficiais ficam anexados a cada política.',
     icone: 'i-lucide-users',
     dono: 'Lívia Arantes',
+    criadaEm: daqui(-495),
     validadePadrao: 24,
     avisoDias: 30,
     campos: [
@@ -179,6 +182,7 @@ const bases0: Base[] = [
     descricao: 'Como responder os chamados mais comuns. O agente de triagem propõe procedimentos novos como rascunho.',
     icone: 'i-lucide-headset',
     dono: 'Bruno Kato',
+    criadaEm: daqui(-325),
     validadePadrao: 6,
     avisoDias: 15,
     campos: [
@@ -199,6 +203,7 @@ const bases0: Base[] = [
     descricao: 'As perguntas públicas respondidas da tela antiga, trazidas por importação. A tela antiga sai depois da importação.',
     icone: 'i-lucide-messages-square',
     dono: 'Helena Prado',
+    criadaEm: daqui(-13),
     validadePadrao: 0,
     avisoDias: 0,
     campos: [{ id: 'categoria', nome: 'Categoria de origem', tipo: 'texto' }],

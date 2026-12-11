@@ -61,6 +61,10 @@
 | Nó e gatilho no Spaceflow | Nome simulando a configuração | Nome original ("Base de conhecimento", "Entrada da base de conhecimento") e "Configure o nó para começar" quando está em branco |
 | Andaime | Com dados, Vazio, Carregando, Erro | Mais "Primeiro acesso", em toda tela: lista, base, Onde é usada e Spaceflow |
 | Topo da base | Voltar e as abas na mesma linha; o nome só na trilha | Voltar, o nome da base em título e a descrição numa linha, acima das abas, no padrão do título do Início |
+| Topo da lista de bases | Sem título; a barra no alto, como Credenciais, Logs e Assinaturas | "Bases de conhecimento" em título e a descrição numa linha, no mesmo padrão do topo da base |
+| Pede atenção na lista | Até 3 avisos lado a lado (vencidas, vencem em breve, rascunhos para revisar) | 1 aviso só, "N entradas pedem atenção", na cor do mais grave. Com o mouse em cima, um quadro lista cada pendência com a ação que ela pede; clicar numa abre a base filtrada |
+| Nome da base na lista | Nome, descrição cortada, o número de coleções e o selo "Veio da tela antiga" | Nome e descrição. Com o mouse em cima, um cartão mostra a descrição inteira, o dono, as coleções e a data de criação, como o membro na tela de Logs. O selo da tela antiga saiu |
+| Colunas da lista | Ações, Nome, Entradas, Pede atenção, Dono, Atualizada em | Mais Coleções (depois de Nome) e Criada em (antes de Atualizada em) |
 | Perguntar ao BENI no topo da base | Botão com o BENI e o texto, do lado de Nova entrada | Só o rosto do BENI, na largura de um botão de ícone, com a dica "Perguntar ao BENI". A cada 12 s, dá um pulinho de 2 s; com o mouse em cima, fala. Quem pede menos movimento no sistema não vê o pulo |
 
 - **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
@@ -68,6 +72,15 @@
 - **Perguntar ao BENI:** pedido da redatora depois do 1º envio da rodada ("pode ser só a carinha do beni com uma
   animaçao que chame atençao, mas com menor largura"). O desenho do BENI ocupa só o meio do quadro, então o
   avatar passa um pouco da borda do botão, e a barra mantém a altura.
+- **Lista de bases:** pedido da redatora depois do 2º envio: título e subtítulo também na lista; "o que pede atenção,
+  você precisa resumir ... em uma badge única que com hover tem um popover mostrando exatamente quais são as ações";
+  coleções em outra coluna; um popover na descrição "como acontece na tela de logs, com a coluna que mostra o membro";
+  tirar "Veio da tela antiga"; e a coluna Criada em. Na tela de Logs, a célula do membro abre um `UPopover` em modo hover
+  com 500 ms de espera e um cartão de 288 px, e o fundo da célula fica `bg-primary/20` com o mouse em cima (en-space,
+  develop, commit 17e896ca4, `src/components/entity/audit-logs/view/many/EntityAuditLogsViewManyTable.vue` e
+  `src/components/entity/members/view/one/EntityMembersViewOneColumn.vue`); o cartão da base copia esse comportamento.
+  O aviso de atenção abre em 200 ms, porque é o atalho para a ação. As 3 pendências não se somam 2 vezes: vencidas e
+  vencem em breve contam só publicadas, e rascunhos só rascunhos.
 - **Título da base:** pedido da redatora depois do 1º envio ("gostaria de ter o titulo da pagina ali no header antes
   das abas"). O Início do produto abre com título em `text-2xl` e negrito e uma linha de descrição embaixo
   (en-space, develop, commit e0aa6c771, `src/components/common/WelcomeCard.vue`); a base copia esse formato. A lista
@@ -104,7 +117,10 @@
 
 | Print | O que mostra |
 |---|---|
-| `evidencias/proposta-01-lista-de-bases.jpg` | A coluna Pede atenção com Vencidas, Vencem em breve e Rascunhos para revisar |
+| `evidencias/proposta-01-lista-de-bases.jpg` | A lista com título, a coluna Coleções e 1 aviso de atenção por base |
+| `evidencias/proposta-19-o-que-pede-atencao.jpg` | O quadro do aviso de atenção, com cada pendência e a ação que ela pede |
+| `evidencias/proposta-20-cartao-da-base.jpg` | O cartão do nome da base: descrição inteira, dono, coleções e data de criação |
+| `evidencias/proposta-21-lista-escuro-es.jpg` | A lista no escuro e em espanhol, com Creada el e Actualizada el |
 | `evidencias/proposta-02-tela-da-base.jpg` | O menu da entrada com Alterar status aberto |
 | `evidencias/proposta-03-rascunho-da-ia.jpg` | A gaveta: visão rápida, pastas e o rodapé de um rascunho proposto pela IA |
 | `evidencias/proposta-12-entrada-em-pagina.jpg` | A entrada em página inteira, aberta por Editar |

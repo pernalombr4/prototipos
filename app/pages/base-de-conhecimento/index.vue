@@ -20,7 +20,7 @@ import GavetaLateral from './_GavetaLateral.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
 import ModalDoNo from './_ModalDoNo.vue'
 import type { Base, ConfigDoGatilho, ConfigDoNo, Entrada as TipoEntrada, Perfil } from './mocks'
-import { bases, entradas, nivelDe, novoId, perfis, reiniciarDados, usos, workspace } from './mocks'
+import { HOJE, bases, entradas, nivelDe, novoId, perfis, reiniciarDados, usos, workspace } from './mocks'
 import { textos } from './textos'
 
 definePageMeta({
@@ -167,7 +167,7 @@ function criarBase() {
   if (!nome) { erroDaNovaBase.value = t.value.novaBase.nomeObrigatorio; return }
   if (bases.value.some(b => b.nome.toLowerCase() === nome.toLowerCase())) { erroDaNovaBase.value = t.value.novaBase.nomeRepetido; return }
   const b: Base = {
-    id: novoId(), nome, descricao: novaBase.value.descricao.trim(), icone: 'i-lucide-library-big', dono: perfis[perfil.value].nome,
+    id: novoId(), nome, descricao: novaBase.value.descricao.trim(), icone: 'i-lucide-library-big', dono: perfis[perfil.value].nome, criadaEm: HOJE,
     validadePadrao: novaBase.value.validade, avisoDias: novaBase.value.validade ? 30 : 0, campos: [], colecoes: [], permissoes: [],
     ia: { ativa: true, soValidas: true, lerAnexos: true, agentes: 'todos' },
   }
