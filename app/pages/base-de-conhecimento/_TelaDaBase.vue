@@ -232,11 +232,17 @@ const abas = computed(() => [
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="flex shrink-0 items-center gap-2 px-3 sm:px-4">
+    <div class="flex shrink-0 items-start gap-2 px-3 pt-3 sm:px-4">
       <UTooltip :text="t.base.voltarPara">
-        <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" :aria-label="t.base.voltarPara" @click="emit('voltar')" />
+        <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" class="mt-0.5" :aria-label="t.base.voltarPara" @click="emit('voltar')" />
       </UTooltip>
-      <UTabs v-model="aba" :items="abas" :content="false" variant="link" class="min-w-0 flex-1" />
+      <div class="min-w-0 flex-1">
+        <h1 class="truncate text-2xl font-bold tracking-tight text-highlighted">{{ base.nome }}</h1>
+        <p v-if="base.descricao" class="line-clamp-1 text-sm text-muted">{{ base.descricao }}</p>
+      </div>
+    </div>
+    <div class="shrink-0 px-3 sm:px-4">
+      <UTabs v-model="aba" :items="abas" :content="false" variant="link" class="min-w-0" />
     </div>
 
     <!-- Onde é usada -->
@@ -335,6 +341,7 @@ const abas = computed(() => [
           <UEmpty
             v-if="semDados"
             variant="naked"
+            size="sm"
             class="my-auto"
             :icon="estado === 'primeiro' ? 'i-lucide-library-big' : 'i-lucide-file-text'"
             :title="estado === 'primeiro' ? t.estados.basePrimeiroTitulo(base.nome) : t.estados.baseVazioTitulo"

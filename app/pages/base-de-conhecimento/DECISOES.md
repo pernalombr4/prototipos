@@ -60,6 +60,7 @@
 | Configurar a base | Geral, Campos, Permissões, Uso pela IA | Geral e Campos |
 | Nó e gatilho no Spaceflow | Nome simulando a configuração | Nome original ("Base de conhecimento", "Entrada da base de conhecimento") e "Configure o nó para começar" quando está em branco |
 | Andaime | Com dados, Vazio, Carregando, Erro | Mais "Primeiro acesso", em toda tela: lista, base, Onde é usada e Spaceflow |
+| Topo da base | Voltar e as abas na mesma linha; o nome só na trilha | Voltar, o nome da base em título e a descrição numa linha, acima das abas, no padrão do título do Início |
 | Perguntar ao BENI no topo da base | Botão com o BENI e o texto, do lado de Nova entrada | Só o rosto do BENI, na largura de um botão de ícone, com a dica "Perguntar ao BENI". A cada 12 s, dá um pulinho de 2 s; com o mouse em cima, fala. Quem pede menos movimento no sistema não vê o pulo |
 
 - **Vazio e primeiro acesso:** vazio é a tela que já teve dado e ficou sem nenhum (só o título, o texto e as
@@ -67,6 +68,10 @@
 - **Perguntar ao BENI:** pedido da redatora depois do 1º envio da rodada ("pode ser só a carinha do beni com uma
   animaçao que chame atençao, mas com menor largura"). O desenho do BENI ocupa só o meio do quadro, então o
   avatar passa um pouco da borda do botão, e a barra mantém a altura.
+- **Título da base:** pedido da redatora depois do 1º envio ("gostaria de ter o titulo da pagina ali no header antes
+  das abas"). O Início do produto abre com título em `text-2xl` e negrito e uma linha de descrição embaixo
+  (en-space, develop, commit e0aa6c771, `src/components/common/WelcomeCard.vue`); a base copia esse formato. A lista
+  de bases continua sem título, como Credenciais, Logs e Assinaturas (rodada 2).
 - **Gatilho e nó em branco:** no Vazio e no Primeiro acesso, o nó e o gatilho abrem sem base nem filtro.
 
 ### Fronteira
