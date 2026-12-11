@@ -31,6 +31,7 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN901 | A tabela a seguir define o estado de validade de uma entrada. Política: Única. N é o maior entre o aviso da base e 15 dias. | Base com aviso de 30 dias e entrada que vence em 20 dias: linha 3, vence em breve. | Obrigatório |
+| RN902 | A entrada vencida continua na base e visível para quem a vê. | "Embargo de conta (Peru)", vencida há 3 dias, continua na lista de Joana. | Obrigatório |
 
 | Linha | Entrada | Estado |
 |---|---|---|
@@ -38,10 +39,6 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | 2 | Data de validade antes de hoje | Vencida |
 | 3 | Data de validade de hoje até N dias à frente | Vence em breve |
 | 4 | Data de validade mais de N dias à frente | Válida |
-
-| ID | Regra | Exemplo | Relevância |
-|---|---|---|---|
-| RN902 | A entrada vencida continua na base e visível para quem a vê. | "Embargo de conta (Peru)", vencida há 3 dias, continua na lista de Joana. | Obrigatório |
 
 ## Padrão de qualidade
 

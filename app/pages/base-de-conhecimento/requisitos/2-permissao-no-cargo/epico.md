@@ -34,6 +34,7 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | RN901 | A permissão das bases segue as regras gerais do cargo: o Owner do workspace pode cada ação; o membro Full pode cada ação quando "Ignorar permissões para membros full" está ligado; o Viewer só pode ver; o membro sem cargo não acessa as bases. | Helena Prado, Owner, edita qualquer base sem regra no cargo. | Obrigatório |
 | RN902 | A permissão numa base vale para a base e para as entradas dela. | Com Editar em Respostas a ofícios judiciais, Rafael edita a base e cria, edita, publica e arquiva entradas dela. | Obrigatório |
 | RN903 | A tabela a seguir define o que cada ação do cargo permite. Política: Única. | Linha 3: Rafael, com Editar em Respostas a ofícios judiciais, edita o nome da base. | Obrigatório |
+| RN904 | A ação marcada em "Bases de conhecimento" vale para toda base do workspace; a ação marcada numa base vale só para a base. | Ver em "Bases de conhecimento" e Editar só em Políticas de RH: Lívia vê as 4 bases e edita só Políticas de RH. | Obrigatório |
 
 | Linha | Ação | O que permite |
 |---|---|---|
@@ -41,10 +42,6 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 | 2 | Ver | Ver a base na lista, abrir a base e ler as entradas publicadas |
 | 3 | Editar | Mudar o nome, a descrição, o dono e os campos da base; criar, editar, publicar, arquivar e ver os rascunhos das entradas |
 | 4 | Excluir | Enviar a base e as entradas para a lixeira |
-
-| ID | Regra | Exemplo | Relevância |
-|---|---|---|---|
-| RN904 | A ação marcada em "Bases de conhecimento" vale para toda base do workspace; a ação marcada numa base vale só para a base. | Ver em "Bases de conhecimento" e Editar só em Políticas de RH: Lívia vê as 4 bases e edita só Políticas de RH. | Obrigatório |
 
 ## Padrão de qualidade
 

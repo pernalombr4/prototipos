@@ -578,6 +578,21 @@
       "cena": "desligar",
       "destacar": "Desligar"
     },
+    "RT001": {
+      "sem": "regra de transição; o protótipo mostra o menu com a permissão do cargo já entregue"
+    },
+    "RT021": {
+      "sem": "regra de transição; no protótipo, o clique na linha já abre a tela da base"
+    },
+    "RS051": {
+      "sem": "regra do back-end, sem tela no protótipo"
+    },
+    "RS171": {
+      "sem": "atalho de teclado; o campo de busca da base mostra a tecla / no print da busca"
+    },
+    "RT231": {
+      "sem": "regra de transição; o protótipo não tem a tela antiga de perguntas"
+    },
     "RF009": {
       "sem": "o protótipo tem bases em todos os estados; sem base, o Salvar grava direto, sem tela nova"
     },

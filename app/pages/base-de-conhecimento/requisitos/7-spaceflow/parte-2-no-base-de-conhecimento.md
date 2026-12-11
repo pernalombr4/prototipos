@@ -13,6 +13,8 @@ o resultado no passo seguinte.
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN371 | A tabela a seguir define os campos de cada operação do nó. Política: Única. | Linha 2: Buscar por significado pede Pergunta. | Obrigatório |
+| RN372 | "Quantas entradas no máximo" vai de 1 a 20. | 25 não é aceito. | Obrigatório |
+| RN373 | A entrada atualizada pelo nó volta para rascunho e guarda a versão anterior. | O fluxo atualiza uma publicada: ela fica em Rascunho, com a versão nova. | Obrigatório |
 
 | Linha | Operação | Campos |
 |---|---|---|
@@ -22,11 +24,6 @@ o resultado no passo seguinte.
 | 4 | Criar entrada | Título, Conteúdo, Coleção, campos da base, Grava como |
 | 5 | Atualizar entrada | Entrada, Título, Conteúdo, campos da base |
 | 6 | Arquivar entrada | Entrada |
-
-| ID | Regra | Exemplo | Relevância |
-|---|---|---|---|
-| RN372 | "Quantas entradas no máximo" vai de 1 a 20. | 25 não é aceito. | Obrigatório |
-| RN373 | A entrada atualizada pelo nó volta para rascunho e guarda a versão anterior. | O fluxo atualiza uma publicada: ela fica em Rascunho, com a versão nova. | Obrigatório |
 
 ## O nó (RF)
 

@@ -15,16 +15,13 @@ com 1 clique; o dono da base recebe o aviso antes de a entrada vencer.
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
 | RN261 | A tabela a seguir define o que pede atenção numa base. Política: Única. | Linha 3: rascunho criado pelo agente Respostas a ofícios conta; rascunho criado por Rafael na tela, não. | Obrigatório |
+| RN262 | O aviso conta só as entradas que a pessoa vê. | Joana, só com Ver, não vê rascunho: a linha 3 não conta para ela. | Obrigatório |
 
 | Linha | Pendência | Conta a entrada que é |
 |---|---|---|
 | 1 | Vencidas | Publicada e vencida |
 | 2 | Vencem em breve | Publicada e com o estado vence em breve |
 | 3 | Rascunhos para revisar | Rascunho criado por um agente de IA ou por um fluxo do Spaceflow |
-
-| ID | Regra | Exemplo | Relevância |
-|---|---|---|---|
-| RN262 | O aviso conta só as entradas que a pessoa vê. | Joana, só com Ver, não vê rascunho: a linha 3 não conta para ela. | Obrigatório |
 
 ## A coluna (RF)
 

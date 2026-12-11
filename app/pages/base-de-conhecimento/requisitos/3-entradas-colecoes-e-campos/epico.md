@@ -37,19 +37,16 @@ conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço �
 |---|---|---|---|
 | RN901 | Cada entrada pertence a 1 base e a 0 ou 1 coleção dessa base. | "Embargo de conta (Peru)" está em Respostas a ofícios judiciais, na coleção Peru. | Obrigatório |
 | RN902 | A tabela a seguir define quem vê cada status de entrada. Política: Única. | Linha 1: Joana, só com Ver, não vê os rascunhos de Respostas a ofícios judiciais. | Obrigatório |
+| RN903 | Criar, editar, publicar, arquivar e excluir entradas pede Editar na base. | Rafael, com Editar em Respostas a ofícios judiciais, publica uma entrada; Joana, só com Ver, não. | Obrigatório |
+| RN904 | A entrada excluída vai para a lixeira por 30 dias. | Entrada excluída em 01/12/2026 sai da lixeira em 31/12/2026. | Obrigatório |
+| RN905 | Cada entrada tem um dono, membro do workspace. A entrada nova nasce com quem a cria como dono. | Rafael cria a entrada: o dono é Rafael Monteiro. | Obrigatório |
+| RN906 | Cada base tem um dono, membro do workspace. A base nova nasce com quem a cria como dono, e o dono pode ser trocado na criação e no "Configurar". | Helena cria a base e escolhe Rafael Monteiro como dono. | Obrigatório |
 
 | Linha | Status | Quem vê |
 |---|---|---|
 | 1 | Rascunho | Quem tem Editar na base |
 | 2 | Publicada | Quem tem Ver na base |
 | 3 | Arquivada | Quem tem Editar na base |
-
-| ID | Regra | Exemplo | Relevância |
-|---|---|---|---|
-| RN903 | Criar, editar, publicar, arquivar e excluir entradas pede Editar na base. | Rafael, com Editar em Respostas a ofícios judiciais, publica uma entrada; Joana, só com Ver, não. | Obrigatório |
-| RN904 | A entrada excluída vai para a lixeira por 30 dias. | Entrada excluída em 01/12/2026 sai da lixeira em 31/12/2026. | Obrigatório |
-| RN905 | Cada entrada tem um dono, membro do workspace. A entrada nova nasce com quem a cria como dono. | Rafael cria a entrada: o dono é Rafael Monteiro. | Obrigatório |
-| RN906 | Cada base tem um dono, membro do workspace. A base nova nasce com quem a cria como dono, e o dono pode ser trocado na criação e no "Configurar". | Helena cria a base e escolhe Rafael Monteiro como dono. | Obrigatório |
 
 ## Padrão de qualidade
 
