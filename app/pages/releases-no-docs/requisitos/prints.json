@@ -653,6 +653,21 @@
     "RI701": {
       "sem": "endereço do feed; os 2 endereços aparecem na janela, no print acima"
     },
+    "RF705": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RF706": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RF707": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RF708": {
+      "sem": "conteúdo do feed, lido no leitor de feeds; sem tela no protótipo"
+    },
+    "RI702": {
+      "sem": "cabeçalho da página, sem tela"
+    },
     "RF801": {
       "cena": "blog",
       "destacar": {
