@@ -1,5 +1,34 @@
 # Distribuição de tarefas por grupo: decisões
 
+## Rodada 7 · 2026-12-14
+
+- **Pedido (literal):** "d7: a distribuiçao de rodizio de tarefas precisa ter as regras explicitas. nao é simplesmente
+  aleatorio: tem qeu ter equilibrio. entao precisamos considerar na conta que o numero de tarefas seja equilibrado entre
+  os usuarios do grupo em questao. nao distribuir de novo pra ultima pessoa que recebeu e outras regras que façam
+  sentido." (retorno do tech lead, trazido pela redatora); depois, "botao sortear de novo nao deve sair, ok?".
+- **Fronteira:** a regra de `distribuicao.ts`, a ajuda dos 2 critérios (PT, EN, ES) e os requisitos dos 2 épicos. Telas,
+  rótulos e o "Sortear de novo" ficam como estavam.
+
+| Regra | Antes | Agora |
+|---|---|---|
+| Quem entra | membro ativo do grupo | membro ativo do grupo com acesso à categoria do item (RN901; fecha o P2) |
+| Revezamento | ordem sorteada, diferença de no máximo 1 | o mesmo, e o ciclo novo não começa por quem recebeu a última do anterior (RN904) |
+| Menos tarefas pendentes | empate por sorteio | empate vai para quem recebeu há mais tempo; só o empate que sobra é sorteado (RN903) |
+| 2 seguidas | podia acontecer na virada do ciclo e no "Menos tarefas pendentes" | com 2 ou mais membros ativos, ninguém recebe 2 seguidas, nos 2 critérios (RN905) |
+
+- Ajuda do Revezamento: "Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo
+  1 tarefa, e ninguém recebe 2 seguidas." Ajuda do outro critério: "Cada tarefa vai para o membro com menos tarefas
+  pendentes, e ninguém recebe 2 seguidas. No empate, vai para quem recebeu há mais tempo."
+- O nó guarda, além do ciclo, quem recebeu a última tarefa e quando cada membro recebeu (RF310, RF312).
+- **Descartado:** tirar o sorteio e distribuir na ordem da lista do grupo. A redatora manteve o "Sortear de novo"; o
+  equilíbrio vem das regras, não da ordem fixa.
+- **Não deu:** o acesso à categoria não aparece na tela; o mock não tem membro sem acesso. A prévia do botão não conhece o
+  histórico real, então o empate por "quem recebeu há mais tempo" só se vê depois da 1ª tarefa da prévia.
+- **Conferido:** teste da regra com 4 membros e 30 tarefas em 3 sementes (diferença de no máximo 1, nenhuma repetição
+  seguida) e 400 tarefas seguidas no nó, sem repetição; no navegador, a janela com a ajuda nova, 6 cliques em "Sortear
+  de novo" com prévias diferentes e 20 execuções do fluxo, console sem erro.
+- **Ver:** RN901 a RN905 nos 2 `epico.md`; RF013, RF016 e RF205 com print novo.
+
 ## Aprovado e cards no ENSPACE · 2026-12-08
 
 - **Pedido (literal):** "finalizando o prototipo, pode criar os epicos e o card no enspace, workspace

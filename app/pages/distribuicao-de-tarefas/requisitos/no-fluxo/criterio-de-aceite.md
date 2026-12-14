@@ -4,3 +4,4 @@
 - O grupo sem membro ativo manda a tarefa ao responsável alternativo; sem responsável alternativo, a tarefa nasce sem responsável.
 - Cada nó de tarefa que já existe continua com o responsável que tinha.
 - Cada requisito Obrigatório das 2 tarefas está marcado.
+- Só entra no sorteio o membro ativo com acesso à categoria do item, e, com 2 ou mais membros ativos, ninguém recebe 2 tarefas seguidas, nem de um ciclo para o outro.

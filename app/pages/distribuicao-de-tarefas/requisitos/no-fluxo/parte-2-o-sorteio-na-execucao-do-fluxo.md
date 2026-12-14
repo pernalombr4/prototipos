@@ -20,7 +20,7 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF301 | Quando a execução do fluxo cria a tarefa num nó com grupo, o sistema deve atribuir a tarefa a 1 membro ativo do grupo pelo critério do nó (RN901, RN902, RN903). | Exemplo: 8 membros ativos, "Revezamento", 16 execuções: cada membro recebe 2 tarefas. | Essencial | Obrigatório |
+| RF301 | Quando a execução do fluxo cria a tarefa num nó com grupo, o sistema deve atribuir a tarefa a 1 membro ativo do grupo pelo critério do nó (RN901 a RN905). | Exemplo: 8 membros ativos, "Revezamento", 16 execuções: cada membro recebe 2 tarefas. | Essencial | Obrigatório |
 | RF302 | Se o grupo não tem membro ativo na hora da criação, o sistema deve atribuir a tarefa ao responsável alternativo do nó. | Exemplo: grupo sem membros; as tarefas nascem com o responsável alternativo. | Essencial | Obrigatório |
 | RF303 | Se o grupo não tem membro ativo e o nó não tem responsável alternativo, o sistema deve criar a tarefa sem responsável. | A tarefa aparece nas Tarefas Rápidas sem responsável, e a execução do fluxo segue. | Essencial | Obrigatório |
 | RF304 | O membro sorteado deve receber o aviso de tarefa atribuída, como quando o nó atribui a um responsável definido. | Exemplo: Ana sorteada recebe o aviso da tarefa. | Importante | Obrigatório |
@@ -29,9 +29,9 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF310 | Com "Revezamento", o sistema deve guardar por nó o ciclo e os membros que já receberam nele, de uma execução para a outra (RN301). | Exemplo: 8 membros, 5 execuções hoje e 3 amanhã; ao fim das 8, cada membro recebeu 1. | Essencial | Obrigatório |
+| RF310 | Com "Revezamento", o sistema deve guardar por nó o ciclo, os membros que já receberam nele e quem recebeu a última tarefa, de uma execução para a outra (RN301, RN904, RN905). | Exemplo: 8 membros, 5 execuções hoje e 3 amanhã; ao fim das 8, cada membro recebeu 1. | Essencial | Obrigatório |
 | RF311 | Se um membro fica inativo ou sai do grupo no meio do ciclo, o sistema deve tirá-lo do sorteio a partir da próxima tarefa. | Exemplo: membro inativado depois de 3 tarefas do ciclo; o membro não recebe a 4ª nem as seguintes. | Essencial | Obrigatório |
-| RF312 | Com "Menos tarefas pendentes", o sistema deve contar as tarefas pendentes de cada membro na hora em que a tarefa é criada. | Exemplo: Ana com 1 pendente e Bruno com 4; a tarefa vai para Ana. | Essencial | Obrigatório |
+| RF312 | Com "Menos tarefas pendentes", o sistema deve contar as tarefas pendentes de cada membro na hora em que a tarefa é criada e guardar por nó quando cada membro recebeu pela última vez, para o empate (RN903, RN905). | Exemplo: Ana com 1 pendente e Bruno com 4; a tarefa vai para Ana. | Essencial | Obrigatório |
 
 ## Execuções ao mesmo tempo (RNF)
 

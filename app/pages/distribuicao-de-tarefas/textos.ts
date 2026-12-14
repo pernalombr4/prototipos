@@ -100,8 +100,8 @@ const ptBR = {
     equilibrio: 'Critério do sorteio',
     equilibrios: { rodizio: 'Revezamento', carga: 'Menos tarefas pendentes' },
     equilibriosAjuda: {
-      rodizio: 'Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo 1 tarefa.',
-      carga: 'Cada tarefa vai para o membro com menos tarefas pendentes. O empate se resolve por sorteio.',
+      rodizio: 'Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo 1 tarefa, e ninguém recebe 2 seguidas.',
+      carga: 'Cada tarefa vai para o membro com menos tarefas pendentes, e ninguém recebe 2 seguidas. No empate, vai para quem recebeu há mais tempo.',
     },
     comDono: (n: number) => n === 1 ? '1 tarefa selecionada já tem responsável' : `${n} tarefas selecionadas já têm responsável`,
     comDonoOpcoes: { manter: 'Manter o responsável atual', redistribuir: 'Distribuir também' },
@@ -299,8 +299,8 @@ const en: Textos = {
     equilibrio: 'Draw rule',
     equilibrios: { rodizio: 'Taking turns', carga: 'Fewest pending tasks' },
     equilibriosAjuda: {
-      rodizio: 'Members get 1 task at a time, in a random order. They differ by at most 1 task.',
-      carga: 'Each task goes to the member with the fewest pending tasks. Ties are drawn at random.',
+      rodizio: 'Members get 1 task at a time, in a random order. They differ by at most 1 task, and no one gets 2 in a row.',
+      carga: 'Each task goes to the member with the fewest pending tasks, and no one gets 2 in a row. On a tie, it goes to whoever got one longest ago.',
     },
     comDono: (n: number) => n === 1 ? '1 selected task already has an assignee' : `${n} selected tasks already have an assignee`,
     comDonoOpcoes: { manter: 'Keep the current assignee', redistribuir: 'Distribute them too' },
@@ -493,8 +493,8 @@ const es: Textos = {
     equilibrio: 'Criterio del sorteo',
     equilibrios: { rodizio: 'Por turnos', carga: 'Menos tareas pendientes' },
     equilibriosAjuda: {
-      rodizio: 'Los miembros reciben 1 tarea a la vez, en orden sorteado. La diferencia entre ellos es de 1 tarea como máximo.',
-      carga: 'Cada tarea va al miembro con menos tareas pendientes. El empate se resuelve por sorteo.',
+      rodizio: 'Los miembros reciben 1 tarea a la vez, en orden sorteado. La diferencia entre ellos es de 1 tarea como máximo, y nadie recibe 2 seguidas.',
+      carga: 'Cada tarea va al miembro con menos tareas pendientes, y nadie recibe 2 seguidas. En caso de empate, va a quien recibió hace más tiempo.',
     },
     comDono: (n: number) => n === 1 ? '1 tarea seleccionada ya tiene responsable' : `${n} tareas seleccionadas ya tienen responsable`,
     comDonoOpcoes: { manter: 'Mantener el responsable actual', redistribuir: 'Distribuir también' },

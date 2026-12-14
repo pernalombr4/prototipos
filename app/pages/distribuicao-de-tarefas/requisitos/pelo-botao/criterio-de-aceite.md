@@ -1,6 +1,7 @@
 - O botão "Distribuir", ao lado de "Todo o período", divide as tarefas pendentes sem responsável entre os membros ativos do grupo escolhido, sem considerar a busca e os filtros da tela.
 - O "Distribuir" da barra de seleção da tabela divide só as tarefas selecionadas, mantendo ou trocando o responsável das que já têm um.
 - A janela mostra a prévia por membro nos 2 critérios, "Revezamento" (diferença de no máximo 1 tarefa) e "Menos tarefas pendentes", e só grava na confirmação.
-- O membro inativo fica fora do sorteio, e o grupo sem membro ativo não deixa confirmar.
+- O membro inativo e o membro sem acesso à categoria do item ficam fora do sorteio, e o grupo sem membro ativo não deixa confirmar.
+- Com 2 ou mais membros ativos, ninguém recebe 2 tarefas seguidas, e no "Menos tarefas pendentes" o empate vai para quem recebeu há mais tempo.
 - O aviso de sucesso tem "Desfazer", que devolve a cada tarefa o responsável anterior.
 - Cada requisito Obrigatório das 2 tarefas está marcado.

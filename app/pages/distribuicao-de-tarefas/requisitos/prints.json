@@ -78,7 +78,7 @@
     "RF011": { "cena": "janela", "destacar": "Os grupos ficam em Gestão de Membros, aba Grupos." },
     "RF012": { "cena": "janela", "passos": [{ "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 1 }, "esperar": 800 }], "destacar": { "css": "[role=listbox]" } },
     "RF013": { "cena": "janela", "passos": [{ "clicar": { "css": "[role=dialog] button[role=combobox]", "n": 1 }, "esperar": 800 }], "destacar": [{ "css": "[role=option]", "n": 0 }, { "css": "[role=option]", "n": 1 }] },
-    "RF016": { "cena": "janelaCarga", "destacar": "Cada tarefa vai para o membro com menos tarefas pendentes. O empate se resolve por sorteio." },
+    "RF016": { "cena": "janelaCarga", "destacar": "Cada tarefa vai para o membro com menos tarefas pendentes, e ninguém recebe 2 seguidas. No empate, vai para quem recebeu há mais tempo." },
     "RF014": { "cena": "janela", "passos": [{ "pairar": { "regex": "^Fora do sorteio por estar inativo" }, "esperar": 600 }], "destacar": { "regex": "^Fora do sorteio por estar inativo" } },
     "RF015": { "cena": "janelaGrupoVazio", "destacar": "Este grupo não tem membro ativo" },
     "RF017": { "cena": "janelaGrupoVazio", "destacar": { "regex": "^Distribuir \\d+ tarefas$" } },
@@ -122,7 +122,7 @@
     "RF211": { "cena": "no", "destacar": { "texto": "Defina se todas as tarefas vão para o mesmo responsável ou para um membro sorteado de um grupo.", "exato": true } },
     "RF203": { "cena": "noPessoa", "destacar": { "texto": "Escolha a pessoa na lista ou uma variável que traga o e-mail dela.", "ancestral": "[data-slot=root]" } },
     "RF204": { "cena": "no", "destacar": { "regex": "^Fora do sorteio por estar inativo", "ancestral": "[data-slot=root]" } },
-    "RF205": { "cena": "no", "destacar": { "texto": "Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo 1 tarefa.", "ancestral": "[data-slot=root]" } },
+    "RF205": { "cena": "no", "destacar": { "texto": "Os membros recebem 1 tarefa por vez, em ordem sorteada. A diferença entre eles é de no máximo 1 tarefa, e ninguém recebe 2 seguidas.", "ancestral": "[data-slot=root]" } },
     "RF206": { "cena": "no", "destacar": { "regex": "^Fora do sorteio por estar inativo" } },
     "RF207": { "cena": "noGrupoVazio", "destacar": "Este grupo não tem membro ativo. As tarefas vão para o responsável alternativo." },
     "RF208": { "cena": "noGrupoVazio", "passos": [

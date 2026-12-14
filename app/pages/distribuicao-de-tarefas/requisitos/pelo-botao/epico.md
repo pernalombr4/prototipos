@@ -23,9 +23,11 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
-| RN901 | Só um membro ativo do workspace entra no sorteio de um grupo. | Grupo com 9 membros, 1 inativo: o sorteio usa 8. | Obrigatório |
+| RN901 | Só entra no sorteio o membro do grupo que está ativo no workspace e tem acesso à categoria do item ligado à tarefa. Tarefa sem item ligado pede só o membro ativo. | Grupo com 9 membros, 1 inativo e 1 sem acesso à categoria: o sorteio usa 7. | Obrigatório |
 | RN902 | No critério "Revezamento", os membros recebem 1 tarefa por vez, em ordem sorteada, e a diferença entre o que cada membro recebe na mesma distribuição é de no máximo 1 tarefa. | 28 tarefas e 9 membros: 1 membro recebe 4 e 8 recebem 3. | Obrigatório |
-| RN903 | No critério "Menos tarefas pendentes", cada tarefa vai para o membro do grupo com menos tarefas pendentes naquele momento, contando as que o membro acabou de receber, e o empate se resolve por sorteio. | Ana com 0 pendentes e Bruno com 3: as 3 primeiras tarefas vão para Ana. | Obrigatório |
+| RN903 | No critério "Menos tarefas pendentes", cada tarefa vai para o membro do grupo com menos tarefas pendentes naquele momento, contando as que o membro acabou de receber. No empate, vai para quem recebeu tarefa há mais tempo; o empate que sobra se resolve por sorteio. | Ana e Bruno com 2 pendentes, Ana recebeu ontem e Bruno hoje: a tarefa vai para Ana. | Obrigatório |
+| RN904 | No "Revezamento", a 1ª tarefa de um ciclo vai para um membro diferente de quem recebeu a última tarefa do ciclo anterior. | Ciclo terminou em Ana: o sorteio do ciclo novo não começa por Ana. | Obrigatório |
+| RN905 | Com 2 ou mais membros ativos, a próxima tarefa vai para um membro diferente de quem recebeu a última, nos 2 critérios. Vale também sobre o RN903. | Ana com 0 pendentes e Bruno com 3: a 1ª tarefa vai para Ana, a 2ª para Bruno e a 3ª para Ana. | Obrigatório |
 
 ## Padrão de qualidade
 
@@ -53,4 +55,3 @@
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P1 | O ENSPACE tem sinal de ausência do membro (férias, licença)? Sem ele, só o membro inativo fica fora do sorteio. | Produtos | Novo critério de quem entra no sorteio |
-| P2 | Um membro que não tem acesso à categoria do item ligado à tarefa entra no sorteio? | Produtos | RN901 ganha a condição de acesso |

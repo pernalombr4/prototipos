@@ -20,7 +20,7 @@
 import type { SelectMenuItem } from '@nuxt/ui'
 import type { Textos } from './textos'
 import type { Equilibrio } from './distribuicao'
-import { ativosDoGrupo, inativosDoGrupo } from './distribuicao'
+import { RODIZIO_VAZIO, ativosDoGrupo, inativosDoGrupo } from './distribuicao'
 import { membros } from './mocks'
 import { useDistribuicao } from './estado'
 
@@ -67,7 +67,7 @@ const itensMembro = computed<SelectMenuItem[][]>(() => [
 const valorGrupo = computed({
   get: () => atribuicao.value.grupo ?? undefined,
   set: (v: number | undefined) => {
-    if (v !== atribuicao.value.grupo) rodizio.value = { ciclo: 1, contagem: {}, faltam: [] }
+    if (v !== atribuicao.value.grupo) rodizio.value = { ...RODIZIO_VAZIO }
     atribuicao.value = { ...atribuicao.value, grupo: v ?? null }
   },
 })

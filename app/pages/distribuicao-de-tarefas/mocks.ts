@@ -114,4 +114,7 @@ export const RODIZIO_INICIAL = {
   ciclo: 41,
   contagem: { 501: 41, 502: 41, 503: 41, 504: 40, 505: 41, 506: 40, 507: 41, 508: 40 } as Record<number, number>,
   faltam: [504, 506, 508],
+  ultimo: 507 as number | null,
+  vez: {} as Record<number, number>,
+  seq: 0,
 }
