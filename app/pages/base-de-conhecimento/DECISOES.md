@@ -16,6 +16,21 @@ e aprovação do PO.
 | 6 | [A base nos agentes de IA, no BENI e no MCP](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE496471BB22124E349C2C3C85E5D62) | Inovação | 6 |
 | 7 | [A base no Spaceflow](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC87D30697B084CB99146BBAB81986) | Inovação | 3 |
 
+## Rodada 4 · 2026-12-15 · revisão do Thiago: hover em Renovar validade e ajuda da quantidade de entradas
+
+- **Pedido (literal):** "ponto 3: hover entra" · "5: melhore a ajuda e confirme com ele no comentario, ja dizendo que
+  melhorou a ajuda e mostrando o que foi feito."
+- **Origem:** comentários do Thiago na tarefa de revisão do protótipo, em 14/12.
+- **Mudou:**
+  - "Renovar validade", em Mais ações da seleção, ganhou a dica "A validade das entradas marcadas passa para 12 meses a
+    partir de hoje." (RF257, novo, na parte 1 do épico 5).
+  - "Quantas entradas no máximo", no nó Base de conhecimento: o texto sob o campo diz "De 1 a 20. Limita só a resposta
+    deste nó: a base continua com todas as entradas.", e o "?" diz "Quantas entradas a busca entrega ao próximo nó, das
+    mais relevantes para as menos. Não muda a base nem o que o agente de IA consulta nela."
+  - PT, EN e ES.
+- **Fronteira:** muda a dica e a ajuda; não muda a regra de renovação (RN243) nem a faixa de 1 a 20 (RN372).
+- **Em aberto:** P241 (12 meses fixos ou a validade da base) continua; a dica segue a RN243 de hoje.
+
 ## Rodada 3 · 2026-12-11 · permissão no cargo, IA no agente, gatilho do Spaceflow e tela do item do produto
 
 - **Pedido (literal, em trechos):**

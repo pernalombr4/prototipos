@@ -45,6 +45,7 @@ edita renova a validade de várias de uma vez.
 | RF253 | A coluna Validade deve ordenar e filtrar com o seletor de data do produto. | Ordenada, a entrada que vence antes fica em cima. | Importante | Obrigatório |
 | RF254 | Os botões de status devem ganhar "Vencidas" e "Vencem em breve", cada um com a quantidade da coleção aberta (RN901). | "Vencidas (3)" deixa só as 3 vencidas. | Essencial | Obrigatório |
 | RF255 | A seleção em lote deve ter "Renovar validade" em Mais ações, que aplica a RN243 às entradas marcadas. | 3 renovadas: o toast "3 renovadas por 12 meses." aparece, e a coluna mostra a data nova. | Essencial | Obrigatório |
+| RF257 | Com o mouse em "Renovar validade", a dica deve dizer "A validade das entradas marcadas passa para 12 meses a partir de hoje." (RN243). | Mouse em Renovar validade com 1 entrada marcada: a dica aparece ao lado da opção. | Importante | Obrigatório |
 | RF256 | O passo Revisar da importação deve dizer a validade que as entradas recebem, a da base (RN241). | "Validade: 12 meses, a da base." | Importante | Obrigatório |
 
 ## Em aberto

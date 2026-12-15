@@ -1893,6 +1893,16 @@
       "cena": "loteMais",
       "destacar": "Renovar validade"
     },
+    "RF257": {
+      "cena": "loteMais",
+      "passos": [
+        {
+          "pairar": "Renovar validade",
+          "esperar": 900
+        }
+      ],
+      "destacar": "Renovar validade"
+    },
     "RF256": {
       "cena": "importarRevisar",
       "destacar": {

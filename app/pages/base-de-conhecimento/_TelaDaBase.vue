@@ -215,7 +215,7 @@ const menuDoLote = computed(() => [[
     ...props.base.colecoes.map(c => ({ label: c.nome, icon: 'i-lucide-folder', onSelect: () => mover(c.id) })),
     { label: props.t.base.semColecao, icon: 'i-lucide-folder-x', onSelect: () => mover(null) },
   ]] },
-  { label: props.t.base.lote.renovar, icon: 'i-lucide-calendar-plus', onSelect: renovar },
+  { label: props.t.base.lote.renovar, icon: 'i-lucide-calendar-plus', slot: 'renovar' as const, onSelect: renovar },
   { label: props.t.base.lote.arquivar, icon: 'i-lucide-archive', onSelect: () => mudarStatus(selecionadas.value, 'arquivada', props.t.base.lote.feito.arquivar(selecionadas.value.length)) },
 ]])
 
@@ -297,6 +297,11 @@ const abas = computed(() => [
                 <UButton icon="i-lucide-send" size="sm" color="neutral" variant="ghost" :aria-label="t.base.lote.publicar" @click="mudarStatus(selecionadas, 'publicada', t.base.lote.feito.publicar(selecionadas.length))" />
               </UTooltip>
               <UDropdownMenu :items="menuDoLote">
+                <template #renovar-label="{ item }">
+                  <UTooltip :text="t.base.lote.renovarAjuda" :content="{ side: 'right', sideOffset: 16 }" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
+                    <span>{{ item.label }}</span>
+                  </UTooltip>
+                </template>
                 <UTooltip :text="t.base.lote.mais">
                   <UButton icon="i-lucide-ellipsis" size="sm" color="neutral" variant="ghost" :aria-label="t.base.lote.mais" />
                 </UTooltip>
