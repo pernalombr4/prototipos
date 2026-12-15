@@ -426,6 +426,9 @@ a redatora** se cria o card. Sem o sim dela, nada vai para o ENSPACE.
 - **Conferir na tela, pelo Chrome:** a aba Tarefas do card mostra as partes, e uma tarefa aberta
   mostra as caixas de marcar com o print de cada grupo abaixo delas. A entrega leva o link do card e o
   print da aba.
+- **Tarefa que pede a revisão do protótipo ou dos requisitos** (decisão da redatora em 2026-12-15, depois que
+  uma revisão leu o "Obrigatório" da coluna Relevância como campo obrigatório na tela): a descrição da tarefa traz a
+  linha "A coluna Relevância diz se o dev precisa fazer o requisito; não é regra da tela."
 - É a única escrita em produção deste agente (exceção da regra 1). Modelo: `tela-de-workspaces`,
   `DECISOES.md`, rodadas 31 e 32.
 
