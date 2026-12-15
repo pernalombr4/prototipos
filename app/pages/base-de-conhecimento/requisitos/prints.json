@@ -2445,6 +2445,21 @@
     "RF395": {
       "cena": "desligar",
       "destacar": "Fluxo do Spaceflow"
+    },
+    "RF396": {
+      "cena": "configBase",
+      "passos": [
+        {
+          "clicar": {
+            "css": "[role=dialog] [role=tab]",
+            "n": 1
+          },
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "regex": "^Os campos são opcionais"
+      }
     }
   }
 }

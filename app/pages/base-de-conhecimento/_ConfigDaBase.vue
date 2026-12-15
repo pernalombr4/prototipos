@@ -70,6 +70,7 @@ const avisos = computed(() => [0, 7, 15, 30, 60].map(v => ({ value: v, label: pr
           <!-- Campos -->
           <template v-else-if="aba === 'campos'">
             <p class="text-sm text-muted">{{ t.config.camposTexto }}</p>
+            <p class="flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-info" class="size-4 shrink-0" />{{ t.config.camposOpcionais }}</p>
             <TransitionGroup tag="ul" class="flex flex-col gap-2" enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-150" leave-to-class="opacity-0">
               <li v-for="c in r.campos" :key="c.id" class="flex flex-col gap-2 rounded-md border border-default p-3">
                 <div class="flex items-end gap-2">

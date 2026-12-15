@@ -36,6 +36,7 @@ de Respostas a ofícios judiciais › "Editar".
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
+| RF396 | A aba Campos deve mostrar, abaixo do texto de explicação, a linha fixa "Os campos são opcionais: a entrada salva só com o título.", com o ícone de informação. | A aba Campos de Respostas a ofícios judiciais mostra a linha acima da lista de campos, também com a base sem campo. | Importante | Desejável |
 | RF079 | A aba Campos deve listar os campos da base, cada um com nome, tipo e, no tipo Lista, as opções. | Respostas a ofícios judiciais mostra País e Tipo de ofício (Lista), Órgão emissor (Texto) e Prazo de resposta (dias) (Número). | Essencial | Obrigatório |
 | RF080 | "Novo campo" deve criar uma linha com o nome, o tipo e, no tipo Lista, as opções, escritas uma a uma com Enter (RN071). | Campo "Assunto", Lista, com "Benefícios" e "Jornada": a linha mostra as 2 opções. | Essencial | Obrigatório |
 | RF081 | "Remover o campo <nome>" deve tirar o campo da base. | Órgão emissor removido e salvo: a entrada não mostra mais o campo. | Importante | Obrigatório |

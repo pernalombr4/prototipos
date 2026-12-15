@@ -16,6 +16,18 @@ e aprovação do PO.
 | 6 | [A base nos agentes de IA, no BENI e no MCP](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE496471BB22124E349C2C3C85E5D62) | Inovação | 6 |
 | 7 | [A base no Spaceflow](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC87D30697B084CB99146BBAB81986) | Inovação | 3 |
 
+## Rodada 5 · 2026-12-15 · revisão do Thiago: campos opcionais
+
+- **Origem:** o Thiago tentou deixar campos da base obrigatórios, "como diz no RF079". "Obrigatório" ali é a relevância
+  do requisito (o dev faz), não uma regra do campo: a base não tem campo obrigatório, e a entrada exige só o título
+  (RN131).
+- **Pedido (literal):** "Aplica a 1 e a 3".
+- **Mudou:** a aba Campos de "Configurar a base" ganhou, abaixo do texto de explicação, a linha fixa "Os campos são
+  opcionais: a entrada salva só com o título.", com o ícone de informação, em PT, EN e ES. Requisito RF396 na parte 1
+  do épico 3, com print.
+- **Fora do protótipo:** as próximas tarefas de revisão de protótipo explicam a coluna Relevância (regra na spec do
+  agente de protótipos).
+
 ## Rodada 4 · 2026-12-15 · revisão do Thiago: hover em Renovar validade e ajuda da quantidade de entradas
 
 - **Pedido (literal):** "ponto 3: hover entra" · "5: melhore a ajuda e confirme com ele no comentario, ja dizendo que
