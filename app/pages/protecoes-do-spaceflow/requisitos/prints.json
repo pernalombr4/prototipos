@@ -1414,6 +1414,12 @@
   },
   "RF100": {
    "sem": "as configurações do workspace não estão no protótipo"
+  },
+  "RI008": {
+   "sem": "interface do back-end, sem tela"
+  },
+  "RI009": {
+   "sem": "interface do back-end, sem tela"
   }
  }
 }
