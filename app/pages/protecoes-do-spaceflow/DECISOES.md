@@ -164,3 +164,36 @@ flowchart LR
   tarefa pelo script.
 - **Prints de requisito:** `requisitos/prints.json` e `evidencias/requisitos/`, 1 print por grupo, o MVP na versão
   "MVP" do andaime e a versão completa na "Completa".
+
+## Rodada 3 · 2026-12-15 · dono do fluxo e prazo das retidas
+
+- **Origem:** a pergunta da revisão do protótipo, "a execução retida precisa de um responsável?", e a pesquisa de
+  mercado de 2026-12-15 sobre n8n, Zapier, Make e outras 6 plataformas (repositório `pesquisa-de-mercado`, run
+  `2026-12-15-responsavel-pela-execucao-retida`).
+- **Pedido (literal):** "Sim, aplica".
+- **Mudou no protótipo** (versão Completa, grupo Avisos):
+  - linha nova "Dono do fluxo", com o nome e "Transferir". O modal lista só quem pode editar o fluxo; confirmar troca o
+    dono, põe o novo dono em "Quem recebe" e mostra o toast;
+  - "Quem recebe" ganhou a ajuda que sugere incluir um cargo, e a marca "(dono do fluxo)" segue o dono atual;
+  - "Quem recebe" sem ninguém que edita o fluxo mostra "Ninguém nesta lista pode liberar execuções retidas. Inclua quem
+    edita o fluxo." e conta como campo a corrigir para salvar;
+  - trocar o destino do excesso para Reter, ou o teto de IA para pedir aprovação, marca "Disparo segurado, retido ou
+    ignorado";
+  - a explicação das retidas, na aba Execuções, diz que a retida vira Ignorada sem decisão em 7 dias;
+  - a mensagem de erro de cada linha quebra em até 288 px, para não espremer o rótulo.
+- **Mudou nos requisitos:**
+  - MVP, parte 8: RN011 (o dono é quem criou; sem essa pessoa no workspace, o aviso vai aos admins) e P13 (o fluxo
+    antigo tem o criador registrado?);
+  - versão completa: RN012 (dono do fluxo) no épico, com a linha 13 da RN007 ("Expirou sem decisão"); parte 2 com RN014,
+    RF089, RF090 e RF091 (prazo de 7 dias e lembrete 24 h antes), que respondem a P10, que saiu; parte 9 com RN013 (limite
+    do fluxo avisa "Quem recebe"; limite do workspace ou do plano avisa os admins), RF092, RF093, RF094 e RI008; parte
+    10 nova, "Dono do fluxo e saída do membro", com RN015, RN016, RF095 a RF100, RI009, P14 e P15.
+- **Lido no código:** o modelo `workflows` não tem campo de dono nem de criador (`enlighten-api@develop f45b8b773
+  plugins/en-workflows/models/workflows.settings.json`); o criador só aparece no registro de auditoria da criação.
+  Por isso o dono é obra nova do back e fica na versão completa, e o MVP usa quem criou, com a P13.
+- **Descartado:**
+  - liberar a retida sozinha ao vencer o prazo: a retida espera uma decisão, e rodar sem ela desfaz o motivo de reter;
+  - desligar o fluxo quando o dono sai: é o caso do monday, em que a automação desliga e o motivo só aparece na página
+    do quadro.
+- **Sem tela no protótipo:** os avisos por e-mail e no sino (RF091, RF094, RF097), a expiração (RF090), a remoção do
+  membro (RF098, RF099) e o responsável padrão nas configurações do workspace (RF100).

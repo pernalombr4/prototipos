@@ -126,12 +126,37 @@ const opcoes = <K extends string>(mapa: Record<K, { label: string, description: 
 const periodos = computed(() => (['segundo', 'minuto', 'hora', 'dia'] as PeriodoDoLimite[])
   .map(v => ({ value: v, label: p.value.volume.periodos[v] })))
 
+/* ---------- dono do fluxo ---------- */
+const dono = ref('dono')
+const nomeDoDono = computed(() => destinatariosPossiveis.find(d => d.id === dono.value)?.nome ?? '')
+const transferindo = ref(false)
+const novoDono = ref<string | undefined>()
+const candidatosADono = computed(() => destinatariosPossiveis
+  .filter(d => d.tipo === 'pessoa' && d.podeEditar && d.id !== dono.value)
+  .map(d => ({ value: d.id, label: d.nome })))
+function transferir() {
+  if (!novoDono.value) return
+  const anterior = dono.value
+  dono.value = novoDono.value
+  const lista = rascunho.value.avisos.destinatarios.filter(id => id !== anterior && id !== dono.value)
+  rascunho.value.avisos.destinatarios = [dono.value, ...lista]
+  transferindo.value = false
+  novoDono.value = undefined
+  toast.add({ title: p.value.avisos.transferido(nomeDoDono.value), icon: 'i-lucide-check', color: 'success' })
+}
+
+/* ---------- reter liga o aviso de retida ---------- */
+const retem = computed(() => rascunho.value.volume.excedente === 'reter' || rascunho.value.ia.noTeto === 'aprovar')
+watch(retem, (r) => {
+  if (r && !rascunho.value.avisos.eventos.includes('segurou')) rascunho.value.avisos.eventos.push('segurou')
+})
+
 const itensDeDestinatario = computed<SelectMenuItem[][]>(() => [
   [
     { type: 'label', label: p.value.avisos.pessoas },
     ...destinatariosPossiveis.filter(d => d.tipo === 'pessoa').map(d => ({
       value: d.id,
-      label: 'papel' in d ? `${d.nome} (${p.value.avisos.dono})` : d.nome,
+      label: d.id === dono.value ? `${d.nome} (${p.value.avisos.dono})` : d.nome,
       icon: 'i-lucide-user-round',
     })),
   ],
@@ -448,7 +473,15 @@ const MENU = { content: 'min-w-80' }
             <template v-else>
               <Regra v-model="rascunho.avisos.ativo" :label="p.avisos.ativo" :descricao="p.avisos.ativoAjuda" :disabled="somenteLeitura" />
               <template v-if="rascunho.avisos.ativo">
-                <Regra :label="p.avisos.destinatarios" :erro="invalidos.some(e => e.campo === 'destinatarios') ? p.avisos.destinatariosVazio : undefined">
+                <Regra :label="p.avisos.donoTitulo" :descricao="p.avisos.donoAjuda">
+                  <span class="text-sm font-medium text-highlighted">{{ nomeDoDono }}</span>
+                  <UButton :label="p.avisos.transferir" color="neutral" variant="outline" size="sm" :disabled="somenteLeitura" @click="transferindo = true" />
+                </Regra>
+                <Regra
+                  :label="p.avisos.destinatarios"
+                  :descricao="p.avisos.destinatariosAjuda"
+                  :erro="invalidos.some(e => e.campo === 'destinatarios') ? p.avisos.destinatariosVazio : invalidos.some(e => e.campo === 'quemEdita') ? p.avisos.semQuemEdita : undefined"
+                >
                   <USelectMenu
                     v-model="rascunho.avisos.destinatarios"
                     :items="itensDeDestinatario"
@@ -486,5 +519,19 @@ const MENU = { content: 'min-w-80' }
         </div>
       </div>
     </div>
+
+    <UModal v-model:open="transferindo" :title="p.avisos.transferirTitulo" :description="p.avisos.transferirDescricao">
+      <template #body>
+        <UFormField :label="p.avisos.novoDono">
+          <USelect v-model="novoDono" :items="candidatosADono" :placeholder="p.avisos.novoDonoPlaceholder" class="w-full" />
+        </UFormField>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="p.avisos.cancelar" color="neutral" variant="outline" @click="transferindo = false" />
+          <UButton :label="p.avisos.transferir" :disabled="!novoDono" @click="transferir" />
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>

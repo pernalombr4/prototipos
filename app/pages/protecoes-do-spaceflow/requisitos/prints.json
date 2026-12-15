@@ -1312,6 +1312,108 @@
   },
   "RF073": {
    "sem": "o protótipo não tira o dono da lista de quem recebe"
+  },
+  "RF089": {
+   "cena": "completa-retidas",
+   "destacar": {
+    "regex": "Sem decisão em 7 dias, a retida vira Ignorada\\.$"
+   }
+  },
+  "RF090": {
+   "sem": "a expiração acontece no back-end, sem tela no protótipo"
+  },
+  "RF091": {
+   "sem": "o lembrete vai por e-mail e no sino, sem tela no protótipo"
+  },
+  "RF092": {
+   "sem": "regra de estado: o evento fica marcado ao escolher Reter; o campo está no print de RF072"
+  },
+  "RF093": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    },
+    {
+     "clicar": {
+      "css": "#secao-avisos button[aria-label=\"Quem recebe\"]"
+     }
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 2
+     }
+    },
+    {
+     "clicar": {
+      "css": "[role=option]",
+      "n": 0
+     }
+    },
+    {
+     "tecla": "Escape"
+    },
+    {
+     "esperar": 600
+    }
+   ],
+   "destacar": {
+    "regex": "^Ninguém nesta lista pode liberar"
+   }
+  },
+  "RF094": {
+   "sem": "o aviso vai por e-mail e no sino, sem tela no protótipo"
+  },
+  "RF095": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    }
+   ],
+   "destacar": {
+    "texto": "Dono do fluxo",
+    "ancestral": ".py-4"
+   }
+  },
+  "RF096": {
+   "cena": "completa",
+   "passos": [
+    {
+     "rolar": {
+      "css": "#secao-avisos"
+     }
+    },
+    {
+     "clicar": "Transferir"
+    },
+    {
+     "esperar": 800
+    }
+   ],
+   "destacar": {
+    "css": "[role=dialog]"
+   }
+  },
+  "RF097": {
+   "sem": "o aviso vai por e-mail e no sino, sem tela no protótipo"
+  },
+  "RF098": {
+   "sem": "a Gestão de Membros não está no protótipo"
+  },
+  "RF099": {
+   "sem": "regra do back-end, sem tela no protótipo"
+  },
+  "RF100": {
+   "sem": "as configurações do workspace não estão no protótipo"
   }
  }
 }

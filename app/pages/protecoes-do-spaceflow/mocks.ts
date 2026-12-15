@@ -48,14 +48,14 @@ export function fluxoDeExemplo(protecoes: Protecoes): FluxoComProtecoes {
   }
 }
 
-/** Quem pode receber os avisos. O dono é quem criou o fluxo. */
+/** Quem pode receber os avisos. O dono começa como quem criou o fluxo; `podeEditar` diz quem libera retidas. */
 export const destinatariosPossiveis = [
-  { id: 'dono', tipo: 'pessoa' as const, nome: 'Marina Okada', papel: 'dono' as const },
-  { id: 'p-rafael', tipo: 'pessoa' as const, nome: 'Rafael Antunes' },
-  { id: 'p-beatriz', tipo: 'pessoa' as const, nome: 'Beatriz Lacerda Montenegro' },
-  { id: 'p-tiago', tipo: 'pessoa' as const, nome: 'Tiago Sá' },
-  { id: 'c-juridico', tipo: 'cargo' as const, nome: 'Coordenação Jurídica' },
-  { id: 'c-ti', tipo: 'cargo' as const, nome: 'Administradores de TI' },
+  { id: 'dono', tipo: 'pessoa' as const, nome: 'Marina Okada', podeEditar: true },
+  { id: 'p-rafael', tipo: 'pessoa' as const, nome: 'Rafael Antunes', podeEditar: true },
+  { id: 'p-beatriz', tipo: 'pessoa' as const, nome: 'Beatriz Lacerda Montenegro', podeEditar: false },
+  { id: 'p-tiago', tipo: 'pessoa' as const, nome: 'Tiago Sá', podeEditar: false },
+  { id: 'c-juridico', tipo: 'cargo' as const, nome: 'Coordenação Jurídica', podeEditar: true },
+  { id: 'c-ti', tipo: 'cargo' as const, nome: 'Administradores de TI', podeEditar: false },
 ]
 
 /** Os campos do formulário do Webhook, para escolher a chave que identifica a requisição repetida. */

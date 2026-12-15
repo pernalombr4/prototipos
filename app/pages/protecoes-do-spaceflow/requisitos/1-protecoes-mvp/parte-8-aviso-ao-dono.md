@@ -12,6 +12,7 @@
 
 | ID | Regra | Exemplo | Relevância |
 |---|---|---|---|
+| RN011 | No MVP, o dono do fluxo é quem o criou. Quando essa pessoa deixa de ser membro do workspace, o aviso vai para os admins do workspace. | Fluxo criado por Marina: a pausa avisa Marina; com Marina fora do workspace, avisa os admins. | Obrigatório |
 
 **Valor inicial (RN006)**
 
@@ -31,3 +32,9 @@
 | ID | Rota ou evento | O que deve receber ou devolver | Relevância |
 |---|---|---|---|
 | RI007 | Notificação e e-mail ao dono | Deve usar o sino e o envio de e-mail do workspace; formato <a definir>. | Obrigatório |
+
+## Em aberto
+
+| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
+|---|---|---|---|
+| P13 | O fluxo que já existia tem o criador registrado? Suposição S13: o registro de criação da auditoria diz quem criou; sem registro, o aviso vai para os admins do workspace. | dev do back | Sem o registro, o fluxo antigo precisa de um dono definido na entrega. |

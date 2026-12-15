@@ -13,6 +13,7 @@
  * por dia virou uma das unidades do limite por período, "Limitar disparos por
  * item" virou um menu de 3 opções e o aviso "fila acima de N" saiu.
  */
+import { destinatariosPossiveis } from './mocks'
 
 /** O modo do nó de Início, como o develop chama (Manual, Ações de Itens, Webhook, E-mail recebido, Timer). */
 export type Gatilho = 'itens' | 'webhook' | 'email' | 'timer' | 'manual'
@@ -213,7 +214,7 @@ export function numeroValido(n: unknown, [min, max]: readonly [number, number]):
 
 export type Campo =
   | 'limite' | 'simultaneas' | 'tempoNaFila' | 'webhook' | 'juntarEdicoes' | 'emailRepetido'
-  | 'niveis' | 'tempoMaximo' | 'erros' | 'iaExecucao' | 'iaDia' | 'destinatarios'
+  | 'niveis' | 'tempoMaximo' | 'erros' | 'iaExecucao' | 'iaDia' | 'destinatarios' | 'quemEdita'
 
 export interface CampoInvalido { secao: Secao, campo: Campo }
 
@@ -233,5 +234,6 @@ export function validar(p: Protecoes): CampoInvalido[] {
   if (p.ia.porExecucao.ativo) conf(numeroValido(p.ia.porExecucao.creditos, FAIXAS.creditos), 'ia', 'iaExecucao')
   if (p.ia.porDia.ativo) conf(numeroValido(p.ia.porDia.creditos, FAIXAS.creditos), 'ia', 'iaDia')
   if (p.avisos.ativo) conf(p.avisos.destinatarios.length > 0, 'avisos', 'destinatarios')
+  if (p.avisos.ativo && p.avisos.destinatarios.length) conf(p.avisos.destinatarios.some(id => destinatariosPossiveis.find(d => d.id === id)?.podeEditar), 'avisos', 'quemEdita')
   return erros
 }

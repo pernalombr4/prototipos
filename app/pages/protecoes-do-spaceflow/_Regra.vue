@@ -37,7 +37,7 @@ const temChave = computed(() => ativo.value !== undefined)
       label: 'text-sm font-medium text-highlighted',
       description: 'text-sm text-muted',
       container: 'flex shrink-0 flex-col items-end gap-1 max-sm:items-start',
-      error: 'text-xs',
+      error: 'text-xs max-w-72 text-right max-sm:text-left',
     }"
   >
     <div class="flex flex-wrap items-center justify-end gap-3">
