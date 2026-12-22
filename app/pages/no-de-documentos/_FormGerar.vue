@@ -33,6 +33,7 @@ const origens = computed(() => {
   const o = ehPlanilha.value ? g.value.origem.planilha : g.value.origem.texto
   return (['category', 'node'] as const).map(v => ({ value: v, ...o[v] }))
 })
+const formatos = computed(() => (['xlsx', 'xls', 'csv'] as const).map(v => ({ value: v, ...g.value.formato.opcoes[v] })))
 const escolhas = computed(() => (['fixed', 'variable'] as const).map(v => ({ value: v, ...g.value.escolha.opcoes[v] })))
 const categorias = categoriasDosModelos.map(x => ({ value: x.slug, label: x.nome }))
 const categoria = computed(() => categoriasDosModelos.find(x => x.slug === c.value.template_category)?.nome ?? '')
@@ -127,7 +128,11 @@ const exemplo = computed(() => {
 
     <section class="space-y-4">
       <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ g.secoes.arquivo }}</h3>
-      <NomeDoArquivo v-model="c.file_name" :t="t" :extensao="extensaoDe(c.tipo)" :instrucao="g.nomeInstrucao" :placeholder="g.nomePlaceholder" :erro="erro('nome', e.nome)" obrigatorio />
+      <UFormField v-if="ehPlanilha" :label="g.formato.label" data-formato>
+        <template #hint><AjudaDoCampo :texto="g.formato.ajuda" /></template>
+        <SelecaoComAjuda v-model="c.sheet_format" :items="formatos" :rotulo-da-ajuda="t.proposta.ajudaDaOpcao" />
+      </UFormField>
+      <NomeDoArquivo v-model="c.file_name" :t="t" :extensao="extensaoDe(c)" :instrucao="g.nomeInstrucao" :placeholder="g.nomePlaceholder" :erro="erro('nome', e.nome)" obrigatorio />
     </section>
   </div>
 </template>

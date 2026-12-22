@@ -13,12 +13,12 @@
  * O canvas no produto é Vue Flow; aqui os cards ficam parados, e o fundo se arrasta para andar pelo fluxo.
  */
 import type { Fluxo, NoDoFluxo, TipoConfiguravel } from './nos'
-import { iconeDoNo } from './nos'
+import { iconeDoNo, nosDeDocumento, nosDoMvp } from './nos'
 import type { Textos } from './textos'
 import { errosDe, quantasSaidas, resumoDe } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
 
-const props = defineProps<{ t: Textos, versao: 'hoje' | 'proposta', fluxo: Fluxo }>()
+const props = defineProps<{ t: Textos, versao: 'hoje' | 'proposta', fluxo: Fluxo, mvp?: boolean }>()
 
 const paletaAberta = defineModel<boolean>('paleta', { default: false })
 const emit = defineEmits<{ abrirNo: [id: string], adicionarNo: [tipo: TipoConfiguravel] }>()
@@ -114,14 +114,14 @@ const grupos = computed(() => {
     { chave: 'acoes', nome: g.acoes, n: 6, icone: 'i-lucide-play', cor: 'bg-blue-800' },
     { chave: 'ia', nome: g.ia, n: 4, icone: 'i-lucide-sparkles', cor: 'bg-emerald-300' },
     { chave: 'logica', nome: g.logica, n: 8, icone: 'i-lucide-git-fork', cor: 'bg-amber-500' },
-    { chave: 'documentacao', nome: g.documentacao, n: props.versao === 'hoje' ? 1 : 5, icone: 'i-lucide-file-text', cor: 'bg-teal-400' },
+    { chave: 'documentacao', nome: g.documentacao, n: props.versao === 'hoje' ? 1 : itensDoGrupo.value.documentacao!.length, icone: 'i-lucide-file-text', cor: 'bg-teal-400' },
     { chave: 'integracoes', nome: g.integracoes, n: 2, icone: 'i-lucide-blend', cor: 'bg-cyan-400' },
   ]
 })
 const iconesDasAcoes = ['i-lucide-clipboard-list', 'i-lucide-thumbs-up', 'i-lucide-clipboard-check', 'i-lucide-mail', 'i-lucide-database', 'i-lucide-bell']
 const itensDoGrupo = computed<Record<string, { tipo?: TipoConfiguravel, icone: string, titulo: string, descricao: string }[]>>(() => ({
   acoes: props.t.r13.canvas.paleta.map((a, i) => ({ ...a, icone: iconesDasAcoes[i]!, tipo: i === 1 ? 'aprovacao' as const : undefined })),
-  documentacao: (['pdf', 'docx', 'planilha', 'carimbar', 'juntar'] as const).map(tipo => ({ tipo, icone: iconeDoNo[tipo], ...props.t.r13.nos[tipo] })),
+  documentacao: nosDeDocumento.filter(tipo => !props.mvp || nosDoMvp.includes(tipo)).map(tipo => ({ tipo, icone: iconeDoNo[tipo], ...props.t.r13.nos[tipo] })),
 }))
 const grupoAberto = ref('documentacao')
 const busca = ref('')

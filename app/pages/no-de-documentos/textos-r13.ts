@@ -13,7 +13,7 @@ const pt = {
   nos: {
     pdf: { titulo: 'Gerar PDF', descricao: 'Gera um PDF a partir de um modelo e dos dados do fluxo.', arquivo: 'documento' },
     docx: { titulo: 'Gerar DOCX', descricao: 'Gera um documento do Word a partir de um modelo e dos dados do fluxo.', arquivo: 'documento' },
-    planilha: { titulo: 'Gerar planilha', descricao: 'Gera uma planilha do Excel com os dados do fluxo ou de uma categoria.', arquivo: 'planilha' },
+    planilha: { titulo: 'Gerar planilha', descricao: 'Gera uma planilha XLSX, XLS ou CSV com os dados do fluxo ou de uma categoria.', arquivo: 'planilha' },
     carimbar: { titulo: 'Carimbar documento', descricao: 'Aplica uma imagem nas páginas de um documento.', arquivo: 'documento carimbado' },
     juntar: { titulo: 'Juntar documentos', descricao: 'Une os arquivos de nós anteriores em um PDF, na ordem escolhida.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprovação', descricao: 'Pede aprovar/rejeitar antes de continuar.', arquivo: 'arquivos' },
@@ -126,6 +126,14 @@ const pt = {
       descricao: 'Monta uma tabela com 1 linha por item da categoria.',
       configurar: 'Configurar a tabela', remover: 'Remover a tabela', inserir: 'Inserir tabela', salvar: 'Salvar tabela', cancelar: 'Cancelar',
       resumo: (categoria: string, n: number, filtros: number) => `${categoria}, ${n} colunas${filtros ? `, ${filtros === 1 ? '1 filtro' : `${filtros} filtros`}` : ''}`,
+    },
+    formato: {
+      label: 'Formato do arquivo', ajuda: 'O tipo de planilha que o nó gera.',
+      opcoes: {
+        xlsx: { label: 'XLSX', ajuda: 'O formato atual do Excel. Mantém cores, larguras de coluna e fórmulas do modelo.' },
+        xls: { label: 'XLS', ajuda: 'O formato do Excel 97 a 2003. Use quando o sistema que recebe o arquivo não abre XLSX.' },
+        csv: { label: 'CSV', ajuda: 'Somente texto, com 1 linha por registro. Não guarda cores, fórmulas nem mais de 1 aba. Use para importar em outro sistema.' },
+      },
     },
     nomeInstrucao: 'Aceita variáveis. A extensão entra sozinha.',
     nomePlaceholder: 'Ex.: Contrato e o número do contrato',
@@ -270,7 +278,7 @@ const en: TextosDaRodada13 = {
   nos: {
     pdf: { titulo: 'Generate PDF', descricao: 'Generates a PDF from a template and the flow data.', arquivo: 'document' },
     docx: { titulo: 'Generate DOCX', descricao: 'Generates a Word document from a template and the flow data.', arquivo: 'document' },
-    planilha: { titulo: 'Generate spreadsheet', descricao: 'Generates an Excel spreadsheet with data from the flow or from a category.', arquivo: 'spreadsheet' },
+    planilha: { titulo: 'Generate spreadsheet', descricao: 'Generates an XLSX, XLS or CSV spreadsheet with data from the flow or from a category.', arquivo: 'spreadsheet' },
     carimbar: { titulo: 'Stamp document', descricao: 'Applies an image to the pages of a document.', arquivo: 'stamped document' },
     juntar: { titulo: 'Merge documents', descricao: 'Merges files from previous nodes into one PDF, in the chosen order.', arquivo: 'documents' },
     aprovacao: { titulo: 'Approval', descricao: 'Requires approval/rejection before continuing.', arquivo: 'files' },
@@ -383,6 +391,14 @@ const en: TextosDaRodada13 = {
       descricao: 'Builds a table with 1 row per category item.',
       configurar: 'Configure the table', remover: 'Remove the table', inserir: 'Insert table', salvar: 'Save table', cancelar: 'Cancel',
       resumo: (categoria, n, filtros) => `${categoria}, ${n} columns${filtros ? `, ${filtros === 1 ? '1 filter' : `${filtros} filters`}` : ''}`,
+    },
+    formato: {
+      label: 'File format', ajuda: 'The type of spreadsheet the node generates.',
+      opcoes: {
+        xlsx: { label: 'XLSX', ajuda: 'The current Excel format. Keeps the colors, column widths and formulas of the template.' },
+        xls: { label: 'XLS', ajuda: 'The Excel 97 to 2003 format. Use it when the system that receives the file does not open XLSX.' },
+        csv: { label: 'CSV', ajuda: 'Text only, with 1 line per record. Does not keep colors, formulas or more than 1 sheet. Use it to import into another system.' },
+      },
     },
     nomeInstrucao: 'Accepts variables. The extension is added automatically.',
     nomePlaceholder: 'E.g.: Contract and the contract number',
@@ -525,7 +541,7 @@ const es: TextosDaRodada13 = {
   nos: {
     pdf: { titulo: 'Generar PDF', descricao: 'Genera un PDF a partir de una plantilla y de los datos del flujo.', arquivo: 'documento' },
     docx: { titulo: 'Generar DOCX', descricao: 'Genera un documento de Word a partir de una plantilla y de los datos del flujo.', arquivo: 'documento' },
-    planilha: { titulo: 'Generar hoja de cálculo', descricao: 'Genera una hoja de Excel con los datos del flujo o de una categoría.', arquivo: 'hoja de cálculo' },
+    planilha: { titulo: 'Generar hoja de cálculo', descricao: 'Genera una hoja de cálculo XLSX, XLS o CSV con los datos del flujo o de una categoría.', arquivo: 'hoja de cálculo' },
     carimbar: { titulo: 'Estampar documento', descricao: 'Aplica una imagen en las páginas de un documento.', arquivo: 'documento estampado' },
     juntar: { titulo: 'Unir documentos', descricao: 'Une los archivos de nodos anteriores en un PDF, en el orden elegido.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprobación', descricao: 'Pide aprobar/rechazar antes de continuar.', arquivo: 'archivos' },
@@ -638,6 +654,14 @@ const es: TextosDaRodada13 = {
       descricao: 'Crea una tabla con 1 fila por ítem de la categoría.',
       configurar: 'Configurar la tabla', remover: 'Quitar la tabla', inserir: 'Insertar tabla', salvar: 'Guardar tabla', cancelar: 'Cancelar',
       resumo: (categoria, n, filtros) => `${categoria}, ${n} columnas${filtros ? `, ${filtros === 1 ? '1 filtro' : `${filtros} filtros`}` : ''}`,
+    },
+    formato: {
+      label: 'Formato del archivo', ajuda: 'El tipo de hoja de cálculo que genera el nodo.',
+      opcoes: {
+        xlsx: { label: 'XLSX', ajuda: 'El formato actual de Excel. Conserva los colores, los anchos de columna y las fórmulas de la plantilla.' },
+        xls: { label: 'XLS', ajuda: 'El formato de Excel 97 a 2003. Úselo cuando el sistema que recibe el archivo no abre XLSX.' },
+        csv: { label: 'CSV', ajuda: 'Solo texto, con 1 línea por registro. No guarda colores, fórmulas ni más de 1 hoja. Úselo para importar en otro sistema.' },
+      },
     },
     nomeInstrucao: 'Acepta variables. La extensión se agrega sola.',
     nomePlaceholder: 'Ej.: Contrato y el número del contrato',

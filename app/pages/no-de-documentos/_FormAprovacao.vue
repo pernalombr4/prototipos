@@ -20,7 +20,7 @@ import TextoComVariaveis from './_TextoComVariaveis.vue'
 import ListaDeArquivos from './_ListaDeArquivos.vue'
 import CampoDeVariavel from './_CampoDeVariavel.vue'
 
-const props = defineProps<{ t: Textos, erros: CampoComErro[] }>()
+const props = defineProps<{ t: Textos, erros: CampoComErro[], semEdicao?: boolean }>()
 const c = defineModel<Aprovacao>({ required: true })
 
 const a = computed(() => props.t.r13.aprovacao)
@@ -70,7 +70,7 @@ const prazos = computed(() => [
             <ListaDeArquivos v-model="c.files" :t="t" com-envio />
           </CampoDaTarefa>
           <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
-            <USwitch v-if="c.files.length" v-model="c.allow_edit" :label="a.arquivos.editar" :description="a.arquivos.editarAjuda" />
+            <USwitch v-if="c.files.length && !semEdicao" v-model="c.allow_edit" :label="a.arquivos.editar" :description="a.arquivos.editarAjuda" />
           </Transition>
         </div>
 

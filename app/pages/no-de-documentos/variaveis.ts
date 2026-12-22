@@ -112,7 +112,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       criar(no.id, 'decided_by', s.decididoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
     ]
   }
-  const ext = ehGerador(c) ? extensaoDe(c.tipo) : 'pdf'
+  const ext = ehGerador(c) ? extensaoDe(c) : 'pdf'
   const antes = variaveisAntesDe(fluxo, no.id, t).flatMap(g => g.variaveis)
   const recebido = c.tipo === 'carimbar' ? preencher(c.document, antes).replace(/\.\w+$/, '') : ''
   const nome = `${preencher(c.file_name, antes) || recebido || t.r13.nos[c.tipo].arquivo}.${ext}`

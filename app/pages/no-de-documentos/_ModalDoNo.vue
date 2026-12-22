@@ -14,7 +14,7 @@ import FormCarimbar from './_FormCarimbar.vue'
 import FormJuntar from './_FormJuntar.vue'
 import FormAprovacao from './_FormAprovacao.vue'
 
-const props = defineProps<{ t: Textos, fluxo: Fluxo, no: string, validarAoAbrir?: boolean }>()
+const props = defineProps<{ t: Textos, fluxo: Fluxo, no: string, validarAoAbrir?: boolean, mvp?: boolean }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ salvar: [c: Configuracao], gerenciarChancelas: [] }>()
 
@@ -104,7 +104,7 @@ const caminhos = computed(() => {
             <FormGerar v-if="ehGerador(rascunho)" v-model="rascunho" v-model:amplo="amplo" :t="t" :erros="erros" />
             <FormCarimbar v-else-if="rascunho.tipo === 'carimbar'" v-model="rascunho" :t="t" :erros="erros" @gerenciar-chancelas="emit('gerenciarChancelas')" />
             <FormJuntar v-else-if="rascunho.tipo === 'juntar'" v-model="rascunho" :t="t" :erros="erros" />
-            <FormAprovacao v-else-if="rascunho.tipo === 'aprovacao'" v-model="rascunho" :t="t" :erros="erros" />
+            <FormAprovacao v-else-if="rascunho.tipo === 'aprovacao'" v-model="rascunho" :t="t" :erros="erros" :sem-edicao="mvp" />
           </div>
 
           <div class="flex items-center gap-2 border-t border-default px-5 py-3">

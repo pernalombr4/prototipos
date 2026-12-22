@@ -907,7 +907,7 @@ deixa de existir.
 | Nó | O que faz | Saída |
 |---|---|---|
 | Gerar PDF, Gerar DOCX | usam um modelo da categoria (sempre o mesmo ou por variável) ou um modelo montado no nó, num editor de texto com variáveis e tabela de itens | 1 arquivo |
-| Gerar planilha | usa um modelo da categoria ou uma planilha montada no nó, com categoria, filtros, colunas e ordem | 1 arquivo XLSX |
+| Gerar planilha | usa um modelo da categoria ou uma planilha montada no nó, com categoria, filtros, colunas e ordem | 1 arquivo XLSX, XLS ou CSV |
 | Carimbar documento | aplica uma imagem num documento: chancela do cadastro, imagem enviada no nó ou imagem por variável; 6 posições, tamanho e páginas | 1 PDF |
 | Juntar documentos | une arquivos de quaisquer nós anteriores, na ordem escolhida | 1 PDF |
 | Aprovação (já existe) | ganha o campo Arquivos, a opção de editar o DOCX antes de aprovar e "Quando o prazo final acabar" | Aprovado, Rejeitado e Prazo esgotado |
@@ -965,3 +965,24 @@ recusar sem motivo (barrado), aprovar e concluir, tarefa sem arquivo, reordenar 
 Carimbar; os nós em português, inglês e espanhol; claro e escuro. Prints: `evidencias/proposta-52` a `proposta-60`.
 
 Requisitos e cards ainda descrevem o nó único. Eles mudam depois da validação da redatora.
+
+## Rodada 14 · 2026-12-22 · o MVP e os formatos da planilha
+
+> "na barra de açoes do prototipo Coloque um botão de MVP e, por padrão, ele já vem ativado. [...] é basicamente a geração do
+> PDF, chancelar e aprovar. nao precisam juntar e nao precisam gerar planilha. no no de planilha coloque xlsx, xls e csv"
+
+O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial).
+
+| | MVP ligado (padrão) | MVP desligado |
+|---|---|---|
+| Paleta, grupo Documentação | Gerar PDF e Carimbar documento | os 5 nós |
+| Fluxo do contrato | Gerar PDF, Aprovação, Carimbar documento e Assinatura eletrônica | o mesmo, com Juntar documentos |
+| Aprovação | Arquivos e Prazo esgotado | também "Permitir editar os arquivos antes de aprovar", que só vale para DOCX |
+| Cenários | 7 | 10, com os de DOCX e planilha |
+
+- O botão fica na barra do protótipo, fora da proposta, e some em "Como é hoje" e no cadastro de chancelas, onde nada muda.
+- **Gerar planilha:** o campo "Formato do arquivo" oferece XLSX (padrão), XLS e CSV, com a ajuda de cada um. A extensão do nome
+  acompanha a escolha.
+- **Em aberto:** dentro dos 3 nós do MVP, o modelo montado no nó, a imagem enviada no nó e a saída Prazo esgotado continuam. O
+  caso da rodada 9 usa modelo da categoria e chancela do cadastro.
+- Prints: `evidencias/proposta-61` e `proposta-62`.

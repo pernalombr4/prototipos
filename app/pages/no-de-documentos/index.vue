@@ -43,16 +43,17 @@ const t = useTextos(textos)
  * ------------------------------------------------------------------ */
 type Tela = 'editor' | 'tarefa' | 'chancelas'
 type Versao = 'hoje' | 'proposta'
-interface Cenario { rotulo: string, fluxo: () => Fluxo, no?: string }
+/** `foraDoMvp`: o cenário mostra um nó que o MVP não leva. */
+interface Cenario { rotulo: string, fluxo: (mvp: boolean) => Fluxo, no?: string, foraDoMvp?: true }
 
 const cenarios = {
   completo: { rotulo: 'Fluxo completo do contrato', fluxo: fluxoDoContrato },
   outraCategoria: { rotulo: 'Mapa: fluxo com outros nomes', fluxo: fluxoDeOutraCategoria, no: 'pdf' },
   porVariavel: { rotulo: 'Mapa: modelo por variável', fluxo: fluxoPorVariavel, no: 'pdf' },
-  planilhaComModelo: { rotulo: 'Mapa: planilha com lista', fluxo: fluxoDaPlanilhaComModelo, no: 'planilha' },
+  planilhaComModelo: { rotulo: 'Mapa: planilha com lista', fluxo: fluxoDaPlanilhaComModelo, no: 'planilha', foraDoMvp: true },
   pdfNoNo: { rotulo: 'PDF montado no nó', fluxo: () => fluxoMontadoNoNo('pdf'), no: 'pdf' },
-  docxNoNo: { rotulo: 'DOCX montado no nó', fluxo: () => fluxoMontadoNoNo('docx'), no: 'docx' },
-  planilhaNoNo: { rotulo: 'Planilha montada no nó', fluxo: fluxoDaPlanilha, no: 'planilha' },
+  docxNoNo: { rotulo: 'DOCX montado no nó', fluxo: () => fluxoMontadoNoNo('docx'), no: 'docx', foraDoMvp: true },
+  planilhaNoNo: { rotulo: 'Planilha montada no nó', fluxo: fluxoDaPlanilha, no: 'planilha', foraDoMvp: true },
   novo: { rotulo: 'Fluxo vazio (adicionar nós)', fluxo: fluxoVazio },
   semModelo: { rotulo: 'Categoria sem modelo', fluxo: fluxoSemModelo, no: 'pdf' },
   erro: { rotulo: 'Salvar incompleto', fluxo: fluxoIncompleto, no: 'pdf' },
@@ -62,6 +63,8 @@ type NomeDoCenario = keyof typeof cenarios
 const tela = ref<Tela>('editor')
 const versao = ref<Versao>('proposta')
 const cenario = ref<NomeDoCenario>('completo')
+const mvp = ref(true)
+const cenariosVisiveis = computed(() => Object.entries(cenarios).filter(([, c]: [string, Cenario]) => !mvp.value || !c.foraDoMvp).map(([value, c]) => ({ value: value as NomeDoCenario, label: c.rotulo })))
 const arquivos = ref<keyof typeof arquivosDaTarefa>('um')
 
 /** O mapa abre com as variáveis de mesmo nome já ligadas. */
@@ -71,7 +74,7 @@ function preparar(f: Fluxo): Fluxo {
   }
   return f
 }
-const fluxo = ref<Fluxo>(preparar(fluxoDoContrato()))
+const fluxo = ref<Fluxo>(preparar(fluxoDoContrato(mvp.value)))
 const paleta = ref(false)
 const noAberto = ref<string | null>(null)
 const modalAberto = ref(false)
@@ -92,11 +95,17 @@ function abrirNo(id: string) {
 function aplicar() {
   modalAberto.value = false
   const c: Cenario = cenarios[cenario.value]
-  fluxo.value = versao.value === 'hoje' ? fluxoVazio() : preparar(c.fluxo())
+  fluxo.value = versao.value === 'hoje' ? fluxoVazio() : preparar(c.fluxo(mvp.value))
   paleta.value = versao.value === 'hoje' || cenario.value === 'novo'
   if (versao.value === 'proposta' && c.no && tela.value === 'editor') setTimeout(() => abrirNo(c.no!), 350)
 }
-watch([versao, cenario], aplicar)
+watch([versao, cenario, mvp], aplicar)
+
+function alternarMvp() {
+  mvp.value = !mvp.value
+  const c: Cenario = cenarios[cenario.value]
+  if (mvp.value && c.foraDoMvp) cenario.value = 'completo'
+}
 
 /** O nó novo entra antes do End. */
 function adicionarNo(tipo: TipoConfiguravel) {
@@ -122,7 +131,7 @@ const nosConfiguraveis = computed(() => fluxo.value.nos.filter(n => fluxo.value.
 /** A tarefa usa a Aprovação do fluxo aberto; sem ela, a do fluxo do contrato. */
 const aprovacao = computed(() => {
   const c = Object.values(fluxo.value.configs).find(x => x.tipo === 'aprovacao') ?? fluxoDoContrato().configs.aprovacao!
-  return { ...c as Aprovacao, ...(arquivos.value === 'varios' ? { allow_edit: true } : {}) }
+  return { ...c as Aprovacao, allow_edit: arquivos.value === 'varios' && !mvp.value }
 })
 const tarefa = ref<InstanceType<typeof TarefaDeAprovacao> | null>(null)
 
@@ -141,6 +150,7 @@ function reiniciar() {
   versao.value = 'proposta'
   cenario.value = 'completo'
   arquivos.value = 'um'
+  mvp.value = true
   aplicar()
 }
 </script>
@@ -155,9 +165,9 @@ function reiniciar() {
       :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, identificacao.id] : tela === 'chancelas' ? [t.trilha.configuracoes, t.trilha.chancelas] : [t.trilha.tarefas, t.trilha.rapidas]"
       @ir="irPeloMenu"
     >
-      <EditorDoSpaceflow v-if="tela === 'editor'" ref="editor" v-model:paleta="paleta" :t="t" :versao="versao" :fluxo="fluxo" @abrir-no="abrirNo" @adicionar-no="adicionarNo" />
+      <EditorDoSpaceflow v-if="tela === 'editor'" ref="editor" v-model:paleta="paleta" :t="t" :versao="versao" :fluxo="fluxo" :mvp="mvp" @abrir-no="abrirNo" @adicionar-no="adicionarNo" />
       <ChancelasDoWorkspace v-else-if="tela === 'chancelas'" :t="t" />
-      <TarefaDeAprovacao v-else ref="tarefa" :key="arquivos" :t="t" :config="aprovacao" :arquivos="arquivosDaTarefa[arquivos]" />
+      <TarefaDeAprovacao v-else ref="tarefa" :key="`${arquivos}-${mvp}`" :t="t" :config="aprovacao" :arquivos="arquivosDaTarefa[arquivos]" />
     </CascaDoEnspace>
 
     <ModalDoNo
@@ -168,6 +178,7 @@ function reiniciar() {
       :fluxo="fluxo"
       :no="noAberto"
       :validar-ao-abrir="cenario === 'erro'"
+      :mvp="mvp"
       @salvar="salvarNo"
       @gerenciar-chancelas="irPara('chancelas')"
     />
@@ -187,6 +198,18 @@ function reiniciar() {
           @click="irPara(o.v)"
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
+        <UTooltip v-if="tela !== 'chancelas' && !(tela === 'editor' && versao === 'hoje')" text="Ligado: somente Gerar PDF, Carimbar documento e Aprovação. Desligado: a proposta completa.">
+          <UButton
+            label="MVP"
+            :icon="mvp ? 'i-lucide-circle-check' : 'i-lucide-circle'"
+            size="xs"
+            class="transition-transform hover:-translate-y-0.5"
+            :color="mvp ? 'primary' : 'neutral'"
+            :variant="mvp ? 'solid' : 'outline'"
+            :aria-pressed="mvp"
+            @click="alternarMvp"
+          />
+        </UTooltip>
         <template v-if="tela === 'editor'">
           <UButton
             v-for="v in (['hoje', 'proposta'] as const)"
@@ -199,13 +222,13 @@ function reiniciar() {
             @click="versao = v"
           />
           <template v-if="versao === 'proposta'">
-            <USelect v-model="cenario" :items="Object.entries(cenarios).map(([value, c]) => ({ value: value as NomeDoCenario, label: c.rotulo }))" size="xs" class="w-52" aria-label="Cenário" />
+            <USelect v-model="cenario" :items="cenariosVisiveis" size="xs" class="w-52" aria-label="Cenário" />
             <USelect v-if="nosConfiguraveis.length" :model-value="undefined" :items="nosConfiguraveis" placeholder="Abrir um nó" icon="i-lucide-mouse-pointer-click" size="xs" class="w-48" aria-label="Abrir um nó" @update:model-value="(v: any) => abrirNo(v)" />
           </template>
         </template>
         <template v-else-if="tela === 'tarefa'">
           <UButton
-            v-for="c in ([{ v: 'um', l: '1 arquivo' }, { v: 'varios', l: '2 arquivos, com edição' }, { v: 'nenhum', l: 'Sem arquivo (como é hoje)' }] as const)"
+            v-for="c in ([{ v: 'um', l: '1 arquivo' }, { v: 'varios', l: mvp ? '2 arquivos' : '2 arquivos, com edição' }, { v: 'nenhum', l: 'Sem arquivo (como é hoje)' }] as const)"
             :key="c.v"
             :label="c.l"
             size="xs"

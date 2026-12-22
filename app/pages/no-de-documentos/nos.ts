@@ -13,6 +13,7 @@
 import type { FiltroDeItem, Escopo, Posicao } from './mocks'
 
 export type TipoDeGerador = 'pdf' | 'docx' | 'planilha'
+export type FormatoDePlanilha = 'xlsx' | 'xls' | 'csv'
 export type TipoConfiguravel = TipoDeGerador | 'carimbar' | 'juntar' | 'aprovacao'
 export type TipoDeNo = TipoConfiguravel | 'start' | 'busca' | 'assinatura' | 'email' | 'end'
 
@@ -35,6 +36,8 @@ export interface Gerador {
   body: string
   /** Planilha montada no nó. */
   table: TabelaDeItens
+  /** O formato do arquivo do Gerar planilha. */
+  sheet_format: FormatoDePlanilha
   file_name: string
 }
 
@@ -98,7 +101,11 @@ export interface Aprovacao {
 export type Configuracao = Gerador | Carimbo | Juncao | Aprovacao
 
 export const ehGerador = (c: Configuracao): c is Gerador => c.tipo === 'pdf' || c.tipo === 'docx' || c.tipo === 'planilha'
-export const extensaoDe = (tipo: TipoDeGerador) => tipo === 'planilha' ? 'xlsx' : tipo
+export const extensaoDe = (c: Gerador) => c.tipo === 'planilha' ? c.sheet_format : c.tipo
+
+/** Os nós de documento da paleta. O MVP leva só o que gera o PDF e o carimba; a Aprovação fica no grupo Ações. */
+export const nosDeDocumento = ['pdf', 'docx', 'planilha', 'carimbar', 'juntar'] as const
+export const nosDoMvp: readonly TipoConfiguravel[] = ['pdf', 'carimbar', 'aprovacao']
 
 export const iconeDoNo: Record<TipoDeNo, string> = {
   start: 'i-lucide-arrow-right-to-line',
@@ -132,6 +139,7 @@ export function geradorNovo(tipo: TipoDeGerador): Gerador {
     map: {},
     body: '',
     table: tabelaNova(),
+    sheet_format: 'xlsx',
     file_name: '',
   }
 }
@@ -200,7 +208,18 @@ function aprovacaoDoContrato(): Aprovacao {
 }
 
 /** O caminho inteiro: gerar, aprovar, carimbar, juntar o anexo e enviar para assinatura. */
-export function fluxoDoContrato(): Fluxo {
+export function fluxoDoContrato(mvp = false): Fluxo {
+  const f = fluxoCompleto()
+  if (!mvp) return f
+  delete f.configs.juntar
+  return {
+    configs: f.configs,
+    nos: f.nos.filter(n => n.id !== 'juntar').map(n => n.id === 'assinatura' || n.id === 'end' ? { ...n, x: n.x - 340 } : n),
+    arestas: f.arestas.filter(a => a.de !== 'juntar').map(a => a.para === 'juntar' ? { ...a, para: 'assinatura' } : a),
+  }
+}
+
+function fluxoCompleto(): Fluxo {
   return {
     nos: [
       { id: 'trig', tipo: 'start', x: 40, y: 240, gatilho: 'contratos' },
