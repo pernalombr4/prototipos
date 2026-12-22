@@ -550,6 +550,7 @@ watch(() => props.casos, () => { aberto.value = null })
             />
           </div>
           <div v-if="vistaDoQueVem === 'diagrama'" class="animate-[entrada_0.2s_ease-out_both]">
+            <UAlert color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="props.t.avisoDoDiagramaTitulo" :description="props.t.avisoDoDiagramaTexto" class="mb-3" />
             <p class="mb-2 text-xs text-muted">{{ props.t.diagramaDoCasoAjuda }}</p>
             <DiagramaDaEstrutura :t="props.t" :categorias="categoriasDoAberto" class="h-[26rem] overflow-hidden rounded-xl border border-default" @tela-cheia="diagramaCheio = true" />
             <JanelaDoDiagrama

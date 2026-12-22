@@ -172,3 +172,13 @@
   - fica: o fundo pontilhado do diagrama é CSS próprio (`bg-[radial-gradient(...)]` com o token `--ui-border`); o Nuxt UI não tem fundo de quadro
 - **Requisitos:** RN010 e RN011, RF080 a RF093, RS005, RI004 e P18 a P20. O diagrama é card separado das outras melhorias: o RF072, o RF078 e os prints RF071 a RF078 do card que já existe ficam como estavam, e o botão "Ver estrutura" está todo no RF081
 - **Ver:** http://localhost:3000/galeria-de-casos-de-uso ("Ver estrutura" no topo; detalhe de "Gestão de contratos" › "Diagrama") · prints em `evidencias/requisitos/` (RF080 a RF093)
+
+## Rodada 10 · 2026-12-22
+- **Pedido (literal):** "Você tem que indicar que o diagrama está mostrando somente categorias, campos e algumas coisas que estão dentro dessas categorias. E deixar bem explícito que menus, telas, space flows, não estão listados dentro do diagrama. Isso tem que ser um aviso."
+- **Mudou:**
+  - no detalhe do caso, a frase "Menus, telas, Spaceflows e modelos de e-mail estão na Lista." sai, e o aviso amarelo (`UAlert` com `color="warning"`, o mesmo dos outros avisos do protótipo) entra acima do diagrama: "Menus, telas, Spaceflows e modelos de e-mail não aparecem no diagrama", com o que o diagrama mostra
+  - a janela "Estrutura deste workspace" ganha o mesmo aviso, abaixo do título
+  - embaixo do aviso, no detalhe, fica só "Clique numa categoria para ver os campos."
+- **Fronteira:** muda o texto acima do diagrama; não muda o diagrama, a Lista nem o "Ver estrutura"
+- **Aprovado:** pela redatora, no print, em 2026-12-22
+- **Requisitos:** RF094 novo; RF080 e RN010 apontam para ele

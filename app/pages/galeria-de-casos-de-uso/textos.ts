@@ -182,6 +182,8 @@ export interface Textos {
   vistaLista: string
   vistaDiagrama: string
   diagramaDoCasoAjuda: string
+  avisoDoDiagramaTitulo: string
+  avisoDoDiagramaTexto: string
   diagramaRotulo: string
   buscarCategoria: string
   totalCategorias: (n: number, comRelacao: number, semRelacao: number) => string
@@ -406,7 +408,9 @@ const pt: Textos = {
   estruturaDoCasoDescricao: 'Categorias e campos que o caso cria, e as relações entre elas.',
   vistaLista: 'Lista',
   vistaDiagrama: 'Diagrama',
-  diagramaDoCasoAjuda: 'Categorias e campos que o caso cria, e as relações entre elas. Clique numa categoria para ver os campos. Menus, telas, Spaceflows e modelos de e-mail estão na Lista.',
+  diagramaDoCasoAjuda: 'Clique numa categoria para ver os campos.',
+  avisoDoDiagramaTitulo: 'Menus, telas, Spaceflows e modelos de e-mail não aparecem no diagrama',
+  avisoDoDiagramaTexto: 'O diagrama mostra as categorias, os campos e as relações entre categorias. Em cada categoria, mostra o número de formulários, pastas, status, fluxos, relatórios e modelos de documento.',
   diagramaRotulo: 'Diagrama da estrutura',
   buscarCategoria: 'Buscar categoria',
   totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'categoria' : 'categorias'} · ${r} com relação · ${s} sem relação`,
@@ -597,7 +601,9 @@ const en: Textos = {
   estruturaDoCasoDescricao: 'Categories and fields the use case creates, and the relationships between them.',
   vistaLista: 'List',
   vistaDiagrama: 'Diagram',
-  diagramaDoCasoAjuda: 'Categories and fields the use case creates, and the relationships between them. Click a category to see its fields. Menus, screens, Spaceflows, and email templates are in the List.',
+  diagramaDoCasoAjuda: 'Click a category to see its fields.',
+  avisoDoDiagramaTitulo: 'Menus, screens, Spaceflows, and email templates are not shown in the diagram',
+  avisoDoDiagramaTexto: 'The diagram shows categories, fields, and the relationships between categories. For each category, it shows the number of forms, folders, statuses, flows, reports, and document templates.',
   diagramaRotulo: 'Structure diagram',
   buscarCategoria: 'Search category',
   totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'category' : 'categories'} · ${r} with relationships · ${s} without relationships`,
@@ -788,7 +794,9 @@ const es: Textos = {
   estruturaDoCasoDescricao: 'Categorías y campos que crea el caso, y las relaciones entre ellas.',
   vistaLista: 'Lista',
   vistaDiagrama: 'Diagrama',
-  diagramaDoCasoAjuda: 'Categorías y campos que crea el caso, y las relaciones entre ellas. Haga clic en una categoría para ver los campos. Menús, pantallas, Spaceflows y plantillas de correo están en la Lista.',
+  diagramaDoCasoAjuda: 'Haga clic en una categoría para ver los campos.',
+  avisoDoDiagramaTitulo: 'Los menús, pantallas, Spaceflows y plantillas de correo no aparecen en el diagrama',
+  avisoDoDiagramaTexto: 'El diagrama muestra las categorías, los campos y las relaciones entre categorías. En cada categoría, muestra la cantidad de formularios, carpetas, estados, flujos, informes y plantillas de documento.',
   diagramaRotulo: 'Diagrama de la estructura',
   buscarCategoria: 'Buscar categoría',
   totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'categoría' : 'categorías'} · ${r} con relación · ${s} sin relación`,

@@ -548,6 +548,13 @@
         }
       ],
       "destacar": "Não foi possível montar o diagrama."
+    },
+    "RF094": {
+      "junto": "RF080",
+      "destacar": {
+        "texto": "Menus, telas, Spaceflows e modelos de e-mail não aparecem no diagrama",
+        "ancestral": "[data-slot=root][data-orientation]"
+      }
     }
   }
 }

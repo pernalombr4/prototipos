@@ -24,6 +24,9 @@ const aberta = defineModel<boolean>('open', { default: false })
     :ui="{ body: 'flex min-h-0 flex-1 flex-col p-0 sm:p-0' }"
   >
     <template #body>
+      <div class="shrink-0 p-4 pb-0 sm:p-6 sm:pb-0">
+        <UAlert color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="props.t.avisoDoDiagramaTitulo" :description="props.t.avisoDoDiagramaTexto" />
+      </div>
       <DiagramaDaEstrutura
         :t="props.t"
         :categorias="props.categorias"
