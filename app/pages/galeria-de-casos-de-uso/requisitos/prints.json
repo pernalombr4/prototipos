@@ -555,6 +555,9 @@
         "texto": "Menus, telas, Spaceflows e modelos de e-mail não aparecem no diagrama",
         "ancestral": "[data-slot=root][data-orientation]"
       }
+    },
+    "RI004": {
+      "sem": "é a leitura da estrutura pela API; o diagrama que ela alimenta está nos prints acima"
     }
   }
 }
