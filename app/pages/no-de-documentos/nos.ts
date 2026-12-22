@@ -15,7 +15,7 @@ import type { FiltroDeItem, Escopo, Posicao } from './mocks'
 export type TipoDeGerador = 'pdf' | 'docx' | 'planilha'
 export type FormatoDePlanilha = 'xlsx' | 'xls' | 'csv'
 export type TipoConfiguravel = TipoDeGerador | 'carimbar' | 'juntar' | 'aprovacao'
-export type TipoDeNo = TipoConfiguravel | 'start' | 'busca' | 'assinatura' | 'email' | 'end'
+export type TipoDeNo = TipoConfiguravel | 'start' | 'busca' | 'email' | 'end'
 
 /** Chave da variável do modelo → variável do fluxo ou texto fixo. Vazio = sem ligação; ausente = ainda não conferida. */
 export type Mapa = Record<string, string>
@@ -116,7 +116,6 @@ export const iconeDoNo: Record<TipoDeNo, string> = {
   carimbar: 'i-lucide-stamp',
   juntar: 'i-lucide-files',
   aprovacao: 'i-lucide-thumbs-up',
-  assinatura: 'i-lucide-signature',
   email: 'i-lucide-mail',
   end: 'i-lucide-circle-dot',
 }
@@ -176,7 +175,7 @@ export function configuracaoNova(tipo: TipoConfiguravel): Configuracao {
  * Os fluxos de exemplo                                                *
  * ------------------------------------------------------------------ */
 
-export interface NoDoFluxo { id: string, tipo: TipoDeNo, x: number, y: number, gatilho?: 'contratos' | 'pedidos' | 'mensal', texto?: 'cliente' | 'contratos' | 'rejeicao' | 'prazo' | 'envio' }
+export interface NoDoFluxo { id: string, tipo: TipoDeNo, x: number, y: number, gatilho?: 'contratos' | 'pedidos' | 'mensal', texto?: 'contratos' | 'rejeicao' | 'prazo' | 'envio' }
 /** `saida`: na Aprovação, 0 = Aprovado, 1 = Rejeitado, 2 = Prazo esgotado. */
 export interface Aresta { de: string, para: string, saida?: 0 | 1 | 2 }
 export interface Fluxo { nos: NoDoFluxo[], arestas: Aresta[], configs: Record<string, Configuracao> }
@@ -207,49 +206,51 @@ function aprovacaoDoContrato(): Aprovacao {
   }
 }
 
-/** O caminho inteiro: gerar, aprovar, carimbar, juntar o anexo e enviar para assinatura. */
-export function fluxoDoContrato(mvp = false): Fluxo {
-  const f = fluxoCompleto()
-  if (!mvp) return f
-  delete f.configs.juntar
-  return {
-    configs: f.configs,
-    nos: f.nos.filter(n => n.id !== 'juntar').map(n => n.id === 'assinatura' || n.id === 'end' ? { ...n, x: n.x - 340 } : n),
-    arestas: f.arestas.filter(a => a.de !== 'juntar').map(a => a.para === 'juntar' ? { ...a, para: 'assinatura' } : a),
-  }
-}
-
-function fluxoCompleto(): Fluxo {
-  return {
+/**
+ * O fluxo que abre a tela: todos os nós propostos em 1 só. O MVP leva Gerar PDF, Aprovação e Carimbar documento; a
+ * proposta completa leva os 6.
+ */
+export function fluxoComTodosOsNos(mvp = false): Fluxo {
+  const gera = mvp ? ['pdf'] : ['pdf', 'docx', 'planilha']
+  const aprovado = mvp ? ['carimbar'] : ['carimbar', 'juntar']
+  const xDaAprovacao = 40 + (gera.length + 1) * 340
+  const xDepois = xDaAprovacao + 420
+  const y = mvp ? 370 : 470
+  const f: Fluxo = {
     nos: [
-      { id: 'trig', tipo: 'start', x: 40, y: 240, gatilho: 'contratos' },
-      { id: 'cliente', tipo: 'busca', x: 380, y: 240, texto: 'cliente' },
-      { id: 'pdf', tipo: 'pdf', x: 720, y: 240 },
-      { id: 'aprovacao', tipo: 'aprovacao', x: 1060, y: 240 },
-      { id: 'carimbar', tipo: 'carimbar', x: 1480, y: 60 },
-      { id: 'juntar', tipo: 'juntar', x: 1820, y: 60 },
-      { id: 'assinatura', tipo: 'assinatura', x: 2160, y: 60 },
-      { id: 'email', tipo: 'email', x: 1480, y: 260, texto: 'rejeicao' },
-      { id: 'emailPrazo', tipo: 'email', x: 1480, y: 450, texto: 'prazo' },
-      { id: 'end', tipo: 'end', x: 2500, y: 240 },
+      { id: 'trig', tipo: 'start', x: 40, y, gatilho: 'contratos' },
+      ...gera.map((id, i) => ({ id, tipo: id as TipoDeNo, x: 380 + i * 340, y })),
+      { id: 'aprovacao', tipo: 'aprovacao', x: xDaAprovacao, y },
+      ...aprovado.map((id, i) => ({ id, tipo: id as TipoDeNo, x: xDepois + i * 340, y: y - 170 })),
+      { id: 'email', tipo: 'email', x: xDepois, y: y + 30, texto: 'rejeicao' },
+      { id: 'emailPrazo', tipo: 'email', x: xDepois, y: y + 200, texto: 'prazo' },
+      { id: 'end', tipo: 'end', x: xDepois + aprovado.length * 340, y },
     ],
-    arestas: [
-      { de: 'trig', para: 'cliente' }, { de: 'cliente', para: 'pdf' }, { de: 'pdf', para: 'aprovacao' },
-      { de: 'aprovacao', para: 'carimbar', saida: 0 }, { de: 'aprovacao', para: 'email', saida: 1 }, { de: 'aprovacao', para: 'emailPrazo', saida: 2 },
-      { de: 'carimbar', para: 'juntar' }, { de: 'juntar', para: 'assinatura' }, { de: 'assinatura', para: 'end' },
-      { de: 'email', para: 'end' }, { de: 'emailPrazo', para: 'end' },
-    ],
+    arestas: [],
     configs: {
       pdf: geradorDoContrato(),
       aprovacao: aprovacaoDoContrato(),
-      carimbar: { ...carimboNovo(), document: chave('aprovacao', 'files'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
-      juntar: {
-        ...juncaoNova(),
-        files: [{ id: 1, variable: chave('carimbar', 'file'), upload: '' }, { id: 2, variable: chave('trig', 'documentos_anexos'), upload: '' }],
-        file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
-      },
+      carimbar: { ...carimboNovo(), document: mvp ? chave('aprovacao', 'files') : chave('pdf', 'file'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
     },
   }
+  const emSequencia = (ids: string[]): Aresta[] => ids.slice(1).map((para, i) => ({ de: ids[i]!, para }))
+  f.arestas = [
+    ...emSequencia(['trig', ...gera, 'aprovacao']),
+    { de: 'aprovacao', para: 'carimbar', saida: 0 }, { de: 'aprovacao', para: 'email', saida: 1 }, { de: 'aprovacao', para: 'emailPrazo', saida: 2 },
+    ...emSequencia([...aprovado, 'end']),
+    { de: 'email', para: 'end' }, { de: 'emailPrazo', para: 'end' },
+  ]
+  if (mvp) return f
+
+  f.configs.docx = { ...geradorNovo('docx'), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` }
+  f.configs.planilha = { ...geradorNovo('planilha'), source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'cliente')}` }
+  f.configs.aprovacao = { ...aprovacaoDoContrato(), files: gera.map((id, i) => ({ id: i + 1, variable: chave(id, 'file'), upload: '' })) }
+  f.configs.juntar = {
+    ...juncaoNova(),
+    files: [{ id: 1, variable: chave('carimbar', 'file'), upload: '' }, { id: 2, variable: chave('docx', 'file'), upload: '' }, { id: 3, variable: chave('trig', 'documentos_anexos'), upload: '' }],
+    file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
+  }
+  return f
 }
 
 function emLinha(gatilho: 'contratos' | 'pedidos' | 'mensal', tipo: TipoConfiguravel, config: Configuracao, busca?: 'contratos'): Fluxo {

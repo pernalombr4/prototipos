@@ -51,7 +51,6 @@ const pt = {
   },
   nos: {
     start: { titulo: 'Start', quandoUmItemFor: 'Quando um item for', criado: 'criado', naCategoria: 'na categoria' },
-    assinatura: { titulo: 'Assinatura eletrônica', descricao: 'Envia o contrato para assinatura do cliente.' },
     email: { titulo: 'E-mail', descricao: 'Avisa o solicitante sobre a rejeição.' },
     end: { titulo: 'End', descricao: 'Marca o encerramento do fluxo. Após essa etapa, nenhuma ação é executada.' },
     modificado: 'MODIFICADO',
@@ -240,7 +239,6 @@ const en: Textos = {
   },
   nos: {
     start: { titulo: 'Start', quandoUmItemFor: 'When an item is', criado: 'created', naCategoria: 'in the category' },
-    assinatura: { titulo: 'E-signature', descricao: 'Sends the contract to the client for signature.' },
     email: { titulo: 'Email', descricao: 'Notifies the requester about the rejection.' },
     end: { titulo: 'End', descricao: 'Marks the end of the flow. After this step, no action runs.' },
     modificado: 'MODIFIED',
@@ -427,7 +425,6 @@ const es: Textos = {
   },
   nos: {
     start: { titulo: 'Start', quandoUmItemFor: 'Cuando un ítem sea', criado: 'creado', naCategoria: 'en la categoría' },
-    assinatura: { titulo: 'Firma electrónica', descricao: 'Envía el contrato para la firma del cliente.' },
     email: { titulo: 'Correo Electrónico', descricao: 'Avisa al solicitante sobre el rechazo.' },
     end: { titulo: 'End', descricao: 'Marca el cierre del flujo. Después de esta etapa, no se ejecuta ninguna acción.' },
     modificado: 'MODIFICADO',

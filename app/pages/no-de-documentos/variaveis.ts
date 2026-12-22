@@ -58,7 +58,6 @@ export function nomeDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): string {
   if (c) return c.label || t.r13.nos[c.tipo].titulo
   if (no.tipo === 'busca') return t.r13.canvas.crud
   if (no.tipo === 'start') return `Start ${t.modal.gatilho}`
-  if (no.tipo === 'assinatura') return t.nos.assinatura.titulo
   return no.tipo === 'end' ? t.nos.end.titulo : t.nos.email.titulo
 }
 
@@ -84,14 +83,6 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       ]
     }
     return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), execucao]
-  }
-  if (no.tipo === 'busca' && no.texto === 'cliente') {
-    return [
-      criar(no.id, 'razao_social', 'Razão social', 'String', 'Aurora Logística Ltda.'),
-      criar(no.id, 'cidade', 'Cidade', 'String', 'São Paulo'),
-      criar(no.id, 'indice_de_reajuste', 'Índice de reajuste', 'String', 'IPCA acumulado em 12 meses'),
-      criar(no.id, 'email_do_contato', 'E-mail do contato', 'String', 'contratos@auroralogistica.example'),
-    ]
   }
   if (no.tipo === 'busca') {
     const campos = camposDoContrato('', itens[1]!, L).filter(c => c.tipo !== 'File').map(c => ({ ...c, chave: c.slug }))

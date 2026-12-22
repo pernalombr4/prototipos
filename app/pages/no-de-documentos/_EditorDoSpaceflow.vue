@@ -7,6 +7,9 @@
  *  2. os cards desses nós, com o resumo da configuração;
  *  3. no card da Aprovação, o resumo com os arquivos e a 3ª saída, Prazo esgotado.
  *
+ * ANDAIME: o contorno pontilhado, a seta e a etiqueta sobre os nós propostos (`marcar`) só orientam a leitura do
+ * protótipo. Não vão para o produto, e o botão da barra os desliga.
+ *
  * O resto reproduz `<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524` em 03/12/2026 (print dev-01):
  * abas Editor, Execuções, Versões, Comentários e Logs; o trilho; a grade; os cards com ícone, título, descrição e
  * rodapé de estado; o zoom; e a paleta à direita com descrição, busca, grupos com contagem e a dica no rodapé.
@@ -18,7 +21,7 @@ import type { Textos } from './textos'
 import { errosDe, quantasSaidas, resumoDe } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
 
-const props = defineProps<{ t: Textos, versao: 'hoje' | 'proposta', fluxo: Fluxo, mvp?: boolean }>()
+const props = defineProps<{ t: Textos, versao: 'hoje' | 'proposta', fluxo: Fluxo, mvp?: boolean, marcar?: boolean }>()
 
 const paletaAberta = defineModel<boolean>('paleta', { default: false })
 const emit = defineEmits<{ abrirNo: [id: string], adicionarNo: [tipo: TipoConfiguravel] }>()
@@ -44,8 +47,7 @@ const cards = computed(() => props.fluxo.nos.map((no) => {
 function textoDo(no: NoDoFluxo) {
   const n = props.t.nos
   const k = props.t.r13.canvas
-  if (no.tipo === 'busca') return no.texto === 'cliente' ? k.buscarClienteTexto : k.buscarContratosTexto
-  if (no.tipo === 'assinatura') return n.assinatura.descricao
+  if (no.tipo === 'busca') return k.buscarContratosTexto
   if (no.tipo === 'email') return no.texto === 'envio' ? k.envio : no.texto === 'prazo' ? k.prazo : n.email.descricao
   return n.end.descricao
 }
@@ -77,8 +79,11 @@ function mudarZoom(passo: number) {
 }
 function ajustar() {
   const el = area.value
-  if (el) zoom.value = Math.min(1, Math.max(0.4, Math.floor(el.clientWidth / tamanho.value.x * 100) / 100))
+  if (el) zoom.value = Math.min(1, Math.max(0.3, Math.floor(el.clientWidth / tamanho.value.x * 100) / 100))
 }
+onMounted(ajustar)
+watch(() => props.fluxo, () => nextTick(ajustar))
+
 const andando = ref(false)
 function andar(e: PointerEvent) {
   const el = area.value
@@ -193,6 +198,15 @@ function soltarNoCanvas(e: DragEvent) {
                   :style="{ left: `${no.x}px`, top: `${no.y}px`, width: `${LARGURA}px`, minHeight: `${altura(no.saidas.length)}px`, animation: `entrada .36s ease-out ${i * 60}ms backwards` }"
                   @click="no.config && emit('abrirNo', no.id)"
                 >
+                  <span v-if="marcar && no.config" class="pointer-events-none absolute -inset-4 rounded-2xl border-dashed border-info" :style="{ borderWidth: `${2 / zoom}px` }" data-marca>
+                    <span class="absolute bottom-full left-1/2 flex w-max origin-bottom flex-col items-center pb-1 text-center text-info" :style="{ maxWidth: `${Math.min(140, 340 * zoom - 8)}px`, transform: `translateX(-50%) scale(${1 / zoom})` }">
+                      <span class="rounded-md bg-info px-2 py-1 text-inverted shadow-sm">
+                        <span class="block text-[10px] font-medium uppercase leading-tight tracking-wide">{{ no.tipo === 'aprovacao' ? t.r13.canvas.marca.alterado : t.r13.canvas.marca.novo }}</span>
+                        <span class="block text-xs font-semibold leading-tight">{{ t.r13.nos[no.config.tipo].titulo }}</span>
+                      </span>
+                      <UIcon name="i-lucide-arrow-down" class="size-5" />
+                    </span>
+                  </span>
                   <span v-if="no.tipo !== 'start'" class="absolute -left-2 top-[46px] size-4 rounded-full bg-primary/70" />
                   <template v-if="no.saidas.length">
                     <template v-for="(s, si) in no.saidas" :key="s">

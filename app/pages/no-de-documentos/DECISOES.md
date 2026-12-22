@@ -976,7 +976,7 @@ O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial
 | | MVP ligado (padrão) | MVP desligado |
 |---|---|---|
 | Paleta, grupo Documentação | Gerar PDF e Carimbar documento | os 5 nós |
-| Fluxo do contrato | Gerar PDF, Aprovação, Carimbar documento e Assinatura eletrônica | o mesmo, com Juntar documentos |
+| Fluxo que abre a tela | Gerar PDF, Aprovação e Carimbar documento | os 6 nós, no mesmo fluxo |
 | Aprovação | Arquivos e Prazo esgotado | também "Permitir editar os arquivos antes de aprovar", que só vale para DOCX |
 | Cenários | 7 | 10, com os de DOCX e planilha |
 
@@ -986,3 +986,19 @@ O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial
 - **Em aberto:** dentro dos 3 nós do MVP, o modelo montado no nó, a imagem enviada no nó e a saída Prazo esgotado continuam. O
   caso da rodada 9 usa modelo da categoria e chancela do cadastro.
 - Prints: `evidencias/proposta-61` e `proposta-62`.
+
+## Rodada 15 · 2026-12-22 · todos os nós em 1 fluxo, com a marca de onde olhar
+
+> "o fluxo de exemplo em tela tem que mostrar todos os nós que voce ta propondo criar, em um fluxo só, e sinalizar com
+> pontilhado, seta ou sei la o que onde o dev tem que focar"
+
+- **1 fluxo só:** a tela abre em "Todos os nós em 1 fluxo". Com o MVP desligado, ele leva os 6 nós: Gerar PDF, Gerar DOCX, Gerar
+  planilha, Aprovação (com os 3 arquivos), Carimbar documento e Juntar documentos. Com o MVP ligado, os 3 do MVP.
+- Saíram do exemplo o Operações CRUD e a Assinatura eletrônica, que já existem e tiravam o foco. Do que já existe, ficam Start,
+  E-mail e End.
+- **A tela abre enquadrada:** o zoom se ajusta para o fluxo inteiro caber.
+- **A marca:** contorno pontilhado azul, seta e etiqueta com "Nó novo" ou "Nó alterado" e o nome do nó. A etiqueta mantém o
+  tamanho em qualquer zoom.
+- **A marca é guia do protótipo, não requisito.** O botão "Marcar os nós propostos", na barra, a desliga. O dev não reproduz o
+  contorno, a seta nem a etiqueta.
+- Prints: `evidencias/proposta-52` (os 6 nós) e `proposta-61` (MVP).
