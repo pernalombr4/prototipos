@@ -23,7 +23,7 @@ import type { Textos } from './textos'
  * moldura, rótulo e o Importar em cor, para não sumir.
  */
 const props = defineProps<{ t: Textos, exportando: boolean }>()
-const emit = defineEmits<{ exportar: [], importar: [arquivo: string] }>()
+const emit = defineEmits<{ exportar: [], importar: [arquivo: string], verEstrutura: [] }>()
 
 const importarAberto = ref(false)
 const arquivo = useTemplateRef<HTMLInputElement>('arquivo')
@@ -56,6 +56,13 @@ function escolheu(e: Event) {
       </UTooltip>
       <span class="mx-1.5 h-5 w-px bg-accented" aria-hidden="true" />
       <span class="flex-1 sm:hidden" aria-hidden="true" />
+
+      <!-- Rodada 9: o diagrama da estrutura deste workspace, antes de exportar. -->
+      <UTooltip :text="props.t.verEstruturaDica" :content="{ side: 'bottom' }" :ui="{ content: 'max-w-72 h-auto py-1.5', text: 'whitespace-normal' }">
+        <UButton icon="i-lucide-network" color="neutral" variant="ghost" size="sm" :aria-label="props.t.verEstrutura" @click="emit('verEstrutura')">
+          <span class="hidden sm:inline">{{ props.t.verEstrutura }}</span>
+        </UButton>
+      </UTooltip>
 
       <UTooltip :text="props.t.exportarTexto" :content="{ side: 'bottom' }" :ui="{ content: 'max-w-72 h-auto py-1.5', text: 'whitespace-normal' }">
         <UButton :label="props.t.exportarTitulo" icon="i-lucide-download" color="neutral" variant="ghost" size="sm" :loading="props.exportando" @click="emit('exportar')" />

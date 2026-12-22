@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import PreviaDoCaso from './_PreviaDoCaso.vue'
+import DiagramaDaEstrutura from './_DiagramaDaEstrutura.vue'
+import JanelaDoDiagrama from './_JanelaDoDiagrama.vue'
+import { diagramaDoCaso } from './diagrama'
 import { AREAS, ICONE_DO_TIPO, TIPOS_EXTRAS, localidades, type CasoDeUso, type Complexidade, type Localidade, type TipoExtra } from './mocks'
 import type { Textos } from './textos'
 
@@ -134,9 +137,14 @@ function quadrosDe(c: CasoDeUso) {
 const quadroAtual = ref(0)
 const ampliado = ref(false)
 const incluiAberto = ref<string[]>([])
+/* Rodada 9: "O que vem junto" em lista (padrão) ou em diagrama. */
+const vistaDoQueVem = ref<'lista' | 'diagrama'>('lista')
+const diagramaCheio = ref(false)
+const categoriasDoAberto = computed(() => (aberto.value ? diagramaDoCaso(aberto.value) : []))
 watch(aberto, () => {
   quadroAtual.value = 0
   incluiAberto.value = []
+  vistaDoQueVem.value = 'lista'
 })
 
 function passar(passo: number) {
@@ -530,8 +538,29 @@ watch(() => props.casos, () => { aberto.value = null })
           </div>
 
           <!-- o que vem junto -->
-          <p class="mb-2 text-sm font-semibold text-highlighted">{{ props.t.oQueVemJunto }}</p>
-          <div class="space-y-2">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-semibold text-highlighted">{{ props.t.oQueVemJunto }}</p>
+            <UTabs
+              v-model="vistaDoQueVem"
+              :items="[{ label: props.t.vistaLista, value: 'lista', icon: 'i-lucide-list' }, { label: props.t.vistaDiagrama, value: 'diagrama', icon: 'i-lucide-network' }]"
+              :content="false"
+              size="xs"
+              color="neutral"
+              class="w-auto"
+            />
+          </div>
+          <div v-if="vistaDoQueVem === 'diagrama'" class="animate-[entrada_0.2s_ease-out_both]">
+            <p class="mb-2 text-xs text-muted">{{ props.t.diagramaDoCasoAjuda }}</p>
+            <DiagramaDaEstrutura :t="props.t" :categorias="categoriasDoAberto" class="h-[26rem] overflow-hidden rounded-xl border border-default" @tela-cheia="diagramaCheio = true" />
+            <JanelaDoDiagrama
+              v-model:open="diagramaCheio"
+              :t="props.t"
+              :titulo="props.t.estruturaDoCasoTitulo(aberto.nome)"
+              :descricao="props.t.estruturaDoCasoDescricao"
+              :categorias="categoriasDoAberto"
+            />
+          </div>
+          <div v-else class="space-y-2">
             <div
               v-for="bloco in [
                 { id: 'categorias', icone: 'i-lucide-database', titulo: props.t.incluiCategorias, resumo: props.t.nCategoriasCampos(aberto.categorias.length, totalDeCampos(aberto)), itens: aberto.categorias.flatMap(c => [c.nome, ...c.campos]), mostrar: aberto.categorias.length > 0 },

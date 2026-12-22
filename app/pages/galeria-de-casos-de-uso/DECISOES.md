@@ -136,3 +136,39 @@
 - **Fronteira:** muda o topo, a moldura da galeria, o cartão e as bordas; não muda a lógica de exportar, importar, usar, criar nem os filtros
 - **Descartado do 1º protótipo:** a faixa "Comece por aqui" (a seção "Em destaque" faz o papel), o botão "Adicionar" no cartão (regra 25: o cartão com 1 ação principal é 1 alvo só) e as Áreas em botões lado a lado (não aguentam o catálogo crescer)
 - **Ver:** http://localhost:3000/galeria-de-casos-de-uso · `evidencias/proposta-22-topo-e-cartoes.jpg` · prints dos requisitos em `evidencias/requisitos/`
+
+## Rodada 9 · 2026-12-22
+- **Pedido (literal):** "Sobre o diagrama, talvez seja o caso de a gente realmente só diagramar categorias e campos, e usar um mermaid que já existe lá, e só melhorar para caber muitas categorias. A gente não precisa ficar inventando moda." e "editar aquele protótipo que foi utilizado, adicionando essa questão do diagrama ali, para indicar onde é que vai aparecer para o usuário esse diagrama e ele deve saber como trabalhar."
+- **Mudou:**
+  - o grupo "Migração de Workspace" ganha "Ver estrutura", antes de "Exportar": abre em tela cheia o diagrama das categorias do workspace ("Estrutura deste workspace")
+  - no detalhe do caso, "O que vem junto" ganha o alternador "Lista" (padrão) e "Diagrama", com o diagrama das categorias do caso e "Tela cheia"
+  - o diagrama é o da aba "Modelo" de Categorias (`erDiagram` do Mermaid), melhorado:
+    - nome de tela da categoria e do campo, e o tipo com o nome do construtor de campos ("Lista de Seleção Única", não "EnlDropdown")
+    - abre só com as caixas e as linhas; o clique na caixa abre os campos, e a linha de relação sai da altura do campo
+    - na caixa, "{n} campos" e o que pertence à categoria: formulários, pastas, status, fluxos, relatórios, modelos de documento
+    - busca "Buscar categoria": mostra a categoria achada e as que se ligam a ela, para os 2 lados
+    - com mais de 6 categorias, as sem relação ficam num bloco só ("16 categorias sem relação"), em ordem alfabética, cada uma abrindo os campos
+    - linhas com pé de galinha (Relacionamento Simples: muitos para 1; Múltiplo: muitos para muitos) e legenda; nome do campo na linha a partir de 70% de zoom ou na linha em destaque
+    - os controles do produto (afastar, aproximar, ajustar, baixar), arrastar para mover, Ctrl e roda para o zoom
+  - mock: o workspace com 45 categorias (29 com relação, 16 sem), na proporção medida no workspace grande de teste (148, com 56 e 92); os casos ganham tipos de campo e as relações de "Gestão de contratos", "Implantação de clientes" e "Contas a pagar" (`diagrama.ts`)
+- **Fronteira:** muda o grupo do topo (1 botão) e o "O que vem junto" do detalhe (alternador); não muda a lista de "O que vem junto", a galeria, o Exportar, o Importar nem o Usar caso de uso
+- **Não entra no diagrama:** menus, telas, Spaceflows e modelos de e-mail. No arquivo de exportação, eles não têm vínculo com 1 categoria; continuam na Lista
+- **Regra da spec que mudou o plano:** a regra 3 (Nuxt UI e mais nada, "nem só para esse gráfico") e o escopo de escrita (sem `package.json`) não deixam instalar o Mermaid. O protótipo desenha a mesma notação com HTML e SVG (`_DiagramaDaEstrutura.vue`), e o RS005 dos requisitos manda o dev usar o componente de diagrama que o produto já tem, com o texto do Mermaid montado de outro jeito
+- **Consulta (regra 38):** MCP `nuxt-ui`, `search-components "diagram graph nodes edges canvas zoom"`: só `Chart` e `Slideover`, nenhum desenha caixa ligada por linha. O alternador é o `UTabs` sem conteúdo; os controles, `UFieldGroup` com `UButton`; a janela, `UModal` em tela cheia
+- **Descartado:** diagrama com menus, telas, fluxos, Spaceflows e modelos (pedido anterior da mesma conversa). Motivo: a redatora decidiu ficar só com categorias e campos, reaproveitando o diagrama do produto
+- **Descartado:** um 2º tipo de diagrama do Mermaid (fluxograma, diagrama de classes). Motivo: "não precisa ficar inventando moda"
+- **Não deu:** a Fase 3 (referências) não rodou para esta rodada. Por quê: a decisão foi reaproveitar o diagrama que o produto já tem. O `enspace-ux-research` não tem nada sobre diagrama de estrutura (procurado em 2026-12-22)
+- **Maquete:**
+  - "Baixar o diagrama" mostra o aviso; não baixa arquivo
+  - a disposição das caixas é do protótipo (colunas, destino à esquerda); no produto, quem posiciona é o Mermaid
+  - o tipo dos campos dos casos sai do nome do campo, e o resumo do caso fica na 1ª categoria dele
+  - a "Alternativa: topo como hoje" do andaime não ganhou o "Ver estrutura"
+- **Crítica e acessibilidade:**
+  - corrigido: nome da categoria cortado ("Chamados int..."). A contagem de campos saiu do título para a linha do resumo, e a caixa foi para 260 px
+  - decidido: no detalhe, a roda do mouse sobre o diagrama rola a página; o zoom pela roda pede Ctrl, salvo na tela cheia
+  - corrigido: no diagrama pequeno, abrir a caixa empurrava os campos para fora da área. Até 6 categorias, abrir ou fechar reajusta o zoom
+  - cada caixa é botão com `aria-expanded` e nome com campos e ligações; os controles têm nome; o total e o resultado da busca são `aria-live`; a Lista continua como a alternativa em texto ao diagrama
+  - fica: as linhas passam por trás de caixas no workspace grande. O Mermaid tem o mesmo efeito; a busca é o caminho para ler um pedaço
+  - fica: o fundo pontilhado do diagrama é CSS próprio (`bg-[radial-gradient(...)]` com o token `--ui-border`); o Nuxt UI não tem fundo de quadro
+- **Requisitos:** RN010 e RN011, RF080 a RF093, RS005, RI004 e P18 a P20. O diagrama é card separado das outras melhorias: o RF072, o RF078 e os prints RF071 a RF078 do card que já existe ficam como estavam, e o botão "Ver estrutura" está todo no RF081
+- **Ver:** http://localhost:3000/galeria-de-casos-de-uso ("Ver estrutura" no topo; detalhe de "Gestão de contratos" › "Diagrama") · prints em `evidencias/requisitos/` (RF080 a RF093)

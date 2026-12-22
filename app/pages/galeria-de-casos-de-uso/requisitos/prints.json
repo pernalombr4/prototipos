@@ -135,6 +135,419 @@
         "css": "[aria-label^='Ver o caso'] .line-clamp-2",
         "n": 1
       }
+    },
+    "RF080": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=tablist]"
+      }
+    },
+    "RF082": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] div:has(> button[aria-expanded])",
+        "n": 0
+      }
+    },
+    "RF083": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=region]"
+      }
+    },
+    "RF085": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": "Relacionamento Simples (muitos para 1)"
+    },
+    "RF091": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] div:has(> button[aria-expanded])",
+        "n": 1
+      }
+    },
+    "RF092": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] > div.absolute.bottom-3"
+      }
+    },
+    "RF084": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver o caso de uso Gestão de contratos"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "clicar": "Diagrama"
+        },
+        {
+          "esperar": 1500
+        },
+        {
+          "rolar": {
+            "css": "[role=region]"
+          }
+        },
+        {
+          "esperar": 800
+        },
+        {
+          "clicar": {
+            "css": "[role=region] button[aria-label^='Aditivos:']"
+          }
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] div:has(> button[aria-label^='Aditivos:'])"
+      }
+    },
+    "RF081": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "pairar": "Ver estrutura"
+        },
+        {
+          "esperar": 1200
+        }
+      ],
+      "destacar": "Ver estrutura"
+    },
+    "RF088": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        },
+        {
+          "focar": "Buscar categoria"
+        },
+        {
+          "digitar": "Fornecedores"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": [
+        "Buscar categoria",
+        {
+          "regex": "encontrada"
+        }
+      ]
+    },
+    "RF087": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        },
+        {
+          "focar": "Buscar categoria"
+        },
+        {
+          "digitar": "Fornecedores"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] div:has(> button[aria-label^='Fornecedores:'])"
+      }
+    },
+    "RF086": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        },
+        {
+          "focar": "Buscar categoria"
+        },
+        {
+          "digitar": "Fornecedores"
+        },
+        {
+          "esperar": 1500
+        }
+      ],
+      "destacar": {
+        "texto": "Fornecedor"
+      }
+    },
+    "RF090": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        }
+      ],
+      "destacar": {
+        "css": "[role=region] div.border-dashed"
+      }
+    },
+    "RF089": {
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        },
+        {
+          "focar": "Buscar categoria"
+        },
+        {
+          "digitar": "xyz"
+        },
+        {
+          "esperar": 1000
+        }
+      ],
+      "destacar": "Nenhuma categoria com esse nome."
+    },
+    "RF093": {
+      "antes": [
+        {
+          "esperar": 4000
+        },
+        {
+          "estado": "Erro"
+        }
+      ],
+      "passos": [
+        {
+          "js": "(() => { const st=document.createElement('style'); st.textContent='[id^=nuxt-devtools],nuxt-devtools-frame{display:none!important}'; document.head.appendChild(st); return true })()"
+        },
+        {
+          "esperar": 7000
+        },
+        {
+          "clicar": "Ver estrutura"
+        },
+        {
+          "esperar": 1800
+        }
+      ],
+      "destacar": "Não foi possível montar o diagrama."
     }
   }
 }

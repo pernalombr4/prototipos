@@ -5,6 +5,7 @@
 
 import type { Idioma } from '../../composables/useIdioma'
 import type { Complexidade, Localidade, TipoExtra } from './mocks'
+import type { PertenceACategoria, TipoDoCampo } from './diagrama'
 
 interface Casca {
   menuLateral: string
@@ -170,6 +171,40 @@ export interface Textos {
   escolherArquivo: string
   importacaoIniciadaTitulo: string
   importacaoIniciadaTexto: (arquivo: string) => string
+
+  // o diagrama da estrutura (rodada 9)
+  verEstrutura: string
+  verEstruturaDica: string
+  estruturaDoWorkspaceTitulo: string
+  estruturaDoWorkspaceDescricao: string
+  estruturaDoCasoTitulo: (nome: string) => string
+  estruturaDoCasoDescricao: string
+  vistaLista: string
+  vistaDiagrama: string
+  diagramaDoCasoAjuda: string
+  diagramaRotulo: string
+  buscarCategoria: string
+  totalCategorias: (n: number, comRelacao: number, semRelacao: number) => string
+  resultadoBusca: (achadas: number, ligadas: number) => string
+  nadaNaBuscaDiagrama: string
+  semRelacao: (n: number) => string
+  semRelacaoAjuda: string
+  nCampos: (n: number) => string
+  tiposDeCampo: Record<TipoDoCampo, string>
+  pertence: Record<keyof PertenceACategoria, { um: string, varios: string }>
+  caixaRotulo: (nome: string, campos: number, ligadas: number) => string
+  ligaA: (nome: string) => string
+  legendaSimples: string
+  legendaMultipla: string
+  aproximar: string
+  afastar: string
+  ajustar: string
+  baixarDiagrama: string
+  telaCheia: string
+  diagramaBaixado: string
+  dicaMover: string
+  erroDiagrama: string
+  vazioDiagrama: string
 }
 
 const casca: Record<Idioma, Casca> = {
@@ -363,6 +398,49 @@ const pt: Textos = {
   escolherArquivo: 'Escolher arquivo',
   importacaoIniciadaTitulo: 'Importação iniciada',
   importacaoIniciadaTexto: arquivo => `${arquivo}: os registros estão sendo carregados na tabela de Backup/Migração.`,
+  verEstrutura: 'Ver estrutura',
+  verEstruturaDica: 'Mostra o diagrama das categorias deste workspace, com os campos e as relações entre elas.',
+  estruturaDoWorkspaceTitulo: 'Estrutura deste workspace',
+  estruturaDoWorkspaceDescricao: 'Categorias, campos e relações. Clique numa categoria para ver os campos.',
+  estruturaDoCasoTitulo: nome => `Estrutura do caso de uso ${nome}`,
+  estruturaDoCasoDescricao: 'Categorias e campos que o caso cria, e as relações entre elas.',
+  vistaLista: 'Lista',
+  vistaDiagrama: 'Diagrama',
+  diagramaDoCasoAjuda: 'Categorias e campos que o caso cria, e as relações entre elas. Clique numa categoria para ver os campos. Menus, telas, Spaceflows e modelos de e-mail estão na Lista.',
+  diagramaRotulo: 'Diagrama da estrutura',
+  buscarCategoria: 'Buscar categoria',
+  totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'categoria' : 'categorias'} · ${r} com relação · ${s} sem relação`,
+  resultadoBusca: (a, l) => `${a} ${a === 1 ? 'encontrada' : 'encontradas'} e ${l} ${l === 1 ? 'ligada' : 'ligadas'} a ${a === 1 ? 'ela' : 'elas'}`,
+  nadaNaBuscaDiagrama: 'Nenhuma categoria com esse nome.',
+  semRelacao: n => `${n} ${n === 1 ? 'categoria sem relação' : 'categorias sem relação'}`,
+  semRelacaoAjuda: 'Nenhum campo de relacionamento liga estas categorias a outra.',
+  nCampos: n => `${n} ${n === 1 ? 'campo' : 'campos'}`,
+  tiposDeCampo: {
+    inputText: 'Texto Curto', EnTextArea: 'Texto Longo', EnlNumber: 'Número', EnCurrency: 'Valor Monetário',
+    EnlCalendar: 'Data (Calendário)', EnlDropdown: 'Lista de Seleção Única', inputSwitch: 'Alternativa Binária',
+    uploadFile: 'Arquivo', EnRel: 'Relacionamento Simples', EnRelMulti: 'Relacionamento Múltiplo',
+  },
+  pertence: {
+    formularios: { um: 'formulário', varios: 'formulários' },
+    pastas: { um: 'pasta', varios: 'pastas' },
+    status: { um: 'status', varios: 'status' },
+    fluxos: { um: 'fluxo', varios: 'fluxos' },
+    relatorios: { um: 'relatório', varios: 'relatórios' },
+    documentos: { um: 'modelo de documento', varios: 'modelos de documento' },
+  },
+  caixaRotulo: (nome, c, l) => `${nome}: ${c} ${c === 1 ? 'campo' : 'campos'}, ligada a ${l} ${l === 1 ? 'categoria' : 'categorias'}`,
+  ligaA: nome => `Liga a ${nome}`,
+  legendaSimples: 'Relacionamento Simples (muitos para 1)',
+  legendaMultipla: 'Relacionamento Múltiplo (muitos para muitos)',
+  aproximar: 'Aproximar',
+  afastar: 'Afastar',
+  ajustar: 'Ajustar à tela',
+  baixarDiagrama: 'Baixar o diagrama',
+  telaCheia: 'Tela cheia',
+  diagramaBaixado: 'Diagrama baixado',
+  dicaMover: 'Arraste o fundo para mover. Ctrl e a roda do mouse mudam o zoom.',
+  erroDiagrama: 'Não foi possível montar o diagrama.',
+  vazioDiagrama: 'Este workspace ainda não tem categorias.',
 }
 
 const en: Textos = {
@@ -511,6 +589,49 @@ const en: Textos = {
   escolherArquivo: 'Choose file',
   importacaoIniciadaTitulo: 'Import started',
   importacaoIniciadaTexto: arquivo => `${arquivo}: records are being loaded into the Backup/Migration table.`,
+  verEstrutura: 'View structure',
+  verEstruturaDica: 'Shows the diagram of the categories in this workspace, with their fields and the relationships between them.',
+  estruturaDoWorkspaceTitulo: 'Structure of this workspace',
+  estruturaDoWorkspaceDescricao: 'Categories, fields, and relationships. Click a category to see its fields.',
+  estruturaDoCasoTitulo: nome => `Structure of the use case ${nome}`,
+  estruturaDoCasoDescricao: 'Categories and fields the use case creates, and the relationships between them.',
+  vistaLista: 'List',
+  vistaDiagrama: 'Diagram',
+  diagramaDoCasoAjuda: 'Categories and fields the use case creates, and the relationships between them. Click a category to see its fields. Menus, screens, Spaceflows, and email templates are in the List.',
+  diagramaRotulo: 'Structure diagram',
+  buscarCategoria: 'Search category',
+  totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'category' : 'categories'} · ${r} with relationships · ${s} without relationships`,
+  resultadoBusca: (a, l) => `${a} found and ${l} linked to ${a === 1 ? 'it' : 'them'}`,
+  nadaNaBuscaDiagrama: 'No category has that name.',
+  semRelacao: n => `${n} ${n === 1 ? 'category' : 'categories'} without relationships`,
+  semRelacaoAjuda: 'No relationship field links these categories to another one.',
+  nCampos: n => `${n} ${n === 1 ? 'field' : 'fields'}`,
+  tiposDeCampo: {
+    inputText: 'Text', EnTextArea: 'Long Text', EnlNumber: 'Number', EnCurrency: 'Monetary Value',
+    EnlCalendar: 'Date (Calendar)', EnlDropdown: 'Option List', inputSwitch: 'Boolean',
+    uploadFile: 'File', EnRel: 'Relationship', EnRelMulti: 'Multiple Relationship',
+  },
+  pertence: {
+    formularios: { um: 'form', varios: 'forms' },
+    pastas: { um: 'folder', varios: 'folders' },
+    status: { um: 'status', varios: 'statuses' },
+    fluxos: { um: 'flow', varios: 'flows' },
+    relatorios: { um: 'report', varios: 'reports' },
+    documentos: { um: 'document template', varios: 'document templates' },
+  },
+  caixaRotulo: (nome, c, l) => `${nome}: ${c} ${c === 1 ? 'field' : 'fields'}, linked to ${l} ${l === 1 ? 'category' : 'categories'}`,
+  ligaA: nome => `Links to ${nome}`,
+  legendaSimples: 'Relationship (many to 1)',
+  legendaMultipla: 'Multiple Relationship (many to many)',
+  aproximar: 'Zoom in',
+  afastar: 'Zoom out',
+  ajustar: 'Fit to screen',
+  baixarDiagrama: 'Download the diagram',
+  telaCheia: 'Full screen',
+  diagramaBaixado: 'Diagram downloaded',
+  dicaMover: 'Drag the background to move. Ctrl and the mouse wheel change the zoom.',
+  erroDiagrama: 'The diagram could not be built.',
+  vazioDiagrama: 'This workspace has no categories yet.',
 }
 
 const es: Textos = {
@@ -659,6 +780,49 @@ const es: Textos = {
   escolherArquivo: 'Elegir archivo',
   importacaoIniciadaTitulo: 'Importación iniciada',
   importacaoIniciadaTexto: arquivo => `${arquivo}: los registros se están cargando en la tabla de Respaldo/Migración.`,
+  verEstrutura: 'Ver estructura',
+  verEstruturaDica: 'Muestra el diagrama de las categorías de este espacio de trabajo, con los campos y las relaciones entre ellas.',
+  estruturaDoWorkspaceTitulo: 'Estructura de este espacio de trabajo',
+  estruturaDoWorkspaceDescricao: 'Categorías, campos y relaciones. Haga clic en una categoría para ver los campos.',
+  estruturaDoCasoTitulo: nome => `Estructura del caso de uso ${nome}`,
+  estruturaDoCasoDescricao: 'Categorías y campos que crea el caso, y las relaciones entre ellas.',
+  vistaLista: 'Lista',
+  vistaDiagrama: 'Diagrama',
+  diagramaDoCasoAjuda: 'Categorías y campos que crea el caso, y las relaciones entre ellas. Haga clic en una categoría para ver los campos. Menús, pantallas, Spaceflows y plantillas de correo están en la Lista.',
+  diagramaRotulo: 'Diagrama de la estructura',
+  buscarCategoria: 'Buscar categoría',
+  totalCategorias: (n, r, s) => `${n} ${n === 1 ? 'categoría' : 'categorías'} · ${r} con relación · ${s} sin relación`,
+  resultadoBusca: (a, l) => `${a} ${a === 1 ? 'encontrada' : 'encontradas'} y ${l} ${l === 1 ? 'vinculada' : 'vinculadas'} a ${a === 1 ? 'ella' : 'ellas'}`,
+  nadaNaBuscaDiagrama: 'Ninguna categoría tiene ese nombre.',
+  semRelacao: n => `${n} ${n === 1 ? 'categoría sin relación' : 'categorías sin relación'}`,
+  semRelacaoAjuda: 'Ningún campo de relación vincula estas categorías a otra.',
+  nCampos: n => `${n} ${n === 1 ? 'campo' : 'campos'}`,
+  tiposDeCampo: {
+    inputText: 'Texto', EnTextArea: 'Texto Largo', EnlNumber: 'Número', EnCurrency: 'Valor monetario',
+    EnlCalendar: 'Fecha (Calendario)', EnlDropdown: 'Lista de Opciones', inputSwitch: 'Booleano',
+    uploadFile: 'Archivo', EnRel: 'Relación', EnRelMulti: 'Relación Múltiple',
+  },
+  pertence: {
+    formularios: { um: 'formulario', varios: 'formularios' },
+    pastas: { um: 'carpeta', varios: 'carpetas' },
+    status: { um: 'estado', varios: 'estados' },
+    fluxos: { um: 'flujo', varios: 'flujos' },
+    relatorios: { um: 'informe', varios: 'informes' },
+    documentos: { um: 'plantilla de documento', varios: 'plantillas de documento' },
+  },
+  caixaRotulo: (nome, c, l) => `${nome}: ${c} ${c === 1 ? 'campo' : 'campos'}, vinculada a ${l} ${l === 1 ? 'categoría' : 'categorías'}`,
+  ligaA: nome => `Vincula a ${nome}`,
+  legendaSimples: 'Relación (muchos a 1)',
+  legendaMultipla: 'Relación Múltiple (muchos a muchos)',
+  aproximar: 'Acercar',
+  afastar: 'Alejar',
+  ajustar: 'Ajustar a la pantalla',
+  baixarDiagrama: 'Descargar el diagrama',
+  telaCheia: 'Pantalla completa',
+  diagramaBaixado: 'Diagrama descargado',
+  dicaMover: 'Arrastre el fondo para mover. Ctrl y la rueda del mouse cambian el zoom.',
+  erroDiagrama: 'No se pudo armar el diagrama.',
+  vazioDiagrama: 'Este espacio de trabajo aún no tiene categorías.',
 }
 
 export const textos: Record<Idioma, Textos> = { 'pt-BR': pt, en, es }

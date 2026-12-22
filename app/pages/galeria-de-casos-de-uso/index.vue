@@ -4,6 +4,8 @@ import GaleriaDeCasos from './_GaleriaDeCasos.vue'
 import UsarCaso from './_UsarCaso.vue'
 import CriarCaso from './_CriarCaso.vue'
 import TopoMudancaTotal from './_TopoMudancaTotal.vue'
+import JanelaDoDiagrama from './_JanelaDoDiagrama.vue'
+import { categoriasDoWorkspace } from './diagrama'
 import { textos } from './textos'
 import { casosDeUso, umCaso, workspaceAtual, type CasoDeUso } from './mocks'
 
@@ -16,7 +18,7 @@ definePageMeta({
   titulo: 'Galeria de casos de uso',
   descricao: 'Configurações > Interface > Casos de Uso vira uma galeria na página inteira: título à esquerda, Exportar e Importar num grupo compacto à direita, e a vitrine com destaques, filtros, áreas, busca e detalhe. Criar um caso a partir do workspace e escolher se ele fica só no workspace ou na galeria do ENSPACE.',
   status: 'em-revisao',
-  atualizado: '2026-12-07',
+  atualizado: '2026-12-22',
   tela: 'Configurações › Interface › Casos de Uso',
 })
 
@@ -100,6 +102,9 @@ async function importar(arquivo: string) {
   toast.add({ title: t.value.importacaoIniciadaTitulo, description: t.value.importacaoIniciadaTexto(arquivo), icon: 'i-lucide-upload', color: 'success' })
 }
 
+/* Rodada 9: o diagrama da estrutura deste workspace, aberto pelo grupo Migração de Workspace. */
+const estruturaAberta = ref(false)
+
 const casos = computed(() => (cenario.value === 'hoje' ? umCaso : [...criados.value, ...casosDeUso]))
 const estado = computed(() => (cenario.value === 'carregando' ? 'carregando' : cenario.value === 'erro' ? 'erro' : 'pronto'))
 
@@ -116,7 +121,7 @@ async function tentarDeNovo() {
       <!-- Rodada 7: na mudança total, a página fica mais larga (até 1.280 px). -->
       <div class="py-8" :class="mudancaTotal ? 'mx-auto max-w-7xl px-4 sm:px-8' : largura === 'unificada' ? 'mx-auto max-w-6xl px-4 sm:px-6' : 'px-3'">
         <!-- Rodada 6: a opção de mudança total troca só esta parte de cima. -->
-        <TopoMudancaTotal v-if="mudancaTotal" :t="t" :exportando="exportando" @exportar="exportar" @importar="importar" />
+        <TopoMudancaTotal v-if="mudancaTotal" :t="t" :exportando="exportando" @exportar="exportar" @importar="importar" @ver-estrutura="estruturaAberta = true" />
 
         <div v-else :class="largura === 'unificada' ? '' : 'mx-auto max-w-3xl px-1'">
           <!-- Cabeçalho: cópia do develop. O logo é texto no protótipo. -->
@@ -244,6 +249,15 @@ async function tentarDeNovo() {
 
     <UsarCaso :t="t" :caso="usando" @fechar="usando = null" @usado="usado" />
     <CriarCaso v-model:open="criando" :t="t" @criado="criado" />
+    <JanelaDoDiagrama
+      v-model:open="estruturaAberta"
+      :t="t"
+      :titulo="t.estruturaDoWorkspaceTitulo"
+      :descricao="t.estruturaDoWorkspaceDescricao"
+      :categorias="categoriasDoWorkspace"
+      :estado="estado"
+      @tentar-de-novo="tentarDeNovo"
+    />
 
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
