@@ -179,7 +179,6 @@ const etiqueta = (c: string, nome: string) => `<span data-variavel="${c}" data-n
 function geradorDoContrato(): Gerador {
   return {
     ...geradorNovo('pdf'),
-    label: 'Gerar o contrato',
     source: 'category',
     template_id: 31,
     file_name: `Contrato ${chave('trig', 'numero_do_contrato')} ${chave('trig', 'cliente')}`,
@@ -189,7 +188,6 @@ function geradorDoContrato(): Gerador {
 function aprovacaoDoContrato(): Aprovacao {
   return {
     ...aprovacaoNova(),
-    label: 'Aprovar o contrato',
     task_name: `Aprovar o contrato ${chave('trig', 'numero_do_contrato')}`,
     task_content: '<p>Confira valor, vigência e CNPJ antes de aprovar.</p>',
     files: [{ id: 1, variable: chave('pdf', 'file'), upload: '' }],
@@ -225,10 +223,9 @@ export function fluxoDoContrato(): Fluxo {
     configs: {
       pdf: geradorDoContrato(),
       aprovacao: aprovacaoDoContrato(),
-      carimbar: { ...carimboNovo(), label: 'Carimbar o contrato', document: chave('aprovacao', 'files'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
+      carimbar: { ...carimboNovo(), document: chave('aprovacao', 'files'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
       juntar: {
         ...juncaoNova(),
-        label: 'Juntar o contrato e os anexos',
         files: [{ id: 1, variable: chave('carimbar', 'file'), upload: '' }, { id: 2, variable: chave('trig', 'documentos_anexos'), upload: '' }],
         file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
       },
@@ -260,7 +257,7 @@ export function fluxoDeOutraCategoria(): Fluxo {
 
 /** 1 modelo por idioma: o campo do item diz qual usar, e 1 mapa reúne as variáveis dos modelos. */
 export function fluxoPorVariavel(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), label: 'Gerar o contrato da filial', template_mode: 'variable', template_id: null, template_variable: chave('trig', 'modelo_do_contrato') })
+  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), template_mode: 'variable', template_id: null, template_variable: chave('trig', 'modelo_do_contrato') })
 }
 
 const corpoDaProposta = () => `<h1 style="text-align: center">Proposta comercial</h1><p>Para: ${etiqueta(chave('trig', 'cliente'), 'Cliente')}, CNPJ ${etiqueta(chave('trig', 'cnpj'), 'CNPJ')}.</p><p>A mensalidade é de <strong>${etiqueta(chave('trig', 'valor_mensal'), 'Valor mensal')}</strong>, com início em ${etiqueta(chave('trig', 'data_de_inicio'), 'Data de início')} e vigência de ${etiqueta(chave('trig', 'vigencia_meses'), 'Vigência em meses')} meses.</p><h2>Contratos ativos</h2><div data-tabela='${JSON.stringify(tabelaDosAtivos())}'></div><p>Proposta válida por 15 dias.</p>`
@@ -270,20 +267,20 @@ export function tabelaDosAtivos(): TabelaDeItens {
 }
 
 export function fluxoMontadoNoNo(tipo: 'pdf' | 'docx'): Fluxo {
-  return emLinha('contratos', tipo, { ...geradorNovo(tipo), label: 'Gerar a proposta', source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` })
+  return emLinha('contratos', tipo, { ...geradorNovo(tipo), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` })
 }
 
 export function fluxoDaPlanilha(): Fluxo {
-  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), label: 'Planilha de contratos ativos', source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'data_de_execucao')}` })
+  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'data_de_execucao')}` })
 }
 
 /** A planilha com o modelo da categoria: a lista do modelo se liga a uma lista do fluxo, e as colunas aos campos dela. */
 export function fluxoDaPlanilhaComModelo(): Fluxo {
-  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), label: 'Demonstrativo mensal', source: 'category', template_id: 41, map: { 'data.contratos': chave('busca', 'items') }, file_name: `Demonstrativo ${chave('trig', 'data_de_execucao')}` }, 'contratos')
+  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), source: 'category', template_id: 41, map: { 'data.contratos': chave('busca', 'items') }, file_name: `Demonstrativo ${chave('trig', 'data_de_execucao')}` }, 'contratos')
 }
 
 export function fluxoSemModelo(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), label: 'Gerar a proposta', source: 'category', template_category: 'propostas' })
+  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), source: 'category', template_category: 'propostas' })
 }
 
 export function fluxoIncompleto(): Fluxo {

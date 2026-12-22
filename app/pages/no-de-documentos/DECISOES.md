@@ -928,6 +928,8 @@ deixa de existir.
 5. **Quem aprova não escolhe mais o modelo nem a chancela.** Para usar a chancela de quem aprovou, o Carimbar documento
    recebe a variável "Decidido por", da Aprovação.
 6. **Cadastro de chancelas:** os textos citam o Carimbar documento. A coluna "Usada em" diz "Por variável" na chancela de membro.
+7. **Nomes originais nos fluxos de exemplo** (pedido da redatora em 2026-12-22): cada nó aparece com o nome do seu tipo (Gerar PDF,
+   Aprovação, Operações CRUD), sem nome inventado para o fluxo. O campo Nome do Nó continua editável.
 
 ### O que não muda
 

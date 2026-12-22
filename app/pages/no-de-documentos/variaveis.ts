@@ -56,7 +56,7 @@ function camposDoContrato(no: string, item: ItemDeContrato, locale: string): Var
 export function nomeDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): string {
   const c = fluxo.configs[no.id]
   if (c) return c.label || t.r13.nos[c.tipo].titulo
-  if (no.tipo === 'busca') return no.texto === 'cliente' ? t.r13.canvas.buscarCliente : t.r13.canvas.buscarContratos
+  if (no.tipo === 'busca') return t.r13.canvas.crud
   if (no.tipo === 'start') return `Start ${t.modal.gatilho}`
   if (no.tipo === 'assinatura') return t.nos.assinatura.titulo
   return no.tipo === 'end' ? t.nos.end.titulo : t.nos.email.titulo

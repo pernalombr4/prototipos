@@ -241,7 +241,7 @@ function soltarNoCanvas(e: DragEvent) {
         </div>
 
         <!-- Zoom (cópia do develop) -->
-        <div class="absolute bottom-28 left-3 flex flex-col overflow-hidden rounded-md border border-default bg-default shadow-sm">
+        <div class="absolute bottom-32 left-3 flex flex-col overflow-hidden rounded-md border border-default bg-default shadow-sm">
           <UButton icon="i-lucide-plus" color="neutral" variant="ghost" size="xs" :aria-label="t.editor.zoomMais" @click="mudarZoom(0.1)" />
           <UButton icon="i-lucide-minus" color="neutral" variant="ghost" size="xs" :aria-label="t.editor.zoomMenos" @click="mudarZoom(-0.1)" />
           <UButton icon="i-lucide-scan" color="neutral" variant="ghost" size="xs" :aria-label="t.editor.ajustar" @click="ajustar" />
