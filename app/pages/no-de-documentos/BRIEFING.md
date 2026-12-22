@@ -155,7 +155,7 @@ sem salvar.
 ## A casca da tela, item por item
 
 Copiada do develop em 2026-12-03 (print `dev-01`), nos arquivos `_CascaDoEnspace.vue`, `_EditorDoSpaceflow.vue` e
-`_TarefaDeRevisao.vue`. Nada nela é proposta.
+`_TarefaDeAprovacao.vue`. Nada nela é proposta.
 
 | Parte | O que foi copiado |
 |---|---|
@@ -170,5 +170,7 @@ Copiada do develop em 2026-12-03 (print `dev-01`), nos arquivos `_CascaDoEnspace
 | Paleta Nós Disponíveis | título, descrição, busca, grupos com barra de cor e contagem (Triggers, Ações, I.A., Lógica e Controle, Documentação, Integrações), dica no rodapé |
 | Moldura do modal | cabeçalho com ícone e título, painel ENTRADA à esquerda, painel SAÍDA à direita, rodapé com o estado (Modificado) e Cancelar e Salvar e fechar |
 | Tarefas Rápidas | cópia reduzida do quadro: colunas por status e cartão com título, origem, prazo e responsável. A cópia completa está no protótipo `origem-da-tarefa` |
+| Modal do nó Aprovação | copiado em 2026-12-22 de `<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524`: Nome do Nó e as seções Definição da Tarefa, Classificação da Tarefa e Permissões e Responsabilidade da Tarefa, com os campos, as ajudas e os textos de cada uma |
+| Paleta, grupo Ações | os 6 nós do develop em 2026-12-22: Formulário, Aprovação, Tarefa, E-mail, Operações CRUD e Notificação de Comparação. O 6º veio dos textos do código, sem conferência na tela |
 
-O que mudou dentro da casca está em `DECISOES.md`, "A fronteira".
+O que mudou dentro da casca está em `DECISOES.md`, "A fronteira" e "Rodada 13".

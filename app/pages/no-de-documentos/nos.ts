@@ -1,0 +1,299 @@
+/**
+ * Os 6 nós da rodada 13 e o que cada um guarda. PROPOSTA inteira, salvo `Aprovacao`, que já existe no Spaceflow:
+ * nela, só `files`, `allow_edit` e `on_final_due` são novos.
+ *
+ * - Gerar PDF, Gerar DOCX e Gerar planilha: a saída é só o arquivo;
+ * - Carimbar documento: aplica uma imagem num PDF;
+ * - Juntar documentos: vários arquivos num PDF só;
+ * - Aprovação: ganha os arquivos que a pessoa confere.
+ *
+ * O mapa guarda o nome da variável do modelo e o que a preenche: a chave de uma variável do fluxo ou um texto fixo. O
+ * nó entrega ao modelo os dados já com os nomes que ele usa, e o modelo da categoria não muda.
+ */
+import type { FiltroDeItem, Escopo, Posicao } from './mocks'
+
+export type TipoDeGerador = 'pdf' | 'docx' | 'planilha'
+export type TipoConfiguravel = TipoDeGerador | 'carimbar' | 'juntar' | 'aprovacao'
+export type TipoDeNo = TipoConfiguravel | 'start' | 'busca' | 'assinatura' | 'email' | 'end'
+
+/** Chave da variável do modelo → variável do fluxo ou texto fixo. Vazio = sem ligação; ausente = ainda não conferida. */
+export type Mapa = Record<string, string>
+
+export interface TabelaDeItens { category: string, scope: Escopo, filters: FiltroDeItem[], columns: string[], sort: string }
+
+export interface Gerador {
+  tipo: TipoDeGerador
+  label: string
+  /** `category` = Template de Documentos da categoria; `node` = modelo montado no nó. */
+  source: 'category' | 'node' | null
+  template_category: string
+  template_mode: 'fixed' | 'variable'
+  template_id: number | null
+  template_variable: string
+  map: Mapa
+  /** Modelo de texto montado no nó (PDF e DOCX), em HTML. */
+  body: string
+  /** Planilha montada no nó. */
+  table: TabelaDeItens
+  file_name: string
+}
+
+export type OrigemDaImagem = 'registry' | 'upload' | 'variable'
+export interface Imagem { nome: string, url: string }
+
+export interface Carimbo {
+  tipo: 'carimbar'
+  label: string
+  document: string
+  image_source: OrigemDaImagem
+  seal_id: number | null
+  image: Imagem | null
+  image_variable: string
+  pages: 'all' | 'last'
+  position: Posicao
+  size_type: 'automatic' | 'personalized'
+  width: number
+  height: number
+  /** Vazio = o nome do documento recebido. */
+  file_name: string
+}
+
+/** Um arquivo da lista: a variável de um nó anterior ou, na Aprovação, um arquivo enviado no próprio nó. */
+export interface ArquivoDaLista { id: number, variable: string, upload: string }
+
+export interface Juncao {
+  tipo: 'juntar'
+  label: string
+  files: ArquivoDaLista[]
+  file_name: string
+}
+
+export type Unidade = '' | 'minutes' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
+export interface Prazo { due_type: '' | 'static' | 'dynamic', origin: string, calculation: Unidade, value: number | null, business: boolean }
+
+export interface Aprovacao {
+  tipo: 'aprovacao'
+  label: string
+  task_name: string
+  task_content: string
+  /** NOVO: os arquivos que a pessoa confere na tarefa. */
+  files: ArquivoDaLista[]
+  /** NOVO: quem aprova pode editar o DOCX antes de decidir. */
+  allow_edit: boolean
+  due: Prazo
+  final_due: Prazo
+  /** NOVO: o que acontece quando o prazo final acaba sem decisão. */
+  on_final_due: 'keep_open' | 'timeout_output' | 'reject'
+  enable_notifications: boolean
+  task_points: number | null
+  task_priority: 'low' | 'normal' | 'high' | 'urgent'
+  task_item: string
+  creator: number | null
+  collaborators: number[]
+  assign_to: number | null
+  alternative_responsible: number | null
+  external_task: boolean
+}
+
+export type Configuracao = Gerador | Carimbo | Juncao | Aprovacao
+
+export const ehGerador = (c: Configuracao): c is Gerador => c.tipo === 'pdf' || c.tipo === 'docx' || c.tipo === 'planilha'
+export const extensaoDe = (tipo: TipoDeGerador) => tipo === 'planilha' ? 'xlsx' : tipo
+
+export const iconeDoNo: Record<TipoDeNo, string> = {
+  start: 'i-lucide-arrow-right-to-line',
+  busca: 'i-lucide-database',
+  pdf: 'i-lucide-file-text',
+  docx: 'i-lucide-file-type',
+  planilha: 'i-lucide-file-spreadsheet',
+  carimbar: 'i-lucide-stamp',
+  juntar: 'i-lucide-files',
+  aprovacao: 'i-lucide-thumbs-up',
+  assinatura: 'i-lucide-signature',
+  email: 'i-lucide-mail',
+  end: 'i-lucide-circle-dot',
+}
+
+/* ------------------------------------------------------------------ *
+ * Nó recém-adicionado                                                 *
+ * ------------------------------------------------------------------ */
+
+const prazoVazio = (): Prazo => ({ due_type: '', origin: '', calculation: '', value: null, business: false })
+
+export function geradorNovo(tipo: TipoDeGerador): Gerador {
+  return {
+    tipo,
+    label: '',
+    source: null,
+    template_category: 'contratos',
+    template_mode: 'fixed',
+    template_id: null,
+    template_variable: '',
+    map: {},
+    body: '',
+    table: tabelaNova(),
+    file_name: '',
+  }
+}
+
+export function tabelaNova(): TabelaDeItens {
+  return { category: 'contratos', scope: 'all', filters: [], columns: [], sort: 'numero_do_contrato' }
+}
+
+export function carimboNovo(): Carimbo {
+  return { tipo: 'carimbar', label: '', document: '', image_source: 'registry', seal_id: null, image: null, image_variable: '', pages: 'all', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, file_name: '' }
+}
+
+export function juncaoNova(): Juncao {
+  return { tipo: 'juntar', label: '', files: [], file_name: '' }
+}
+
+export function aprovacaoNova(): Aprovacao {
+  return {
+    tipo: 'aprovacao', label: '', task_name: '', task_content: '', files: [], allow_edit: false,
+    due: prazoVazio(), final_due: prazoVazio(), on_final_due: 'keep_open',
+    enable_notifications: false, task_points: null, task_priority: 'normal', task_item: '', creator: null,
+    collaborators: [], assign_to: null, alternative_responsible: null, external_task: false,
+  }
+}
+
+export function configuracaoNova(tipo: TipoConfiguravel): Configuracao {
+  if (tipo === 'carimbar') return carimboNovo()
+  if (tipo === 'juntar') return juncaoNova()
+  if (tipo === 'aprovacao') return aprovacaoNova()
+  return geradorNovo(tipo)
+}
+
+/* ------------------------------------------------------------------ *
+ * Os fluxos de exemplo                                                *
+ * ------------------------------------------------------------------ */
+
+export interface NoDoFluxo { id: string, tipo: TipoDeNo, x: number, y: number, gatilho?: 'contratos' | 'pedidos' | 'mensal', texto?: 'cliente' | 'contratos' | 'rejeicao' | 'prazo' | 'envio' }
+/** `saida`: na Aprovação, 0 = Aprovado, 1 = Rejeitado, 2 = Prazo esgotado. */
+export interface Aresta { de: string, para: string, saida?: 0 | 1 | 2 }
+export interface Fluxo { nos: NoDoFluxo[], arestas: Aresta[], configs: Record<string, Configuracao> }
+
+const chave = (no: string, campo: string) => `{{nodes.${no}.${campo}}}`
+const etiqueta = (c: string, nome: string) => `<span data-variavel="${c}" data-nome="${nome}"></span>`
+
+function geradorDoContrato(): Gerador {
+  return {
+    ...geradorNovo('pdf'),
+    label: 'Gerar o contrato',
+    source: 'category',
+    template_id: 31,
+    file_name: `Contrato ${chave('trig', 'numero_do_contrato')} ${chave('trig', 'cliente')}`,
+  }
+}
+
+function aprovacaoDoContrato(): Aprovacao {
+  return {
+    ...aprovacaoNova(),
+    label: 'Aprovar o contrato',
+    task_name: `Aprovar o contrato ${chave('trig', 'numero_do_contrato')}`,
+    task_content: '<p>Confira valor, vigência e CNPJ antes de aprovar.</p>',
+    files: [{ id: 1, variable: chave('pdf', 'file'), upload: '' }],
+    due: { due_type: 'static', origin: '', calculation: 'days', value: 2, business: true },
+    final_due: { due_type: 'static', origin: '', calculation: 'days', value: 5, business: true },
+    on_final_due: 'timeout_output',
+    task_item: chave('trig', 'item'),
+    assign_to: 7,
+  }
+}
+
+/** O caminho inteiro: gerar, aprovar, carimbar, juntar o anexo e enviar para assinatura. */
+export function fluxoDoContrato(): Fluxo {
+  return {
+    nos: [
+      { id: 'trig', tipo: 'start', x: 40, y: 240, gatilho: 'contratos' },
+      { id: 'cliente', tipo: 'busca', x: 380, y: 240, texto: 'cliente' },
+      { id: 'pdf', tipo: 'pdf', x: 720, y: 240 },
+      { id: 'aprovacao', tipo: 'aprovacao', x: 1060, y: 240 },
+      { id: 'carimbar', tipo: 'carimbar', x: 1480, y: 60 },
+      { id: 'juntar', tipo: 'juntar', x: 1820, y: 60 },
+      { id: 'assinatura', tipo: 'assinatura', x: 2160, y: 60 },
+      { id: 'email', tipo: 'email', x: 1480, y: 260, texto: 'rejeicao' },
+      { id: 'emailPrazo', tipo: 'email', x: 1480, y: 450, texto: 'prazo' },
+      { id: 'end', tipo: 'end', x: 2500, y: 240 },
+    ],
+    arestas: [
+      { de: 'trig', para: 'cliente' }, { de: 'cliente', para: 'pdf' }, { de: 'pdf', para: 'aprovacao' },
+      { de: 'aprovacao', para: 'carimbar', saida: 0 }, { de: 'aprovacao', para: 'email', saida: 1 }, { de: 'aprovacao', para: 'emailPrazo', saida: 2 },
+      { de: 'carimbar', para: 'juntar' }, { de: 'juntar', para: 'assinatura' }, { de: 'assinatura', para: 'end' },
+      { de: 'email', para: 'end' }, { de: 'emailPrazo', para: 'end' },
+    ],
+    configs: {
+      pdf: geradorDoContrato(),
+      aprovacao: aprovacaoDoContrato(),
+      carimbar: { ...carimboNovo(), label: 'Carimbar o contrato', document: chave('aprovacao', 'files'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
+      juntar: {
+        ...juncaoNova(),
+        label: 'Juntar o contrato e os anexos',
+        files: [{ id: 1, variable: chave('carimbar', 'file'), upload: '' }, { id: 2, variable: chave('trig', 'documentos_anexos'), upload: '' }],
+        file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
+      },
+    },
+  }
+}
+
+function emLinha(gatilho: 'contratos' | 'pedidos' | 'mensal', tipo: TipoConfiguravel, config: Configuracao, busca?: 'contratos'): Fluxo {
+  const meio: NoDoFluxo[] = busca ? [{ id: 'busca', tipo: 'busca', x: 380, y: 240, texto: busca }] : []
+  const x = busca ? 720 : 380
+  const ids = ['trig', ...meio.map(n => n.id), tipo, 'email', 'end']
+  return {
+    nos: [
+      { id: 'trig', tipo: 'start', x: 40, y: 240, gatilho },
+      ...meio,
+      { id: tipo, tipo, x, y: 240 },
+      { id: 'email', tipo: 'email', x: x + 340, y: 240, texto: 'envio' },
+      { id: 'end', tipo: 'end', x: x + 680, y: 240 },
+    ],
+    arestas: ids.slice(1).map((para, i) => ({ de: ids[i]!, para })),
+    configs: { [tipo]: config },
+  }
+}
+
+/** O fluxo começa em Pedidos, com outros nomes de campo: quase tudo se liga à mão. */
+export function fluxoDeOutraCategoria(): Fluxo {
+  return emLinha('pedidos', 'pdf', { ...geradorDoContrato(), file_name: `Contrato do pedido ${chave('trig', 'numero_do_pedido')}` })
+}
+
+/** 1 modelo por idioma: o campo do item diz qual usar, e 1 mapa reúne as variáveis dos modelos. */
+export function fluxoPorVariavel(): Fluxo {
+  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), label: 'Gerar o contrato da filial', template_mode: 'variable', template_id: null, template_variable: chave('trig', 'modelo_do_contrato') })
+}
+
+const corpoDaProposta = () => `<h1 style="text-align: center">Proposta comercial</h1><p>Para: ${etiqueta(chave('trig', 'cliente'), 'Cliente')}, CNPJ ${etiqueta(chave('trig', 'cnpj'), 'CNPJ')}.</p><p>A mensalidade é de <strong>${etiqueta(chave('trig', 'valor_mensal'), 'Valor mensal')}</strong>, com início em ${etiqueta(chave('trig', 'data_de_inicio'), 'Data de início')} e vigência de ${etiqueta(chave('trig', 'vigencia_meses'), 'Vigência em meses')} meses.</p><h2>Contratos ativos</h2><div data-tabela='${JSON.stringify(tabelaDosAtivos())}'></div><p>Proposta válida por 15 dias.</p>`
+
+export function tabelaDosAtivos(): TabelaDeItens {
+  return { category: 'contratos', scope: 'some', filters: [{ field: 'status', op: '_in', value: ['Ativo'] }], columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' }
+}
+
+export function fluxoMontadoNoNo(tipo: 'pdf' | 'docx'): Fluxo {
+  return emLinha('contratos', tipo, { ...geradorNovo(tipo), label: 'Gerar a proposta', source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` })
+}
+
+export function fluxoDaPlanilha(): Fluxo {
+  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), label: 'Planilha de contratos ativos', source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'data_de_execucao')}` })
+}
+
+/** A planilha com o modelo da categoria: a lista do modelo se liga a uma lista do fluxo, e as colunas aos campos dela. */
+export function fluxoDaPlanilhaComModelo(): Fluxo {
+  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), label: 'Demonstrativo mensal', source: 'category', template_id: 41, map: { 'data.contratos': chave('busca', 'items') }, file_name: `Demonstrativo ${chave('trig', 'data_de_execucao')}` }, 'contratos')
+}
+
+export function fluxoSemModelo(): Fluxo {
+  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), label: 'Gerar a proposta', source: 'category', template_category: 'propostas' })
+}
+
+export function fluxoIncompleto(): Fluxo {
+  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), source: 'category' })
+}
+
+export function fluxoVazio(): Fluxo {
+  return {
+    nos: [{ id: 'trig', tipo: 'start', x: 40, y: 240, gatilho: 'contratos' }, { id: 'end', tipo: 'end', x: 460, y: 240 }],
+    arestas: [{ de: 'trig', para: 'end' }],
+    configs: {},
+  }
+}

@@ -1,18 +1,15 @@
 <script setup lang="ts">
 /**
- * Nó "Gerar documento" no Spaceflow, com a chancela dentro dele.
+ * Os nós de documento do Spaceflow, o mapa de variáveis e os arquivos na Aprovação.
  *
- * A demanda: o nó do grupo Documentação está "Em Breve". Ele precisa gerar PDF, DOCX e XLSX a partir de modelo
- * e dados, e trazer a chancela do fluxo antigo (tarefa Gerar PDF + Inserir Chancela) como mínimo viável.
+ * Rodada 13 (2026-12-22): o nó único "Gerar documento" deixa de existir. No lugar dele, 5 nós, cada um com 1 função:
+ * Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar documento e Juntar documentos. A decisão de uma pessoa sai do nó de
+ * documento e fica no nó Aprovação, que já existe e ganha os arquivos.
  *
- * As 2 telas da jornada:
- *  1. Configurações › Estrutura › Spaceflow › fluxo › paleta › Gerar documento: o modal do nó;
- *  2. Tarefas › Rápidas: a tarefa que o modo Manual cria, com o documento, Aprovar (ou Chancelar) e Rejeitar.
- *
- * Modo de execução (Automático ou Manual) e Inserir chancela são 2 chaves independentes (rodada 2).
- *
- * Rodada 9 (2026-12-07): a 3ª tela, Configurações › Chancelas, com o cadastro de chancelas do workspace. O modelo e a
- * chancela do nó são fixos, por variável ou escolhidos por quem revisa, e a chancela pode ir só na última página.
+ * As 3 telas da jornada:
+ *  1. Configurações › Estrutura › Spaceflow › fluxo: o canvas, a paleta e o modal de cada nó;
+ *  2. Tarefas › Rápidas: a tarefa que a Aprovação cria, com os arquivos, Aprovado e Rejeitado;
+ *  3. Configurações › Chancelas: o cadastro das imagens que o Carimbar documento usa (rodadas 9 e 10).
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -21,20 +18,22 @@ import pesquisaMd from './PESQUISA.md?raw'
 import decisoesMd from './DECISOES.md?raw'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
-import ModalDoDocumento from './_ModalDoDocumento.vue'
-import TarefaDeRevisao from './_TarefaDeRevisao.vue'
+import ModalDoNo from './_ModalDoNo.vue'
+import TarefaDeAprovacao from './_TarefaDeAprovacao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
-import type { ConfiguracaoDoDocumento } from './mocks'
-import { configuracaoAutomatica, configuracaoComModelo, configuracaoDaPlanilha, configuracaoDoContrato, configuracaoDoRelatorio, configuracaoEscolhaNaRevisao, configuracaoNova, configuracaoPorVariavel, configuracaoSemChancela, chancelaPorMembro, fluxo, pessoas, variaveisDoGatilho, workspace } from './mocks'
-import { errosDe, resumoDe } from './documento'
+import { arquivosDaTarefa, chancelaPorMembro, fluxo as identificacao, workspace } from './mocks'
+import type { Aprovacao, Configuracao, Fluxo, TipoConfiguravel } from './nos'
+import { configuracaoNova, ehGerador, fluxoDaPlanilha, fluxoDaPlanilhaComModelo, fluxoDeOutraCategoria, fluxoDoContrato, fluxoIncompleto, fluxoMontadoNoNo, fluxoPorVariavel, fluxoSemModelo, fluxoVazio } from './nos'
+import { ligarPeloNome } from './documento'
+import { nomeDoNo, variaveisAntesDe } from './variaveis'
 import { textos } from './textos'
 
 definePageMeta({
-  titulo: 'Nó Gerar documento com chancela',
-  descricao: 'O nó de documentos do Spaceflow sai do "Em Breve": gera PDF, DOCX ou XLSX de um modelo ou de uma lista de itens e aplica a chancela, no automático ou depois da revisão de uma pessoa.',
+  titulo: 'Nós de documento do Spaceflow',
+  descricao: 'Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar documento e Juntar documentos, com o mapa que liga as variáveis do modelo às do fluxo, e a Aprovação com os arquivos para conferir.',
   status: 'em-revisao',
-  atualizado: '2026-12-07',
-  tela: 'Spaceflow › nó Gerar documento e Tarefas Rápidas',
+  atualizado: '2026-12-22',
+  tela: 'Spaceflow › nós de documento e Aprovação, e Tarefas Rápidas',
 })
 
 const t = useTextos(textos)
@@ -44,98 +43,104 @@ const t = useTextos(textos)
  * ------------------------------------------------------------------ */
 type Tela = 'editor' | 'tarefa' | 'chancelas'
 type Versao = 'hoje' | 'proposta'
-type Cenario = 'novo' | 'contrato' | 'semChancela' | 'automatico' | 'porVariavel' | 'escolhaNaRevisao' | 'planilha' | 'relatorio' | 'semModelo' | 'erro'
-type Revisor = 'comChancela' | 'semChancela'
+interface Cenario { rotulo: string, fluxo: () => Fluxo, no?: string }
+
+const cenarios = {
+  completo: { rotulo: 'Fluxo completo do contrato', fluxo: fluxoDoContrato },
+  outraCategoria: { rotulo: 'Mapa: fluxo com outros nomes', fluxo: fluxoDeOutraCategoria, no: 'pdf' },
+  porVariavel: { rotulo: 'Mapa: modelo por variável', fluxo: fluxoPorVariavel, no: 'pdf' },
+  planilhaComModelo: { rotulo: 'Mapa: planilha com lista', fluxo: fluxoDaPlanilhaComModelo, no: 'planilha' },
+  pdfNoNo: { rotulo: 'PDF montado no nó', fluxo: () => fluxoMontadoNoNo('pdf'), no: 'pdf' },
+  docxNoNo: { rotulo: 'DOCX montado no nó', fluxo: () => fluxoMontadoNoNo('docx'), no: 'docx' },
+  planilhaNoNo: { rotulo: 'Planilha montada no nó', fluxo: fluxoDaPlanilha, no: 'planilha' },
+  novo: { rotulo: 'Fluxo vazio (adicionar nós)', fluxo: fluxoVazio },
+  semModelo: { rotulo: 'Categoria sem modelo', fluxo: fluxoSemModelo, no: 'pdf' },
+  erro: { rotulo: 'Salvar incompleto', fluxo: fluxoIncompleto, no: 'pdf' },
+} satisfies Record<string, Cenario>
+type NomeDoCenario = keyof typeof cenarios
 
 const tela = ref<Tela>('editor')
 const versao = ref<Versao>('proposta')
-const cenario = ref<Cenario>('contrato')
-const quemRevisa = ref<Revisor>('comChancela')
-const cenarios: { valor: Cenario, rotulo: string }[] = [
-  { valor: 'novo', rotulo: 'Estado inicial (nó novo)' },
-  { valor: 'contrato', rotulo: 'Manual, com chancela' },
-  { valor: 'semChancela', rotulo: 'Manual, sem chancela' },
-  { valor: 'automatico', rotulo: 'Automático, com chancela' },
-  { valor: 'porVariavel', rotulo: 'Automático, modelo e chancela por variável' },
-  { valor: 'escolhaNaRevisao', rotulo: 'Manual, quem revisa escolhe modelo e chancela' },
-  { valor: 'planilha', rotulo: 'Automático, planilha de itens' },
-  { valor: 'relatorio', rotulo: 'Automático, relatório de itens em PDF' },
-  { valor: 'semModelo', rotulo: 'Categoria sem modelo' },
-  { valor: 'erro', rotulo: 'Salvar incompleto' },
-]
+const cenario = ref<NomeDoCenario>('completo')
+const arquivos = ref<keyof typeof arquivosDaTarefa>('um')
 
-function configDo(c: Cenario): ConfiguracaoDoDocumento {
-  if (c === 'contrato') return configuracaoDoContrato()
-  if (c === 'automatico') return configuracaoAutomatica()
-  if (c === 'porVariavel') return configuracaoPorVariavel()
-  if (c === 'escolhaNaRevisao') return configuracaoEscolhaNaRevisao()
-  if (c === 'planilha') return configuracaoDaPlanilha()
-  if (c === 'relatorio') return configuracaoDoRelatorio()
-  if (c === 'semChancela') return configuracaoSemChancela()
-  if (c === 'semModelo' || c === 'erro') return configuracaoComModelo()
-  return configuracaoNova()
+/** O mapa abre com as variáveis de mesmo nome já ligadas. */
+function preparar(f: Fluxo): Fluxo {
+  for (const [id, c] of Object.entries(f.configs)) {
+    if (ehGerador(c)) c.map = ligarPeloNome(c, variaveisAntesDe(f, id, t.value))
+  }
+  return f
 }
-
-const config = ref<ConfiguracaoDoDocumento>(configuracaoDoContrato())
-const comNo = ref(true)
+const fluxo = ref<Fluxo>(preparar(fluxoDoContrato()))
 const paleta = ref(false)
+const noAberto = ref<string | null>(null)
 const modalAberto = ref(false)
+/** Cada abertura monta o modal de novo, com o rascunho em dia. */
+const abertura = ref(0)
+const editor = ref<InstanceType<typeof EditorDoSpaceflow> | null>(null)
 
-function abrirNo() {
+function abrirNo(id: string) {
   modalAberto.value = false
-  nextTick(() => { modalAberto.value = true })
+  nextTick(() => {
+    noAberto.value = id
+    abertura.value++
+    modalAberto.value = true
+    editor.value?.mostrar(id)
+  })
 }
 
 function aplicar() {
   modalAberto.value = false
-  config.value = configDo(cenario.value)
-  if (versao.value === 'hoje' || cenario.value === 'novo') {
-    comNo.value = false
-    paleta.value = true
-    return
-  }
-  comNo.value = true
-  paleta.value = false
-  if (tela.value === 'editor') nextTick(() => { modalAberto.value = true })
+  const c: Cenario = cenarios[cenario.value]
+  fluxo.value = versao.value === 'hoje' ? fluxoVazio() : preparar(c.fluxo())
+  paleta.value = versao.value === 'hoje' || cenario.value === 'novo'
+  if (versao.value === 'proposta' && c.no && tela.value === 'editor') setTimeout(() => abrirNo(c.no!), 350)
 }
 watch([versao, cenario], aplicar)
-onMounted(() => setTimeout(() => { modalAberto.value = true }, 500))
 
-function adicionarNo() {
-  comNo.value = true
+/** O nó novo entra antes do End. */
+function adicionarNo(tipo: TipoConfiguravel) {
+  const f = fluxo.value
+  const end = f.nos.find(n => n.tipo === 'end')!
+  const id = `${tipo}${f.nos.length}`
+  const aresta = f.arestas.find(a => a.para === end.id)!
+  f.nos.splice(f.nos.indexOf(end), 0, { id, tipo, x: end.x, y: end.y })
+  end.x += 340
+  f.configs[id] = configuracaoNova(tipo)
+  aresta.para = id
+  f.arestas.push({ de: id, para: end.id })
   paleta.value = false
-  setTimeout(() => { modalAberto.value = true }, 350)
+  setTimeout(() => abrirNo(id), 350)
 }
 
-const resumo = computed(() => resumoDe(config.value, t.value))
-const estado = computed<'ok' | 'modificado' | 'erro'>(() => errosDe(config.value).length ? 'erro' : 'modificado')
+function salvarNo(c: Configuracao) {
+  fluxo.value.configs[noAberto.value!] = c
+}
 
-/** A tarefa só existe no modo Manual; fora dele, a tela usa o caso do contrato com chancela. */
-const configDaTarefa = computed(() => config.value.mode === 'manual' ? config.value : configuracaoDoContrato())
-const revisor = computed(() => quemRevisa.value === 'semChancela'
-  ? pessoas.find(p => !p.custom_seal)!
-  : pessoas.find(p => p.id === configDaTarefa.value.review.assignee) ?? pessoas[0]!)
+const nosConfiguraveis = computed(() => fluxo.value.nos.filter(n => fluxo.value.configs[n.id]).map(n => ({ value: n.id, label: nomeDoNo(n, fluxo.value, t.value) })))
 
-const tarefa = ref<InstanceType<typeof TarefaDeRevisao> | null>(null)
+/** A tarefa usa a Aprovação do fluxo aberto; sem ela, a do fluxo do contrato. */
+const aprovacao = computed(() => {
+  const c = Object.values(fluxo.value.configs).find(x => x.tipo === 'aprovacao') ?? fluxoDoContrato().configs.aprovacao!
+  return { ...c as Aprovacao, ...(arquivos.value === 'varios' ? { allow_edit: true } : {}) }
+})
+const tarefa = ref<InstanceType<typeof TarefaDeAprovacao> | null>(null)
 
-/** O menu lateral leva às 3 telas da jornada. */
 function irPeloMenu(chave: string) {
   if (chave === 'spaceflow') irPara('editor')
   else if (chave === 'rapidas') irPara('tarefa')
   else if (chave === 'chancelas') irPara('chancelas')
 }
-
-function irPara(t: Tela) {
-  tela.value = t
+function irPara(x: Tela) {
+  tela.value = x
   modalAberto.value = false
-  if (t === 'editor' && comNo.value) setTimeout(() => { modalAberto.value = true }, 300)
 }
 
 function reiniciar() {
   tela.value = 'editor'
   versao.value = 'proposta'
-  cenario.value = 'contrato'
-  quemRevisa.value = 'comChancela'
+  cenario.value = 'completo'
+  arquivos.value = 'um'
   aplicar()
 }
 </script>
@@ -147,40 +152,23 @@ function reiniciar() {
       :workspace="workspace.nome"
       :slug="workspace.slug"
       :ativo="tela === 'editor' ? 'spaceflow' : tela === 'chancelas' ? 'chancelas' : 'rapidas'"
-      :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, fluxo.id] : tela === 'chancelas' ? [t.trilha.configuracoes, t.trilha.chancelas] : [t.trilha.tarefas, t.trilha.rapidas]"
+      :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, identificacao.id] : tela === 'chancelas' ? [t.trilha.configuracoes, t.trilha.chancelas] : [t.trilha.tarefas, t.trilha.rapidas]"
       @ir="irPeloMenu"
     >
-      <EditorDoSpaceflow
-        v-if="tela === 'editor'"
-        v-model:paleta="paleta"
-        :t="t"
-        :versao="versao"
-        :com-no="comNo"
-        :config="config"
-        :resumo="resumo"
-        :estado="estado"
-        @abrir-no="abrirNo"
-        @adicionar-no="adicionarNo"
-      />
+      <EditorDoSpaceflow v-if="tela === 'editor'" ref="editor" v-model:paleta="paleta" :t="t" :versao="versao" :fluxo="fluxo" @abrir-no="abrirNo" @adicionar-no="adicionarNo" />
       <ChancelasDoWorkspace v-else-if="tela === 'chancelas'" :t="t" />
-      <TarefaDeRevisao
-        v-else
-        ref="tarefa"
-        :key="`${cenario}-${quemRevisa}-${configDaTarefa.review.assignee}-${configDaTarefa.seal.enabled}`"
-        :t="t"
-        :config="configDaTarefa"
-        :revisor="revisor"
-      />
+      <TarefaDeAprovacao v-else ref="tarefa" :key="arquivos" :t="t" :config="aprovacao" :arquivos="arquivosDaTarefa[arquivos]" />
     </CascaDoEnspace>
 
-    <ModalDoDocumento
-      :key="cenario"
+    <ModalDoNo
+      v-if="noAberto && fluxo.configs[noAberto]"
+      :key="`${cenario}-${noAberto}-${abertura}`"
       v-model:open="modalAberto"
-      v-model:config="config"
       :t="t"
-      :variaveis="variaveisDoGatilho"
-      :sem-modelo="cenario === 'semModelo'"
+      :fluxo="fluxo"
+      :no="noAberto"
       :validar-ao-abrir="cenario === 'erro'"
+      @salvar="salvarNo"
       @gerenciar-chancelas="irPara('chancelas')"
     />
 
@@ -189,7 +177,7 @@ function reiniciar() {
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">Protótipo · tela</span>
         <UButton
-          v-for="o in ([{ v: 'editor', r: 'Nó no fluxo' }, { v: 'tarefa', r: 'Tarefa de quem revisa' }, { v: 'chancelas', r: 'Cadastro de chancelas' }] as const)"
+          v-for="o in ([{ v: 'editor', r: 'Nós no fluxo' }, { v: 'tarefa', r: 'Tarefa de quem aprova' }, { v: 'chancelas', r: 'Cadastro de chancelas' }] as const)"
           :key="o.v"
           :label="o.r"
           size="xs"
@@ -211,37 +199,20 @@ function reiniciar() {
             @click="versao = v"
           />
           <template v-if="versao === 'proposta'">
-            <USelect
-              v-model="cenario"
-              :items="cenarios.map(c => ({ value: c.valor, label: c.rotulo }))"
-              size="xs"
-              class="w-52"
-              aria-label="Cenário"
-            />
-            <UButton label="Abrir o nó" icon="i-lucide-mouse-pointer-click" size="xs" color="neutral" variant="outline" :disabled="!comNo" @click="abrirNo" />
+            <USelect v-model="cenario" :items="Object.entries(cenarios).map(([value, c]) => ({ value: value as NomeDoCenario, label: c.rotulo }))" size="xs" class="w-52" aria-label="Cenário" />
+            <USelect v-if="nosConfiguraveis.length" :model-value="undefined" :items="nosConfiguraveis" placeholder="Abrir um nó" icon="i-lucide-mouse-pointer-click" size="xs" class="w-48" aria-label="Abrir um nó" @update:model-value="(v: any) => abrirNo(v)" />
           </template>
         </template>
         <template v-else-if="tela === 'tarefa'">
           <UButton
-            v-for="c in ([{ v: 'contrato', l: 'Nó com chancela' }, { v: 'semChancela', l: 'Nó sem chancela' }, { v: 'escolhaNaRevisao', l: 'Quem revisa escolhe' }] as const)"
+            v-for="c in ([{ v: 'um', l: '1 arquivo' }, { v: 'varios', l: '2 arquivos, com edição' }, { v: 'nenhum', l: 'Sem arquivo (como é hoje)' }] as const)"
             :key="c.v"
             :label="c.l"
             size="xs"
             class="transition-transform hover:-translate-y-0.5"
-            :color="cenario === c.v ? 'primary' : 'neutral'"
-            :variant="cenario === c.v ? 'solid' : 'subtle'"
-            @click="cenario = c.v"
-          />
-          <USeparator v-if="configDaTarefa.seal.enabled && configDaTarefa.seal.type === 'user'" orientation="vertical" class="mx-1 h-5" />
-          <UButton
-            v-for="r in (configDaTarefa.seal.enabled && configDaTarefa.seal.type === 'user' ? [{ v: 'comChancela', l: 'Revisora com chancela cadastrada' }, { v: 'semChancela', l: 'Revisor sem chancela cadastrada' }] as const : [])"
-            :key="r.v"
-            :label="r.l"
-            size="xs"
-            class="transition-transform hover:-translate-y-0.5"
-            :color="quemRevisa === r.v ? 'primary' : 'neutral'"
-            :variant="quemRevisa === r.v ? 'solid' : 'subtle'"
-            @click="quemRevisa = r.v"
+            :color="arquivos === c.v ? 'primary' : 'neutral'"
+            :variant="arquivos === c.v ? 'solid' : 'subtle'"
+            @click="arquivos = c.v"
           />
           <UButton label="Reabrir a tarefa" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="outline" @click="tarefa?.reiniciar()" />
         </template>

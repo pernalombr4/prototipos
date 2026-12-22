@@ -891,3 +891,75 @@ documentação resolve o caso; um construtor de regra seria funcionalidade nova,
 - **Pedido:** a chancela ganha o centro superior e o centro inferior em todo lugar onde é configurada.
 - **Mudou no protótipo:** "Posição da chancela" do nó com 6 posições nos 3 idiomas; a miniatura das páginas centraliza a chancela; a ajuda e as frases da tarefa de revisão ("a chancela entra ...") dizem "no centro superior" ou "no centro inferior" para as posições novas.
 - **Requisitos:** RF605, RF606, RF611, RF618 da parte 2; RF654 da parte 3; RF678 da parte 4; RF886 e RF890 da parte 5; RF972 e RF974 da parte 6; a proposta e a dependência do épico 2. A parte 2 e o épico 2 dependem do card novo [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), que leva o centro à aplicação da chancela no PDF.
+
+## Rodada 13 · 2026-12-22 · 1 nó por função, o mapa de variáveis e a Aprovação com arquivos
+
+> "Um nó para gerar PDF, um nó para gerar docx, um nó para gerar planilha, um nó para carimbar documento, um nó para
+> juntar documentos e o nó de aprovação vai ser alterado. [...] E cuidado em usar o mapa do Node CRUD. Na interface ele é
+> muito confuso, muito feio, totalmente torto, os usuários detestam. Então pode absorver a lógica dele, mas o front tem que
+> ser feito de um jeito diferente, melhor."
+
+Esta decisão da redatora substitui a organização da rodada 0 (1 nó "Gerar documento" com o formato como campo). O nó único
+deixa de existir.
+
+### O que mudou
+
+| Nó | O que faz | Saída |
+|---|---|---|
+| Gerar PDF, Gerar DOCX | usam um modelo da categoria (sempre o mesmo ou por variável) ou um modelo montado no nó, num editor de texto com variáveis e tabela de itens | 1 arquivo |
+| Gerar planilha | usa um modelo da categoria ou uma planilha montada no nó, com categoria, filtros, colunas e ordem | 1 arquivo XLSX |
+| Carimbar documento | aplica uma imagem num documento: chancela do cadastro, imagem enviada no nó ou imagem por variável; 6 posições, tamanho e páginas | 1 PDF |
+| Juntar documentos | une arquivos de quaisquer nós anteriores, na ordem escolhida | 1 PDF |
+| Aprovação (já existe) | ganha o campo Arquivos, a opção de editar o DOCX antes de aprovar e "Quando o prazo final acabar" | Aprovado, Rejeitado e Prazo esgotado |
+
+1. **Mapa de variáveis:** aparece nos 3 nós que geram, com modelo da categoria.
+   - 2 colunas: "No modelo" e "No fluxo", 1 linha por variável do modelo;
+   - as variáveis com o mesmo nome no fluxo já vêm ligadas;
+   - as outras se ligam arrastando do painel Variáveis de Entrada ou escolhendo na lista com busca; o campo aceita texto fixo;
+   - cada linha mostra o nome por extenso, o nó de origem e um valor de exemplo;
+   - contador e barra de progresso, o filtro "Sem ligação" e o aviso do que sai em branco;
+   - lista do modelo (o bloco que se repete) se liga a uma lista do fluxo, e os campos dela aparecem recuados;
+   - com modelo por variável, há 1 mapa só, com as variáveis de todos os modelos possíveis e em quantos cada uma aparece.
+2. **O que ficou do mapa do nó Operações CRUD:** só a lógica (1 linha por campo, variável arrastada, lista com campos). Saíram
+   a chave `{{nodes...}}` crua no campo, a ajuda só ao passar o mouse e a falta de exemplo e de contagem.
+3. **A decisão da pessoa fica na Aprovação.** Saem do nó de documento o modo manual, a revisão, a chancela, a união e a saída
+   por prazo.
+4. **Converter um arquivo em PDF** sai dos nós que geram. Carimbar e Juntar convertem o DOCX, DOC, ODT ou RTF que receberem.
+5. **Quem aprova não escolhe mais o modelo nem a chancela.** Para usar a chancela de quem aprovou, o Carimbar documento
+   recebe a variável "Decidido por", da Aprovação.
+6. **Cadastro de chancelas:** os textos citam o Carimbar documento. A coluna "Usada em" diz "Por variável" na chancela de membro.
+
+### O que não muda
+
+- A casca do Spaceflow, da gaveta de tarefa e do modal (cabeçalho, ENTRADA, SAÍDA e rodapé).
+- Na Aprovação, os campos que já existem ficam na ordem e com os textos do develop. Só entram os 3 itens da tabela acima.
+- O modelo da categoria: o mapa liga os nomes dentro do nó, sem alterar o modelo.
+- O arquivo continua guardado no workspace, e quem grava em campo do item é o Operações CRUD (rodada 12).
+
+### CSS próprio e componentes
+
+- `_EditorDoTexto.vue` tem CSS próprio para a variável dentro do texto (`.variavel-no-texto`), a tabela de itens dentro do
+  texto (`.tabela-no-texto`) e os títulos (`.texto-do-no`). Motivo: são nós do TipTap, desenhados fora do Vue, e o Nuxt UI não
+  tem componente para eles.
+- O campo do mapa é o `USelectMenu` do Nuxt UI, com a caixa de soltar em volta.
+
+### O que é novo no back-end
+
+- Ler as variáveis de um modelo da categoria: nenhuma leitura dessas foi achada no código do develop em 2026-12-22. O serviço que
+  gera o documento já recebe os dados à parte do modelo; o mapa entrega os dados nesse formato.
+- Planilha a partir de modelo da categoria.
+- Carimbar com imagem que não é chancela, e juntar arquivos fora da tarefa antiga.
+
+### Em aberto, para os requisitos
+
+- Item relacionado no modelo (a RN202 do épico 1, do caso Argentina): no mapa, a relação múltipla é uma lista e a simples é um
+  item. O protótipo mostra a lista; falta decidir como o item relacionado aparece.
+- Prazo final que acaba: manter a tarefa aberta, seguir por Prazo esgotado ou recusar. O padrão do protótipo é manter como hoje.
+
+### Conferido na tela
+
+Em 2026-12-22, no servidor local: arrastar e escolher no mapa, salvar, os 10 cenários, adicionar nó pela paleta, editar o DOCX,
+recusar sem motivo (barrado), aprovar e concluir, tarefa sem arquivo, reordenar em Juntar, enviar imagem certa e errada em
+Carimbar; os nós em português, inglês e espanhol; claro e escuro. Prints: `evidencias/proposta-52` a `proposta-60`.
+
+Requisitos e cards ainda descrevem o nó único. Eles mudam depois da validação da redatora.

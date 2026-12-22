@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A tarefa que o modo Manual cria para quem revisa, na gaveta de tarefa do develop (rodada 7).
+ * A tarefa que o nó Aprovação cria, na gaveta de tarefa do develop (rodadas 7 e 13).
  *
  * Nada aqui é proposta, salvo o que está marcado PROPOSTA. A casca é a gaveta de Tarefas Rápidas vista no develop
  * em 03/12/2026 (workspace de exploração, tarefa do nó Aprovação) e conferida no código do front da mesma data:
@@ -10,37 +10,36 @@
  *  - abas Tarefa (com "!" enquanto há ação pendente), Item (a tarefa tem item), Comentários e Logs de Auditoria;
  *  - cabeçalho da aba Tarefa (nome, Vencimento, Reference e selos) só com a sidebar recolhida;
  *  - "Detalhes da tarefa" (Nome, Descrição, Responsável, Colaboradores, Prioridade, DATAS);
- *  - a seção "Ação" ("Complete a ação necessária para avançar nesta tarefa"), onde o tipo da tarefa põe o que pede;
- *    na tarefa de aprovação é o rádio Aprovação (Aprovado e Rejeitado) e, na recusa, o Motivo obrigatório;
+ *  - a seção "Ação": o rádio Aprovação (Aprovado e Rejeitado) e, na recusa, o Motivo obrigatório;
  *  - o rodapé fixo: Salvar alterações, Guardar progresso, Concluir tarefa. Some quando a tarefa está concluída.
  *
- * PROPOSTA, só dentro da seção "Ação":
- *  1. o aviso "Revise o documento", no padrão da tarefa de envelope do nó Assinatura;
- *  2. o documento gerado como arquivo, no padrão do campo PDF: nome, data, ver (janela por cima) e baixar, e
- *     "Editar no editor" quando o nó permite;
- *  3. onde a chancela entra, ou o aviso de quem não tem chancela cadastrada (Aprovado desligado);
- *  4. o rádio Aprovação com as saídas do nó, Aprovado e Rejeitado (o mesmo rótulo da tarefa de aprovação do develop), e o Motivo obrigatório;
- *  5. ao concluir com Aprovado e chancela, o ENSPACE converte, junta e chancela, e a seção mostra o PDF final.
+ * PROPOSTA, só dentro da seção "Ação" e só quando o nó tem arquivos:
+ *  1. o aviso "Confira o arquivo";
+ *  2. a lista Arquivos, 1 linha por arquivo, com ver (janela por cima), baixar e, no DOCX, editar quando o nó permite.
  */
-import type { ConfiguracaoDoDocumento, Pessoa } from './mocks'
-import { AGORA, camposDeContratos, chancelaPorId, data as formatarData, itens, moeda, modelosDeContratos, pessoas } from './mocks'
+import { AGORA, camposDeContratos, itens, pessoas } from './mocks'
+import type { ArquivoDaTarefa } from './mocks'
+import type { Aprovacao } from './nos'
 import type { Textos } from './textos'
-import { chancelaLigada, chancelaParaOItem, linhasDaTabela, modeloParaOItem, nomeDaChancela, paginasDe, tamanhoDaChancela } from './documento'
+import { valorDoCampo } from './variaveis'
+import { temPrazoFinal } from './documento'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
-import Chancela from './_Chancela.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
+import EditorDoTexto from './_EditorDoTexto.vue'
 
 const props = defineProps<{
   t: Textos
-  config: ConfiguracaoDoDocumento
-  revisor: Pessoa
+  config: Aprovacao
+  arquivos: ArquivoDaTarefa[]
 }>()
 
 const toast = useToast()
 const tt = computed(() => props.t.tarefa)
-const r9 = computed(() => props.t.r9.tarefa)
+const nt = computed(() => props.t.r13.tarefa)
 const item = itens[0]!
 const criador = pessoas[2]!
+const aprovador = computed(() => pessoas.find(p => p.id === props.config.assign_to) ?? pessoas[0]!)
+const nome = computed(() => nt.value.nome(item.reference))
 
 /* ─────────────── A gaveta ─────────────── */
 const aberta = ref(false)
@@ -76,56 +75,57 @@ const abas = computed(() => [
   { value: 'logs', label: tt.value.abas.logs, icon: 'i-lucide-shield-check' },
 ])
 
-/* ─────────────── O documento e a chancela ─────────────── */
-const usaChancela = computed(() => chancelaLigada(props.config))
+/* ─────────────── Os arquivos ─────────────── */
+const lista = ref<(ArquivoDaTarefa & { editadoEm?: Date })[]>([])
+function carregar() {
+  lista.value = JSON.parse(JSON.stringify(props.arquivos))
+}
+carregar()
+const vendo = ref<number | null>(null)
+const visto = computed(() => vendo.value == null ? null : lista.value[vendo.value] ?? null)
+const podeEditar = (a: ArquivoDaTarefa) => props.config.allow_edit && !!a.html && !concluida.value
+const iconeDe = (a: ArquivoDaTarefa) => a.html ? 'i-lucide-file-type' : 'i-lucide-file-text'
 
-/* Rodada 9: quem revisa escolhe o modelo e a chancela entre os liberados no nó */
-const escolheModelo = computed(() => props.config.source === 'template' && props.config.template_mode === 'reviewer_choice')
-const escolheChancela = computed(() => usaChancela.value && props.config.seal.type === 'reviewer_choice')
-const modeloEscolhido = ref<number | undefined>(props.config.template_options[0])
-const chancelaEscolhida = ref<number | undefined>()
-const opcoesDeModelo = computed(() => modelosDeContratos.filter(m => props.config.template_options.includes(m.id)).map(m => ({ value: m.id, label: m.nome })))
-const opcoesDeChancela = computed(() => props.config.seal.options.map(id => chancelaPorId(id)).filter(x => !!x).map(x => ({ value: x!.id, label: x!.nome })))
-const modeloDoDocumento = computed(() => modeloParaOItem(props.config, item, modeloEscolhido.value))
-const gerando = ref(false)
-watch(modeloEscolhido, (id, antes) => {
-  if (antes == null || id == null) return
-  gerando.value = true
+const editando = ref<number | null>(null)
+const texto = ref('')
+const salvandoVersao = ref(false)
+function editar(i: number) {
+  texto.value = lista.value[i]!.html!
+  editando.value = i
+}
+function salvarVersao() {
+  salvandoVersao.value = true
   setTimeout(() => {
-    gerando.value = false
-    toast.add({ title: r9.value.toastModelo(modeloDoDocumento.value?.nome ?? ''), icon: 'i-lucide-file-check-2', color: 'success' })
-  }, 900)
-})
-const erroDaChancela = computed(() => tentou.value && decisao.value === 'approved' && escolheChancela.value && !chancelaEscolhida.value ? r9.value.escolhaAntes : undefined)
-
-const deQuem = computed(() => nomeDaChancela(props.config, item, props.revisor, chancelaEscolhida.value))
-const urlDaChancela = computed(() => chancelaParaOItem(props.config, item, chancelaEscolhida.value)?.url ?? null)
-const semChancela = computed(() => usaChancela.value && props.config.seal.type === 'user' && !props.revisor.custom_seal)
-const ultima = computed(() => props.config.seal.pages === 'last')
-const paginas = computed(() => {
-  const p = paginasDe({ ...props.config, format: 'pdf' })
-  return props.config.merge.enabled ? p : p.filter(x => x !== 'anexo')
-})
-const tamanho = computed(() => tamanhoDaChancela(props.config))
-const canto = computed(() => tt.value.cantos[props.config.seal.position])
-const onde = computed(() => r9.value.onde(canto.value, ultima.value))
-/** Rodada 9: com "Somente a última página", a chancela entra só na última página do documento gerado, antes dos PDFs juntados. */
-const ultimaDoDocumento = computed(() => {
-  let i = paginas.value.length - 1
-  while (i > 0 && paginas.value[i] === 'anexo') i--
-  return i
-})
-const recebeChancela = (i: number) => !ultima.value || i === ultimaDoDocumento.value
-const nomeDoArquivo = computed(() => `Contrato ${item.numero_do_contrato} ${item.cliente}.pdf`)
+    const a = lista.value[editando.value!]!
+    a.html = texto.value
+    a.editadoEm = new Date(AGORA)
+    salvandoVersao.value = false
+    editando.value = null
+    toast.add({ title: nt.value.editor.salvo, icon: 'i-lucide-circle-check', color: 'success' })
+  }, 450)
+}
 
 const fmt = (d: Date, comHora = true) => new Intl.DateTimeFormat(props.t.locale, comHora ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' }).format(d)
 const criadaEm = new Date(AGORA.getTime() - 25 * 60_000)
-const vencimento = computed(() => {
+function somar(prazo: Aprovacao['due']) {
   const d = new Date(criadaEm)
-  if (props.config.review.deadline_unit === 'hour') d.setHours(d.getHours() + props.config.review.deadline_amount)
-  else d.setDate(d.getDate() + props.config.review.deadline_amount)
+  const n = prazo.value ?? 0
+  if (prazo.calculation === 'minutes') d.setMinutes(d.getMinutes() + n)
+  else if (prazo.calculation === 'hours') d.setHours(d.getHours() + n)
+  else if (prazo.calculation === 'months') d.setMonth(d.getMonth() + n)
+  else if (prazo.calculation === 'years') d.setFullYear(d.getFullYear() + n)
+  else {
+    let dias = prazo.calculation === 'weeks' ? n * 7 : n
+    while (dias > 0) {
+      d.setDate(d.getDate() + 1)
+      if (!prazo.business || (d.getDay() !== 0 && d.getDay() !== 6)) dias--
+    }
+  }
   return d
-})
+}
+const vencimento = computed(() => props.config.due.calculation && props.config.due.value ? somar(props.config.due) : null)
+const prazoFinal = computed(() => temPrazoFinal(props.config) ? somar(props.config.final_due) : null)
+const fmtOu = (d: Date | null) => d ? fmt(d) : '-'
 const concluidaEm = ref<Date | null>(null)
 
 /* ─────────────── A ação ─────────────── */
@@ -134,11 +134,10 @@ const decisao = ref<Decisao>('')
 const motivo = ref('')
 const tentou = ref(false)
 const salvando = ref(false)
-const aplicando = ref(false)
-const vendo = ref(false)
+const registrando = ref(false)
 
 const opcoes = computed(() => [
-  { value: 'approved', label: tt.value.aprovado, disabled: semChancela.value },
+  { value: 'approved', label: tt.value.aprovado },
   { value: 'rejected', label: tt.value.recusado },
 ])
 const erroDecisao = computed(() => tentou.value && !decisao.value ? tt.value.obrigatorio(tt.value.aprovacao) : undefined)
@@ -164,30 +163,27 @@ function guardar() {
 }
 function concluir() {
   tentou.value = true
-  if (!decisao.value || erroMotivo.value || erroDaChancela.value) return
+  if (!decisao.value || erroMotivo.value) return
   salvando.value = true
-  const comChancela = decisao.value === 'approved' && usaChancela.value
-  aplicando.value = true
+  registrando.value = true
   setTimeout(() => {
     salvando.value = false
-    aplicando.value = false
+    registrando.value = false
     status.value = 'completed'
     concluidaEm.value = new Date(AGORA)
-    toast.add({ title: tt.value.toastConcluida, icon: comChancela ? 'i-lucide-stamp' : 'i-lucide-circle-check', color: 'success' })
-  }, comChancela ? 1300 : 600)
+    toast.add({ title: tt.value.toastConcluida, icon: 'i-lucide-circle-check', color: 'success' })
+  }, 600)
 }
 
 const resultado = computed(() => {
   if (!concluida.value || !concluidaEm.value) return null
   const quando = fmt(concluidaEm.value)
-  if (decisao.value === 'rejected') return { cor: 'error' as const, icone: 'i-lucide-circle-x', texto: tt.value.resultadoRejeitado(props.revisor.nome, quando) }
-  if (usaChancela.value) return { cor: 'success' as const, icone: 'i-lucide-stamp', texto: tt.value.resultadoChancelado(props.revisor.nome, quando) }
-  return { cor: 'success' as const, icone: 'i-lucide-circle-check', texto: tt.value.resultadoAprovado(props.revisor.nome, quando) }
+  if (decisao.value === 'rejected') return { cor: 'error' as const, icone: 'i-lucide-circle-x', texto: tt.value.resultadoRejeitado(aprovador.value.nome, quando) }
+  return { cor: 'success' as const, icone: 'i-lucide-circle-check', texto: tt.value.resultadoAprovado(aprovador.value.nome, quando) }
 })
-const chancelado = computed(() => concluida.value && decisao.value === 'approved' && usaChancela.value)
 
 /* ─────────────── A sidebar ─────────────── */
-const atrasada = computed(() => !concluida.value && vencimento.value < AGORA)
+const atrasada = computed(() => !concluida.value && !!vencimento.value && vencimento.value < AGORA)
 const selos = computed(() => {
   const lista: { label: string, color: 'neutral' | 'error' }[] = [{ label: status.value, color: 'neutral' }]
   if (atrasada.value) lista.push({ label: tt.value.atrasada, color: 'error' })
@@ -198,9 +194,9 @@ const detalhes = computed(() => {
   return [
     { chave: 'id', icone: 'i-lucide-hash', rotulo: s.id, valor: '#16436' },
     { chave: 'ticket', icone: 'i-lucide-tag', rotulo: s.ticket, valor: item.reference },
-    { chave: 'responsavel', icone: 'i-lucide-user', rotulo: s.responsavel, valor: props.revisor.nome },
-    { chave: 'vencimento', icone: 'i-lucide-calendar-clock', rotulo: s.vencimento, valor: fmt(vencimento.value) },
-    { chave: 'prazo', icone: 'i-lucide-flag', rotulo: s.prazoFinal, valor: '-' },
+    { chave: 'responsavel', icone: 'i-lucide-user', rotulo: s.responsavel, valor: aprovador.value.nome },
+    { chave: 'vencimento', icone: 'i-lucide-calendar-clock', rotulo: s.vencimento, valor: fmtOu(vencimento.value) },
+    { chave: 'prazo', icone: 'i-lucide-flag', rotulo: s.prazoFinal, valor: fmtOu(prazoFinal.value) },
     { chave: 'concluida', icone: 'i-lucide-calendar-check', rotulo: s.concluidaEm, valor: concluidaEm.value ? fmt(concluidaEm.value) : '-' },
     { chave: 'criado', icone: 'i-lucide-calendar-plus', rotulo: s.criadoEm, valor: fmt(criadaEm) },
     { chave: 'atualizado', icone: 'i-lucide-calendar-clock', rotulo: s.atualizadoEm, valor: fmt(concluidaEm.value ?? criadaEm) },
@@ -208,17 +204,12 @@ const detalhes = computed(() => {
 })
 
 /* ─────────────── Aba Item: os campos do item, como no develop ─────────────── */
-function valorDoCampo(slug: string) {
-  const v = (item as unknown as Record<string, unknown>)[slug]
-  if (slug === 'valor_mensal') return moeda(v as number, props.t.locale)
-  if (slug === 'data_de_inicio') return formatarData(v as string, props.t.locale)
-  return v === undefined ? '' : String(v)
-}
-const camposDoItem = computed(() => camposDeContratos.filter(c => valorDoCampo(c.slug)))
+const valorDe = (slug: string) => valorDoCampo(item, slug, props.t.locale)
+const camposDoItem = computed(() => camposDeContratos.filter(c => valorDe(c.slug)))
 
 const prioridades = ['low', 'normal', 'high', 'urgent'] as const
 const corDaPrioridade = { low: 'info', normal: 'neutral', high: 'warning', urgent: 'error' } as const
-const descricao = computed(() => props.config.review.instructions)
+const descricao = computed(() => props.config.task_content.replace(/<[^>]*>/g, ' ').trim())
 
 /* ─────────────── O quadro ao fundo ─────────────── */
 const colunas = ['pending', 'working', 'blocked', 'completed'] as const
@@ -235,8 +226,8 @@ function reiniciar() {
   motivo.value = ''
   tentou.value = false
   concluidaEm.value = null
-  chancelaEscolhida.value = undefined
-  modeloEscolhido.value = props.config.template_options[0]
+  vendo.value = null
+  carregar()
   aba.value = 'tarefa'
   aberta.value = true
 }
@@ -271,11 +262,11 @@ defineExpose({ reiniciar })
           class="rounded-lg border border-primary/40 bg-default p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           @click="aberta = true"
         >
-          <span class="block truncate text-sm font-medium text-highlighted">{{ tt.nome(item.reference, usaChancela) }}</span>
+          <span class="block truncate text-sm font-medium text-highlighted">{{ nome }}</span>
           <span class="mt-1 line-clamp-2 text-xs text-muted">{{ descricao }}</span>
           <span class="mt-3 flex flex-wrap gap-1.5">
             <UBadge color="neutral" variant="soft" size="sm" icon="i-lucide-gauge">{{ tt.prioridades.normal }}</UBadge>
-            <UBadge color="neutral" variant="outline" size="sm" icon="i-lucide-calendar">{{ fmt(vencimento, false) }}</UBadge>
+            <UBadge color="neutral" variant="outline" size="sm" icon="i-lucide-calendar">{{ vencimento ? fmt(vencimento, false) : '-' }}</UBadge>
           </span>
         </button>
         <div v-for="o in outrasNaColuna(c)" :key="o" class="rounded-lg border border-default bg-default p-3 text-sm text-toned">{{ o }}</div>
@@ -288,7 +279,7 @@ defineExpose({ reiniciar })
     </div>
 
     <!-- ─────────────── A gaveta da tarefa (cópia do develop) ─────────────── -->
-    <USlideover v-model:open="aberta" :title="tt.nome(item.reference, usaChancela)" :description="tt.sidebar.titulo" :ui="{ content: 'w-auto max-w-none' }" :content="{ onOpenAutoFocus: (e: Event) => e.preventDefault() }">
+    <USlideover v-model:open="aberta" :title="nome" :description="tt.sidebar.titulo" :ui="{ content: 'w-auto max-w-none' }" :content="{ onOpenAutoFocus: (e: Event) => e.preventDefault() }">
       <template #content>
         <div class="relative flex h-full min-h-0" :style="{ width: `${largura}px`, maxWidth: '100vw' }">
 
@@ -321,7 +312,7 @@ defineExpose({ reiniciar })
               <span class="text-sm font-semibold text-highlighted">{{ tt.sidebar.titulo }}</span>
               <USeparator />
               <UUser
-                :name="tt.nome(item.reference, usaChancela)"
+                :name="nome"
                 :description="item.reference"
                 orientation="vertical"
                 :avatar="{ icon: 'i-lucide-clipboard-list' }"
@@ -375,10 +366,10 @@ defineExpose({ reiniciar })
               <div v-if="recolhida" class="shrink-0 border-b border-default/50 bg-linear-to-br from-primary/10 via-default/40 to-default/20 px-4 py-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0 flex-1 space-y-1.5">
-                    <h2 class="text-lg font-semibold leading-snug tracking-tight text-highlighted">{{ tt.nome(item.reference, usaChancela) }}</h2>
+                    <h2 class="text-lg font-semibold leading-snug tracking-tight text-highlighted">{{ nome }}</h2>
                     <p class="flex items-center gap-2 text-xs text-muted">
                       <UIcon name="i-lucide-calendar-clock" class="size-3.5 shrink-0 opacity-80" />
-                      <span class="font-medium text-default/80">{{ tt.sidebar.vencimento }}</span>{{ fmt(vencimento) }}
+                      <span class="font-medium text-default/80">{{ tt.sidebar.vencimento }}</span>{{ fmtOu(vencimento) }}
                     </p>
                     <p class="flex items-center gap-2 text-xs text-muted">
                       <UIcon name="i-lucide-id-card" class="size-3.5 shrink-0 opacity-80" />
@@ -401,7 +392,7 @@ defineExpose({ reiniciar })
                     </div>
                     <div class="space-y-5 rounded-xl border border-default/40 bg-elevated/30 px-3 py-3 sm:px-4">
                       <UFormField :label="tt.nomeCampo">
-                        <UInput :model-value="tt.nome(item.reference, usaChancela)" class="w-full" :disabled="concluida" />
+                        <UInput :model-value="nome" class="w-full" :disabled="concluida" />
                       </UFormField>
                       <UFormField :label="tt.descricao">
                         <div class="rounded-md border border-default bg-default">
@@ -419,7 +410,7 @@ defineExpose({ reiniciar })
                       </UFormField>
                       <UFormField :label="tt.responsavel">
                         <div class="flex items-center justify-between gap-2 rounded-md border border-default bg-default px-2.5 py-1.5 text-sm">
-                          <span class="truncate">{{ revisor.nome }}</span><UIcon name="i-lucide-chevron-down" class="size-4 text-dimmed" />
+                          <span class="truncate">{{ aprovador.nome }}</span><UIcon name="i-lucide-chevron-down" class="size-4 text-dimmed" />
                         </div>
                       </UFormField>
                       <UFormField :label="tt.colaboradores">
@@ -441,10 +432,10 @@ defineExpose({ reiniciar })
                         <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{{ tt.datas }}</p>
                         <div class="grid gap-3 sm:grid-cols-2">
                           <UFormField :label="tt.sidebar.vencimento">
-                            <UInput :model-value="fmt(vencimento)" icon="i-lucide-calendar-clock" class="w-full" :disabled="concluida" />
+                            <UInput :model-value="fmtOu(vencimento)" icon="i-lucide-calendar-clock" class="w-full" :disabled="concluida" />
                           </UFormField>
                           <UFormField :label="tt.sidebar.prazoFinal">
-                            <UInput model-value="" icon="i-lucide-flag" class="w-full" :disabled="concluida" />
+                            <UInput :model-value="prazoFinal ? fmt(prazoFinal) : ''" icon="i-lucide-flag" class="w-full" :disabled="concluida" />
                           </UFormField>
                         </div>
                       </div>
@@ -469,66 +460,36 @@ defineExpose({ reiniciar })
                         <AjudaDoCampo :texto="tt.acaoAjuda" />
                       </div>
 
-                      <!-- PROPOSTA 1: o aviso, no padrão da tarefa de envelope do nó Assinatura -->
+                      <!-- PROPOSTA 1: o aviso -->
                       <UAlert
+                        v-if="lista.length && !concluida"
                         color="info"
                         variant="subtle"
                         icon="i-lucide-file-check-2"
-                        :title="tt.revise"
-                        :description="usaChancela ? r9.reviseComChancela(onde) : tt.reviseSemChancela"
+                        :title="nt.aviso(lista.length)"
+                        :description="config.allow_edit && lista.some(a => a.html) ? `${nt.avisoDescricao} ${nt.avisoEdicao}` : nt.avisoDescricao"
                       />
 
-                      <!-- PROPOSTA (rodada 9): quem revisa escolhe o modelo; trocar gera o documento de novo -->
-                      <UFormField v-if="escolheModelo" :label="r9.modelo" :help="r9.modeloAjuda" required>
-                        <USelect v-model="modeloEscolhido" :items="opcoesDeModelo" :disabled="concluida || gerando" :loading="gerando" class="w-full" />
-                      </UFormField>
-
-                      <!-- PROPOSTA 2: o documento como arquivo, no padrão do campo PDF -->
-                      <div class="space-y-2" :class="gerando && 'pointer-events-none opacity-50 transition-opacity'">
-                        <p class="text-sm font-medium text-highlighted">{{ tt.documento }}</p>
-                        <div class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
+                      <!-- PROPOSTA 2: os arquivos -->
+                      <div v-if="lista.length" class="space-y-2" data-arquivos-da-tarefa>
+                        <p class="text-sm font-medium text-highlighted">{{ nt.arquivos }}</p>
+                        <div v-for="(a, i) in lista" :key="a.nome" class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
                           <div class="flex min-w-0 items-center gap-3">
-                            <UIcon :name="chancelado ? 'i-lucide-file-badge' : 'i-lucide-file-text'" class="size-5 shrink-0" :class="chancelado ? 'text-success' : 'text-dimmed'" />
+                            <UIcon :name="iconeDe(a)" class="size-5 shrink-0 text-dimmed" />
                             <div class="min-w-0">
-                              <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="nomeDoArquivo" @click="vendo = true">{{ nomeDoArquivo }}</ULink>
-                              <p class="truncate text-xs text-muted">
-                                {{ chancelado && concluidaEm ? tt.chanceladoEm(fmt(concluidaEm), tt.paginas(paginas.length)) : tt.geradoEm(fmt(criadaEm), tt.paginas(paginas.length)) }}
-                              </p>
+                              <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="a.nome" @click="vendo = i">{{ a.nome }}</ULink>
+                              <p class="truncate text-xs text-muted">{{ a.editadoEm ? nt.editado(aprovador.nome, fmt(a.editadoEm)) : nt.detalhe(fmt(criadaEm), tt.paginas(a.paginas.length || 1)) }}</p>
                             </div>
                           </div>
                           <div class="flex shrink-0 items-center gap-1">
-                            <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="tt.visualizar2" @click="vendo = true" /></UTooltip>
-                            <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="tt.baixar" /></UTooltip>
-                            <UTooltip v-if="config.review.allow_edit && !concluida" :text="tt.editar">
-                              <UButton icon="i-lucide-pencil" size="xs" color="neutral" variant="ghost" :aria-label="tt.editar" @click="toast.add({ title: tt.editarToast, icon: 'i-lucide-info' })" />
-                            </UTooltip>
+                            <UButton v-if="podeEditar(a)" :label="nt.editar" icon="i-lucide-pencil" size="xs" color="neutral" variant="outline" class="mr-1" @click="editar(i)" />
+                            <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.visualizar2}: ${a.nome}`" @click="vendo = i" /></UTooltip>
+                            <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.baixar}: ${a.nome}`" /></UTooltip>
                           </div>
                         </div>
-                        <p v-if="config.merge.enabled" class="flex items-center gap-1.5 text-xs text-muted">
-                          <UIcon name="i-lucide-paperclip" class="size-3.5" />{{ tt.juntado('Proposta comercial aprovada.pdf') }}
-                        </p>
                       </div>
 
-                      <!-- PROPOSTA 3: a chancela -->
-                      <!-- Rejeitado e concluído: a chancela não entra, então a linha sai -->
-                      <template v-if="usaChancela && !(concluida && decisao === 'rejected')">
-                        <UAlert v-if="semChancela" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :title="tt.semChancelaTitulo" :description="tt.semChancelaDescricao" />
-                        <!-- PROPOSTA (rodada 9): quem revisa escolhe a chancela entre as liberadas no nó -->
-                        <UFormField v-else-if="escolheChancela && !chancelado" :label="r9.chancela" :error="erroDaChancela" required>
-                          <template #hint><AjudaDoCampo :texto="r9.chancelaAjuda" /></template>
-                          <div class="flex items-center gap-3">
-                            <span v-if="chancelaEscolhida" class="size-10 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="deQuem" :rotulo="`${deQuem} · ${r9.chancela}`" :url="urlDaChancela" /></span>
-                            <USelect v-model="chancelaEscolhida" :items="opcoesDeChancela" :placeholder="r9.chancelaPlaceholder" :disabled="concluida" class="min-w-0 flex-1" />
-                          </div>
-                          <p v-if="chancelaEscolhida" class="mt-1.5 text-xs text-muted">{{ r9.chancelaEntra(deQuem, onde) }}</p>
-                        </UFormField>
-                        <div v-else class="flex items-center gap-3 text-sm text-default">
-                          <span class="size-10 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="deQuem" :rotulo="config.seal.type === 'user' ? undefined : `${deQuem} · ${r9.chancela}`" :url="urlDaChancela" /></span>
-                          {{ chancelado ? r9.aplicada(ultima) : config.seal.type === 'user' ? r9.suaChancela(onde) : r9.chancelaEntra(deQuem, onde) }}
-                        </div>
-                      </template>
-
-                      <!-- PROPOSTA 4: a decisão, no padrão do rádio Aprovação -->
+                      <!-- A decisão: o rádio Aprovação do develop -->
                       <UFormField :label="tt.aprovacao" required :error="erroDecisao">
                         <template #hint><AjudaDoCampo :texto="tt.aprovacaoAjuda" /></template>
                         <URadioGroup v-model="decisao" :items="opcoes" :disabled="concluida" class="mt-1" />
@@ -547,15 +508,15 @@ defineExpose({ reiniciar })
                         </div>
                       </UFormField>
 
-                      <!-- PROPOSTA 5: o resultado -->
+                      <!-- O resultado -->
                       <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-1">
                         <UAlert v-if="resultado" :color="resultado.cor" variant="subtle" :icon="resultado.icone" :description="resultado.texto" />
                       </Transition>
 
                       <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
-                        <div v-if="aplicando" class="absolute inset-0 flex items-center justify-center rounded-xl bg-default/70 backdrop-blur-[1px]">
+                        <div v-if="registrando" class="absolute inset-0 flex items-center justify-center rounded-xl bg-default/70 backdrop-blur-[1px]">
                           <span class="flex items-center gap-2 rounded-lg bg-default px-4 py-3 text-sm text-highlighted shadow-lg ring-1 ring-default">
-                            <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-primary" />{{ decisao === 'approved' && usaChancela ? tt.aplicando : tt.registrando }}
+                            <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-primary" />{{ tt.registrando }}
                           </span>
                         </div>
                       </Transition>
@@ -576,7 +537,7 @@ defineExpose({ reiniciar })
             <div v-else-if="aba === 'item'" class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
               <div v-for="c in camposDoItem" :key="c.slug">
                 <p class="text-sm font-semibold text-highlighted">{{ c.nome }}:</p>
-                <p class="text-sm text-default">{{ valorDoCampo(c.slug) }}</p>
+                <p class="text-sm text-default">{{ valorDe(c.slug) }}</p>
               </div>
             </div>
 
@@ -606,10 +567,10 @@ defineExpose({ reiniciar })
                 <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-info" />
                 <div class="min-w-0 flex-1">
                   <p class="flex flex-wrap items-center gap-1.5">
-                    <UAvatar :text="revisor.iniciais" size="2xs" />
+                    <UAvatar :text="aprovador.iniciais" size="2xs" />
                     <UBadge :label="tt.logConcluiu" icon="i-lucide-circle-check" color="info" variant="subtle" size="sm" />
                   </p>
-                  <p class="mt-1 text-sm text-default">{{ tt.concluiuTarefa(revisor.nome) }}</p>
+                  <p class="mt-1 text-sm text-default">{{ tt.concluiuTarefa(aprovador.nome) }}</p>
                 </div>
                 <span class="shrink-0 text-xs text-muted">{{ fmt(concluidaEm) }}</span>
               </li>
@@ -630,24 +591,24 @@ defineExpose({ reiniciar })
       </template>
     </USlideover>
 
-    <!-- Ver o documento: a janela por cima da gaveta, como a do campo PDF (até 768 px) -->
-    <UModal v-model:open="vendo" :title="nomeDoArquivo" :ui="{ content: 'max-w-3xl', title: 'truncate pr-5' }">
+    <!-- Ver o arquivo: a janela por cima da gaveta, como a do campo PDF (até 768 px) -->
+    <UModal :open="!!visto" :title="visto?.nome" :ui="{ content: 'max-w-3xl', title: 'truncate pr-5' }" @update:open="v => { if (!v) vendo = null }">
       <template #body>
-        <div class="flex flex-col items-center gap-5 bg-elevated/50 py-4">
-          <PaginaDoDocumento
-            v-for="(pg, i) in paginas"
-            :key="pg + i"
-            :tipo="pg"
-            :item="item"
-            :idioma="modeloDoDocumento?.idioma"
-            :largura="600"
-            :colunas="config.item_list.columns"
-            :linhas="linhasDaTabela(config)"
-            :numero="i + 1"
-            :total="paginas.length"
-            :lugar-da-chancela="usaChancela && !semChancela && !chancelado && recebeChancela(i) ? { posicao: config.seal.position, ...tamanho, texto: tt.aChancelaEntraAqui } : null"
-            :chancela="chancelado && recebeChancela(i) ? { posicao: config.seal.position, ...tamanho, nome: deQuem, url: urlDaChancela } : null"
-          />
+        <div v-if="visto" class="flex flex-col items-center gap-5 bg-elevated/50 py-4">
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-if="visto.html" class="texto-do-no min-h-[780px] w-[600px] max-w-full rounded-sm bg-white px-14 py-14 text-sm text-[#1f2937] shadow-md ring-1 ring-black/10" v-html="visto.html" />
+          <PaginaDoDocumento v-for="(pg, i) in visto.paginas" v-else :key="pg + i" :tipo="pg" :item="item" :largura="600" :numero="i + 1" :total="visto.paginas.length" />
+        </div>
+      </template>
+    </UModal>
+
+    <!-- PROPOSTA: editar o DOCX antes de decidir -->
+    <UModal :open="editando != null" :title="editando == null ? '' : nt.editor.titulo(lista[editando]!.nome)" :ui="{ content: 'max-w-4xl', title: 'truncate pr-5' }" @update:open="v => { if (!v) editando = null }">
+      <template #body><EditorDoTexto v-if="editando != null" v-model="texto" :t="t" sem-variaveis alto /></template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="nt.editor.cancelar" color="neutral" variant="outline" @click="editando = null" />
+          <UButton :label="nt.editor.salvar" icon="i-lucide-check" :loading="salvandoVersao" @click="salvarVersao" />
         </div>
       </template>
     </UModal>

@@ -7,7 +7,7 @@
  * chancela do membro deve sair do membro para uma tabela própria (`members.ts:27`).
  *
  * Rodada 10: o cadastro segue essa nota. Ele lista as chancelas do workspace e as dos membros, com a coluna "Pertence
- * a". O nó escolhe só entre as do workspace; a do membro entra quando o nó usa a Chancela do usuário. O botão
+ * a". O nó escolhe só entre as do workspace; a do membro entra quando o Carimbar documento recebe o membro por variável. O botão
  * Chancela do modal do membro continua e grava nesta mesma lista. As chancelas dos membros só aparecem com a opção de
  * chancela por membro ligada (`enable_stamp_custom`); o item do menu aparece sempre.
  *
