@@ -1356,3 +1356,31 @@ cada documento. Os nós E-mail e Assinatura já leem variável com vários arqui
 - o nó Assinatura, sem a opção de unir documentos, usa só o 1º arquivo de uma variável com vários.
 
 Prints: `evidencias/proposta-88` e `evidencias/proposta-89`.
+
+## Rodada 25 (2026-12-23): Chancela fixa ou pela variável de um membro
+
+Pedido da redatora: o campo Chancela aceita uma chancela fixa ou uma variável com o e-mail do membro, e a instrução explica isso. A seção
+"Imagem" do nó passa a se chamar "Carimbo".
+
+1. **Chancela:** a pessoa seleciona uma chancela do workspace ou arrasta uma variável. Com a variável, o nó usa a chancela cadastrada para o
+   membro. Se o membro não existir ou não tiver chancela, a execução para e informa o motivo.
+2. **A variável não procura mais a chancela pelo nome** (regra da rodada 9). O campo de exemplo "Chancela do contrato" deu lugar a "E-mail do
+   aprovador", e o cadastro de chancelas perdeu o aviso sobre trocar o nome.
+3. **Variável de tipo errado** (número, data, arquivo, lista) é recusada ao soltar. O campo aceita qualquer variável de texto, como o
+   Responsável da tarefa faz hoje: se o texto é o e-mail de um membro, só a execução sabe.
+
+**Variáveis que identificam uma pessoa no Spaceflow, lidas no código da develop em 2026-12-23:**
+
+| Variável | Onde aparece | O que traz | Hoje |
+|---|---|---|---|
+| E-mail do Requisitante | item do gatilho e do Operações CRUD | e-mail de quem criou o item | existe no painel |
+| Concluído por | Tarefa dos nós Aprovação, Formulário, Tarefa e Operações CRUD | número interno do usuário que concluiu a tarefa | existe no painel |
+| Campo da categoria ou do formulário | item ou formulário | o que o campo guardar; para esta finalidade, o e-mail do membro | existe no painel |
+| E-mail de quem iniciou o fluxo | Start | e-mail de quem disparou a execução | gravado na execução, fora do painel |
+
+**Para o dev:**
+- aceitar o e-mail e o número interno, como o campo Responsável da tarefa já faz. "Concluído por" traz o número;
+- incluir "E-mail de quem iniciou o fluxo" no painel de variáveis. Fluxo iniciado por webhook ou agendamento não tem essa pessoa;
+- "Concluído por" da Aprovação aparece no protótipo direto no nó, e no produto fica dentro do grupo Tarefa.
+
+Print: `evidencias/proposta-90`.

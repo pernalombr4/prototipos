@@ -240,7 +240,6 @@ const erroDono = computed(() => {
 })
 const erroImagem = computed(() => tentou.value && !form.value.arquivo ? j.value.erroImagem : undefined)
 const trocouImagem = computed(() => !!editando.value && form.value.arquivo !== editando.value.arquivo)
-const trocouNome = computed(() => !!editando.value && form.value.nome.trim() !== editando.value.nome)
 
 function salvar() {
   tentou.value = true
@@ -488,7 +487,6 @@ function excluir() {
           <UFormField :label="j.nome" :help="j.nomeInstrucao" :error="erroNome" required>
             <UInput v-model="form.nome" :placeholder="j.nomePlaceholder" class="w-full" />
           </UFormField>
-          <UAlert v-if="trocouNome && editando && editando.fluxos > 0" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="j.avisoNome" />
           <UFormField :label="j.descricao" :help="j.descricaoInstrucao">
             <UInput v-model="form.descricao" :placeholder="j.descricaoPlaceholder" class="w-full" />
           </UFormField>

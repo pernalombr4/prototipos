@@ -269,7 +269,7 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
     configs: {
       pdf: geradorDoContrato(),
       aprovacao: aprovacaoDoContrato(),
-      carimbar: { ...carimboNovo(), documents: [mvp ? chave('aprovacao', 'files') : chave('pdf', 'file')], image_source: 'seal', seal: chave('aprovacao', 'decided_by') },
+      carimbar: { ...carimboNovo(), documents: [mvp ? chave('aprovacao', 'files') : chave('pdf', 'file')], image_source: 'seal', seal: chave('aprovacao', 'completed_by') },
     },
   }
   const emSequencia = (ids: string[]): Aresta[] => ids.slice(1).map((para, i) => ({ de: ids[i]!, para }))

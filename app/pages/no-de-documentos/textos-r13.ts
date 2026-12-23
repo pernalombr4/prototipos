@@ -55,9 +55,9 @@ const pt = {
     arquivoDo: { pdf: 'PDF gerado', docx: 'DOCX gerado', planilha: 'Planilha gerada', carimbar: 'Documento carimbado', juntar: 'PDF com os documentos', aprovacao: '' } as PorNo<string>, documentosCarimbados: 'Documentos carimbados',
     nomeDoArquivo: 'Nome do arquivo',
     aprovacao: 'Aprovação', conteudo: 'Conteúdo', comentar: 'Comentar', tarefa: 'Tarefa',
-    arquivosAprovados: 'Arquivos', decididoPor: 'Decidido por',
+    arquivosAprovados: 'Arquivos', concluidoPor: 'Concluído por', emailDoRequisitante: 'E-mail do Requisitante', emailDeQuemIniciou: 'E-mail de quem iniciou o fluxo',
     dicaDoArquivo: 'O arquivo fica guardado no workspace. Use a variável no nó Aprovação para alguém conferir, no E-mail para anexar ou no Operações CRUD para gravar em um campo do item.',
-    dicaDaAprovacao: 'Arquivos traz a versão que a pessoa aprovou, com as edições dela. Decidido por é o membro que concluiu a tarefa.',
+    dicaDaAprovacao: 'Arquivos traz a versão que a pessoa aprovou, com as edições dela. Concluído por é o membro que concluiu a tarefa.',
     titulo: 'Dados de Saída',
     subtitulo: 'Dados que serão enviados para o próximo nó.',
   },
@@ -165,7 +165,7 @@ const pt = {
     campoDaLista: 'Arraste ou selecione um campo',
   },
   carimbar: {
-    secoes: { documento: 'Documentos', imagem: 'Imagem', posicao: 'Posição', arquivo: 'Arquivo gerado' },
+    secoes: { documento: 'Documentos', imagem: 'Carimbo', posicao: 'Posição', arquivo: 'Arquivo gerado' },
     documento: {
       label: 'Documentos a carimbar', ajuda: 'Adicione os documentos que recebem a imagem. O arquivo enviado aqui é o mesmo em toda execução do fluxo. A variável traz o arquivo de cada execução.',
       instrucao: 'Você também pode arrastar para a área de upload uma variável de um campo do tipo arquivo. Uma variável com vários arquivos entra inteira.',
@@ -181,10 +181,10 @@ const pt = {
       bloqueio: 'Para usar as chancelas do workspace, ative a opção "Habilitar carimbo personalizado em documentos" em Configurações, na seção Sistema.',
     },
     chancela: {
-      label: 'Chancela', placeholder: 'Selecione uma chancela', gerenciar: 'Gerenciar chancelas',
+      label: 'Chancela', placeholder: 'Selecione ou arraste uma variável', gerenciar: 'Gerenciar chancelas',
       ajuda: 'Chancela é a funcionalidade de carimbos personalizados do ENSPACE. A imagem é cadastrada uma vez, em Configurações, na seção Chancelas, e aplicada nos documentos. Ao trocar a imagem no cadastro, este nó passa a usar a nova.',
-      membro: 'Usa a chancela cadastrada do membro. Se o membro não tiver chancela, a execução para e informa o motivo.',
-      nome: 'Usa a chancela com esse nome no cadastro. Se ela não existir, a execução para e informa o motivo.',
+      instrucao: 'Selecione uma chancela do workspace ou arraste uma variável com o e-mail de um membro, como E-mail do Requisitante, Concluído por ou um campo de e-mail da categoria. O nó usa a chancela cadastrada para o membro.',
+      regra: 'Se o membro não existir ou não tiver chancela, a execução para e informa o motivo.',
     },
     imagem: {
       label: 'Imagem', ajuda: 'Adicione a imagem aplicada nos documentos. A imagem enviada aqui é a mesma em toda execução do fluxo. A variável traz a imagem de cada execução.',
@@ -274,7 +274,7 @@ const pt = {
     blocos: 'Preencha os campos obrigatórios dos blocos inteligentes.',
     corpo: 'Escreva o texto do documento.', filtros: 'Adicione ao menos 1 filtro completo: campo, operador e valor.', colunas: 'Selecione ao menos 1 coluna.',
     nome: 'Informe o nome do arquivo.', documento: 'Adicione um documento a carimbar.',
-    imagem: { seal: 'Selecione uma chancela.', image: 'Envie a imagem ou arraste a variável com ela.' },
+    imagem: { seal: 'Selecione uma chancela ou arraste uma variável.', image: 'Envie a imagem ou arraste a variável com ela.' },
     arquivos: 'Adicione ao menos 2 arquivos ou 1 campo de anexos.', tarefa: 'Informe o nome da tarefa.', conteudo: 'Informe o conteúdo da tarefa.',
   },
   tarefa: {
@@ -338,9 +338,9 @@ const en: TextosDaRodada13 = {
     arquivoDo: { pdf: 'Generated PDF', docx: 'Generated DOCX', planilha: 'Generated spreadsheet', carimbar: 'Stamped document', juntar: 'PDF with the documents', aprovacao: '' }, documentosCarimbados: 'Stamped documents',
     nomeDoArquivo: 'File name',
     aprovacao: 'Approval', conteudo: 'Content', comentar: 'Comment', tarefa: 'Task',
-    arquivosAprovados: 'Files', decididoPor: 'Decided by',
+    arquivosAprovados: 'Files', concluidoPor: 'Completed by', emailDoRequisitante: 'Request Email', emailDeQuemIniciou: 'Email of who started the flow',
     dicaDoArquivo: 'The file is stored in the workspace. Use the variable in the Approval node for someone to check it, in Email to attach it, or in CRUD Operations to save it to an item field.',
-    dicaDaAprovacao: 'Files holds the version the person approved, including their edits. Decided by is the member who completed the task.',
+    dicaDaAprovacao: 'Files holds the version the person approved, including their edits. Completed by is the member who completed the task.',
     titulo: 'Output Data',
     subtitulo: 'Data that will be sent to the next node.',
   },
@@ -448,7 +448,7 @@ const en: TextosDaRodada13 = {
     campoDaLista: 'Drag or select a field',
   },
   carimbar: {
-    secoes: { documento: 'Documents', imagem: 'Image', posicao: 'Position', arquivo: 'Generated file' },
+    secoes: { documento: 'Documents', imagem: 'Stamp', posicao: 'Position', arquivo: 'Generated file' },
     documento: {
       label: 'Documents to stamp', ajuda: 'Add the documents that receive the image. A file uploaded here is the same on every run of the flow. A variable brings the file of each run.',
       instrucao: 'You can also drag a variable from a file field to the upload area. A variable with several files is included in full.',
@@ -464,10 +464,10 @@ const en: TextosDaRodada13 = {
       bloqueio: 'To use the workspace seals, turn on the "Enable custom stamp on documents" option in Settings, in the System section.',
     },
     chancela: {
-      label: 'Seal', placeholder: 'Select a seal', gerenciar: 'Manage seals',
+      label: 'Seal', placeholder: 'Select or drag a variable', gerenciar: 'Manage seals',
       ajuda: 'Seals are the ENSPACE custom stamps feature. The image is registered once, in Settings, in the Seals section, and applied to documents. When the image changes in the registry, this node uses the new one.',
-      membro: 'Uses the seal registered for the member. If the member has no seal, the run stops and shows the reason.',
-      nome: 'Uses the registered seal with this name. If it does not exist, the run stops and shows the reason.',
+      instrucao: 'Select a workspace seal or drag a variable with the email of a member, such as Request Email, Completed by or an email field of the category. The node uses the seal registered for the member.',
+      regra: 'If the member does not exist or has no seal, the run stops and shows the reason.',
     },
     imagem: {
       label: 'Image', ajuda: 'Add the image applied to the documents. An image uploaded here is the same on every run of the flow. A variable brings the image of each run.',
@@ -557,7 +557,7 @@ const en: TextosDaRodada13 = {
     blocos: 'Fill in the required fields of the smart blocks.',
     corpo: 'Write the document text.', filtros: 'Add at least 1 complete filter: field, operator and value.', colunas: 'Select at least 1 column.',
     nome: 'Enter the file name.', documento: 'Add a document to stamp.',
-    imagem: { seal: 'Select a seal.', image: 'Upload the image or drag the variable that contains it.' },
+    imagem: { seal: 'Select a seal or drag a variable.', image: 'Upload the image or drag the variable that contains it.' },
     arquivos: 'Add at least 2 files or 1 attachment field.', tarefa: 'Enter the task name.', conteudo: 'Enter the task content.',
   },
   tarefa: {
@@ -619,9 +619,9 @@ const es: TextosDaRodada13 = {
     arquivoDo: { pdf: 'PDF generado', docx: 'DOCX generado', planilha: 'Hoja de cálculo generada', carimbar: 'Documento estampado', juntar: 'PDF con los documentos', aprovacao: '' }, documentosCarimbados: 'Documentos estampados',
     nomeDoArquivo: 'Nombre del archivo',
     aprovacao: 'Aprobación', conteudo: 'Contenido', comentar: 'Comentar', tarefa: 'Tarea',
-    arquivosAprovados: 'Archivos', decididoPor: 'Decidido por',
+    arquivosAprovados: 'Archivos', concluidoPor: 'Completado por', emailDoRequisitante: 'Correo electrónico del solicitante', emailDeQuemIniciou: 'Correo electrónico de quien inició el flujo',
     dicaDoArquivo: 'El archivo queda guardado en el workspace. Use la variable en el nodo Aprobación para que alguien lo revise, en Correo para adjuntarlo o en Operaciones CRUD para guardarlo en un campo del ítem.',
-    dicaDaAprovacao: 'Archivos trae la versión que la persona aprobó, con sus ediciones. Decidido por es el miembro que completó la tarea.',
+    dicaDaAprovacao: 'Archivos trae la versión que la persona aprobó, con sus ediciones. Completado por es el miembro que completó la tarea.',
     titulo: 'Datos de Salida',
     subtitulo: 'Datos que se enviarán al próximo nodo.',
   },
@@ -729,7 +729,7 @@ const es: TextosDaRodada13 = {
     campoDaLista: 'Arrastre o seleccione un campo',
   },
   carimbar: {
-    secoes: { documento: 'Documentos', imagem: 'Imagen', posicao: 'Posición', arquivo: 'Archivo generado' },
+    secoes: { documento: 'Documentos', imagem: 'Estampa', posicao: 'Posición', arquivo: 'Archivo generado' },
     documento: {
       label: 'Documentos que se van a estampar', ajuda: 'Agregue los documentos que reciben la imagen. El archivo enviado aquí es el mismo en cada ejecución del flujo. La variable trae el archivo de cada ejecución.',
       instrucao: 'También puede arrastrar al área de carga una variable de un campo de tipo archivo. Una variable con varios archivos entra completa.',
@@ -745,10 +745,10 @@ const es: TextosDaRodada13 = {
       bloqueio: 'Para usar los sellos del workspace, active la opción "Habilitar sello personalizado en documentos" en Configuraciones, en la sección Sistema.',
     },
     chancela: {
-      label: 'Sello', placeholder: 'Seleccione un sello', gerenciar: 'Administrar sellos',
+      label: 'Sello', placeholder: 'Seleccione o arrastre una variable', gerenciar: 'Administrar sellos',
       ajuda: 'El sello es la funcionalidad de sellos personalizados de ENSPACE. La imagen se registra una vez, en Configuraciones, en la sección Sellos, y se aplica en los documentos. Al cambiar la imagen en el registro, este nodo usa la nueva.',
-      membro: 'Usa el sello registrado del miembro. Si el miembro no tiene sello, la ejecución se detiene e informa el motivo.',
-      nome: 'Usa el sello con ese nombre en el registro. Si no existe, la ejecución se detiene e informa el motivo.',
+      instrucao: 'Seleccione un sello del workspace o arrastre una variable con el correo electrónico de un miembro, como Correo electrónico del solicitante, Completado por o un campo de correo de la categoría. El nodo usa el sello registrado para el miembro.',
+      regra: 'Si el miembro no existe o no tiene sello, la ejecución se detiene e informa el motivo.',
     },
     imagem: {
       label: 'Imagen', ajuda: 'Agregue la imagen que se aplica en los documentos. La imagen enviada aquí es la misma en cada ejecución del flujo. La variable trae la imagen de cada ejecución.',
@@ -838,7 +838,7 @@ const es: TextosDaRodada13 = {
     blocos: 'Complete los campos obligatorios de los bloques inteligentes.',
     corpo: 'Escriba el texto del documento.', filtros: 'Agregue al menos 1 filtro completo: campo, operador y valor.', colunas: 'Seleccione al menos 1 columna.',
     nome: 'Indique el nombre del archivo.', documento: 'Agregue un documento para estampar.',
-    imagem: { seal: 'Seleccione un sello.', image: 'Envíe la imagen o arrastre la variable que la contiene.' },
+    imagem: { seal: 'Seleccione un sello o arrastre una variable.', image: 'Envíe la imagen o arrastre la variable que la contiene.' },
     arquivos: 'Agregue al menos 2 archivos o 1 campo de adjuntos.', tarefa: 'Indique el nombre de la tarea.', conteudo: 'Indique el contenido de la tarea.',
   },
   tarefa: {

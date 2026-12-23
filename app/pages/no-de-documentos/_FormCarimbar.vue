@@ -6,7 +6,6 @@
 import type { CampoComErro } from './documento'
 import { carimboPersonalizado, chancelaPorId, chancelasDoWorkspace } from './mocks'
 import type { Carimbo } from './nos'
-import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import SecoesDoNo from './_SecoesDoNo.vue'
@@ -23,7 +22,6 @@ const emit = defineEmits<{ gerenciarChancelas: [] }>()
 const k = computed(() => props.t.r13.carimbar)
 const e = computed(() => props.t.r13.erros)
 const ch = computed(() => props.t.chancela)
-const { achar } = useVariaveis()
 
 const origens = computed(() => (['seal', 'image'] as const).map(v => ({
   value: v,
@@ -37,10 +35,7 @@ const paginas = computed(() => (['all', 'last'] as const).map(v => ({ value: v, 
 const posicoes = computed(() => (['top_left', 'top_center', 'top_right', 'bottom_left', 'bottom_center', 'bottom_right'] as const).map(v => ({ value: v, label: ch.value.posicoes[v] })))
 const tamanhos = computed(() => (['automatic', 'personalized'] as const).map(v => ({ value: v, label: ch.value.tamanhos[v] })))
 
-const regraDaVariavel = computed(() => {
-  const tipo = typeof c.value.seal === 'string' && achar(c.value.seal)?.variavel.tipo
-  return tipo ? k.value.chancela[tipo === 'Member' ? 'membro' : 'nome'] : undefined
-})
+const instrucaoDaChancela = computed(() => typeof c.value.seal === 'string' ? `${k.value.chancela.instrucao} ${k.value.chancela.regra}` : k.value.chancela.instrucao)
 
 const imagem = computed({ get: () => c.value.image ? [c.value.image] : [], set: (v) => { c.value.image = v[0] ?? null } })
 const urlDaImagem = computed(() => c.value.image && typeof c.value.image !== 'string' ? c.value.image.url : undefined)
@@ -66,7 +61,7 @@ const comErro = computed(() => (['documento', 'imagem'] as const).filter(x => pr
       <CampoDoNo :campo="k.origem" :erro="bloqueada ? k.origem.bloqueio : undefined">
         <SelecaoComAjuda v-model="c.image_source" :items="origens" :rotulo-da-ajuda="t.proposta.ajudaDaOpcao" :invalido="bloqueada" />
       </CampoDoNo>
-      <CampoDoNo v-if="c.image_source === 'seal' && !bloqueada" :campo="{ ...k.chancela, instrucao: regraDaVariavel }" :erro="erros.includes('imagem') ? e.imagem.seal : undefined" obrigatorio>
+      <CampoDoNo v-if="c.image_source === 'seal' && !bloqueada" :campo="{ ...k.chancela, instrucao: instrucaoDaChancela }" :erro="erros.includes('imagem') ? e.imagem.seal : undefined" obrigatorio data-chancela>
         <div class="flex flex-wrap gap-2 sm:flex-nowrap">
           <span v-if="chancela" class="size-9 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="chancela.nome" :rotulo="`${chancela.nome} · ${k.chancela.label}`" :url="chancela.url" /></span>
           <SelecaoDoNo v-model="c.seal" class="min-w-0 flex-1" :t="t" :items="chancelas" aceita="membro" :rotulo="k.chancela.label" :placeholder="k.chancela.placeholder" :invalido="erros.includes('imagem')" />

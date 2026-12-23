@@ -100,6 +100,7 @@ function respostasDoFormulario(no: string, t: Textos): Variavel[] {
       ['valor_unitario', 'Valor unitário', 'Number', [4200, 950, 1800].map(v => moeda(v, t.locale))],
     ]),
     criar(no, 'task', t.r13.saidas.tarefa, 'Item', '#16441', { icone: 'i-lucide-clipboard-check' }),
+    criar(no, 'completed_by', t.r13.saidas.concluidoPor, 'Member', 'Camila Duarte'),
   ]
 }
 
@@ -120,7 +121,9 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
   const item = itens[0]!
   if (no.tipo === 'start') {
     const execucao = criar(no.id, 'data_de_execucao', s.dataDaExecucao, 'Date', data('2026-12-03', L), { icone: 'i-lucide-clock' })
-    return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), itensContratados(no.id, t), execucao]
+    const requisitante = criar(no.id, 'request_email', s.emailDoRequisitante, 'String', 'rafaela.montes@juridico-aurora.example', { icone: 'i-lucide-mail' })
+    const quemIniciou = criar(no.id, 'triggered_by.email', s.emailDeQuemIniciou, 'String', 'rafaela.montes@juridico-aurora.example', { slug: 'triggered_by', icone: 'i-lucide-mail' })
+    return [criar(no.id, 'item', s.item, 'Item', item.reference), requisitante, quemIniciou, ...camposDoContrato(no.id, item, L), itensContratados(no.id, t), execucao]
   }
   if (no.tipo === 'formulario') return respostasDoFormulario(no.id, t)
   if (no.tipo === 'crud') return itemLido(no)
@@ -133,7 +136,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       criar(no.id, 'comment', s.comentar, 'String', ''),
       criar(no.id, 'task', s.tarefa, 'Item', '#16436', { icone: 'i-lucide-clipboard-check' }),
       criar(no.id, 'files', s.arquivosAprovados, 'File', 'Contrato CT-0142 Aurora Logística.pdf', { varios: c.files.length > 1 }),
-      criar(no.id, 'decided_by', s.decididoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
+      criar(no.id, 'completed_by', s.concluidoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
     ]
   }
   const ext = extensaoDe(c)
