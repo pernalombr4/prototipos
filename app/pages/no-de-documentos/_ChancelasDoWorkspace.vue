@@ -8,8 +8,8 @@
  *
  * Rodada 10: o cadastro segue essa nota. Ele lista as chancelas do workspace e as dos membros, com a coluna "Pertence
  * a". O nó escolhe só entre as do workspace; a do membro entra quando o Carimbar documento recebe o membro por variável. O botão
- * Chancela do modal do membro continua e grava nesta mesma lista. As chancelas dos membros só aparecem com a opção de
- * chancela por membro ligada (`enable_stamp_custom`); o item do menu aparece sempre.
+ * Chancela do modal do membro continua e grava nesta mesma lista. Rodada 19: a tela só existe com a
+ * opção "Habilitar carimbo personalizado em documentos" ligada (`enable_stamp_custom`).
  *
  * Rodada 11: a lista segue o padrão das tabelas novas do develop, o mesmo das Tarefas Programadas (lido no código
  * em 2026-12-07: `TablesPartsDataToolbar`, `useQuickFilters`, `useTableHeaders` e `EntitySharedFilters*`):
@@ -23,7 +23,7 @@
  */
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { ChancelaDoWorkspace } from './mocks'
-import { AGORA, chancelaPorMembro, chancelas, data, pessoas } from './mocks'
+import { AGORA, chancelas, data, pessoas } from './mocks'
 import type { Textos } from './textos'
 import Chancela from './_Chancela.vue'
 import TabelaDoEnspace from './_TabelaDoEnspace.vue'
@@ -42,8 +42,7 @@ const b = computed(() => props.t.r9.cadastro.barra)
 const nomeDoMembro = (id: number | null) => pessoas.find(p => p.id === id)?.nome ?? ''
 const iniciaisDoMembro = (id: number | null) => pessoas.find(p => p.id === id)?.iniciais ?? ''
 
-/** Com a opção desligada, as chancelas dos membros não aparecem. */
-const visiveis = computed(() => chancelas.value.filter(x => chancelaPorMembro.value || x.membro === null))
+const visiveis = chancelas
 
 /* ---------- barra: busca e período ---------- */
 
@@ -68,7 +67,7 @@ const ICONE_DO_RAPIDO: Record<Rapido, string> = { workspace: 'i-lucide-building-
 const COR_DO_RAPIDO: Record<Rapido, 'info' | 'success' | 'warning'> = { workspace: 'info', membros: 'success', semUso: 'warning' }
 const rapidos = ref(new Set<Rapido>())
 const mostrarRapidos = ref(true)
-const rapidosVisiveis = computed<Rapido[]>(() => chancelaPorMembro.value ? ['workspace', 'membros', 'semUso'] : ['semUso'])
+const rapidosVisiveis: Rapido[] = ['workspace', 'membros', 'semUso']
 function alternarRapido(r: Rapido) {
   const s = new Set(rapidos.value)
   if (s.has(r)) s.delete(r)
@@ -105,12 +104,6 @@ const opcoesDeUso = computed(() => [...new Map(
   [...visiveis.value].sort((x, y) => (x.membro === null ? x.fluxos : -1) - (y.membro === null ? y.fluxos : -1))
     .map(x => [rotuloDoUso(x), { value: rotuloDoUso(x), label: rotuloDoUso(x) }]),
 ).values()])
-
-watch(chancelaPorMembro, (v) => {
-  if (v) return
-  filtros.value = semAsColunas(filtros.value, ['dono'])
-  rapidos.value = new Set([...rapidos.value].filter(r => r === 'semUso'))
-})
 
 const qtdDeFiltros = computed(() => Object.keys(filtros.value).length + rapidos.value.size + (periodo.value !== 'todos' ? 1 : 0))
 const temFiltro = computed(() => qtdDeFiltros.value > 0 || !!busca.value.trim())
@@ -168,15 +161,15 @@ const daPagina = computed(() => ordenadas.value.slice((pagina.value - 1) * porPa
 /* ---------- colunas ---------- */
 
 const LARGURA: Record<Coluna, number> = { chancela: 280, dono: 220, descricao: 300, fluxos: 190, atualizada: 160 }
-const colunasDaTela = computed<Coluna[]>(() => (Object.keys(LARGURA) as Coluna[]).filter(col => col !== 'dono' || chancelaPorMembro.value))
+const colunasDaTela = Object.keys(LARGURA) as Coluna[]
 const rotuloDaColuna = (col: Coluna) => c.value.colunas[col]
-const colunas = computed<TableColumn<Linha>[]>(() => colunasDaTela.value.map(id => ({
+const colunas = computed<TableColumn<Linha>[]>(() => colunasDaTela.map(id => ({
   id,
   accessorKey: id,
   meta: { style: { th: { width: `${LARGURA[id]}px` }, td: { width: `${LARGURA[id]}px` } } },
 })))
 const visiveisNaTabela = ref<Record<string, boolean>>({})
-const menuDeColunas = computed<DropdownMenuItem[]>(() => colunasDaTela.value.filter(col => col !== 'chancela').map(col => ({
+const menuDeColunas = computed<DropdownMenuItem[]>(() => colunasDaTela.filter(col => col !== 'chancela').map(col => ({
   label: rotuloDaColuna(col),
   type: 'checkbox' as const,
   checked: visiveisNaTabela.value[col] !== false,
@@ -304,7 +297,7 @@ function excluir() {
         <h1 class="flex items-center gap-2 text-lg font-semibold text-highlighted">
           <UIcon name="i-lucide-stamp" class="size-5 text-primary" />{{ c.titulo }}
         </h1>
-        <p class="mt-1 max-w-2xl text-sm text-muted">{{ chancelaPorMembro ? c.descricaoComMembros : c.descricao }}</p>
+        <p class="mt-1 max-w-2xl text-sm text-muted">{{ c.descricao }}</p>
       </div>
       <UButton :label="c.nova" icon="i-lucide-plus" class="transition-transform hover:-translate-y-0.5" @click="abrir(null)" />
     </div>
@@ -489,7 +482,7 @@ function excluir() {
     <UModal v-model:open="janela" :title="editando ? j.editar : j.nova" :ui="{ content: 'max-w-lg' }">
       <template #body>
         <div class="space-y-4">
-          <UFormField v-if="chancelaPorMembro" :label="j.dono" :help="editando ? j.donoFixo : j.donoInstrucao" :error="erroDono" required>
+          <UFormField :label="j.dono" :help="editando ? j.donoFixo : j.donoInstrucao" :error="erroDono" required>
             <USelect v-model="form.dono" :items="opcoesDeDono" :disabled="!!editando" class="w-full" />
           </UFormField>
           <UFormField :label="j.nome" :help="j.nomeInstrucao" :error="erroNome" required>

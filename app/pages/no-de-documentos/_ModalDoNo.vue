@@ -7,8 +7,9 @@ import type { Configuracao, Fluxo } from './nos'
 import { ehGerador, iconeDoNo } from './nos'
 import { errosDe, quantasSaidas } from './documento'
 import type { Variavel } from './variaveis'
-import { CONTEXTO, criarContexto, variaveisAntesDe, variaveisDeSaidaDe } from './variaveis'
+import { CONTEXTO, TENTATIVAS, criarContexto, variaveisAntesDe, variaveisDeSaidaDe } from './variaveis'
 import type { Textos } from './textos'
+import CampoDoNo from './_CampoDoNo.vue'
 import FormGerar from './_FormGerar.vue'
 import FormCarimbar from './_FormCarimbar.vue'
 import FormJuntar from './_FormJuntar.vue'
@@ -30,6 +31,8 @@ const grupos = computed(() => variaveisAntesDe(props.fluxo, props.no, props.t))
 const contexto = criarContexto(grupos)
 provide(CONTEXTO, contexto)
 const { arrastando } = contexto
+const tentativas = ref(0)
+provide(TENTATIVAS, tentativas)
 
 const titulo = computed(() => props.t.r13.nos[rascunho.value.tipo].titulo)
 const modificado = computed(() => JSON.stringify(rascunho.value) !== base)
@@ -39,6 +42,7 @@ const erros = computed(() => tentouSalvar.value ? errosDe(rascunho.value, varios
 function salvar() {
   tentouSalvar.value = true
   if (erros.value.length) {
+    tentativas.value++
     nextTick(() => document.querySelector('[data-erro="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
     return
   }
@@ -94,13 +98,9 @@ const caminhos = computed(() => {
           </div>
 
           <div class="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-5">
-            <UFormField :label="t.modal.nomeDoNo">
-              <template #hint>
-                <UTooltip :text="t.modal.ajudaNome"><UIcon name="i-lucide-circle-help" class="size-4 text-muted" /></UTooltip>
-              </template>
+            <CampoDoNo :campo="{ label: t.modal.nomeDoNo, ajuda: t.modal.ajudaNome }">
               <UInput v-model="rascunho.label" :placeholder="titulo" class="w-full" />
-            </UFormField>
-            <USeparator v-if="rascunho.tipo !== 'aprovacao'" />
+            </CampoDoNo>
             <FormGerar v-if="ehGerador(rascunho)" v-model="rascunho" v-model:amplo="amplo" :t="t" :erros="erros" />
             <FormCarimbar v-else-if="rascunho.tipo === 'carimbar'" v-model="rascunho" :t="t" :erros="erros" @gerenciar-chancelas="emit('gerenciarChancelas')" />
             <FormJuntar v-else-if="rascunho.tipo === 'juntar'" v-model="rascunho" :t="t" :erros="erros" />

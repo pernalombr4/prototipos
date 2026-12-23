@@ -11,8 +11,7 @@ const pt = {
   },
   cadastro: {
     titulo: 'Chancelas',
-    descricao: 'As imagens que os fluxos aplicam nos documentos. Ao trocar a imagem aqui, todos os fluxos que usam a chancela passam a aplicar a imagem nova.',
-    descricaoComMembros: 'As chancelas do workspace e as dos membros. O nó Carimbar documento aplica a chancela escolhida nele ou a do membro que vem de uma variável, como a pessoa que aprovou. Ao trocar a imagem aqui, os fluxos passam a aplicar a imagem nova.',
+    descricao: 'As chancelas do workspace e as dos membros. O nó Carimbar documento aplica a chancela escolhida nele ou a do membro que vem de uma variável, como a pessoa que aprovou. Ao trocar a imagem aqui, os fluxos passam a aplicar a imagem nova.',
     doWorkspace: 'Workspace',
     doUsuario: 'Por variável',
     nova: 'Nova chancela',
@@ -97,8 +96,7 @@ const en: TextosDaRodada9 = {
   },
   cadastro: {
     titulo: 'Seals',
-    descricao: 'The images flows apply to documents. When you change an image here, every flow that uses the seal applies the new image.',
-    descricaoComMembros: 'The workspace seals and the member seals. The Stamp document node applies the seal chosen in it, or the seal of the member that comes from a variable, such as the person who approved. When you change an image here, flows apply the new image.',
+    descricao: 'The workspace seals and the member seals. The Stamp document node applies the seal chosen in it, or the seal of the member that comes from a variable, such as the person who approved. When you change an image here, flows apply the new image.',
     doWorkspace: 'Workspace',
     doUsuario: 'By variable',
     nova: 'New seal',
@@ -181,8 +179,7 @@ const es: TextosDaRodada9 = {
   },
   cadastro: {
     titulo: 'Sellos',
-    descricao: 'Las imágenes que los flujos aplican en los documentos. Al cambiar la imagen aquí, todos los flujos que usan el sello aplican la imagen nueva.',
-    descricaoComMembros: 'Los sellos del workspace y los de los miembros. El nodo Estampar documento aplica el sello elegido en él o el del miembro que viene de una variable, como la persona que aprobó. Al cambiar la imagen aquí, los flujos aplican la imagen nueva.',
+    descricao: 'Los sellos del workspace y los de los miembros. El nodo Estampar documento aplica el sello elegido en él o el del miembro que viene de una variable, como la persona que aprobó. Al cambiar la imagen aquí, los flujos aplican la imagen nueva.',
     doWorkspace: 'Workspace',
     doUsuario: 'Por variable',
     nova: 'Nuevo sello',

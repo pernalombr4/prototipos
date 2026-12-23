@@ -22,7 +22,7 @@ import AvisoDoMvp from './_AvisoDoMvp.vue'
 import ModalDoNo from './_ModalDoNo.vue'
 import TarefaDeAprovacao from './_TarefaDeAprovacao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
-import { arquivosDaTarefa, chancelaPorMembro, fluxo as identificacao, workspace } from './mocks'
+import { arquivosDaTarefa, carimboPersonalizado, fluxo as identificacao, workspace } from './mocks'
 import type { Aprovacao, Configuracao, Fluxo, TipoConfiguravel } from './nos'
 import { configuracaoNova, ehGerador, fluxoDaPlanilha, fluxoDaPlanilhaComModelo, fluxoDeOutraCategoria, fluxoComTodosOsNos, fluxoIncompleto, fluxoMontadoNoNo, fluxoSemModelo, fluxoVazio } from './nos'
 import { ligarPeloNome } from './documento'
@@ -160,6 +160,7 @@ function reiniciar() {
   arquivos.value = 'um'
   mvp.value = true
   marcas.value = true
+  carimboPersonalizado.value = true
   aplicar()
 }
 </script>
@@ -206,6 +207,7 @@ function reiniciar() {
           class="transition-transform hover:-translate-y-0.5"
           :color="tela === o.v ? 'primary' : 'neutral'"
           :variant="tela === o.v ? 'solid' : 'subtle'"
+          :disabled="o.v === 'chancelas' && !carimboPersonalizado"
           @click="irPara(o.v)"
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
@@ -247,6 +249,9 @@ function reiniciar() {
               />
             </UTooltip>
             <USelect v-model="cenario" :items="cenariosVisiveis" size="xs" class="w-52" aria-label="Cenário" />
+            <UTooltip text="Espelha a opção Habilitar carimbo personalizado em documentos, em Configurações, Sistema.">
+              <USwitch v-model="carimboPersonalizado" size="xs" label="Carimbo personalizado ativado" />
+            </UTooltip>
             <USelect v-if="nosConfiguraveis.length" :model-value="undefined" :items="nosConfiguraveis" placeholder="Abrir um nó" icon="i-lucide-mouse-pointer-click" size="xs" class="w-48" aria-label="Abrir um nó" @update:model-value="(v: any) => abrirNo(v)" />
           </template>
         </template>
@@ -262,10 +267,6 @@ function reiniciar() {
             @click="arquivos = c.v"
           />
           <UButton label="Reabrir a tarefa" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="outline" @click="tarefa?.reiniciar()" />
-        </template>
-        <template v-else-if="tela === 'chancelas'">
-          <!-- Espelha enable_stamp_custom (Configurações gerais): ligada, o cadastro mostra as chancelas dos membros. -->
-          <USwitch v-model="chancelaPorMembro" size="xs" label="Chancela por membro ligada no workspace" />
         </template>
         <UButton label="Reiniciar" icon="i-lucide-rotate-ccw" size="xs" color="neutral" variant="ghost" @click="reiniciar" />
         <ControlesDePrototipo class="ml-auto" />

@@ -60,11 +60,10 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
   <section class="overflow-hidden rounded-lg border border-default" data-mapa :aria-label="m.titulo">
     <header class="space-y-2.5 border-b border-default bg-elevated/40 px-4 py-3">
       <div class="flex items-center gap-2">
-        <h4 class="text-sm font-semibold text-highlighted">{{ m.titulo }}</h4>
-        <AjudaDoCampo :texto="m.ajuda" />
-        <span class="ml-auto flex items-center gap-1.5 text-xs font-medium tabular-nums" :class="faltam ? 'text-toned' : 'text-success'" data-contador>
+        <span class="flex items-center gap-1.5 text-xs font-medium tabular-nums" :class="faltam ? 'text-toned' : 'text-success'" data-contador>
           <UIcon v-if="!faltam" name="i-lucide-circle-check" class="size-3.5" />{{ m.ligadas(ligadas, total) }}
         </span>
+        <span class="ml-auto flex"><AjudaDoCampo :texto="m.ajuda" /></span>
       </div>
       <UProgress :model-value="ligadas" :max="total" size="xs" :color="faltam ? 'primary' : 'success'" :aria-label="m.ligadas(ligadas, total)" />
       <p class="text-xs text-muted">{{ m.explicacao }}</p>

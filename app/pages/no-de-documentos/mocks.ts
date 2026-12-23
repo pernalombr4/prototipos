@@ -159,13 +159,13 @@ export const chancelas = ref<ChancelaDoWorkspace[]>([
 export const chancelasDoWorkspace = computed(() => chancelas.value.filter(c => c.membro === null))
 
 /**
- * Rodada 10: espelha `enable_stamp_custom` das configurações do workspace (Configurações gerais), que hoje mostra o
- * botão Chancela no modal do membro. Ligada, o cadastro mostra também as chancelas dos membros. O item Chancelas do
- * menu aparece sempre, porque a chancela do workspace não depende dela.
+ * A opção "Habilitar carimbo personalizado em documentos" (Configurações › Sistema, `enable_stamp_custom`), que já existe.
+ * Hoje ela mostra o botão Chancela no modal do membro. PROPOSTA (rodada 19): desligada, o item Chancelas sai do menu e a
+ * opção Chancela do nó Carimbar documento fica bloqueada.
  */
-export const chancelaPorMembro = ref(true)
+export const carimboPersonalizado = ref(true)
 
-export function chancelaPorId(id: number | null | undefined) {
+export function chancelaPorId(id: number | string | null | undefined) {
   return chancelasDoWorkspace.value.find(c => c.id === id) ?? null
 }
 

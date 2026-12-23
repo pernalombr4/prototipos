@@ -1078,3 +1078,118 @@ O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial
 - Os 6 nós em português, inglês e espanhol, tema claro e escuro, e a largura de celular. Sem erro no console.
 - Prints: `evidencias/proposta-64` (condição), `proposta-65` (repetição e menu), `proposta-66` (modelo da categoria) e `proposta-67`
   (mapa com variáveis não encontradas).
+
+## Rodada 18 (2026-12-23): os formulários iguais aos do produto
+
+Pedido da redatora:
+
+> "No caso do nó de aprovação, ele já existe, então você vai pegar ele como base, não vai ficar trocando as coisas de lugar, não é
+> para mexer no que já está lá. E nos outros nós, você tem que usar exatamente a lógica de como são nossos formulários aqui dentro"
+
+> "Usa o nosso campo de arquivo, não fica inventando campo novo."
+
+### Como é hoje no produto
+
+Conferido no develop em 2026-12-23.
+
+| Ponto | No produto | Print |
+|---|---|---|
+| Nome do campo de texto | Conteúdo da Tarefa | `dev-10` |
+| Tempo de conclusão da tarefa | grupo com moldura dentro de Definição da Tarefa, com todos os campos em metade da largura | `dev-11` |
+| Prazo final da tarefa | outro grupo com moldura, logo abaixo, também em metade da largura | `dev-12` |
+| Vincular um item a esta tarefa? | 2º campo de Permissões e Responsabilidade da Tarefa, depois de Limitar acesso | `dev-13` |
+| Campo de arquivo | 2 campos, como no nó E-mail: Anexos padrão (envio) e Anexos (só variável arrastada) | |
+
+### O que mudou
+
+1. **Aprovação:** o formulário foi refeito sobre o do produto, com a mesma ordem, os mesmos nomes e as mesmas larguras. Voltaram a
+   Prioridade em opções coloridas, a caixa de Limitar acesso e os campos da Tarefa Externa (Layout Base, Assunto e Conteúdo).
+   A proposta acrescenta só 4 itens:
+   - Arquivos padrão, abaixo de Conteúdo da Tarefa;
+   - Arquivos, em seguida;
+   - Permitir editar os arquivos antes de aprovar, quando há arquivo (fora do MVP);
+   - Quando o prazo final acabar, no fim do grupo Prazo final da tarefa.
+2. **Campo de arquivo:** a lista com os botões Adicionar arquivo e Enviar arquivo saiu. Entraram os 2 campos do produto:
+   - envio: área de clicar ou arrastar, com 1 linha por arquivo (ver, baixar e remover); a área some no máximo de arquivos;
+   - variáveis: cada variável arrastada vira uma etiqueta, com o total à direita.
+3. **Onde cada um entra:** Aprovação usa os 2; Juntar documentos e Carimbar documento usam o de variáveis (Carimbar aceita 1); a
+   imagem enviada do Carimbar usa o de envio.
+4. **Seções colapsáveis em todos os nós**, com ícone, título e seta, como nos nós de tarefa:
+   - Gerar PDF, DOCX e planilha: Modelo, Mapa de variáveis (quando o modelo tem variáveis) e Arquivo gerado;
+   - Carimbar documento: Documento, Imagem, Posição e Arquivo gerado;
+   - Juntar documentos: Documentos e Arquivo gerado;
+   - ao salvar com erro, a seção que tem o erro se abre.
+5. **Obrigatório, ajuda e largura:** o "!" vermelho e o "?" à direita valem em todos os campos dos nós. Pares ficam em metade da
+   largura: Categoria do modelo e Modelo, Categoria e Itens, Páginas e Posição na página, Largura e Altura.
+6. **Variável:** nenhum campo tem mais seletor de variável. Os campos recebem a variável arrastada, e o tipo errado é recusado.
+
+### Consequência
+
+- **Ordem no Juntar documentos:** a ordem do PDF é a das etiquetas. Para trocar, a pessoa remove a variável e arrasta de novo. O
+  campo do produto não reordena.
+
+### CSS próprio e componentes
+
+- Tudo em Nuxt UI (`UAccordion`, `UCard`, `UFileUpload`, `UInputTags`, `USelectMenu`, `URadioGroup`), sem CSS próprio.
+- Entraram `_SecoesDoNo.vue`, `_GrupoDoNo.vue`, `_CampoDoNo.vue`, `_EnvioDeArquivo.vue`, `_VariaveisDeArquivo.vue`,
+  `_SelecaoDoNo.vue` e `_AreaDeSoltar.vue`. Saíram `_ListaDeArquivos.vue` e `_CampoDaTarefa.vue`.
+
+### Conferido na tela
+
+- Arrastar e recusar variável, enviar e recusar arquivo, erro em seção fechada e Tarefa Externa ligada.
+- Os 6 nós em inglês e espanhol, e em espanhol no escuro e na largura de celular. Sem erro no console.
+- Prints: `evidencias/proposta-68` a `proposta-70` (Aprovação), `proposta-71` (Gerar PDF), `proposta-72` (Carimbar documento) e
+  `proposta-73` (Juntar documentos).
+
+## Rodada 19 (2026-12-23): Carimbar documento com 2 origens de imagem e chancela ligada ao carimbo personalizado
+
+Pedido da redatora:
+
+> "imagem enviada neste nó e imagem por variável podem ser uma mesma opção de uma imagem que não tem nenhuma relação com chancela"
+
+> "a opção de chancela cadastrada deve ficar bloqueada quando a pessoa não estiver com o módulo ativado"
+
+### Como é hoje no produto
+
+Lido no produto em 2026-12-23.
+
+| Ponto | No produto |
+|---|---|
+| Anexos do nó E-mail | 2 campos: Anexos padrão (arquivo enviado no nó) e Anexos (variável arrastada). Na execução, os 2 se somam. O campo de envio não recebe variável arrastada |
+| Módulo de chancela | não existe. Os módulos do workspace são Comparações, Correções Monetárias e o jurídico |
+| Carimbo personalizado | opção "Habilitar carimbo personalizado em documentos", em Configurações, Sistema. Vem desligada e só mostra o botão Chancela no modal do membro |
+
+### O que mudou
+
+1. **Origem da imagem** passa de 3 para 2 opções:
+   - Chancela: 1 campo, com a lista das chancelas do workspace. O mesmo campo recebe a variável com um membro ou com o nome de uma
+     chancela;
+   - Imagem: os 2 campos do nó E-mail, na mesma ordem. Imagem padrão recebe o arquivo enviado no nó, e Imagem recebe a variável.
+2. **Regra da Imagem:** o carimbo aplica 1 imagem, então os 2 campos não se somam como no E-mail. A imagem da variável vale quando
+   existe na execução; quando não existe, vale a Imagem padrão. Pelo menos 1 dos 2 é obrigatório.
+3. **Carimbo personalizado desligado:**
+   - a opção Chancela continua na lista, com cadeado, e a dica aparece ao passar o mouse em qualquer ponto da linha;
+   - o nó novo começa em Imagem;
+   - o nó que já usa Chancela mostra o motivo no campo e fica incompleto até a opção ser ligada ou a origem ser trocada;
+   - o item Chancelas sai do menu.
+4. **Ajuda da Chancela:** diz que é a funcionalidade de carimbos personalizados do ENSPACE, onde a imagem é cadastrada e o que
+   acontece ao trocar a imagem.
+5. **Campo de arquivo:** a frase que mandava arrastar a variável saiu do Carimbar documento, do Juntar documentos e da Aprovação.
+6. **Barra do protótipo:** botão "Carimbo personalizado ativado", para ver os 2 estados. Ele substitui o botão "Chancela por membro"
+   da tela de cadastro, porque a opção do produto é a mesma.
+
+### Consequência
+
+- A opção que já existe no produto ganha 2 efeitos: libera o cadastro de chancelas e libera a Chancela no nó. Se a decisão for criar um
+  módulo próprio, muda só o texto da dica e o lugar onde se liga.
+
+### CSS próprio e componentes
+
+- Tudo em Nuxt UI, sem CSS próprio. `_SelecaoComAjuda.vue` ganhou a opção bloqueada, e `_SelecaoDoNo.vue` serve a Aprovação e a
+  Carimbar documento.
+
+### Conferido na tela
+
+- Imagem enviada, variável de arquivo, membro e texto, recusa do tipo errado e erro ao salvar sem imagem e sem chancela.
+- Carimbo personalizado ligado e desligado, em português, inglês e espanhol, no claro e no escuro, e na largura de celular.
+- Prints: `evidencias/proposta-74` (Imagem), `proposta-75` e `proposta-76` (bloqueio) e `proposta-77` (ajuda da Chancela).

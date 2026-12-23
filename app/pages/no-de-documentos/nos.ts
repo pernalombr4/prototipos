@@ -1,6 +1,6 @@
 /**
  * Os 6 nós da rodada 13 e o que cada um guarda. PROPOSTA inteira, salvo `Aprovacao`, que já existe no Spaceflow:
- * nela, só `files`, `allow_edit` e `on_final_due` são novos.
+ * nela, só `default_files`, `files`, `allow_edit` e `on_final_due` são novos.
  *
  * - Gerar PDF, Gerar DOCX e Gerar planilha: a saída é só o arquivo;
  * - Carimbar documento: aplica uma imagem num PDF;
@@ -11,6 +11,7 @@
  * nó entrega ao modelo os dados já com os nomes que ele usa, e o modelo da categoria não muda.
  */
 import type { FiltroDeItem, Escopo, Posicao } from './mocks'
+import { carimboPersonalizado } from './mocks'
 
 export type TipoDeGerador = 'pdf' | 'docx' | 'planilha'
 export type FormatoDePlanilha = 'xlsx' | 'xls' | 'csv'
@@ -39,17 +40,22 @@ export interface Gerador {
   file_name: string
 }
 
-export type OrigemDaImagem = 'registry' | 'upload' | 'variable'
-export interface Imagem { nome: string, url: string }
+/** `seal`: a chancela (carimbo personalizado do ENSPACE). `image`: uma imagem sem relação com a chancela. */
+export type OrigemDaImagem = 'seal' | 'image'
+/** Um arquivo enviado no próprio nó, com o tamanho em bytes. */
+export interface ArquivoEnviado { nome: string, url: string, tamanho: number, imagem?: boolean }
 
 export interface Carimbo {
   tipo: 'carimbar'
   label: string
   document: string
   image_source: OrigemDaImagem
-  seal_id: number | null
-  image: Imagem | null
-  image_variable: string
+  /** Uma chancela do cadastro, ou a variável com um membro ou o nome de uma chancela. */
+  seal: number | string | null
+  /** A imagem fixa, enviada no nó. */
+  default_image: ArquivoEnviado | null
+  /** A imagem que vem do fluxo; na execução, vale no lugar da fixa. */
+  image: string
   pages: 'all' | 'last'
   position: Posicao
   size_type: 'automatic' | 'personalized'
@@ -59,26 +65,26 @@ export interface Carimbo {
   file_name: string
 }
 
-/** Um arquivo da lista: a variável de um nó anterior ou, na Aprovação, um arquivo enviado no próprio nó. */
-export interface ArquivoDaLista { id: number, variable: string, upload: string }
-
 export interface Juncao {
   tipo: 'juntar'
   label: string
-  files: ArquivoDaLista[]
+  /** As variáveis de arquivo, na ordem em que entram no PDF. */
+  files: string[]
   file_name: string
 }
 
 export type Unidade = '' | 'minutes' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
-export interface Prazo { due_type: '' | 'static' | 'dynamic', origin: string, calculation: Unidade, value: number | null, business: boolean }
+export interface Prazo { due_type: '' | 'static' | 'dynamic', origin: string, calculation: Unidade, value: number | string | null, business: boolean }
 
 export interface Aprovacao {
   tipo: 'aprovacao'
   label: string
   task_name: string
   task_content: string
-  /** NOVO: os arquivos que a pessoa confere na tarefa. */
-  files: ArquivoDaLista[]
+  /** NOVO: os arquivos fixos, enviados no nó. */
+  default_files: ArquivoEnviado[]
+  /** NOVO: as variáveis com os arquivos que a pessoa confere na tarefa. */
+  files: string[]
   /** NOVO: quem aprova pode editar o DOCX antes de decidir. */
   allow_edit: boolean
   due: Prazo
@@ -88,12 +94,16 @@ export interface Aprovacao {
   enable_notifications: boolean
   task_points: number | null
   task_priority: 'low' | 'normal' | 'high' | 'urgent'
-  task_item: string
-  creator: number | null
-  collaborators: number[]
-  assign_to: number | null
+  task_item: string | null
+  /** Um membro ou a chave de uma variável. */
+  creator: number | string | null
+  collaborators: (number | string)[]
+  assign_to: number | string | null
   alternative_responsible: number | null
   external_task: boolean
+  base_layout: 'enspace' | 'empty'
+  subject: string
+  email_content: string
 }
 
 export type Configuracao = Gerador | Carimbo | Juncao | Aprovacao
@@ -144,7 +154,7 @@ export function tabelaNova(): TabelaDeItens {
 }
 
 export function carimboNovo(): Carimbo {
-  return { tipo: 'carimbar', label: '', document: '', image_source: 'registry', seal_id: null, image: null, image_variable: '', pages: 'all', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, file_name: '' }
+  return { tipo: 'carimbar', label: '', document: '', image_source: carimboPersonalizado.value ? 'seal' : 'image', seal: null, default_image: null, image: '', pages: 'all', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, file_name: '' }
 }
 
 export function juncaoNova(): Juncao {
@@ -153,10 +163,11 @@ export function juncaoNova(): Juncao {
 
 export function aprovacaoNova(): Aprovacao {
   return {
-    tipo: 'aprovacao', label: '', task_name: '', task_content: '', files: [], allow_edit: false,
+    tipo: 'aprovacao', label: '', task_name: '', task_content: '', default_files: [], files: [], allow_edit: false,
     due: prazoVazio(), final_due: prazoVazio(), on_final_due: 'keep_open',
     enable_notifications: false, task_points: null, task_priority: 'normal', task_item: '', creator: null,
     collaborators: [], assign_to: null, alternative_responsible: null, external_task: false,
+    base_layout: 'enspace', subject: '', email_content: '',
   }
 }
 
@@ -193,7 +204,7 @@ function aprovacaoDoContrato(): Aprovacao {
     ...aprovacaoNova(),
     task_name: `Aprovar o contrato ${chave('trig', 'numero_do_contrato')}`,
     task_content: '<p>Confira valor, vigência e CNPJ antes de aprovar.</p>',
-    files: [{ id: 1, variable: chave('pdf', 'file'), upload: '' }],
+    files: [chave('pdf', 'file')],
     due: { due_type: 'static', origin: '', calculation: 'days', value: 2, business: true },
     final_due: { due_type: 'static', origin: '', calculation: 'days', value: 5, business: true },
     on_final_due: 'timeout_output',
@@ -226,7 +237,7 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
     configs: {
       pdf: geradorDoContrato(),
       aprovacao: aprovacaoDoContrato(),
-      carimbar: { ...carimboNovo(), document: mvp ? chave('aprovacao', 'files') : chave('pdf', 'file'), image_source: 'variable', image_variable: chave('aprovacao', 'decided_by') },
+      carimbar: { ...carimboNovo(), document: mvp ? chave('aprovacao', 'files') : chave('pdf', 'file'), image_source: 'seal', seal: chave('aprovacao', 'decided_by') },
     },
   }
   const emSequencia = (ids: string[]): Aresta[] => ids.slice(1).map((para, i) => ({ de: ids[i]!, para }))
@@ -240,10 +251,10 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
 
   f.configs.docx = { ...geradorNovo('docx'), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` }
   f.configs.planilha = { ...geradorNovo('planilha'), source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'cliente')}` }
-  f.configs.aprovacao = { ...aprovacaoDoContrato(), files: gera.map((id, i) => ({ id: i + 1, variable: chave(id, 'file'), upload: '' })) }
+  f.configs.aprovacao = { ...aprovacaoDoContrato(), files: gera.map(id => chave(id, 'file')) }
   f.configs.juntar = {
     ...juncaoNova(),
-    files: [{ id: 1, variable: chave('carimbar', 'file'), upload: '' }, { id: 2, variable: chave('docx', 'file'), upload: '' }, { id: 3, variable: chave('trig', 'documentos_anexos'), upload: '' }],
+    files: [chave('carimbar', 'file'), chave('docx', 'file'), chave('trig', 'documentos_anexos')],
     file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
   }
   return f

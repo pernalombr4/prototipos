@@ -118,7 +118,7 @@ function soltar(e: DragEvent) {
   e.preventDefault()
   e.stopPropagation()
   if (contexto) contexto.arrastando.value = null
-  if (['File', 'Item', 'List'].includes(v.tipo)) return recusar(props.t.r13.variavel.recusaTexto)
+  if (['File', 'Item', 'List'].includes(v.tipo)) return recusar(props.t.r13.variavel.recusas.texto)
   const ed = editor()
   const alvo = ed?.view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos
   const onde = alvo ?? ed?.state.selection.from

@@ -8,7 +8,7 @@
  * - Carimbar e Juntar entregam PDF e convertem antes o DOCX, DOC, ODT ou RTF que receberem.
  */
 import type { CampoDaCategoria, FiltroDeItem, ItemDeContrato, ModeloDeDocumento, Operador, VariavelDoModelo } from './mocks'
-import { camposDeContratos, chancelaPorId, itens, modelos } from './mocks'
+import { camposDeContratos, carimboPersonalizado, chancelaPorId, itens, modelos } from './mocks'
 import type { Aprovacao, Carimbo, Configuracao, Gerador, Mapa } from './nos'
 import { ehGerador } from './nos'
 import type { GrupoDeVariaveis, Variavel } from './variaveis'
@@ -81,9 +81,8 @@ export function temBlocoIncompleto(html: string) {
 }
 
 export function imagemCompleta(c: Carimbo) {
-  if (c.image_source === 'registry') return !!chancelaPorId(c.seal_id)
-  if (c.image_source === 'upload') return !!c.image
-  return !!c.image_variable.trim()
+  if (c.image_source === 'image') return !!(c.default_image || c.image)
+  return carimboPersonalizado.value && (typeof c.seal === 'string' ? !!c.seal : !!chancelaPorId(c.seal))
 }
 
 /** `varios`: a variável é um campo de anexos, que sozinho já traz mais de 1 arquivo. */
@@ -105,7 +104,7 @@ export function errosDe(c: Configuracao, varios: (chave: string) => boolean = ()
     if (!imagemCompleta(c)) e.push('imagem')
   }
   else if (c.tipo === 'juntar') {
-    if (!c.files.length || (c.files.length === 1 && !varios(c.files[0]!.variable))) e.push('arquivos')
+    if (!c.files.length || (c.files.length === 1 && !varios(c.files[0]!))) e.push('arquivos')
     if (!c.file_name.trim()) e.push('nome')
   }
   else {
@@ -135,11 +134,12 @@ export function resumoDe(c: Configuracao, t: Textos, rotulo: (chave: string) => 
     return falta ? `${base} ${r.semLigacao(falta)}` : base
   }
   if (c.tipo === 'carimbar') {
-    const imagem = c.image_source === 'registry' ? chancelaPorId(c.seal_id)!.nome : c.image_source === 'upload' ? c.image!.nome : rotulo(c.image_variable)
+    const variavel = c.image_source === 'image' ? c.image : typeof c.seal === 'string' ? c.seal : ''
+    const imagem = variavel ? rotulo(variavel) : c.image_source === 'image' ? c.default_image!.nome : chancelaPorId(c.seal)!.nome
     return r.carimbo(imagem, c.pages === 'last')
   }
   if (c.tipo === 'juntar') return r.juncao(c.files.length)
-  return r.aprovacao(c.files.length)
+  return r.aprovacao(c.files.length + c.default_files.length)
 }
 
 

@@ -109,7 +109,7 @@ const fmt = (d: Date, comHora = true) => new Intl.DateTimeFormat(props.t.locale,
 const criadaEm = new Date(AGORA.getTime() - 25 * 60_000)
 function somar(prazo: Aprovacao['due']) {
   const d = new Date(criadaEm)
-  const n = prazo.value ?? 0
+  const n = Number(prazo.value) || 0
   if (prazo.calculation === 'minutes') d.setMinutes(d.getMinutes() + n)
   else if (prazo.calculation === 'hours') d.setHours(d.getHours() + n)
   else if (prazo.calculation === 'months') d.setMonth(d.getMonth() + n)

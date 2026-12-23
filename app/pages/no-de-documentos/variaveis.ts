@@ -13,6 +13,9 @@ import type { Textos } from './textos'
 
 export type TipoDeVariavel = 'String' | 'Number' | 'Date' | 'Member' | 'File' | 'Item' | 'List'
 
+/** O que cada campo aceita receber do painel Variáveis de Entrada. */
+export type Aceita = 'arquivo' | 'lista' | 'texto' | 'numero' | 'data' | 'item' | 'membro'
+
 export interface Variavel {
   chave: string
   /** A última parte da chave: é o que se compara com o nome no modelo. */
@@ -108,7 +111,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       criar(no.id, 'content', s.conteudo, 'String', ''),
       criar(no.id, 'comment', s.comentar, 'String', ''),
       criar(no.id, 'task', s.tarefa, 'Item', '#16436', { icone: 'i-lucide-clipboard-check' }),
-      criar(no.id, 'files', s.arquivosAprovados, 'File', 'Contrato CT-0142 Aurora Logística.pdf', { varios: c.files.length > 1 }),
+      criar(no.id, 'files', s.arquivosAprovados, 'File', 'Contrato CT-0142 Aurora Logística.pdf', { varios: c.files.length + c.default_files.length > 1 }),
       criar(no.id, 'decided_by', s.decididoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
     ]
   }
@@ -160,6 +163,9 @@ export interface ContextoDeVariaveis {
   /** A variável que está sendo arrastada do painel. */
   arrastando: Ref<Variavel | null>
 }
+
+/** Sobe 1 a cada tentativa de salvar com erro: as seções com erro se abrem. */
+export const TENTATIVAS: InjectionKey<Ref<number>> = Symbol('tentativas')
 
 export const CONTEXTO: InjectionKey<ContextoDeVariaveis> = Symbol('variaveis')
 

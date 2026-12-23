@@ -7,7 +7,7 @@ import type { TabelaDeItens } from './nos'
 import type { Textos } from './textos'
 import { camposDeContratos } from './mocks'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
-import AjudaDoCampo from './_AjudaDoCampo.vue'
+import CampoDoNo from './_CampoDoNo.vue'
 import FiltrosDeItens from './_FiltrosDeItens.vue'
 
 const props = defineProps<{ t: Textos, erroFiltros?: string, erroColunas?: string }>()
@@ -19,24 +19,17 @@ const escopos = computed(() => (['all', 'some'] as const).map(v => ({ value: v, 
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="grid gap-4 sm:grid-cols-2">
-      <UFormField :label="p.tabela.categoria">
-        <template #hint><AjudaDoCampo :texto="p.ajudas.categoria" /></template>
-        <USelect v-model="tabela.category" :items="[{ value: 'contratos', label: t.categoria }]" class="w-full" />
-      </UFormField>
-      <UFormField :label="p.tabela.itens">
-        <template #hint><AjudaDoCampo :texto="p.ajudas.itens" /></template>
-        <SelecaoComAjuda v-model="tabela.scope" :items="escopos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
-      </UFormField>
-    </div>
-    <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-      <UFormField v-if="tabela.scope === 'some'" :help="p.filtros.regra" :error="erroFiltros" :data-erro="!!erroFiltros">
-        <FiltrosDeItens v-model="tabela.filters" :t="t" :textos="p.filtros" :invalido="!!erroFiltros" />
-      </UFormField>
-    </Transition>
-    <UFormField :label="p.tabela.colunas" :help="p.tabela.colunasInstrucao" :error="erroColunas" :data-erro="!!erroColunas" required>
-      <template #hint><AjudaDoCampo :texto="p.ajudas.colunas" /></template>
+  <div class="grid grid-cols-12 gap-x-2 gap-y-5">
+    <CampoDoNo :campo="{ label: p.tabela.categoria, ajuda: p.ajudas.categoria }" meia>
+      <USelect v-model="tabela.category" :items="[{ value: 'contratos', label: t.categoria }]" class="w-full" />
+    </CampoDoNo>
+    <CampoDoNo :campo="{ label: p.tabela.itens, ajuda: p.ajudas.itens }" meia>
+      <SelecaoComAjuda v-model="tabela.scope" :items="escopos" :rotulo-da-ajuda="p.ajudaDaOpcao" />
+    </CampoDoNo>
+    <UFormField v-if="tabela.scope === 'some'" :help="p.filtros.regra" :error="erroFiltros" :data-erro="!!erroFiltros" class="col-span-12" :ui="{ help: 'mt-1 text-xs', error: 'mt-1 text-xs' }">
+      <FiltrosDeItens v-model="tabela.filters" :t="t" :textos="p.filtros" :invalido="!!erroFiltros" />
+    </UFormField>
+    <CampoDoNo :campo="{ label: p.tabela.colunas, ajuda: p.ajudas.colunas, instrucao: p.tabela.colunasInstrucao }" :erro="erroColunas" obrigatorio>
       <USelectMenu v-model="tabela.columns" :items="colunas" value-key="value" multiple :placeholder="p.tabela.colunasPlaceholder" class="w-full">
         <template #content-bottom>
           <div class="flex items-center justify-between gap-2 border-t border-default p-1.5">
@@ -48,10 +41,9 @@ const escopos = computed(() => (['all', 'some'] as const).map(v => ({ value: v, 
           </div>
         </template>
       </USelectMenu>
-    </UFormField>
-    <UFormField :label="p.tabela.ordenar">
-      <template #hint><AjudaDoCampo :texto="p.ajudas.ordenar" /></template>
+    </CampoDoNo>
+    <CampoDoNo :campo="{ label: p.tabela.ordenar, ajuda: p.ajudas.ordenar }">
       <USelect v-model="tabela.sort" :items="colunas" class="w-full" />
-    </UFormField>
+    </CampoDoNo>
   </div>
 </template>

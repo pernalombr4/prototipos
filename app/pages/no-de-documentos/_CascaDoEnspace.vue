@@ -12,6 +12,7 @@
  * Na implementação isto é o `EnLayout` com os slots `sidebar-header`, `sidebar-default`, `navbar-leading`,
  * `navbar-title` e `navbar-trailing`.
  */
+import { carimboPersonalizado } from './mocks'
 import type { Textos } from './textos'
 
 const props = defineProps<{
@@ -50,7 +51,7 @@ const membro: ItemDeMenu[] = [
 
 const modulos: ItemDeMenu[] = [{ chave: 'assinaturas', icone: 'i-lucide-signature' }]
 
-const configuracoes: ItemDeMenu[] = [
+const configuracoes = computed<ItemDeMenu[]>(() => [
   { chave: 'visaoGeral', icone: 'i-lucide-circle-gauge' },
   { chave: 'sistema', icone: 'i-lucide-settings' },
   {
@@ -62,14 +63,14 @@ const configuracoes: ItemDeMenu[] = [
     ],
   },
   { chave: 'gestaoDeMembros', icone: 'i-lucide-contact' },
-  // PROPOSTA (rodada 9): o cadastro de chancelas do workspace. Hoje o item não existe.
-  { chave: 'chancelas', icone: 'i-lucide-stamp' },
+  // PROPOSTA (rodadas 9 e 19): o cadastro de chancelas do workspace, só com o carimbo personalizado ligado.
+  ...(carimboPersonalizado.value ? [{ chave: 'chancelas', icone: 'i-lucide-stamp' }] : []),
   { chave: 'interface', icone: 'i-lucide-panels-top-left', expansivel: true },
   { chave: 'emails', icone: 'i-lucide-mail', expansivel: true },
   { chave: 'integracoes', icone: 'i-lucide-plug', expansivel: true },
   { chave: 'agentesDeIa', icone: 'i-lucide-bot' },
   { chave: 'logs', icone: 'i-lucide-activity' },
-]
+])
 
 const ajuda: ItemDeMenu[] = [
   { chave: 'releases', icone: 'i-lucide-package' },
@@ -79,7 +80,7 @@ const ajuda: ItemDeMenu[] = [
 const grupos = computed(() => [
   { titulo: props.t.casca.membro, itens: membro },
   { titulo: props.t.casca.modulos, itens: modulos },
-  { titulo: props.t.casca.configuracoes, itens: configuracoes },
+  { titulo: props.t.casca.configuracoes, itens: configuracoes.value },
   { titulo: props.t.casca.ajuda, itens: ajuda },
 ])
 
