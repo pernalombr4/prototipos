@@ -1407,3 +1407,19 @@ Pedido da redatora: Juntar documentos usa o mesmo campo de arquivo dos outros n�
 `_VariaveisDeArquivo.vue` saiu: nenhum nó usa mais o campo só de variáveis.
 
 Print: `evidencias/proposta-91`.
+
+## Rodada 27 (2026-12-23): o botão "Marcar o que é novo"
+
+Pedido da redatora: a marca não fica só nos nós. Ela também aponta Chancelas no menu lateral, para o dev saber que a tela é nova.
+
+1. **Botão:** "Marcar os nós propostos" passa a se chamar "Marcar o que é novo", e aparece nas 3 telas do protótipo.
+2. **O que ele marca:**
+   - os nós do fluxo, como antes ("Nó novo" e "Nó alterado");
+   - Chancelas, no menu lateral ("Tela nova");
+   - o grupo Arquivos, na lista de nós disponíveis ("Grupo novo");
+   - o aviso e a lista de arquivos, na tarefa de quem aprova ("Seção nova").
+3. **Tela baixa:** o menu rola até Chancelas quando ela fica fora da vista.
+4. **A marca é guia do protótipo.** O contorno, a seta e a etiqueta não vão para o produto. Com o botão desligado, a tela aparece como o
+   dev deve construir.
+
+Print: `evidencias/proposta-92`.

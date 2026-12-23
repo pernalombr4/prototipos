@@ -28,7 +28,7 @@ const pt = {
       { titulo: 'Notificação de Comparação', descricao: 'Envia uma notificação de comparação.' },
     ],
     crud: 'Operações CRUD',
-    marca: { novo: 'Nó novo', alterado: 'Nó alterado' },
+    marca: { novo: 'Nó novo', alterado: 'Nó alterado', tela: 'Tela nova', grupo: 'Grupo novo', secao: 'Seção nova' },
     aviso: {
       titulo: 'Você está vendo o MVP', descricao: 'O protótipo abre na primeira entrega da proposta.',
       mvp: 'MVP: 3 nós', completa: 'Proposta completa: 6 nós', completaTexto: 'Os 3 nós do MVP, mais:',
@@ -311,7 +311,7 @@ const en: TextosDaRodada13 = {
       { titulo: 'Comparison Notification', descricao: 'Sends a comparison notification.' },
     ],
     crud: 'CRUD Operations',
-    marca: { novo: 'New node', alterado: 'Changed node' },
+    marca: { novo: 'New node', alterado: 'Changed node', tela: 'New screen', grupo: 'New group', secao: 'New section' },
     aviso: {
       titulo: 'You are viewing the MVP', descricao: 'The prototype opens on the first delivery of the proposal.',
       mvp: 'MVP: 3 nodes', completa: 'Full proposal: 6 nodes', completaTexto: 'The 3 MVP nodes, plus:',
@@ -592,7 +592,7 @@ const es: TextosDaRodada13 = {
       { titulo: 'Notificación de Comparación', descricao: 'Envía una notificación de comparación.' },
     ],
     crud: 'Operaciones CRUD',
-    marca: { novo: 'Nodo nuevo', alterado: 'Nodo modificado' },
+    marca: { novo: 'Nodo nuevo', alterado: 'Nodo modificado', tela: 'Pantalla nueva', grupo: 'Grupo nuevo', secao: 'Sección nueva' },
     aviso: {
       titulo: 'Está viendo el MVP', descricao: 'El prototipo se abre en la primera entrega de la propuesta.',
       mvp: 'MVP: 3 nodos', completa: 'Propuesta completa: 6 nodos', completaTexto: 'Los 3 nodos del MVP, más:',

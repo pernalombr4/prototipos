@@ -7,7 +7,7 @@
  *  2. os cards desses nós, com o resumo da configuração;
  *  3. no card da Aprovação, o resumo com os arquivos e a 3ª saída, Prazo esgotado.
  *
- * ANDAIME: o contorno pontilhado, a seta e a etiqueta sobre os nós propostos (`marcar`) só orientam a leitura do
+ * ANDAIME: o contorno pontilhado, a seta e a etiqueta sobre os nós e o grupo propostos (`marcar`) só orientam a leitura do
  * protótipo. Não vão para o produto, e o botão da barra os desliga.
  *
  * O resto reproduz `<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524` em 03/12/2026 (print dev-01):
@@ -20,6 +20,7 @@ import { iconeDoNo, nosDeDocumento, nosDoMvp } from './nos'
 import type { Textos } from './textos'
 import { errosDe, quantasSaidas, resumoDe } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
+import MarcaDoNovo from './_MarcaDoNovo.vue'
 
 const props = defineProps<{ t: Textos, fluxo: Fluxo, mvp?: boolean, marcar?: boolean }>()
 
@@ -291,7 +292,8 @@ function soltarNoCanvas(e: DragEvent) {
               <UInput v-model="busca" icon="i-lucide-search" :placeholder="t.paleta.pesquisar" size="sm" class="w-44" />
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto border-t border-default">
-              <div v-for="g in visiveis" :key="g.chave" class="border-b border-default">
+              <div v-for="g in visiveis" :key="g.chave" class="relative border-b border-default">
+                <MarcaDoNovo v-if="marcar && g.chave === 'arquivos'" :rotulo="t.r13.canvas.marca.grupo" lugar="right-9 top-2" class="inset-1" />
                 <button type="button" class="relative flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-elevated" :aria-expanded="expandido(g.chave)" @click="grupoAberto = grupoAberto === g.chave ? '' : g.chave">
                   <span class="absolute inset-y-0 left-0 w-1" :class="g.cor" />
                   <UIcon :name="g.icone" class="size-4 text-muted" />

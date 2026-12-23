@@ -14,6 +14,7 @@
  */
 import { carimboPersonalizado } from './mocks'
 import type { Textos } from './textos'
+import MarcaDoNovo from './_MarcaDoNovo.vue'
 
 const props = defineProps<{
   t: Textos
@@ -23,6 +24,8 @@ const props = defineProps<{
   ativo: 'spaceflow' | 'rapidas' | 'chancelas'
   /** A trilha depois do nome do workspace; o último é a página aberta. */
   trilha: (string | number)[]
+  /** ANDAIME: marca Chancelas, a única entrada do menu que é proposta. */
+  marcar?: boolean
 }>()
 
 /** O protótipo navega pelo menu entre as 3 telas da jornada; as outras entradas não fazem nada. */
@@ -94,6 +97,20 @@ function alternar(chave: string) {
 }
 
 const menuRecolhido = ref(false)
+
+/** Em tela baixa, Chancelas fica fora da vista, e a marca não seria notada. */
+const menu = ref<HTMLElement | null>(null)
+async function mostrarOQueENovo() {
+  await nextTick()
+  const linha = menu.value?.querySelector<HTMLElement>('[data-menu=chancelas]')
+  if (!menu.value || !linha) return
+  const sobra = linha.getBoundingClientRect().bottom + 24 - (window.innerHeight - ALTURA_DA_BARRA)
+  if (sobra > 0) menu.value.scrollBy({ top: sobra, behavior: 'smooth' })
+}
+/** A barra do protótipo, fixa na base, cobre o fim do menu. */
+const ALTURA_DA_BARRA = 120
+onMounted(() => { if (props.marcar) mostrarOQueENovo() })
+watch(() => props.marcar, (v) => { if (v) mostrarOQueENovo() })
 </script>
 
 <template>
@@ -124,7 +141,7 @@ const menuRecolhido = ref(false)
         </template>
       </button>
 
-      <nav class="min-h-0 flex-1 overflow-y-auto pb-4">
+      <nav ref="menu" class="min-h-0 flex-1 overflow-y-auto pb-4">
         <template v-for="(grupo, i) in grupos" :key="i">
           <p v-if="!menuRecolhido" class="px-4 pb-1 pt-4 text-xs font-medium text-muted">{{ grupo.titulo }}</p>
           <div v-else class="mx-3 my-3 border-t border-default" />
@@ -132,12 +149,14 @@ const menuRecolhido = ref(false)
           <template v-for="item in grupo.itens" :key="item.chave">
             <button
               type="button"
-              class="flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors"
-              :class="item.chave === ativo ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-elevated'"
+              class="relative flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors"
+              :data-menu="item.chave"
+              :class="[item.chave === ativo ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-elevated', marcar && !menuRecolhido && item.chave === 'chancelas' && 'pb-7']"
               :aria-current="item.chave === ativo ? 'page' : undefined"
               :aria-expanded="item.expansivel ? abertos.includes(item.chave) : undefined"
               @click="item.expansivel ? alternar(item.chave) : emit('ir', item.chave)"
             >
+              <MarcaDoNovo v-if="marcar && item.chave === 'chancelas'" :rotulo="t.r13.canvas.marca.tela" :sem-rotulo="menuRecolhido" icone="i-lucide-arrow-up" lugar="bottom-1 left-8" class="inset-x-1.5 inset-y-0" />
               <UIcon :name="item.icone" class="size-4 shrink-0" :class="item.chave === ativo ? 'text-primary' : 'text-toned'" />
               <template v-if="!menuRecolhido">
                 <span class="flex-1 truncate text-sm" :class="item.chave === ativo ? 'text-primary' : 'text-toned'">{{ t.casca.itens[item.chave] }}</span>

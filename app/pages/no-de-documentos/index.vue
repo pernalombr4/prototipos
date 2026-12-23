@@ -147,11 +147,12 @@ function reiniciar() {
       :slug="workspace.slug"
       :ativo="tela === 'editor' ? 'spaceflow' : tela === 'chancelas' ? 'chancelas' : 'rapidas'"
       :trilha="tela === 'editor' ? [t.trilha.configuracoes, t.trilha.dados, t.trilha.spaceflows, identificacao.id] : tela === 'chancelas' ? [t.trilha.configuracoes, t.trilha.chancelas] : [t.trilha.tarefas, t.trilha.rapidas]"
+      :marcar="marcas"
       @ir="irPeloMenu"
     >
       <EditorDoSpaceflow v-if="tela === 'editor'" ref="editor" v-model:paleta="paleta" :t="t" :fluxo="fluxo" :mvp="mvp" :marcar="marcas" @abrir-no="abrirNo" @adicionar-no="adicionarNo" />
       <ChancelasDoWorkspace v-else-if="tela === 'chancelas'" :t="t" />
-      <TarefaDeAprovacao v-else ref="tarefa" :key="`${arquivos}-${mvp}`" :t="t" :config="aprovacao" :arquivos="arquivosDaTarefa[arquivos]" />
+      <TarefaDeAprovacao v-else ref="tarefa" :key="`${arquivos}-${mvp}`" :t="t" :config="aprovacao" :arquivos="arquivosDaTarefa[arquivos]" :marcar="marcas" />
     </CascaDoEnspace>
 
     <ModalDoNo
@@ -197,19 +198,19 @@ function reiniciar() {
             @click="mvp = !mvp"
           />
         </UTooltip>
+        <UTooltip text="Marca os nós, o grupo Arquivos, a tela Chancelas no menu e a seção Arquivos da tarefa. O contorno e a etiqueta são guia do protótipo. Não fazem parte da tela.">
+          <UButton
+            label="Marcar o que é novo"
+            :icon="marcas ? 'i-lucide-circle-check' : 'i-lucide-circle'"
+            size="xs"
+            class="transition-transform hover:-translate-y-0.5"
+            :color="marcas ? 'info' : 'neutral'"
+            :variant="marcas ? 'solid' : 'outline'"
+            :aria-pressed="marcas"
+            @click="marcas = !marcas"
+          />
+        </UTooltip>
         <template v-if="tela === 'editor'">
-          <UTooltip text="O contorno, a seta e a etiqueta são guia do protótipo. Não fazem parte da tela.">
-            <UButton
-              label="Marcar os nós propostos"
-              :icon="marcas ? 'i-lucide-circle-check' : 'i-lucide-circle'"
-              size="xs"
-              class="transition-transform hover:-translate-y-0.5"
-              :color="marcas ? 'info' : 'neutral'"
-              :variant="marcas ? 'solid' : 'outline'"
-              :aria-pressed="marcas"
-              @click="marcas = !marcas"
-            />
-          </UTooltip>
           <UTooltip text="Espelha a opção Habilitar carimbo personalizado em documentos, em Configurações, Sistema.">
             <USwitch v-model="carimboPersonalizado" size="xs" label="Carimbo personalizado ativado" />
           </UTooltip>

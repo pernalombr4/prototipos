@@ -26,11 +26,14 @@ import { temPrazoFinal } from './documento'
 import PaginaDoDocumento from './_PaginaDoDocumento.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 import EditorDoTexto from './_EditorDoTexto.vue'
+import MarcaDoNovo from './_MarcaDoNovo.vue'
 
 const props = defineProps<{
   t: Textos
   config: Aprovacao
   arquivos: ArquivoDaTarefa[]
+  /** ANDAIME: marca o aviso e a lista Arquivos. */
+  marcar?: boolean
 }>()
 
 const toast = useToast()
@@ -460,31 +463,34 @@ defineExpose({ reiniciar })
                         <AjudaDoCampo :texto="tt.acaoAjuda" />
                       </div>
 
-                      <!-- PROPOSTA 1: o aviso -->
-                      <UAlert
-                        v-if="lista.length && !concluida"
-                        color="info"
-                        variant="subtle"
-                        icon="i-lucide-file-check-2"
-                        :title="nt.aviso(lista.length)"
-                        :description="config.allow_edit && lista.some(a => a.html) ? `${nt.avisoDescricao} ${nt.avisoEdicao}` : nt.avisoDescricao"
-                      />
+                      <div v-if="lista.length" class="relative space-y-4">
+                        <MarcaDoNovo v-if="marcar" :rotulo="t.r13.canvas.marca.secao" lugar="right-3 -top-3" class="-inset-2" />
+                        <!-- PROPOSTA 1: o aviso -->
+                        <UAlert
+                          v-if="!concluida"
+                          color="info"
+                          variant="subtle"
+                          icon="i-lucide-file-check-2"
+                          :title="nt.aviso(lista.length)"
+                          :description="config.allow_edit && lista.some(a => a.html) ? `${nt.avisoDescricao} ${nt.avisoEdicao}` : nt.avisoDescricao"
+                        />
 
-                      <!-- PROPOSTA 2: os arquivos -->
-                      <div v-if="lista.length" class="space-y-2" data-arquivos-da-tarefa>
-                        <p class="text-sm font-medium text-highlighted">{{ nt.arquivos }}</p>
-                        <div v-for="(a, i) in lista" :key="a.nome" class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
-                          <div class="flex min-w-0 items-center gap-3">
-                            <UIcon :name="iconeDe(a)" class="size-5 shrink-0 text-dimmed" />
-                            <div class="min-w-0">
-                              <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="a.nome" @click="vendo = i">{{ a.nome }}</ULink>
-                              <p class="truncate text-xs text-muted">{{ a.editadoEm ? nt.editado(aprovador.nome, fmt(a.editadoEm)) : nt.detalhe(fmt(criadaEm), tt.paginas(a.paginas.length || 1)) }}</p>
+                        <!-- PROPOSTA 2: os arquivos -->
+                        <div class="space-y-2" data-arquivos-da-tarefa>
+                          <p class="text-sm font-medium text-highlighted">{{ nt.arquivos }}</p>
+                          <div v-for="(a, i) in lista" :key="a.nome" class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
+                            <div class="flex min-w-0 items-center gap-3">
+                              <UIcon :name="iconeDe(a)" class="size-5 shrink-0 text-dimmed" />
+                              <div class="min-w-0">
+                                <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="a.nome" @click="vendo = i">{{ a.nome }}</ULink>
+                                <p class="truncate text-xs text-muted">{{ a.editadoEm ? nt.editado(aprovador.nome, fmt(a.editadoEm)) : nt.detalhe(fmt(criadaEm), tt.paginas(a.paginas.length || 1)) }}</p>
+                              </div>
                             </div>
-                          </div>
-                          <div class="flex shrink-0 items-center gap-1">
-                            <UButton v-if="podeEditar(a)" :label="nt.editar" icon="i-lucide-pencil" size="xs" color="neutral" variant="outline" class="mr-1" @click="editar(i)" />
-                            <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.visualizar2}: ${a.nome}`" @click="vendo = i" /></UTooltip>
-                            <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.baixar}: ${a.nome}`" /></UTooltip>
+                            <div class="flex shrink-0 items-center gap-1">
+                              <UButton v-if="podeEditar(a)" :label="nt.editar" icon="i-lucide-pencil" size="xs" color="neutral" variant="outline" class="mr-1" @click="editar(i)" />
+                              <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.visualizar2}: ${a.nome}`" @click="vendo = i" /></UTooltip>
+                              <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.baixar}: ${a.nome}`" /></UTooltip>
+                            </div>
                           </div>
                         </div>
                       </div>
