@@ -40,4 +40,4 @@
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| S501 | Suposição: o plugin lê o cadastro de chancelas pela API do épico "Chancela no documento", com o nome, a descrição e a imagem de cada chancela do workspace. | time técnico | O RF505 e o RF506. |
+| S501 | Suposição: o plugin lê o cadastro de chancelas pela API do cadastro de chancelas do card [\[SPACEFLOW\] MVP: gerar, aprovar e carimbar um PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE883A9CE772AF40C0B246FAAA302FF), com o nome, a descrição e a imagem de cada chancela do workspace. | time técnico | O RF505 e o RF506. |

@@ -30,4 +30,4 @@
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P801 | No nó "Gerar documento" do Spaceflow está aberto se o tamanho da chancela do usuário vem do nó ou do membro. O plugin segue a mesma resposta? | produto | A RN801 e o RF803. |
+| P801 | No nó "Carimbar arquivos" do Spaceflow, o tamanho é escolhido no nó, também para a chancela de um membro. O plugin mantém o tamanho definido para o membro? | produto | A RN801 e o RF803. |

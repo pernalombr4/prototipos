@@ -6,11 +6,11 @@
 
 **Onde vale:** a camada "Chancelar documento" e a camada "Salvar em um item" do painel do ENSPACE no Word para a web, no Windows e no Mac.
 
-**Depende de:** o épico "Chancela do usuário no Word": a barra do documento, as 2 camadas e a inserção no Word; e o épico "Chancela no documento", do Spaceflow: o cadastro de chancelas em Configurações › Chancelas; e o card [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), para as posições centrais na cópia em PDF.
+**Depende de:** o épico "Chancela do usuário no Word": a barra do documento, as 2 camadas e a inserção no Word; e o card [\[SPACEFLOW\] MVP: gerar, aprovar e carimbar um PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE883A9CE772AF40C0B246FAAA302FF), nas partes 4 e 5: o cadastro de chancelas em Configurações › Chancelas; e o card [Chancela no centro superior e no centro inferior da página](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEBCE9AE2B032C42408C05FA66AEDAB), para as posições centrais na cópia em PDF.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/chancela-no-word/, aprovado em 07/12/2026. Na barra inferior: "Rafaela, com chancela cadastrada" e "Otávio, sem chancela cadastrada", e as chaves "A chancela some ao aplicar" e "Chancela por membro ligada no workspace". Os textos em português, inglês e espanhol estão no alternador de idioma do protótipo. A barra inferior do protótipo é ferramenta de revisão e não entra no produto.
 
-**Fora do escopo:** a tela do cadastro de chancelas, que é do épico "Chancela no documento"; a chancela por variável e a chancela escolhida por quem revisa, porque no plugin a própria pessoa escolhe a chancela na hora; uma assinatura eletrônica, com assinantes e prova de autoria.
+**Fora do escopo:** a tela do cadastro de chancelas, que é do MVP do Spaceflow; a chancela por variável e a chancela escolhida por quem revisa, porque no plugin a própria pessoa escolhe a chancela na hora; uma assinatura eletrônica, com assinantes e prova de autoria.
 
 **Prioridade e relevância** (nas tarefas, entre parênteses no fim de cada requisito): a prioridade é Essencial, Importante ou Desejável. A relevância diz o que o dev pode deixar de fazer: Obrigatório, o dev faz. Desejável, o dev faz; se achar melhor não fazer, conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
 
@@ -49,4 +49,4 @@
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P951 | A lista de chancelas do workspace aparece para todo membro que usa o plugin, ou só para quem a configuração libera? A mesma pergunta, sobre quem vê o cadastro, está aberta no épico "Chancela no documento". | produto | A parte 1 e quem vê o campo "Chancela". |
+| P951 | A lista de chancelas do workspace aparece para todo membro que usa o plugin, ou só para quem a configuração libera? A mesma pergunta, sobre quem vê o cadastro, está aberta no MVP do Spaceflow, na parte 4. | produto | A parte 1 e quem vê o campo "Chancela". |
