@@ -105,7 +105,7 @@ export const extensaoDe = (c: Gerador) => c.tipo === 'planilha' ? c.sheet_format
 
 /** Os nós de documento da paleta. O MVP leva só o que gera o PDF e o carimba; a Aprovação fica no grupo Ações. */
 export const nosDeDocumento = ['pdf', 'docx', 'planilha', 'carimbar', 'juntar'] as const
-export const nosDoMvp: readonly TipoConfiguravel[] = ['pdf', 'carimbar', 'aprovacao']
+export const nosDoMvp: readonly TipoConfiguravel[] = ['pdf', 'aprovacao', 'carimbar']
 
 export const iconeDoNo: Record<TipoDeNo, string> = {
   start: 'i-lucide-arrow-right-to-line',

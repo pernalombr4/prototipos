@@ -1002,3 +1002,16 @@ O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial
 - **A marca é guia do protótipo, não requisito.** O botão "Marcar os nós propostos", na barra, a desliga. O dev não reproduz o
   contorno, a seta nem a etiqueta.
 - Prints: `evidencias/proposta-52` (os 6 nós) e `proposta-61` (MVP).
+
+## Rodada 16 · 2026-12-23 · aviso de que o protótipo abre no MVP
+
+> "quando a pessoa abrir o prototipo tem que aparecer um popup indicando que ela ta vendo o mvp e tem um botao na base pra
+> ela ver tudo o que ta proposto ali"
+
+- **O aviso abre sempre que a página carrega.** Mostra os 3 nós do MVP, os 3 que a proposta completa acrescenta e onde fica o botão
+  MVP. O botão Reiniciar não o abre de novo.
+- **2 saídas:** "Ver a proposta completa" desliga o MVP na hora; "Continuar no MVP" só fecha.
+- Ao fechar, o botão MVP da barra ganha um anel por 5 segundos, para a pessoa achar onde ele fica.
+- **É guia do protótipo, não requisito:** o dev não reproduz o aviso (`_AvisoDoMvp.vue`).
+- Os prints de requisito precisam fechar o aviso como primeiro passo.
+- Print: `evidencias/proposta-63`.

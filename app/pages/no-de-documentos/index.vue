@@ -18,6 +18,7 @@ import pesquisaMd from './PESQUISA.md?raw'
 import decisoesMd from './DECISOES.md?raw'
 import CascaDoEnspace from './_CascaDoEnspace.vue'
 import EditorDoSpaceflow from './_EditorDoSpaceflow.vue'
+import AvisoDoMvp from './_AvisoDoMvp.vue'
 import ModalDoNo from './_ModalDoNo.vue'
 import TarefaDeAprovacao from './_TarefaDeAprovacao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
@@ -32,7 +33,7 @@ definePageMeta({
   titulo: 'Nós de documento do Spaceflow',
   descricao: 'Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar documento e Juntar documentos, com o mapa que liga as variáveis do modelo às do fluxo, e a Aprovação com os arquivos para conferir.',
   status: 'em-revisao',
-  atualizado: '2026-12-22',
+  atualizado: '2026-12-23',
   tela: 'Spaceflow › nós de documento e Aprovação, e Tarefas Rápidas',
 })
 
@@ -65,6 +66,13 @@ const versao = ref<Versao>('proposta')
 const cenario = ref<NomeDoCenario>('completo')
 const mvp = ref(true)
 const marcas = ref(true)
+const avisoDoMvp = ref(false)
+const destacarMvp = ref(false)
+onMounted(() => { avisoDoMvp.value = true })
+function mostrarOBotao() {
+  destacarMvp.value = true
+  setTimeout(() => { destacarMvp.value = false }, 5000)
+}
 const cenariosVisiveis = computed(() => Object.entries(cenarios).filter(([, c]: [string, Cenario]) => !mvp.value || !c.foraDoMvp).map(([value, c]) => ({ value: value as NomeDoCenario, label: c.rotulo })))
 const arquivos = ref<keyof typeof arquivosDaTarefa>('um')
 
@@ -185,6 +193,8 @@ function reiniciar() {
       @gerenciar-chancelas="irPara('chancelas')"
     />
 
+    <AvisoDoMvp v-model:open="avisoDoMvp" :t="t" @ver-tudo="alternarMvp" @continuar="mostrarOBotao" />
+
     <!-- ANDAIME DE PROTÓTIPO, não faz parte da proposta -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-elevated/95 backdrop-blur">
       <div class="flex flex-wrap items-center gap-2 px-4 py-3">
@@ -206,6 +216,7 @@ function reiniciar() {
             :icon="mvp ? 'i-lucide-circle-check' : 'i-lucide-circle'"
             size="xs"
             class="transition-transform hover:-translate-y-0.5"
+            :class="destacarMvp && 'ring-4 ring-info ring-offset-2 ring-offset-default motion-safe:animate-pulse'"
             :color="mvp ? 'primary' : 'neutral'"
             :variant="mvp ? 'solid' : 'outline'"
             :aria-pressed="mvp"
