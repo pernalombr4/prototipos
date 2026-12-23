@@ -1495,7 +1495,8 @@ proposta do agente.
 | 4. Juntar arquivos | [[SPACEFLOW] Juntar arquivos em 1 PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC9261DF78BD34A1B8749444DFB245) | requisitos na descrição |
 
 Os cards antigos [da chancela](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE60F71EFB04184E9787A3994773739) e [da revisão](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEB91E69CA89C44A7392C90CD807510) ficam sem uso,
-porque o conteúdo deles entrou no MVP. O cancelamento é decisão da redatora.
+porque o conteúdo deles entrou no MVP. Cancelados em 2026-12-23, com o ok da redatora: "[CANCELADO...]" no título e status Block, porque a
+categoria não tem o status Cancelado.
 
 **Prints por requisito:** 213 requisitos têm print, em 177 imagens; 47 não têm, porque a tela do protótipo não os mostra. A subpasta
 `evidencias/requisitos/planilha-e-juntar/` guarda 12 imagens cujo nome repetia o de uma imagem dos 2 cards sem uso. As imagens desses 2 cards
