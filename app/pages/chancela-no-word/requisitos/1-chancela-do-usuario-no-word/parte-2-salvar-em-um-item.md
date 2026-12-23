@@ -50,6 +50,6 @@
 
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
-| P101 | Quando o campo de anexos já tem arquivo, o arquivo salvo se soma aos que estão lá ou substitui? A mesma pergunta está aberta no nó "Gerar documento" do Spaceflow, e o plugin segue a mesma resposta. | produto | O RF107 e o resultado. |
+| P101 | Quando o campo de anexos já tem arquivo, o arquivo salvo se soma aos que estão lá ou substitui? | produto | O RF107 e o resultado. |
 | P102 | O campo "Item" lista só os itens que a pessoa pode editar? | produto | O RF103 e a busca. |
 | S101 | Suposição: o documento aberto no Word guarda o item de onde veio (o documento gerado ou aberto pelo ENSPACE), e o campo "Item" já vem com esse item escolhido. Documento sem item de origem abre o campo vazio. | time técnico | O RF103 e a ajuda do campo. |

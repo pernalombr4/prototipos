@@ -45,4 +45,4 @@
 | ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
 |---|---|---|---|
 | P901 | A chancela inserida no Word pode ser movida ou apagada pela pessoa. Isso serve, ou o Word só deve oferecer a cópia em PDF, do épico "Chancela do workspace e PDF no Word"? | produto | A RN903 e a parte 1 inteira. |
-| P902 | Quando o cadastro de chancelas do épico "Chancela no documento" (Spaceflow) entrar, a chancela do membro passa a morar nele. A API de membros continua devolvendo a imagem para o plugin? | time técnico | De onde o plugin lê a chancela do usuário. |
+| P902 | Quando o cadastro de chancelas do card [\[SPACEFLOW\] MVP: gerar, aprovar e carimbar um PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE883A9CE772AF40C0B246FAAA302FF) entrar, a chancela do membro passa a morar nele. A API de membros continua devolvendo a imagem para o plugin? | time técnico | De onde o plugin lê a chancela do usuário. |

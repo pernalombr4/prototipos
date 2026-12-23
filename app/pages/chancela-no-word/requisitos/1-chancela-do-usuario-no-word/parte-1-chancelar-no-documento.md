@@ -65,7 +65,7 @@
 | ID | Requisito | Como medir ou conferir | Prioridade | Relevância |
 |---|---|---|---|---|
 | RS001 | A inserção da chancela deve funcionar no Word para a web, no Windows e no Mac. Imposta por: produto, que descartou a imagem flutuante no canto exato da página porque o Word para a web não a aceita. | Inserir a chancela nos 3 Words dá o mesmo resultado. | Essencial | Obrigatório |
-| RT001 | Até o cadastro de chancelas, do épico "Chancela no documento" (Spaceflow), entrar no produto, os textos que dizem onde a chancela do usuário está cadastrada devem dizer "Gestão de Membros" no lugar de "Configurações › Chancelas". Critério de fim: o cadastro de chancelas no ar. | Antes do cadastro, o RF004 mostra "Cadastrada em Gestão de Membros". | Importante | Obrigatório |
+| RT001 | Até o cadastro de chancelas, do card [\[SPACEFLOW\] MVP: gerar, aprovar e carimbar um PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE883A9CE772AF40C0B246FAAA302FF), entrar no produto, os textos que dizem onde a chancela do usuário está cadastrada devem dizer "Gestão de Membros" no lugar de "Configurações › Chancelas". Critério de fim: o cadastro de chancelas no ar. | Antes do cadastro, o RF004 mostra "Cadastrada em Gestão de Membros". | Importante | Obrigatório |
 
 ## Em aberto
 
