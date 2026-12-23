@@ -1261,3 +1261,38 @@ Lido no código em 2026-12-23. Não conferido na tela.
 - Português, inglês e espanhol. Tema escuro e largura de celular no exemplo do formulário.
 - Prints: `evidencias/proposta-78` (relatório), `proposta-79` (formulário), `proposta-80` (2 categorias) e `proposta-81` (campo de lista
   recusado).
+
+## Rodada 21 (2026-12-23): grupo Arquivos, 1 fluxo só e o mapa de volta às caixas
+
+Decisões da redatora: o grupo da paleta não se chama mais Documentação; o protótipo tem 1 fluxo com todos os nós e o recorte dele para o
+MVP, sem outros exemplos nem fluxo vazio; e o mapa de variáveis é o único campo que pode ter um desenho novo.
+
+### O que mudou
+
+1. **O grupo da paleta passa a se chamar Arquivos** (Files, Archivos). Carimbar documento fica nele:
+   - os 5 nós recebem ou entregam um arquivo, e Carimbar entrega um arquivo novo, como Gerar e Juntar;
+   - uma seção à parte teria 1 nó só.
+2. **1 fluxo:** a proposta completa mostra os 6 nós em 2 linhas. O botão MVP deixa Gerar PDF, Aprovação e Carimbar documento. Saem a lista
+   de exemplos, os fluxos vazios, o fluxo com erros e o alternador "Como é hoje". A tela de hoje está nos prints do briefing.
+3. **A paleta Nós Disponíveis já abre com o protótipo**, no grupo Arquivos, e o fluxo se ajusta ao espaço que sobra. No celular ela começa
+   fechada, porque cobriria o fluxo.
+4. **Gerar planilha no fluxo completo** usa dados de 3 nós: contrato (Start), cliente (Operações CRUD) e serviços do mês (Formulário). Por
+   isso o fluxo completo tem esses 2 nós a mais, que já existem no produto. Relatório da categoria e as outras opções de linha se escolhem
+   no próprio nó.
+5. **Mapa de variáveis com as caixas:** ligada, a caixa mostra ícone, nome da variável, nó e valor de exemplo, com o X para limpar. Vazia,
+   tem borda tracejada e "Arraste ou selecione uma variável". A lista tem busca, separa por nó e aceita um texto fixo. Nas linhas de uma lista,
+   ela mostra só os campos dessa lista. Os outros campos dos nós continuam iguais aos do Spaceflow.
+6. **Corrigido:** no Gerar PDF e no Gerar DOCX, trocar para um modelo com lista não funcionava.
+
+### CSS próprio e componentes
+
+- `_CampoDoMapa.vue`: `USelectMenu` com borda cheia ou tracejada por classes do tema, porque o Nuxt UI não tem um campo com 2 linhas de
+  conteúdo que também recebe arraste.
+- No celular, cada linha do mapa empilha o nome e a caixa.
+
+### Conferido na tela
+
+- MVP ligado e desligado, abrir os nós, adicionar nó pela paleta e Reiniciar.
+- Mapa: arrastar, selecionar com busca, texto fixo, limpar, recusa de arquivo e de campo de lista, modelo com lista e troca da lista.
+- Português, inglês e espanhol, tema escuro e largura de celular.
+- Prints: `evidencias/proposta-82` (MVP), `proposta-83` (fluxo completo), `proposta-84` (mapa) e `proposta-85` (mapa com lista).

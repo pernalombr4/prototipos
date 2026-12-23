@@ -37,7 +37,7 @@ watch(() => c.value.template_category, () => {
 const linhas = computed(() => linhasDoMapa(c.value))
 const sugestoes = computed(() => sugestoesDoMapa(c.value, grupos.value))
 /** Trocou o modelo ou ligou uma lista: o que tem o mesmo nome no fluxo entra ligado. */
-watch(() => [linhas.value.map(l => l.chave).join(), linhas.value.filter(l => l.lista).map(l => c.value.map[l.chave]).join()], () => {
+watch([() => linhas.value.map(l => l.chave).join(), () => linhas.value.filter(l => l.lista).map(l => c.value.map[l.chave]).join()], () => {
   c.value.map = ligarPeloNome(c.value, grupos.value)
 })
 

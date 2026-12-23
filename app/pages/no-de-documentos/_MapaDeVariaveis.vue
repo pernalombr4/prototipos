@@ -9,7 +9,7 @@
 import type { LinhaDoMapa } from './documento'
 import type { Mapa } from './nos'
 import type { Textos } from './textos'
-import CampoDeVariavel from './_CampoDeVariavel.vue'
+import CampoDoMapa from './_CampoDoMapa.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
 
 const props = defineProps<{
@@ -76,7 +76,7 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
       </div>
     </header>
 
-    <div class="grid grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)] gap-x-3 border-b border-default px-4 py-1.5 text-xs font-medium text-muted">
+    <div class="hidden grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)] gap-x-3 border-b border-default px-4 py-1.5 text-xs font-medium text-muted sm:grid">
       <span>{{ m.noModelo }}</span><span /><span>{{ m.noFluxo }}</span>
     </div>
 
@@ -84,7 +84,7 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
       <li
         v-for="l in visiveis"
         :key="l.chave"
-        class="grid grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)] items-start gap-x-3 px-4 py-2"
+        class="grid items-start gap-x-3 gap-y-1.5 px-4 py-2 sm:grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)]"
         :class="l.dentroDe && 'bg-elevated/25'"
         :data-linha="l.chave"
       >
@@ -97,14 +97,12 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
             <code class="truncate" :title="l.chave">{{ curta(l) }}</code>
           </p>
         </div>
-        <UIcon name="i-lucide-arrow-left" class="mt-2 size-4 transition-colors duration-200" :class="ligada(l) ? 'text-primary' : 'text-dimmed'" />
+        <UIcon name="i-lucide-arrow-left" class="mt-3.5 hidden size-4 transition-colors sm:block duration-200" :class="ligada(l) ? 'text-primary' : 'text-dimmed'" />
         <div class="min-w-0">
-          <CampoDeVariavel
+          <CampoDoMapa
             :model-value="mapa[l.chave] ?? ''"
             :t="t"
             :aceita="l.lista ? 'lista' : 'texto'"
-            substituir
-            origem
             :da-lista="l.dentroDe ? mapa[l.dentroDe] : undefined"
             :disabled="!!l.dentroDe && !mapa[l.dentroDe]"
             :placeholder="l.dentroDe ? (mapa[l.dentroDe] ? m.campoDaLista : m.ligueALista) : undefined"

@@ -5,10 +5,9 @@ type Opcao = { label: string, ajuda: string }
 
 const pt = {
   canvas: {
-    manual: 'Iniciado manualmente por um membro.',
-    formulario: 'Coleta a medição do mês.',
+    formulario: 'Coleta os serviços do mês.',
     crud: (categoria: string) => `Lê 1 item da categoria ${categoria}.`,
-    categorias: { clientes: 'Clientes', contratos: 'Contratos' },
+    clientes: 'Clientes',
   },
   resumo: {
     relatorio: (nome: string) => `Relatório ${nome}.`,
@@ -81,10 +80,9 @@ export type TextosDaRodada20 = typeof pt
 
 const en: TextosDaRodada20 = {
   canvas: {
-    manual: 'Started manually by a member.',
-    formulario: 'Collects the monthly measurement.',
+    formulario: 'Collects the services of the month.',
     crud: categoria => `Reads 1 item from the ${categoria} category.`,
-    categorias: { clientes: 'Clients', contratos: 'Contracts' },
+    clientes: 'Clients',
   },
   resumo: {
     relatorio: nome => `Report ${nome}.`,
@@ -155,10 +153,9 @@ const en: TextosDaRodada20 = {
 
 const es: TextosDaRodada20 = {
   canvas: {
-    manual: 'Iniciado manualmente por un miembro.',
-    formulario: 'Recopila la medición del mes.',
+    formulario: 'Recopila los servicios del mes.',
     crud: categoria => `Lee 1 ítem de la categoría ${categoria}.`,
-    categorias: { clientes: 'Clientes', contratos: 'Contratos' },
+    clientes: 'Clientes',
   },
   resumo: {
     relatorio: nome => `Informe ${nome}.`,

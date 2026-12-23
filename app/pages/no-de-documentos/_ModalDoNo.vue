@@ -16,7 +16,7 @@ import FormCarimbar from './_FormCarimbar.vue'
 import FormJuntar from './_FormJuntar.vue'
 import FormAprovacao from './_FormAprovacao.vue'
 
-const props = defineProps<{ t: Textos, fluxo: Fluxo, no: string, validarAoAbrir?: boolean, mvp?: boolean }>()
+const props = defineProps<{ t: Textos, fluxo: Fluxo, no: string, mvp?: boolean }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ salvar: [c: Configuracao], gerenciarChancelas: [] }>()
 
@@ -24,7 +24,7 @@ const toast = useToast()
 const copiar = (c: Configuracao): Configuracao => JSON.parse(JSON.stringify(c))
 const rascunho = ref<Configuracao>(copiar(props.fluxo.configs[props.no]!))
 const base = JSON.stringify(rascunho.value)
-const tentouSalvar = ref(!!props.validarAoAbrir)
+const tentouSalvar = ref(false)
 const salvando = ref(false)
 const amplo = ref(false)
 

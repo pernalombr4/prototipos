@@ -132,7 +132,7 @@ export type Configuracao = Gerador | Planilha | Carimbo | Juncao | Aprovacao
 export const ehGerador = (c: Configuracao): c is Gerador => c.tipo === 'pdf' || c.tipo === 'docx'
 export const extensaoDe = (c: Configuracao) => c.tipo === 'planilha' ? c.sheet_format : c.tipo === 'docx' ? 'docx' : 'pdf'
 
-/** Os nós de documento da paleta. O MVP leva só o que gera o PDF e o carimba; a Aprovação fica no grupo Ações. */
+/** Os nós do grupo Arquivos da paleta: todos entregam um arquivo. O MVP leva só o que gera o PDF e o carimba; a Aprovação fica no grupo Ações. */
 export const nosDeDocumento = ['pdf', 'docx', 'planilha', 'carimbar', 'juntar'] as const
 export const nosDoMvp: readonly TipoConfiguravel[] = ['pdf', 'aprovacao', 'carimbar']
 
@@ -207,16 +207,12 @@ export function configuracaoNova(tipo: TipoConfiguravel): Configuracao {
  * Os fluxos de exemplo                                                *
  * ------------------------------------------------------------------ */
 
-export type Gatilho = 'contratos' | 'pedidos' | 'mensal' | 'manual'
 export interface NoDoFluxo {
   id: string
   tipo: TipoDeNo
   x: number
   y: number
-  gatilho?: Gatilho
-  texto?: 'rejeicao' | 'prazo' | 'envio'
-  /** A categoria do item que o Operações CRUD lê. */
-  categoria?: 'clientes' | 'contratos'
+  texto?: 'rejeicao' | 'prazo'
 }
 /** `saida`: na Aprovação, 0 = Aprovado, 1 = Rejeitado, 2 = Prazo esgotado. */
 export interface Aresta { de: string, para: string, saida?: 0 | 1 | 2 }
@@ -248,20 +244,24 @@ function aprovacaoDoContrato(): Aprovacao {
   }
 }
 
+/** A altura das 2 linhas da proposta completa e a do MVP, que cabe em 1. */
+const LINHAS = { gerar: 190, aprovar: 760, mvp: 370 }
+
 /**
- * O fluxo que abre a tela: todos os nós propostos em 1 só. O MVP leva Gerar PDF, Aprovação e Carimbar documento; a
- * proposta completa leva os 6.
+ * O único fluxo do protótipo, com todos os nós propostos. O MVP leva Gerar PDF, Aprovação e Carimbar documento. A
+ * proposta completa leva os 6, com o Formulário e o Operações CRUD que dão dados à planilha.
  */
 export function fluxoComTodosOsNos(mvp = false): Fluxo {
+  const antes: TipoDeNo[] = mvp ? [] : ['formulario', 'crud']
   const gera = mvp ? ['pdf'] : ['pdf', 'docx', 'planilha']
   const aprovado = mvp ? ['carimbar'] : ['carimbar', 'juntar']
-  const xDaAprovacao = 40 + (gera.length + 1) * 340
+  const primeiros = ['trig', ...antes, ...gera]
+  const y = mvp ? LINHAS.mvp : LINHAS.aprovar
+  const xDaAprovacao = 40 + (mvp ? primeiros.length * 340 : 340)
   const xDepois = xDaAprovacao + 420
-  const y = mvp ? 370 : 470
   const f: Fluxo = {
     nos: [
-      { id: 'trig', tipo: 'start', x: 40, y, gatilho: 'contratos' },
-      ...gera.map((id, i) => ({ id, tipo: id as TipoDeNo, x: 380 + i * 340, y })),
+      ...primeiros.map((id, i) => ({ id, tipo: (id === 'trig' ? 'start' : id) as TipoDeNo, x: 40 + i * 340, y: mvp ? y : LINHAS.gerar })),
       { id: 'aprovacao', tipo: 'aprovacao', x: xDaAprovacao, y },
       ...aprovado.map((id, i) => ({ id, tipo: id as TipoDeNo, x: xDepois + i * 340, y: y - 170 })),
       { id: 'email', tipo: 'email', x: xDepois, y: y + 30, texto: 'rejeicao' },
@@ -277,7 +277,7 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
   }
   const emSequencia = (ids: string[]): Aresta[] => ids.slice(1).map((para, i) => ({ de: ids[i]!, para }))
   f.arestas = [
-    ...emSequencia(['trig', ...gera, 'aprovacao']),
+    ...emSequencia([...primeiros, 'aprovacao']),
     { de: 'aprovacao', para: 'carimbar', saida: 0 }, { de: 'aprovacao', para: 'email', saida: 1 }, { de: 'aprovacao', para: 'emailPrazo', saida: 2 },
     ...emSequencia([...aprovado, 'end']),
     { de: 'email', para: 'end' }, { de: 'emailPrazo', para: 'end' },
@@ -285,13 +285,14 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
   if (mvp) return f
 
   f.configs.docx = { ...geradorNovo('docx'), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` }
+  /** Dados de 2 categorias (Contratos, do Start, e Clientes, do Operações CRUD) e do Formulário. */
   f.configs.planilha = {
     ...planilhaNova(),
     source: 'node',
     rows: 'list',
-    list: chave('trig', 'itens_contratados'),
-    columns: colunas(['Contrato', 'trig', 'numero_do_contrato'], ['Cliente', 'trig', 'cliente'], ['Descrição', 'trig', 'itens_contratados.descricao'], ['Quantidade', 'trig', 'itens_contratados.quantidade'], ['Valor', 'trig', 'itens_contratados.valor']),
-    file_name: `Itens do contrato ${chave('trig', 'numero_do_contrato')}`,
+    list: chave('formulario', 'form_result.servicos'),
+    columns: colunas(['Contrato', 'trig', 'numero_do_contrato'], ['Cliente', 'crud', 'item.razao_social'], ['Mês de referência', 'formulario', 'form_result.competencia'], ['Serviço', 'formulario', 'form_result.servicos.servico'], ['Quantidade', 'formulario', 'form_result.servicos.quantidade'], ['Valor unitário', 'formulario', 'form_result.servicos.valor_unitario']),
+    file_name: `Serviços do contrato ${chave('trig', 'numero_do_contrato')}`,
   }
   f.configs.aprovacao = { ...aprovacaoDoContrato(), files: gera.map(id => chave(id, 'file')) }
   f.configs.juntar = {
@@ -300,29 +301,6 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
     file_name: `Contrato ${chave('trig', 'numero_do_contrato')} completo`,
   }
   return f
-}
-
-/** `antes`: os nós entre o Start e o nó do exemplo. */
-function emLinha(gatilho: Gatilho, tipo: TipoConfiguravel, config: Configuracao, antes: Omit<NoDoFluxo, 'x' | 'y'>[] = []): Fluxo {
-  const meio: NoDoFluxo[] = antes.map((n, i) => ({ ...n, x: 380 + i * 340, y: 240 }))
-  const x = 380 + meio.length * 340
-  const ids = ['trig', ...meio.map(n => n.id), tipo, 'email', 'end']
-  return {
-    nos: [
-      { id: 'trig', tipo: 'start', x: 40, y: 240, gatilho },
-      ...meio,
-      { id: tipo, tipo, x, y: 240 },
-      { id: 'email', tipo: 'email', x: x + 340, y: 240, texto: 'envio' },
-      { id: 'end', tipo: 'end', x: x + 680, y: 240 },
-    ],
-    arestas: ids.slice(1).map((para, i) => ({ de: ids[i]!, para })),
-    configs: { [tipo]: config },
-  }
-}
-
-/** O fluxo começa em Pedidos, com outros nomes de campo: quase tudo se liga à mão. */
-export function fluxoDeOutraCategoria(): Fluxo {
-  return emLinha('pedidos', 'pdf', { ...geradorDoContrato(), file_name: `Contrato do pedido ${chave('trig', 'numero_do_pedido')}` })
 }
 
 const variavel = (no: string, campo: string, nome: string) => etiqueta(chave(no, campo), nome)
@@ -341,69 +319,4 @@ function corpoDaProposta(): string {
   ].join('')
 }
 
-export function fluxoMontadoNoNo(tipo: 'pdf' | 'docx'): Fluxo {
-  return emLinha('contratos', tipo, { ...geradorNovo(tipo), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` })
-}
-
-/** Um modelo com repetição: a lista do modelo se liga à lista do contrato, e os campos dela aos da lista. */
-export function fluxoDoAditivo(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), template_id: 32, file_name: `Aditivo ${chave('trig', 'numero_do_contrato')}` })
-}
-
-const colunas = (...c: [nome: string, no: string, campo: string][]): ColunaDaPlanilha[] => c.map(([name, no, campo], id) => ({ id, name, value: no === 'item' ? `{{item.${campo}}}` : chave(no, campo) }))
-const ativos = { scope: 'some' as const, filters: [{ field: 'status', op: '_in' as const, value: ['Ativo'] }] }
-
-/** As colunas são as do relatório da categoria; o nó escolhe os itens. */
-export function fluxoDoRelatorio(): Fluxo {
-  return emLinha('mensal', 'planilha', { ...planilhaNova(), ...ativos, source: 'report', report: 61, file_name: `Faturamento ${chave('trig', 'data_de_execucao')}` })
-}
-
-/** Só dados do fluxo: as respostas do Formulário, com 1 linha por registro do campo Repetidor. */
-export function fluxoDoFormulario(): Fluxo {
-  return emLinha('manual', 'planilha', {
-    ...planilhaNova(),
-    source: 'node',
-    rows: 'list',
-    list: chave('form', 'form_result.servicos'),
-    columns: colunas(['Mês de referência', 'form', 'form_result.competencia'], ['Serviço', 'form', 'form_result.servicos.servico'], ['Quantidade', 'form', 'form_result.servicos.quantidade'], ['Valor unitário', 'form', 'form_result.servicos.valor_unitario']),
-    file_name: `Medição ${chave('form', 'form_result.competencia')}`,
-  }, [{ id: 'form', tipo: 'formulario' }])
-}
-
-/** 2 categorias e 1 formulário na mesma linha: cada item foi lido por um Operações CRUD. */
-export function fluxoDeDuasCategorias(): Fluxo {
-  return emLinha('manual', 'planilha', {
-    ...planilhaNova(),
-    source: 'node',
-    columns: colunas(['Mês de referência', 'form', 'form_result.competencia'], ['Cliente', 'crudClientes', 'item.razao_social'], ['Segmento', 'crudClientes', 'item.segmento'], ['Contrato', 'crudContratos', 'item.numero_do_contrato'], ['Valor mensal', 'crudContratos', 'item.valor_mensal']),
-    file_name: `Resumo ${chave('crudClientes', 'item.razao_social')}`,
-  }, [{ id: 'form', tipo: 'formulario' }, { id: 'crudClientes', tipo: 'crud', categoria: 'clientes' }, { id: 'crudContratos', tipo: 'crud', categoria: 'contratos' }])
-}
-
-/** 1 linha por item da categoria, com 1 coluna do fluxo repetida em todas. */
-export function fluxoDosItens(): Fluxo {
-  return emLinha('mensal', 'planilha', {
-    ...planilhaNova(),
-    ...ativos,
-    source: 'node',
-    rows: 'items',
-    columns: colunas(['Mês de referência', 'trig', 'competencia'], ['Contrato', 'item', 'numero_do_contrato'], ['Cliente', 'item', 'cliente'], ['Valor mensal', 'item', 'valor_mensal']),
-    file_name: `Contratos ativos ${chave('trig', 'competencia')}`,
-  })
-}
-
-export function fluxoSemModelo(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), source: 'category', template_category: 'propostas' })
-}
-
-export function fluxoIncompleto(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorNovo('pdf'), source: 'category' })
-}
-
-export function fluxoVazio(): Fluxo {
-  return {
-    nos: [{ id: 'trig', tipo: 'start', x: 40, y: 240, gatilho: 'contratos' }, { id: 'end', tipo: 'end', x: 460, y: 240 }],
-    arestas: [{ de: 'trig', para: 'end' }],
-    configs: {},
-  }
-}
+const colunas = (...c: [nome: string, no: string, campo: string][]): ColunaDaPlanilha[] => c.map(([name, no, campo], id) => ({ id, name, value: chave(no, campo) }))

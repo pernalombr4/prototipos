@@ -39,7 +39,7 @@ const tipos: Record<Aceita, TipoDeVariavel[]> = {
 function motivoDaRecusa(v: Variavel): string | null {
   if (props.daLista) return v.lista === props.daLista ? null : tv.value.recusaDeFora
   if (!tipos[props.aceita].includes(v.tipo)) return tv.value.recusas[props.aceita]
-  if (v.lista && !props.lacos?.().includes(v.lista)) return tv.value.recusaForaDaLista(achar(v.lista)?.variavel.nome ?? '')
+  if (v.lista && !props.lacos?.().includes(v.lista)) return tv.value[props.lacos ? 'recusaForaDaLista' : 'recusaCampoDeLista'](achar(v.lista)?.variavel.nome ?? '')
   return null
 }
 function soltar(e: DragEvent) {

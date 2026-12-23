@@ -3,7 +3,7 @@
  * O editor do Spaceflow, copiado do develop, com a paleta "Nós Disponíveis".
  *
  * ⚠️ NADA AQUI É PROPOSTA, com 3 exceções:
- *  1. na paleta, o grupo Documentação mostra os 5 nós de documento no lugar de "Documentação · Em Breve";
+ *  1. na paleta, o grupo Arquivos, com os 5 nós que entregam arquivo, no lugar de "Documentação · Em Breve";
  *  2. os cards desses nós, com o resumo da configuração;
  *  3. no card da Aprovação, o resumo com os arquivos e a 3ª saída, Prazo esgotado.
  *
@@ -21,12 +21,13 @@ import type { Textos } from './textos'
 import { errosDe, quantasSaidas, resumoDe } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
 
-const props = defineProps<{ t: Textos, versao: 'hoje' | 'proposta', fluxo: Fluxo, mvp?: boolean, marcar?: boolean }>()
+const props = defineProps<{ t: Textos, fluxo: Fluxo, mvp?: boolean, marcar?: boolean }>()
 
 const paletaAberta = defineModel<boolean>('paleta', { default: false })
 const emit = defineEmits<{ abrirNo: [id: string], adicionarNo: [tipo: TipoConfiguravel] }>()
 
 const LARGURA = 280
+const LARGURA_DA_PALETA = 320
 
 const cards = computed(() => props.fluxo.nos.map((no) => {
   const config = props.fluxo.configs[no.id]
@@ -48,13 +49,20 @@ function textoDo(no: NoDoFluxo) {
   const n = props.t.nos
   const k = props.t.r13.canvas
   if (no.tipo === 'formulario') return props.t.r20.canvas.formulario
-  if (no.tipo === 'crud') return props.t.r20.canvas.crud(props.t.r20.canvas.categorias[no.categoria!])
-  if (no.tipo === 'email') return no.texto === 'envio' ? k.envio : no.texto === 'prazo' ? k.prazo : n.email.descricao
+  if (no.tipo === 'crud') return props.t.r20.canvas.crud(props.t.r20.canvas.clientes)
+  if (no.tipo === 'email') return no.texto === 'prazo' ? k.prazo : n.email.descricao
   return n.end.descricao
 }
 
 const altura = (saidas: number) => saidas === 3 ? 150 : saidas === 2 ? 140 : 124
 const alcas = (saidas: number) => saidas === 3 ? [36, 74, 112] : saidas === 2 ? [44, 88] : [54]
+
+/** A ligação do fim de uma linha do fluxo para o começo da outra. */
+function voltaDeLinha(x1: number, y1: number, x2: number, y2: number) {
+  const r = 16
+  const [direita, esquerda, meio] = [x1 + 40, x2 - 60, y1 + 170]
+  return `M ${x1} ${y1} H ${direita - r} Q ${direita} ${y1} ${direita} ${y1 + r} V ${meio - r} Q ${direita} ${meio} ${direita - r} ${meio} H ${esquerda + r} Q ${esquerda} ${meio} ${esquerda} ${meio + r} V ${y2 - r} Q ${esquerda} ${y2} ${esquerda + r} ${y2} H ${x2}`
+}
 
 const caminhos = computed(() => props.fluxo.arestas.flatMap((a) => {
   const de = cards.value.find(n => n.id === a.de)
@@ -63,6 +71,7 @@ const caminhos = computed(() => props.fluxo.arestas.flatMap((a) => {
   const x1 = de.x + LARGURA
   const y1 = de.y + alcas(de.saidas.length)[a.saida ?? 0]!
   const y2 = para.y + 54
+  if (para.x < x1) return [{ chave: `${a.de}-${a.para}`, d: voltaDeLinha(x1, y1, para.x, y2) }]
   const m = Math.max(40, (para.x - x1) / 2)
   return [{ chave: `${a.de}-${a.para}`, d: `M ${x1} ${y1} C ${x1 + m} ${y1}, ${para.x - m} ${y2}, ${para.x} ${y2}` }]
 }))
@@ -80,10 +89,12 @@ function mudarZoom(passo: number) {
 }
 function ajustar() {
   const el = area.value
-  if (el) zoom.value = Math.min(1, Math.max(0.3, Math.floor(el.clientWidth / tamanho.value.x * 100) / 100))
+  if (!el) return
+  const livre = el.clientWidth - (paletaAberta.value && el.clientWidth > 900 ? LARGURA_DA_PALETA : 0)
+  zoom.value = Math.min(1, Math.max(0.3, Math.floor(livre / tamanho.value.x * 100) / 100))
 }
 onMounted(ajustar)
-watch(() => props.fluxo, () => nextTick(ajustar))
+watch([() => props.fluxo, paletaAberta], () => nextTick(ajustar))
 
 const andando = ref(false)
 function andar(e: PointerEvent) {
@@ -107,7 +118,7 @@ function andar(e: PointerEvent) {
 function mostrar(id: string) {
   const no = props.fluxo.nos.find(n => n.id === id)
   const el = area.value
-  if (no && el) el.scrollTo({ left: (no.x + LARGURA / 2) * zoom.value - el.clientWidth / 2, behavior: 'smooth' })
+  if (no && el) el.scrollTo({ left: (no.x + LARGURA / 2) * zoom.value - el.clientWidth / 2, top: no.y * zoom.value - el.clientHeight / 2, behavior: 'smooth' })
 }
 defineExpose({ mostrar })
 
@@ -120,16 +131,16 @@ const grupos = computed(() => {
     { chave: 'acoes', nome: g.acoes, n: 6, icone: 'i-lucide-play', cor: 'bg-blue-800' },
     { chave: 'ia', nome: g.ia, n: 4, icone: 'i-lucide-sparkles', cor: 'bg-emerald-300' },
     { chave: 'logica', nome: g.logica, n: 8, icone: 'i-lucide-git-fork', cor: 'bg-amber-500' },
-    { chave: 'documentacao', nome: g.documentacao, n: props.versao === 'hoje' ? 1 : itensDoGrupo.value.documentacao!.length, icone: 'i-lucide-file-text', cor: 'bg-teal-400' },
+    { chave: 'arquivos', nome: g.arquivos, n: itensDoGrupo.value.arquivos!.length, icone: 'i-lucide-file', cor: 'bg-teal-400' },
     { chave: 'integracoes', nome: g.integracoes, n: 2, icone: 'i-lucide-blend', cor: 'bg-cyan-400' },
   ]
 })
 const iconesDasAcoes = ['i-lucide-clipboard-list', 'i-lucide-thumbs-up', 'i-lucide-clipboard-check', 'i-lucide-mail', 'i-lucide-database', 'i-lucide-bell']
 const itensDoGrupo = computed<Record<string, { tipo?: TipoConfiguravel, icone: string, titulo: string, descricao: string }[]>>(() => ({
   acoes: props.t.r13.canvas.paleta.map((a, i) => ({ ...a, icone: iconesDasAcoes[i]!, tipo: i === 1 ? 'aprovacao' as const : undefined })),
-  documentacao: nosDeDocumento.filter(tipo => !props.mvp || nosDoMvp.includes(tipo)).map(tipo => ({ tipo, icone: iconeDoNo[tipo], ...props.t.r13.nos[tipo] })),
+  arquivos: nosDeDocumento.filter(tipo => !props.mvp || nosDoMvp.includes(tipo)).map(tipo => ({ tipo, icone: iconeDoNo[tipo], ...props.t.r13.nos[tipo] })),
 }))
-const grupoAberto = ref('documentacao')
+const grupoAberto = ref('arquivos')
 const busca = ref('')
 const visiveis = computed(() => {
   const b = busca.value.trim().toLowerCase()
@@ -228,11 +239,9 @@ function soltarNoCanvas(e: DragEvent) {
                     <span class="min-w-0">
                       <span class="block text-base font-semibold text-highlighted">{{ no.titulo }}</span>
                       <span class="mt-0.5 block text-sm leading-snug text-muted">
-                        <template v-if="no.tipo === 'start' && no.gatilho === 'mensal'">{{ t.r13.canvas.todoMes }}</template>
-                        <template v-else-if="no.tipo === 'start' && no.gatilho === 'manual'">{{ t.r20.canvas.manual }}</template>
-                        <template v-else-if="no.tipo === 'start'">
+                        <template v-if="no.tipo === 'start'">
                           {{ t.nos.start.quandoUmItemFor }} <strong class="text-highlighted underline">{{ t.nos.start.criado }}</strong>
-                          {{ t.nos.start.naCategoria }} <strong class="text-highlighted underline">{{ no.gatilho === 'pedidos' ? t.r13.canvas.pedidos : t.categoria }}</strong>
+                          {{ t.nos.start.naCategoria }} <strong class="text-highlighted underline">{{ t.categoria }}</strong>
                         </template>
                         <Transition v-else mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-100" leave-to-class="opacity-0">
                           <span :key="no.texto" class="line-clamp-3" :class="no.config && 'text-default'">{{ no.texto }}</span>
@@ -291,36 +300,23 @@ function soltarNoCanvas(e: DragEvent) {
                   <UIcon :name="expandido(g.chave) ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'" class="ml-auto size-4 text-muted" />
                 </button>
                 <div v-if="expandido(g.chave) && g.itens.length" class="px-3 pb-3">
-                  <!-- Hoje: inativo, com o selo Em Breve -->
-                  <div v-if="versao === 'hoje' && g.chave === 'documentacao'" class="flex cursor-not-allowed items-start gap-3 rounded-md px-3 py-2 opacity-50">
-                    <UIcon name="i-lucide-file-text" class="mt-1 size-4 text-muted" />
+                  <button
+                    v-for="item in g.itens"
+                    :key="item.titulo"
+                    type="button"
+                    draggable="true"
+                    class="flex w-full cursor-grab items-start gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-elevated active:cursor-grabbing"
+                    :title="t.paleta.adicionar"
+                    :data-no-da-paleta="item.tipo"
+                    @dragstart="arrastarDaPaleta($event, item.tipo)"
+                    @click="item.tipo && emit('adicionarNo', item.tipo)"
+                  >
+                    <UIcon :name="item.icone" class="mt-1 size-4 shrink-0 text-muted" />
                     <span class="min-w-0">
-                      <span class="flex items-center gap-1.5 text-sm font-medium text-highlighted">
-                        {{ t.paleta.noHoje.titulo }}
-                        <span class="rounded border border-default px-1 text-[10px] font-normal text-muted">{{ t.paleta.emBreve }}</span>
-                      </span>
-                      <span class="block text-xs text-muted">{{ t.paleta.noHoje.descricao }}</span>
+                      <span class="block text-sm font-medium text-highlighted">{{ item.titulo }}</span>
+                      <span class="block text-xs text-muted">{{ item.descricao }}</span>
                     </span>
-                  </div>
-                  <template v-else>
-                    <button
-                      v-for="item in g.itens"
-                      :key="item.titulo"
-                      type="button"
-                      draggable="true"
-                      class="flex w-full cursor-grab items-start gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-elevated active:cursor-grabbing"
-                      :title="t.paleta.adicionar"
-                      :data-no-da-paleta="item.tipo"
-                      @dragstart="arrastarDaPaleta($event, item.tipo)"
-                      @click="item.tipo && emit('adicionarNo', item.tipo)"
-                    >
-                      <UIcon :name="item.icone" class="mt-1 size-4 shrink-0 text-muted" />
-                      <span class="min-w-0">
-                        <span class="block text-sm font-medium text-highlighted">{{ item.titulo }}</span>
-                        <span class="block text-xs text-muted">{{ item.descricao }}</span>
-                      </span>
-                    </button>
-                  </template>
+                  </button>
                 </div>
               </div>
             </div>

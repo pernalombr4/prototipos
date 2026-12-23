@@ -68,7 +68,7 @@ export function nomeDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): string {
   const c = fluxo.configs[no.id]
   if (c) return c.label || t.r13.nos[c.tipo].titulo
   if (no.tipo === 'formulario') return t.r13.canvas.paleta[0]!.titulo
-  if (no.tipo === 'crud') return `${t.r13.canvas.crud} (${t.r20.canvas.categorias[no.categoria!]})`
+  if (no.tipo === 'crud') return `${t.r13.canvas.crud} (${t.r20.canvas.clientes})`
   if (no.tipo === 'start') return `Start ${t.modal.gatilho}`
   return no.tipo === 'end' ? t.nos.end.titulo : t.nos.email.titulo
 }
@@ -92,9 +92,9 @@ function respostasDoFormulario(no: string, t: Textos): Variavel[] {
   const campo = (slug: string, nome: string, tipo: TipoDeVariavel, exemplo: string) => criar(no, `form_result.${slug}`, nome, tipo, exemplo, { slug })
   return [
     campo('competencia', 'Mês de referência', 'String', '11/2026'),
-    campo('responsavel', 'Responsável pela medição', 'Member', 'Camila Duarte'),
-    campo('data_da_medicao', 'Data da medição', 'Date', data('2026-11-30', t.locale)),
-    repetidor(no, 'form_result.servicos', 'Serviços medidos', t.r13.saidas.linhas(3), [
+    campo('responsavel', 'Responsável pelo preenchimento', 'Member', 'Camila Duarte'),
+    campo('data_do_preenchimento', 'Data do preenchimento', 'Date', data('2026-11-30', t.locale)),
+    repetidor(no, 'form_result.servicos', 'Serviços do mês', t.r13.saidas.linhas(3), [
       ['servico', 'Serviço', 'String', ['Armazenagem refrigerada', 'Transporte rodoviário', 'Seguro de carga']],
       ['quantidade', 'Quantidade', 'Number', ['3', '12', '1']],
       ['valor_unitario', 'Valor unitário', 'Number', [4200, 950, 1800].map(v => moeda(v, t.locale))],
@@ -104,8 +104,7 @@ function respostasDoFormulario(no: string, t: Textos): Variavel[] {
 }
 
 /** O Operações CRUD lê 1 item, e os campos dele saem em `item`. */
-function itemLido(no: NoDoFluxo, t: Textos): Variavel[] {
-  if (no.categoria === 'contratos') return camposDoContrato(`${no.id}.item`, itens[0]!, t.locale)
+function itemLido(no: NoDoFluxo): Variavel[] {
   const campo = (slug: string, nome: string, exemplo: string, tipo: TipoDeVariavel = 'String') => criar(no.id, `item.${slug}`, nome, tipo, exemplo, { slug })
   return [
     campo('razao_social', 'Razão social', 'Aurora Logística Ltda.'),
@@ -121,26 +120,10 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
   const item = itens[0]!
   if (no.tipo === 'start') {
     const execucao = criar(no.id, 'data_de_execucao', s.dataDaExecucao, 'Date', data('2026-12-03', L), { icone: 'i-lucide-clock' })
-    if (no.gatilho === 'mensal') return [execucao, criar(no.id, 'competencia', s.competencia, 'String', '11/2026')]
-    if (no.gatilho === 'manual') return [execucao]
-    if (no.gatilho === 'pedidos') {
-      return [
-        criar(no.id, 'item', s.item, 'Item', 'PV-2031'),
-        criar(no.id, 'numero_do_pedido', 'Número do pedido', 'String', 'PV-2031'),
-        criar(no.id, 'razao_social', 'Razão social', 'String', 'Aurora Logística Ltda.'),
-        criar(no.id, 'cnpj', 'CNPJ', 'String', item.cnpj),
-        criar(no.id, 'mensalidade', 'Mensalidade', 'Number', moeda(item.valor_mensal, L)),
-        criar(no.id, 'inicio_da_prestacao', 'Início da prestação', 'Date', data(item.data_de_inicio, L)),
-        criar(no.id, 'prazo_em_meses', 'Prazo em meses', 'Number', '24'),
-        criar(no.id, 'indice_de_reajuste', 'Índice de reajuste', 'String', 'IPCA acumulado em 12 meses'),
-        criar(no.id, 'anexos_do_pedido', 'Anexos do pedido', 'File', 'Pedido assinado.pdf', { varios: true }),
-        execucao,
-      ]
-    }
     return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), itensContratados(no.id, t), execucao]
   }
   if (no.tipo === 'formulario') return respostasDoFormulario(no.id, t)
-  if (no.tipo === 'crud') return itemLido(no, t)
+  if (no.tipo === 'crud') return itemLido(no)
   const c = fluxo.configs[no.id]
   if (!c) return []
   if (c.tipo === 'aprovacao') {

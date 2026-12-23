@@ -35,9 +35,6 @@ const pt = {
       antes: 'Para ver tudo o que está proposto, desligue o botão', depois: 'na barra da base da tela. Para voltar, ligue o botão novamente.',
       verTudo: 'Ver a proposta completa', continuar: 'Continuar no MVP',
     },
-    todoMes: 'Todo dia 1º, às 8h.',
-    pedidos: 'Pedidos',
-    envio: 'Envia o arquivo gerado por e-mail.',
     prazo: 'Avisa que o prazo da aprovação acabou.',
   },
   resumo: {
@@ -53,7 +50,7 @@ const pt = {
     aprovacao: (n: number) => n === 0 ? 'Crie uma tarefa e aguarde o resultado para continuar o fluxo.' : n === 1 ? 'Tarefa com 1 arquivo para conferir.' : `Tarefa com ${n} arquivos para conferir.`,
   },
   saidas: {
-    item: 'Item', dataDaExecucao: 'Data da execução', competencia: 'Mês de referência',
+    item: 'Item', dataDaExecucao: 'Data da execução',
     linhas: (n: number) => `${n} itens`,
     arquivoDo: { pdf: 'PDF gerado', docx: 'DOCX gerado', planilha: 'Planilha gerada', carimbar: 'Documento carimbado', juntar: 'PDF com os documentos', aprovacao: '' } as PorNo<string>,
     nomeDoArquivo: 'Nome do arquivo',
@@ -65,10 +62,13 @@ const pt = {
     subtitulo: 'Dados que serão enviados para o próximo nó.',
   },
   variavel: {
+    selecionar: 'Arraste ou selecione uma variável', buscar: 'Buscar por nome ou nó...', solte: 'Solte aqui',
+    textoFixo: (x: string) => `Usar o texto "${x}"`, ehTextoFixo: 'Texto fixo',
     arraste: { arquivo: 'Arraste uma variável de arquivo', lista: 'Arraste uma variável de lista', texto: 'Digite um texto ou arraste uma variável' },
     limpar: 'Limpar o campo',
     recusa: 'Este campo não aceita este tipo de dado',
     recusaDeFora: 'Este campo aceita somente os campos da lista ligada.',
+    recusaCampoDeLista: (lista: string) => `Este campo recebe 1 valor. Os campos da lista "${lista}" têm 1 valor por registro.`,
     recusaForaDaLista: (nome: string) => `Os campos da lista "${nome}" só podem ser usados em um bloco "Repetir um trecho" ligado a ela.`,
     nenhuma: 'Nenhuma variável encontrada.',
     recusas: {
@@ -162,7 +162,7 @@ const pt = {
     lista: 'Lista',
     listaAjuda: 'O modelo repete 1 linha para cada registro da lista.',
     ligueALista: 'Ligue a lista primeiro',
-    campoDaLista: 'Arraste um campo da lista',
+    campoDaLista: 'Arraste ou selecione um campo',
   },
   carimbar: {
     secoes: { documento: 'Documento', imagem: 'Imagem', posicao: 'Posição', arquivo: 'Arquivo gerado' },
@@ -311,9 +311,6 @@ const en: TextosDaRodada13 = {
       antes: 'To see everything that is proposed, turn off the', depois: 'button in the bar at the bottom of the screen. To go back, turn it on again.',
       verTudo: 'View the full proposal', continuar: 'Continue in the MVP',
     },
-    todoMes: 'On the 1st of every month, at 8 a.m.',
-    pedidos: 'Orders',
-    envio: 'Sends the generated file by email.',
     prazo: 'Notifies that the approval deadline has passed.',
   },
   resumo: {
@@ -329,7 +326,7 @@ const en: TextosDaRodada13 = {
     aprovacao: n => n === 0 ? 'Create a task and wait for the result to continue the flow.' : n === 1 ? 'Task with 1 file to check.' : `Task with ${n} files to check.`,
   },
   saidas: {
-    item: 'Item', dataDaExecucao: 'Execution date', competencia: 'Reference month',
+    item: 'Item', dataDaExecucao: 'Execution date',
     linhas: n => `${n} items`,
     arquivoDo: { pdf: 'Generated PDF', docx: 'Generated DOCX', planilha: 'Generated spreadsheet', carimbar: 'Stamped document', juntar: 'PDF with the documents', aprovacao: '' },
     nomeDoArquivo: 'File name',
@@ -341,10 +338,13 @@ const en: TextosDaRodada13 = {
     subtitulo: 'Data that will be sent to the next node.',
   },
   variavel: {
+    selecionar: 'Drag or select a variable', buscar: 'Search by name or node...', solte: 'Drop here',
+    textoFixo: x => `Use the text "${x}"`, ehTextoFixo: 'Fixed text',
     arraste: { arquivo: 'Drag a file variable', lista: 'Drag a list variable', texto: 'Type text or drag a variable' },
     limpar: 'Clear the field',
     recusa: 'This field does not accept this type of data',
     recusaDeFora: 'This field only accepts fields from the linked list.',
+    recusaCampoDeLista: lista => `This field takes 1 value. The fields of the "${lista}" list have 1 value per record.`,
     recusaForaDaLista: nome => `Fields from the "${nome}" list can only be used in a "Repeat a section" block linked to it.`,
     nenhuma: 'No variables found.',
     recusas: {
@@ -438,7 +438,7 @@ const en: TextosDaRodada13 = {
     lista: 'List',
     listaAjuda: 'The template repeats 1 row for each record in the list.',
     ligueALista: 'Link the list first',
-    campoDaLista: 'Drag a field from the list',
+    campoDaLista: 'Drag or select a field',
   },
   carimbar: {
     secoes: { documento: 'Document', imagem: 'Image', posicao: 'Position', arquivo: 'Generated file' },
@@ -585,9 +585,6 @@ const es: TextosDaRodada13 = {
       antes: 'Para ver todo lo que está propuesto, desactive el botón', depois: 'en la barra inferior de la pantalla. Para volver, active el botón de nuevo.',
       verTudo: 'Ver la propuesta completa', continuar: 'Continuar en el MVP',
     },
-    todoMes: 'El día 1 de cada mes, a las 8 h.',
-    pedidos: 'Pedidos',
-    envio: 'Envía el archivo generado por correo.',
     prazo: 'Avisa que el plazo de la aprobación terminó.',
   },
   resumo: {
@@ -603,7 +600,7 @@ const es: TextosDaRodada13 = {
     aprovacao: n => n === 0 ? 'Cree una tarea y espere el resultado para continuar el flujo.' : n === 1 ? 'Tarea con 1 archivo para revisar.' : `Tarea con ${n} archivos para revisar.`,
   },
   saidas: {
-    item: 'Ítem', dataDaExecucao: 'Fecha de ejecución', competencia: 'Mes de referencia',
+    item: 'Ítem', dataDaExecucao: 'Fecha de ejecución',
     linhas: n => `${n} ítems`,
     arquivoDo: { pdf: 'PDF generado', docx: 'DOCX generado', planilha: 'Hoja de cálculo generada', carimbar: 'Documento estampado', juntar: 'PDF con los documentos', aprovacao: '' },
     nomeDoArquivo: 'Nombre del archivo',
@@ -615,10 +612,13 @@ const es: TextosDaRodada13 = {
     subtitulo: 'Datos que se enviarán al próximo nodo.',
   },
   variavel: {
+    selecionar: 'Arrastre o seleccione una variable', buscar: 'Buscar por nombre o nodo...', solte: 'Suelte aquí',
+    textoFixo: x => `Usar el texto "${x}"`, ehTextoFixo: 'Texto fijo',
     arraste: { arquivo: 'Arrastre una variable de archivo', lista: 'Arrastre una variable de lista', texto: 'Escriba un texto o arrastre una variable' },
     limpar: 'Limpiar el campo',
     recusa: 'Este campo no acepta este tipo de dato',
     recusaDeFora: 'Este campo solo acepta los campos de la lista vinculada.',
+    recusaCampoDeLista: lista => `Este campo recibe 1 valor. Los campos de la lista "${lista}" tienen 1 valor por registro.`,
     recusaForaDaLista: nome => `Los campos de la lista "${nome}" solo se pueden usar en un bloque "Repetir un fragmento" vinculado a ella.`,
     nenhuma: 'No se encontraron variables.',
     recusas: {
@@ -712,7 +712,7 @@ const es: TextosDaRodada13 = {
     lista: 'Lista',
     listaAjuda: 'La plantilla repite 1 fila por cada registro de la lista.',
     ligueALista: 'Vincule primero la lista',
-    campoDaLista: 'Arrastre un campo de la lista',
+    campoDaLista: 'Arrastre o seleccione un campo',
   },
   carimbar: {
     secoes: { documento: 'Documento', imagem: 'Imagen', posicao: 'Posición', arquivo: 'Archivo generado' },
