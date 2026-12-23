@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * PROPOSTA (rodada 13): o texto do documento montado no próprio nó. TipTap pelo `UEditor`, como nos campos HTML do
- * produto, com a variável mostrada pelo nome, os blocos inteligentes (condição e repetição) e a tabela de itens. A mesma
+ * produto, com a variável mostrada pelo nome, os blocos lógicos (condição e repetição) e a tabela de itens. A mesma
  * peça serve ao Conteúdo da Tarefa da Aprovação (`simples`, sem alinhamento nem blocos) e à edição do DOCX na tarefa.
  */
 import type { Editor } from '@tiptap/core'
@@ -38,7 +38,7 @@ const contexto = inject(CONTEXTO, null)
 const caixa = ref<{ editor?: Editor } | null>(null)
 const editor = () => caixa.value?.editor
 
-/* ---------- blocos inteligentes ---------- */
+/* ---------- blocos lógicos ---------- */
 
 const b = computed(() => props.t.r13.blocos)
 const comBlocos = !props.simples && !props.semVariaveis

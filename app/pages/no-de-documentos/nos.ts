@@ -88,8 +88,8 @@ export interface Carimbo {
 export interface Juncao {
   tipo: 'juntar'
   label: string
-  /** As variáveis de arquivo, na ordem em que entram no PDF. */
-  files: string[]
+  /** Os arquivos enviados e as variáveis de arquivo, na ordem em que entram no PDF. */
+  files: (ArquivoEnviado | string)[]
   file_name: string
 }
 

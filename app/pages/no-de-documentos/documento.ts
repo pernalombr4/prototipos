@@ -112,7 +112,7 @@ export function errosDe(c: Configuracao, varios: (chave: string) => boolean = ()
     if (!imagemCompleta(c)) e.push('imagem')
   }
   else if (c.tipo === 'juntar') {
-    if (!c.files.length || (c.files.length === 1 && !varios(c.files[0]!))) e.push('arquivos')
+    if (!c.files.length || (c.files.length === 1 && !(typeof c.files[0] === 'string' && varios(c.files[0])))) e.push('arquivos')
     if (!c.file_name.trim()) e.push('nome')
   }
   else {

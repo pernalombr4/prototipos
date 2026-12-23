@@ -1,5 +1,5 @@
 /**
- * Os blocos inteligentes do texto montado no nó (rodada 17), como extensões do TipTap: "Mostrar apenas se" (IF, com o
+ * Os blocos lógicos do texto montado no nó (rodada 17), como extensões do TipTap: "Mostrar apenas se" (IF, com o
  * texto do caso contrário) e "Repetir um trecho" (FOR). São os mesmos do plugin do Word e dos Templates de Documentos;
  * aqui a pessoa preenche campos e escreve o texto dentro do bloco, sem ver a marcação.
  *

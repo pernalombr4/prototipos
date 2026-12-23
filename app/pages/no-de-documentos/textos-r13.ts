@@ -15,7 +15,7 @@ const pt = {
     docx: { titulo: 'Gerar DOCX', descricao: 'Gera um documento do Word a partir de um modelo e dos dados do fluxo.', arquivo: 'documento' },
     planilha: { titulo: 'Gerar planilha', descricao: 'Gera uma planilha XLSX, XLS ou CSV com um relatório da categoria ou com os dados do fluxo.', arquivo: 'planilha' },
     carimbar: { titulo: 'Carimbar documento', descricao: 'Aplica uma imagem nas páginas de um ou mais documentos.', arquivo: 'documento carimbado' },
-    juntar: { titulo: 'Juntar documentos', descricao: 'Une os arquivos de nós anteriores em um PDF, na ordem escolhida.', arquivo: 'documentos' },
+    juntar: { titulo: 'Juntar documentos', descricao: 'Une dois ou mais documentos em um PDF, na ordem escolhida.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprovação', descricao: 'Pede aprovar/rejeitar antes de continuar.', arquivo: 'arquivos' },
   } as PorNo<{ titulo: string, descricao: string, arquivo: string }>,
   canvas: {
@@ -125,7 +125,7 @@ const pt = {
     nomePlaceholder: 'Digite o nome do arquivo',
   },
   blocos: {
-    menu: 'Blocos inteligentes', remover: 'Remover bloco',
+    menu: 'Blocos lógicos', remover: 'Remover bloco',
     condicao: {
       titulo: 'Mostrar apenas se',
       descricao: 'Exibe um trecho somente quando uma condição é atendida, com a opção de outro texto para o caso contrário.',
@@ -200,8 +200,8 @@ const pt = {
   juntar: {
     secoes: { documentos: 'Documentos', arquivo: 'Arquivo gerado' },
     label: 'Documentos a juntar',
-    ajuda: 'Os arquivos entram no PDF na ordem deste campo. Uma variável com vários arquivos entra inteira.',
-    instrucao: 'Aceita PDF, DOCX, DOC, ODT ou RTF. O que não é PDF é convertido antes. Variável sem arquivo na execução é ignorada.',
+    ajuda: 'Adicione os documentos que formam o PDF. O arquivo enviado aqui é o mesmo em toda execução do fluxo. A variável traz o arquivo de cada execução e, se vier sem arquivo, é ignorada.',
+    instrucao: 'Você também pode arrastar para a área de upload uma variável de um campo do tipo arquivo. Uma variável com vários arquivos entra inteira. Os documentos entram no PDF na ordem da lista.',
   },
   envio: {
     instrucao: 'Clique ou arraste um arquivo para esta área para fazer upload', suporte: 'Suporte para upload único ou em massa',
@@ -271,11 +271,11 @@ const pt = {
   },
   erros: {
     origem: 'Selecione o modelo a usar.', modelo: 'Selecione um modelo.',
-    blocos: 'Preencha os campos obrigatórios dos blocos inteligentes.',
+    blocos: 'Preencha os campos obrigatórios dos blocos lógicos.',
     corpo: 'Escreva o texto do documento.', filtros: 'Adicione ao menos 1 filtro completo: campo, operador e valor.', colunas: 'Selecione ao menos 1 coluna.',
     nome: 'Informe o nome do arquivo.', documento: 'Adicione um documento a carimbar.',
     imagem: { seal: 'Selecione uma chancela ou arraste uma variável.', image: 'Envie a imagem ou arraste a variável com ela.' },
-    arquivos: 'Adicione ao menos 2 arquivos ou 1 campo de anexos.', tarefa: 'Informe o nome da tarefa.', conteudo: 'Informe o conteúdo da tarefa.',
+    arquivos: 'Adicione ao menos 2 documentos ou 1 variável com vários arquivos.', tarefa: 'Informe o nome da tarefa.', conteudo: 'Informe o conteúdo da tarefa.',
   },
   tarefa: {
     nome: (ref: string) => `Aprovar o contrato ${ref}`,
@@ -298,7 +298,7 @@ const en: TextosDaRodada13 = {
     docx: { titulo: 'Generate DOCX', descricao: 'Generates a Word document from a template and the flow data.', arquivo: 'document' },
     planilha: { titulo: 'Generate spreadsheet', descricao: 'Generates an XLSX, XLS or CSV spreadsheet from a category report or from the flow data.', arquivo: 'spreadsheet' },
     carimbar: { titulo: 'Stamp document', descricao: 'Applies an image to the pages of one or more documents.', arquivo: 'stamped document' },
-    juntar: { titulo: 'Merge documents', descricao: 'Merges files from previous nodes into one PDF, in the chosen order.', arquivo: 'documents' },
+    juntar: { titulo: 'Merge documents', descricao: 'Merges two or more documents into one PDF, in the chosen order.', arquivo: 'documents' },
     aprovacao: { titulo: 'Approval', descricao: 'Requires approval/rejection before continuing.', arquivo: 'files' },
   },
   canvas: {
@@ -408,7 +408,7 @@ const en: TextosDaRodada13 = {
     nomePlaceholder: 'Type the file name',
   },
   blocos: {
-    menu: 'Smart blocks', remover: 'Remove block',
+    menu: 'Logic blocks', remover: 'Remove block',
     condicao: {
       titulo: 'Show only if',
       descricao: 'Shows a section only when a condition is met, with the option of another text when it is not.',
@@ -483,8 +483,8 @@ const en: TextosDaRodada13 = {
   juntar: {
     secoes: { documentos: 'Documents', arquivo: 'Generated file' },
     label: 'Documents to merge',
-    ajuda: 'The files go into the PDF in the order of this field. A variable with several files goes in whole.',
-    instrucao: 'Accepts PDF, DOCX, DOC, ODT or RTF. Anything other than PDF is converted first. Variables with no file at run time are skipped.',
+    ajuda: 'Add the documents that make up the PDF. A file uploaded here is the same on every run of the flow. A variable brings the file of each run and is skipped when it has no file.',
+    instrucao: 'You can also drag a variable from a file field to the upload area. A variable with several files is included in full. The documents go into the PDF in the order of the list.',
   },
   envio: {
     instrucao: 'Click or drag a file to this area to upload', suporte: 'Support for single or bulk upload',
@@ -554,11 +554,11 @@ const en: TextosDaRodada13 = {
   },
   erros: {
     origem: 'Select the template to use.', modelo: 'Select a template.',
-    blocos: 'Fill in the required fields of the smart blocks.',
+    blocos: 'Fill in the required fields of the logic blocks.',
     corpo: 'Write the document text.', filtros: 'Add at least 1 complete filter: field, operator and value.', colunas: 'Select at least 1 column.',
     nome: 'Enter the file name.', documento: 'Add a document to stamp.',
     imagem: { seal: 'Select a seal or drag a variable.', image: 'Upload the image or drag the variable that contains it.' },
-    arquivos: 'Add at least 2 files or 1 attachment field.', tarefa: 'Enter the task name.', conteudo: 'Enter the task content.',
+    arquivos: 'Add at least 2 documents or 1 variable with several files.', tarefa: 'Enter the task name.', conteudo: 'Enter the task content.',
   },
   tarefa: {
     nome: ref => `Approve contract ${ref}`,
@@ -579,7 +579,7 @@ const es: TextosDaRodada13 = {
     docx: { titulo: 'Generar DOCX', descricao: 'Genera un documento de Word a partir de una plantilla y de los datos del flujo.', arquivo: 'documento' },
     planilha: { titulo: 'Generar hoja de cálculo', descricao: 'Genera una hoja de cálculo XLSX, XLS o CSV con un informe de la categoría o con los datos del flujo.', arquivo: 'hoja de cálculo' },
     carimbar: { titulo: 'Estampar documento', descricao: 'Aplica una imagen en las páginas de uno o más documentos.', arquivo: 'documento estampado' },
-    juntar: { titulo: 'Unir documentos', descricao: 'Une los archivos de nodos anteriores en un PDF, en el orden elegido.', arquivo: 'documentos' },
+    juntar: { titulo: 'Unir documentos', descricao: 'Une dos o más documentos en un PDF, en el orden elegido.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprobación', descricao: 'Pide aprobar/rechazar antes de continuar.', arquivo: 'archivos' },
   },
   canvas: {
@@ -689,7 +689,7 @@ const es: TextosDaRodada13 = {
     nomePlaceholder: 'Escriba el nombre del archivo',
   },
   blocos: {
-    menu: 'Bloques inteligentes', remover: 'Quitar bloque',
+    menu: 'Bloques lógicos', remover: 'Quitar bloque',
     condicao: {
       titulo: 'Mostrar solo si',
       descricao: 'Muestra un fragmento solo cuando se cumple una condición, con la opción de otro texto para el caso contrario.',
@@ -764,8 +764,8 @@ const es: TextosDaRodada13 = {
   juntar: {
     secoes: { documentos: 'Documentos', arquivo: 'Archivo generado' },
     label: 'Documentos que se van a unir',
-    ajuda: 'Los archivos entran en el PDF en el orden de este campo. Una variable con varios archivos entra completa.',
-    instrucao: 'Acepta PDF, DOCX, DOC, ODT o RTF. Lo que no es PDF se convierte antes. La variable sin archivo en la ejecución se omite.',
+    ajuda: 'Agregue los documentos que forman el PDF. El archivo enviado aquí es el mismo en cada ejecución del flujo. La variable trae el archivo de cada ejecución y, si viene sin archivo, se omite.',
+    instrucao: 'También puede arrastrar al área de carga una variable de un campo de tipo archivo. Una variable con varios archivos entra completa. Los documentos entran en el PDF en el orden de la lista.',
   },
   envio: {
     instrucao: 'Haga clic o arrastre un archivo a esta área para cargar', suporte: 'Soporte para carga única o masiva',
@@ -835,11 +835,11 @@ const es: TextosDaRodada13 = {
   },
   erros: {
     origem: 'Seleccione la plantilla que se va a usar.', modelo: 'Seleccione una plantilla.',
-    blocos: 'Complete los campos obligatorios de los bloques inteligentes.',
+    blocos: 'Complete los campos obligatorios de los bloques lógicos.',
     corpo: 'Escriba el texto del documento.', filtros: 'Agregue al menos 1 filtro completo: campo, operador y valor.', colunas: 'Seleccione al menos 1 columna.',
     nome: 'Indique el nombre del archivo.', documento: 'Agregue un documento para estampar.',
     imagem: { seal: 'Seleccione un sello o arrastre una variable.', image: 'Envíe la imagen o arrastre la variable que la contiene.' },
-    arquivos: 'Agregue al menos 2 archivos o 1 campo de adjuntos.', tarefa: 'Indique el nombre de la tarea.', conteudo: 'Indique el contenido de la tarea.',
+    arquivos: 'Agregue al menos 2 documentos o 1 variable con varios archivos.', tarefa: 'Indique el nombre de la tarea.', conteudo: 'Indique el contenido de la tarea.',
   },
   tarefa: {
     nome: ref => `Aprobar el contrato ${ref}`,

@@ -1384,3 +1384,26 @@ Pedido da redatora: o campo Chancela aceita uma chancela fixa ou uma variável c
 - "Concluído por" da Aprovação aparece no protótipo direto no nó, e no produto fica dentro do grupo Tarefa.
 
 Print: `evidencias/proposta-90`.
+
+## Rodada 26 (2026-12-23): Juntar documentos com arquivo fixo, e "Blocos lógicos"
+
+Pedido da redatora: Juntar documentos usa o mesmo campo de arquivo dos outros nós, porque um documento fixo pode entrar em toda execução.
+"Blocos inteligentes" passa a se chamar "Blocos lógicos".
+
+1. **Documentos a juntar:** a área de upload recebe arquivo do computador ou variável de arquivo, até 20 entradas. Exemplo: o contrato gerado
+   no fluxo e os termos gerais de contratação, sempre iguais.
+2. **Instrução:** diz que a pessoa pode arrastar uma variável, que a variável com vários arquivos entra inteira e que o PDF segue a ordem da
+   lista. Os formatos aceitos ficam dentro da área de upload.
+3. **Mínimo:** 2 documentos, ou 1 variável com vários arquivos. Um único arquivo enviado é recusado ao salvar.
+4. **Variável sem arquivo na execução** é ignorada, como antes. O aviso fica na ajuda do campo.
+5. **Configuração do nó:** `files` guarda os arquivos enviados e as variáveis, na ordem do PDF.
+6. **Blocos lógicos:** nome trocado no botão e na mensagem de erro, em português, inglês ("Logic blocks") e espanhol ("Bloques lógicos").
+   O plugin do Word continua com o nome "Blocos inteligentes".
+
+**Ordem:** o documento novo entra no fim da lista. Para mudar a ordem, a pessoa remove e adiciona de novo.
+
+**Para o dev confirmar:** o limite de 20 documentos por execução, que é o da união de documentos da Assinatura.
+
+`_VariaveisDeArquivo.vue` saiu: nenhum nó usa mais o campo só de variáveis.
+
+Print: `evidencias/proposta-91`.
