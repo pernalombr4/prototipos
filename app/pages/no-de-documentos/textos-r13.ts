@@ -28,7 +28,7 @@ const pt = {
       { titulo: 'Notificação de Comparação', descricao: 'Envia uma notificação de comparação.' },
     ],
     crud: 'Operações CRUD',
-    marca: { novo: 'Nó novo', alterado: 'Nó alterado', tela: 'Tela nova', grupo: 'Grupo novo', secao: 'Seção nova' },
+    marca: { novo: 'Nó novo', alterado: 'Nó alterado', tela: 'Tela nova', grupo: 'Grupo novo', campo: 'Campo novo', aviso: 'Aviso novo' },
     aviso: {
       titulo: 'Você está vendo o MVP', descricao: 'O protótipo abre na primeira entrega da proposta.',
       mvp: 'MVP: 3 nós', completa: 'Proposta completa: 6 nós', completaTexto: 'Os 3 nós do MVP, mais:',
@@ -210,7 +210,7 @@ const pt = {
   aprovacao: {
     arquivos: {
       label: 'Arquivos',
-      ajuda: 'Adicione os arquivos que a pessoa confere antes de decidir. Eles aparecem na tarefa, com opção de visualizar e baixar.',
+      ajuda: 'Adicione os arquivos que a pessoa confere antes de decidir. Eles aparecem na tarefa, abaixo da descrição, com opção de visualizar e baixar.',
       instrucao: 'Você também pode arrastar para a área de upload uma variável de um campo do tipo arquivo. O arquivo dela aparece na tarefa.',
     },
     editar: {
@@ -279,8 +279,8 @@ const pt = {
   },
   tarefa: {
     nome: (ref: string) => `Aprovar o contrato ${ref}`,
-    aviso: (n: number) => n === 1 ? 'Confira o arquivo' : 'Confira os arquivos',
-    avisoDescricao: 'Ao concluir, o fluxo segue pela saída da opção escolhida.',
+    aviso: (n: number) => n === 0 ? 'Confira a descrição da tarefa' : n === 1 ? 'Confira a descrição da tarefa e o arquivo' : 'Confira a descrição da tarefa e os arquivos',
+    avisoDescricao: 'Em seguida, informe se você aprova ou rejeita. Ao concluir a tarefa, o fluxo segue pela saída da opção escolhida.',
     avisoEdicao: 'Os arquivos DOCX podem ser editados antes da decisão. A versão editada é a que segue no fluxo.',
     arquivos: 'Arquivos',
     detalhe: (quando: string, paginas: string) => `Anexado em ${quando} · ${paginas}`,
@@ -311,7 +311,7 @@ const en: TextosDaRodada13 = {
       { titulo: 'Comparison Notification', descricao: 'Sends a comparison notification.' },
     ],
     crud: 'CRUD Operations',
-    marca: { novo: 'New node', alterado: 'Changed node', tela: 'New screen', grupo: 'New group', secao: 'New section' },
+    marca: { novo: 'New node', alterado: 'Changed node', tela: 'New screen', grupo: 'New group', campo: 'New field', aviso: 'New notice' },
     aviso: {
       titulo: 'You are viewing the MVP', descricao: 'The prototype opens on the first delivery of the proposal.',
       mvp: 'MVP: 3 nodes', completa: 'Full proposal: 6 nodes', completaTexto: 'The 3 MVP nodes, plus:',
@@ -493,7 +493,7 @@ const en: TextosDaRodada13 = {
   aprovacao: {
     arquivos: {
       label: 'Files',
-      ajuda: 'Add the files that the person checks before deciding. They appear in the task, with the option to view and download them.',
+      ajuda: 'Add the files that the person checks before deciding. They appear in the task, below the description, with the option to view and download them.',
       instrucao: 'You can also drag a variable from a file field to the upload area. Its file appears in the task.',
     },
     editar: {
@@ -562,8 +562,8 @@ const en: TextosDaRodada13 = {
   },
   tarefa: {
     nome: ref => `Approve contract ${ref}`,
-    aviso: n => n === 1 ? 'Check the file' : 'Check the files',
-    avisoDescricao: 'When you complete the task, the flow continues through the output of the chosen option.',
+    aviso: n => n === 0 ? 'Check the task description' : n === 1 ? 'Check the task description and the file' : 'Check the task description and the files',
+    avisoDescricao: 'Then select whether you approve or reject. When you complete the task, the flow continues through the output of the chosen option.',
     avisoEdicao: 'DOCX files can be edited before the decision. The edited version is the one that continues in the flow.',
     arquivos: 'Files',
     detalhe: (quando, paginas) => `Attached on ${quando} · ${paginas}`,
@@ -592,7 +592,7 @@ const es: TextosDaRodada13 = {
       { titulo: 'Notificación de Comparación', descricao: 'Envía una notificación de comparación.' },
     ],
     crud: 'Operaciones CRUD',
-    marca: { novo: 'Nodo nuevo', alterado: 'Nodo modificado', tela: 'Pantalla nueva', grupo: 'Grupo nuevo', secao: 'Sección nueva' },
+    marca: { novo: 'Nodo nuevo', alterado: 'Nodo modificado', tela: 'Pantalla nueva', grupo: 'Grupo nuevo', campo: 'Campo nuevo', aviso: 'Aviso nuevo' },
     aviso: {
       titulo: 'Está viendo el MVP', descricao: 'El prototipo se abre en la primera entrega de la propuesta.',
       mvp: 'MVP: 3 nodos', completa: 'Propuesta completa: 6 nodos', completaTexto: 'Los 3 nodos del MVP, más:',
@@ -774,7 +774,7 @@ const es: TextosDaRodada13 = {
   aprovacao: {
     arquivos: {
       label: 'Archivos',
-      ajuda: 'Agregue los archivos que la persona revisa antes de decidir. Aparecen en la tarea, con opción de ver y descargar.',
+      ajuda: 'Agregue los archivos que la persona revisa antes de decidir. Aparecen en la tarea, debajo de la descripción, con opción de ver y descargar.',
       instrucao: 'También puede arrastrar al área de carga una variable de un campo de tipo archivo. Su archivo aparece en la tarea.',
     },
     editar: {
@@ -843,8 +843,8 @@ const es: TextosDaRodada13 = {
   },
   tarefa: {
     nome: ref => `Aprobar el contrato ${ref}`,
-    aviso: n => n === 1 ? 'Revise el archivo' : 'Revise los archivos',
-    avisoDescricao: 'Al completar la tarea, el flujo sigue por la salida de la opción elegida.',
+    aviso: n => n === 0 ? 'Revise la descripción de la tarea' : n === 1 ? 'Revise la descripción de la tarea y el archivo' : 'Revise la descripción de la tarea y los archivos',
+    avisoDescricao: 'Después, indique si aprueba o rechaza. Al completar la tarea, el flujo sigue por la salida de la opción elegida.',
     avisoEdicao: 'Los archivos DOCX se pueden editar antes de la decisión. La versión editada es la que sigue en el flujo.',
     arquivos: 'Archivos',
     detalhe: (quando, paginas) => `Adjuntado el ${quando} · ${paginas}`,

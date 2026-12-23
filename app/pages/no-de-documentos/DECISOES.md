@@ -1438,3 +1438,27 @@ Os rótulos de dentro dos 2 nós seguem o nome: seção Arquivos, campos "Arquiv
 erros e as variáveis de saída ("Arquivo carimbado" e "PDF com os arquivos"). Os nomes da configuração do nó (`documents`, `files`) não mudam.
 
 Print: `evidencias/proposta-93`.
+
+## Rodada 29 (2026-12-23): os arquivos abaixo da descrição da tarefa
+
+Pedido da redatora: na tarefa de quem aprova, os arquivos saem da seção Ação e ficam no formulário da tarefa, logo abaixo da descrição. A
+Ação fica com o aviso que introduz o que a pessoa precisa fazer.
+
+1. **Arquivos:** campo de "Detalhes da tarefa", entre Descrição e Responsável. Cada linha tem visualizar, baixar e, no DOCX que permite
+   edição, Editar. Sem arquivo no nó, o campo não aparece.
+2. **Aviso da Ação**, acima da escolha entre Aprovado e Rejeitado:
+
+   | A tarefa tem | Título do aviso |
+   |---|---|
+   | nenhum arquivo | Confira a descrição da tarefa |
+   | 1 arquivo | Confira a descrição da tarefa e o arquivo |
+   | 2 ou mais | Confira a descrição da tarefa e os arquivos |
+
+   Texto, igual nos 3 casos: "Em seguida, informe se você aprova ou rejeita. Ao concluir a tarefa, o fluxo segue pela saída da opção
+   escolhida."
+3. **O aviso aparece também sem arquivo.** Antes, só aparecia com arquivo. Com a tarefa concluída, ele some.
+4. **Edição do DOCX:** a explicação saiu do aviso e fica abaixo da lista de arquivos, só quando há arquivo que a pessoa pode editar.
+5. **Nó Aprovação:** a ajuda do campo Arquivos diz que eles aparecem na tarefa, abaixo da descrição.
+6. **Marca do que é novo:** 2 na tarefa, "Campo novo" e "Aviso novo", no lugar de "Seção nova" (rodada 27).
+
+Prints: `evidencias/proposta-94` e `evidencias/proposta-95`.

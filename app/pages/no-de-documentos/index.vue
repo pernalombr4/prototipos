@@ -198,7 +198,7 @@ function reiniciar() {
             @click="mvp = !mvp"
           />
         </UTooltip>
-        <UTooltip text="Marca os nós, o grupo Arquivos, a tela Chancelas no menu e a seção Arquivos da tarefa. O contorno e a etiqueta são guia do protótipo. Não fazem parte da tela.">
+        <UTooltip text="Marca os nós, o grupo Arquivos, a tela Chancelas no menu, os arquivos e o aviso da tarefa de quem aprova. O contorno e a etiqueta são guia do protótipo. Não fazem parte da tela.">
           <UButton
             label="Marcar o que é novo"
             :icon="marcas ? 'i-lucide-circle-check' : 'i-lucide-circle'"
@@ -218,7 +218,7 @@ function reiniciar() {
         </template>
         <template v-else-if="tela === 'tarefa'">
           <UButton
-            v-for="c in ([{ v: 'um', l: '1 arquivo' }, { v: 'varios', l: mvp ? '2 arquivos' : '2 arquivos, com edição' }, { v: 'nenhum', l: 'Sem arquivo (como é hoje)' }] as const)"
+            v-for="c in ([{ v: 'um', l: '1 arquivo' }, { v: 'varios', l: mvp ? '2 arquivos' : '2 arquivos, com edição' }, { v: 'nenhum', l: 'Sem arquivo' }] as const)"
             :key="c.v"
             :label="c.l"
             size="xs"

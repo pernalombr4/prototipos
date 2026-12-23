@@ -13,9 +13,10 @@
  *  - a seção "Ação": o rádio Aprovação (Aprovado e Rejeitado) e, na recusa, o Motivo obrigatório;
  *  - o rodapé fixo: Salvar alterações, Guardar progresso, Concluir tarefa. Some quando a tarefa está concluída.
  *
- * PROPOSTA, só dentro da seção "Ação" e só quando o nó tem arquivos:
- *  1. o aviso "Confira o arquivo";
- *  2. a lista Arquivos, 1 linha por arquivo, com ver (janela por cima), baixar e, no DOCX, editar quando o nó permite.
+ * PROPOSTA:
+ *  1. em "Detalhes da tarefa", logo abaixo da Descrição, o campo Arquivos, quando o nó tem arquivos: 1 linha por arquivo, com ver
+ *     (janela por cima), baixar e, no DOCX, editar quando o nó permite;
+ *  2. na seção "Ação", o aviso com o que conferir: a descrição e, quando há, os arquivos.
  */
 import { AGORA, camposDeContratos, itens, pessoas } from './mocks'
 import type { ArquivoDaTarefa } from './mocks'
@@ -32,7 +33,7 @@ const props = defineProps<{
   t: Textos
   config: Aprovacao
   arquivos: ArquivoDaTarefa[]
-  /** ANDAIME: marca o aviso e a lista Arquivos. */
+  /** ANDAIME: marca o campo Arquivos e o aviso da Ação. */
   marcar?: boolean
 }>()
 
@@ -411,6 +412,26 @@ defineExpose({ reiniciar })
                           <p class="px-3 pb-2 text-right text-xs text-muted">{{ tt.palavras(descricao ? descricao.split(/\s+/).length : 0, descricao.length) }}</p>
                         </div>
                       </UFormField>
+                      <!-- PROPOSTA 1: os arquivos, logo abaixo da descrição -->
+                      <UFormField v-if="lista.length" :label="nt.arquivos" :help="lista.some(podeEditar) ? nt.avisoEdicao : undefined" class="relative" data-arquivos-da-tarefa>
+                        <MarcaDoNovo v-if="marcar" :rotulo="t.r13.canvas.marca.campo" lugar="right-3 -top-3" class="-inset-x-2 -bottom-2 -top-8" />
+                        <div class="space-y-2">
+                          <div v-for="(a, i) in lista" :key="a.nome" class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
+                            <div class="flex min-w-0 items-center gap-3">
+                              <UIcon :name="iconeDe(a)" class="size-5 shrink-0 text-dimmed" />
+                              <div class="min-w-0">
+                                <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="a.nome" @click="vendo = i">{{ a.nome }}</ULink>
+                                <p class="truncate text-xs text-muted">{{ a.editadoEm ? nt.editado(aprovador.nome, fmt(a.editadoEm)) : nt.detalhe(fmt(criadaEm), tt.paginas(a.paginas.length || 1)) }}</p>
+                              </div>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-1">
+                              <UButton v-if="podeEditar(a)" :label="nt.editar" icon="i-lucide-pencil" size="xs" color="neutral" variant="outline" class="mr-1" @click="editar(i)" />
+                              <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.visualizar2}: ${a.nome}`" @click="vendo = i" /></UTooltip>
+                              <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.baixar}: ${a.nome}`" /></UTooltip>
+                            </div>
+                          </div>
+                        </div>
+                      </UFormField>
                       <UFormField :label="tt.responsavel">
                         <div class="flex items-center justify-between gap-2 rounded-md border border-default bg-default px-2.5 py-1.5 text-sm">
                           <span class="truncate">{{ aprovador.nome }}</span><UIcon name="i-lucide-chevron-down" class="size-4 text-dimmed" />
@@ -463,36 +484,10 @@ defineExpose({ reiniciar })
                         <AjudaDoCampo :texto="tt.acaoAjuda" />
                       </div>
 
-                      <div v-if="lista.length" class="relative space-y-4">
-                        <MarcaDoNovo v-if="marcar" :rotulo="t.r13.canvas.marca.secao" lugar="right-3 -top-3" class="-inset-2" />
-                        <!-- PROPOSTA 1: o aviso -->
-                        <UAlert
-                          v-if="!concluida"
-                          color="info"
-                          variant="subtle"
-                          icon="i-lucide-file-check-2"
-                          :title="nt.aviso(lista.length)"
-                          :description="config.allow_edit && lista.some(a => a.html) ? `${nt.avisoDescricao} ${nt.avisoEdicao}` : nt.avisoDescricao"
-                        />
-
-                        <!-- PROPOSTA 2: os arquivos -->
-                        <div class="space-y-2" data-arquivos-da-tarefa>
-                          <p class="text-sm font-medium text-highlighted">{{ nt.arquivos }}</p>
-                          <div v-for="(a, i) in lista" :key="a.nome" class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-accented/40">
-                            <div class="flex min-w-0 items-center gap-3">
-                              <UIcon :name="iconeDe(a)" class="size-5 shrink-0 text-dimmed" />
-                              <div class="min-w-0">
-                                <ULink as="button" class="block max-w-full truncate text-left text-sm font-medium hover:underline" :title="a.nome" @click="vendo = i">{{ a.nome }}</ULink>
-                                <p class="truncate text-xs text-muted">{{ a.editadoEm ? nt.editado(aprovador.nome, fmt(a.editadoEm)) : nt.detalhe(fmt(criadaEm), tt.paginas(a.paginas.length || 1)) }}</p>
-                              </div>
-                            </div>
-                            <div class="flex shrink-0 items-center gap-1">
-                              <UButton v-if="podeEditar(a)" :label="nt.editar" icon="i-lucide-pencil" size="xs" color="neutral" variant="outline" class="mr-1" @click="editar(i)" />
-                              <UTooltip :text="tt.visualizar2"><UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.visualizar2}: ${a.nome}`" @click="vendo = i" /></UTooltip>
-                              <UTooltip :text="tt.baixar"><UButton icon="i-lucide-download" size="xs" color="neutral" variant="ghost" :aria-label="`${tt.baixar}: ${a.nome}`" /></UTooltip>
-                            </div>
-                          </div>
-                        </div>
+                      <!-- PROPOSTA 2: o aviso, com o que conferir antes de decidir -->
+                      <div v-if="!concluida" class="relative" data-aviso-da-acao>
+                        <MarcaDoNovo v-if="marcar" :rotulo="t.r13.canvas.marca.aviso" lugar="right-3 -top-3" class="-inset-2" />
+                        <UAlert color="info" variant="subtle" icon="i-lucide-file-check-2" :title="nt.aviso(lista.length)" :description="nt.avisoDescricao" />
                       </div>
 
                       <!-- A decisão: o rádio Aprovação do develop -->
