@@ -1308,3 +1308,20 @@ Pedido da redatora: a área do texto do bloco de repetição deve ter o mesmo ac
 
 Conferido na tela: bloco novo, bloco preenchido, condição dentro da repetição, tema escuro, espanhol e largura de celular. Print:
 `evidencias/proposta-86`.
+
+## Rodada 23 (2026-12-23): 1 campo de arquivos na Aprovação
+
+Pedido da redatora: "Arquivos padrão" e "Arquivos" não fazem sentido separados, e o vínculo com o item é da definição da tarefa.
+
+1. **Arquivos:** 1 campo só, com o desenho da área de upload que o produto já tem. A mesma área recebe um arquivo do computador ou uma
+   variável de arquivo do painel Variáveis de Entrada, e a instrução do campo diz isso. Variável de outro tipo é recusada com o aviso do
+   produto.
+2. **Lista:** arquivo e variável ficam na mesma lista, 1 por linha, na ordem em que entraram. A linha da variável mostra a chave e, embaixo,
+   o nome, o nó e o exemplo. Ela só tem o botão de remover, porque o arquivo só existe na execução. O limite de 10 conta os 2 tipos.
+3. **Ajuda do campo:** "Adicione os arquivos que a pessoa confere antes de decidir. Eles aparecem na tarefa, com opção de visualizar e baixar."
+4. **Vincular um item a esta tarefa?** sai de Permissões e vai para Definição da Tarefa, depois dos arquivos. É mudança em campo que já
+   existe no produto; nome, ajuda e comportamento continuam iguais.
+5. **Configuração do nó:** `default_files` deixa de existir. `files` guarda os arquivos enviados e as variáveis.
+
+O que não muda: a tarefa, os outros campos da Aprovação e o nó Carimbar documento, que usa a mesma área de upload só para imagem.
+Print: `evidencias/proposta-87`.

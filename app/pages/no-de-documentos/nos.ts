@@ -1,6 +1,6 @@
 /**
  * Os 6 nós da rodada 13 e o que cada um guarda. PROPOSTA inteira, salvo `Aprovacao`, que já existe no Spaceflow:
- * nela, só `default_files`, `files`, `allow_edit` e `on_final_due` são novos.
+ * nela, só `files`, `allow_edit` e `on_final_due` são novos.
  *
  * - Gerar PDF e Gerar DOCX: um modelo de texto, da categoria ou montado no nó; a saída é só o arquivo;
  * - Gerar planilha: um relatório da categoria ou uma planilha montada no nó; a saída é só o arquivo;
@@ -102,10 +102,8 @@ export interface Aprovacao {
   label: string
   task_name: string
   task_content: string
-  /** NOVO: os arquivos fixos, enviados no nó. */
-  default_files: ArquivoEnviado[]
-  /** NOVO: as variáveis com os arquivos que a pessoa confere na tarefa. */
-  files: string[]
+  /** NOVO: os arquivos que a pessoa confere na tarefa, enviados no nó ou vindos de uma variável do fluxo. */
+  files: (ArquivoEnviado | string)[]
   /** NOVO: quem aprova pode editar o DOCX antes de decidir. */
   allow_edit: boolean
   due: Prazo
@@ -187,7 +185,7 @@ export function juncaoNova(): Juncao {
 
 export function aprovacaoNova(): Aprovacao {
   return {
-    tipo: 'aprovacao', label: '', task_name: '', task_content: '', default_files: [], files: [], allow_edit: false,
+    tipo: 'aprovacao', label: '', task_name: '', task_content: '', files: [], allow_edit: false,
     due: prazoVazio(), final_due: prazoVazio(), on_final_due: 'keep_open',
     enable_notifications: false, task_points: null, task_priority: 'normal', task_item: '', creator: null,
     collaborators: [], assign_to: null, alternative_responsible: null, external_task: false,

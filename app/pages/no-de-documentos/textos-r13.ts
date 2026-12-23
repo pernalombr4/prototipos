@@ -198,13 +198,13 @@ const pt = {
   },
   envio: {
     instrucao: 'Clique ou arraste um arquivo para esta área para fazer upload', suporte: 'Suporte para upload único ou em massa',
-    ver: 'Visualizar', baixar: 'Baixar', remover: 'Remover arquivo',
+    ver: 'Visualizar', baixar: 'Baixar', remover: 'Remover arquivo', removerVariavel: 'Remover variável',
   },
   aprovacao: {
-    arquivosPadrao: { label: 'Arquivos padrão', ajuda: 'Adicione os arquivos fixos que acompanham a tarefa em toda execução do fluxo.' },
     arquivos: {
       label: 'Arquivos',
-      ajuda: 'Os arquivos gerados ou recebidos no fluxo que a pessoa confere antes de decidir. Eles aparecem na tarefa, com visualização e download.',
+      ajuda: 'Adicione os arquivos que a pessoa confere antes de decidir. Eles aparecem na tarefa, com opção de visualizar e baixar.',
+      instrucao: 'Você também pode arrastar para a área de upload uma variável de um campo do tipo arquivo. O arquivo dela aparece na tarefa.',
     },
     editar: {
       label: 'Permitir editar os arquivos antes de aprovar',
@@ -474,13 +474,13 @@ const en: TextosDaRodada13 = {
   },
   envio: {
     instrucao: 'Click or drag a file to this area to upload', suporte: 'Support for single or bulk upload',
-    ver: 'View', baixar: 'Download', remover: 'Remove file',
+    ver: 'View', baixar: 'Download', remover: 'Remove file', removerVariavel: 'Remove variable',
   },
   aprovacao: {
-    arquivosPadrao: { label: 'Default files', ajuda: 'Add the fixed files that go with the task on every run of the flow.' },
     arquivos: {
       label: 'Files',
-      ajuda: 'The files generated or received in the flow that the person checks before deciding. They appear in the task, with preview and download.',
+      ajuda: 'Add the files that the person checks before deciding. They appear in the task, with the option to view and download them.',
+      instrucao: 'You can also drag a variable from a file field to the upload area. Its file appears in the task.',
     },
     editar: {
       label: 'Allow editing the files before approving',
@@ -748,13 +748,13 @@ const es: TextosDaRodada13 = {
   },
   envio: {
     instrucao: 'Haga clic o arrastre un archivo a esta área para cargar', suporte: 'Soporte para carga única o masiva',
-    ver: 'Ver', baixar: 'Descargar', remover: 'Eliminar archivo',
+    ver: 'Ver', baixar: 'Descargar', remover: 'Eliminar archivo', removerVariavel: 'Eliminar variable',
   },
   aprovacao: {
-    arquivosPadrao: { label: 'Archivos predeterminados', ajuda: 'Agregue los archivos fijos que acompañan la tarea en cada ejecución del flujo.' },
     arquivos: {
       label: 'Archivos',
-      ajuda: 'Los archivos generados o recibidos en el flujo que la persona revisa antes de decidir. Aparecen en la tarea, con visualización y descarga.',
+      ajuda: 'Agregue los archivos que la persona revisa antes de decidir. Aparecen en la tarea, con opción de ver y descargar.',
+      instrucao: 'También puede arrastrar al área de carga una variable de un campo de tipo archivo. Su archivo aparece en la tarea.',
     },
     editar: {
       label: 'Permitir editar los archivos antes de aprobar',

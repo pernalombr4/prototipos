@@ -152,7 +152,7 @@ export function resumoDe(c: Configuracao, t: Textos, rotulo: (chave: string) => 
     return r.carimbo(imagem, c.pages === 'last')
   }
   if (c.tipo === 'juntar') return r.juncao(c.files.length)
-  return r.aprovacao(c.files.length + c.default_files.length)
+  return r.aprovacao(c.files.length)
 }
 
 

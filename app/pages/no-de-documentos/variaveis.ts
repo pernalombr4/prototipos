@@ -132,7 +132,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       criar(no.id, 'content', s.conteudo, 'String', ''),
       criar(no.id, 'comment', s.comentar, 'String', ''),
       criar(no.id, 'task', s.tarefa, 'Item', '#16436', { icone: 'i-lucide-clipboard-check' }),
-      criar(no.id, 'files', s.arquivosAprovados, 'File', 'Contrato CT-0142 Aurora Logística.pdf', { varios: c.files.length + c.default_files.length > 1 }),
+      criar(no.id, 'files', s.arquivosAprovados, 'File', 'Contrato CT-0142 Aurora Logística.pdf', { varios: c.files.length > 1 }),
       criar(no.id, 'decided_by', s.decididoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
     ]
   }

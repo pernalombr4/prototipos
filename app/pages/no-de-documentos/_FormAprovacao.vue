@@ -2,15 +2,15 @@
 /**
  * O corpo do nó Aprovação, copiado do develop em 2026-12-23 (`<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524`):
  * seções, ordem, nomes, larguras e grupos. NADA AQUI É PROPOSTA, com 4 exceções:
- *  1. o campo Arquivos padrão, logo abaixo do Conteúdo da Tarefa;
- *  2. o campo Arquivos, em seguida;
- *  3. a chave "Permitir editar os arquivos antes de aprovar", que só aparece com arquivo;
+ *  1. o campo Arquivos, logo abaixo do Conteúdo da Tarefa: arquivo enviado ou variável de arquivo, na mesma área;
+ *  2. a chave "Permitir editar os arquivos antes de aprovar", que só aparece com arquivo;
+ *  3. "Vincular um item a esta tarefa?" na Definição da Tarefa. No develop, ele fica em Permissões;
  *  4. "Quando o prazo final acabar", no fim do grupo Prazo final da tarefa, com a saída Prazo esgotado.
  */
 import type { CampoComErro } from './documento'
 import { temPrazoFinal } from './documento'
 import { pessoas } from './mocks'
-import type { Aprovacao, ArquivoEnviado, Unidade } from './nos'
+import type { Aprovacao, Unidade } from './nos'
 import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
@@ -20,7 +20,6 @@ import GrupoDoNo from './_GrupoDoNo.vue'
 import CampoDoNo from './_CampoDoNo.vue'
 import EditorDoTexto from './_EditorDoTexto.vue'
 import EnvioDeArquivo from './_EnvioDeArquivo.vue'
-import VariaveisDeArquivo from './_VariaveisDeArquivo.vue'
 import CampoDeVariavel from './_CampoDeVariavel.vue'
 
 const props = defineProps<{ t: Textos, erros: CampoComErro[], semEdicao?: boolean }>()
@@ -59,12 +58,6 @@ const prazos = computed(() => [
   { chave: 'final_due' as const, textos: h.value.prazoFinal },
 ])
 const numeroOuVariavel = (v: string) => v.trim() === '' ? null : Number.isNaN(Number(v)) ? v : Number(v)
-
-const enviados = computed<ArquivoEnviado[]>({
-  get: () => c.value.default_files,
-  set: (v) => { c.value.default_files = v },
-})
-const temArquivo = computed(() => c.value.files.length + c.value.default_files.length > 0)
 </script>
 
 <template>
@@ -79,14 +72,15 @@ const temArquivo = computed(() => c.value.files.length + c.value.default_files.l
       </CampoDoNo>
 
       <!-- PROPOSTAS 1, 2 e 3 -->
-      <CampoDoNo :campo="a.arquivosPadrao">
-        <EnvioDeArquivo v-model="enviados" :t="t" :max="10" />
-      </CampoDoNo>
       <CampoDoNo :campo="a.arquivos" data-arquivos>
-        <VariaveisDeArquivo v-model="c.files" :t="t" :rotulo="a.arquivos.label" />
+        <EnvioDeArquivo v-model="c.files" :t="t" :max="10" com-variaveis />
       </CampoDoNo>
-      <CampoDoNo v-if="temArquivo && !semEdicao" :campo="a.editar">
+      <CampoDoNo v-if="c.files.length && !semEdicao" :campo="a.editar">
         <USwitch v-model="c.allow_edit" :aria-label="a.editar.label" />
+      </CampoDoNo>
+
+      <CampoDoNo :campo="h.item">
+        <SelecaoDoNo v-model="c.task_item" :t="t" :items="itensDoFluxo" aceita="item" :rotulo="h.item.label" />
       </CampoDoNo>
 
       <GrupoDoNo v-for="p in prazos" :key="p.chave" :campo="{ label: p.textos.titulo, ajuda: p.textos.ajuda }" :data-prazo="p.chave">
@@ -146,9 +140,6 @@ const temArquivo = computed(() => c.value.files.length + c.value.default_files.l
         <div class="flex justify-center rounded-lg border border-default bg-elevated/25 px-4 py-6">
           <UButton :label="h.adicionar" color="primary" variant="subtle" size="sm" />
         </div>
-      </CampoDoNo>
-      <CampoDoNo :campo="h.item">
-        <SelecaoDoNo v-model="c.task_item" :t="t" :items="itensDoFluxo" aceita="item" :rotulo="h.item.label" />
       </CampoDoNo>
       <CampoDoNo :campo="h.criador">
         <SelecaoDoNo v-model="c.creator" :t="t" :items="membros" aceita="membro" :rotulo="h.criador.label" />

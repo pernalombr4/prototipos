@@ -5,7 +5,7 @@
  */
 import type { CampoComErro } from './documento'
 import { carimboPersonalizado, chancelaPorId, chancelasDoWorkspace } from './mocks'
-import type { Carimbo } from './nos'
+import type { ArquivoEnviado, Carimbo } from './nos'
 import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
@@ -44,7 +44,7 @@ const regraDaVariavel = computed(() => {
 })
 
 const documento = computed({ get: () => c.value.document ? [c.value.document] : [], set: (v) => { c.value.document = v[0] ?? '' } })
-const imagemPadrao = computed({ get: () => c.value.default_image ? [c.value.default_image] : [], set: (v) => { c.value.default_image = v[0] ?? null } })
+const imagemPadrao = computed({ get: () => c.value.default_image ? [c.value.default_image] : [], set: (v: (ArquivoEnviado | string)[]) => { c.value.default_image = (v[0] as ArquivoEnviado) ?? null } })
 const imagem = computed({ get: () => c.value.image ? [c.value.image] : [], set: (v) => { c.value.image = v[0] ?? '' } })
 
 const secoes = computed(() => [
