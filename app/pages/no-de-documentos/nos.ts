@@ -28,9 +28,7 @@ export interface Gerador {
   /** `category` = Template de Documentos da categoria; `node` = modelo montado no nó. */
   source: 'category' | 'node' | null
   template_category: string
-  template_mode: 'fixed' | 'variable'
   template_id: number | null
-  template_variable: string
   map: Mapa
   /** Modelo de texto montado no nó (PDF e DOCX), em HTML. */
   body: string
@@ -132,9 +130,7 @@ export function geradorNovo(tipo: TipoDeGerador): Gerador {
     label: '',
     source: null,
     template_category: 'contratos',
-    template_mode: 'fixed',
     template_id: null,
-    template_variable: '',
     map: {},
     body: '',
     table: tabelaNova(),
@@ -275,12 +271,21 @@ export function fluxoDeOutraCategoria(): Fluxo {
   return emLinha('pedidos', 'pdf', { ...geradorDoContrato(), file_name: `Contrato do pedido ${chave('trig', 'numero_do_pedido')}` })
 }
 
-/** 1 modelo por idioma: o campo do item diz qual usar, e 1 mapa reúne as variáveis dos modelos. */
-export function fluxoPorVariavel(): Fluxo {
-  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), template_mode: 'variable', template_id: null, template_variable: chave('trig', 'modelo_do_contrato') })
-}
+const variavel = (no: string, campo: string, nome: string) => etiqueta(chave(no, campo), nome)
 
-const corpoDaProposta = () => `<h1 style="text-align: center">Proposta comercial</h1><p>Para: ${etiqueta(chave('trig', 'cliente'), 'Cliente')}, CNPJ ${etiqueta(chave('trig', 'cnpj'), 'CNPJ')}.</p><p>A mensalidade é de <strong>${etiqueta(chave('trig', 'valor_mensal'), 'Valor mensal')}</strong>, com início em ${etiqueta(chave('trig', 'data_de_inicio'), 'Data de início')} e vigência de ${etiqueta(chave('trig', 'vigencia_meses'), 'Vigência em meses')} meses.</p><h2>Contratos ativos</h2><div data-tabela='${JSON.stringify(tabelaDosAtivos())}'></div><p>Proposta válida por 15 dias.</p>`
+/** Texto com 1 condição, que tem os 2 casos, e 1 repetição sobre o campo Repetidor do contrato. */
+function corpoDaProposta(): string {
+  const regras = JSON.stringify([{ campo: chave('trig', 'vigencia_meses'), op: 'gt', valor: '12' }])
+  return [
+    '<h1 style="text-align: center">Proposta comercial</h1>',
+    `<p>Para: ${variavel('trig', 'cliente', 'Cliente')}, CNPJ ${variavel('trig', 'cnpj', 'CNPJ')}.</p>`,
+    `<p>A mensalidade é de <strong>${variavel('trig', 'valor_mensal', 'Valor mensal')}</strong>, com início em ${variavel('trig', 'data_de_inicio', 'Data de início')} e vigência de ${variavel('trig', 'vigencia_meses', 'Vigência em meses')} meses.</p>`,
+    `<div data-bloco="condicao" data-juncao="e" data-regras='${regras}'><div data-bloco="trecho"><p>O valor é reajustado a cada 12 meses pelo IPCA.</p></div><div data-bloco="senao"><p>O valor é fixo durante toda a vigência.</p></div></div>`,
+    '<h2>Itens contratados</h2>',
+    `<div data-bloco="repeticao" data-lista="${chave('trig', 'itens_contratados')}"><p>${variavel('trig', 'itens_contratados.descricao', 'Descrição')}, quantidade ${variavel('trig', 'itens_contratados.quantidade', 'Quantidade')}: ${variavel('trig', 'itens_contratados.valor', 'Valor')}.</p></div>`,
+    '<p>Proposta válida por 15 dias.</p>',
+  ].join('')
+}
 
 export function tabelaDosAtivos(): TabelaDeItens {
   return { category: 'contratos', scope: 'some', filters: [{ field: 'status', op: '_in', value: ['Ativo'] }], columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' }

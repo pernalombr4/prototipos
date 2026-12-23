@@ -23,7 +23,7 @@ const c = defineModel<Juncao>({ required: true })
     <USeparator />
     <section class="space-y-4">
       <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ t.r13.juntar.secoes.arquivo }}</h3>
-      <NomeDoArquivo v-model="c.file_name" :t="t" extensao="pdf" :instrucao="t.r13.gerar.nomeInstrucao" :placeholder="t.r13.gerar.nomePlaceholder" :erro="erros.includes('nome') ? t.r13.erros.nome : undefined" obrigatorio />
+      <NomeDoArquivo v-model="c.file_name" :t="t" :instrucao="t.r13.gerar.nomeInstrucao" :erro="erros.includes('nome') ? t.r13.erros.nome : undefined" obrigatorio />
     </section>
   </div>
 </template>

@@ -3,8 +3,8 @@
  *
  * - Gerar PDF e Gerar DOCX usam modelo de texto; Gerar planilha, modelo de planilha. Os 3 aceitam o modelo da
  *   categoria ou um montado no nó, e a saída é só o arquivo.
- * - O mapa liga cada variável do modelo a uma do fluxo. A de mesmo nome já vem ligada; a que faltar não impede de
- *   salvar, e o documento sai com o espaço em branco.
+ * - O mapa liga cada variável do modelo a uma do fluxo. A correspondência encontrada já vem preenchida; a que faltar
+ *   não impede de salvar, e o local dela fica em branco no documento gerado.
  * - Carimbar e Juntar entregam PDF e convertem antes o DOCX, DOC, ODT ou RTF que receberem.
  */
 import type { CampoDaCategoria, FiltroDeItem, ItemDeContrato, ModeloDeDocumento, Operador, VariavelDoModelo } from './mocks'
@@ -22,27 +22,16 @@ export function modelosDaCategoria(c: Gerador): ModeloDeDocumento[] {
   return modelos.filter(m => m.categoria === c.template_category && m.tipo === (c.tipo === 'planilha' ? 'planilha' : 'texto'))
 }
 
-/** Os modelos que a execução pode usar: o escolhido ou, por variável, todos os da categoria. */
-export function modelosPossiveis(c: Gerador): ModeloDeDocumento[] {
-  if (c.source !== 'category') return []
-  if (c.template_mode === 'variable') return modelosDaCategoria(c)
-  return modelos.filter(m => m.id === c.template_id)
-}
-
-/** Uma linha do mapa: a variável, os modelos que a usam e, no campo de uma lista, a lista a que pertence. */
-export interface LinhaDoMapa { chave: string, nome: string, modelos: string[], lista?: boolean, dentroDe?: string }
+/** Uma linha do mapa: a variável do modelo e, no campo de uma lista, a lista a que pertence. */
+export interface LinhaDoMapa { chave: string, nome: string, lista?: boolean, dentroDe?: string }
 
 export function linhasDoMapa(c: Gerador): LinhaDoMapa[] {
-  const linhas: LinhaDoMapa[] = []
-  const somar = (v: VariavelDoModelo, modelo: string, dentroDe?: string) => {
+  const linha = (v: VariavelDoModelo, dentroDe?: string): LinhaDoMapa[] => {
     const chave = dentroDe ? `${dentroDe}.${v.chave}` : v.chave
-    const ja = linhas.find(l => l.chave === chave)
-    if (ja) ja.modelos.push(modelo)
-    else linhas.push({ chave, nome: v.nome, modelos: [modelo], lista: !!v.lista, dentroDe })
-    v.lista?.forEach(f => somar(f, modelo, chave))
+    return [{ chave, nome: v.nome, lista: !!v.lista, dentroDe }, ...(v.lista ?? []).flatMap(f => linha(f, chave))]
   }
-  modelosPossiveis(c).forEach(m => m.variaveis.forEach(v => somar(v, m.nome)))
-  return linhas
+  if (c.source !== 'category') return []
+  return modelos.find(m => m.id === c.template_id)?.variaveis.flatMap(v => linha(v)) ?? []
 }
 
 const ultimaParte = (chave: string) => chave.split('.').pop()!
@@ -66,6 +55,12 @@ export function ligarPeloNome(c: Gerador, grupos: GrupoDeVariaveis[]): Mapa {
   return mapa
 }
 
+/** O que o mapa encontra sozinho, para separar "Não encontrada" do que a pessoa deixou sem ligação. */
+export function sugestoesDoMapa(c: Gerador, grupos: GrupoDeVariaveis[]): Mapa {
+  const listas = Object.fromEntries(linhasDoMapa(c).filter(l => l.lista && c.map[l.chave]).map(l => [l.chave, c.map[l.chave]!]))
+  return ligarPeloNome({ ...c, map: listas }, grupos)
+}
+
 export function semLigacao(c: Gerador): LinhaDoMapa[] {
   return linhasDoMapa(c).filter(l => !c.map[l.chave]?.trim())
 }
@@ -74,10 +69,15 @@ export function semLigacao(c: Gerador): LinhaDoMapa[] {
  * Erros, saídas e resumo do card                                      *
  * ------------------------------------------------------------------ */
 
-export type CampoComErro = 'origem' | 'modelo' | 'corpo' | 'filtros' | 'colunas' | 'nome' | 'documento' | 'imagem' | 'arquivos' | 'tarefa' | 'conteudo'
+export type CampoComErro = 'origem' | 'modelo' | 'corpo' | 'blocos' | 'filtros' | 'colunas' | 'nome' | 'documento' | 'imagem' | 'arquivos' | 'tarefa' | 'conteudo'
 
 export function temConteudo(html: string) {
   return /data-variavel|data-tabela/.test(html) || html.replace(/<[^>]*>/g, '').trim() !== ''
+}
+
+/** Condição sem campo ou valor e repetição sem lista ficam marcadas no HTML do texto. */
+export function temBlocoIncompleto(html: string) {
+  return html.includes('data-incompleto')
 }
 
 export function imagemCompleta(c: Carimbo) {
@@ -91,8 +91,9 @@ export function errosDe(c: Configuracao, varios: (chave: string) => boolean = ()
   const e: CampoComErro[] = []
   if (ehGerador(c)) {
     if (!c.source) e.push('origem')
-    if (c.source === 'category' && !(c.template_mode === 'fixed' ? c.template_id : c.template_variable.trim())) e.push('modelo')
+    if (c.source === 'category' && !c.template_id) e.push('modelo')
     if (c.source === 'node' && c.tipo !== 'planilha' && !temConteudo(c.body)) e.push('corpo')
+    if (c.source === 'node' && c.tipo !== 'planilha' && temBlocoIncompleto(c.body)) e.push('blocos')
     if (c.source === 'node' && c.tipo === 'planilha') {
       if (c.table.scope === 'some' && !c.table.filters.some(filtroCompleto)) e.push('filtros')
       if (!c.table.columns.length) e.push('colunas')
@@ -130,7 +131,7 @@ export function resumoDe(c: Configuracao, t: Textos, rotulo: (chave: string) => 
   if (ehGerador(c)) {
     if (c.source === 'node') return c.tipo === 'planilha' ? r.colunas(c.table.columns.length) : r.montado
     const falta = semLigacao(c).length
-    const base = c.template_mode === 'variable' ? r.porVariavel(rotulo(c.template_variable)) : r.modelo(modelos.find(m => m.id === c.template_id)?.nome ?? '')
+    const base = r.modelo(modelos.find(m => m.id === c.template_id)?.nome ?? '')
     return falta ? `${base} ${r.semLigacao(falta)}` : base
   }
   if (c.tipo === 'carimbar') {

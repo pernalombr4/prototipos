@@ -25,6 +25,8 @@ export interface Variavel {
   varios?: boolean
   /** Os campos de cada linha, quando a variável é uma lista. */
   campos?: Variavel[]
+  /** A chave da lista a que o campo pertence. */
+  lista?: string
 }
 
 export interface GrupoDeVariaveis { no: string, nome: string, icone: string, variaveis: Variavel[] }
@@ -61,6 +63,13 @@ export function nomeDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): string {
   return no.tipo === 'end' ? t.nos.end.titulo : t.nos.email.titulo
 }
 
+/** Um campo Repetidor do contrato: a lista que o bloco "Repetir um trecho" percorre. */
+function itensContratados(no: string, linhas: string, locale: string): Variavel {
+  const lista = criar(no, 'itens_contratados', 'Itens contratados', 'List', linhas)
+  const campo = (slug: string, nome: string, tipo: TipoDeVariavel, exemplo: string) => criar(no, `itens_contratados.${slug}`, nome, tipo, exemplo, { slug, lista: lista.chave })
+  return { ...lista, campos: [campo('descricao', 'Descrição', 'String', 'Armazenagem refrigerada'), campo('quantidade', 'Quantidade', 'Number', '3'), campo('valor', 'Valor', 'Number', moeda(4200, locale))] }
+}
+
 function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
   const s = t.r13.saidas
   const L = t.locale
@@ -82,10 +91,10 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
         execucao,
       ]
     }
-    return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), execucao]
+    return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), itensContratados(no.id, s.linhas(4), L), execucao]
   }
   if (no.tipo === 'busca') {
-    const campos = camposDoContrato('', itens[1]!, L).filter(c => c.tipo !== 'File').map(c => ({ ...c, chave: c.slug }))
+    const campos = camposDoContrato(`${no.id}.items`, itens[1]!, L).filter(c => c.tipo !== 'File').map(c => ({ ...c, lista: `{{nodes.${no.id}.items}}` }))
     return [
       criar(no.id, 'items', s.itensEncontrados, 'List', s.linhas(5), { campos }),
       criar(no.id, 'total', s.total, 'Number', '5'),
@@ -160,7 +169,7 @@ export function criarContexto(grupos: ComputedRef<GrupoDeVariaveis[]>): Contexto
     arrastando: ref(null),
     achar(chave) {
       for (const grupo of grupos.value) {
-        const variavel = grupo.variaveis.find(v => v.chave === chave.trim())
+        const variavel = grupo.variaveis.flatMap(v => [v, ...(v.campos ?? [])]).find(v => v.chave === chave.trim())
         if (variavel) return { variavel, grupo }
       }
       return null

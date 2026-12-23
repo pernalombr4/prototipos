@@ -59,7 +59,7 @@ const fechados = ref<string[]>([])
 const filtrados = computed(() => {
   const f = filtro.value.trim().toLowerCase()
   return grupos.value
-    .map(g => ({ ...g, variaveis: g.variaveis.filter(v => !f || v.nome.toLowerCase().includes(f) || v.chave.includes(f)) }))
+    .map(g => ({ ...g, variaveis: g.variaveis.flatMap(v => [v, ...(v.campos ?? [])]).filter(v => !f || v.nome.toLowerCase().includes(f) || v.chave.includes(f)) }))
     .filter(g => g.variaveis.length)
 })
 function alternar(no: string) {
@@ -154,6 +154,7 @@ const caminhos = computed(() => {
                   :key="v.chave"
                   draggable="true"
                   class="flex cursor-grab items-start gap-2 rounded py-1 pl-6 pr-2 transition-colors hover:bg-elevated active:cursor-grabbing"
+                  :class="v.lista && 'ml-4 border-l border-default'"
                   :title="v.chave"
                   :data-variavel-de-entrada="v.chave"
                   @dragstart="arrastar($event, v)"

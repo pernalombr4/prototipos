@@ -1015,3 +1015,66 @@ O MVP atende o cliente da rodada 9 (1 modelo de contrato e 1 chancela por filial
 - **É guia do protótipo, não requisito:** o dev não reproduz o aviso (`_AvisoDoMvp.vue`).
 - Os prints de requisito precisam fechar o aviso como primeiro passo.
 - Print: `evidencias/proposta-63`.
+
+## Rodada 17 · 2026-12-23 · retorno do Gerar PDF: blocos lógicos, campos do Spaceflow e fim do modelo por variável
+
+> "na hora de montar o modelo no nó, a gente não tem as mesmas possibilidades dos templates de documento dentro da categoria.
+> (…) Isso deve ser possível aqui também, e claro, de modo facilitado para o usuário, porque o usuário não sabe escrever esses
+> ifs e else."
+
+> "Você não tem que inventar um campo. Pode fazer exatamente o campo como está lá"
+
+> "Se a gente fizer modelo por variável, a gente não consegue fazer o mapa de variáveis. (…) Pode tirar isso."
+
+### Como é hoje no produto
+
+- **Templates de Documentos da categoria:** o menu Comandos copia 3 estruturas prontas (condição de texto, condição de valor e
+  repetição). A pessoa cola no documento e troca os nomes à mão. Não existe "senão": o jeito atual é escrever 2 condições opostas.
+- **Plugin do Word:** a aba Blocos inteligentes tem 2 formulários, "Mostrar apenas se" e "Repetir um trecho", e insere a
+  marcação pronta.
+- **Campo dos nós do Spaceflow:** caixa de texto comum. A variável arrastada entra como `{{nodes...}}` no ponto do cursor. O fundo
+  muda de cor enquanto a variável passa por cima, e o tipo errado é recusado com um aviso. Não há lista para escolher variável.
+
+### O que mudou
+
+1. **Blocos inteligentes no texto montado no nó** (Gerar PDF e Gerar DOCX), com os nomes do plugin do Word:
+   - **Mostrar apenas se:** campo, condição e valor esperado, com 1 ou mais condições (todas ou ao menos 1). O texto se escreve
+     dentro do bloco. Um botão acrescenta o texto para quando a condição não é atendida, que é o "senão";
+   - **Repetir um trecho:** a lista a percorrer e os dados de cada registro em botões, que entram no texto como variável;
+   - texto selecionado antes de inserir o bloco fica dentro dele, e um bloco aceita outro dentro;
+   - o campo de uma lista só entra na repetição ligada a essa lista;
+   - bloco com campo vazio impede de salvar, e o campo fica em vermelho.
+2. **Nome do arquivo:** campo de texto que recebe variável arrastada. Saíram o botão Inserir variável e o exemplo de saída.
+   A ajuda passou a ser "Nome do arquivo gerado." Vale para os 5 nós novos.
+3. **Campo de variável:** igual ao dos nós do Spaceflow. Saiu a lista com busca. No mapa, nos blocos e nos campos de 1 variável só,
+   uma linha embaixo mostra o nome, o nó de origem e o valor de exemplo. A chave `{{nodes...}}`, tirada na rodada 13, voltou.
+4. **Modelo por variável saiu**, com o campo "Como escolher o modelo", o campo "Variável com o nome do modelo" e o mapa de vários
+   modelos. O nó usa 1 modelo, e o mapa é dele. Substitui a rodada 9 (item 4) e a rodada 13 (tabela e item 1).
+5. **Mapa de variáveis:**
+   - a explicação diz que os nomes podem ser diferentes, que as correspondências já estão preenchidas e que a pessoa deve conferir;
+   - a linha sem correspondência leva "Não encontrada"; a que a pessoa esvaziou leva "Sem ligação";
+   - o aviso do fim diz que a variável sem ligação não é preenchida e que o local dela fica em branco.
+6. **Modelo:** o caminho para achar o modelo foi para a ajuda "?", sem citar uma categoria específica. A mesma troca foi feita na
+   Chancela do Carimbar documento.
+7. **Painel Variáveis de Entrada:** a variável de lista mostra os campos dela embaixo, para arrastar.
+8. **Lista de arquivos** (Juntar documentos e Aprovação): saiu o seletor "Adicionar arquivo"; a variável é arrastada para a área.
+
+### CSS próprio e componentes
+
+- `_BlocoNoTexto.vue` e `blocos.ts`: os 2 blocos são nós do TipTap, com os controles em Nuxt UI (`UInput`, `USelect`, `UButton`).
+- CSS próprio só na moldura do bloco (borda, fundo do topo e área tracejada do texto): o Nuxt UI não tem bloco para dentro do
+  editor.
+- Saíram `_InserirVariavel.vue`, `_TextoComVariaveis.vue` e `_ExemploDaVariavel.vue`.
+
+### Para os requisitos
+
+- O texto do nó gera a mesma marcação dos Templates de Documentos. O "senão" vira 2 condições opostas.
+- As condições "está preenchido" e "está vazio" não estão na documentação atual dos templates: o dev confirma no servidor.
+- A lista do exemplo é um campo Repetidor do contrato (Itens contratados), com dados inventados.
+
+### Conferido na tela
+
+- Inserir, editar, aninhar, desfazer e remover blocos; salvar e reabrir o nó; recusa de tipo errado; validação dos campos vazios.
+- Os 6 nós em português, inglês e espanhol, tema claro e escuro, e a largura de celular. Sem erro no console.
+- Prints: `evidencias/proposta-64` (condição), `proposta-65` (repetição e menu), `proposta-66` (modelo da categoria) e `proposta-67`
+  (mapa com variáveis não encontradas).

@@ -90,7 +90,7 @@ const pt = {
       itens: 'Quais itens da categoria entram na tabela: todos ou só os que atendem aos filtros.',
       colunas: 'Os campos do item que viram as colunas da tabela.',
       ordenar: 'O campo que define a ordem das linhas.',
-      nome: 'O nome do arquivo no item e na variável de saída.',
+      nome: 'Nome do arquivo gerado.',
     },
     tabela: {
       categoria: 'Categoria',
@@ -278,7 +278,7 @@ const en: Textos = {
       itens: 'Which items of the category go into the table: all of them or only those that meet the filters.',
       colunas: 'The item fields that become the table columns.',
       ordenar: 'The field that defines the order of the rows.',
-      nome: 'The file name in the item and in the output variable.',
+      nome: 'Name of the generated file.',
     },
     tabela: {
       categoria: 'Category',
@@ -464,7 +464,7 @@ const es: Textos = {
       itens: 'Qué ítems de la categoría entran en la tabla: todos o solo los que cumplen los filtros.',
       colunas: 'Los campos del ítem que se convierten en las columnas de la tabla.',
       ordenar: 'El campo que define el orden de las filas.',
-      nome: 'El nombre del archivo en el ítem y en la variable de salida.',
+      nome: 'Nombre del archivo generado.',
     },
     tabela: {
       categoria: 'Categoría',

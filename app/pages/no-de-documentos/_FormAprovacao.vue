@@ -16,7 +16,6 @@ import AjudaDoCampo from './_AjudaDoCampo.vue'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import CampoDaTarefa from './_CampoDaTarefa.vue'
 import EditorDoTexto from './_EditorDoTexto.vue'
-import TextoComVariaveis from './_TextoComVariaveis.vue'
 import ListaDeArquivos from './_ListaDeArquivos.vue'
 import CampoDeVariavel from './_CampoDeVariavel.vue'
 
@@ -57,7 +56,7 @@ const prazos = computed(() => [
     <template #definicao>
       <div class="space-y-5 pb-2">
         <CampoDaTarefa :campo="h.nome" obrigatorio :erro="erros.includes('tarefa') ? t.r13.erros.tarefa : undefined">
-          <TextoComVariaveis v-model="c.task_name" :t="t" :rotulo="h.nome.label" :placeholder="h.nome.placeholder" :invalido="erros.includes('tarefa')" />
+          <CampoDeVariavel v-model="c.task_name" :t="t" aceita="texto" :rotulo="h.nome.label" :placeholder="h.nome.placeholder" :invalido="erros.includes('tarefa')" />
         </CampoDaTarefa>
         <CampoDaTarefa :campo="h.conteudo" obrigatorio :erro="erros.includes('conteudo') ? t.r13.erros.conteudo : undefined">
           <EditorDoTexto v-model="c.task_content" :t="t" simples :placeholder="t.tarefa.escreva" :invalido="erros.includes('conteudo')" />
@@ -80,7 +79,7 @@ const prazos = computed(() => [
             <USelect :model-value="c[p.chave].due_type || undefined" :items="tipos" :placeholder="h.selecione" class="w-full" @update:model-value="(v: any) => c[p.chave].due_type = v" />
           </CampoDaTarefa>
           <CampoDaTarefa v-if="c[p.chave].due_type === 'dynamic'" :campo="p.textos.origem">
-            <CampoDeVariavel v-model="c[p.chave].origin" :t="t" aceita="texto" texto-livre :rotulo="p.textos.origem.label" />
+            <CampoDeVariavel v-model="c[p.chave].origin" :t="t" aceita="texto" substituir origem :rotulo="p.textos.origem.label" />
           </CampoDaTarefa>
           <CampoDaTarefa :campo="p.textos.calculo">
             <USelect :model-value="c[p.chave].calculation || undefined" :items="unidades" :placeholder="h.selecione" class="w-full" @update:model-value="(v: any) => c[p.chave].calculation = v as Unidade" />

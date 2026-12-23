@@ -52,9 +52,9 @@ function receber(arquivos: FileList | null | undefined) {
       <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">{{ k.secoes.documento }}</h3>
       <UFormField :label="k.documento.label" :help="k.documento.instrucao" :error="erros.includes('documento') ? e.documento : undefined" :data-erro="erros.includes('documento')" required>
         <template #hint><AjudaDoCampo :texto="k.documento.ajuda" /></template>
-        <CampoDeVariavel v-model="c.document" :t="t" aceita="arquivo" :rotulo="k.documento.label" :invalido="erros.includes('documento')" />
+        <CampoDeVariavel v-model="c.document" :t="t" aceita="arquivo" substituir origem :rotulo="k.documento.label" :invalido="erros.includes('documento')" />
       </UFormField>
-      <NomeDoArquivo v-model="c.file_name" :t="t" extensao="pdf" :instrucao="k.nomeInstrucao" />
+      <NomeDoArquivo v-model="c.file_name" :t="t" :instrucao="k.nomeInstrucao" />
     </section>
 
     <USeparator />
@@ -66,7 +66,8 @@ function receber(arquivos: FileList | null | undefined) {
         <SelecaoComAjuda v-model="c.image_source" :items="origens" :rotulo-da-ajuda="t.proposta.ajudaDaOpcao" />
       </UFormField>
       <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-        <UFormField v-if="c.image_source === 'registry'" key="registry" :label="k.chancela.label" :help="k.chancela.instrucao" :error="erros.includes('imagem') ? e.imagem.registry : undefined" required>
+        <UFormField v-if="c.image_source === 'registry'" key="registry" :label="k.chancela.label" :error="erros.includes('imagem') ? e.imagem.registry : undefined" required>
+          <template #hint><AjudaDoCampo :texto="k.chancela.instrucao" /></template>
           <div class="flex gap-2">
             <span v-if="chancela" class="size-9 shrink-0 rounded-full bg-white p-px ring-1 ring-default"><Chancela :nome="chancela.nome" :rotulo="`${chancela.nome} · ${k.chancela.label}`" :url="chancela.url" /></span>
             <SelecaoComAjuda v-model="c.seal_id" :items="chancelas" :placeholder="k.chancela.placeholder" :rotulo-da-ajuda="t.proposta.ajudaDaOpcao" :invalido="erros.includes('imagem')" />
@@ -96,7 +97,7 @@ function receber(arquivos: FileList | null | undefined) {
           </button>
         </UFormField>
         <UFormField v-else key="variable" :label="k.variavel.label" :help="regraDaVariavel ?? k.variavel.instrucao" :error="erros.includes('imagem') ? e.imagem.variable : undefined" required>
-          <CampoDeVariavel v-model="c.image_variable" :t="t" aceita="imagem" :rotulo="k.variavel.label" :invalido="erros.includes('imagem')" />
+          <CampoDeVariavel v-model="c.image_variable" :t="t" aceita="imagem" substituir origem :rotulo="k.variavel.label" :invalido="erros.includes('imagem')" />
         </UFormField>
       </Transition>
     </section>

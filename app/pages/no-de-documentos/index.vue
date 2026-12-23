@@ -24,7 +24,7 @@ import TarefaDeAprovacao from './_TarefaDeAprovacao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
 import { arquivosDaTarefa, chancelaPorMembro, fluxo as identificacao, workspace } from './mocks'
 import type { Aprovacao, Configuracao, Fluxo, TipoConfiguravel } from './nos'
-import { configuracaoNova, ehGerador, fluxoDaPlanilha, fluxoDaPlanilhaComModelo, fluxoDeOutraCategoria, fluxoComTodosOsNos, fluxoIncompleto, fluxoMontadoNoNo, fluxoPorVariavel, fluxoSemModelo, fluxoVazio } from './nos'
+import { configuracaoNova, ehGerador, fluxoDaPlanilha, fluxoDaPlanilhaComModelo, fluxoDeOutraCategoria, fluxoComTodosOsNos, fluxoIncompleto, fluxoMontadoNoNo, fluxoSemModelo, fluxoVazio } from './nos'
 import { ligarPeloNome } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
 import { textos } from './textos'
@@ -50,7 +50,6 @@ interface Cenario { rotulo: string, fluxo: (mvp: boolean) => Fluxo, no?: string,
 const cenarios = {
   completo: { rotulo: 'Todos os nós em 1 fluxo', fluxo: fluxoComTodosOsNos },
   outraCategoria: { rotulo: 'Mapa: fluxo com outros nomes', fluxo: fluxoDeOutraCategoria, no: 'pdf' },
-  porVariavel: { rotulo: 'Mapa: modelo por variável', fluxo: fluxoPorVariavel, no: 'pdf' },
   planilhaComModelo: { rotulo: 'Mapa: planilha com lista', fluxo: fluxoDaPlanilhaComModelo, no: 'planilha', foraDoMvp: true },
   pdfNoNo: { rotulo: 'PDF montado no nó', fluxo: () => fluxoMontadoNoNo('pdf'), no: 'pdf' },
   docxNoNo: { rotulo: 'DOCX montado no nó', fluxo: () => fluxoMontadoNoNo('docx'), no: 'docx', foraDoMvp: true },

@@ -10,14 +10,9 @@ import type { Textos } from './textos'
 const props = defineProps<{ t: Textos, comEnvio?: boolean, numerada?: boolean, invalido?: boolean }>()
 const arquivos = defineModel<ArquivoDaLista[]>({ required: true })
 
-const { grupos, achar, arrastando } = useVariaveis()
+const { achar, arrastando } = useVariaveis()
 const l = computed(() => props.t.r13.lista)
 const tv = computed(() => props.t.r13.variavel)
-
-const opcoes = computed(() => grupos.value
-  .map(g => ({ g, lista: g.variaveis.filter(v => v.tipo === 'File') }))
-  .filter(x => x.lista.length)
-  .map(x => [{ type: 'label' as const, label: x.g.nome }, ...x.lista.map(v => ({ value: v.chave, label: v.nome, icon: v.icone, description: v.exemplo || undefined, no: x.g.nome }))]))
 
 const linhas = computed(() => arquivos.value.map((a) => {
   if (a.upload) return { id: a.id, icone: 'i-lucide-file', nome: a.upload, detalhe: l.value.enviado, exemplo: '', varios: false, existe: true }
@@ -103,27 +98,12 @@ function passarPor(i: number) {
     </TransitionGroup>
     <p v-else class="px-2 py-3 text-center text-sm" :class="cabe ? 'font-medium text-primary' : 'text-muted'">{{ cabe ? tv.solte : l.vazia }}</p>
 
-    <div class="flex flex-wrap gap-2">
-      <USelectMenu
-        :model-value="(undefined as any)"
-        :items="opcoes as any"
-        value-key="value"
-        :filter-fields="['label', 'description', 'no']"
-        :search-input="{ placeholder: tv.buscar }"
-        :aria-label="l.adicionar"
-        icon="i-lucide-plus"
-        size="sm"
-        :ui="{ content: 'w-80 max-h-80' }"
-        @update:model-value="(v: any) => juntar(v)"
-      >
-        <span class="text-default">{{ l.adicionar }}</span>
-        <template #empty>{{ tv.nenhuma }}</template>
-      </USelectMenu>
-      <template v-if="comEnvio">
-        <UButton :label="l.enviar" icon="i-lucide-upload" size="sm" color="neutral" variant="outline" @click="envio?.click()" />
-        <input ref="envio" type="file" multiple class="hidden" @change="enviar">
-      </template>
-    </div>
+    <p v-if="linhas.length" class="rounded-md border border-dashed px-2 py-2 text-center text-xs transition-colors duration-150" :class="cabe ? 'border-primary font-medium text-primary' : 'border-accented text-muted'">{{ cabe ? tv.solte : l.outra }}</p>
+
+    <template v-if="comEnvio">
+      <UButton :label="l.enviar" icon="i-lucide-upload" size="sm" color="neutral" variant="outline" @click="envio?.click()" />
+      <input ref="envio" type="file" multiple class="hidden" @change="enviar">
+    </template>
     <p v-if="recusa" class="text-xs text-error" role="alert">{{ recusa }}</p>
   </div>
 </template>

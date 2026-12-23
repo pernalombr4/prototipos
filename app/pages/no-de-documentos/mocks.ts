@@ -45,8 +45,7 @@ export const camposDeContratos: CampoDaCategoria[] = [
   { slug: 'vigencia_meses', nome: 'Vigência em meses', tipo: 'number', icone: 'i-lucide-calendar-range' },
   { slug: 'status', nome: 'Status', tipo: 'list', icone: 'i-lucide-list' },
   { slug: 'responsavel_juridico', nome: 'Responsável jurídico', tipo: 'member', icone: 'i-lucide-user' },
-  // Rodada 9: 2 campos de lista do exemplo de escolha por variável. Qualquer campo serve; estes só mostram o uso.
-  { slug: 'modelo_do_contrato', nome: 'Modelo do contrato', tipo: 'list', icone: 'i-lucide-file-text' },
+  // Rodada 9: campo de lista do exemplo de chancela por variável. Qualquer campo serve; este só mostra o uso.
   { slug: 'chancela_do_contrato', nome: 'Chancela do contrato', tipo: 'list', icone: 'i-lucide-stamp' },
   { slug: 'documentos_anexos', nome: 'Documentos anexos', tipo: 'attachment', icone: 'i-lucide-paperclip' },
   { slug: 'contrato_gerado', nome: 'Contrato gerado', tipo: 'attachment', icone: 'i-lucide-paperclip' },
@@ -170,11 +169,6 @@ export function chancelaPorId(id: number | null | undefined) {
   return chancelasDoWorkspace.value.find(c => c.id === id) ?? null
 }
 
-export function modeloPorNome(nome: string | null | undefined) {
-  const n = String(nome ?? '').trim().toLowerCase()
-  return modelos.find(m => m.nome.toLowerCase() === n) ?? null
-}
-
 /* ------------------------------------------------------------------ *
  * Itens e membros                                                     *
  * ------------------------------------------------------------------ */
@@ -189,27 +183,25 @@ export interface ItemDeContrato {
   vigencia_meses: number
   status: string
   responsavel_juridico: string
-  modelo_do_contrato: string
   chancela_do_contrato: string
 }
 
 /** As opções do campo Status (lista) da categoria. */
 export const opcoesDeStatus = ['Em elaboração', 'Ativo', 'Suspenso', 'Encerrado']
 
-/** As opções de cada campo de lista. Os 2 da rodada 9 trazem os nomes dos modelos e das chancelas. */
+/** As opções de cada campo de lista. O da rodada 9 traz os nomes das chancelas. */
 export function opcoesDaLista(field: string): string[] {
-  if (field === 'modelo_do_contrato') return modelos.filter(m => m.categoria === 'contratos' && m.tipo === 'texto').map(m => m.nome)
   if (field === 'chancela_do_contrato') return chancelasDoWorkspace.value.map(c => c.nome)
   return opcoesDeStatus
 }
 
 export const itens: ItemDeContrato[] = [
-  { reference: 'CT-0142', numero_do_contrato: 'CT-0142', cliente: 'Aurora Logística', cnpj: '12.345.678/0001-90', valor_mensal: 18500, data_de_inicio: '2027-01-02', vigencia_meses: 24, status: 'Em elaboração', responsavel_juridico: 'Rafaela Montes', modelo_do_contrato: 'Contrato de prestação de serviços', chancela_do_contrato: 'Jurídico Aurora' },
-  { reference: 'CT-0143', numero_do_contrato: 'CT-0143', cliente: 'Vale Verde Alimentos', cnpj: '98.765.432/0001-10', valor_mensal: 7200, data_de_inicio: '2027-01-15', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado', modelo_do_contrato: 'Contrato de prestação de serviços em espanhol', chancela_do_contrato: 'Filial Buenos Aires' },
-  { reference: 'CT-0144', numero_do_contrato: 'CT-0144', cliente: 'Ponte Alta Engenharia', cnpj: '45.678.901/0001-23', valor_mensal: 31000, data_de_inicio: '2027-02-01', vigencia_meses: 36, status: 'Ativo', responsavel_juridico: 'Rafaela Montes', modelo_do_contrato: 'Contrato de prestação de serviços em espanhol', chancela_do_contrato: 'Filial Bogotá' },
-  { reference: 'CT-0138', numero_do_contrato: 'CT-0138', cliente: 'Serra Azul Transportes', cnpj: '23.456.789/0001-01', valor_mensal: 12400, data_de_inicio: '2026-09-01', vigencia_meses: 24, status: 'Ativo', responsavel_juridico: 'Camila Duarte', modelo_do_contrato: 'Contrato de prestação de serviços', chancela_do_contrato: 'Jurídico Aurora' },
-  { reference: 'CT-0139', numero_do_contrato: 'CT-0139', cliente: 'Lumen Clínicas', cnpj: '34.567.890/0001-12', valor_mensal: 9800, data_de_inicio: '2026-10-01', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado', modelo_do_contrato: 'Aditivo contratual', chancela_do_contrato: 'Jurídico Aurora' },
-  { reference: 'CT-0140', numero_do_contrato: 'CT-0140', cliente: 'Cais Norte Portos', cnpj: '56.789.012/0001-34', valor_mensal: 44500, data_de_inicio: '2026-11-03', vigencia_meses: 48, status: 'Ativo', responsavel_juridico: 'Rafaela Montes', modelo_do_contrato: 'Contrato de prestação de serviços em espanhol', chancela_do_contrato: 'Filial Buenos Aires' },
+  { reference: 'CT-0142', numero_do_contrato: 'CT-0142', cliente: 'Aurora Logística', cnpj: '12.345.678/0001-90', valor_mensal: 18500, data_de_inicio: '2027-01-02', vigencia_meses: 24, status: 'Em elaboração', responsavel_juridico: 'Rafaela Montes', chancela_do_contrato: 'Jurídico Aurora' },
+  { reference: 'CT-0143', numero_do_contrato: 'CT-0143', cliente: 'Vale Verde Alimentos', cnpj: '98.765.432/0001-10', valor_mensal: 7200, data_de_inicio: '2027-01-15', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado', chancela_do_contrato: 'Filial Buenos Aires' },
+  { reference: 'CT-0144', numero_do_contrato: 'CT-0144', cliente: 'Ponte Alta Engenharia', cnpj: '45.678.901/0001-23', valor_mensal: 31000, data_de_inicio: '2027-02-01', vigencia_meses: 36, status: 'Ativo', responsavel_juridico: 'Rafaela Montes', chancela_do_contrato: 'Filial Bogotá' },
+  { reference: 'CT-0138', numero_do_contrato: 'CT-0138', cliente: 'Serra Azul Transportes', cnpj: '23.456.789/0001-01', valor_mensal: 12400, data_de_inicio: '2026-09-01', vigencia_meses: 24, status: 'Ativo', responsavel_juridico: 'Camila Duarte', chancela_do_contrato: 'Jurídico Aurora' },
+  { reference: 'CT-0139', numero_do_contrato: 'CT-0139', cliente: 'Lumen Clínicas', cnpj: '34.567.890/0001-12', valor_mensal: 9800, data_de_inicio: '2026-10-01', vigencia_meses: 12, status: 'Ativo', responsavel_juridico: 'Otávio Prado', chancela_do_contrato: 'Jurídico Aurora' },
+  { reference: 'CT-0140', numero_do_contrato: 'CT-0140', cliente: 'Cais Norte Portos', cnpj: '56.789.012/0001-34', valor_mensal: 44500, data_de_inicio: '2026-11-03', vigencia_meses: 48, status: 'Ativo', responsavel_juridico: 'Rafaela Montes', chancela_do_contrato: 'Filial Buenos Aires' },
 ]
 
 /** O membro, com a chancela da Gestão de Membros. `custom_seal` nulo = sem chancela cadastrada. */

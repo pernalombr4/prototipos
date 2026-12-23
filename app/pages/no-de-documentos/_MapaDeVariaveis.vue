@@ -4,12 +4,10 @@
  *
  * Da ferramenta atual (o mapa do nó Operações CRUD) fica só a lógica: 1 linha por campo, variável arrastada, e lista
  * com os campos dela. O desenho é outro: 2 colunas com título, o nome do campo por extenso, o valor de exemplo em cada
- * linha, a lista com busca para quem não quer arrastar, o contador do que falta e o filtro "Sem ligação".
+ * linha, a marca "Não encontrada", o contador do que falta e o filtro "Sem ligação".
  */
 import type { LinhaDoMapa } from './documento'
-import { camposDaLista } from './documento'
 import type { Mapa } from './nos'
-import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import CampoDeVariavel from './_CampoDeVariavel.vue'
 import AjudaDoCampo from './_AjudaDoCampo.vue'
@@ -17,13 +15,12 @@ import AjudaDoCampo from './_AjudaDoCampo.vue'
 const props = defineProps<{
   t: Textos
   linhas: LinhaDoMapa[]
-  /** Quantos modelos a execução pode usar (mais de 1 com o modelo por variável). */
-  modelos: number
+  /** As correspondências que o mapa encontra sozinho. */
+  sugestoes: Mapa
 }>()
 const mapa = defineModel<Mapa>({ required: true })
 
 const m = computed(() => props.t.r13.mapa)
-const { grupos } = useVariaveis()
 
 const ligada = (l: LinhaDoMapa) => !!mapa.value[l.chave]?.trim()
 const total = computed(() => props.linhas.length)
@@ -88,7 +85,7 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
       <li
         v-for="l in visiveis"
         :key="l.chave"
-        class="grid grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)] items-center gap-x-3 px-4 py-2"
+        class="grid grid-cols-[minmax(0,2fr)_1rem_minmax(0,3fr)] items-start gap-x-3 px-4 py-2"
         :class="l.dentroDe && 'bg-elevated/25'"
         :data-linha="l.chave"
       >
@@ -100,22 +97,25 @@ const curta = (l: LinhaDoMapa) => l.dentroDe ? l.chave.slice(l.dentroDe.length +
           <p class="flex min-w-0 items-center gap-1.5 text-xs text-muted">
             <code class="truncate" :title="l.chave">{{ curta(l) }}</code>
           </p>
-          <UTooltip v-if="modelos > 1 && !l.dentroDe" :text="l.modelos.join(', ')" :ui="{ content: 'h-auto max-w-72 py-1.5', text: 'whitespace-normal' }">
-            <span class="text-xs text-dimmed">{{ m.emModelos(l.modelos.length, modelos) }}</span>
-          </UTooltip>
         </div>
-        <UIcon name="i-lucide-arrow-left" class="size-4 transition-colors duration-200" :class="ligada(l) ? 'text-primary' : 'text-dimmed'" />
-        <CampoDeVariavel
-          :model-value="mapa[l.chave] ?? ''"
-          :t="t"
-          :aceita="l.lista ? 'lista' : 'texto'"
-          :campos="l.dentroDe ? camposDaLista(l, mapa, grupos) : undefined"
-          :disabled="!!l.dentroDe && !mapa[l.dentroDe]"
-          :placeholder="l.dentroDe ? (mapa[l.dentroDe] ? m.campoDaLista : m.ligueALista) : undefined"
-          :texto-livre="!l.lista && !l.dentroDe"
-          :rotulo="`${l.nome}: ${m.noFluxo}`"
-          @update:model-value="v => ligar(l, v)"
-        />
+        <UIcon name="i-lucide-arrow-left" class="mt-2 size-4 transition-colors duration-200" :class="ligada(l) ? 'text-primary' : 'text-dimmed'" />
+        <div class="min-w-0">
+          <CampoDeVariavel
+            :model-value="mapa[l.chave] ?? ''"
+            :t="t"
+            :aceita="l.lista ? 'lista' : 'texto'"
+            substituir
+            origem
+            :da-lista="l.dentroDe ? mapa[l.dentroDe] : undefined"
+            :disabled="!!l.dentroDe && !mapa[l.dentroDe]"
+            :placeholder="l.dentroDe ? (mapa[l.dentroDe] ? m.campoDaLista : m.ligueALista) : undefined"
+            :rotulo="`${l.nome}: ${m.noFluxo}`"
+            @update:model-value="v => ligar(l, v)"
+          />
+          <p v-if="!ligada(l) && !(l.dentroDe && !mapa[l.dentroDe])" class="mt-1 flex items-center gap-1 text-xs text-warning" data-nao-encontrada>
+            <UIcon name="i-lucide-triangle-alert" class="size-3 shrink-0" />{{ sugestoes[l.chave] ? m.semLigacao : m.naoEncontrada }}
+          </p>
+        </div>
       </li>
       <li v-if="!visiveis.length" class="px-4 py-6 text-center text-sm text-muted">{{ busca ? m.nenhuma : m.tudoLigado }}</li>
     </ul>
