@@ -1482,7 +1482,21 @@ Os 3 épicos antigos (gerar documento, chancela no documento, revisão do docume
 - Os ajustes de tela da Aprovação também ficam no MVP. Pela regra do esforço, o que é só tela teria um épico próprio; o pedido da redatora vale
   sobre ela, e os ajustes são a parte 9, sem dependência.
 
-Falta a validação da redatora: a divisão e a Relevância Desejável ou Opcional de cada linha, que é proposta do agente.
+Divisão aprovada pela redatora em 2026-12-23: "concordo" e "pode aplicar assim". A Relevância Desejável ou Opcional de cada linha continua
+proposta do agente.
 
-Depois da validação: `requisitos/prints.json` novo e os prints por requisito, os cards e as tarefas. Os prints em `evidencias/requisitos/`
-continuam até lá, porque as tarefas atuais dos cards mostram essas imagens.
+**Cards no ENSPACE** (1 por épico, 1 tarefa por parte):
+
+| Épico | Card | Tarefas |
+|---|---|---|
+| 1. MVP | [[SPACEFLOW] MVP: gerar, aprovar e carimbar um PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE883A9CE772AF40C0B246FAAA302FF), o antigo card de gerar documento | 17 |
+| 2. Gerar DOCX | [[SPACEFLOW] Gerar DOCX e editar antes de aprovar](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE11DADF935B99472E88465B008A31C) | 2 |
+| 3. Gerar planilha | [[SPACEFLOW] Gerar planilha](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEE9670CC5B3D2422E85FB58E97BD77) | 7 |
+| 4. Juntar arquivos | [[SPACEFLOW] Juntar arquivos em 1 PDF](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEC9261DF78BD34A1B8749444DFB245) | requisitos na descrição |
+
+Os cards antigos [da chancela](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USE60F71EFB04184E9787A3994773739) e [da revisão](https://be.enspace.io/workspaces/desenvolvimento-enlighten2/types/user_story/USEB91E69CA89C44A7392C90CD807510) ficam sem uso,
+porque o conteúdo deles entrou no MVP. O cancelamento é decisão da redatora.
+
+**Prints por requisito:** 213 requisitos têm print, em 177 imagens; 47 não têm, porque a tela do protótipo não os mostra. A subpasta
+`evidencias/requisitos/planilha-e-juntar/` guarda 12 imagens cujo nome repetia o de uma imagem dos 2 cards sem uso. As imagens desses 2 cards
+continuam na pasta enquanto os cards existirem.
