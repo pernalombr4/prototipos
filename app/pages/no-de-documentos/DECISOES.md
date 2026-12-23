@@ -1296,3 +1296,15 @@ MVP, sem outros exemplos nem fluxo vazio; e o mapa de variáveis é o único cam
 - Mapa: arrastar, selecionar com busca, texto fixo, limpar, recusa de arquivo e de campo de lista, modelo com lista e troca da lista.
 - Português, inglês e espanhol, tema escuro e largura de celular.
 - Prints: `evidencias/proposta-82` (MVP), `proposta-83` (fluxo completo), `proposta-84` (mapa) e `proposta-85` (mapa com lista).
+
+## Rodada 22 (2026-12-23): bloco "Repetir um trecho" igual ao "Mostrar apenas se"
+
+Pedido da redatora: a área do texto do bloco de repetição deve ter o mesmo acabamento da do bloco de condição.
+
+1. **Texto do bloco:** "Texto repetido para cada registro" sai do cabeçalho cinza, ganha ícone e fica sobre a caixa tracejada em que se
+   escreve. A borda, o espaço interno e a largura são os mesmos nos 2 blocos.
+2. **Corrigido, nos 2 blocos:** ao inserir, o cursor vai para o 1º campo a preencher. Antes, ficava no botão Blocos inteligentes.
+3. **Corrigido no celular:** o botão Inserir tabela de itens passava da borda do editor. Agora ele quebra de linha.
+
+Conferido na tela: bloco novo, bloco preenchido, condição dentro da repetição, tema escuro, espanhol e largura de celular. Print:
+`evidencias/proposta-86`.

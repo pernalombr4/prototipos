@@ -108,7 +108,7 @@ function inserirDado(v: Variavel) {
           </div>
           <p class="text-xs text-muted">{{ b.repeticao.dadosInstrucao }}</p>
         </div>
-        <p class="text-xs font-medium text-toned">{{ b.repeticao.trecho }}</p>
+        <div class="-mx-3 -mb-2.5 flex items-center gap-2 bg-default px-3 pt-2.5 text-xs font-medium leading-6 text-toned" data-rotulo-do-trecho><UIcon name="i-lucide-repeat" class="size-3.5 shrink-0 text-success" />{{ b.repeticao.trecho }}</div>
       </template>
     </div>
   </Teleport>

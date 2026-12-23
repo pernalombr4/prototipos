@@ -44,6 +44,16 @@ const b = computed(() => props.t.r13.blocos)
 const comBlocos = !props.simples && !props.semVariaveis
 const montados = shallowRef<BlocoMontado[]>([])
 
+let inserido: number | null = null
+/** O menu devolve o foco ao botão ao fechar. Depois de inserir, ele vai para o 1º campo do bloco. */
+function aoFechar(e: Event) {
+  if (inserido === null) return
+  e.preventDefault()
+  const no = editor()?.view.nodeDOM(inserido) as HTMLElement | null
+  inserido = null
+  no?.querySelector('input')?.focus({ preventScroll: true })
+  no?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+}
 function inserirBloco(tipo: 'condicao' | 'repeticao') {
   const ed = editor()
   if (!ed) return
@@ -60,11 +70,7 @@ function inserirBloco(tipo: 'condicao' | 'repeticao') {
   const de = typeof alvo === 'number' ? alvo : alvo.from
   const depois = ed.state.doc.resolve(typeof alvo === 'number' ? alvo : alvo.to).nodeAfter
   ed.chain().insertContentAt(alvo, depois ? bloco : [bloco, { type: 'paragraph' }]).run()
-  nextTick(() => {
-    const no = ed.view.nodeDOM(de) as HTMLElement | null
-    no?.querySelector('input')?.focus({ preventScroll: true })
-    no?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  })
+  inserido = de
 }
 const blocos = computed<DropdownMenuItem[]>(() => (['condicao', 'repeticao'] as const).map(tipo => ({
   label: b.value[tipo].titulo,
@@ -176,8 +182,8 @@ function salvarTabela() {
           <UDropdownMenu v-if="!simples" :items="alinhamentos">
             <UButton icon="i-lucide-align-left" trailing-icon="i-lucide-chevron-down" size="xs" color="neutral" variant="ghost" :aria-label="c.alinhar.left" />
           </UDropdownMenu>
-          <span v-if="comBlocos" class="ml-auto flex items-center gap-1.5">
-            <UDropdownMenu :items="blocos" :content="{ align: 'end' }" :ui="{ content: 'w-80', itemDescription: 'whitespace-normal' }">
+          <span v-if="comBlocos" class="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+            <UDropdownMenu :items="blocos" :content="{ align: 'end', onCloseAutoFocus: aoFechar }" :ui="{ content: 'w-80', itemDescription: 'whitespace-normal' }">
               <UButton :label="b.menu" icon="i-lucide-blocks" trailing-icon="i-lucide-chevron-down" size="xs" color="neutral" variant="outline" data-blocos />
             </UDropdownMenu>
             <UButton :label="c.tabela" icon="i-lucide-table" size="xs" color="neutral" variant="outline" @click="abrirTabela(null, null)" />
@@ -223,8 +229,9 @@ function salvarTabela() {
 .texto-do-no .bloco-topo [data-campo-de-variavel] p { margin-top: .25rem; }
 .bloco-condicao > .bloco-conteudo { display: grid; gap: .625rem; padding: .625rem .75rem 0; }
 .bloco-condicao > .bloco-pe { padding: 0 .75rem .75rem; }
-.bloco-repeticao > .bloco-conteudo { padding: .5rem .75rem; }
-:is(.bloco-trecho, .bloco-senao) > .bloco-conteudo { margin-top: .25rem; padding: .125rem .75rem; border: 1px dashed var(--ui-border-accented); border-radius: .375rem; }
+:is(.bloco-trecho, .bloco-senao, .bloco-repeticao) > .bloco-conteudo { padding: .125rem .75rem; border: 1px dashed var(--ui-border-accented); border-radius: .375rem; }
+:is(.bloco-trecho, .bloco-senao) > .bloco-conteudo { margin-top: .25rem; }
+.bloco-repeticao > .bloco-conteudo { margin: .25rem .75rem .75rem; }
 .bloco-conteudo > * + * { margin-top: .5rem; }
 .bloco-conteudo > p { padding-block: .25rem; }
 .tabela-no-texto { border: 1px solid var(--ui-border-accented); border-radius: .5rem; overflow: hidden; }
