@@ -1462,3 +1462,26 @@ Ação fica com o aviso que introduz o que a pessoa precisa fazer.
 6. **Marca do que é novo:** 2 na tarefa, "Campo novo" e "Aviso novo", no lugar de "Seção nova" (rodada 27).
 
 Prints: `evidencias/proposta-94` e `evidencias/proposta-95`.
+
+## Requisitos · nova divisão em épicos (2026-12-23)
+
+Pedido da redatora: "a divisão antiga não vai mais valer, já que agora são diferentes nós que a gente está fazendo. A gente abstraiu um pouco
+mais a ideia. Então você precisa fazer a nova divisão de épicos e requisitos."
+
+Os 3 épicos antigos (gerar documento, chancela no documento, revisão do documento) saem. Entram 9, em `requisitos/README.md`.
+
+Critérios:
+
+- 1 épico por objetivo que se lança sozinho; cada nó novo tem o seu.
+- O MVP vem primeiro: épico 1, partes 1 e 2 do épico 2, partes 1 a 3 do épico 3 e parte 1 do épico 4.
+- O que é só tela, com o que o produto já tem, fica à parte, no épico 5.
+- O modelo montado no nó é 1 épico, porque vale para PDF e DOCX.
+
+Falta a validação da redatora:
+
+- a divisão;
+- 3 itens aparecem no MVP do protótipo e a divisão deixa para depois: o modelo montado no nó, a imagem enviada no nó e a saída Prazo esgotado;
+- a Relevância Desejável ou Opcional de cada linha, que é proposta do agente.
+
+Depois da validação: `requisitos/prints.json` novo e os prints por requisito, os cards e as tarefas. Os prints em `evidencias/requisitos/`
+continuam até lá, porque as tarefas atuais dos cards mostram essas imagens.
