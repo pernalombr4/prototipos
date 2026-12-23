@@ -81,7 +81,7 @@ export function temBlocoIncompleto(html: string) {
 }
 
 export function imagemCompleta(c: Carimbo) {
-  if (c.image_source === 'image') return !!(c.default_image || c.image)
+  if (c.image_source === 'image') return !!c.image
   return carimboPersonalizado.value && (typeof c.seal === 'string' ? !!c.seal : !!chancelaPorId(c.seal))
 }
 
@@ -108,7 +108,7 @@ export function errosDe(c: Configuracao, varios: (chave: string) => boolean = ()
     if (!c.file_name.trim()) e.push('nome')
   }
   else if (c.tipo === 'carimbar') {
-    if (!c.document.trim()) e.push('documento')
+    if (!c.documents.length) e.push('documento')
     if (!imagemCompleta(c)) e.push('imagem')
   }
   else if (c.tipo === 'juntar') {
@@ -147,9 +147,9 @@ export function resumoDe(c: Configuracao, t: Textos, rotulo: (chave: string) => 
     return c.rows === 'list' ? p.lista(c.columns.length, rotulo(c.list)) : c.rows === 'items' ? p.itens(c.columns.length, t.categoria) : p.execucao(c.columns.length)
   }
   if (c.tipo === 'carimbar') {
-    const variavel = c.image_source === 'image' ? c.image : typeof c.seal === 'string' ? c.seal : ''
-    const imagem = variavel ? rotulo(variavel) : c.image_source === 'image' ? c.default_image!.nome : chancelaPorId(c.seal)!.nome
-    return r.carimbo(imagem, c.pages === 'last')
+    const origem = c.image_source === 'image' ? c.image! : c.seal!
+    const imagem = typeof origem === 'string' ? rotulo(origem) : typeof origem === 'number' ? chancelaPorId(origem)!.nome : origem.nome
+    return r.carimbo(imagem, c.pages === 'last', c.documents.length)
   }
   if (c.tipo === 'juntar') return r.juncao(c.files.length)
   return r.aprovacao(c.files.length)

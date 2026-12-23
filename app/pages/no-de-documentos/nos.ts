@@ -69,20 +69,19 @@ export interface ArquivoEnviado { nome: string, url: string, tamanho: number, im
 export interface Carimbo {
   tipo: 'carimbar'
   label: string
-  document: string
+  /** Os documentos carimbados, enviados no nó ou vindos de uma variável do fluxo. */
+  documents: (ArquivoEnviado | string)[]
   image_source: OrigemDaImagem
   /** Uma chancela do cadastro, ou a variável com um membro ou o nome de uma chancela. */
   seal: number | string | null
-  /** A imagem fixa, enviada no nó. */
-  default_image: ArquivoEnviado | null
-  /** A imagem que vem do fluxo; na execução, vale no lugar da fixa. */
-  image: string
+  /** A imagem enviada no nó ou a variável com ela. */
+  image: ArquivoEnviado | string | null
   pages: 'all' | 'last'
   position: Posicao
   size_type: 'automatic' | 'personalized'
   width: number
   height: number
-  /** Vazio = o nome do documento recebido. */
+  /** Vazio = o nome de cada documento recebido. */
   file_name: string
 }
 
@@ -176,7 +175,7 @@ export function tabelaNova(): TabelaDeItens {
 }
 
 export function carimboNovo(): Carimbo {
-  return { tipo: 'carimbar', label: '', document: '', image_source: carimboPersonalizado.value ? 'seal' : 'image', seal: null, default_image: null, image: '', pages: 'all', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, file_name: '' }
+  return { tipo: 'carimbar', label: '', documents: [], image_source: carimboPersonalizado.value ? 'seal' : 'image', seal: null, image: null, pages: 'all', position: 'bottom_right', size_type: 'automatic', width: 60, height: 60, file_name: '' }
 }
 
 export function juncaoNova(): Juncao {
@@ -270,7 +269,7 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
     configs: {
       pdf: geradorDoContrato(),
       aprovacao: aprovacaoDoContrato(),
-      carimbar: { ...carimboNovo(), document: mvp ? chave('aprovacao', 'files') : chave('pdf', 'file'), image_source: 'seal', seal: chave('aprovacao', 'decided_by') },
+      carimbar: { ...carimboNovo(), documents: [mvp ? chave('aprovacao', 'files') : chave('pdf', 'file')], image_source: 'seal', seal: chave('aprovacao', 'decided_by') },
     },
   }
   const emSequencia = (ids: string[]): Aresta[] => ids.slice(1).map((para, i) => ({ de: ids[i]!, para }))

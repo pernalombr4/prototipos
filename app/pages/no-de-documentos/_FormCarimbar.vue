@@ -1,18 +1,17 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (rodada 13): o corpo do nó Carimbar documento. Recebe 1 documento e aplica 1 imagem: a chancela
+ * PROPOSTA (rodadas 13 e 24): o corpo do nó Carimbar documento. Recebe 1 ou mais documentos e aplica 1 imagem em todos: a chancela
  * (carimbo personalizado do ENSPACE) ou uma imagem sem relação com ela, enviada aqui ou recebida do fluxo. Posição, páginas e tamanho são os da chancela das rodadas 9 e 12.
  */
 import type { CampoComErro } from './documento'
 import { carimboPersonalizado, chancelaPorId, chancelasDoWorkspace } from './mocks'
-import type { ArquivoEnviado, Carimbo } from './nos'
+import type { Carimbo } from './nos'
 import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import SelecaoComAjuda from './_SelecaoComAjuda.vue'
 import SecoesDoNo from './_SecoesDoNo.vue'
 import CampoDoNo from './_CampoDoNo.vue'
 import EnvioDeArquivo from './_EnvioDeArquivo.vue'
-import VariaveisDeArquivo from './_VariaveisDeArquivo.vue'
 import SelecaoDoNo from './_SelecaoDoNo.vue'
 import NomeDoArquivo from './_NomeDoArquivo.vue'
 import Chancela from './_Chancela.vue'
@@ -43,9 +42,8 @@ const regraDaVariavel = computed(() => {
   return tipo ? k.value.chancela[tipo === 'Member' ? 'membro' : 'nome'] : undefined
 })
 
-const documento = computed({ get: () => c.value.document ? [c.value.document] : [], set: (v) => { c.value.document = v[0] ?? '' } })
-const imagemPadrao = computed({ get: () => c.value.default_image ? [c.value.default_image] : [], set: (v: (ArquivoEnviado | string)[]) => { c.value.default_image = (v[0] as ArquivoEnviado) ?? null } })
-const imagem = computed({ get: () => c.value.image ? [c.value.image] : [], set: (v) => { c.value.image = v[0] ?? '' } })
+const imagem = computed({ get: () => c.value.image ? [c.value.image] : [], set: (v) => { c.value.image = v[0] ?? null } })
+const urlDaImagem = computed(() => c.value.image && typeof c.value.image !== 'string' ? c.value.image.url : undefined)
 
 const secoes = computed(() => [
   { value: 'documento' as const, label: k.value.secoes.documento, icon: 'i-lucide-file-text' },
@@ -59,8 +57,8 @@ const comErro = computed(() => (['documento', 'imagem'] as const).filter(x => pr
 <template>
   <SecoesDoNo :secoes="secoes" :padrao="['documento', 'imagem', 'posicao', 'arquivo']" :com-erro="comErro">
     <template #documento>
-      <CampoDoNo :campo="k.documento" :erro="erros.includes('documento') ? e.documento : undefined" obrigatorio>
-        <VariaveisDeArquivo v-model="documento" :t="t" :max="1" :rotulo="k.documento.label" :invalido="erros.includes('documento')" />
+      <CampoDoNo :campo="k.documento" :erro="erros.includes('documento') ? e.documento : undefined" obrigatorio data-documentos>
+        <EnvioDeArquivo v-model="c.documents" :t="t" :max="10" accept=".pdf,.docx,.doc,.odt,.rtf" :descricao="k.documento.formatos" :recusada="k.documento.recusado" :invalido="erros.includes('documento')" com-variaveis />
       </CampoDoNo>
     </template>
 
@@ -75,14 +73,9 @@ const comErro = computed(() => (['documento', 'imagem'] as const).filter(x => pr
           <UButton :label="k.chancela.gerenciar" icon="i-lucide-external-link" color="neutral" variant="outline" class="w-full shrink-0 justify-center sm:w-auto" @click="emit('gerenciarChancelas')" />
         </div>
       </CampoDoNo>
-      <template v-else-if="c.image_source === 'image'">
-        <CampoDoNo :campo="k.imagemPadrao" :erro="erros.includes('imagem') ? e.imagem.image : undefined">
-          <EnvioDeArquivo v-model="imagemPadrao" :t="t" :max="1" accept="image/png,image/jpeg" :limite-em-mb="5" :descricao="k.imagemPadrao.formatos" :recusada="k.imagemPadrao.recusada" :invalido="erros.includes('imagem')" />
-        </CampoDoNo>
-        <CampoDoNo :campo="k.imagem">
-          <VariaveisDeArquivo v-model="imagem" :t="t" :max="1" :rotulo="k.imagem.label" />
-        </CampoDoNo>
-      </template>
+      <CampoDoNo v-else-if="c.image_source === 'image'" :campo="k.imagem" :erro="erros.includes('imagem') ? e.imagem.image : undefined" obrigatorio data-imagem>
+        <EnvioDeArquivo v-model="imagem" :t="t" :max="1" accept=".png,.jpg,.jpeg" :limite-em-mb="5" :descricao="k.imagem.formatos" :recusada="k.imagem.recusada" :invalido="erros.includes('imagem')" com-variaveis />
+      </CampoDoNo>
     </template>
 
     <template #posicao>
@@ -119,7 +112,7 @@ const comErro = computed(() => (['documento', 'imagem'] as const).filter(x => pr
                 ]"
               >
                 <Chancela v-if="c.image_source === 'seal' && chancela" :nome="chancela.nome" :url="chancela.url" />
-                <img v-else-if="c.image_source === 'image' && c.default_image" :src="c.default_image.url" alt="" class="size-full object-contain">
+                <img v-else-if="c.image_source === 'image' && urlDaImagem" :src="urlDaImagem" alt="" class="size-full object-contain">
                 <span v-else class="block size-full rounded-sm bg-primary/80" />
               </div>
             </Transition>

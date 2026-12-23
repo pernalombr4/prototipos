@@ -11,7 +11,7 @@ import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import AreaDeSoltar from './_AreaDeSoltar.vue'
 
-const props = defineProps<{ t: Textos, max: number, accept?: string, descricao?: string, recusada?: string, limiteEmMb?: number, invalido?: boolean, comVariaveis?: boolean }>()
+const props = defineProps<{ t: Textos, max: number, /** Extensões separadas por vírgula. Com tipo MIME, o navegador barra o arraste da variável. */ accept?: string, descricao?: string, recusada?: string, limiteEmMb?: number, invalido?: boolean, comVariaveis?: boolean }>()
 const arquivos = defineModel<(ArquivoEnviado | string)[]>({ required: true })
 
 const e = computed(() => props.t.r13.envio)
@@ -22,7 +22,7 @@ const pendente = shallowRef<any>(null)
 watch(pendente, (p) => {
   if (!p) return
   const novos: File[] = [p].flat()
-  const aceitos = novos.filter(f => (!props.accept || props.accept.split(',').includes(f.type)) && (!props.limiteEmMb || f.size <= props.limiteEmMb * 1024 * 1024))
+  const aceitos = novos.filter(f => (!props.accept || props.accept.split(',').some(x => f.name.toLowerCase().endsWith(x))) && (!props.limiteEmMb || f.size <= props.limiteEmMb * 1024 * 1024))
   if (aceitos.length < novos.length && props.recusada) toast.add({ title: props.recusada, color: 'error', icon: 'i-lucide-circle-alert' })
   arquivos.value = [...arquivos.value, ...aceitos.slice(0, restam.value).map(f => ({ nome: f.name, url: URL.createObjectURL(f), tamanho: f.size, imagem: f.type.startsWith('image/') }))]
   nextTick(() => { pendente.value = null })

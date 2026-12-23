@@ -138,10 +138,12 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
   }
   const ext = extensaoDe(c)
   const antes = variaveisAntesDe(fluxo, no.id, t).flatMap(g => g.variaveis)
-  const recebido = c.tipo === 'carimbar' ? preencher(c.document, antes).replace(/\.\w+$/, '') : ''
+  const primeiro = c.tipo === 'carimbar' ? c.documents[0] : undefined
+  const recebido = (typeof primeiro === 'string' ? preencher(primeiro, antes) : primeiro?.nome ?? '').replace(/\.\w+$/, '')
+  const varios = c.tipo === 'carimbar' && (c.documents.length > 1 || !!antes.find(v => v.chave === primeiro)?.varios)
   const nome = `${preencher(c.file_name, antes) || recebido || t.r13.nos[c.tipo].arquivo}.${ext}`
   return [
-    criar(no.id, 'file', s.arquivoDo[c.tipo], 'File', nome),
+    criar(no.id, 'file', varios ? s.documentosCarimbados : s.arquivoDo[c.tipo], 'File', nome, { varios }),
     criar(no.id, 'file_name', s.nomeDoArquivo, 'String', nome),
   ]
 }

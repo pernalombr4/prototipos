@@ -1325,3 +1325,34 @@ Pedido da redatora: "Arquivos padrão" e "Arquivos" não fazem sentido separados
 
 O que não muda: a tarefa, os outros campos da Aprovação e o nó Carimbar documento, que usa a mesma área de upload só para imagem.
 Print: `evidencias/proposta-87`.
+
+## Rodada 24 (2026-12-23): Carimbar documento com vários documentos e 1 campo de imagem
+
+Pedido da redatora: o documento a carimbar pode ser fixo ou vir de variável, e pode ser mais de 1, se houver caso de uso e o sistema
+permitir. "Imagem padrão" e "Imagem" viram 1 campo, como na Aprovação.
+
+**O caso de uso existe:**
+- documento fixo que muda só no carimbo: a carta de boas-vindas ou as condições gerais, com a chancela de quem aprovou naquela execução;
+- documento fixo junto do que o fluxo gerou: o contrato e as condições gerais, com o mesmo carimbo;
+- campo de anexos com vários arquivos: o Spaceflow não tem nó de repetição, então 1 documento por vez obrigaria a escolher só 1 anexo.
+
+Documento fixo com imagem fixa sai igual em toda execução. O nó aceita, mas nesse caso basta carimbar o arquivo 1 vez.
+
+**O sistema permite, lido no código da develop em 2026-12-23:** a função atual aplica a imagem em 1 PDF por vez, e o nó pode chamá-la para
+cada documento. Os nós E-mail e Assinatura já leem variável com vários arquivos, e a Assinatura já aceita documento fixo.
+
+1. **Documentos a carimbar:** a área de upload recebe arquivo do computador ou variável de arquivo, até 10 entradas. A variável com vários
+   arquivos entra inteira. Todos recebem a mesma imagem, na mesma posição.
+2. **Saída:** 1 arquivo carimbado por documento, na mesma ordem. Com mais de 1, a variável se chama "Documentos carimbados". Para sair 1 PDF
+   só, o caminho é o nó Juntar documentos.
+3. **Nome do arquivo:** em branco, cada arquivo mantém o nome do documento recebido. Com nome digitado e mais de 1 documento, entra um número
+   no fim.
+4. **Imagem:** 1 campo, 1 imagem, enviada ou por variável. Deixa de existir a imagem de reserva, usada quando a variável vinha vazia.
+5. **Configuração do nó:** `documents` guarda os documentos; `image`, a imagem. `document` e `default_image` deixam de existir.
+
+**Para o dev confirmar:**
+- o limite por execução. A união de documentos da Assinatura, que é parecida, aceita 20 documentos e 150 MB;
+- o que acontece quando 1 dos documentos falha. Proposta: o nó para e informa qual, sem entregar só uma parte;
+- o nó Assinatura, sem a opção de unir documentos, usa só o 1º arquivo de uma variável com vários.
+
+Prints: `evidencias/proposta-88` e `evidencias/proposta-89`.
