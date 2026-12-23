@@ -1,15 +1,15 @@
 /**
  * As regras dos nós de documento e da Aprovação (PROPOSTA), num lugar só, para o modal, o card do canvas e a tarefa.
  *
- * - Gerar PDF e Gerar DOCX usam modelo de texto; Gerar planilha, modelo de planilha. Os 3 aceitam o modelo da
- *   categoria ou um montado no nó, e a saída é só o arquivo.
+ * - Gerar PDF e Gerar DOCX usam um modelo de texto, da categoria ou montado no nó. Gerar planilha usa um relatório da
+ *   categoria ou colunas montadas no nó. A saída dos 3 é só o arquivo.
  * - O mapa liga cada variável do modelo a uma do fluxo. A correspondência encontrada já vem preenchida; a que faltar
  *   não impede de salvar, e o local dela fica em branco no documento gerado.
  * - Carimbar e Juntar entregam PDF e convertem antes o DOCX, DOC, ODT ou RTF que receberem.
  */
 import type { CampoDaCategoria, FiltroDeItem, ItemDeContrato, ModeloDeDocumento, Operador, VariavelDoModelo } from './mocks'
-import { camposDeContratos, carimboPersonalizado, chancelaPorId, itens, modelos } from './mocks'
-import type { Aprovacao, Carimbo, Configuracao, Gerador, Mapa } from './nos'
+import { camposDeContratos, carimboPersonalizado, chancelaPorId, itens, modelos, relatoriosDeContratos } from './mocks'
+import type { Aprovacao, Carimbo, Configuracao, Gerador, Mapa, Planilha } from './nos'
 import { ehGerador } from './nos'
 import type { GrupoDeVariaveis, Variavel } from './variaveis'
 import type { Textos } from './textos'
@@ -19,7 +19,7 @@ import type { Textos } from './textos'
  * ------------------------------------------------------------------ */
 
 export function modelosDaCategoria(c: Gerador): ModeloDeDocumento[] {
-  return modelos.filter(m => m.categoria === c.template_category && m.tipo === (c.tipo === 'planilha' ? 'planilha' : 'texto'))
+  return modelos.filter(m => m.categoria === c.template_category)
 }
 
 /** Uma linha do mapa: a variável do modelo e, no campo de uma lista, a lista a que pertence. */
@@ -69,7 +69,7 @@ export function semLigacao(c: Gerador): LinhaDoMapa[] {
  * Erros, saídas e resumo do card                                      *
  * ------------------------------------------------------------------ */
 
-export type CampoComErro = 'origem' | 'modelo' | 'corpo' | 'blocos' | 'filtros' | 'colunas' | 'nome' | 'documento' | 'imagem' | 'arquivos' | 'tarefa' | 'conteudo'
+export type CampoComErro = 'origem' | 'modelo' | 'corpo' | 'blocos' | 'filtros' | 'colunas' | 'nome' | 'documento' | 'imagem' | 'arquivos' | 'tarefa' | 'conteudo' | 'relatorio' | 'lista' | 'valores'
 
 export function temConteudo(html: string) {
   return /data-variavel|data-tabela/.test(html) || html.replace(/<[^>]*>/g, '').trim() !== ''
@@ -85,18 +85,26 @@ export function imagemCompleta(c: Carimbo) {
   return carimboPersonalizado.value && (typeof c.seal === 'string' ? !!c.seal : !!chancelaPorId(c.seal))
 }
 
+/** As linhas são itens de uma categoria: por isso o nó pede a categoria e os filtros. */
+export const usaItens = (c: Planilha) => c.source === 'report' || (c.source === 'node' && c.rows === 'items')
+
 /** `varios`: a variável é um campo de anexos, que sozinho já traz mais de 1 arquivo. */
 export function errosDe(c: Configuracao, varios: (chave: string) => boolean = () => false): CampoComErro[] {
   const e: CampoComErro[] = []
   if (ehGerador(c)) {
     if (!c.source) e.push('origem')
     if (c.source === 'category' && !c.template_id) e.push('modelo')
-    if (c.source === 'node' && c.tipo !== 'planilha' && !temConteudo(c.body)) e.push('corpo')
-    if (c.source === 'node' && c.tipo !== 'planilha' && temBlocoIncompleto(c.body)) e.push('blocos')
-    if (c.source === 'node' && c.tipo === 'planilha') {
-      if (c.table.scope === 'some' && !c.table.filters.some(filtroCompleto)) e.push('filtros')
-      if (!c.table.columns.length) e.push('colunas')
-    }
+    if (c.source === 'node' && !temConteudo(c.body)) e.push('corpo')
+    if (c.source === 'node' && temBlocoIncompleto(c.body)) e.push('blocos')
+    if (!c.file_name.trim()) e.push('nome')
+  }
+  else if (c.tipo === 'planilha') {
+    if (!c.source) e.push('origem')
+    if (c.source === 'report' && !c.report) e.push('relatorio')
+    if (c.source === 'node' && c.rows === 'list' && !c.list.trim()) e.push('lista')
+    if (usaItens(c) && c.scope === 'some' && !c.filters.some(filtroCompleto)) e.push('filtros')
+    if (c.source === 'node' && !c.columns.length) e.push('colunas')
+    if (c.source === 'node' && c.columns.some(x => !x.name.trim() || !x.value.trim())) e.push('valores')
     if (!c.file_name.trim()) e.push('nome')
   }
   else if (c.tipo === 'carimbar') {
@@ -128,10 +136,15 @@ export function resumoDe(c: Configuracao, t: Textos, rotulo: (chave: string) => 
   const r = t.r13.resumo
   if (errosDe(c, () => true).length) return r.vazio[c.tipo]
   if (ehGerador(c)) {
-    if (c.source === 'node') return c.tipo === 'planilha' ? r.colunas(c.table.columns.length) : r.montado
+    if (c.source === 'node') return r.montado
     const falta = semLigacao(c).length
     const base = r.modelo(modelos.find(m => m.id === c.template_id)?.nome ?? '')
     return falta ? `${base} ${r.semLigacao(falta)}` : base
+  }
+  if (c.tipo === 'planilha') {
+    const p = t.r20.resumo
+    if (c.source === 'report') return p.relatorio(c.report === 'default' ? t.r20.relatorio.padrao : relatoriosDeContratos.find(x => x.id === c.report)?.nome ?? '')
+    return c.rows === 'list' ? p.lista(c.columns.length, rotulo(c.list)) : c.rows === 'items' ? p.itens(c.columns.length, t.categoria) : p.execucao(c.columns.length)
   }
   if (c.tipo === 'carimbar') {
     const variavel = c.image_source === 'image' ? c.image : typeof c.seal === 'string' ? c.seal : ''

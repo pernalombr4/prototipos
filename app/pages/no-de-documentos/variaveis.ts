@@ -6,7 +6,7 @@
  */
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { Fluxo, NoDoFluxo } from './nos'
-import { ehGerador, extensaoDe, iconeDoNo } from './nos'
+import { extensaoDe, iconeDoNo } from './nos'
 import { camposDeContratos, data, itens, moeda, pessoas } from './mocks'
 import type { ItemDeContrato } from './mocks'
 import type { Textos } from './textos'
@@ -24,6 +24,8 @@ export interface Variavel {
   icone: string
   tipo: TipoDeVariavel
   exemplo: string
+  /** No campo de uma lista, o valor de cada registro do exemplo. */
+  exemplos?: string[]
   /** Campo de anexos: pode trazer mais de 1 arquivo. */
   varios?: boolean
   /** Os campos de cada linha, quando a variável é uma lista. */
@@ -31,6 +33,9 @@ export interface Variavel {
   /** A chave da lista a que o campo pertence. */
   lista?: string
 }
+
+/** O que dizer quando a lista, ou um campo dela, não cabe no campo em que foi solta. */
+export type ListaRecusada = (lista: Variavel) => { description: string, actions?: { label: string, icon: string, color: 'neutral', variant: 'outline', onClick: () => void }[] }
 
 export interface GrupoDeVariaveis { no: string, nome: string, icone: string, variaveis: Variavel[] }
 
@@ -43,9 +48,10 @@ function criar(no: string, slug: string, nome: string, tipo: TipoDeVariavel, exe
 }
 
 export function valorDoCampo(item: ItemDeContrato, slug: string, locale: string): string {
-  const v = (item as unknown as Record<string, unknown>)[slug]
+  const v = slug === 'valor_anual' ? item.valor_mensal : (item as unknown as Record<string, unknown>)[slug]
   if (v == null) return ''
   if (slug === 'valor_mensal') return moeda(v as number, locale)
+  if (slug === 'valor_anual') return moeda(item.valor_mensal * 12, locale)
   if (slug === 'data_de_inicio') return data(v as string, locale)
   return String(v)
 }
@@ -61,16 +67,52 @@ function camposDoContrato(no: string, item: ItemDeContrato, locale: string): Var
 export function nomeDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): string {
   const c = fluxo.configs[no.id]
   if (c) return c.label || t.r13.nos[c.tipo].titulo
-  if (no.tipo === 'busca') return t.r13.canvas.crud
+  if (no.tipo === 'formulario') return t.r13.canvas.paleta[0]!.titulo
+  if (no.tipo === 'crud') return `${t.r13.canvas.crud} (${t.r20.canvas.categorias[no.categoria!]})`
   if (no.tipo === 'start') return `Start ${t.modal.gatilho}`
   return no.tipo === 'end' ? t.nos.end.titulo : t.nos.email.titulo
 }
 
-/** Um campo Repetidor do contrato: a lista que o bloco "Repetir um trecho" percorre. */
-function itensContratados(no: string, linhas: string, locale: string): Variavel {
-  const lista = criar(no, 'itens_contratados', 'Itens contratados', 'List', linhas)
-  const campo = (slug: string, nome: string, tipo: TipoDeVariavel, exemplo: string) => criar(no, `itens_contratados.${slug}`, nome, tipo, exemplo, { slug, lista: lista.chave })
-  return { ...lista, campos: [campo('descricao', 'Descrição', 'String', 'Armazenagem refrigerada'), campo('quantidade', 'Quantidade', 'Number', '3'), campo('valor', 'Valor', 'Number', moeda(4200, locale))] }
+/** Um campo Repetidor: 1 registro por linha preenchida, com os campos dela. */
+function repetidor(no: string, slug: string, nome: string, linhas: string, campos: [slug: string, nome: string, tipo: TipoDeVariavel, exemplos: string[]][]): Variavel {
+  const lista = criar(no, slug, nome, 'List', linhas)
+  return { ...lista, campos: campos.map(([s, n, tipo, exemplos]) => criar(no, `${slug}.${s}`, n, tipo, exemplos[0], { slug: s, lista: lista.chave, exemplos })) }
+}
+
+function itensContratados(no: string, t: Textos): Variavel {
+  const L = t.locale
+  return repetidor(no, 'itens_contratados', 'Itens contratados', t.r13.saidas.linhas(4), [
+    ['descricao', 'Descrição', 'String', ['Armazenagem refrigerada', 'Transporte rodoviário', 'Seguro de carga', 'Gestão de estoque']],
+    ['quantidade', 'Quantidade', 'Number', ['3', '12', '1', '1']],
+    ['valor', 'Valor', 'Number', [4200, 950, 1800, 2700].map(v => moeda(v, L))],
+  ])
+}
+
+function respostasDoFormulario(no: string, t: Textos): Variavel[] {
+  const campo = (slug: string, nome: string, tipo: TipoDeVariavel, exemplo: string) => criar(no, `form_result.${slug}`, nome, tipo, exemplo, { slug })
+  return [
+    campo('competencia', 'Mês de referência', 'String', '11/2026'),
+    campo('responsavel', 'Responsável pela medição', 'Member', 'Camila Duarte'),
+    campo('data_da_medicao', 'Data da medição', 'Date', data('2026-11-30', t.locale)),
+    repetidor(no, 'form_result.servicos', 'Serviços medidos', t.r13.saidas.linhas(3), [
+      ['servico', 'Serviço', 'String', ['Armazenagem refrigerada', 'Transporte rodoviário', 'Seguro de carga']],
+      ['quantidade', 'Quantidade', 'Number', ['3', '12', '1']],
+      ['valor_unitario', 'Valor unitário', 'Number', [4200, 950, 1800].map(v => moeda(v, t.locale))],
+    ]),
+    criar(no, 'task', t.r13.saidas.tarefa, 'Item', '#16441', { icone: 'i-lucide-clipboard-check' }),
+  ]
+}
+
+/** O Operações CRUD lê 1 item, e os campos dele saem em `item`. */
+function itemLido(no: NoDoFluxo, t: Textos): Variavel[] {
+  if (no.categoria === 'contratos') return camposDoContrato(`${no.id}.item`, itens[0]!, t.locale)
+  const campo = (slug: string, nome: string, exemplo: string, tipo: TipoDeVariavel = 'String') => criar(no.id, `item.${slug}`, nome, tipo, exemplo, { slug })
+  return [
+    campo('razao_social', 'Razão social', 'Aurora Logística Ltda.'),
+    campo('segmento', 'Segmento', 'Transporte e logística'),
+    campo('cidade', 'Cidade', 'Santos'),
+    campo('gerente_da_conta', 'Gerente da conta', 'Otávio Prado', 'Member'),
+  ]
 }
 
 function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
@@ -80,6 +122,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
   if (no.tipo === 'start') {
     const execucao = criar(no.id, 'data_de_execucao', s.dataDaExecucao, 'Date', data('2026-12-03', L), { icone: 'i-lucide-clock' })
     if (no.gatilho === 'mensal') return [execucao, criar(no.id, 'competencia', s.competencia, 'String', '11/2026')]
+    if (no.gatilho === 'manual') return [execucao]
     if (no.gatilho === 'pedidos') {
       return [
         criar(no.id, 'item', s.item, 'Item', 'PV-2031'),
@@ -94,15 +137,10 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
         execucao,
       ]
     }
-    return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), itensContratados(no.id, s.linhas(4), L), execucao]
+    return [criar(no.id, 'item', s.item, 'Item', item.reference), ...camposDoContrato(no.id, item, L), itensContratados(no.id, t), execucao]
   }
-  if (no.tipo === 'busca') {
-    const campos = camposDoContrato(`${no.id}.items`, itens[1]!, L).filter(c => c.tipo !== 'File').map(c => ({ ...c, lista: `{{nodes.${no.id}.items}}` }))
-    return [
-      criar(no.id, 'items', s.itensEncontrados, 'List', s.linhas(5), { campos }),
-      criar(no.id, 'total', s.total, 'Number', '5'),
-    ]
-  }
+  if (no.tipo === 'formulario') return respostasDoFormulario(no.id, t)
+  if (no.tipo === 'crud') return itemLido(no, t)
   const c = fluxo.configs[no.id]
   if (!c) return []
   if (c.tipo === 'aprovacao') {
@@ -115,7 +153,7 @@ function saidasDoNo(no: NoDoFluxo, fluxo: Fluxo, t: Textos): Variavel[] {
       criar(no.id, 'decided_by', s.decididoPor, 'Member', pessoas.find(p => p.id === c.assign_to)?.nome ?? ''),
     ]
   }
-  const ext = ehGerador(c) ? extensaoDe(c) : 'pdf'
+  const ext = extensaoDe(c)
   const antes = variaveisAntesDe(fluxo, no.id, t).flatMap(g => g.variaveis)
   const recebido = c.tipo === 'carimbar' ? preencher(c.document, antes).replace(/\.\w+$/, '') : ''
   const nome = `${preencher(c.file_name, antes) || recebido || t.r13.nos[c.tipo].arquivo}.${ext}`

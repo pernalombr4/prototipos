@@ -53,7 +53,7 @@ export const camposDeContratos: CampoDaCategoria[] = [
 ]
 
 
-/** Uma variável que o modelo usa. `lista` = repetição (FOR no DOCX, linha repetida na planilha), com os campos dela. */
+/** Uma variável que o modelo usa. `lista` = repetição (FOR no DOCX), com os campos dela. */
 export interface VariavelDoModelo {
   chave: string
   nome: string
@@ -63,8 +63,6 @@ export interface VariavelDoModelo {
 export interface ModeloDeDocumento {
   id: number
   categoria: string
-  /** PROPOSTA (rodada 13): o Template de Documentos hoje é só de texto; o de planilha é novo. */
-  tipo: 'texto' | 'planilha'
   nome: string
   variaveis: VariavelDoModelo[]
   /** Idioma do texto do modelo. Sem valor = português. */
@@ -89,31 +87,31 @@ export const categoriasDosModelos = [
 ]
 
 export const modelos: ModeloDeDocumento[] = [
-  { id: 31, categoria: 'contratos', tipo: 'texto', nome: 'Contrato de prestação de serviços', variaveis: [...doContrato, v('clausula_de_reajuste', 'Cláusula de reajuste')] },
-  { id: 33, categoria: 'contratos', tipo: 'texto', nome: 'Contrato de prestação de serviços em espanhol', idioma: 'es', variaveis: doContrato },
-  { id: 32, categoria: 'contratos', tipo: 'texto', nome: 'Aditivo contratual', variaveis: [doContrato[0]!, doContrato[1]!, doContrato[3]!, v('motivo_do_aditivo', 'Motivo do aditivo')] },
-  { id: 51, categoria: 'clientes', tipo: 'texto', nome: 'Carta de boas-vindas', variaveis: [v('razao_social', 'Razão social'), v('email_do_contato', 'E-mail do contato')] },
-  {
-    id: 41,
-    categoria: 'contratos',
-    tipo: 'planilha',
-    nome: 'Demonstrativo mensal de contratos',
-    variaveis: [
-      v('competencia', 'Competência'),
-      v('responsavel', 'Responsável'),
-      {
-        chave: 'data.contratos',
-        nome: 'Contratos',
-        lista: [
-          { chave: 'numero_do_contrato', nome: 'Número do contrato' },
-          { chave: 'cliente', nome: 'Cliente' },
-          { chave: 'valor_mensal', nome: 'Valor mensal' },
-          { chave: 'inicio', nome: 'Início' },
-        ],
-      },
-    ],
-  },
+  { id: 31, categoria: 'contratos', nome: 'Contrato de prestação de serviços', variaveis: [...doContrato, v('clausula_de_reajuste', 'Cláusula de reajuste')] },
+  { id: 33, categoria: 'contratos', nome: 'Contrato de prestação de serviços em espanhol', idioma: 'es', variaveis: doContrato },
+  { id: 32, categoria: 'contratos', nome: 'Aditivo contratual', variaveis: [doContrato[0]!, doContrato[1]!, doContrato[3]!, v('motivo_do_aditivo', 'Motivo do aditivo'), { ...v('itens_contratados', 'Itens contratados'), lista: [{ chave: 'descricao', nome: 'Descrição' }, { chave: 'quantidade', nome: 'Quantidade' }, { chave: 'preco', nome: 'Preço' }] }] },
+  { id: 51, categoria: 'clientes', nome: 'Carta de boas-vindas', variaveis: [v('razao_social', 'Razão social'), v('email_do_contato', 'E-mail do contato')] },
 ]
+
+/* ------------------------------------------------------------------ *
+ * Os relatórios da categoria                                          *
+ * ------------------------------------------------------------------ */
+
+/** `default` = o Relatório Padrão, que toda categoria tem. */
+export type IdDeRelatorio = 'default' | number
+/** `valor_anual` é uma coluna de expressão: Valor mensal vezes 12. */
+export interface ColunaDeRelatorio { titulo: string, campo: string }
+
+/** O relatório guarda só as colunas; os itens são escolhidos por quem o usa. */
+export const relatoriosDeContratos: { id: number, nome: string, colunas: ColunaDeRelatorio[] }[] = [
+  { id: 61, nome: 'Faturamento por contrato', colunas: [{ titulo: 'Contrato', campo: 'numero_do_contrato' }, { titulo: 'Cliente', campo: 'cliente' }, { titulo: 'Mensalidade', campo: 'valor_mensal' }, { titulo: 'Total em 12 meses', campo: 'valor_anual' }] },
+  { id: 62, nome: 'Contratos por responsável', colunas: [{ titulo: 'Responsável', campo: 'responsavel_juridico' }, { titulo: 'Contrato', campo: 'numero_do_contrato' }, { titulo: 'Cliente', campo: 'cliente' }, { titulo: 'Situação', campo: 'status' }] },
+]
+
+export function colunasDoRelatorio(id: IdDeRelatorio | null): ColunaDeRelatorio[] {
+  if (id === 'default') return camposDeContratos.filter(c => c.tipo !== 'attachment').map(c => ({ titulo: c.nome, campo: c.slug }))
+  return relatoriosDeContratos.find(r => r.id === id)?.colunas ?? []
+}
 
 /* ------------------------------------------------------------------ *
  * PROPOSTA (rodada 9): as chancelas do workspace                      *

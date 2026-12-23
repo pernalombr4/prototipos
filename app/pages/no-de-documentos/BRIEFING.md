@@ -70,7 +70,7 @@ URL: `<BASE_URL>/workspaces/teste-ux/settings/data/workflows/524`, botão de adi
 | **Conversão para PDF** (servidor do ONLYOFFICE) | Converte DOCX, DOC, ODT e RTF em PDF. A tarefa antiga e o nó de Assinatura já a usam | **Sim, é o caminho do PDF:** modelo DOCX → PDF |
 | **Chancela no PDF** | Imagem no canto de todas as páginas. Existe na tarefa antiga e, desde 2026-11-30, no módulo novo de assinatura | **Sim** (seção abaixo) |
 | **Juntar PDFs** | Tarefa antiga: o documento + os PDFs de um campo de anexos. Módulo novo: de 2 a 20 arquivos, na ordem, com limite de tamanho | Sim, como opção do PDF |
-| **Relatórios** (menu Relatórios) e **exportação da tabela** | Planilha XLSX, CSV ou DBF com 1 linha por registro e as colunas escolhidas. Sem modelo | Em parte: serve para "lista de itens em planilha"; para "planilha a partir de modelo", não há nada |
+| **Relatórios** (menu Relatórios) e **exportação da tabela** | Planilha XLSX, CSV ou DBF com 1 linha por registro e as colunas escolhidas. As colunas ficam salvas no relatório da categoria; os filtros, não | **Sim, é o que a categoria oferece para planilha** (correção da rodada 20): o relatório dá as colunas, e o nó escolhe os itens |
 | **Impressão do item** (tela antiga e nova) | PDF montado no navegador, layout fixo: título, pastas e campos em sequência. A pessoa escolhe as pastas, o tamanho e a orientação da página | **Não:** roda no navegador e não tem modelo. Serve de referência para um "PDF do item sem modelo" |
 | **Gerador de arquivos do agente de IA** | Cria PDF, DOCX, XLSX e CSV a partir de seções estruturadas, sem modelo, e grava no workspace | Serve de base para a planilha e o PDF simples |
 | **Nó Assinatura eletrônica** | Recebe o arquivo por variável (chip que aceita arquivo) ou fixo. Junta documentos. **Lido no código:** o servidor já aplica a chancela no PDF antes do envio, mas o modal do Spaceflow ainda não mostra esses campos (não conferido na tela) | É quem consome o arquivo gerado. A chancela dele usa as mesmas regras |
@@ -134,7 +134,7 @@ chancela dela. Tarefa automática não tem quem conclua, então o Carimbo do Usu
 - **Chancela que não resolve passa calada:** no fluxo antigo, a imagem apagada ou o membro sem chancela fazem o PDF
   sair sem carimbo. O módulo novo de assinatura recusa e diz o motivo.
 - **Sem prévia:** não dá para ver onde a chancela cai nem como o documento sai com dado real.
-- **1 item por vez:** o modelo não gera em lote, e a planilha não tem modelo.
+- **1 item por vez:** o modelo não gera em lote. A planilha usa o relatório da categoria, que não é modelo de documento.
 
 ## Achados de passagem
 

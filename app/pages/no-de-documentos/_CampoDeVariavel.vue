@@ -5,7 +5,7 @@
  *
  * `origem` mostra, embaixo, o nome da variável, o nó e o valor de exemplo (mapa e blocos do texto).
  */
-import type { Aceita, Variavel } from './variaveis'
+import type { Aceita, ListaRecusada, Variavel } from './variaveis'
 import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 import AreaDeSoltar from './_AreaDeSoltar.vue'
@@ -19,6 +19,7 @@ const props = defineProps<{
   origem?: boolean
   daLista?: string
   lacos?: () => string[]
+  listaRecusada?: ListaRecusada
   placeholder?: string
   disabled?: boolean
   invalido?: boolean
@@ -46,7 +47,7 @@ const ligada = computed(() => {
 
 <template>
   <div ref="raiz" class="min-w-0" data-campo-de-variavel>
-    <AreaDeSoltar v-slot="{ destaque }" :t="t" :aceita="aceita" :da-lista="daLista" :lacos="lacos" :disabled="disabled" @soltar="receber">
+    <AreaDeSoltar v-slot="{ destaque }" :t="t" :aceita="aceita" :da-lista="daLista" :lacos="lacos" :lista-recusada="listaRecusada" :disabled="disabled" @soltar="receber">
       <UInput
         v-model="valor"
         :placeholder="placeholder ?? tv.arraste[aceita as keyof typeof tv.arraste]"

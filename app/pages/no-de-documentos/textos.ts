@@ -12,6 +12,7 @@
  */
 import type { Idioma } from '~/composables/useIdioma'
 import { textosDaRodada13 } from './textos-r13'
+import { textosDaRodada20 } from './textos-r20'
 import type { Operador } from './mocks'
 import { textosDaRodada9 } from './textos-r9'
 
@@ -199,6 +200,7 @@ const pt = {
   },
   r9: textosDaRodada9.pt,
   r13: textosDaRodada13.pt,
+  r20: textosDaRodada20.pt,
 }
 
 export type Textos = typeof pt
@@ -387,6 +389,7 @@ const en: Textos = {
   },
   r9: textosDaRodada9.en,
   r13: textosDaRodada13.en,
+  r20: textosDaRodada20.en,
 }
 
 const es: Textos = {
@@ -573,6 +576,7 @@ const es: Textos = {
   },
   r9: textosDaRodada9.es,
   r13: textosDaRodada13.es,
+  r20: textosDaRodada20.es,
 }
 
 export const textos: Record<Idioma, Textos> = { 'pt-BR': pt, 'en': en, 'es': es }

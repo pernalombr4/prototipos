@@ -3,7 +3,7 @@
  * O que os campos dos nós fazem hoje com a variável arrastada do painel: o fundo muda de cor enquanto ela passa por cima, e
  * o tipo errado é recusado com o aviso do produto.
  */
-import type { Aceita, TipoDeVariavel, Variavel } from './variaveis'
+import type { Aceita, ListaRecusada, TipoDeVariavel, Variavel } from './variaveis'
 import { useVariaveis } from './variaveis'
 import type { Textos } from './textos'
 
@@ -14,6 +14,7 @@ const props = defineProps<{
   daLista?: string
   /** As listas das repetições em volta: os campos delas também valem. */
   lacos?: () => string[]
+  listaRecusada?: ListaRecusada
   disabled?: boolean
 }>()
 const emit = defineEmits<{ soltar: [v: Variavel] }>()
@@ -51,9 +52,10 @@ function soltar(e: DragEvent) {
   if (props.disabled) return
   const motivo = motivoDaRecusa(v)
   if (!motivo) return emit('soltar', v)
+  const lista = v.tipo === 'List' ? v : v.lista ? achar(v.lista)?.variavel : undefined
   recusado.value = true
   setTimeout(() => { recusado.value = false }, 2000)
-  toast.add({ title: tv.value.recusa, description: motivo, color: 'error', icon: 'i-lucide-circle-alert' })
+  toast.add({ title: tv.value.recusa, description: motivo, ...(lista && props.listaRecusada?.(lista)), color: 'error', icon: 'i-lucide-circle-alert' })
 }
 function sair(e: DragEvent) {
   if (!raiz.value?.contains(e.relatedTarget as Node)) sobre.value = false

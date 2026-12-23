@@ -1193,3 +1193,71 @@ Lido no produto em 2026-12-23.
 - Imagem enviada, variável de arquivo, membro e texto, recusa do tipo errado e erro ao salvar sem imagem e sem chancela.
 - Carimbo personalizado ligado e desligado, em português, inglês e espanhol, no claro e no escuro, e na largura de celular.
 - Prints: `evidencias/proposta-74` (Imagem), `proposta-75` e `proposta-76` (bloqueio) e `proposta-77` (ajuda da Chancela).
+
+## Rodada 20 (2026-12-23): Gerar planilha com o relatório da categoria ou com dados do fluxo
+
+Pedido da redatora:
+
+> "Não existe um modelo de documento da planilha. O que seria um modelo de documento para planilha seriam os nossos relatórios dentro das categorias."
+
+> "deve ser possível também, além dos dados de categoria, adicionar esses dados de dentro do Spaceflow, ou até mesmo cruzar dados entre categorias"
+
+### Como é hoje no produto
+
+Lido no código em 2026-12-23. Não conferido na tela.
+
+| Ponto | No produto |
+|---|---|
+| Relatório da categoria | criado em Relatórios, dentro da categoria. Guarda o nome, as colunas, a ordem delas e as colunas de expressão. Toda categoria tem também o Relatório Padrão |
+| Filtros do relatório | o relatório não guarda filtro. Os itens são os da tela em que o membro pede a extração |
+| Formatos da extração | Excel, CSV e DBF |
+| Nó Formulário | cada resposta sai como variável. O campo Repetidor sai como lista, com os campos de cada registro |
+| Nó Operações CRUD | lê 1 item por nó, e os campos dele saem como variáveis. "Ler vários itens" aparece desativado |
+| Lista em outro nó | o nó de Assinatura já recebe uma lista do fluxo e usa os campos de cada registro |
+
+### O que mudou
+
+1. **Sai o modelo de planilha.** Ele não existe no produto. Saem também o mapa de variáveis e o estado "sem modelo" deste nó.
+2. **Origem da planilha**, com 2 opções:
+   - Relatório da categoria: Categoria, Relatório, Itens, Ordenar por e filtros. O relatório dá as colunas, e o nó escolhe os itens;
+   - Planilha montada neste nó: as colunas são criadas no nó, com dados de qualquer nó anterior.
+3. **Linhas da planilha:** a pergunta que evita a confusão entre dado do fluxo, lista e item de categoria.
+
+   | Opção | Quando usar | Exemplo no protótipo |
+   |---|---|---|
+   | 1 linha por execução | dados soltos do fluxo e itens de categorias diferentes, lado a lado | Planilha: 2 categorias cruzadas |
+   | 1 linha por registro de uma lista | campo Repetidor de um formulário ou de um item | Planilha: dados de um formulário |
+   | 1 linha por item de uma categoria | itens buscados pelo próprio nó, com filtros | Planilha: itens e dados do fluxo |
+
+4. **Colunas:** cada coluna tem nome e valor. O valor recebe texto, variável arrastada ou os 2. Soltar a variável na área tracejada cria
+   a coluna, como no Construtor de Relatórios. As variáveis de fora da lista ou da categoria se repetem em todas as linhas.
+5. **Lista:** ao soltar a lista, os campos dela entram como colunas.
+6. **Campo de lista no lugar errado:** o nó recusa, explica o motivo e oferece o botão "Usar esta lista".
+7. **Trocar as linhas:** as colunas que perdem o dado saem, e o aviso traz o botão Desfazer.
+8. **Prévia:** a planilha aparece no próprio nó, com valores de exemplo, nas 2 origens.
+9. **Exemplos:** 4 fluxos de planilha no lugar de 2. "Mapa: modelo com lista" passa para o Gerar PDF, porque o mapa é só de
+   documento.
+
+### Limites
+
+- **Cruzar categorias:** cada categoria entra pelo item que um Operações CRUD leu. Cruzar 2 listas de itens pede uma regra de ligação
+  entre elas, que o Spaceflow não tem. Fora desta proposta.
+- **"Ler vários itens":** quando for ativado no Operações CRUD, a lista dele serve à opção "1 linha por registro de uma lista", sem mudar
+  este nó.
+- **DBF:** o relatório extrai DBF, e o nó não oferece. Os formatos do nó são os que a redatora pediu: XLSX, XLS e CSV.
+- **XLS:** a extração de hoje não gera XLS. É desenvolvimento novo.
+- **Relatório de tarefas:** o relatório também pode ser de tarefas. O protótipo mostra só relatório de itens.
+
+### CSS próprio e componentes
+
+- A prévia é uma tabela simples com classes do tema, porque precisa das letras e dos números da planilha. O resto é Nuxt UI.
+- Novos: `_FormPlanilha.vue`, `_ColunasDaPlanilha.vue`, `_PreviaDaPlanilha.vue`, `planilha.ts` e `textos-r20.ts`. `_FormGerar.vue` fica só com
+  PDF e DOCX.
+
+### Conferido na tela
+
+- As 2 origens, as 3 opções de linha, arrastar para criar coluna, recusa de campo de lista e de arquivo, Usar esta lista, Desfazer, mover e
+  remover coluna, erros ao salvar, filtro com variável e fluxo sem lista.
+- Português, inglês e espanhol. Tema escuro e largura de celular no exemplo do formulário.
+- Prints: `evidencias/proposta-78` (relatório), `proposta-79` (formulário), `proposta-80` (2 categorias) e `proposta-81` (campo de lista
+  recusado).

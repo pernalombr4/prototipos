@@ -13,7 +13,7 @@ const pt = {
   nos: {
     pdf: { titulo: 'Gerar PDF', descricao: 'Gera um PDF a partir de um modelo e dos dados do fluxo.', arquivo: 'documento' },
     docx: { titulo: 'Gerar DOCX', descricao: 'Gera um documento do Word a partir de um modelo e dos dados do fluxo.', arquivo: 'documento' },
-    planilha: { titulo: 'Gerar planilha', descricao: 'Gera uma planilha XLSX, XLS ou CSV com os dados do fluxo ou de uma categoria.', arquivo: 'planilha' },
+    planilha: { titulo: 'Gerar planilha', descricao: 'Gera uma planilha XLSX, XLS ou CSV com um relatório da categoria ou com os dados do fluxo.', arquivo: 'planilha' },
     carimbar: { titulo: 'Carimbar documento', descricao: 'Aplica uma imagem nas páginas de um documento.', arquivo: 'documento carimbado' },
     juntar: { titulo: 'Juntar documentos', descricao: 'Une os arquivos de nós anteriores em um PDF, na ordem escolhida.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprovação', descricao: 'Pede aprovar/rejeitar antes de continuar.', arquivo: 'arquivos' },
@@ -35,7 +35,6 @@ const pt = {
       antes: 'Para ver tudo o que está proposto, desligue o botão', depois: 'na barra da base da tela. Para voltar, ligue o botão novamente.',
       verTudo: 'Ver a proposta completa', continuar: 'Continuar no MVP',
     },
-    buscarContratosTexto: 'Lê os contratos ativos da categoria Contratos.',
     todoMes: 'Todo dia 1º, às 8h.',
     pedidos: 'Pedidos',
     envio: 'Envia o arquivo gerado por e-mail.',
@@ -43,19 +42,18 @@ const pt = {
   },
   resumo: {
     vazio: {
-      pdf: 'Escolha o modelo do documento.', docx: 'Escolha o modelo do documento.', planilha: 'Escolha o modelo da planilha.',
+      pdf: 'Escolha o modelo do documento.', docx: 'Escolha o modelo do documento.', planilha: 'Escolha os dados da planilha.',
       carimbar: 'Escolha o documento e a imagem.', juntar: 'Escolha os documentos a juntar.', aprovacao: 'Informe o nome e o conteúdo da tarefa.',
     } as PorNo<string>,
     modelo: (nome: string) => `Modelo ${nome}.`,
     semLigacao: (n: number) => n === 1 ? '1 variável sem ligação.' : `${n} variáveis sem ligação.`,
     montado: 'Modelo montado no nó.',
-    colunas: (n: number) => `Tabela de Contratos, ${n} colunas.`,
     carimbo: (nome: string, ultima: boolean) => `${nome}, ${ultima ? 'na última página' : 'em todas as páginas'}.`,
     juncao: (n: number) => n === 1 ? '1 campo de anexos em 1 PDF.' : `${n} documentos em 1 PDF.`,
     aprovacao: (n: number) => n === 0 ? 'Crie uma tarefa e aguarde o resultado para continuar o fluxo.' : n === 1 ? 'Tarefa com 1 arquivo para conferir.' : `Tarefa com ${n} arquivos para conferir.`,
   },
   saidas: {
-    item: 'Item', dataDaExecucao: 'Data da execução', competencia: 'Mês de referência', itensEncontrados: 'Itens encontrados', total: 'Total de itens',
+    item: 'Item', dataDaExecucao: 'Data da execução', competencia: 'Mês de referência',
     linhas: (n: number) => `${n} itens`,
     arquivoDo: { pdf: 'PDF gerado', docx: 'DOCX gerado', planilha: 'Planilha gerada', carimbar: 'Documento carimbado', juntar: 'PDF com os documentos', aprovacao: '' } as PorNo<string>,
     nomeDoArquivo: 'Nome do arquivo',
@@ -91,17 +89,12 @@ const pt = {
         category: { label: 'Modelo da categoria', ajuda: 'Usa um Template de Documentos já cadastrado em uma categoria. O mapa liga as variáveis dele às do fluxo.' },
         node: { label: 'Modelo montado neste nó', ajuda: 'O texto é escrito aqui, com as variáveis do fluxo. Serve para documentos usados só neste fluxo.' },
       },
-      planilha: {
-        category: { label: 'Modelo da categoria', ajuda: 'Usa um modelo de planilha já cadastrado em uma categoria. O mapa liga as variáveis dele às do fluxo.' },
-        node: { label: 'Planilha montada neste nó', ajuda: 'As colunas, os filtros e a ordem são escolhidos aqui, com 1 linha por item da categoria.' },
-      },
     },
     categoria: { label: 'Categoria do modelo', ajuda: 'A categoria em que o modelo está cadastrado. Ela pode ser diferente da categoria que inicia o fluxo.' },
     modelo: {
       label: 'Modelo', placeholder: 'Selecione um modelo', abrir: 'Abrir o modelo',
       ajuda: 'Para localizar os modelos disponíveis, acesse Categorias, selecione a categoria desejada e abra a seção Templates de Documentos.',
       vazio: (categoria: string) => `A categoria ${categoria} não tem modelo de documento.`,
-      vazioPlanilha: (categoria: string) => `A categoria ${categoria} não tem modelo de planilha.`,
       vazioDescricao: 'Crie o modelo na categoria, escolha outra categoria ou monte o modelo neste nó.',
       criar: 'Criar modelo na categoria',
       montar: 'Montar neste nó',
@@ -123,7 +116,7 @@ const pt = {
     formato: {
       label: 'Formato do arquivo', ajuda: 'O tipo de planilha que o nó gera.',
       opcoes: {
-        xlsx: { label: 'XLSX', ajuda: 'O formato atual do Excel. Mantém cores, larguras de coluna e fórmulas do modelo.' },
+        xlsx: { label: 'XLSX', ajuda: 'O formato atual do Excel.' },
         xls: { label: 'XLS', ajuda: 'O formato do Excel 97 a 2003. Use quando o sistema que recebe o arquivo não abre XLSX.' },
         csv: { label: 'CSV', ajuda: 'Somente texto, com 1 linha por registro. Não guarda cores, fórmulas nem mais de 1 aba. Use para importar em outro sistema.' },
       },
@@ -296,7 +289,7 @@ const en: TextosDaRodada13 = {
   nos: {
     pdf: { titulo: 'Generate PDF', descricao: 'Generates a PDF from a template and the flow data.', arquivo: 'document' },
     docx: { titulo: 'Generate DOCX', descricao: 'Generates a Word document from a template and the flow data.', arquivo: 'document' },
-    planilha: { titulo: 'Generate spreadsheet', descricao: 'Generates an XLSX, XLS or CSV spreadsheet with data from the flow or from a category.', arquivo: 'spreadsheet' },
+    planilha: { titulo: 'Generate spreadsheet', descricao: 'Generates an XLSX, XLS or CSV spreadsheet from a category report or from the flow data.', arquivo: 'spreadsheet' },
     carimbar: { titulo: 'Stamp document', descricao: 'Applies an image to the pages of a document.', arquivo: 'stamped document' },
     juntar: { titulo: 'Merge documents', descricao: 'Merges files from previous nodes into one PDF, in the chosen order.', arquivo: 'documents' },
     aprovacao: { titulo: 'Approval', descricao: 'Requires approval/rejection before continuing.', arquivo: 'files' },
@@ -318,7 +311,6 @@ const en: TextosDaRodada13 = {
       antes: 'To see everything that is proposed, turn off the', depois: 'button in the bar at the bottom of the screen. To go back, turn it on again.',
       verTudo: 'View the full proposal', continuar: 'Continue in the MVP',
     },
-    buscarContratosTexto: 'Reads the active contracts in the Contracts category.',
     todoMes: 'On the 1st of every month, at 8 a.m.',
     pedidos: 'Orders',
     envio: 'Sends the generated file by email.',
@@ -326,19 +318,18 @@ const en: TextosDaRodada13 = {
   },
   resumo: {
     vazio: {
-      pdf: 'Choose the document template.', docx: 'Choose the document template.', planilha: 'Choose the spreadsheet template.',
+      pdf: 'Choose the document template.', docx: 'Choose the document template.', planilha: 'Choose the spreadsheet data.',
       carimbar: 'Choose the document and the image.', juntar: 'Choose the documents to merge.', aprovacao: 'Enter the task name and content.',
     },
     modelo: nome => `Template ${nome}.`,
     semLigacao: n => n === 1 ? '1 unlinked variable.' : `${n} unlinked variables.`,
     montado: 'Template built in the node.',
-    colunas: n => `Contracts table, ${n} columns.`,
     carimbo: (nome, ultima) => `${nome}, ${ultima ? 'on the last page' : 'on all pages'}.`,
     juncao: n => n === 1 ? '1 attachment field in 1 PDF.' : `${n} documents in 1 PDF.`,
     aprovacao: n => n === 0 ? 'Create a task and wait for the result to continue the flow.' : n === 1 ? 'Task with 1 file to check.' : `Task with ${n} files to check.`,
   },
   saidas: {
-    item: 'Item', dataDaExecucao: 'Execution date', competencia: 'Reference month', itensEncontrados: 'Items found', total: 'Total items',
+    item: 'Item', dataDaExecucao: 'Execution date', competencia: 'Reference month',
     linhas: n => `${n} items`,
     arquivoDo: { pdf: 'Generated PDF', docx: 'Generated DOCX', planilha: 'Generated spreadsheet', carimbar: 'Stamped document', juntar: 'PDF with the documents', aprovacao: '' },
     nomeDoArquivo: 'File name',
@@ -374,17 +365,12 @@ const en: TextosDaRodada13 = {
         category: { label: 'Category template', ajuda: 'Uses a Document Template already registered in a category. The map links its variables to the flow variables.' },
         node: { label: 'Template built in this node', ajuda: 'The text is written here, with the flow variables. Suited to documents used only in this flow.' },
       },
-      planilha: {
-        category: { label: 'Category template', ajuda: 'Uses a spreadsheet template already registered in a category. The map links its variables to the flow variables.' },
-        node: { label: 'Spreadsheet built in this node', ajuda: 'Columns, filters and order are chosen here, with 1 row per category item.' },
-      },
     },
     categoria: { label: 'Template category', ajuda: 'The category where the template is registered. It can differ from the category that starts the flow.' },
     modelo: {
       label: 'Template', placeholder: 'Select a template', abrir: 'Open the template',
       ajuda: 'To find the available templates, go to Categories, select the desired category and open the Document Templates section.',
       vazio: categoria => `The ${categoria} category has no document template.`,
-      vazioPlanilha: categoria => `The ${categoria} category has no spreadsheet template.`,
       vazioDescricao: 'Create the template in the category, choose another category or build the template in this node.',
       criar: 'Create template in the category',
       montar: 'Build in this node',
@@ -406,7 +392,7 @@ const en: TextosDaRodada13 = {
     formato: {
       label: 'File format', ajuda: 'The type of spreadsheet the node generates.',
       opcoes: {
-        xlsx: { label: 'XLSX', ajuda: 'The current Excel format. Keeps the colors, column widths and formulas of the template.' },
+        xlsx: { label: 'XLSX', ajuda: 'The current Excel format.' },
         xls: { label: 'XLS', ajuda: 'The Excel 97 to 2003 format. Use it when the system that receives the file does not open XLSX.' },
         csv: { label: 'CSV', ajuda: 'Text only, with 1 line per record. Does not keep colors, formulas or more than 1 sheet. Use it to import into another system.' },
       },
@@ -577,7 +563,7 @@ const es: TextosDaRodada13 = {
   nos: {
     pdf: { titulo: 'Generar PDF', descricao: 'Genera un PDF a partir de una plantilla y de los datos del flujo.', arquivo: 'documento' },
     docx: { titulo: 'Generar DOCX', descricao: 'Genera un documento de Word a partir de una plantilla y de los datos del flujo.', arquivo: 'documento' },
-    planilha: { titulo: 'Generar hoja de cálculo', descricao: 'Genera una hoja de cálculo XLSX, XLS o CSV con los datos del flujo o de una categoría.', arquivo: 'hoja de cálculo' },
+    planilha: { titulo: 'Generar hoja de cálculo', descricao: 'Genera una hoja de cálculo XLSX, XLS o CSV con un informe de la categoría o con los datos del flujo.', arquivo: 'hoja de cálculo' },
     carimbar: { titulo: 'Estampar documento', descricao: 'Aplica una imagen en las páginas de un documento.', arquivo: 'documento estampado' },
     juntar: { titulo: 'Unir documentos', descricao: 'Une los archivos de nodos anteriores en un PDF, en el orden elegido.', arquivo: 'documentos' },
     aprovacao: { titulo: 'Aprobación', descricao: 'Pide aprobar/rechazar antes de continuar.', arquivo: 'archivos' },
@@ -599,7 +585,6 @@ const es: TextosDaRodada13 = {
       antes: 'Para ver todo lo que está propuesto, desactive el botón', depois: 'en la barra inferior de la pantalla. Para volver, active el botón de nuevo.',
       verTudo: 'Ver la propuesta completa', continuar: 'Continuar en el MVP',
     },
-    buscarContratosTexto: 'Lee los contratos activos de la categoría Contratos.',
     todoMes: 'El día 1 de cada mes, a las 8 h.',
     pedidos: 'Pedidos',
     envio: 'Envía el archivo generado por correo.',
@@ -607,19 +592,18 @@ const es: TextosDaRodada13 = {
   },
   resumo: {
     vazio: {
-      pdf: 'Elija la plantilla del documento.', docx: 'Elija la plantilla del documento.', planilha: 'Elija la plantilla de la hoja de cálculo.',
+      pdf: 'Elija la plantilla del documento.', docx: 'Elija la plantilla del documento.', planilha: 'Elija los datos de la hoja de cálculo.',
       carimbar: 'Elija el documento y la imagen.', juntar: 'Elija los documentos que se van a unir.', aprovacao: 'Indique el nombre y el contenido de la tarea.',
     },
     modelo: nome => `Plantilla ${nome}.`,
     semLigacao: n => n === 1 ? '1 variable sin vincular.' : `${n} variables sin vincular.`,
     montado: 'Plantilla creada en el nodo.',
-    colunas: n => `Tabla de Contratos, ${n} columnas.`,
     carimbo: (nome, ultima) => `${nome}, ${ultima ? 'en la última página' : 'en todas las páginas'}.`,
     juncao: n => n === 1 ? '1 campo de adjuntos en 1 PDF.' : `${n} documentos en 1 PDF.`,
     aprovacao: n => n === 0 ? 'Cree una tarea y espere el resultado para continuar el flujo.' : n === 1 ? 'Tarea con 1 archivo para revisar.' : `Tarea con ${n} archivos para revisar.`,
   },
   saidas: {
-    item: 'Ítem', dataDaExecucao: 'Fecha de ejecución', competencia: 'Mes de referencia', itensEncontrados: 'Ítems encontrados', total: 'Total de ítems',
+    item: 'Ítem', dataDaExecucao: 'Fecha de ejecución', competencia: 'Mes de referencia',
     linhas: n => `${n} ítems`,
     arquivoDo: { pdf: 'PDF generado', docx: 'DOCX generado', planilha: 'Hoja de cálculo generada', carimbar: 'Documento estampado', juntar: 'PDF con los documentos', aprovacao: '' },
     nomeDoArquivo: 'Nombre del archivo',
@@ -655,17 +639,12 @@ const es: TextosDaRodada13 = {
         category: { label: 'Plantilla de la categoría', ajuda: 'Usa una Plantilla de Documentos ya registrada en una categoría. El mapa vincula sus variables con las del flujo.' },
         node: { label: 'Plantilla creada en este nodo', ajuda: 'El texto se escribe aquí, con las variables del flujo. Sirve para documentos que se usan solo en este flujo.' },
       },
-      planilha: {
-        category: { label: 'Plantilla de la categoría', ajuda: 'Usa una plantilla de hoja de cálculo ya registrada en una categoría. El mapa vincula sus variables con las del flujo.' },
-        node: { label: 'Hoja de cálculo creada en este nodo', ajuda: 'Las columnas, los filtros y el orden se eligen aquí, con 1 fila por ítem de la categoría.' },
-      },
     },
     categoria: { label: 'Categoría de la plantilla', ajuda: 'La categoría en la que está registrada la plantilla. Puede ser distinta de la categoría que inicia el flujo.' },
     modelo: {
       label: 'Plantilla', placeholder: 'Seleccione una plantilla', abrir: 'Abrir la plantilla',
       ajuda: 'Para encontrar las plantillas disponibles, acceda a Categorías, seleccione la categoría deseada y abra la sección Plantillas de Documentos.',
       vazio: categoria => `La categoría ${categoria} no tiene plantilla de documento.`,
-      vazioPlanilha: categoria => `La categoría ${categoria} no tiene plantilla de hoja de cálculo.`,
       vazioDescricao: 'Cree la plantilla en la categoría, elija otra categoría o cree la plantilla en este nodo.',
       criar: 'Crear plantilla en la categoría',
       montar: 'Crear en este nodo',
@@ -687,7 +666,7 @@ const es: TextosDaRodada13 = {
     formato: {
       label: 'Formato del archivo', ajuda: 'El tipo de hoja de cálculo que genera el nodo.',
       opcoes: {
-        xlsx: { label: 'XLSX', ajuda: 'El formato actual de Excel. Conserva los colores, los anchos de columna y las fórmulas de la plantilla.' },
+        xlsx: { label: 'XLSX', ajuda: 'El formato actual de Excel.' },
         xls: { label: 'XLS', ajuda: 'El formato de Excel 97 a 2003. Úselo cuando el sistema que recibe el archivo no abre XLSX.' },
         csv: { label: 'CSV', ajuda: 'Solo texto, con 1 línea por registro. No guarda colores, fórmulas ni más de 1 hoja. Úselo para importar en otro sistema.' },
       },

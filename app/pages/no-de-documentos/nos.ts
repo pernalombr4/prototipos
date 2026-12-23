@@ -2,7 +2,8 @@
  * Os 6 nós da rodada 13 e o que cada um guarda. PROPOSTA inteira, salvo `Aprovacao`, que já existe no Spaceflow:
  * nela, só `default_files`, `files`, `allow_edit` e `on_final_due` são novos.
  *
- * - Gerar PDF, Gerar DOCX e Gerar planilha: a saída é só o arquivo;
+ * - Gerar PDF e Gerar DOCX: um modelo de texto, da categoria ou montado no nó; a saída é só o arquivo;
+ * - Gerar planilha: um relatório da categoria ou uma planilha montada no nó; a saída é só o arquivo;
  * - Carimbar documento: aplica uma imagem num PDF;
  * - Juntar documentos: vários arquivos num PDF só;
  * - Aprovação: ganha os arquivos que a pessoa confere.
@@ -10,13 +11,13 @@
  * O mapa guarda o nome da variável do modelo e o que a preenche: a chave de uma variável do fluxo ou um texto fixo. O
  * nó entrega ao modelo os dados já com os nomes que ele usa, e o modelo da categoria não muda.
  */
-import type { FiltroDeItem, Escopo, Posicao } from './mocks'
+import type { FiltroDeItem, Escopo, IdDeRelatorio, Posicao } from './mocks'
 import { carimboPersonalizado } from './mocks'
 
-export type TipoDeGerador = 'pdf' | 'docx' | 'planilha'
+export type TipoDeGerador = 'pdf' | 'docx'
 export type FormatoDePlanilha = 'xlsx' | 'xls' | 'csv'
-export type TipoConfiguravel = TipoDeGerador | 'carimbar' | 'juntar' | 'aprovacao'
-export type TipoDeNo = TipoConfiguravel | 'start' | 'busca' | 'email' | 'end'
+export type TipoConfiguravel = TipoDeGerador | 'planilha' | 'carimbar' | 'juntar' | 'aprovacao'
+export type TipoDeNo = TipoConfiguravel | 'start' | 'formulario' | 'crud' | 'email' | 'end'
 
 /** Chave da variável do modelo → variável do fluxo ou texto fixo. Vazio = sem ligação; ausente = ainda não conferida. */
 export type Mapa = Record<string, string>
@@ -33,9 +34,29 @@ export interface Gerador {
   map: Mapa
   /** Modelo de texto montado no nó (PDF e DOCX), em HTML. */
   body: string
-  /** Planilha montada no nó. */
-  table: TabelaDeItens
-  /** O formato do arquivo do Gerar planilha. */
+  file_name: string
+}
+
+/** O que cada linha representa: a execução, um registro de uma lista do fluxo ou um item de uma categoria. */
+export type LinhasDaPlanilha = 'single' | 'list' | 'items'
+/** `value`: texto, variáveis do fluxo ou os dois; com `items`, também `{{item.campo}}`, um campo da categoria. */
+export interface ColunaDaPlanilha { id: number, name: string, value: string }
+
+export interface Planilha {
+  tipo: 'planilha'
+  label: string
+  /** `report` = Relatório da categoria; `node` = colunas montadas no nó. */
+  source: 'report' | 'node' | null
+  report: IdDeRelatorio | null
+  rows: LinhasDaPlanilha
+  /** A variável de lista que gera as linhas. */
+  list: string
+  /** A categoria, os itens e a ordem: do relatório ou das linhas por item. */
+  category: string
+  scope: Escopo
+  filters: FiltroDeItem[]
+  sort: string
+  columns: ColunaDaPlanilha[]
   sheet_format: FormatoDePlanilha
   file_name: string
 }
@@ -106,10 +127,10 @@ export interface Aprovacao {
   email_content: string
 }
 
-export type Configuracao = Gerador | Carimbo | Juncao | Aprovacao
+export type Configuracao = Gerador | Planilha | Carimbo | Juncao | Aprovacao
 
-export const ehGerador = (c: Configuracao): c is Gerador => c.tipo === 'pdf' || c.tipo === 'docx' || c.tipo === 'planilha'
-export const extensaoDe = (c: Gerador) => c.tipo === 'planilha' ? c.sheet_format : c.tipo
+export const ehGerador = (c: Configuracao): c is Gerador => c.tipo === 'pdf' || c.tipo === 'docx'
+export const extensaoDe = (c: Configuracao) => c.tipo === 'planilha' ? c.sheet_format : c.tipo === 'docx' ? 'docx' : 'pdf'
 
 /** Os nós de documento da paleta. O MVP leva só o que gera o PDF e o carimba; a Aprovação fica no grupo Ações. */
 export const nosDeDocumento = ['pdf', 'docx', 'planilha', 'carimbar', 'juntar'] as const
@@ -117,7 +138,8 @@ export const nosDoMvp: readonly TipoConfiguravel[] = ['pdf', 'aprovacao', 'carim
 
 export const iconeDoNo: Record<TipoDeNo, string> = {
   start: 'i-lucide-arrow-right-to-line',
-  busca: 'i-lucide-database',
+  formulario: 'i-lucide-clipboard-list',
+  crud: 'i-lucide-database',
   pdf: 'i-lucide-file-text',
   docx: 'i-lucide-file-type',
   planilha: 'i-lucide-file-spreadsheet',
@@ -143,10 +165,12 @@ export function geradorNovo(tipo: TipoDeGerador): Gerador {
     template_id: null,
     map: {},
     body: '',
-    table: tabelaNova(),
-    sheet_format: 'xlsx',
     file_name: '',
   }
+}
+
+export function planilhaNova(): Planilha {
+  return { tipo: 'planilha', label: '', source: null, report: null, rows: 'single', list: '', category: 'contratos', scope: 'all', filters: [], sort: 'numero_do_contrato', columns: [], sheet_format: 'xlsx', file_name: '' }
 }
 
 export function tabelaNova(): TabelaDeItens {
@@ -173,6 +197,7 @@ export function aprovacaoNova(): Aprovacao {
 
 export function configuracaoNova(tipo: TipoConfiguravel): Configuracao {
   if (tipo === 'carimbar') return carimboNovo()
+  if (tipo === 'planilha') return planilhaNova()
   if (tipo === 'juntar') return juncaoNova()
   if (tipo === 'aprovacao') return aprovacaoNova()
   return geradorNovo(tipo)
@@ -182,7 +207,17 @@ export function configuracaoNova(tipo: TipoConfiguravel): Configuracao {
  * Os fluxos de exemplo                                                *
  * ------------------------------------------------------------------ */
 
-export interface NoDoFluxo { id: string, tipo: TipoDeNo, x: number, y: number, gatilho?: 'contratos' | 'pedidos' | 'mensal', texto?: 'contratos' | 'rejeicao' | 'prazo' | 'envio' }
+export type Gatilho = 'contratos' | 'pedidos' | 'mensal' | 'manual'
+export interface NoDoFluxo {
+  id: string
+  tipo: TipoDeNo
+  x: number
+  y: number
+  gatilho?: Gatilho
+  texto?: 'rejeicao' | 'prazo' | 'envio'
+  /** A categoria do item que o Operações CRUD lê. */
+  categoria?: 'clientes' | 'contratos'
+}
 /** `saida`: na Aprovação, 0 = Aprovado, 1 = Rejeitado, 2 = Prazo esgotado. */
 export interface Aresta { de: string, para: string, saida?: 0 | 1 | 2 }
 export interface Fluxo { nos: NoDoFluxo[], arestas: Aresta[], configs: Record<string, Configuracao> }
@@ -250,7 +285,14 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
   if (mvp) return f
 
   f.configs.docx = { ...geradorNovo('docx'), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` }
-  f.configs.planilha = { ...geradorNovo('planilha'), source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'cliente')}` }
+  f.configs.planilha = {
+    ...planilhaNova(),
+    source: 'node',
+    rows: 'list',
+    list: chave('trig', 'itens_contratados'),
+    columns: colunas(['Contrato', 'trig', 'numero_do_contrato'], ['Cliente', 'trig', 'cliente'], ['Descrição', 'trig', 'itens_contratados.descricao'], ['Quantidade', 'trig', 'itens_contratados.quantidade'], ['Valor', 'trig', 'itens_contratados.valor']),
+    file_name: `Itens do contrato ${chave('trig', 'numero_do_contrato')}`,
+  }
   f.configs.aprovacao = { ...aprovacaoDoContrato(), files: gera.map(id => chave(id, 'file')) }
   f.configs.juntar = {
     ...juncaoNova(),
@@ -260,9 +302,10 @@ export function fluxoComTodosOsNos(mvp = false): Fluxo {
   return f
 }
 
-function emLinha(gatilho: 'contratos' | 'pedidos' | 'mensal', tipo: TipoConfiguravel, config: Configuracao, busca?: 'contratos'): Fluxo {
-  const meio: NoDoFluxo[] = busca ? [{ id: 'busca', tipo: 'busca', x: 380, y: 240, texto: busca }] : []
-  const x = busca ? 720 : 380
+/** `antes`: os nós entre o Start e o nó do exemplo. */
+function emLinha(gatilho: Gatilho, tipo: TipoConfiguravel, config: Configuracao, antes: Omit<NoDoFluxo, 'x' | 'y'>[] = []): Fluxo {
+  const meio: NoDoFluxo[] = antes.map((n, i) => ({ ...n, x: 380 + i * 340, y: 240 }))
+  const x = 380 + meio.length * 340
   const ids = ['trig', ...meio.map(n => n.id), tipo, 'email', 'end']
   return {
     nos: [
@@ -298,21 +341,55 @@ function corpoDaProposta(): string {
   ].join('')
 }
 
-export function tabelaDosAtivos(): TabelaDeItens {
-  return { category: 'contratos', scope: 'some', filters: [{ field: 'status', op: '_in', value: ['Ativo'] }], columns: ['numero_do_contrato', 'cliente', 'valor_mensal', 'data_de_inicio'], sort: 'numero_do_contrato' }
-}
-
 export function fluxoMontadoNoNo(tipo: 'pdf' | 'docx'): Fluxo {
   return emLinha('contratos', tipo, { ...geradorNovo(tipo), source: 'node', body: corpoDaProposta(), file_name: `Proposta ${chave('trig', 'cliente')}` })
 }
 
-export function fluxoDaPlanilha(): Fluxo {
-  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), source: 'node', table: tabelaDosAtivos(), file_name: `Contratos ativos ${chave('trig', 'data_de_execucao')}` })
+/** Um modelo com repetição: a lista do modelo se liga à lista do contrato, e os campos dela aos da lista. */
+export function fluxoDoAditivo(): Fluxo {
+  return emLinha('contratos', 'pdf', { ...geradorDoContrato(), template_id: 32, file_name: `Aditivo ${chave('trig', 'numero_do_contrato')}` })
 }
 
-/** A planilha com o modelo da categoria: a lista do modelo se liga a uma lista do fluxo, e as colunas aos campos dela. */
-export function fluxoDaPlanilhaComModelo(): Fluxo {
-  return emLinha('mensal', 'planilha', { ...geradorNovo('planilha'), source: 'category', template_id: 41, map: { 'data.contratos': chave('busca', 'items') }, file_name: `Demonstrativo ${chave('trig', 'data_de_execucao')}` }, 'contratos')
+const colunas = (...c: [nome: string, no: string, campo: string][]): ColunaDaPlanilha[] => c.map(([name, no, campo], id) => ({ id, name, value: no === 'item' ? `{{item.${campo}}}` : chave(no, campo) }))
+const ativos = { scope: 'some' as const, filters: [{ field: 'status', op: '_in' as const, value: ['Ativo'] }] }
+
+/** As colunas são as do relatório da categoria; o nó escolhe os itens. */
+export function fluxoDoRelatorio(): Fluxo {
+  return emLinha('mensal', 'planilha', { ...planilhaNova(), ...ativos, source: 'report', report: 61, file_name: `Faturamento ${chave('trig', 'data_de_execucao')}` })
+}
+
+/** Só dados do fluxo: as respostas do Formulário, com 1 linha por registro do campo Repetidor. */
+export function fluxoDoFormulario(): Fluxo {
+  return emLinha('manual', 'planilha', {
+    ...planilhaNova(),
+    source: 'node',
+    rows: 'list',
+    list: chave('form', 'form_result.servicos'),
+    columns: colunas(['Mês de referência', 'form', 'form_result.competencia'], ['Serviço', 'form', 'form_result.servicos.servico'], ['Quantidade', 'form', 'form_result.servicos.quantidade'], ['Valor unitário', 'form', 'form_result.servicos.valor_unitario']),
+    file_name: `Medição ${chave('form', 'form_result.competencia')}`,
+  }, [{ id: 'form', tipo: 'formulario' }])
+}
+
+/** 2 categorias e 1 formulário na mesma linha: cada item foi lido por um Operações CRUD. */
+export function fluxoDeDuasCategorias(): Fluxo {
+  return emLinha('manual', 'planilha', {
+    ...planilhaNova(),
+    source: 'node',
+    columns: colunas(['Mês de referência', 'form', 'form_result.competencia'], ['Cliente', 'crudClientes', 'item.razao_social'], ['Segmento', 'crudClientes', 'item.segmento'], ['Contrato', 'crudContratos', 'item.numero_do_contrato'], ['Valor mensal', 'crudContratos', 'item.valor_mensal']),
+    file_name: `Resumo ${chave('crudClientes', 'item.razao_social')}`,
+  }, [{ id: 'form', tipo: 'formulario' }, { id: 'crudClientes', tipo: 'crud', categoria: 'clientes' }, { id: 'crudContratos', tipo: 'crud', categoria: 'contratos' }])
+}
+
+/** 1 linha por item da categoria, com 1 coluna do fluxo repetida em todas. */
+export function fluxoDosItens(): Fluxo {
+  return emLinha('mensal', 'planilha', {
+    ...planilhaNova(),
+    ...ativos,
+    source: 'node',
+    rows: 'items',
+    columns: colunas(['Mês de referência', 'trig', 'competencia'], ['Contrato', 'item', 'numero_do_contrato'], ['Cliente', 'item', 'cliente'], ['Valor mensal', 'item', 'valor_mensal']),
+    file_name: `Contratos ativos ${chave('trig', 'competencia')}`,
+  })
 }
 
 export function fluxoSemModelo(): Fluxo {

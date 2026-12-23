@@ -47,7 +47,8 @@ const cards = computed(() => props.fluxo.nos.map((no) => {
 function textoDo(no: NoDoFluxo) {
   const n = props.t.nos
   const k = props.t.r13.canvas
-  if (no.tipo === 'busca') return k.buscarContratosTexto
+  if (no.tipo === 'formulario') return props.t.r20.canvas.formulario
+  if (no.tipo === 'crud') return props.t.r20.canvas.crud(props.t.r20.canvas.categorias[no.categoria!])
   if (no.tipo === 'email') return no.texto === 'envio' ? k.envio : no.texto === 'prazo' ? k.prazo : n.email.descricao
   return n.end.descricao
 }
@@ -228,6 +229,7 @@ function soltarNoCanvas(e: DragEvent) {
                       <span class="block text-base font-semibold text-highlighted">{{ no.titulo }}</span>
                       <span class="mt-0.5 block text-sm leading-snug text-muted">
                         <template v-if="no.tipo === 'start' && no.gatilho === 'mensal'">{{ t.r13.canvas.todoMes }}</template>
+                        <template v-else-if="no.tipo === 'start' && no.gatilho === 'manual'">{{ t.r20.canvas.manual }}</template>
                         <template v-else-if="no.tipo === 'start'">
                           {{ t.nos.start.quandoUmItemFor }} <strong class="text-highlighted underline">{{ t.nos.start.criado }}</strong>
                           {{ t.nos.start.naCategoria }} <strong class="text-highlighted underline">{{ no.gatilho === 'pedidos' ? t.r13.canvas.pedidos : t.categoria }}</strong>

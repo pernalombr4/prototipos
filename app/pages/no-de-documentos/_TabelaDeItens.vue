@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * As colunas, os filtros e a ordem de uma tabela de itens (rodadas 4 e 6). Serve à planilha montada no nó e ao bloco de
- * tabela do texto montado no nó.
+ * As colunas, os filtros e a ordem do bloco de tabela de itens do texto montado no nó (rodadas 4 e 6).
  */
 import type { TabelaDeItens } from './nos'
 import type { Textos } from './textos'

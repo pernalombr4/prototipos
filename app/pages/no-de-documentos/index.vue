@@ -24,7 +24,7 @@ import TarefaDeAprovacao from './_TarefaDeAprovacao.vue'
 import ChancelasDoWorkspace from './_ChancelasDoWorkspace.vue'
 import { arquivosDaTarefa, carimboPersonalizado, fluxo as identificacao, workspace } from './mocks'
 import type { Aprovacao, Configuracao, Fluxo, TipoConfiguravel } from './nos'
-import { configuracaoNova, ehGerador, fluxoDaPlanilha, fluxoDaPlanilhaComModelo, fluxoDeOutraCategoria, fluxoComTodosOsNos, fluxoIncompleto, fluxoMontadoNoNo, fluxoSemModelo, fluxoVazio } from './nos'
+import { configuracaoNova, ehGerador, fluxoComTodosOsNos, fluxoDeDuasCategorias, fluxoDeOutraCategoria, fluxoDoAditivo, fluxoDoFormulario, fluxoDoRelatorio, fluxoDosItens, fluxoIncompleto, fluxoMontadoNoNo, fluxoSemModelo, fluxoVazio } from './nos'
 import { ligarPeloNome } from './documento'
 import { nomeDoNo, variaveisAntesDe } from './variaveis'
 import { textos } from './textos'
@@ -50,10 +50,13 @@ interface Cenario { rotulo: string, fluxo: (mvp: boolean) => Fluxo, no?: string,
 const cenarios = {
   completo: { rotulo: 'Todos os nós em 1 fluxo', fluxo: fluxoComTodosOsNos },
   outraCategoria: { rotulo: 'Mapa: fluxo com outros nomes', fluxo: fluxoDeOutraCategoria, no: 'pdf' },
-  planilhaComModelo: { rotulo: 'Mapa: planilha com lista', fluxo: fluxoDaPlanilhaComModelo, no: 'planilha', foraDoMvp: true },
+  modeloComLista: { rotulo: 'Mapa: modelo com lista', fluxo: fluxoDoAditivo, no: 'pdf' },
   pdfNoNo: { rotulo: 'PDF montado no nó', fluxo: () => fluxoMontadoNoNo('pdf'), no: 'pdf' },
   docxNoNo: { rotulo: 'DOCX montado no nó', fluxo: () => fluxoMontadoNoNo('docx'), no: 'docx', foraDoMvp: true },
-  planilhaNoNo: { rotulo: 'Planilha montada no nó', fluxo: fluxoDaPlanilha, no: 'planilha', foraDoMvp: true },
+  planilhaDoRelatorio: { rotulo: 'Planilha: relatório da categoria', fluxo: fluxoDoRelatorio, no: 'planilha', foraDoMvp: true },
+  planilhaDoFormulario: { rotulo: 'Planilha: dados de um formulário', fluxo: fluxoDoFormulario, no: 'planilha', foraDoMvp: true },
+  planilhaCruzada: { rotulo: 'Planilha: 2 categorias cruzadas', fluxo: fluxoDeDuasCategorias, no: 'planilha', foraDoMvp: true },
+  planilhaDosItens: { rotulo: 'Planilha: itens e dados do fluxo', fluxo: fluxoDosItens, no: 'planilha', foraDoMvp: true },
   novo: { rotulo: 'Fluxo vazio (adicionar nós)', fluxo: fluxoVazio },
   semModelo: { rotulo: 'Categoria sem modelo', fluxo: fluxoSemModelo, no: 'pdf' },
   erro: { rotulo: 'Salvar incompleto', fluxo: fluxoIncompleto, no: 'pdf' },
@@ -248,7 +251,7 @@ function reiniciar() {
                 @click="marcas = !marcas"
               />
             </UTooltip>
-            <USelect v-model="cenario" :items="cenariosVisiveis" size="xs" class="w-52" aria-label="Cenário" />
+            <USelect v-model="cenario" :items="cenariosVisiveis" size="xs" class="w-64" aria-label="Cenário" />
             <UTooltip text="Espelha a opção Habilitar carimbo personalizado em documentos, em Configurações, Sistema.">
               <USwitch v-model="carimboPersonalizado" size="xs" label="Carimbo personalizado ativado" />
             </UTooltip>

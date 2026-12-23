@@ -11,6 +11,7 @@ import { CONTEXTO, TENTATIVAS, criarContexto, variaveisAntesDe, variaveisDeSaida
 import type { Textos } from './textos'
 import CampoDoNo from './_CampoDoNo.vue'
 import FormGerar from './_FormGerar.vue'
+import FormPlanilha from './_FormPlanilha.vue'
 import FormCarimbar from './_FormCarimbar.vue'
 import FormJuntar from './_FormJuntar.vue'
 import FormAprovacao from './_FormAprovacao.vue'
@@ -102,6 +103,7 @@ const caminhos = computed(() => {
               <UInput v-model="rascunho.label" :placeholder="titulo" class="w-full" />
             </CampoDoNo>
             <FormGerar v-if="ehGerador(rascunho)" v-model="rascunho" v-model:amplo="amplo" :t="t" :erros="erros" />
+            <FormPlanilha v-else-if="rascunho.tipo === 'planilha'" v-model="rascunho" :t="t" :erros="erros" />
             <FormCarimbar v-else-if="rascunho.tipo === 'carimbar'" v-model="rascunho" :t="t" :erros="erros" @gerenciar-chancelas="emit('gerenciarChancelas')" />
             <FormJuntar v-else-if="rascunho.tipo === 'juntar'" v-model="rascunho" :t="t" :erros="erros" />
             <FormAprovacao v-else-if="rascunho.tipo === 'aprovacao'" v-model="rascunho" :t="t" :erros="erros" :sem-edicao="mvp" />

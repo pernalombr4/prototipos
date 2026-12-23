@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (rodada 13): o corpo dos nós Gerar PDF, Gerar DOCX e Gerar planilha. O formato é o do nó, e a única escolha
+ * PROPOSTA (rodada 13): o corpo dos nós Gerar PDF e Gerar DOCX. O formato é o do nó, e a única escolha
  * é o modelo: o da categoria, com o mapa de variáveis, ou o montado no próprio nó. A saída é só o arquivo.
  */
 import type { CampoComErro } from './documento'
@@ -14,7 +14,6 @@ import SecoesDoNo from './_SecoesDoNo.vue'
 import CampoDoNo from './_CampoDoNo.vue'
 import MapaDeVariaveis from './_MapaDeVariaveis.vue'
 import EditorDoTexto from './_EditorDoTexto.vue'
-import TabelaDeItens from './_TabelaDeItens.vue'
 import NomeDoArquivo from './_NomeDoArquivo.vue'
 
 const props = defineProps<{ t: Textos, erros: CampoComErro[] }>()
@@ -26,12 +25,7 @@ const e = computed(() => props.t.r13.erros)
 const { grupos } = useVariaveis()
 const erro = (campo: CampoComErro, texto: string) => props.erros.includes(campo) ? texto : undefined
 
-const ehPlanilha = computed(() => c.value.tipo === 'planilha')
-const origens = computed(() => {
-  const o = ehPlanilha.value ? g.value.origem.planilha : g.value.origem.texto
-  return (['category', 'node'] as const).map(v => ({ value: v, ...o[v] }))
-})
-const formatos = computed(() => (['xlsx', 'xls', 'csv'] as const).map(v => ({ value: v, ...g.value.formato.opcoes[v] })))
+const origens = computed(() => (['category', 'node'] as const).map(v => ({ value: v, ...g.value.origem.texto[v] })))
 const categorias = categoriasDosModelos.map(x => ({ value: x.slug, label: x.nome }))
 const categoria = computed(() => categoriasDosModelos.find(x => x.slug === c.value.template_category)?.nome ?? '')
 const opcoes = computed(() => modelosDaCategoria(c.value).map(m => ({ value: m.id, label: m.nome })))
@@ -76,7 +70,7 @@ const comErro = computed(() => [props.erros.some(x => x !== 'nome') && 'modelo' 
         </CampoDoNo>
         <div v-else class="col-span-12 rounded-lg border border-dashed border-accented p-5 text-center" :data-erro="erros.includes('modelo')">
           <UIcon name="i-lucide-file-x" class="mx-auto size-6 text-muted" />
-          <p class="mt-2 text-sm font-medium text-highlighted">{{ ehPlanilha ? g.modelo.vazioPlanilha(categoria) : g.modelo.vazio(categoria) }}</p>
+          <p class="mt-2 text-sm font-medium text-highlighted">{{ g.modelo.vazio(categoria) }}</p>
           <p class="mt-1 text-xs text-muted">{{ g.modelo.vazioDescricao }}</p>
           <div class="mt-3 flex flex-wrap justify-center gap-2">
             <UButton :label="g.modelo.criar" icon="i-lucide-external-link" color="neutral" variant="outline" size="sm" />
@@ -85,8 +79,6 @@ const comErro = computed(() => [props.erros.some(x => x !== 'nome') && 'modelo' 
           <p v-if="erros.includes('modelo')" class="mt-2 text-xs text-error">{{ e.modelo }}</p>
         </div>
       </template>
-
-      <TabelaDeItens v-else-if="c.source === 'node' && ehPlanilha" v-model="c.table" class="col-span-12" :t="t" :erro-filtros="erro('filtros', e.filtros)" :erro-colunas="erro('colunas', e.colunas)" />
 
       <CampoDoNo v-else-if="c.source === 'node'" :campo="g.corpo" :erro="erro('corpo', e.corpo) ?? erro('blocos', e.blocos)" obrigatorio>
         <template #acoes>
@@ -101,9 +93,6 @@ const comErro = computed(() => [props.erros.some(x => x !== 'nome') && 'modelo' 
     </template>
 
     <template #arquivo>
-      <CampoDoNo v-if="ehPlanilha" :campo="g.formato" data-formato>
-        <SelecaoComAjuda v-model="c.sheet_format" :items="formatos" :rotulo-da-ajuda="t.proposta.ajudaDaOpcao" />
-      </CampoDoNo>
       <NomeDoArquivo v-model="c.file_name" :t="t" :instrucao="g.nomeInstrucao" :erro="erro('nome', e.nome)" obrigatorio />
     </template>
   </SecoesDoNo>
