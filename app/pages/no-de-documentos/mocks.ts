@@ -133,7 +133,7 @@ export interface ChancelaDoWorkspace {
   atualizadaEm: string
   /**
    * Rodada 10: a quem a chancela pertence. `null` = do workspace (os nós escolhem); o id do membro = a chancela daquele
-   * membro, a que entra quando o Carimbar documento recebe o membro por variável. Segue a nota do back (`members.ts:27`): a chancela sai do
+   * membro, a que entra quando o Carimbar arquivos recebe o membro por variável. Segue a nota do back (`members.ts:27`): a chancela sai do
    * membro para uma tabela própria, e o membro aponta para 1 linha dela.
    */
   membro: number | null
@@ -158,7 +158,7 @@ export const chancelasDoWorkspace = computed(() => chancelas.value.filter(c => c
 /**
  * A opção "Habilitar carimbo personalizado em documentos" (Configurações › Sistema, `enable_stamp_custom`), que já existe.
  * Hoje ela mostra o botão Chancela no modal do membro. PROPOSTA (rodada 19): desligada, o item Chancelas sai do menu e a
- * opção Chancela do nó Carimbar documento fica bloqueada.
+ * opção Chancela do nó Carimbar arquivos fica bloqueada.
  */
 export const carimboPersonalizado = ref(true)
 

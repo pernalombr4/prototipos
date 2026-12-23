@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** PROPOSTA (rodadas 13 e 26): o corpo do nó Juntar documentos. Arquivos enviados aqui ou recebidos do fluxo, na ordem da lista, em 1 PDF. */
+/** PROPOSTA (rodadas 13 e 26): o corpo do nó Juntar arquivos. Arquivos enviados aqui ou recebidos do fluxo, na ordem da lista, em 1 PDF. */
 import type { CampoComErro } from './documento'
 import type { Juncao } from './nos'
 import type { Textos } from './textos'

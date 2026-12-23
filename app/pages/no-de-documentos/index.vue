@@ -3,13 +3,13 @@
  * Os nós do grupo Arquivos do Spaceflow, o mapa de variáveis e os arquivos na Aprovação.
  *
  * Rodada 13 (2026-12-22): o nó único "Gerar documento" deixa de existir. No lugar dele, 5 nós, cada um com 1 função:
- * Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar documento e Juntar documentos. A decisão de uma pessoa sai do nó de
+ * Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar arquivos e Juntar arquivos. A decisão de uma pessoa sai do nó de
  * documento e fica no nó Aprovação, que já existe e ganha os arquivos.
  *
  * As 3 telas da jornada:
  *  1. Configurações › Estrutura › Spaceflow › fluxo: o canvas, a paleta e o modal de cada nó;
  *  2. Tarefas › Rápidas: a tarefa que a Aprovação cria, com os arquivos, Aprovado e Rejeitado;
- *  3. Configurações › Chancelas: o cadastro das imagens que o Carimbar documento usa (rodadas 9 e 10).
+ *  3. Configurações › Chancelas: o cadastro das imagens que o Carimbar arquivos usa (rodadas 9 e 10).
  *
  * Tudo em memória. Recarregar volta ao começo.
  */
@@ -31,7 +31,7 @@ import { textos } from './textos'
 
 definePageMeta({
   titulo: 'Nós de arquivo do Spaceflow',
-  descricao: 'Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar documento e Juntar documentos, com o mapa que liga as variáveis do modelo às do fluxo, e a Aprovação com os arquivos para conferir.',
+  descricao: 'Gerar PDF, Gerar DOCX, Gerar planilha, Carimbar arquivos e Juntar arquivos, com o mapa que liga as variáveis do modelo às do fluxo, e a Aprovação com os arquivos para conferir.',
   status: 'em-revisao',
   atualizado: '2026-12-23',
   tela: 'Spaceflow › grupo Arquivos e Aprovação, e Tarefas Rápidas',
@@ -185,7 +185,7 @@ function reiniciar() {
           @click="irPara(o.v)"
         />
         <USeparator orientation="vertical" class="mx-1 h-5" />
-        <UTooltip v-if="tela !== 'chancelas'" text="Ligado: somente Gerar PDF, Carimbar documento e Aprovação. Desligado: a proposta completa.">
+        <UTooltip v-if="tela !== 'chancelas'" text="Ligado: somente Gerar PDF, Carimbar arquivos e Aprovação. Desligado: a proposta completa.">
           <UButton
             label="MVP"
             :icon="mvp ? 'i-lucide-circle-check' : 'i-lucide-circle'"

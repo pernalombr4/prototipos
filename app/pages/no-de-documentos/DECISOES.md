@@ -1423,3 +1423,18 @@ Pedido da redatora: a marca não fica só nos nós. Ela também aponta Chancelas
    dev deve construir.
 
 Print: `evidencias/proposta-92`.
+
+## Rodada 28 (2026-12-23): Carimbar arquivos e Juntar arquivos
+
+Pedido da redatora: "Carimbar documento" passa a se chamar "Carimbar arquivos", e "Juntar documentos", "Juntar arquivos". As rodadas
+anteriores deste documento usam os nomes antigos.
+
+| Português | Inglês | Espanhol |
+|---|---|---|
+| Carimbar arquivos | Stamp files | Estampar archivos |
+| Juntar arquivos | Merge files | Unir archivos |
+
+Os rótulos de dentro dos 2 nós seguem o nome: seção Arquivos, campos "Arquivos a carimbar" e "Arquivos a juntar", instruções, ajudas,
+erros e as variáveis de saída ("Arquivo carimbado" e "PDF com os arquivos"). Os nomes da configuração do nó (`documents`, `files`) não mudam.
+
+Print: `evidencias/proposta-93`.

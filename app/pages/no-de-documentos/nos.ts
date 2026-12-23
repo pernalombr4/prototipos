@@ -4,8 +4,8 @@
  *
  * - Gerar PDF e Gerar DOCX: um modelo de texto, da categoria ou montado no nó; a saída é só o arquivo;
  * - Gerar planilha: um relatório da categoria ou uma planilha montada no nó; a saída é só o arquivo;
- * - Carimbar documento: aplica uma imagem num PDF;
- * - Juntar documentos: vários arquivos num PDF só;
+ * - Carimbar arquivos: aplica uma imagem num PDF;
+ * - Juntar arquivos: vários arquivos num PDF só;
  * - Aprovação: ganha os arquivos que a pessoa confere.
  *
  * O mapa guarda o nome da variável do modelo e o que a preenche: a chave de uma variável do fluxo ou um texto fixo. O
@@ -245,7 +245,7 @@ function aprovacaoDoContrato(): Aprovacao {
 const LINHAS = { gerar: 190, aprovar: 760, mvp: 370 }
 
 /**
- * O único fluxo do protótipo, com todos os nós propostos. O MVP leva Gerar PDF, Aprovação e Carimbar documento. A
+ * O único fluxo do protótipo, com todos os nós propostos. O MVP leva Gerar PDF, Aprovação e Carimbar arquivos. A
  * proposta completa leva os 6, com o Formulário e o Operações CRUD que dão dados à planilha.
  */
 export function fluxoComTodosOsNos(mvp = false): Fluxo {

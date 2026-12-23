@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * PROPOSTA (rodadas 13 e 24): o corpo do nó Carimbar documento. Recebe 1 ou mais documentos e aplica 1 imagem em todos: a chancela
+ * PROPOSTA (rodadas 13 e 24): o corpo do nó Carimbar arquivos. Recebe 1 ou mais documentos e aplica 1 imagem em todos: a chancela
  * (carimbo personalizado do ENSPACE) ou uma imagem sem relação com ela, enviada aqui ou recebida do fluxo. Posição, páginas e tamanho são os da chancela das rodadas 9 e 12.
  */
 import type { CampoComErro } from './documento'
