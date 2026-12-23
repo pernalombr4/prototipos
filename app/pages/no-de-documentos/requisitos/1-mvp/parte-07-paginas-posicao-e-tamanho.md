@@ -1,8 +1,8 @@
-# 2. Páginas, posição e tamanho
+# 7. Carimbar arquivos: páginas, posição e tamanho
 
 **Objetivo:** quem monta o fluxo escolhe em que páginas, em que lugar e em que tamanho a imagem entra.
 
-**Depende de:** 1. O nó e a chancela do workspace.
+**Depende de:** 6. Carimbar arquivos: o nó e a chancela do workspace.
 
 **Onde vale:** seção "Posição" do modal do nó Carimbar arquivos; a execução do fluxo.
 

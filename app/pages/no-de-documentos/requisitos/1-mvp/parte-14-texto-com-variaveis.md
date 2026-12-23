@@ -1,17 +1,18 @@
-# 1. O texto com variáveis
+# 14. Modelo no nó: o texto com variáveis
 
 **Objetivo:** quem monta o fluxo escreve o documento no próprio nó, com os dados do fluxo.
 
-**Onde vale:** seção "Modelo" dos modais dos nós Gerar PDF e Gerar DOCX; a execução do fluxo.
+**Depende de:** 1. Gerar PDF: o nó, o modelo e o arquivo.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, "Ver a proposta completa", nó Gerar DOCX.
+**Onde vale:** seção "Modelo" do modal do nó Gerar PDF; a execução do fluxo.
+
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, nó Gerar PDF, com "Modelo montado neste nó".
 
 ## O modelo a usar (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF501 | A seção "Modelo" deve começar pelo campo obrigatório "Modelo a usar", com "Modelo da categoria" e "Modelo montado neste nó", cada opção com a ajuda dela. | O nó novo mostra o campo vazio. | Essencial | Obrigatório |
-| RF502 | O nó que já existe com modelo da categoria deve abrir com "Modelo da categoria" marcado. | Um nó salvo antes desta entrega executa como antes. | Essencial | Obrigatório |
 | RF503 | Com "Modelo montado neste nó", o modal deve mostrar o campo "Texto do documento" no lugar da categoria e do modelo, sem a seção "Mapa de variáveis". | Exemplo: trocar a opção troca os campos. | Essencial | Obrigatório |
 | RF504 | O aviso de categoria sem modelo deve oferecer também o botão "Montar neste nó", que marca "Modelo montado neste nó". | Exemplo: uma categoria sem modelo mostra os 2 botões. | Importante | Desejável |
 
@@ -30,8 +31,8 @@
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
-| RF511 | Quando o nó executa, a execução deve trocar cada variável do texto pelo valor dela e gerar o arquivo com a formatação do editor, no formato do nó. | Exemplo: o mesmo texto sai em PDF no Gerar PDF e em DOCX no Gerar DOCX. | Essencial | Obrigatório |
-| RF512 | A variável sem valor na execução deve sair em branco. | Exemplo: item sem CNPJ deixa o local vazio. | Importante | Obrigatório |
+| RF511 | Quando o nó executa, a execução deve trocar cada variável do texto pelo valor dela e gerar o PDF com a formatação do editor. | Exemplo: "Para: Cliente" sai como "Para: Aurora Logística". | Essencial | Obrigatório |
+| RF512 | A variável sem valor na execução deve sair em branco (RN902). | Exemplo: item sem CNPJ deixa o local vazio. | Importante | Obrigatório |
 
 ## Em aberto
 

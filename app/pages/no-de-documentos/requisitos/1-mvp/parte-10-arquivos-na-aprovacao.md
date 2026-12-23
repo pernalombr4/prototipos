@@ -1,6 +1,8 @@
-# 1. Arquivos no nó e na tarefa
+# 10. Aprovação: arquivos no nó e na tarefa
 
 **Objetivo:** quem aprova confere os arquivos na própria tarefa, antes de decidir.
+
+**Depende de:** 9. Aprovação: ajustes de tela.
 
 **Onde vale:** seção "Definição da Tarefa" do modal do nó Aprovação; a tarefa que o nó cria; a execução do fluxo.
 

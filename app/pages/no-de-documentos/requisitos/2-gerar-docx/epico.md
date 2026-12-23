@@ -6,11 +6,11 @@
 
 **Onde vale:** Configurações › Estrutura › Spaceflow › um fluxo: a lista "Nós Disponíveis" e os modais dos nós Gerar DOCX e Aprovação; a tarefa de aprovação; a execução do fluxo.
 
-**Depende de:** os épicos "Gerar PDF no Spaceflow", pelo formulário e pelo mapa de variáveis, e "Aprovação com arquivos", pelos arquivos na tarefa.
+**Depende de:** o épico "MVP: gerar, aprovar e carimbar um PDF no Spaceflow", pelo formulário do nó Gerar PDF e pelos arquivos na tarefa de aprovação.
 
 **Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, aprovado em 23/12/2026. O protótipo abre no MVP: para ver o nó Gerar DOCX, clique em "Ver a proposta completa". Na barra da base, "Tarefa de quem aprova" mostra a edição. Os textos em português, inglês e espanhol estão no alternador de idioma. A barra, o aviso de abertura e as marcas "Nó novo" são guias do protótipo e não entram no produto.
 
-**Fora do escopo:** editar PDF, planilha ou imagem na tarefa; editar por 2 pessoas ao mesmo tempo; o modelo montado no nó, que é do épico "Modelo montado no nó".
+**Fora do escopo:** editar PDF, planilha ou imagem na tarefa; editar por 2 pessoas ao mesmo tempo; cabeçalho, rodapé e numeração de página no texto montado no nó.
 
 **Prioridade e relevância** (nas tarefas, entre parênteses no fim de cada requisito): a prioridade é Essencial, Importante ou Desejável. A relevância diz o que o dev pode deixar de fazer: Obrigatório, o dev faz. Desejável, o dev faz; se achar melhor não fazer, conversa com produtos antes. Opcional, o dev pode não fazer quando o esforço é grande para o ganho.
 
@@ -18,7 +18,7 @@
 
 | Parte | O que entrega | Depende de | Por que nesta ordem |
 |---|---|---|---|
-| [1. O nó Gerar DOCX](parte-1-o-no-gerar-docx.md) | O nó na lista, com o modelo da categoria, o mapa e o DOCX como saída |  | É a base: gera o arquivo que a parte 2 edita |
+| [1. O nó Gerar DOCX](parte-1-o-no-gerar-docx.md) | O nó na lista, com o modelo da categoria ou montado no nó e o DOCX como saída |  | É a base: gera o arquivo que a parte 2 edita |
 | [2. Editar o DOCX antes de aprovar](parte-2-editar-antes-de-aprovar.md) | A opção no nó Aprovação e a edição na tarefa |  | Vale também para o DOCX que já está no item, sem a parte 1 |
 
 ## Padrão de qualidade

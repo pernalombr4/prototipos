@@ -1,8 +1,8 @@
-# 2. Chancelas dos membros
+# 5. Chancelas dos membros
 
 **Objetivo:** quem administra o workspace cadastra a chancela de cada membro no mesmo lugar das chancelas do workspace.
 
-**Depende de:** 1. Chancelas do workspace.
+**Depende de:** 4. Chancelas do workspace.
 
 **Onde vale:** Configurações › Chancelas; o botão Chancela do modal do membro, em Gestão de Membros.
 

@@ -1,4 +1,4 @@
-# 2. Quando o prazo final acabar
+# 11. Aprovação: quando o prazo final acabar
 
 **Objetivo:** quem monta o fluxo define o que acontece com a tarefa e com o fluxo quando o prazo final acaba sem decisão.
 

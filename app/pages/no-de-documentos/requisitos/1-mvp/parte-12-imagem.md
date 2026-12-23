@@ -1,8 +1,8 @@
-# 4. Imagem sem relação com chancela
+# 12. Carimbar arquivos: imagem sem relação com chancela
 
 **Objetivo:** quem monta o fluxo aplica um logotipo ou um selo que não é chancela, mesmo sem a opção de carimbo personalizado.
 
-**Depende de:** 1. O nó e a chancela do workspace.
+**Depende de:** 6. Carimbar arquivos: o nó e a chancela do workspace.
 
 **Onde vale:** seção "Carimbo" do modal do nó Carimbar arquivos; a execução do fluxo.
 
@@ -29,7 +29,7 @@
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF287 | A execução deve aplicar a imagem do campo em cada arquivo, como aplica a chancela. | Exemplo: o logotipo sai no canto escolhido de cada página. | Essencial | Obrigatório |
-| RF288 | Se a variável chega vazia ou com um arquivo que não é PNG nem JPEG, a execução deve parar no nó e mostrar o motivo (RN902). | Exemplo: a variável traz um PDF. | Essencial | Obrigatório |
+| RF288 | Se a variável chega vazia ou com um arquivo que não é PNG nem JPEG, a execução deve parar no nó e mostrar o motivo (RN905). | Exemplo: a variável traz um PDF. | Essencial | Obrigatório |
 
 ## Em aberto
 

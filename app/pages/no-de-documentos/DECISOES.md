@@ -1465,23 +1465,24 @@ Prints: `evidencias/proposta-94` e `evidencias/proposta-95`.
 
 ## Requisitos · nova divisão em épicos (2026-12-23)
 
-Pedido da redatora: "a divisão antiga não vai mais valer, já que agora são diferentes nós que a gente está fazendo. A gente abstraiu um pouco
-mais a ideia. Então você precisa fazer a nova divisão de épicos e requisitos."
+Pedidos da redatora: "a divisão antiga não vai mais valer, já que agora são diferentes nós que a gente está fazendo" e, sobre a 1ª proposta, de
+9 épicos: "a gente precisa de um épico que seja o MVP, descrevendo exatamente o MVP que está ali dentro do protótipo. [...] O MVP ele vai conter
+tudo aquilo que está ali, é o mínimo que o cliente precisa para o caso dele funcionar".
 
-Os 3 épicos antigos (gerar documento, chancela no documento, revisão do documento) saem. Entram 9, em `requisitos/README.md`.
+Os 3 épicos antigos (gerar documento, chancela no documento, revisão do documento) saem. Entram 4, em `requisitos/README.md`:
 
-Critérios:
+| Épico | O que leva |
+|---|---|
+| 1. MVP | tudo o que a tela mostra com o botão "MVP" ligado, em 17 partes |
+| 2. Gerar DOCX | o nó e a edição do DOCX antes de aprovar |
+| 3. Gerar planilha | o nó inteiro |
+| 4. Juntar arquivos | o nó inteiro |
 
-- 1 épico por objetivo que se lança sozinho; cada nó novo tem o seu.
-- O MVP vem primeiro: épico 1, partes 1 e 2 do épico 2, partes 1 a 3 do épico 3 e parte 1 do épico 4.
-- O que é só tela, com o que o produto já tem, fica à parte, no épico 5.
-- O modelo montado no nó é 1 épico, porque vale para PDF e DOCX.
+- O modelo montado no nó, a imagem sem relação com chancela e a saída Prazo esgotado ficam no MVP, porque o protótipo os mostra nele.
+- Os ajustes de tela da Aprovação também ficam no MVP. Pela regra do esforço, o que é só tela teria um épico próprio; o pedido da redatora vale
+  sobre ela, e os ajustes são a parte 9, sem dependência.
 
-Falta a validação da redatora:
-
-- a divisão;
-- 3 itens aparecem no MVP do protótipo e a divisão deixa para depois: o modelo montado no nó, a imagem enviada no nó e a saída Prazo esgotado;
-- a Relevância Desejável ou Opcional de cada linha, que é proposta do agente.
+Falta a validação da redatora: a divisão e a Relevância Desejável ou Opcional de cada linha, que é proposta do agente.
 
 Depois da validação: `requisitos/prints.json` novo e os prints por requisito, os cards e as tarefas. Os prints em `evidencias/requisitos/`
 continuam até lá, porque as tarefas atuais dos cards mostram essas imagens.

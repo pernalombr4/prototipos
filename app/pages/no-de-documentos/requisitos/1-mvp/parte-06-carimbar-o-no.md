@@ -1,6 +1,8 @@
-# 1. O nó e a chancela do workspace
+# 6. Carimbar arquivos: o nó e a chancela do workspace
 
 **Objetivo:** quem monta o fluxo escolhe os arquivos e uma chancela do workspace, e o fluxo entrega os arquivos carimbados em PDF.
+
+**Depende de:** 4. Chancelas do workspace.
 
 **Onde vale:** Configurações › Estrutura › Spaceflow › um fluxo: a lista "Nós Disponíveis", o modal do nó Carimbar arquivos e o card do nó; a execução do fluxo.
 
@@ -69,3 +71,5 @@
 |---|---|---|---|
 | P201 | Se a variável chega sem arquivo na execução, o nó ignora a entrada ou para? E se é a única entrada? | produto | O RF219. |
 | P202 | Se a variável traz um arquivo de formato que o nó não converte, como uma imagem, a execução para com o motivo? | produto | O RF217. |
+| P203 | Qual é o limite de arquivos e de tamanho por execução? A união de documentos da Assinatura, que é parecida, aceita 20 documentos e 150 MB. | time técnico | A recusa na execução. |
+| P204 | Quando 1 dos arquivos falha, o nó para sem entregar os outros? Proposta: parar e dizer qual arquivo falhou. | produto | O RF220. |

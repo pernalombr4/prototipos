@@ -1,12 +1,12 @@
-# 3. Repetir um trecho
+# 16. Modelo no nó: repetir um trecho
 
 **Objetivo:** quem monta o fluxo escreve um trecho 1 vez, e o documento traz o trecho para cada registro de uma lista.
 
-**Depende de:** 1. O texto com variáveis.
+**Depende de:** 14. Modelo no nó: o texto com variáveis.
 
-**Onde vale:** campo "Texto do documento" dos nós Gerar PDF e Gerar DOCX, botão "Blocos lógicos"; a execução do fluxo.
+**Onde vale:** campo "Texto do documento" do nó Gerar PDF, botão "Blocos lógicos"; a execução do fluxo.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, "Ver a proposta completa", nó Gerar DOCX. O texto do exemplo já tem 1 bloco.
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, nó Gerar PDF, com "Modelo montado neste nó". Em "Ver a proposta completa", o nó Gerar DOCX mostra um texto pronto com o bloco.
 
 ## Regras de negócio (RN)
 

@@ -1,8 +1,8 @@
-# 3. Listas no mapa
+# 3. Gerar PDF: listas no mapa
 
 **Objetivo:** quem monta o fluxo liga o trecho que se repete no modelo a uma lista do fluxo, e o PDF traz o trecho 1 vez por registro.
 
-**Depende de:** 2. Mapa de variáveis.
+**Depende de:** 2. Gerar PDF: mapa de variáveis.
 
 **Onde vale:** seção "Mapa de variáveis" do modal do nó Gerar PDF, com um modelo que tem repetição; a execução do fluxo.
 

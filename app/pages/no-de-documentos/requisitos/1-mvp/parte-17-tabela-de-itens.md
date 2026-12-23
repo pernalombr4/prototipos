@@ -1,12 +1,12 @@
-# 4. Tabela de itens
+# 17. Modelo no nó: tabela de itens
 
 **Objetivo:** quem monta o fluxo põe no texto uma tabela com os itens de uma categoria, 1 linha por item.
 
-**Depende de:** 1. O texto com variáveis.
+**Depende de:** 14. Modelo no nó: o texto com variáveis.
 
-**Onde vale:** campo "Texto do documento" dos nós Gerar PDF e Gerar DOCX, botão "Inserir tabela de itens"; a execução do fluxo.
+**Onde vale:** campo "Texto do documento" do nó Gerar PDF, botão "Inserir tabela de itens"; a execução do fluxo.
 
-**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, "Ver a proposta completa", nó Gerar DOCX, botão "Inserir tabela de itens".
+**Protótipo:** https://pernalombr4.github.io/prototipos/no-de-documentos/, nó Gerar PDF, com "Modelo montado neste nó", botão "Inserir tabela de itens".
 
 ## Regras de negócio (RN)
 
@@ -14,13 +14,21 @@
 |---|---|---|---|
 | RN571 | Um item entra na tabela só se atende a cada filtro. | Status "Ativo" e Valor mensal maior que 10.000: entra só o item que atende aos 2. | Obrigatório |
 | RN572 | Uma tabela tem até 5.000 linhas. | Uma categoria com 6.000 itens não cabe na tabela. | Obrigatório |
+| RN573 | A tabela a seguir define os operadores de cada tipo de campo, com os rótulos da tela de itens. Política: Única. | O campo de data tem "Maior ou igual" e "Menor ou igual". | Obrigatório |
+
+| Linha | Tipo de campo | Operadores |
+|---|---|---|
+| 1 | Texto | Igual, Diferente, Contém, Não contém |
+| 2 | Número e moeda | Igual, Maior, Maior ou igual, Menor, Menor ou igual |
+| 3 | Data | Maior ou igual, Menor ou igual |
+| 4 | Lista e membro | Inclui um dos, Não inclui nenhum dos |
 
 ## Montar a tabela (RF)
 
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF571 | O botão "Inserir tabela de itens" deve abrir um modal com Categoria, Itens, Colunas e "Ordenar por". | O modal abre por cima do nó. | Essencial | Obrigatório |
-| RF572 | O campo Itens deve oferecer "Todos os itens", marcado no início, e "Alguns itens", que mostra os filtros da tela de itens da categoria (RN571). | Exemplo: "Alguns itens" mostra a linha de campo, operador e valor. | Essencial | Obrigatório |
+| RF572 | O campo Itens deve oferecer "Todos os itens", marcado no início, e "Alguns itens", que mostra filtros com campo, operador e valor (RN571, RN573). | Exemplo: "Alguns itens" mostra a linha de campo, operador e valor. | Essencial | Obrigatório |
 | RF573 | O valor de um filtro deve aceitar variável do fluxo. | Exemplo: Cliente igual ao cliente do item do gatilho. | Importante | Obrigatório |
 | RF574 | O campo Colunas deve listar os campos da categoria, menos os de anexo, e criar 1 coluna por campo, na ordem da escolha. | Exemplo: escolher Cliente e depois Status põe Cliente na 1ª coluna. | Essencial | Obrigatório |
 | RF575 | Se falta coluna, ou se "Alguns itens" não tem filtro completo, "Salvar tabela" deve mostrar o erro do campo e manter o modal aberto. | Exemplo: "Selecione ao menos 1 coluna.". | Essencial | Obrigatório |

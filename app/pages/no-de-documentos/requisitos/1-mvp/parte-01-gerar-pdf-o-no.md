@@ -1,4 +1,4 @@
-# 1. O nó, o modelo da categoria e o arquivo
+# 1. Gerar PDF: o nó, o modelo e o arquivo
 
 **Objetivo:** quem monta o fluxo adiciona o nó Gerar PDF, escolhe um modelo da categoria, dá nome ao arquivo e usa o PDF nos próximos nós.
 
@@ -59,9 +59,3 @@
 | ID | Rota ou evento | O que deve receber ou devolver | Relevância |
 |---|---|---|---|
 | RI001 | Variável "PDF gerado" | Deve ter o formato da variável "Documento assinado" do nó de Assinatura (ID, nome, URL e tipo do arquivo), que os outros nós já recebem. | Obrigatório |
-
-## Em aberto
-
-| ID | Pergunta ou suposição | A quem perguntar ou o que confirma | O que muda conforme a resposta |
-|---|---|---|---|
-| P001 | O arquivo que nenhum nó grava em um item fica guardado no workspace sem prazo ou sai depois de um tempo? | time técnico | O prazo em que o arquivo guardado continua disponível. |

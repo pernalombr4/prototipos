@@ -1,8 +1,8 @@
-# 3. Busca, filtros e ordem da lista
+# 13. Chancelas: busca, filtros e ordem da lista
 
 **Objetivo:** quem administra o workspace acha a chancela na lista como nas tabelas novas do produto.
 
-**Depende de:** 1. Chancelas do workspace; 2. Chancelas dos membros.
+**Depende de:** 4. Chancelas do workspace; 5. Chancelas dos membros.
 
 **Onde vale:** a lista de Configurações › Chancelas.
 

@@ -1,8 +1,8 @@
-# 2. Mapa de variáveis
+# 2. Gerar PDF: mapa de variáveis
 
 **Objetivo:** quem monta o fluxo diz qual dado do fluxo preenche cada variável do modelo, mesmo quando os nomes são diferentes.
 
-**Depende de:** 1. O nó, o modelo da categoria e o arquivo.
+**Depende de:** 1. Gerar PDF: o nó, o modelo e o arquivo.
 
 **Onde vale:** seção "Mapa de variáveis" do modal do nó Gerar PDF; o card do nó; a execução do fluxo.
 

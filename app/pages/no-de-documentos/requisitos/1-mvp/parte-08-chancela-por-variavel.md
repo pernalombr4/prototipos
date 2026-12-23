@@ -1,8 +1,8 @@
-# 3. Chancela de um membro por variável
+# 8. Carimbar arquivos: chancela de um membro por variável
 
 **Objetivo:** o fluxo aplica a chancela da pessoa que uma variável identifica, como quem aprovou o documento.
 
-**Depende de:** 1. O nó e a chancela do workspace.
+**Depende de:** 5. Chancelas dos membros; 6. Carimbar arquivos: o nó e a chancela do workspace.
 
 **Onde vale:** campo "Chancela" do modal do nó Carimbar arquivos; o painel de variáveis do Spaceflow; a execução do fluxo.
 
@@ -29,7 +29,7 @@
 | ID | Requisito | Critério de aceite | Prioridade | Relevância |
 |---|---|---|---|---|
 | RF265 | A execução deve achar o membro pela variável e aplicar a chancela cadastrada para o membro. | Exemplo: Camila Duarte conclui a aprovação, e o contrato sai com a chancela de Camila Duarte. | Essencial | Obrigatório |
-| RF266 | Se a variável está vazia, o membro não existe no workspace ou o membro não tem chancela, a execução deve parar no nó e mostrar o motivo (RN902). | Exemplo: Otávio Prado aprova sem ter chancela, e a execução para com o nome dele no motivo. | Essencial | Obrigatório |
+| RF266 | Se a variável está vazia, o membro não existe no workspace ou o membro não tem chancela, a execução deve parar no nó e mostrar o motivo (RN905). | Exemplo: Otávio Prado aprova sem ter chancela, e a execução para com o nome dele no motivo. | Essencial | Obrigatório |
 
 ## Em aberto
 
